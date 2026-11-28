@@ -2636,7 +2636,7 @@ export function FightScreen({
             pickingLeads
               ? leadsReady
                 ? '.bottom-action-take-field'
-                : '.lead-pick-grid .squad-slot.is-guided'
+                : '.lead-pick-grid .lead-card.is-guided'
               : '.switch-pick.is-guided:not(.is-staged), .switch-send.is-guided .plate-cta'
           }
         />

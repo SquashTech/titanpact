@@ -3543,3 +3543,24 @@ a song). Picked over a toybox-instrument version; `art/concepts/music/` plays th
 **Fights have their own music**, reversing "music belongs to a place, not a screen" for fights
 only: an ordinary fight plays `battle`, a Guardian `boss`, the Herald and the Eyes `finale`.
 The tutorial’s two fights play `battle` too; its road plays Wild’s Edge.
+
+## The book's Contents, the lead pick and the fight keys (2026-11-28)
+
+Per user direction, picked off `art/concepts/fight-console/`:
+
+- **The Titan's Seal is the book's Contents page** (`PactSealScreen`, `bookContents.css`). The
+  rings, the Titan's eyes and the tablets are gone, as the Titan is. It still plays at the run's
+  opening and at every act's end: a chapter written shows its place and the Guardian beaten there,
+  ticked (the newest tick stamps in), the next chapter carries a red ribbon, and the button says
+  *Begin* on the opening and *Turn the page* after. The next chapter's place is not drawn until the
+  arrival screen names it, so it reads `· · ·`. The run's last page (`TitanBoundScreen`) is the same
+  list under The End. The old `.pact-seal-*` rules in `styles.css` are dead.
+- **The lead pick wears the battlefield's plate** (`LeadPickPanel`): a cream card a hero, the
+  portrait with its level tag, the name with a matchup disc an enemy lead, then the type chips and
+  one HP bar with its number inside, mana a thread under it and its gem at the end. The HP and MP
+  bars of unequal length are gone. The header's tally (`· 0/2`) became two slots that fill with
+  the chosen faces.
+- **Back, Switch, Rest and Bag are candy coins**: filled in their own colours (Back lilac, Switch
+  teal, Rest indigo, Bag orange), a white mark rimmed in ink, the word in ink beneath. A key that
+  cannot be pressed goes to a flat grey coin.
+- **The Slice tag is a swipe**, three curved strokes, in place of the thin blade.

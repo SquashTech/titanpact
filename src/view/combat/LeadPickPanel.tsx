@@ -14,7 +14,8 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { BlessingMark } from '../shared/BlessingMark';
 import { MatchupRow } from '../shared/MatchupArrows';
-import { ManaBar, WoundBar } from '../shared/WoundBar';
+import { ManaCost } from '../shared/ManaCost';
+import { hpTier } from '../shared/StatBars';
 import { useLongPress } from '../shared/MoveTile';
 
 export interface LeadPickHero {
@@ -65,7 +66,7 @@ function LeadCell({
   const picked = pickSlot !== null;
   return (
     <div
-      className={`squad-slot filled${picked ? ' is-picked' : ''}${down ? ' is-down' : ''}${guide === 'lit' ? ' is-guided' : guide === 'dim' ? ' is-guide-dim' : ''}`}
+      className={`lead-card${picked ? ' is-picked' : ''}${down ? ' is-down' : ''}${guide === 'lit' ? ' is-guided' : guide === 'dim' ? ' is-guide-dim' : ''}`}
       style={{ '--plate-color': getTypeColor(hero.types[0]) } as CSSProperties}
       role="button"
       tabIndex={0}
@@ -81,11 +82,25 @@ function LeadCell({
     >
       {children}
       {picked && (
-        <span className="squad-slot-pick" aria-hidden="true">
+        <span className="lead-card-pick" aria-hidden="true">
           {pickSlot}
         </span>
       )}
     </div>
+  );
+}
+
+/** The battlefield's nameplate: HP's number inside its bar, mana a thread under it and a gem at its end. */
+function LeadPlate({ hp, maxHp, mana, maxMana }: { hp: number; maxHp: number; mana: number; maxMana: number }) {
+  const hpFraction = maxHp > 0 ? Math.max(0, hp) / maxHp : 0;
+  return (
+    <span className="lead-plate" aria-label={`${hp} of ${maxHp} HP, ${mana} of ${maxMana} Mana`}>
+      <span className={`lead-plate-hp ${hpTier(hpFraction)}`} style={{ '--f': hpFraction } as CSSProperties}>
+        <b>{hp > 0 ? hp : 'KO'}</b>
+      </span>
+      <span className="lead-plate-mp" style={{ '--f': maxMana > 0 ? mana / maxMana : 0 } as CSSProperties} />
+      <ManaCost cost={mana} size="sm" className="lead-plate-gem" />
+    </span>
   );
 }
 
@@ -106,22 +121,23 @@ export function LeadPickPanel({ candidates, fallen, enemyTypes, picks, onToggle,
         onActivate={() => !down && (!guided || guided.includes(combatantId)) && onToggle(combatantId)}
         onInspect={() => onInspect(combatantId)}
       >
-        <HeroPortrait heroId={hero.id} pathId={combatant.formPathId} className="roster-card-portrait" />
+        <HeroPortrait heroId={hero.id} pathId={combatant.formPathId} className="lead-card-portrait" />
         {/* The Blessing rides in the level's tag, after the number, as it does on the nameplate. */}
-        <span className="pick-level squad-slot-level">
-          <span aria-hidden="true">{level}</span>
+        <span className="lead-card-level">
+          {level}
           {combatant.blessed && <BlessingMark className="squad-slot-blessing" />}
         </span>
-        <div className="roster-card-name">{hero.name}</div>
-        {/* Glyph-only, so a dual typing and the arrows share the row; long press reads the names. */}
-        <div className="roster-card-types">
+        <span className="lead-card-row">
+          <span className="lead-card-name">{hero.name}</span>
+          {down ? <span className="lead-card-down">Down</span> : <MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
+        </span>
+        {/* Glyph-only; long press reads the names. */}
+        <span className="lead-card-types">
           {types.map((t) => (
             <TypeBadge key={t} type={t} iconOnly />
           ))}
-        </div>
-        {down ? <div className="squad-slot-down-label">Down</div> : <MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
-        <WoundBar hp={combatant.currentHp} maxHp={maxHp} figure />
-        <ManaBar mana={Math.min(combatant.currentMana, maxMana)} maxMana={maxMana} figure />
+        </span>
+        <LeadPlate hp={down ? 0 : combatant.currentHp} maxHp={maxHp} mana={Math.min(combatant.currentMana, maxMana)} maxMana={maxMana} />
       </LeadCell>
     );
   }
@@ -129,11 +145,21 @@ export function LeadPickPanel({ candidates, fallen, enemyTypes, picks, onToggle,
   return (
     <div className="action-panel target-panel lead-pick-panel">
       <div className="target-panel-header">
-        <span className="target-panel-title">
-          {required > 1 ? 'Choose your leads' : 'Choose your lead'} · {picks.length}/{required}
+        <span className="target-panel-title">{required > 1 ? 'Choose your leads' : 'Choose your lead'}</span>
+        <span className="lead-pick-slots" aria-label={`${picks.length} of ${required} chosen`}>
+          {Array.from({ length: required }, (_, i) => {
+            const chosen = candidates.find((entry) => entry.combatantId === picks[i]);
+            return chosen ? (
+              <span key={i} className="lead-pick-slot is-filled">
+                <HeroPortrait heroId={chosen.hero.id} pathId={chosen.combatant.formPathId} className="lead-pick-slot-art" />
+              </span>
+            ) : (
+              <span key={i} className="lead-pick-slot" />
+            );
+          })}
         </span>
       </div>
-      <div className={`squad-grid lead-pick-grid${picks.length >= required ? ' is-full' : ''}`}>
+      <div className={`lead-pick-grid${picks.length >= required ? ' is-full' : ''}`}>
         {candidates.map((entry) => cell(entry, false))}
         {fallen.map((entry) => cell(entry, true))}
       </div>

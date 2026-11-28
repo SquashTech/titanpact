@@ -96,7 +96,13 @@ const PATHS = {
       <path d="M3 15v6h6" />
     </g>
   ),
-  blade: <path d="M21.5 2.5 9 15l-2.5-.3L6.2 12 18.8.3ZM3 21l4.3-4.3 1.4 1.4L4.4 22.4Z" />,
+  swipe: (
+    <g fill="none" stroke="currentColor" strokeLinecap="round">
+      <path d="M4 20C10 17 17 11 20 4" strokeWidth="3.2" />
+      <path d="M3 13c4-1 8-4 10-8" strokeWidth="2" opacity="0.7" />
+      <path d="M11 21c4-2 7-5 9-9" strokeWidth="2" opacity="0.7" />
+    </g>
+  ),
   shuffle: (
     <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 6h4c5 0 5 12 10 12h4M18 15l3 3-3 3" />
@@ -568,7 +574,7 @@ function moveClauses(move: MoveDefinition, live: MoveLiveFacts): ReactNode[] {
   if (move.manaCostAll) add('allMana', 'Spends all Mana', <><Stat stat="manaPool" /><span className="move-clause-word">All</span></>);
   if (move.firstTurnOnly) add('firstTurn', 'First turn out only', <span className="move-clause-word">1st</span>);
   if (move.tags?.includes('arrow')) add('arrow', 'Arrow', <Glyph name="arrowTag" />);
-  if (move.tags?.includes('slice')) add('slice', 'Slice', <Glyph name="blade" />);
+  if (move.tags?.includes('slice')) add('slice', 'Slice', <Glyph name="swipe" />);
 
   if (move.restoresCharges) {
     const { amount, moveTag } = move.restoresCharges;
