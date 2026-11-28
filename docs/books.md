@@ -92,7 +92,20 @@ so a book should earn its seat on its own, not because the code exists.
 7. **Is the Library the game, or the place you meet heroes before Your Story?** This decides
    how deep the shelf needs to be.
 
+## The shelf screen — picked 2026-11-28, per user direction
+
+**Covers face out, three to a shelf, and the screen scrolls.** Picked from three mocks (spines,
+face out, one open book; `art/concepts/books/index.html`, `b-scroll.html`).
+
+- Each book is a face-out cover: its colour, its name, one figure. A cleared book wears a gold
+  star; a locked one is drawn dark with its figure in silhouette.
+- Tapping a cover rings it and raises a sheet from the bottom with its cover rules and **Open**.
+  Nothing is picked until a cover is tapped, so the shelves fill the screen.
+- **It is a rare screen and is built to grow**: the shelves scroll under a sticky "The Library"
+  head, and more shelves and books are added over time without a layout change. Empty seats on
+  the last shelf are drawn as faint dashed outlines.
+- No tally line under the head, and no shelf names.
+
 ## Next step when picked up
 
-Mock two or three book covers on a shelf as a side-by-side comparison page for the user to pick
-from, then settle the open questions above before any code.
+Settle the open questions above before any code.
