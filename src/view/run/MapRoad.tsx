@@ -14,7 +14,7 @@ import { getTypeColor } from '../combat/typeColors';
 import { allCombatants } from '../../data/content';
 import { canvasPoint, overlayHost } from '../shared/overlayHost';
 import { handOffFlood } from '../shared/EntranceFlood';
-import { buildScenery, ROAD_ZONES } from './roadScenery';
+import { buildScenery, ROAD_PLACES } from './roadScenery';
 import campArt from '../../../art/map-nodes/landmarks/camp.svg';
 import './mapRoad.css';
 
@@ -156,7 +156,7 @@ export function MapRoad({
   guardianId: string | null;
   /** The Location's map painting, standing at the top of the road as its horizon. */
   painting?: string;
-  /** The Location, whose places line the road (roadScenery ROAD_ZONES). */
+  /** The Location, whose places line the road (roadScenery ROAD_PLACES). */
   locationId?: string;
   /** Whose face the party's token wears. */
   leadHeroId?: string;
@@ -226,9 +226,9 @@ export function MapRoad({
       const y = TOP_Y + 120 + rnd() * (H - TOP_Y - 140);
       if (keepOff.every((p) => Math.hypot(p.x - x, p.y - y) > 60) && lanesAt.every((ly) => Math.abs(ly - y) > 70)) trees.push({ x, y, r: 13 + rnd() * 9, tone: rnd() });
     }
-    const zones = locationId ? ROAD_ZONES[locationId] : undefined;
-    if (zones) {
-      const drawn = buildScenery(zones, { W, H, topY: TOP_Y, rowGap: ROW_GAP, rowY, rows, camp, roadPoints: keepOff.filter((p) => !("id" in p) || !p.id), rnd });
+    const place = locationId ? ROAD_PLACES[locationId] : undefined;
+    if (place) {
+      const drawn = buildScenery(place, { W, H, topY: TOP_Y, rowGap: ROW_GAP, rowY, rows, camp, roadPoints: keepOff.filter((p) => !("id" in p) || !p.id), rnd });
       return { trees: [], flecks: [], ...drawn };
     }
     const flecks = Array.from({ length: rowCount * 7 }, () => ({ x: rnd() * W, y: TOP_Y + 80 + rnd() * (H - TOP_Y - 90), k: rnd() }));

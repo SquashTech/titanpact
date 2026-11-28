@@ -63,6 +63,15 @@
   props kept clear of the road (`src/view/run/roadScenery.ts`, `ROAD_ZONES`). Wild's Edge is farm,
   river with a bridge, pine wood, meadow with a pond in a fork, the tower's rocky hill. **Only Wild's
   Edge has zones**; every other Location still draws plain trees until its places are chosen.
+  **Every Location has zones now** (2026-11-28, per user direction), each in its own colours
+  (`ROAD_PLACES`): Forbidden Forest is thicket, a mushroom-ring glade, river, pines, ruins; Blighted
+  Shrine dead wood, a lilac meadow round a bog pond, a purple river, ruins with stone lanterns;
+  Molten Foundry ash and embers, chimneys and anvils, a lava river under an iron bridge, dark rocks;
+  Storm Coast a beach with the sea on its left, meadow, river, rocks; Necropolis dead wood,
+  graves, a murky river, ruins; Holy Sanctum meadow, a hedged garden round a fountain, river,
+  marble ruins; Dreaming Spires a lilac meadow, crystals, cloud banks, ruins; Thunder Aerie pines,
+  crags with nests, cloud banks, crags; Frozen Reach snow and a snowman, a frozen river, snowy
+  pines, icy rocks; the Threshold ruins, clouds, rocks.
 - **Hero examples in the patrons' look** (same day, per user direction, examples only): Valor, Crag,
   Ursa and Kong redrawn taller and cooler, in a real fight at `art/concepts/hero-redraw/` (`?redraw=1`
   swaps them in). Nothing in the game uses them. **The heroes stay as they are** (same day, per
