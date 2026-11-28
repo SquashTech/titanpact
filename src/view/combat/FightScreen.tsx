@@ -61,7 +61,7 @@ import type { RunState, RosterEntry } from '../../run/state';
 import type { MapNodeType } from '../../run/map';
 import { matchFightTip, type FightTipContext } from '../../run/tips';
 import { FIGHT_TIPS, SCREEN_TIPS } from '../../data/tips';
-import { LeadPickPanel, LEAD_COUNT, type LeadPickHero } from './LeadPickPanel';
+import { LeadFormation, LeadSpot, LEAD_COUNT, type LeadPickHero } from './LeadPickPanel';
 import { TipOverlay } from '../run/TipOverlay';
 import { TitanRiseScreen } from '../run/TitanRiseScreen';
 import { overlayHost } from '../shared/overlayHost';
@@ -1738,11 +1738,8 @@ export function FightScreen({
     }
     const bench = combat.bench[side];
     if (side === PLAYER_SIDE && pickingLeads) {
-      return (
-        <div className="combatant-card empty-slot" key={`empty-${side}-${slot}`}>
-          <div className="combatant-name">Choose a lead below</div>
-        </div>
-      );
+      const picked = effectiveLeadPicks[slot];
+      return <LeadSpot key={`lead-${slot}`} entry={picked ? leadPickHero(picked) : null} onToggle={handleToggleLead} />;
     }
     if (side === PLAYER_SIDE && bench.length > 0 && !resolving && openReplacementSlots.length > 0) {
       return (
@@ -1791,7 +1788,7 @@ export function FightScreen({
           resolving && beat?.impact ? ` impact-${beat.impact} impact-${beatSeq % 2 ? 'a' : 'b'}` : ''
         }${resolving && beat?.bannerRoster ? ' opening-slam' : ''}${onTheTitan ? ' on-the-titan' : ''}${
           location && !onTheTitan && locationBackdrop(location.id, 'battle') ? ' has-painted-arena' : ''
-        }`}
+        }${pickingLeads ? ' is-picking-leads' : ''}`}
         /* The Location's lighting recipe keys off this; absent, styles.css's placeless arena stands. */
         data-location={location?.id}
         style={
@@ -1919,6 +1916,17 @@ export function FightScreen({
           {renderActiveSlot(PLAYER_SIDE, 0)}
           {renderActiveSlot(PLAYER_SIDE, 1)}
         </div>
+        {pickingLeads && (
+          <LeadFormation
+            candidates={playerBench.map(leadPickHero)}
+            fallen={playerFallen.map(leadPickHero)}
+            enemyTypes={enemyActiveAlive.map((id) => effectiveTypes(allCombatants[combat.combatants[id].heroId], combat.combatants[id]))}
+            picks={effectiveLeadPicks}
+            guided={guidedLeadIds}
+            onToggle={handleToggleLead}
+            onInspect={setInspecting}
+          />
+        )}
 
 
         {/* Menu, in the sky's far corner (2026-09-17, per user direction): consulted, not played, so
@@ -1940,7 +1948,7 @@ export function FightScreen({
 
       </div>
 
-      <div className="action-area" style={consoleStyle}>
+      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}`} style={consoleStyle}>
         <TurnClock left={clockLeft} total={clockSeconds} className="vs-fight-clock" />
         {resolving && beat && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */
@@ -2055,17 +2063,6 @@ export function FightScreen({
                   : 'auto-playing — press the lit key to stop'}
             </span>
           </div>
-        )}
-        {pickingLeads && (
-          <LeadPickPanel
-            candidates={playerBench.map(leadPickHero)}
-            fallen={playerFallen.map(leadPickHero)}
-            enemyTypes={enemyActiveAlive.map((id) => effectiveTypes(allCombatants[combat.combatants[id].heroId], combat.combatants[id]))}
-            picks={effectiveLeadPicks}
-            guided={guidedLeadIds}
-            onToggle={handleToggleLead}
-            onInspect={setInspecting}
-          />
         )}
         {friendWait && (
           <div className="action-panel target-panel">
@@ -2322,8 +2319,8 @@ export function FightScreen({
           </>
         ) : pickingLeads ? (
           // The lead pick's one exit, where Back sits while a target is chosen.
-          <button className="bottom-action bottom-action-primary bottom-action-take-field" disabled={!leadsReady} onClick={handleConfirmLeads}>
-            Take the Field
+          <button key="battle" className="bottom-action bottom-action-primary bottom-action-battle" disabled={!leadsReady} onClick={handleConfirmLeads}>
+            Battle!
           </button>
         ) : (
           <>
@@ -2635,8 +2632,8 @@ export function FightScreen({
           selector={
             pickingLeads
               ? leadsReady
-                ? '.bottom-action-take-field'
-                : '.lead-pick-grid .lead-card.is-guided'
+                ? '.bottom-action-battle'
+                : '.lead-formation .lead-stander.is-guided'
               : '.switch-pick.is-guided:not(.is-staged), .switch-send.is-guided .plate-cta'
           }
         />

@@ -26,7 +26,7 @@ export interface TipStaging {
 
 export const TIP_STAGING: Readonly<Record<string, TipStaging>> = {
   // The third page is about the Switch key, which the lead pick does not show: its scene draws it.
-  bench: { pages: [['.lead-pick-grid', '.lead-pick-panel .resolve-button'], ['.lead-pick-grid .squad-slot-matchups', '.team-row.enemy .combatant-card'], null] },
+  bench: { pages: [['.lead-formation', '.bottom-action-battle'], ['.lead-formation .squad-slot-matchups', '.team-row.enemy .combatant-card'], null] },
   item: { pages: [['.pick-card'], ['.item-who-sockets'], ['.item-who-sell']] },
   // The pages the lessons show as control tips (data/lessons.ts cues): each lights the control it
   // names on the live board, beside its drawn scene. The welcome lights nothing: it is the fight's title card.
@@ -34,8 +34,8 @@ export const TIP_STAGING: Readonly<Record<string, TipStaging>> = {
   'howto.items': { pages: [['.item-ledger-piece', '.item-ledger-rows'], ['.item-ledger-rows']] },
   'howto.gems': { pages: [['.gem-hand', '.gem-card-stat'], ['.gem-screen .mastery-pips']] },
   'howto.recruit': { pages: [['.recruit-contracts', '.recruit-sign'], ['.roster-peek-button']] },
-  'howto.leads': { pages: [['.lead-pick-grid'], ['.lead-pick-grid .squad-slot-matchups', '.team-row.enemy .combatant-card']] },
-  'tutorial.leads': { pages: [null, ['.lead-pick-grid .squad-slot-matchups', '.team-row.enemy .combatant-card']] },
+  'howto.leads': { pages: [['.lead-formation'], ['.lead-formation .squad-slot-matchups', '.team-row.enemy .combatant-card']] },
+  'tutorial.leads': { pages: [null, ['.lead-formation .squad-slot-matchups', '.team-row.enemy .combatant-card']] },
   'tutorial.move': { pages: [['.move-list', '.order-track']] },
   'tutorial.switch': { pages: [['.bottom-action-switch']] },
   'tutorial.spread': { pages: [['.move-list']] },

@@ -3564,3 +3564,10 @@ Per user direction, picked off `art/concepts/fight-console/`:
   teal, Rest indigo, Bag orange), a white mark rimmed in ink, the word in ink beneath. A key that
   cannot be pressed goes to a flat grey coin.
 - **The Slice tag is a swipe**, three curved strokes, in place of the thin blade.
+- **The lead pick stands on the field** (later the same day, per user direction, option A off
+  `art/concepts/lead-pick/`, replacing the cream cards above): the console steps aside to its bottom
+  row and the roster stands in two ranks of three on the player's half of the field, each hero with
+  its matchup discs overhead, its name and a thin HP line (`LeadFormation`). The ally row holds two
+  dashed lead spots; a tap steps a hero into one and dims it in the ranks, and a tap on a filled spot
+  steps it back (`LeadSpot`). The exit says **Battle!**, not Take the Field, on a candy-red key rimmed
+  in ink: the gold the CTA family defaults to was ruled out for it.

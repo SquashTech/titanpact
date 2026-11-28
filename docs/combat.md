@@ -52,9 +52,10 @@ its bug is the playtest's call.
 
 There is no pre-fight lead screen. A run fight opens with the enemy's two
 leads on the field and the player's slots empty (`openingSquad`, `src/run/squad.ts`); once the
-VS card and the enemy's entry passives have played, the console holds `LeadPickPanel` — the
-whole roster, each cell with its HP as the fight has it and one matchup arrow per enemy lead —
-and **Take the Field** in the bottom row. The two are placed by `placeLeads`
+VS card and the enemy's entry passives have played, the whole roster stands on the player's half of
+the field (`LeadFormation`, since 2026-11-28), each hero with its HP as the fight has it and one
+matchup arrow per enemy lead; a tap steps it into one of two lead spots,
+and **Battle!** in the bottom row sends them on. The two are placed by `placeLeads`
 (`engine/combat/switching.ts`), which is not a switch: no `SwitchedIn`, no lost first turn. Their
 entry passives run through `resolveBattleStartEntries` for that side alone, and round 1 follows
 at once. Two standing and nobody down still lead without asking.
