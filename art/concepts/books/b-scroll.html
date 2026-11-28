@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Shelf B</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #fbf3df; --panel: #fffaf0; --ink: #2b2340; --wood: #c98a4b; --wood-dark: #8f5a2a; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #e9dcc0; font-family: Fredoka, system-ui, sans-serif; color: var(--ink); padding: 24px 16px 48px; }
+.row { display: flex; gap: 36px; justify-content: center; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.label { font-weight: 700; font-size: 20px; }
+.phone {
+  width: 360px; height: 720px; background: var(--bg); border-radius: 28px; overflow: hidden; position: relative;
+  box-shadow: 0 0 0 6px var(--ink), 0 18px 40px rgba(60, 40, 10, .3);
+}
+img { image-rendering: pixelated; }
+
+.scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 40px; }
+.scroll::-webkit-scrollbar { display: none; }
+.head {
+  position: sticky; top: 0; z-index: 2; text-align: center; font-weight: 700; font-size: 26px; padding: 22px 0 12px;
+  background: linear-gradient(180deg, var(--bg) 80%, rgba(251,243,223,0));
+}
+.shelves { padding: 4px 22px 0; display: flex; flex-direction: column; gap: 34px; }
+.shelf { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.shelf::after {
+  content: ""; position: absolute; left: -12px; right: -12px; bottom: -17px; height: 14px; background: var(--wood);
+  border: 3px solid var(--ink); border-radius: 4px; box-shadow: 0 4px 0 var(--wood-dark);
+}
+
+.cover {
+  --c1: #ff8a3d; --c2: #e0592a;
+  position: relative; height: 150px; padding: 8px 6px; display: flex; flex-direction: column;
+  border-radius: 6px 12px 12px 6px; overflow: hidden; color: #fff; border: 3px solid var(--ink);
+  background: linear-gradient(160deg, var(--c1), var(--c2));
+  box-shadow: inset 7px 0 0 rgba(0,0,0,.18), inset 9px 0 0 rgba(255,255,255,.18), 0 4px 0 rgba(0,0,0,.22);
+}
+.cover .t { font-weight: 700; text-align: center; font-size: 15px; line-height: 1.05;
+  text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 2.5px var(--ink); }
+.cover .pic { flex: 1; display: flex; justify-content: center; align-items: flex-end; }
+.cover .pic img { height: 72px; }
+.cover .pic.two img { height: 56px; margin: 0 -8px; }
+.star { position: absolute; top: 2px; right: 5px; font-size: 16px; color: #ffd84a;
+  text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink); }
+.cover.sel { outline: 4px solid #ffd84a; outline-offset: 2px; }
+
+.fire  { --c1: #ff9a4d; --c2: #e4572e; }
+.green { --c1: #8fd36a; --c2: #4f9e3a; }
+.sky   { --c1: #7cc4ff; --c2: #3d7fe0; }
+.plum  { --c1: #c08cff; --c2: #7a4fd0; }
+.teal  { --c1: #5fd6c4; --c2: #2b9a8e; }
+.rose  { --c1: #ff9fc0; --c2: #e0577e; }
+.gold  { --c1: #ffd27a; --c2: #e09a2a; }
+.ice   { --c1: #c8f0ff; --c2: #6fb8e0; }
+.night { --c1: #4a3f6b; --c2: #241d3a; }
+.locked { filter: grayscale(.85) brightness(.85); }
+.locked .pic img { filter: brightness(0); opacity: .45; }
+
+/* an empty seat for a book not written yet */
+.blank { height: 150px; border: 3px dashed #d9c294; border-radius: 6px 12px 12px 6px; }
+
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--panel); border-top: 3px solid var(--ink);
+  border-radius: 22px 22px 0 0; padding: 14px 16px 18px; box-shadow: 0 -6px 18px rgba(60,40,10,.18);
+}
+.sheet h3 { font-size: 22px; text-align: center; margin-bottom: 8px; }
+.sheet .rule { background: #fff3d6; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; font-size: 15px; }
+.go {
+  display: block; margin: 10px auto 0; width: 200px; padding: 12px; border-radius: 14px; border: 3px solid var(--ink);
+  background: #ff5a5f; color: #fff; font-family: inherit; font-weight: 700; font-size: 20px; text-align: center; box-shadow: 0 4px 0 var(--ink);
+}
+.with-sheet .scroll { padding-bottom: 220px; }
+</style>
+</head>
+<body>
+<div class="row">
+
+  <div class="col">
+    <div class="label">Nothing picked · scrolls</div>
+    <div class="phone"><div class="scroll" id="shelfA"></div></div>
+  </div>
+
+  <div class="col">
+    <div class="label">A book picked · sheet up</div>
+    <div class="phone with-sheet">
+      <div class="scroll" id="shelfB"></div>
+      <div class="sheet">
+        <h3>The Long Winter</h3>
+        <div class="rule">❄️ The road runs through the Frozen Reach</div>
+        <div class="rule">🚩 Banners give half</div>
+        <div class="go">Open</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<template id="shelf">
+  <div class="head">The Library</div>
+  <div class="shelves">
+    <div class="shelf">
+      <div class="cover fire"><div class="star">★</div><div class="t">One Colour</div><div class="pic"><img src="img/cinder.png" alt=""></div></div>
+      <div class="cover green"><div class="star">★</div><div class="t">Short Supply</div><div class="pic"><img src="img/ursa.png" alt=""></div></div>
+      <div class="cover sky"><div class="t">Strangers</div><div class="pic"><img src="img/gallant.png" alt=""></div></div>
+    </div>
+    <div class="shelf">
+      <div class="cover plum"><div class="t">Woken Guardians</div><div class="pic"><img src="img/manticore.png" alt=""></div></div>
+      <div class="cover teal"><div class="t">The Gathering</div><div class="pic two"><img src="img/roc.png" alt=""><img src="img/kraken.png" alt=""></div></div>
+      <div class="cover ice" data-sel><div class="t">The Long Winter</div><div class="pic"><img src="img/wendigo.png" alt=""></div></div>
+    </div>
+    <div class="shelf">
+      <div class="cover rose"><div class="t">Glass Cannons</div><div class="pic"><img src="img/coil.png" alt=""></div></div>
+      <div class="cover gold"><div class="t">The Long Way</div><div class="pic"><img src="img/aegis.png" alt=""></div></div>
+      <div class="cover night locked"><div class="t">Bone Dry</div><div class="pic"><img src="img/marrow.png" alt=""></div></div>
+    </div>
+    <div class="shelf">
+      <div class="cover night locked"><div class="t">The Last Page</div><div class="pic"><img src="img/inkmaster.png" alt=""></div></div>
+      <div class="blank"></div>
+      <div class="blank"></div>
+    </div>
+  </div>
+</template>
+<script>
+const t = document.getElementById('shelf');
+for (const id of ['shelfA', 'shelfB']) document.getElementById(id).append(t.content.cloneNode(true));
+document.querySelector('#shelfB [data-sel]').classList.add('sel');
+document.getElementById('shelfB').scrollTop = 150;
+</script>
+</body>
+</html>

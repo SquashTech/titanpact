@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Shelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbf3df; --panel: #fffaf0; --ink: #2b2340; --dim: #675b78;
+  --wood: #c98a4b; --wood-dark: #8f5a2a; --wood-lip: #a86c35; --gold: #f6b54a;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: #e9dcc0; font-family: Fredoka, system-ui, sans-serif; color: var(--ink); padding: 24px 16px 48px; }
+.row { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.label { font-weight: 700; font-size: 20px; }
+.phone {
+  width: 360px; height: 720px; background: var(--bg); border-radius: 28px; overflow: hidden; position: relative;
+  box-shadow: 0 0 0 6px #2b2340, 0 18px 40px rgba(60, 40, 10, .3); display: flex; flex-direction: column;
+}
+.head { text-align: center; font-weight: 700; font-size: 26px; padding: 22px 0 10px; }
+img { image-rendering: pixelated; }
+
+/* covers */
+.cover {
+  --c1: #ff8a3d; --c2: #e0592a;
+  position: relative; border-radius: 6px 12px 12px 6px; overflow: hidden; color: #fff;
+  background: linear-gradient(160deg, var(--c1), var(--c2));
+  box-shadow: inset 7px 0 0 rgba(0,0,0,.18), inset 9px 0 0 rgba(255,255,255,.18), 0 4px 0 rgba(0,0,0,.22), 0 8px 16px rgba(60,30,0,.25);
+  border: 3px solid var(--ink);
+}
+.cover .t {
+  font-weight: 700; text-align: center; letter-spacing: .3px;
+  text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 2.5px var(--ink);
+}
+.cover .pic { display: flex; justify-content: center; align-items: flex-end; }
+.cover .rules { display: flex; flex-direction: column; gap: 5px; }
+.cover .rule {
+  background: rgba(255, 250, 240, .95); color: var(--ink); border-radius: 8px; padding: 5px 8px;
+  font-size: 13px; font-weight: 500; line-height: 1.2; display: flex; gap: 6px; align-items: center;
+}
+.cover .rule b { font-size: 14px; }
+.star { position: absolute; top: 6px; right: 8px; font-size: 22px; color: #ffd84a; text-shadow: 0 0 0 var(--ink), -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink); }
+
+.fire  { --c1: #ff9a4d; --c2: #e4572e; }
+.green { --c1: #8fd36a; --c2: #4f9e3a; }
+.sky   { --c1: #7cc4ff; --c2: #3d7fe0; }
+.plum  { --c1: #c08cff; --c2: #7a4fd0; }
+.teal  { --c1: #5fd6c4; --c2: #2b9a8e; }
+.night { --c1: #4a3f6b; --c2: #241d3a; }
+.locked { filter: grayscale(.85) brightness(.85); }
+.locked .pic img { filter: brightness(0); opacity: .45; }
+
+/* A: spines */
+.a-stage { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 18px; }
+.a-open { margin: 0 auto 16px; width: 250px; padding: 14px 14px 16px; }
+.a-open .t { font-size: 26px; margin-bottom: 4px; }
+.a-open .pic { height: 120px; }
+.a-open .pic img { height: 112px; }
+.a-open .rules { margin-top: 8px; }
+.go {
+  display: block; margin: 0 auto 18px; width: 200px; padding: 12px; border-radius: 14px; border: 3px solid var(--ink);
+  background: #ff5a5f; color: #fff; font-family: inherit; font-weight: 700; font-size: 20px; text-align: center; box-shadow: 0 4px 0 var(--ink);
+}
+.shelf { position: relative; height: 150px; margin: 0 12px; display: flex; align-items: flex-end; gap: 4px; padding: 0 10px; }
+.shelf::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: -14px; height: 16px; background: var(--wood); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 0 4px 0 var(--wood-dark); }
+.spine {
+  width: 44px; border: 3px solid var(--ink); border-radius: 5px 5px 2px 2px; position: relative;
+  background: linear-gradient(90deg, var(--c2), var(--c1) 40%, var(--c2));
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px 0 6px;
+}
+.spine span { writing-mode: vertical-rl; transform: rotate(180deg); color: #fff; font-weight: 700; font-size: 15px; text-shadow: -1px 0 var(--ink), 1px 0 var(--ink), 0 -1px var(--ink), 0 1.5px var(--ink); }
+.spine i { font-style: normal; font-size: 14px; color: #ffd84a; text-shadow: -1px 0 var(--ink), 1px 0 var(--ink), 0 -1px var(--ink), 0 1px var(--ink); }
+.spine.out { transform: translateY(-22px); }
+.spine.locked span { color: #ddd; }
+
+/* B: face out */
+.b-grid { flex: 1; padding: 0 18px 0; display: flex; flex-direction: column; gap: 30px; }
+.b-shelf { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.b-shelf::after { content: ""; position: absolute; left: -10px; right: -10px; bottom: -16px; height: 14px; background: var(--wood); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 0 4px 0 var(--wood-dark); }
+.b-shelf .cover { height: 150px; padding: 8px 6px; display: flex; flex-direction: column; }
+.b-shelf .t { font-size: 15px; line-height: 1.05; }
+.b-shelf .pic { flex: 1; }
+.b-shelf .pic img { height: 72px; }
+.b-shelf .star { font-size: 16px; top: 2px; right: 4px; }
+.b-shelf .cover.sel { outline: 4px solid #ffd84a; outline-offset: 2px; }
+.b-sheet {
+  margin: 0 12px 14px; background: var(--panel); border: 3px solid var(--ink); border-radius: 18px; padding: 12px 14px 14px;
+  box-shadow: 0 4px 0 rgba(43,35,64,.25);
+}
+.b-sheet h3 { font-size: 22px; text-align: center; margin-bottom: 8px; }
+.b-sheet .rule { background: #fff3d6; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.b-sheet .go { margin: 10px auto 0; }
+
+/* C: one open book */
+.c-stage { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.c-book { display: flex; width: 330px; height: 330px; filter: drop-shadow(0 6px 0 rgba(43,35,64,.3)); }
+.c-left, .c-right { flex: 1; border: 3px solid var(--ink); background: #fffaf0; padding: 12px; }
+.c-left { border-radius: 14px 0 0 14px; border-right-width: 1.5px; background: linear-gradient(160deg, #ff9a4d, #e4572e); display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #fff; }
+.c-left .t { font-size: 26px; font-weight: 700; text-align: center; text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 2.5px var(--ink); }
+.c-left img { height: 120px; }
+.c-left small { font-size: 14px; font-weight: 600; text-shadow: -1px 0 var(--ink), 1px 0 var(--ink), 0 -1px var(--ink), 0 1.5px var(--ink); }
+.c-right { border-radius: 0 14px 14px 0; border-left-width: 1.5px; display: flex; flex-direction: column; gap: 10px; justify-content: center; background: repeating-linear-gradient(180deg, #fffaf0 0 27px, #f2e4c4 27px 28px); }
+.c-right p { font-size: 16px; font-weight: 500; line-height: 1.25; display: flex; gap: 8px; }
+.c-right p b { color: #e4572e; }
+.c-dots { display: flex; gap: 8px; margin: 14px 0 12px; }
+.c-dots span { width: 12px; height: 12px; border-radius: 50%; background: #e3cfa4; border: 2px solid var(--ink); }
+.c-dots span.on { background: #ff8a3d; }
+.c-dots span.done { background: #ffd84a; }
+.c-dots span.lock { background: #888; }
+.c-arrows { position: absolute; top: 250px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 2px; pointer-events: none; }
+.c-arrows b { width: 30px; height: 44px; background: var(--panel); border: 3px solid var(--ink); border-radius: 10px; display: grid; place-items: center; font-size: 18px; }
+.c-shelf { margin-top: auto; padding-bottom: 18px; width: 100%; }
+.c-shelf .shelf { height: 92px; justify-content: center; }
+.c-shelf .spine { width: 36px; height: 84px !important; }
+.c-shelf .spine span { font-size: 0; }
+</style>
+</head>
+<body>
+<div class="row">
+
+  <!-- A: spines on a shelf, the tapped one pulled out and its cover raised above -->
+  <div class="col">
+    <div class="label">A · Spines</div>
+    <div class="phone">
+      <div class="head">The Library</div>
+      <div class="a-stage">
+        <div class="cover fire a-open">
+          <div class="star">★</div>
+          <div class="t">One Colour</div>
+          <div class="pic"><img src="img/cinder.png" alt=""></div>
+          <div class="rules">
+            <div class="rule"><b>🔥</b>Every hero you meet is Fire</div>
+            <div class="rule"><b>🎲</b>A new colour each time you open it</div>
+          </div>
+        </div>
+        <div class="go">Open</div>
+        <div class="shelf">
+          <div class="spine fire out" style="height:132px"><i>★</i><span>One Colour</span><i></i></div>
+          <div class="spine green" style="height:118px"><i></i><span>Short Supply</span><i></i></div>
+          <div class="spine sky" style="height:126px"><i></i><span>Strangers</span><i></i></div>
+          <div class="spine plum" style="height:136px"><i></i><span>Woken Guardians</span><i></i></div>
+          <div class="spine teal" style="height:122px"><i></i><span>The Gathering</span><i></i></div>
+          <div class="spine night locked" style="height:140px"><i>🔒</i><span>The Last Page</span><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B: covers face out, two shelves, the picked one's rules in a sheet below -->
+  <div class="col">
+    <div class="label">B · Face out</div>
+    <div class="phone">
+      <div class="head">The Library</div>
+      <div class="b-grid">
+        <div class="b-shelf">
+          <div class="cover fire"><div class="star">★</div><div class="t">One Colour</div><div class="pic"><img src="img/cinder.png" alt=""></div></div>
+          <div class="cover green sel"><div class="t">Short Supply</div><div class="pic"><img src="img/ursa.png" alt=""></div></div>
+          <div class="cover sky"><div class="t">Strangers</div><div class="pic"><img src="img/gallant.png" alt=""></div></div>
+        </div>
+        <div class="b-shelf">
+          <div class="cover plum"><div class="t">Woken Guardians</div><div class="pic"><img src="img/manticore.png" alt=""></div></div>
+          <div class="cover teal"><div class="t">The Gathering</div><div class="pic"><img src="img/roc.png" alt=""></div></div>
+          <div class="cover night locked"><div class="t">The Last Page</div><div class="pic"><img src="img/inkmaster.png" alt=""></div></div>
+        </div>
+      </div>
+      <div class="b-sheet">
+        <h3>Short Supply</h3>
+        <div class="rule">🛏️ No Rest on the road</div>
+        <div class="rule">⛺ The Camp has no Mend door</div>
+        <div class="go">Open</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C: one book lying open, cover left and rules right; swipe between books, spines below -->
+  <div class="col">
+    <div class="label">C · Open book</div>
+    <div class="phone">
+      <div class="head">The Library</div>
+      <div class="c-stage">
+        <div class="c-book">
+          <div class="c-left">
+            <div class="t">One Colour</div>
+            <img src="img/cinder.png" alt="">
+            <small>★ Cleared</small>
+          </div>
+          <div class="c-right">
+            <p><b>1</b>Every hero you meet is one colour.</p>
+            <p><b>2</b>This time it is Fire.</p>
+            <p><b>3</b>Next time it will be another.</p>
+          </div>
+        </div>
+        <div class="c-arrows"><b>‹</b><b>›</b></div>
+        <div class="c-dots"><span class="done on"></span><span></span><span></span><span></span><span></span><span class="lock"></span></div>
+        <div class="go">Open</div>
+        <div class="c-shelf">
+          <div class="shelf">
+            <div class="spine fire out"></div>
+            <div class="spine green"></div>
+            <div class="spine sky"></div>
+            <div class="spine plum"></div>
+            <div class="spine teal"></div>
+            <div class="spine night locked"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
