@@ -849,10 +849,10 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['motleysTrick'],
     masteredPassiveIds: ['motleysTrickMastered'],
   },
-  // The living spellbook: Arcane's volley caster, every rune it lands wearing the target's guard thinner.
+  // The rune-gilled axolotl: Arcane's volley caster, every rune it lands wearing the target's guard thinner.
   folio: {
     id: 'folio',
-    name: 'Folio',
+    name: 'Scrawl',
     types: ['Arcane'],
     baseStats: { hp: 180, attack: 20, defense: 35, intelligence: 105, wisdom: 55, speed: 75, manaPool: 80, mpRegen: 10 },
     moveIds: ['magicBolt', 'focus'],

@@ -431,7 +431,7 @@ export const trials: Record<string, TrialDefinition> = {
     name: 'The Wellspring Court',
     line: 'Every drop of mana in the room ends up in one mind.',
     gameplan: 'Win the mana war: Pixie, Glyph and Trove pour mana into Zenith, whose every gained point becomes twice as much Intelligence for Singularity, while Trove’s Hoard makes every foe’s move dearer.',
-    cover: 'Glyph’s Jolt and Thane’s Storm Lash are Storm into Beast; every Arcane strike on the team hits Mech, Folio’s Rune Volley and Zenith’s Culmination first among them.',
+    cover: 'Glyph’s Jolt and Thane’s Storm Lash are Storm into Beast; every Arcane strike on the team hits Mech, Scrawl’s Rune Volley and Zenith’s Culmination first among them.',
     leads: ['zenith', 'pixie'],
     team: {
       name: 'The Wellspring Court',

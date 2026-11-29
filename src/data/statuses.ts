@@ -267,7 +267,7 @@ export const statuses: Record<string, StatusDefinition> = {
     pipeline: 'basePower',
     description: 'Adds its magnitude as flat Base Power to every Slice this hero uses, whatever its type.',
   },
-  // Folio's Crescendo: a one-round Arcane Force, laid at a round's end and cleared at the next one's.
+  // Scrawl's Crescendo: a one-round Arcane Force, laid at a round's end and cleared at the next one's.
   Crescendo: {
     id: 'Crescendo',
     name: 'Crescendo',

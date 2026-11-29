@@ -202,6 +202,10 @@ Decisions worth keeping from the roster's authoring:
   **Slate → Petra** (`slate`), and among the Starfall heroes Omen → **Jinx** and Tome →
   **Folio** (both names were taken by a path and an item family). Cinder's signature
   Hammerbrand is shown as **Emberlance** (id unchanged).
+- **Folio → Scrawl, 2026-11-28** (per user direction; id `folio`, kit and numbers unchanged):
+  the living grimoire did not work as a character, so the slot is a rune-gilled axolotl whose
+  runes write on what they hit — Inscribe and Palimpsest read the same. Its three Evolution
+  looks are redrawn as the axolotl.
 
 ---
 

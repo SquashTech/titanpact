@@ -54,7 +54,7 @@ export const arcanePathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'activeEnemies', stat: ['attack', 'intelligence'], stages: -1 },
     },
   },
-  // Folio's Magnum Opus: the long build to one enormous round (per user direction, 2026-10-12).
+  // Scrawl's Magnum Opus: the long build to one enormous round (per user direction, 2026-10-12).
   crescendo: {
     id: 'crescendo',
     name: 'Crescendo',
@@ -153,7 +153,7 @@ export const arcanePathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'ally', statusId: 'Ambush', magnitude: 20 },
     },
   },
-  // Folio's Prophecy: the glass cannon foresaw the blow, and answers it first.
+  // Scrawl's Prophecy: the glass cannon foresaw the blow, and answers it first.
   writtenFate: {
     id: 'writtenFate',
     name: 'Written Fate',

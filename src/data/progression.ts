@@ -931,7 +931,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'psyshock', 'wickedFear', 'cerebralShock', 'disorient', 'hindsight', 'mentalFortress',
       'psionicWave', 'brainFlay', 'breakWill', 'mindShatter',
     ],
-    // Folio: Arcane's magical column, with Shadow's weakening as the off-type. Twin Cast is Magnum Opus's grant.
+    // Scrawl: Arcane's magical column, with Shadow's weakening as the off-type. Twin Cast is Magnum Opus's grant.
     folio: [
       'manaTap',
       'barrier', 'resonantBolt', 'manaFont', 'infuse', 'weaken',

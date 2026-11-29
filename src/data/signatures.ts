@@ -828,7 +828,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'bothEnemies',
   },
-  // Folio: every page at once.
+  // Scrawl: every rune at once.
   runeVolley: {
     id: 'runeVolley',
     name: 'Rune Volley',

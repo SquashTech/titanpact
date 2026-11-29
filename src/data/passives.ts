@@ -644,7 +644,7 @@ const evolutionPassives: Record<string, PassiveDefinition> = {
     name: 'Constrict',
     description: 'Target loses WIS ▼.',
     // Coil's slate is magical end to end, so every cast loosens the next; Coil never raises its own
-    // Intelligence, so this is one axis of the ratio, not Folio's two.
+    // Intelligence, so this is one axis of the ratio, not Scrawl's two.
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { category: 'magical' } },
