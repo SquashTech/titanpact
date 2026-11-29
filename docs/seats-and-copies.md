@@ -1,0 +1,273 @@
+# seats-and-copies.md — Heroes are who, seats are what power
+
+> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); NOTHING BUILT.** Every number marked
+> *first pass* is a placeholder for playtest. §8 lists the invariants it reverses; until a phase in
+> §10 lands, the rule in force is still the one in `CLAUDE.md`. §9 holds what is still open.
+
+---
+
+## 0. Why this exists
+
+In play, hero movesets and Evolutions are the fun part of a run. Equipment is the odd mechanic out:
+three sockets a hero, Epic and Legendary pure stats, a passive only at Mythic — so most of a run's
+gear is a who-screen deciding which hero gets +15 Defense. Around it sit five more small reward
+families (Gems, Boons, Banners, the Mana Well, the Ley Line) that each hand out a little power
+through a screen of their own.
+
+The worry that kept equipment in was supply: without it, is there enough *stuff* in a run for it to
+feel like a roguelike, and does the player still build their heroes?
+
+The answer here is to **condense**. Two axes, and every reward is one or the other:
+
+- **Heroes are WHO** — got in copies, a triple evolves them, moves come off levels into a known list.
+- **Seats are WHAT POWER** — six seats, items pile up in them, the hero sat there gets it all.
+
+References: **TFT / Dota Underlords / Super Auto Pets** for copies and the triple; **Pokémon** for
+taking a hero off the fight you won; **Brotato** and **Slay the Spire** relics for a big pile of
+items from Common to Mythic, stats and verbs together; **Monster Train**'s floors for a place that
+carries the power while units move through it; **Pokémon Legends: Arceus** for moves learned
+automatically and the four carried swapped from the menu; **Clash Royale** for the deck screen.
+
+---
+
+## 1. One node, one reward
+
+**Fights pay XP, and a hero copy when heroes are in the fight. Every other node pays one thing.**
+No fight drops an item, a Gem, gold or a flask. A single node never hands the player a stack of
+rewards to click through.
+
+| Source | Pays |
+|---|---|
+| A **hero fight** (type picked, §2.1) | XP, and one copy of a hero fought |
+| A **Doodle fight** (the hallway) | XP only |
+| The **Guardian** | XP only — its payout is the Hoard node after it |
+| Map nodes | One thing each: an item, two copies, a Rest, an event |
+
+*The MVP's +50% XP is a fight's XP, so it fits the rule; whether it stays is open (§9).*
+
+---
+
+## 2. Heroes — who
+
+### 2.1 Hero fights: pick the enemy type, take a copy
+
+**The Elite and the Skirmish are cut.** A hero fight's tile offers **enemy types** (previewed, as the
+fork's tap card does today). The player picks one, fights a party of heroes of that type, and on a
+win **takes a copy of one hero they fought**.
+
+- **One of the offered types is always a type the player fields**, so a triple being chased is
+  always reachable. The rest lean toward the Location's types.
+- **The price is the matchup.** To hunt Fire copies you fight Fire. If your team is weak to Fire,
+  the hero you want is behind the map's hardest fight. This is the risk/reward the Elite carried,
+  without a second fight kind.
+- **It narrows the pool without narrowing the run.** `docs/worlds.md`'s "every hero in every run"
+  stands: the type pick is what puts six heroes in front of the player instead of 84.
+- The Doodles (the Titanspawn, being reframed in a separate session) can ride along as escorts; only
+  the heroes in the party are copy candidates.
+
+**Odds** (6 heroes a type, *first pass* party of 4 heroes): a wanted hero is in the party **67%** of
+the time.
+
+**Supply:** about 4 hero fights an act → ~16 copies a run, plus the copy node — **20–30 heroes a
+run**. That is the point: heroes are now half the reward economy.
+
+A copy of a hero not yet owned is a **new hero**: it arrives with the moves the enemy knew, at par
+(*first pass*), and goes to the reserve or a seat.
+
+### 2.2 The copy node
+
+A map node: **two copies of ONE random hero, drawn from types the player fields.** An instant pair,
+and an instant triple when it lands on a hero already held once. Two copies of two random heroes out
+of 84 was rejected — it would almost never land on anything the player is building.
+
+### 2.3 Copies and the triple
+
+- **Three copies = the Evolution.** The path is picked on the merge screen, raised the moment the
+  third copy lands. All three authored paths per hero keep their worth.
+- **Every copy pays on arrival.** A copy comes with its own rolled moves (from the enemy it was taken
+  from); merging adds them to the hero's **known list** (§2.5). The middle copy is never an empty
+  step.
+- A merged hero keeps the **higher XP** of the copies.
+- **Evolutions get rarer and louder.** A run sees a handful, not one a hero. The number of copies
+  needed is the dial for how many (§9).
+- This is the Evolution trigger's fourth home (level schedule → Mastery pips → Gem pips → copies).
+  `RosterEntry.mastery` and the pip track go.
+
+### 2.4 The deck screen
+
+**Clash Royale's deck screen**: the six **active** heroes in the top six seats, every other hero in
+the **reserve** below. Anything can be examined and moved freely, between nodes.
+
+- The six seated heroes are the ones that fight; every fight still fields all six.
+- **The reserve levels** — roster-wide XP is what makes rotation free, and a reserve that didn't
+  level would rot.
+- Reserve size: **unlimited** (*first pass*), capped only if play says so.
+- Dismissing a hero is deleting it from the reserve; its seat's items stay in the seat (§3).
+
+### 2.5 Moves: a known list and a loadout
+
+- A hero **knows** every move it has learned and **carries four** (`MOVE_CAP` becomes the loadout).
+- **Learning is automatic and the roll stays.** A schedule entry still rolls one move from the band
+  the hero is in, so each run a hero learns a different few of its pool — but nothing ever asks to
+  take or decline.
+- A new move **slots itself** while the loadout has room. When it is full the move joins the known
+  list, the hero's card wears a small wordless *new* mark, and the level-up report offers to swap it
+  in right there — skipping costs nothing.
+- **Reserve heroes learn silently**, so seating one never brings a backlog.
+- A seated hero keeps the loadout it last carried; loadouts are edited on the deck screen, the same
+  place a swap is made.
+- The Evolution move, the signature and a merged copy's moves all just join the known list.
+
+**The replace-or-decline screen is deleted**, and the level-up report becomes a report only.
+
+---
+
+## 3. Seats and items — what power
+
+- **The party has six seats.** A seat is a loadout, **not a field position** — leads are still
+  picked in the fight.
+- **Items go into seats, not heroes.** The hero sat in a seat gains everything in it; move the hero
+  out and the items stay. A dismissed hero leaves its seat's items to whoever sits there next, which
+  serves the recruit-over-raise pivot (`project_strategic_churn_is_a_goal`).
+- **A seat holds items up to a cap that opens by act** — *first pass* **2 / 4 / 6 / 8** — so one
+  carry seat cannot snowball in Act 1. When the seat a player wants is full, the item goes into
+  another seat; it never replaces one.
+- **A seat shows its items as pips** (rarity-coloured); examining the seat lists them.
+- **Rarities stay** — Common / Rare / Epic / Legendary / Mythic, with `rarityWeightsFor`'s act
+  curve. **Merging is deleted**: the copy mechanic took that job.
+- **The same item twice in a seat is allowed.** How each item stacks — a second firing, or bigger
+  figures — is authored per item and judged over 3, 5 and 8 fights.
+- **Items run from stats to verbs of every kind.** A bare number is fine **in a big chunk**: a Common
+  is sized near a Banner, for one hero (+30 Attack, not +5). `RARITY_BUDGET` stays the price list.
+  Verbs include **triggered defensive items** — e.g. "once a fight, at half HP or less, heal 20%".
+- **An item affects the hero in its seat.** Nothing is team-wide, so the playtest that stopped
+  team-wide passives (relic pool, 2026-09-07) never comes up.
+- **Rerolls are items**, not a base mechanic: e.g. a Rare "once an act, reroll a hero fight's type
+  offer", a Legendary "hero fights offer one type more". Base rerolls get added only if triples feel
+  like luck in play.
+- **Enemies hold items in seats too** — the Elite's affixes were already enemy-side items.
+
+---
+
+## 4. One act
+
+| Beat | Pays |
+|---|---|
+| Doodle fights (hallway) | XP |
+| Hero fights, type picked | XP + a copy |
+| Reward rows (1 of 3) | **Treasure** (an item pick, 1 of 3, then a seat) / the **copy node** / **Rest** / an event |
+| Camp | Mend / an item / *open* |
+| Guardian | XP |
+| **Hoard** (after the Guardian) | A Legendary or Mythic pick |
+
+Items now come only from map nodes: about **4 an act, ~16 a run, ~2.7 a seat**. At that supply the
+2/4/6/8 caps barely bind — the supply and the caps are **one dial**, set together after play (§9).
+
+---
+
+## 5. Cut
+
+| Goes | Because |
+|---|---|
+| Gems, `RosterEntry.gems`, the Lapidary, the Gem Cache | Stats are items now; Evolution is copies |
+| Mastery pips | Evolution is copies |
+| Boons | A passive on one hero is an item in its seat |
+| The Guardian's Banners | Its payout is the Hoard; nothing is team-wide |
+| The Mana Well, the Ley Line, the Forge | Items |
+| Sockets, absorption, `mergeIntoHeld`, the who-screen | Seats |
+| The Elite, the Skirmish, the Recruit node | The hero fight's type pick |
+| The replace-or-decline move offer | Known list + loadout |
+| **HP and MP potions, the purse, every flask faucet** | Active items aren't fun (per user direction); triggered items replace them |
+
+**Parked, not decided:** Classes (the Academy) and Patrons may be cut or rethought. A Class grants a
+move, and moves belong to heroes; a Patron reads naturally as a flavoured item source.
+
+**Fallout from cutting potions:**
+- Mana carries between an act's fights (since 2026-11-24) and the MP flask was its release valve —
+  triggered items must take that over (e.g. "once a fight, when no move is castable, restore 40%
+  Mana").
+- **Drake's Hoard** answers a drink and needs a new innate.
+- "Leave an item pays a flask" and the tutorial's flasks go.
+
+---
+
+## 6. The triple, measured on paper
+
+A wanted hero shows on a type's offer half the time (3 of 6); in a fought party of 4, two times in
+three. Chasing one type, the chance two more copies have landed:
+
+| Offers of that type | 3-of-6 (50%) | Party of 4 (67%) |
+|---|---|---|
+| 3 | 50% | 74% |
+| 4 | 69% | 89% |
+| 6 | 89% | 98% |
+
+With ~16 hero fights a run, a committed player lands several triples. The copies needed, the party
+size and the copy node's weight are the three dials on that number.
+
+---
+
+## 7. Decision count
+
+Each hero fight is two decisions — the type on the map, the copy after — so a run has ~30–40 before
+items. Both come up at the moment they're made, the cheap kind, and they're quick and fun; accepted
+(per user direction). Against it, the replace-or-decline offer, the Gem hand-out, the Boon's who
+screen, the Banner and every item who-screen are deleted.
+
+**The one to watch: retooling before every fight.** Hero fights preview the enemy type, so the
+strongest play is to re-edit six loadouts against each fight — a screen the player has to remember
+to open. Accepted for now; if the designer finds themself doing it every fight, loadout edits move to
+nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does.
+
+---
+
+## 8. What it reverses
+
+| Invariant (CLAUDE.md) | Becomes |
+|---|---|
+| Items absorbed, three sockets, never come off, merges | Items in six seats, stacked, no merge |
+| A Banner is the only team-wide grant; relics are a team-wide axis | Nothing is team-wide |
+| Gems are a stat grant and a pip | Deleted |
+| Evolution at 5 Mastery pips | Evolution at three copies |
+| Mastery 10 masters the innate | Open (§9) |
+| Moves: take-or-decline offer, replace-or-decline at `MOVE_CAP` | Learned automatically into a known list; `MOVE_CAP` is the loadout |
+| The level-up report carries exactly one decision kind | A report only |
+| Nothing recruits after a fight (2026-11-11) | A hero fight pays a copy |
+| Recruit node is the only way a hero joins | Hero fights and the copy node |
+| Elite or Skirmish at the fork | Type-picked hero fights |
+| Roster hard cap 6 | Six seated; an unlimited reserve |
+| Two potions, a team purse, a free action | Deleted |
+| A won encounter drops items, Gems, flasks | XP, and a copy on a hero fight |
+| The Mana Well and the Ley Line, the two per-hero exceptions | Deleted — items |
+
+---
+
+## 9. Open
+
+- **Copies needed for the Evolution** — 3 *first pass*; more if supply makes Evolutions common.
+- **The mastered innate** lost its home at the tenth pip: a fourth copy, a Mythic item, or deleted.
+- **Item supply against seat caps** — ~16 items a run vs 2/4/6/8; one dial.
+- **Hero fights an act** and how many Doodle fights stay as breathers.
+- **The hero-fight party size** (4 *first pass*) and a new hero's arrival level (par *first pass*).
+- **The MVP's +50% XP** — keep or cut.
+- **The Camp's third door** now that Gems and Gear are gone.
+- **Reserve cap** — unlimited *first pass*.
+- **Owed moves roll from the current band**: a hero levelled in the reserve past `midLevel` never
+  learns its Early pool. Probably right; confirm in play.
+- **Classes and Patrons.**
+- **The item catalog** — a satisfying run wants ~100–150 items. Today's equipment passives, the Boon
+  pool, the Mythic Awakenings and the Banners are the first draft of it.
+
+---
+
+## 10. Phases (proposed)
+
+1. **Moves**: known list + loadout, automatic learning, delete the replace-or-decline offer.
+   Stands alone and can ship first.
+2. **The deck screen** and the reserve.
+3. **Copies**: hero fights with a type pick, the copy after, the copy node, the triple Evolution;
+   cut the Elite/Skirmish, the Recruit node and Mastery pips.
+4. **Seats**: items into seats, caps by act, the Hoard; cut sockets, absorption, merges, Gems, Boons,
+   Banners, the Mana Well, the Ley Line, the Forge.
+5. **Potions out**, triggered items in; Drake's Hoard re-authored.
+6. **The item catalog**, then play.
