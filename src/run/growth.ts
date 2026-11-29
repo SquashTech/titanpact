@@ -451,7 +451,9 @@ function levelRoster(
     report.push(line);
     return levelled;
   });
-  return { run: { ...run, roster }, report };
+  // The reserve levels too, or it would rot — silently: the report is the seated six.
+  const reserve = run.reserve.map((entry) => levelEntry(entry, heroLookup[entry.heroId], xp, randomFor(entry.rosterId)).entry);
+  return { run: { ...run, roster, reserve }, report };
 }
 
 /** The same grant, for a caller with nowhere to report it (the simulator, the tests). */

@@ -10,13 +10,13 @@ import { GATHERING_EXTRA_RECRUIT_TYPES, isGathering } from './cycles';
 import { deckRowOf } from './deck';
 import { eventRecruitEntry, recruitPool } from './events';
 import { MOVE_CAP, levelMovePool, pendingScheduleEntry } from './progression';
-import type { RosterEntry, RunState } from './state';
+import { heldEntries, type RosterEntry, type RunState } from './state';
 
 export const RECRUIT_TYPE_COUNT = 3;
 
 /** The heroes a pick of `type` can roll: the deck's, never one on the roster or one that left it this run. */
 export function recruitableOfType(run: RunState, catalog: Record<string, HeroDefinition>, type: TypeId): string[] {
-  const barred = new Set([...run.roster.map((entry) => entry.heroId), ...(run.departedHeroIds ?? [])]);
+  const barred = new Set([...heldEntries(run).map((entry) => entry.heroId), ...(run.departedHeroIds ?? [])]);
   return Object.values(recruitPool(run, catalog))
     .filter((hero) => deckRowOf(hero) === type && !barred.has(hero.id))
     .map((hero) => hero.id);

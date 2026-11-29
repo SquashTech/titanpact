@@ -17,7 +17,7 @@ import { curses } from '../data/curses';
 import { curseOf, curseTurnOwed } from './curse';
 import { grantMove } from './progression';
 import type { RosterEntry, RunState } from './state';
-import { addRosterEntry, createRosterEntry, replaceRosterEntry, ROSTER_CAP } from './state';
+import { addRosterEntry, createRosterEntry, joinRun, replaceRosterEntry, ROSTER_CAP } from './state';
 import { mergeStatMods } from './statMods';
 import { statGrantCost } from './equipment';
 import { levelAfterEncounters, levelUpEntry } from './growth';
@@ -291,9 +291,7 @@ export function eventRecruitEntry(
   return level <= 1 ? base : levelUpEntry(base, hero, level - 1, random).entry;
 }
 
-/** Joins outright below the cap; at it, `terminatedRosterId` leaves, its gear for the caller to hand on. */
-export function joinEventRecruit(run: RunState, entry: RosterEntry, terminatedRosterId?: string): RunState {
-  if (run.roster.length < ROSTER_CAP) return addRosterEntry(run, entry);
-  if (!terminatedRosterId) throw new RunEventError('The roster is full — someone has to leave');
-  return replaceRosterEntry(run, terminatedRosterId, entry);
+/** Takes an open seat, else joins the reserve — nobody has to leave (docs/seats-and-copies.md §2.4). */
+export function joinEventRecruit(run: RunState, entry: RosterEntry): RunState {
+  return joinRun(run, entry);
 }

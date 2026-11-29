@@ -4,11 +4,8 @@ import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import type { HeroDefinition, TypeId } from '../../engine/content';
 import { joinEventRecruit } from '../../run/events';
-import { levelOf } from '../../run/growth';
-import { formIdFor } from '../../run/progression';
-import { ROSTER_CAP, type RosterEntry, type RunState } from '../../run/state';
+import { heldEntries, type RosterEntry, type RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
-import { HeroPickCard, HeroPickGrid } from '../shared/HeroPickCard';
 import { NodeMotes } from '../shared/NodeStage';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 import { EvolutionScreen } from './EvolutionScreen';
@@ -34,8 +31,6 @@ interface Props {
   pickedType: TypeId | null;
   onPick: (type: TypeId) => void;
   onRunChange: (next: RunState) => void;
-  /** A dismissed hero's gear, handed on through the item gate. Advances the node itself. */
-  onGrantEquipment: (itemIds: string[]) => void;
   onContinue: () => void;
   /** A lesson: only this type can be picked, and the node cannot be left unanswered. */
   onlyType?: TypeId;
@@ -46,43 +41,37 @@ const RECRUIT_RGB = '155, 201, 255';
 
 /**
  * The Recruit node (docs/guild-hall-overhaul.md §2): three types dealt face down, who answers hidden.
- * A tap sends word; one hero of that type joins at the player's par, and at a full roster someone
- * leaves first.
+ * A tap sends word; one hero of that type joins at the player's par — in an open seat, else the reserve.
  */
-export function RecruitNodeScreen({ run, offers, entryFor, pickedType, onPick, onRunChange, onGrantEquipment, onContinue, onlyType }: Props) {
+export function RecruitNodeScreen({ run, offers, entryFor, pickedType, onPick, onRunChange, onContinue, onlyType }: Props) {
   // Read once: after the join, the roster it was rolled against has changed.
   const [arriving, setArriving] = useState<RosterEntry | null>(() => (pickedType ? entryFor(pickedType) : null));
-  const [leavingId, setLeavingId] = useState<string | null>(null);
-  const [handOn, setHandOn] = useState<string[]>([]);
   const [previewEntry, setPreviewEntry] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
 
   useEffect(() => {
     playSfx('discovery', { pitch: 0.9 });
-    // Reloaded mid-spin with a seat free: the pick already stands, so the hero joins.
-    if (arriving && run.roster.length < ROSTER_CAP && !run.roster.some((r) => r.heroId === arriving.heroId)) join(arriving);
+    // Reloaded mid-spin: the pick already stands, so the hero joins.
+    if (arriving && !heldEntries(run).some((r) => r.heroId === arriving.heroId)) join(arriving);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const joined = arriving ? run.roster.some((r) => r.rosterId === arriving.rosterId && r.heroId === arriving.heroId) : false;
+  const joined = arriving ? heldEntries(run).some((r) => r.rosterId === arriving.rosterId && r.heroId === arriving.heroId) : false;
 
   // A recruit that arrives with the pips for its Evolution chooses its path here, as it joins.
   const flow = useMasteryFlow(run, onRunChange);
 
-  function join(entry: RosterEntry, terminatedRosterId?: string) {
-    setHandOn([...(run.roster.find((r) => r.rosterId === terminatedRosterId)?.equipment ?? [])]);
-    const landed = joinEventRecruit(run, entry, terminatedRosterId);
-    onRunChange(landed);
-    setLeavingId(null);
+  function join(entry: RosterEntry) {
+    onRunChange(joinEventRecruit(run, entry));
   }
 
-  const evolvingEntry = flow.evolving ? (run.roster.find((r) => r.rosterId === flow.evolving!.rosterId) ?? null) : null;
+  const evolvingEntry = flow.evolving ? (heldEntries(run).find((r) => r.rosterId === flow.evolving!.rosterId) ?? null) : null;
   if (flow.evolving && evolvingEntry) {
     return <EvolutionScreen hero={rosterHeroes[evolvingEntry.heroId]} entry={evolvingEntry} node={flow.evolving.node} run={run} onChoose={flow.chooseEvolution} />;
   }
-  const overflowEntry = flow.overflow ? (run.roster.find((r) => r.rosterId === flow.overflow!.rosterId) ?? null) : null;
+  const overflowEntry = flow.overflow ? (heldEntries(run).find((r) => r.rosterId === flow.overflow!.rosterId) ?? null) : null;
 
   // Sworn: the reveal, then whatever its pips owe, then on. The reveal plays again in its new form after an Evolution.
-  const sworn = joined && arriving ? run.roster.find((r) => r.rosterId === arriving.rosterId) : undefined;
+  const sworn = joined && arriving ? heldEntries(run).find((r) => r.rosterId === arriving.rosterId) : undefined;
   if (sworn) {
     return (
       <>
@@ -92,8 +81,7 @@ export function RecruitNodeScreen({ run, offers, entryFor, pickedType, onPick, o
           entry={sworn}
           onContinue={() => {
             if (flow.busy || flow.raise(sworn.rosterId)) return;
-            if (handOn.length > 0) onGrantEquipment(handOn);
-            else onContinue();
+            onContinue();
           }}
         />
         {flow.overflow && overflowEntry && (
@@ -114,17 +102,10 @@ export function RecruitNodeScreen({ run, offers, entryFor, pickedType, onPick, o
     const entry = entryFor(type);
     if (!entry) return;
     setArriving(entry);
-    if (run.roster.length < ROSTER_CAP) join(entry);
+    join(entry);
   }
 
-  const head = arriving ? (
-    <RecruitPoster
-      text={`Make Room for ${rosterHeroes[arriving.heroId].name}`}
-      portrait={{ heroId: arriving.heroId, pathId: formIdFor(arriving) ?? undefined, onRead: () => setPreviewEntry({ hero: rosterHeroes[arriving.heroId], entry: arriving }) }}
-    />
-  ) : (
-    <RecruitPoster text="Heroes Wanted" />
-  );
+  const head = <RecruitPoster text="Heroes Wanted" />;
 
   return (
     <div className="node-screen rite-screen recruit-node-screen" style={{ '--rite-color': `rgb(${RECRUIT_RGB})` } as CSSProperties}>
@@ -142,42 +123,6 @@ export function RecruitNodeScreen({ run, offers, entryFor, pickedType, onPick, o
             </button>
           )}
         </>
-      )}
-
-      {arriving && (
-        <HeroPickGrid count={run.roster.length} fill columns={3} className="is-waking">
-          {run.roster.map((entry) => {
-            const hero = rosterHeroes[entry.heroId];
-            return (
-              <HeroPickCard
-                key={entry.rosterId}
-                hero={hero}
-                entry={entry}
-                selected={leavingId === entry.rosterId}
-                onActivate={() => setLeavingId(entry.rosterId)}
-                onPreview={() => setPreviewEntry({ hero, entry })}
-                ariaLabel={`${hero.name}, level ${levelOf(entry)} — leaves the pact`}
-                ctaClassName={leavingId === entry.rosterId ? 'is-danger' : undefined}
-                cta={leavingId === entry.rosterId ? 'Leaves' : 'Dismiss'}
-              />
-            );
-          })}
-        </HeroPickGrid>
-      )}
-
-      {arriving && (
-        <div className="reward-panel-actions moveoffer-actions event-leave-actions">
-          <button className="moveoffer-button moveoffer-decline" onClick={onContinue}>
-            <span className="moveoffer-label">Send away</span>
-            <span className="moveoffer-sub">Nobody leaves</span>
-          </button>
-          <button className="moveoffer-button moveoffer-confirm" disabled={!leavingId} onClick={() => leavingId && join(arriving, leavingId)}>
-            <span className="moveoffer-label">Confirm</span>
-            <span className="moveoffer-sub">
-              {leavingId ? `${rosterHeroes[run.roster.find((r) => r.rosterId === leavingId)!.heroId].name} leaves` : 'Choose who leaves'}
-            </span>
-          </button>
-        </div>
       )}
 
       {previewEntry && (

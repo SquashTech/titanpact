@@ -124,11 +124,9 @@ test('event vocabulary: below the cap a recruit simply joins; at it, someone has
   const full = seedRoster(FULL);
   const spare = Object.keys(heroes).find((id) => !FULL.includes(id))!;
   const incoming = eventRecruitEntry(full, heroes[spare], spare);
-  assert.throws(() => joinEventRecruit(full, incoming), RunEventError);
-  const swapped = joinEventRecruit(full, incoming, FULL[0]);
-  assert.strictEqual(swapped.roster.length, ROSTER_CAP);
-  assert.ok(swapped.roster.some((e) => e.heroId === spare));
-  assert.ok(!swapped.roster.some((e) => e.heroId === FULL[0]));
+  const benched = joinEventRecruit(full, incoming);
+  assert.strictEqual(benched.roster.length, ROSTER_CAP, 'nobody leaves a full roster');
+  assert.deepStrictEqual(benched.reserve.map((e) => e.heroId), [spare]);
 });
 
 // --- The slate ---

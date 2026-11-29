@@ -31,7 +31,7 @@ import {
 } from '../../run/events';
 import { freshRosterId } from '../../run/recruitment';
 import { grantMove, MOVE_CAP, replaceableMoveIds } from '../../run/progression';
-import { ROSTER_CAP, type RosterEntry, type RunState } from '../../run/state';
+import { heldEntries, type RosterEntry, type RunState } from '../../run/state';
 import { MoveDetailCard, OfferMoveTitle } from '../combat/MoveDetailOverlay';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { entryStatTotals } from '../shared/entryStatTotals';
@@ -202,11 +202,6 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
   /** learnMove only: the at-cap hero weighing a swap. Null = the hero grid is showing. */
   const [swapping, setSwapping] = useState<string | null>(null);
   const [selectedReplaceId, setSelectedReplaceId] = useState<string | null>(null);
-  /** recruit only, at the cap: the arriving hero, while the player names who leaves. */
-  const [arriving, setArriving] = useState<RosterEntry | null>(null);
-  const [leavingId, setLeavingId] = useState<string | null>(null);
-  /** A dismissed hero's gear, offered on through the item gate once the event is left. */
-  const [handOn, setHandOn] = useState<string[]>([]);
   const [previewEntry, setPreviewEntry] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
   const [inspectItemId, setInspectItemId] = useState<string | null>(null);
 
@@ -258,12 +253,9 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
     setSelectedReplaceId(null);
   }
 
-  function recruit(entry: RosterEntry, terminatedRosterId?: string) {
-    setHandOn([...(run.roster.find((r) => r.rosterId === terminatedRosterId)?.equipment ?? [])]);
-    commit(joinEventRecruit(run, entry, terminatedRosterId));
+  function recruit(entry: RosterEntry) {
+    commit(joinEventRecruit(run, entry));
     setResolvedTo(entry.rosterId);
-    setArriving(null);
-    setLeavingId(null);
     onRecruited?.(entry.heroId);
   }
 
@@ -301,8 +293,7 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
 
   function handleRecruitPick(entry: RosterEntry) {
     if (resolvedTo) return;
-    if (run.roster.length < ROSTER_CAP) recruit(entry);
-    else setArriving(entry);
+    recruit(entry);
   }
 
   // A stat shift, and either branch of a gamble, is floored (src/run/events.ts MIN_HP_AFTER_SHIFT).
@@ -336,10 +327,9 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
     if (!outcome) return '';
     if (outcome.kind === 'recruit') {
       if (resolvedTo) {
-        const joined = run.roster.find((r) => r.rosterId === resolvedTo);
+        const joined = heldEntries(run).find((r) => r.rosterId === resolvedTo);
         return joined ? `${heroes[joined.heroId].name} joins the pact.` : '';
       }
-      if (arriving) return `${heroes[arriving.heroId].name} would join, but the roster is full. Whoever leaves takes their gear.`;
       return rolled && rolled.recruits.length > 0 ? '' : 'Nobody answers.';
     }
     if (resolvedHero) {
@@ -369,7 +359,7 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
           eyebrow={event.eyebrow}
           title={event.name}
           art={<img src={eventIcon(event.id)} className="event-art" alt="" draggable={false} />}
-          readoutKey={arrived ? `${picked ?? 'choose'}:${resolvedTo ?? (arriving ? 'leaving' : 'idle')}` : 'arriving'}
+          readoutKey={arrived ? `${picked ?? 'choose'}:${resolvedTo ?? 'idle'}` : 'arriving'}
           readoutLive={!!resolvedTo}
           /* Empty, not undefined, during the beat: NodeHeader reserves the readout's height. */
           readout={arrived ? readout() : ''}
@@ -543,8 +533,8 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
             </div>
           )}
 
-          {/* --- recruit: who joins, then (at the cap) who leaves --- */}
-          {outcome?.kind === 'recruit' && rolled && !arriving && (
+          {/* --- recruit: who joins --- */}
+          {outcome?.kind === 'recruit' && rolled && (
             <HeroPickGrid count={rolled.recruits.length} fill className={arrived ? 'is-waking' : 'is-asleep'}>
               {rolled.recruits.map((entry) => {
                 const hero = heroes[entry.heroId];
@@ -565,27 +555,6 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
               })}
             </HeroPickGrid>
           )}
-          {outcome?.kind === 'recruit' && arriving && (
-            <HeroPickGrid count={run.roster.length} fill columns={3} className="is-waking">
-              {run.roster.map((entry) => {
-                const hero = rosterHeroes[entry.heroId];
-                return (
-                  <HeroPickCard
-                    key={entry.rosterId}
-                    hero={hero}
-                    entry={entry}
-                    selected={leavingId === entry.rosterId}
-                    onActivate={() => setLeavingId(entry.rosterId)}
-                    onPreview={() => setPreviewEntry({ hero, entry })}
-                    ariaLabel={`${hero.name}, level ${levelOf(entry)} — leaves the pact`}
-                    ctaClassName={leavingId === entry.rosterId ? 'is-danger' : undefined}
-                    cta={leavingId === entry.rosterId ? 'Leaves' : 'Dismiss'}
-                  />
-                );
-              })}
-            </HeroPickGrid>
-          )}
-
           {/* --- the hero grid ---
               Three columns, explicitly: the move on offer sits above this grid and takes half the
               stage, so the fill-aware default would pick two and squash the cards past what their
@@ -616,29 +585,8 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
       )}
 
       {/* Disabled through the beat: a live Continue is an invitation to skip it. */}
-      {!swapping && picked !== null && arriving && (
-        <div className="reward-panel-actions moveoffer-actions event-leave-actions">
-          <button
-            className="moveoffer-button moveoffer-decline"
-            onClick={() => {
-              setArriving(null);
-              setLeavingId(null);
-            }}
-          >
-            <span className="moveoffer-label">Back</span>
-            <span className="moveoffer-sub">Nobody leaves</span>
-          </button>
-          <button className="moveoffer-button moveoffer-confirm" disabled={!leavingId} onClick={() => leavingId && recruit(arriving, leavingId)}>
-            <span className="moveoffer-label">Confirm</span>
-            <span className="moveoffer-sub">
-              {leavingId ? `${rosterHeroes[run.roster.find((r) => r.rosterId === leavingId)!.heroId].name} leaves` : 'Choose who leaves'}
-            </span>
-          </button>
-        </div>
-      )}
       {!swapping &&
         picked !== null &&
-        !arriving &&
         (outcome?.kind === 'loot' ? (
           <PlateButton
             disabled={!arrived}
@@ -651,7 +599,7 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
             Back
           </button>
         ) : (
-          <button className="resolve-button" disabled={!arrived || !canContinue} onClick={handOn.length > 0 ? () => onGrantEquipment(handOn) : onContinue}>
+          <button className="resolve-button" disabled={!arrived || !canContinue} onClick={onContinue}>
             Continue
           </button>
         ))}

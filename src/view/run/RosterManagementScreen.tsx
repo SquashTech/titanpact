@@ -8,7 +8,7 @@ import { MAX_ITEM_SLOTS } from '../../run/equipment';
 import { chosenClass } from '../../run/classes';
 import { levelOf, xpProgress } from '../../run/growth';
 import { chosenEvolutionPaths, itemSlotsFor, rosterEntryTypes, formIdFor } from '../../run/progression';
-import type { RunState, RosterEntry } from '../../run/state';
+import { dismissFromReserve, seatFromReserve, ROSTER_CAP, type RunState, type RosterEntry } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
@@ -23,6 +23,7 @@ import { playSfx } from '../../audio/sfx';
 import { moveItem, moveReceiptFor, type MoveReceipt } from '../../run/runProgress';
 import { MergeBurst, type MergeEvent } from './MergeBurst';
 import { MovesLoadoutOverlay } from './MovesLoadoutOverlay';
+import './deckScreen.css';
 
 interface Props {
   run: RunState;
@@ -34,7 +35,8 @@ interface Props {
 type Socket = { rosterId: string; index: number };
 
 /**
- * The Roster: the whole screen given to the squad, six heroes standing in six alcoves with what
+ * The deck screen (docs/seats-and-copies.md §2.4): the six seated over the reserve. Tap a reserve
+ * hero, then a seat, to swap them — the seat's gear stays in the seat. The Roster: the whole screen given to the squad, six heroes standing in six alcoves with what
  * the act has left them — level, HP, form, Mastery — and their sockets underneath. Tap a hero for
  * the full sheet. Tap a piece to lift it, then another hero's socket to move, swap or merge it
  * there (docs/gear-absorption.md §2b); hold a piece for what it does.
@@ -45,6 +47,36 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
   const [lifted, setLifted] = useState<Socket | null>(null);
   const [burst, setBurst] = useState<MergeEvent | null>(null);
   const [editingMoves, setEditingMoves] = useState<string | null>(null);
+  const [benchPick, setBenchPick] = useState<string | null>(null);
+  const [dismissing, setDismissing] = useState(false);
+  const picked = benchPick ? (run.reserve.find((r) => r.rosterId === benchPick) ?? null) : null;
+  const openSeats = Math.max(0, ROSTER_CAP - run.roster.length);
+
+  function pickBench(rosterId: string) {
+    playSfx('ui.pick');
+    setLifted(null);
+    setDismissing(false);
+    setBenchPick(benchPick === rosterId ? null : rosterId);
+  }
+
+  function seat(seatedId?: string) {
+    if (!benchPick || !onRunChange) return;
+    onRunChange(seatFromReserve(run, benchPick, seatedId));
+    setBenchPick(null);
+    playSfx('equip');
+  }
+
+  function dismiss() {
+    if (!benchPick || !onRunChange) return;
+    if (!dismissing) {
+      setDismissing(true);
+      return;
+    }
+    onRunChange(dismissFromReserve(run, benchPick));
+    setBenchPick(null);
+    setDismissing(false);
+    playSfx('ui.back');
+  }
 
   function handleSocket(at: Socket) {
     const heldHere = run.roster.find((r) => r.rosterId === at.rosterId)?.equipment[at.index];
@@ -79,14 +111,15 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
           setViewedItemId(null);
           return;
         }
-        if (lifted) {
+        if (lifted || benchPick) {
           setLifted(null);
+          setBenchPick(null);
           return;
         }
         onClose();
       }}
     >
-      <div className="log-panel roster-sheet" onClick={(e) => { e.stopPropagation(); setLifted(null); }}>
+      <div className={`log-panel roster-sheet${picked ? ' is-seating' : ''}`} onClick={(e) => { e.stopPropagation(); setLifted(null); setBenchPick(null); }}>
         <div className="log-panel-header roster-sheet-header">
           <span>Roster</span>
         </div>
@@ -101,6 +134,7 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
                 entry={entry}
                 relicIds={run.relics}
                 onInspect={() => {
+                  if (picked) return seat(entry.rosterId);
                   playSfx('ui.select');
                   setInspecting({ hero, entry });
                 }}
@@ -112,12 +146,41 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
               />
             );
           })}
+          {picked &&
+            Array.from({ length: openSeats }, (_, i) => (
+              <button key={`open-${i}`} type="button" className="deck-open-seat" onClick={(e) => { e.stopPropagation(); seat(); }} aria-label={`Seat ${rosterHeroes[picked.heroId].name}`} />
+            ))}
         </div>
 
-        {/* The sheet's one way out, pinned to the bottom in thumb reach. */}
-        <button className="resolve-button roster-close-button" onClick={onClose}>
-          Close
-        </button>
+        {run.reserve.length > 0 && (
+          <section className="deck-reserve" onClick={(e) => e.stopPropagation()}>
+            <h4 className="deck-reserve-title">Reserve</h4>
+            <div className="deck-reserve-strip">
+              {run.reserve.map((entry) => (
+                <ReserveCard key={entry.rosterId} entry={entry} selected={benchPick === entry.rosterId} onTap={() => pickBench(entry.rosterId)} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {picked && onRunChange ? (
+          <div className="deck-actions" onClick={(e) => e.stopPropagation()}>
+            <button className="resolve-button deck-action" onClick={() => setInspecting({ hero: rosterHeroes[picked.heroId], entry: picked })}>
+              Info
+            </button>
+            <button className="resolve-button deck-action" onClick={() => setEditingMoves(picked.rosterId)}>
+              Moves
+            </button>
+            <button className={`resolve-button deck-action is-danger${dismissing ? ' is-armed' : ''}`} onClick={dismiss}>
+              {dismissing ? 'Gone for good' : 'Dismiss'}
+            </button>
+          </div>
+        ) : (
+          /* The sheet's one way out, pinned to the bottom in thumb reach. */
+          <button className="resolve-button roster-close-button" onClick={onClose}>
+            Close
+          </button>
+        )}
       </div>
 
       {inspecting && (
@@ -137,6 +200,29 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
         <MovesLoadoutOverlay run={run} rosterId={editingMoves} onRunChange={onRunChange} onClose={() => setEditingMoves(null)} />
       )}
     </div>
+  );
+}
+
+/** A reserve hero: its figure, level and name, the moves dot. Tap to pick it up. */
+function ReserveCard({ entry, selected, onTap }: { entry: RosterEntry; selected: boolean; onTap: () => void }) {
+  const hero = rosterHeroes[entry.heroId];
+  const types = rosterEntryTypes(hero, entry);
+  return (
+    <button
+      type="button"
+      className={`deck-reserve-card${selected ? ' is-selected' : ''}${entry.newMoveIds.length > 0 ? ' is-new' : ''}`}
+      style={{ '--hero-rgb': getTypeColorRgb(types[0]) } as CSSProperties}
+      data-sfx="none"
+      onClick={onTap}
+      aria-label={`${hero.name}, level ${levelOf(entry)}`}
+    >
+      <HeroPortrait heroId={hero.id} pathId={formIdFor(entry)} className="deck-reserve-figure" />
+      <span className="deck-reserve-level">
+        <small>Lv</small>
+        {levelOf(entry)}
+      </span>
+      <span className="deck-reserve-name">{hero.name}</span>
+    </button>
   );
 }
 

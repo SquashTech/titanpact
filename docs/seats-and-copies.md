@@ -1,6 +1,6 @@
 # seats-and-copies.md — Heroes are who, seats are what power
 
-> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); PHASE 1 IN (2026-11-29).** Every number marked
+> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); PHASES 1–2 IN (2026-11-29).** Every number marked
 > *first pass* is a placeholder for playtest. §8 lists the invariants it reverses; until a phase in
 > §10 lands, the rule in force is still the one in `CLAUDE.md`. §9 holds what is still open.
 
@@ -271,7 +271,17 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
    Until the deck screen (phase 2), loadouts are edited from a **Moves** button on each Roster card
    (`MovesLoadoutOverlay`: tap a carried move and a spare to swap), which wears a quiet dot while a
    spare is new. Offers are still spent by being made, so the pool and schedule are unchanged.
-2. **The deck screen** and the reserve.
+2. **The deck screen** and the reserve — **IN (2026-11-29)**. `RunState.roster` is the six seated
+   and `RunState.reserve` everyone else (`heldEntries` both), uncapped. A recruit takes an open seat,
+   else the reserve: **nobody is dismissed to make room**, and the Recruit node's and the event
+   recruit's who-leaves step is deleted. The reserve levels on every won fight (no report line) and
+   learns silently (`run/reserve.ts`): every schedule entry and signature its level reaches is paid on
+   the spot. Mends reach it. The Roster is the deck screen: a reserve strip under the six; tap a
+   reserve hero, then a seat, to swap — **the seat's gear stays in the seat** (an early piece of §3,
+   so a swap never strands items), or an open seat to fill it; Info, Moves and Dismiss sit under it.
+   Dismiss is reserve-only, takes two taps, loses the hero's gear, and bars it from the Recruit node.
+   *Not yet:* a reserve hero that arrives with its Evolution pips evolves when seated (the level-up
+   report's catch-all), not in the reserve.
 3. **Copies**: hero fights with a type pick, the copy after, the copy node, the triple Evolution;
    cut the Elite/Skirmish, the Recruit node and Mastery pips.
 4. **Seats**: items into seats, caps by act, the Hoard; cut sockets, absorption, merges, Gems, Boons,

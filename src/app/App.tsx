@@ -121,7 +121,8 @@ import {
   type Encounter,
 } from '../run/enemyGen';
 import { CHAMPION_LEVEL_BONUS, encounterScaling, enemyLevelFor, enemyLoadoutFor } from '../run/difficulty';
-import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
+import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, levelRandomFor, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
+import { learnReserveMoves } from '../run/reserve';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
 import { encounterKindOf, encounterSeedFor, nodeEncounter } from '../run/encounters';
 import { locations } from '../data/locations';
@@ -922,7 +923,7 @@ export function App() {
     // is what the screen after the fight reads — the roll is destructive, so it cannot be
     // recovered from the roster afterwards.
     const levelled = applySeededEncounterLevels(next, rosterHeroes, levelSeed, encounterXpKind(mapNodeType), mvpEntry?.rosterId);
-    next = levelled.run;
+    next = learnReserveMoves(levelled.run, rosterHeroes, (id) => levelRandomFor(levelSeed + 1, id));
 
     let afterScreen: Screen;
     if (isFinale) {
@@ -1548,7 +1549,6 @@ export function App() {
             setPlayerRun(next);
             setScreen((at) => (at.kind === 'recruitNode' ? { ...at, settled: true } : at));
           }}
-          onGrantEquipment={(itemIds) => handleClaimEquipment(screen.nodeId, itemIds)}
           onContinue={() => handleNodeContinue(screen.nodeId)}
         />
       )}

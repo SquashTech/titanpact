@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { rosterHeroes } from '../../data/content';
 import { moves } from '../../data/moves';
 import { MOVE_CAP, carryMove, formIdFor, isLockedMove, markMovesSeen, swapMove } from '../../run/progression';
-import type { RunState } from '../../run/state';
+import { heldEntries, type RunState } from '../../run/state';
 import { playSfx } from '../../audio/sfx';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -26,7 +26,7 @@ type Pick = { side: 'carried' | 'spare'; id: string };
  * knows. Tap one of each side to swap them; tap a spare while a slot is open to carry it. Free.
  */
 export function MovesLoadoutOverlay({ run, rosterId, onRunChange, onClose }: Props) {
-  const entry = run.roster.find((r) => r.rosterId === rosterId)!;
+  const entry = heldEntries(run).find((r) => r.rosterId === rosterId)!;
   const hero = rosterHeroes[entry.heroId];
   const caster = healCasterForEntry(hero, entry, run.relics);
   const [picked, setPicked] = useState<Pick | null>(null);

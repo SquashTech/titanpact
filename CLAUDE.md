@@ -339,7 +339,7 @@ don't silently override it.
 > **Twofold Heroes**. Its §4 is open and its §5 lists what it reverses; until a phase lands, every
 > rule below stands.
 
-> **A condensing overhaul is SHAPE-DECIDED, PHASE 1 IN: `docs/seats-and-copies.md`** (2026-11-29,
+> **A condensing overhaul is SHAPE-DECIDED, PHASES 1–2 IN: `docs/seats-and-copies.md`** (2026-11-29,
 > per user direction). **Heroes are who, seats are what power.** Hero fights offer enemy types and
 > pay a **copy** of a hero fought; **three copies evolve** (path picked at the merge); a hero knows a
 > list of moves and carries four, learned automatically, edited on a Clash Royale **deck screen** of
@@ -350,6 +350,9 @@ don't silently override it.
 > lands, every rule below stands. **Phase 1 is IN (same day): a learned move is never refused** —
 > past `MOVE_CAP` it is spare (`RosterEntry.spareMoveIds`), swapped in free from the Roster's
 > **Moves** panel or the at-cap box, whose decline is now *Not now*; replace-or-decline is gone.
+> **Phase 2 is IN (same day): the reserve** — `RunState.reserve` holds every hero past the six seated,
+> uncapped; a recruit past six joins it (nobody is dismissed to make room), it levels and learns
+> silently, and the Roster is the deck screen, a swap leaving the seat's gear in the seat.
 
 ---
 

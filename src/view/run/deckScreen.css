@@ -1,0 +1,129 @@
+/* The deck screen's reserve (RosterManagementScreen): a strip under the six seats. */
+.deck-reserve {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 2px 6px;
+}
+
+.deck-reserve-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7a4a16;
+}
+
+.deck-reserve-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+
+.deck-reserve-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.deck-reserve-card {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 72px;
+  padding: 2px 2px 4px;
+  border: 2px solid #0b0a0e;
+  border-radius: 8px;
+  background: linear-gradient(170deg, rgba(var(--hero-rgb, 120, 128, 142), 0.45), rgba(10, 11, 18, 0.85) 70%);
+  color: #f1e6cc;
+  cursor: pointer;
+}
+
+.deck-reserve-card.is-selected {
+  outline: 3px solid #f4d27a;
+  outline-offset: 1px;
+}
+
+.deck-reserve-figure {
+  width: 56px;
+  height: 56px;
+}
+
+.deck-reserve-level {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.deck-reserve-level small {
+  font-size: 8px;
+  margin-right: 1px;
+}
+
+.deck-reserve-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.deck-reserve-card.is-new::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f4d27a;
+  box-shadow: 0 0 0 2px #0b0a0e, 0 0 6px rgba(244, 210, 122, 0.8);
+}
+
+/* While a reserve hero is picked up, every seat answers a tap. */
+.roster-sheet.is-seating .roster-sheet-alcove {
+  outline: 2px dashed #f4d27a;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.deck-open-seat {
+  min-height: 96px;
+  border: 2px dashed #f4d27a;
+  border-radius: 8px;
+  background: rgba(244, 210, 122, 0.08);
+  cursor: pointer;
+}
+
+.deck-actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.resolve-button.deck-action {
+  --cta-rgb: 150, 160, 180;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  margin: 8px 0 10px;
+  padding: 11px 4px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resolve-button.deck-action.is-danger {
+  --cta-rgb: 214, 84, 66;
+}
+
+.resolve-button.deck-action.is-danger.is-armed {
+  --cta-rgb: 178, 34, 34;
+}

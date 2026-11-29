@@ -26,7 +26,7 @@ import { GEM_CACHE_COUNT, SCRIBE_GEMS, placeGem, rollGemDrop, rollGems, type Gem
 import { campBundle, rollCampDoors, rollCampGear, rollCampGemShelf, type CampPiece } from '../../src/run/camp';
 import { anyMasteryEligible } from '../../src/run/mastery';
 
-import { createRunState, createRosterEntry, addRosterEntry, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
+import { createRunState, createRosterEntry, addRosterEntry, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
 import { patrons } from '../../src/data/patrons';
 import { rollFittingGear } from '../../src/data/equipment';
 import { RARITY_ORDER, type EquipmentRarity } from '../../src/run/equipment';
@@ -40,6 +40,7 @@ import { actOneLocationFor, locationForAct, locationPool, seatNextLocation } fro
 import { locations } from '../../src/data/locations';
 import { encounterScaling, enemyLoadoutFor } from '../../src/run/difficulty';
 import { MAX_XP, MVP_XP_SHARE, encounterXpKind, grantEncounterLevels, grantXp, levelOf, MAX_LEVEL, xpForEncounter } from '../../src/run/growth';
+import { learnReserveMoves } from '../../src/run/reserve';
 import { libraryRows } from '../../src/run/deck';
 import { generateFinaleEncounter, type Encounter, type EncounterNodeType } from '../../src/run/enemyGen';
 import { pickSquad, requiredSquadSize, STANDARD_SQUAD_SIZE, type Squad } from '../../src/run/squad';
@@ -388,7 +389,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
       run = { ...run, encountersWon: run.encountersWon + 1 };
       // Automatic and roster-wide, benched heroes included (src/run/growth.ts); the payoffs are the
       // schedule (docs/xp-overhaul.md §4). The report itself is on the fight result, not a screen.
-      run = grantEncounterLevels(run, rosterHeroes, rng, encounterXpKind(node.type));
+      run = learnReserveMoves(grantEncounterLevels(run, rosterHeroes, rng, encounterXpKind(node.type)), rosterHeroes, () => rng);
       run = paySchedule(run, rng, record);
       record.encountersWon = run.encountersWon;
 
@@ -713,7 +714,7 @@ function resolveRecruit(run: RunState, locationId: string, rng: Rng, record: Run
   const weakest = policy.byPower(run.roster)[run.roster.length - 1];
   if (policy.powerScore(best) <= policy.powerScore(weakest)) return run;
   record.recruitsBySource.recruitReplacing = (record.recruitsBySource.recruitReplacing ?? 0) + 1;
-  return joinEventRecruit(run, best, weakest.rosterId);
+  return seatFromReserve(joinEventRecruit(run, best), best.rosterId, weakest.rosterId);
 }
 
 /**

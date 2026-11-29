@@ -93,5 +93,6 @@ export function recordWounds(run: RunState, state: CombatState, side: Side, hero
 
 /** The whole roster made whole, the downed stood up — the act's end, the Rest seat, the Camp's Mend. */
 export function mendRoster(run: RunState): RunState {
-  return { ...run, roster: run.roster.map((entry) => (isWounded(entry) ? { ...entry, wounds: 0, manaSpent: 0, down: false } : entry)) };
+  const mend = (entry: RosterEntry) => (isWounded(entry) ? { ...entry, wounds: 0, manaSpent: 0, down: false } : entry);
+  return { ...run, roster: run.roster.map(mend), reserve: run.reserve.map(mend) };
 }

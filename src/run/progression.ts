@@ -205,14 +205,16 @@ export function applyEvolutionMoves(
 
 export class ProgressionError extends Error {}
 
+// Seated or in the reserve: a hero's moves are its own wherever it sits.
 function requireEntry(run: RunState, rosterId: string): RosterEntry {
-  const entry = run.roster.find((r) => r.rosterId === rosterId);
+  const entry = run.roster.find((r) => r.rosterId === rosterId) ?? run.reserve.find((r) => r.rosterId === rosterId);
   if (!entry) throw new ProgressionError(`${rosterId} is not on the roster`);
   return entry;
 }
 
 function replaceEntry(run: RunState, rosterId: string, next: RosterEntry): RunState {
-  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? next : r)) };
+  const swap = (list: RosterEntry[]) => list.map((r) => (r.rosterId === rosterId ? next : r));
+  return { ...run, roster: swap(run.roster), reserve: swap(run.reserve) };
 }
 
 function withOffers(entry: RosterEntry, moveIds: readonly string[]): readonly string[] {

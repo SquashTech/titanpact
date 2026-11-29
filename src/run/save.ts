@@ -471,8 +471,11 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
   const decodedRoster = value.roster.map((entry, at) => decodeRosterEntry(entry, index, `roster[${at}]`));
   // A file written while the companion (deleted 2026-11-09) stood on the roster: it leaves it.
   const roster = decodedRoster.filter((entry) => !spawnPosition(entry.heroId));
+  // Absent on a file written before the reserve.
+  if (value.reserve !== undefined && !Array.isArray(value.reserve)) reject('run.reserve is not a list');
+  const reserve = ((value.reserve ?? []) as unknown[]).map((entry, at) => decodeRosterEntry(entry, index, `reserve[${at}]`));
   const seen = new Set<string>();
-  for (const entry of roster) {
+  for (const entry of [...roster, ...reserve]) {
     if (seen.has(entry.rosterId)) reject(`run.roster repeats rosterId "${entry.rosterId}"`);
     seen.add(entry.rosterId);
   }
@@ -514,6 +517,7 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
 
   return {
     roster,
+    reserve,
     relics: requireIds(value.relics, index.relicIds, 'run.relics'),
     ...(departedHeroIds.length > 0 ? { departedHeroIds } : {}),
     consumables,

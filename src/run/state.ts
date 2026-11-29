@@ -141,7 +141,10 @@ export interface BrokenSeal {
 }
 
 export interface RunState {
+  /** The seated six: the heroes that fight (docs/seats-and-copies.md §2.4). */
   roster: RosterEntry[];
+  /** Every other hero the run holds. Uncapped; it levels and learns with the seated, and never fights. */
+  reserve: RosterEntry[];
   /** Owned relic ids — duplicates stack. */
   relics: string[];
   /** Heroes dismissed from the roster this run: the Recruit node never rolls them again (run/recruitNode.ts). */
@@ -184,6 +187,7 @@ export interface RunState {
 export function createRunState(cycle = 1): RunState {
   return {
     roster: [],
+    reserve: [],
     relics: [],
     consumables: { ...STARTING_CONSUMABLES },
     map: null,
@@ -232,6 +236,57 @@ export function createRosterEntry(rosterId: string, heroId: string, startingMove
     down: false,
     blessed: false,
   };
+}
+
+/** The seated and the reserve together — every hero the run holds. */
+export function heldEntries(run: Pick<RunState, 'roster' | 'reserve'>): RosterEntry[] {
+  return [...run.roster, ...run.reserve];
+}
+
+/** The fewest a side may seat — doubles leads two. */
+export const MIN_SEATED = 2;
+
+/** A hero joins a seat while one is open, else the reserve. */
+export function joinRun(run: RunState, entry: RosterEntry): RunState {
+  if (heldEntries(run).some((r) => r.rosterId === entry.rosterId)) throw new Error(`rosterId ${entry.rosterId} already exists`);
+  return run.roster.length < ROSTER_CAP ? { ...run, roster: [...run.roster, entry] } : { ...run, reserve: [...run.reserve, entry] };
+}
+
+/**
+ * Seat a reserve hero: into an open seat, or in place of `seatedId`, who goes to the reserve in its
+ * place. The seat's gear stays in the seat (docs/seats-and-copies.md §3).
+ */
+export function seatFromReserve(run: RunState, reserveId: string, seatedId?: string): RunState {
+  const incoming = run.reserve.find((r) => r.rosterId === reserveId);
+  if (!incoming) throw new Error(`${reserveId} is not in the reserve`);
+  if (!seatedId) {
+    if (run.roster.length >= ROSTER_CAP) throw new RosterFullError('Every seat is taken');
+    return { ...run, roster: [...run.roster, incoming], reserve: run.reserve.filter((r) => r.rosterId !== reserveId) };
+  }
+  const outgoing = run.roster.find((r) => r.rosterId === seatedId);
+  if (!outgoing) throw new Error(`${seatedId} is not seated`);
+  const seated = { ...incoming, equipment: outgoing.equipment };
+  const benched = { ...outgoing, equipment: incoming.equipment };
+  return {
+    ...run,
+    roster: run.roster.map((r) => (r.rosterId === seatedId ? seated : r)),
+    reserve: run.reserve.map((r) => (r.rosterId === reserveId ? benched : r)),
+  };
+}
+
+/** Send a seated hero to the reserve without a replacement, its gear with it. Never below MIN_SEATED. */
+export function sendToReserve(run: RunState, rosterId: string): RunState {
+  const entry = run.roster.find((r) => r.rosterId === rosterId);
+  if (!entry) throw new Error(`${rosterId} is not seated`);
+  if (run.roster.length <= MIN_SEATED) throw new Error(`At least ${MIN_SEATED} heroes stay seated`);
+  return { ...run, roster: run.roster.filter((r) => r.rosterId !== rosterId), reserve: [...run.reserve, entry] };
+}
+
+/** Dismissed for good, with whatever it holds. Only from the reserve. */
+export function dismissFromReserve(run: RunState, reserveId: string): RunState {
+  const entry = run.reserve.find((r) => r.rosterId === reserveId);
+  if (!entry) throw new Error(`${reserveId} is not in the reserve`);
+  return { ...run, reserve: run.reserve.filter((r) => r.rosterId !== reserveId), departedHeroIds: [...(run.departedHeroIds ?? []), entry.heroId] };
 }
 
 export class RosterFullError extends Error {}

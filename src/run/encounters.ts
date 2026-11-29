@@ -11,7 +11,7 @@ import type { HeroDefinition, TypeId } from '../engine/content';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import type { LocationDefinition } from '../data/locations';
 import { encountersBeforeRow, type MapNode, type MapNodeType, type RunMap } from './map';
-import type { RunState } from './state';
+import { heldEntries, type RunState } from './state';
 import type { ProgressionTable } from './progression';
 import { rosterEntryTypes } from './progression';
 import { championGradeFor, encounterScaling, encounterHeroCountOverride, eliteExtraEnemiesFor, enemyLoadoutFor, guardianEscortCount } from './difficulty';
@@ -78,7 +78,7 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
   const pool = type === 'boss' ? guardianEscortPool(location, run.actNumber) : heroes;
   // A hero on the roster never stands on the other side. Passed unconditionally: enemy and hero ids
   // never collide, so it is inert on a mob pool.
-  const excludeHeroIds = run.roster.map((r) => r.heroId);
+  const excludeHeroIds = heldEntries(run).map((r) => r.heroId);
   // From Cycle II the Guardians wake (run/cycles.ts): the escorts climb with the act, the champion wears its Mark.
   const woken = type === 'boss' && guardiansWake(run);
   const standardCount = encounterKind === 'boss' ? (woken ? wokenEscortCount(run.actNumber) : guardianEscortCount(run.actNumber)) : 4;
