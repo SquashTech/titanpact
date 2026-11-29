@@ -186,6 +186,8 @@ export function slotEntry(content: ConstructedContent, slot: TeamSlot): RosterEn
   return {
     ...evolved,
     unlockedMoveIds: [...slot.moveIds],
+    spareMoveIds: [],
+    newMoveIds: [],
     offeredMoveIds: [],
     equipment: [...slot.itemIds],
     gems: slotGems(hero, evolved, slot),

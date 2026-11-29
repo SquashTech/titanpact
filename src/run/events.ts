@@ -15,7 +15,7 @@ import {
 } from '../data/events';
 import { curses } from '../data/curses';
 import { curseOf, curseTurnOwed } from './curse';
-import { grantMove, MOVE_CAP } from './progression';
+import { grantMove } from './progression';
 import type { RosterEntry, RunState } from './state';
 import { addRosterEntry, createRosterEntry, replaceRosterEntry, ROSTER_CAP } from './state';
 import { mergeStatMods } from './statMods';
@@ -166,19 +166,15 @@ export function grantEventPassive(
 }
 
 /**
- * The Turn (data/curses.ts): the hero becomes the curse, and its move is taught — below MOVE_CAP it
- * simply lands, at it only with `replaceMoveId` (no replace is the decline, and the Turn lands
- * anyway). A move already held is not taught twice.
+ * The Turn (data/curses.ts): the hero becomes the curse, and its move is learned — carried while
+ * there is room, else spare unless `replaceMoveId` swaps it in.
  */
 export function turnCurse(run: RunState, rosterId: string, replaceMoveId?: string): RunState {
   const entry = requireEntry(run, rosterId);
   const curse = curseOf(entry);
   if (!curse) throw new RunEventError(`${rosterId} carries no curse`);
   let next = run;
-  if (!entry.unlockedMoveIds.includes(curse.moveId)) {
-    if (entry.unlockedMoveIds.length < MOVE_CAP) next = grantMove(next, rosterId, curse.moveId);
-    else if (replaceMoveId) next = grantMove(next, rosterId, curse.moveId, replaceMoveId);
-  }
+  if (!entry.unlockedMoveIds.includes(curse.moveId)) next = grantMove(next, rosterId, curse.moveId, replaceMoveId);
   const turned: RosterEntry = { ...requireEntry(next, rosterId), curseTurned: true };
   return { ...next, roster: next.roster.map((r) => (r.rosterId === rosterId ? turned : r)) };
 }

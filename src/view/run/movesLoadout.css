@@ -1,0 +1,82 @@
+/* One hero's moves: the four carried over the spares (MovesLoadoutOverlay). */
+.log-panel.moves-loadout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 420px);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.moves-loadout-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.moves-loadout-head h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.moves-loadout-portrait {
+  width: 48px;
+  height: 48px;
+}
+
+.moves-loadout-title {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7a4a16;
+}
+
+.moves-loadout-open {
+  min-height: 52px;
+  border: 1px dashed rgba(226, 184, 98, 0.35);
+  border-radius: 8px;
+}
+
+/* The quiet mark on a spare the player has not seen yet. */
+.moves-loadout-new,
+.roster-sheet-moves.is-new::after {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f4d27a;
+  box-shadow: 0 0 0 2px #0b0a0e, 0 0 6px rgba(244, 210, 122, 0.8);
+}
+
+.moves-loadout-close {
+  margin-top: 4px;
+}
+
+/* The Roster card's way in, at the end of the name's line. */
+.roster-sheet-moves {
+  position: absolute;
+  bottom: -23px;
+  right: 2px;
+  overflow: visible;
+  z-index: 2;
+  padding: 3px 8px;
+  border: 2px solid #0b0a0e;
+  border-radius: 6px;
+  background: #3a3046;
+  color: #f1e6cc;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.roster-sheet-moves.is-new::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}

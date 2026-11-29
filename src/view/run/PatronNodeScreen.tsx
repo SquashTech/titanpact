@@ -9,7 +9,7 @@ import type { HeroDefinition } from '../../engine/content';
 import { moveForPrimaryType } from '../../engine/state';
 import { grantEventPassive } from '../../run/events';
 import { levelOf } from '../../run/growth';
-import { MOVE_CAP, formIdFor, grantMove } from '../../run/progression';
+import { MOVE_CAP, formIdFor, grantMove, knownMoveIds } from '../../run/progression';
 import {
   CAPSTONE_TRUST,
   fittedRarity,
@@ -446,7 +446,7 @@ function PatronStepView({ run, patronId, step, seed, keeper, style, onDone }: St
     let next = markStudent(run, rosterId);
     if (step.kind === 'move') {
       setOverflow(null);
-      // Declined at a full kit, or already known: the student is still the student, and nothing is revealed.
+      // Already known: the student is still the student, and nothing is revealed.
       if (!learn) return onDone(next);
       next = grantMove(next, rosterId, step.moveId, replaceMoveId);
       setLanded(next);
@@ -460,7 +460,7 @@ function PatronStepView({ run, patronId, step, seed, keeper, style, onDone }: St
   };
   const start = (rosterId: string) => {
     const entry = run.roster.find((r) => r.rosterId === rosterId)!;
-    if (step.kind === 'move' && entry.unlockedMoveIds.includes(step.moveId)) return teach(rosterId, undefined, false);
+    if (step.kind === 'move' && knownMoveIds(entry).includes(step.moveId)) return teach(rosterId, undefined, false);
     if (step.kind === 'move' && entry.unlockedMoveIds.length >= MOVE_CAP) return setOverflow(rosterId);
     teach(rosterId);
   };
@@ -473,7 +473,7 @@ function PatronStepView({ run, patronId, step, seed, keeper, style, onDone }: St
         entry={entry}
         moveId={step.moveId}
         eyebrow={`${patron.title} teaches a move — your kit is full`}
-        onResolve={(replaceMoveId, learn) => teach(overflow, learn ? (replaceMoveId ?? undefined) : undefined, learn && !!replaceMoveId)}
+        onResolve={(replaceMoveId, learn) => teach(overflow, learn ? (replaceMoveId ?? undefined) : undefined)}
       />
     );
   }

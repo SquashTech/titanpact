@@ -27,6 +27,10 @@ export interface RosterEntry {
   equipment: EquipmentLoadout;
   /** Starts as a copy of HeroDefinition.moveIds; grows via progression.ts. */
   unlockedMoveIds: string[];
+  /** Learned and not carried: the rest of the known list (progression.ts knownMoveIds), swapped in from the Roster or the level-up report. */
+  spareMoveIds: readonly string[];
+  /** Spare moves the player has not looked at yet — the card's quiet mark. */
+  newMoveIds: readonly string[];
   /**
    * Every move already offered to this hero — taught, declined, or taught and later swapped
    * away. levelUpMovePool filters these out: an offer is spent by being made, not by being taken.
@@ -203,6 +207,8 @@ export function createRosterEntry(rosterId: string, heroId: string, startingMove
     heroId,
     equipment: createEmptyLoadout(),
     unlockedMoveIds: [...startingMoveIds],
+    spareMoveIds: [],
+    newMoveIds: [],
     offeredMoveIds: [],
     xp: xpForLevel(1),
     chosenPathIds: [],

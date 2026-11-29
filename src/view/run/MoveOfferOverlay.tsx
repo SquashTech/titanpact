@@ -52,15 +52,15 @@ interface Props {
   moveId: string;
   /** Line above the card — what bought this offer. */
   eyebrow: string;
-  /** `null` declines. The move is already burned from the pool either way; the caller owns that. */
+  /** The move is already learned and spare; `learn` with a move swaps it in, anything else keeps the loadout. */
   onResolve: (replaceMoveId: string | null, learn: boolean) => void;
   /** The hero's own signature (docs/mastery.md §5): the same question, dressed as the event it is. */
   signature?: boolean;
 }
 
 /**
- * One move, offered to one hero: learn it, or decline. At `MOVE_CAP` the offer grows a second
- * question — which of the four goes — and the confirm waits on an answer to it.
+ * A move learned by a hero whose loadout is full: swap it in for one of the four, or keep it
+ * spare (docs/seats-and-copies.md §2.5). Skipping costs nothing — it can be swapped in on the Roster.
  *
  * Its own component rather than LevelUpScreen's, which is a full-screen stage and only ever
  * handles the at-cap half. This is the shape a Mastery Scroll needs (docs/growth-overhaul.md §4),
@@ -112,7 +112,7 @@ export function MoveOfferOverlay({ run, entry, moveId, eyebrow, onResolve, signa
         {atCap && (
           <>
             <div className="offer-swap-arrow" aria-hidden="true">
-              ↓ replaces one of
+              ↓ swap in for
             </div>
             <div className="move-list offer-replace-list">
               {replaceableMoveIds(entry.unlockedMoveIds).map((id) => (
@@ -134,7 +134,7 @@ export function MoveOfferOverlay({ run, entry, moveId, eyebrow, onResolve, signa
             <span className="moveoffer-icon" aria-hidden="true">
               ✕
             </span>
-            <span className="moveoffer-label">{atCap ? 'Keep moveset' : 'Decline'}</span>
+            <span className="moveoffer-label">Not now</span>
           </button>
           <button
             className="moveoffer-button moveoffer-confirm"
@@ -145,9 +145,9 @@ export function MoveOfferOverlay({ run, entry, moveId, eyebrow, onResolve, signa
             <span className="moveoffer-icon" aria-hidden="true">
               ✓
             </span>
-            <span className="moveoffer-label">Learn</span>
+            <span className="moveoffer-label">Swap in</span>
             <span className="moveoffer-sub">
-              {atCap ? (selectedReplaceId ? `Replace ${moves[selectedReplaceId].name}` : 'Pick a move first') : moves[moveId].name}
+              {atCap ? (selectedReplaceId ? `For ${moves[selectedReplaceId].name}` : 'Pick a move first') : moves[moveId].name}
             </span>
           </button>
         </div>

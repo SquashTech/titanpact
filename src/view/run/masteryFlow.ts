@@ -110,8 +110,7 @@ export function useMasteryFlow(run: RunState, onRunChange: (next: RunState) => v
     const entry = run.roster.find((r) => r.rosterId === evolving.rosterId);
     const path = evolving.node.paths.find((p) => p.id === pathId);
     if (!entry || !path) return;
-    // Read BEFORE the choice lands: the path's moves that MOVE_CAP refused become the same
-    // replace-or-decline offer a level makes, one at a time.
+    // Read BEFORE the choice lands: the path's moves the loadout had no room for, each offered as a swap.
     const refused = applyEvolutionMoves(entry.unlockedMoveIds, path.unlocksMoveIds).overflow;
     const next = chooseEvolutionPath(run, progressionTable, heroes, entry.rosterId, pathId);
     setEvolving(null);
@@ -122,7 +121,8 @@ export function useMasteryFlow(run: RunState, onRunChange: (next: RunState) => v
   function resolveOverflow(replaceMoveId: string | null, learn: boolean) {
     if (!overflow) return;
     const [moveId, ...rest] = overflow.queue;
-    const next = learn ? grantOfferedMove(run, overflow.rosterId, moveId, replaceMoveId ?? undefined) : run;
+    // Learned either way; a pick swaps it in.
+    const next = grantOfferedMove(run, overflow.rosterId, moveId, learn ? (replaceMoveId ?? undefined) : undefined);
     onRunChange(next);
     setOverflow(rest.length > 0 ? { ...overflow, queue: rest } : null);
     // A Turn's move was the first thing its pip owed; the Evolution the same pip opened comes next.

@@ -270,6 +270,7 @@ test('progression: an offer is spent by being MADE — declined or swapped away,
   const taught = grantOfferedMove(declined, 'cinderKnight', 'firebrand');
   const dropped = grantOfferedMove(taught, 'cinderKnight', 'heavyBlow', 'firebrand');
   assert.ok(!dropped.roster[0].unlockedMoveIds.includes('firebrand'));
+  assert.ok(dropped.roster[0].spareMoveIds.includes('firebrand'), 'swapped away, it is still known');
   assert.ok(!poolAtTop(dropped.roster[0]).includes('firebrand'));
 
   // Re-offering an already-spent move is a no-op, not a duplicate entry.

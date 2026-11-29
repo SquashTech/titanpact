@@ -19,7 +19,7 @@ export interface ClassDefinition {
   name: string;
   /** Documentation of intent ("differ in kind") — the Academy offered one of each. */
   kind: ClassKind;
-  /** Granted outright on the choice, replace-or-decline at MOVE_CAP exactly as an Evolution's grant. */
+  /** Learned on the choice; past MOVE_CAP it is spare and offered as a swap, exactly as an Evolution's grant. */
   grantsMoveId?: string;
   /** In the passive catalog under the same id (data/passives.ts folds classPassives in). */
   grantsPassiveId?: PassiveId;
@@ -92,11 +92,7 @@ export function grantClass(
     roster: run.roster.map((r) => (r.rosterId === rosterId ? { ...r, classId, classPassiveId: cls.grantsPassiveId ?? null } : r)),
   };
   const moveId = cls.grantsMoveId;
-  if (moveId && !entry.unlockedMoveIds.includes(moveId)) {
-    const room = entry.unlockedMoveIds.length < MOVE_CAP;
-    if (room) next = grantMove(next, rosterId, moveId);
-    else if (replaceMoveId) next = grantMove(next, rosterId, moveId, replaceMoveId);
-  }
+  if (moveId && !entry.unlockedMoveIds.includes(moveId)) next = grantMove(next, rosterId, moveId, replaceMoveId);
   return next;
 }
 

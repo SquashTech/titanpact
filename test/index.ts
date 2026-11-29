@@ -69,6 +69,7 @@ import './finale.test';
 import './events.test';
 import './eventVocabulary.test';
 import './metamorphic.test';
+import './knownMoves.test';
 import './werewolf.test';
 import './ai.test';
 import './save.test';

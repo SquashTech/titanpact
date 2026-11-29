@@ -6,7 +6,7 @@ import { moves } from '../../data/moves';
 import { progressionTable } from '../../data/progression';
 import type { HeroDefinition, MoveTier } from '../../engine/content';
 import type { RosterEntry, RunState } from '../../run/state';
-import { grantOfferedMove, MOVE_CAP } from '../../run/progression';
+import { grantOfferedMove, MOVE_CAP, swapMove } from '../../run/progression';
 import { tutorMovePool } from '../../run/tutor';
 import { HeroPickCard, HeroPickGrid } from '../shared/HeroPickCard';
 import { MoveButtonReplica } from '../shared/MoveTile';
@@ -64,18 +64,13 @@ export function TutorNodeScreen({ run, onRunChange, onContinue }: Props) {
     if (!student || !chosen) return;
     playSfx('class.learn');
     const learned = student.unlockedMoveIds.length < MOVE_CAP;
-    if (learned) onRunChange(grantOfferedMove(run, student.rosterId, chosen));
+    onRunChange(grantOfferedMove(run, student.rosterId, chosen));
     setLesson({ rosterId: student.rosterId, moveId: chosen, learned });
   }
 
   function resolve(replaceMoveId: string | null, learn: boolean) {
     if (!lesson) return;
-    if (!learn) {
-      // Not spent: back to the list to choose again.
-      setLesson(null);
-      return;
-    }
-    onRunChange(grantOfferedMove(run, lesson.rosterId, lesson.moveId, replaceMoveId ?? undefined));
+    if (learn && replaceMoveId) onRunChange(swapMove(run, lesson.rosterId, replaceMoveId, lesson.moveId));
     onContinue();
   }
 

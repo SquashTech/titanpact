@@ -4,7 +4,7 @@ import { moves } from '../../data/moves';
 import { progressionTable } from '../../data/progression';
 import type { RunState } from '../../run/state';
 import type { LevelUpQuestion } from '../../run/resume';
-import { MOVE_CAP, availableEvolution, grantOfferedMove, levelMovePool, pendingScheduleEntry, pendingSignature, recordMoveOffer, takeScheduleEntry } from '../../run/progression';
+import { MOVE_CAP, availableEvolution, grantOfferedMove, levelMovePool, pendingScheduleEntry, pendingSignature, swapMove, takeScheduleEntry } from '../../run/progression';
 import { curseTurnOwed } from '../../run/curse';
 import { playSfx } from '../../audio/sfx';
 import { seededRandom } from '../shared/seededRandom';
@@ -13,8 +13,8 @@ import { useMasteryFlow, type MasteryFlow } from './masteryFlow';
 export type { Evolving, Mastered, Overflow } from './masteryFlow';
 
 /**
- * What a schedule entry has raised. Below the cap the move is already LEARNED and the box only
- * says so; at the cap it is still a question — which of the four goes.
+ * What a schedule entry has raised. The move is LEARNED either way: below the cap it is carried and
+ * the box only says so; at it the move is spare and the box offers to swap it in.
  */
 export interface ScheduleOffer {
   rosterId: string;
@@ -22,10 +22,7 @@ export interface ScheduleOffer {
   learned: boolean;
 }
 
-/**
- * The signature a level has reached (docs/mastery.md §5): the hero's own move, guaranteed. Below
- * the cap it is already LEARNED and the box celebrates it; at the cap it is still a question.
- */
+/** The signature a level has reached (docs/mastery.md §5): the hero's own move, guaranteed, learned as an offer is. */
 export interface SignatureOffer {
   rosterId: string;
   moveId: string;
@@ -35,8 +32,8 @@ export interface SignatureOffer {
 /**
  * What the level-up report is paying out, one hero at a time (docs/xp-overhaul.md §4): a hero
  * whose level has reached a schedule entry takes it here — an offer rolled from the band the
- * level opened, or the hero's signature at its `signatureLevel` — the same decision kind, a move
- * offer, only never rolled. The report carries exactly one decision kind and must not gain a second. What
+ * level opened, or the hero's signature at its `signatureLevel`. Both are learned on the spot; the
+ * report asks nothing but whether to swap a spare in, which costs nothing to skip. What
  * Mastery owes a hero (masteryFlow.ts) is raised on the Scroll node that paid the pip; the
  * report raises it only as the catch-all — a hire that arrived past the pip unevolved.
  */
@@ -72,6 +69,12 @@ export interface LevelUpMemory {
   onTaken: (taken: string[]) => void;
   asking: LevelUpQuestion | null;
   onAsking: (asking: LevelUpQuestion | null) => void;
+}
+
+/** The swap the box offers — a no-op if a reload already carried the move. */
+function swapIfSpare(run: RunState, rosterId: string, carriedId: string, spareId: string): RunState {
+  const entry = run.roster.find((r) => r.rosterId === rosterId);
+  return entry?.spareMoveIds.includes(spareId) ? swapMove(run, rosterId, carriedId, spareId) : run;
 }
 
 /** The kept question, unless its move has landed since. */
@@ -115,25 +118,20 @@ export function useLevelUpFlow(run: RunState, onRunChange: (next: RunState) => v
     }
     // Seeded per entry, so a reload offers the move this entry rolled.
     const moveId = pool[Math.floor(seededRandom(memory.seed, `${rosterId}:${current.scheduleTaken}`)() * pool.length)];
-    // The offer is spent by being MADE — declining still burns it (docs/leveling-and-ranks.md).
-    next = recordMoveOffer(next, rosterId, [moveId]);
-    // Room in the kit: the move simply lands (2026-09-10, per user direction). "Learn or decline"
-    // was a question with one sane answer. At the cap the question is real, and it is still asked.
+    // Learned on the spot (docs/seats-and-copies.md §2.5): carried while there is room, else spare.
+    next = grantOfferedMove(next, rosterId, moveId);
     const learned = current.unlockedMoveIds.length < MOVE_CAP;
-    if (learned) next = grantOfferedMove(next, rosterId, moveId);
     onRunChange(next);
     playSfx('scroll.spend');
     setOffer({ rosterId, moveId, learned });
     return true;
   }
 
-  /** The signature, taught: spent by being made, as any offer is; below the cap it simply lands. */
+  /** The signature, learned as an offer is. */
   function raiseSignature(rosterId: string, moveId: string) {
     const current = run.roster.find((r) => r.rosterId === rosterId)!;
-    let next = recordMoveOffer(run, rosterId, [moveId]);
     const learned = current.unlockedMoveIds.length < MOVE_CAP;
-    if (learned) next = grantOfferedMove(next, rosterId, moveId);
-    onRunChange(next);
+    onRunChange(grantOfferedMove(run, rosterId, moveId));
     // No sound here: SignatureBox plays its own fanfare as it mounts.
     setSignature({ rosterId, moveId, learned });
   }
@@ -162,13 +160,13 @@ export function useLevelUpFlow(run: RunState, onRunChange: (next: RunState) => v
 
   function resolveOffer(replaceMoveId: string | null, learn: boolean) {
     if (!offer) return;
-    if (learn) onRunChange(grantOfferedMove(run, offer.rosterId, offer.moveId, replaceMoveId ?? undefined));
+    if (learn && replaceMoveId) onRunChange(swapIfSpare(run, offer.rosterId, replaceMoveId, offer.moveId));
     setOffer(null);
   }
 
   function resolveSignature(replaceMoveId: string | null, learn: boolean) {
     if (!signature) return;
-    if (learn) onRunChange(grantOfferedMove(run, signature.rosterId, signature.moveId, replaceMoveId ?? undefined));
+    if (learn && replaceMoveId) onRunChange(swapIfSpare(run, signature.rosterId, replaceMoveId, signature.moveId));
     setSignature(null);
   }
 

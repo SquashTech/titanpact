@@ -346,6 +346,9 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
     heroId: value.heroId,
     equipment: decodeLoadout(value.equipment, index, `${label}.equipment`),
     unlockedMoveIds: requireIds(value.unlockedMoveIds, index.moveIds, `${label}.unlockedMoveIds`),
+    // Absent on a file written before the known list: nothing was kept spare.
+    spareMoveIds: requireIds(value.spareMoveIds ?? [], index.moveIds, `${label}.spareMoveIds`),
+    newMoveIds: requireIds(value.newMoveIds ?? [], index.moveIds, `${label}.newMoveIds`),
     // Absent on saves written before the offer pool existed; an empty list is the honest default.
     offeredMoveIds: requireIds(value.offeredMoveIds ?? [], index.moveIds, `${label}.offeredMoveIds`),
     xp: value.xp,

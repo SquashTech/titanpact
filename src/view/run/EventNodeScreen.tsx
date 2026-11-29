@@ -324,7 +324,7 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
       return 'Learned';
     }
     if (blocked) return 'Too frail';
-    if (outcome?.kind === 'learnMove') return entry.unlockedMoveIds.length >= MOVE_CAP ? 'Replace…' : 'Teach';
+    if (outcome?.kind === 'learnMove') return 'Teach';
     if (outcome?.kind === 'statShift') return 'Trade';
     if (outcome?.kind === 'gamble') return 'Risk it';
     if (outcome?.kind === 'curse') return curseTurnsOnBite(entry, outcome.curseId) ? 'Turns now' : 'Choose';
@@ -462,14 +462,14 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
           <div className="stage-centered">
             <div className="reward-panel">
               <p className="offer-hero-sub">
-                {rosterHeroes[swappingEntry.heroId].name} already knows {MOVE_CAP} moves — pick one to replace, or go back.
+                {rosterHeroes[swappingEntry.heroId].name} carries {MOVE_CAP} moves
               </p>
               <OfferMoveTitle type={offeredMove.type}>Offered by the event</OfferMoveTitle>
               <div className="offer-move-highlight" style={{ '--offer-rgb': getTypeColorRgb(offeredMove.type) } as CSSProperties}>
                 <MoveDetailCard move={offeredMove} caster={swappingCaster} />
               </div>
               <div className="offer-swap-arrow" aria-hidden="true">
-                ↓ replaces one of
+                ↓ swap in for
               </div>
               <div className="move-list offer-replace-list">
                 {replaceableMoveIds(swappingEntry.unlockedMoveIds).map((moveId) => (
@@ -499,14 +499,13 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
                 <button
                   className="moveoffer-button moveoffer-confirm"
                   style={{ '--offer-rgb': getTypeColorRgb(offeredMove.type) } as CSSProperties}
-                  disabled={!selectedReplaceId}
-                  onClick={() => selectedReplaceId && teach(swappingEntry.rosterId, selectedReplaceId)}
+                  onClick={() => teach(swappingEntry.rosterId, selectedReplaceId ?? undefined)}
                 >
                   <span className="moveoffer-icon" aria-hidden="true">
                     ✓
                   </span>
-                  <span className="moveoffer-label">Replace</span>
-                  <span className="moveoffer-sub">{selectedReplaceId ? moves[selectedReplaceId].name : 'Select a move'}</span>
+                  <span className="moveoffer-label">Learn</span>
+                  <span className="moveoffer-sub">{selectedReplaceId ? `Swap out ${moves[selectedReplaceId].name}` : 'Kept spare'}</span>
                 </button>
               </div>
             </div>

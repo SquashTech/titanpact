@@ -1,6 +1,6 @@
 # seats-and-copies.md — Heroes are who, seats are what power
 
-> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); NOTHING BUILT.** Every number marked
+> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); PHASE 1 IN (2026-11-29).** Every number marked
 > *first pass* is a placeholder for playtest. §8 lists the invariants it reverses; until a phase in
 > §10 lands, the rule in force is still the one in `CLAUDE.md`. §9 holds what is still open.
 
@@ -262,8 +262,15 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
 
 ## 10. Phases (proposed)
 
-1. **Moves**: known list + loadout, automatic learning, delete the replace-or-decline offer.
-   Stands alone and can ship first.
+1. **Moves** — **IN (2026-11-29)**: known list + loadout, automatic learning, delete the
+   replace-or-decline offer. `RosterEntry.spareMoveIds` holds what is known and not carried
+   (`knownMoveIds` = carried + spare) and `newMoveIds` the spares not yet looked at. `grantMove`
+   never refuses: a move lands in the loadout while there is room, else spare and marked new; an
+   Evolution's overflow lands spare the same way. Every at-cap box (level-up, signature, Tutor,
+   patron, Class, the Turn, an event's gift) is a free *swap it in?* — **Not now** keeps it spare.
+   Until the deck screen (phase 2), loadouts are edited from a **Moves** button on each Roster card
+   (`MovesLoadoutOverlay`: tap a carried move and a spare to swap), which wears a quiet dot while a
+   spare is new. Offers are still spent by being made, so the pool and schedule are unchanged.
 2. **The deck screen** and the reserve.
 3. **Copies**: hero fights with a type pick, the copy after, the copy node, the triple Evolution;
    cut the Elite/Skirmish, the Recruit node and Mastery pips.

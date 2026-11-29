@@ -22,6 +22,7 @@ import { BlessingMark } from '../shared/BlessingMark';
 import { playSfx } from '../../audio/sfx';
 import { moveItem, moveReceiptFor, type MoveReceipt } from '../../run/runProgress';
 import { MergeBurst, type MergeEvent } from './MergeBurst';
+import { MovesLoadoutOverlay } from './MovesLoadoutOverlay';
 
 interface Props {
   run: RunState;
@@ -43,6 +44,7 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
   const [viewedItemId, setViewedItemId] = useState<string | null>(null);
   const [lifted, setLifted] = useState<Socket | null>(null);
   const [burst, setBurst] = useState<MergeEvent | null>(null);
+  const [editingMoves, setEditingMoves] = useState<string | null>(null);
 
   function handleSocket(at: Socket) {
     const heldHere = run.roster.find((r) => r.rosterId === at.rosterId)?.equipment[at.index];
@@ -106,6 +108,7 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
                 lifted={lifted}
                 receiptAt={(index) => (lifted && lifted.rosterId !== entry.rosterId ? moveReceiptFor(run, lifted, { rosterId: entry.rosterId, index }, equipment, rosterHeroes) : null)}
                 onSocket={onRunChange ? (index) => handleSocket({ rosterId: entry.rosterId, index }) : undefined}
+                onMoves={onRunChange ? () => setEditingMoves(entry.rosterId) : undefined}
               />
             );
           })}
@@ -130,6 +133,9 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
 
       <ItemDetailOverlay item={viewedItemId ? (equipment[viewedItemId] ?? null) : null} onClose={() => setViewedItemId(null)} />
       {burst && equipment[burst.resultId] && <MergeBurst merge={burst} onDone={() => setBurst(null)} />}
+      {editingMoves && onRunChange && (
+        <MovesLoadoutOverlay run={run} rosterId={editingMoves} onRunChange={onRunChange} onClose={() => setEditingMoves(null)} />
+      )}
     </div>
   );
 }
@@ -145,6 +151,8 @@ interface CardProps {
   receiptAt: (index: number) => MoveReceipt | null;
   /** Absent on a read-only roster: a tap then shows the piece. */
   onSocket?: (index: number) => void;
+  /** Absent on a read-only roster. */
+  onMoves?: () => void;
 }
 
 function socketClass(receipt: MoveReceipt | null, isLifted: boolean): string | undefined {
@@ -155,7 +163,7 @@ function socketClass(receipt: MoveReceipt | null, isLifted: boolean): string | u
 }
 
 /** One hero: the alcove it stands in (tap for the sheet), then its HP, Mastery and sockets. */
-function RosterSheetCard({ hero, entry, relicIds, onInspect, onItem, lifted, receiptAt, onSocket }: CardProps) {
+function RosterSheetCard({ hero, entry, relicIds, onInspect, onItem, lifted, receiptAt, onSocket, onMoves }: CardProps) {
   const level = levelOf(entry);
   const { hp, maxHp } = entryHp(hero, entry, relicIds);
   const form = chosenEvolutionPaths(progressionTable, entry).slice(-1)[0]?.name ?? null;
@@ -191,6 +199,20 @@ function RosterSheetCard({ hero, entry, relicIds, onInspect, onItem, lifted, rec
             <span style={{ width: `${Math.round(xpProgress(entry.xp) * 100)}%` }} />
           </span>
         </button>
+
+        {onMoves && (
+          <button
+            type="button"
+            className={`roster-sheet-moves${entry.newMoveIds.length > 0 ? ' is-new' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              playSfx('ui.select');
+              onMoves();
+            }}
+          >
+            Moves
+          </button>
+        )}
 
         <div className="equip-mount roster-sheet-mount" onClick={onSocket ? (e) => e.stopPropagation() : undefined}>
           {boxes.map((itemId, index) => {

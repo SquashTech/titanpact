@@ -323,23 +323,62 @@ export function atEvolution(entry: RosterEntry): RosterEntry {
   return { ...entry, mastery: Math.max(entry.mastery, MASTERY_EVOLUTION) };
 }
 
+/** Every move this hero has learned: the four it carries, then the spares (docs/seats-and-copies.md §2.5). */
+export function knownMoveIds(entry: Pick<RosterEntry, 'unlockedMoveIds' | 'spareMoveIds'>): string[] {
+  return [...new Set([...entry.unlockedMoveIds, ...entry.spareMoveIds])];
+}
+
+/** A learned move lands in the loadout while there is room, else it joins the spares, marked new. */
+function learnInto(entry: RosterEntry, moveId: string): RosterEntry {
+  if (entry.unlockedMoveIds.includes(moveId) || entry.spareMoveIds.includes(moveId)) return entry;
+  if (entry.unlockedMoveIds.length < MOVE_CAP) return { ...entry, unlockedMoveIds: [...entry.unlockedMoveIds, moveId] };
+  return { ...entry, spareMoveIds: [...entry.spareMoveIds, moveId], newMoveIds: [...entry.newMoveIds, moveId] };
+}
+
 /**
- * Free. Adds `moveId`, or swaps it in for `replaceMoveId` at the cap. Does NOT spend a
- * level-up offer: this is the faucet for moves that arrive from outside the pool — an event's
- * gift, a scripted grant — which the player was never asked to choose against.
+ * Free, and never refused: the move is learned. It lands in the loadout while there is room and
+ * among the spares when there is not — or, given `replaceMoveId`, swaps in for that one, which
+ * goes to the spares. Does NOT spend a level-up offer: this is the faucet for moves from outside
+ * the pool — an event's gift, a Class, a scripted grant.
  */
 export function grantMove(run: RunState, rosterId: string, moveId: string, replaceMoveId?: string): RunState {
   const entry = requireEntry(run, rosterId);
-  if (replaceMoveId && !entry.unlockedMoveIds.includes(replaceMoveId)) {
-    throw new ProgressionError(`${replaceMoveId} is not currently unlocked on ${rosterId}`);
-  }
-  if (replaceMoveId && isLockedMove(replaceMoveId)) {
-    throw new ProgressionError(`${replaceMoveId} is permanent on ${rosterId} and cannot be replaced`);
-  }
-  const unlockedMoveIds = replaceMoveId
-    ? entry.unlockedMoveIds.map((id) => (id === replaceMoveId ? moveId : id))
-    : [...entry.unlockedMoveIds, moveId];
-  return replaceEntry(run, rosterId, { ...entry, unlockedMoveIds });
+  if (!replaceMoveId || entry.unlockedMoveIds.includes(moveId)) return replaceEntry(run, rosterId, learnInto(entry, moveId));
+  const spare = entry.spareMoveIds.includes(moveId) ? entry : { ...entry, spareMoveIds: [...entry.spareMoveIds, moveId] };
+  return swapMove(replaceEntry(run, rosterId, spare), rosterId, replaceMoveId, moveId);
+}
+
+/** Carry `spareId` in place of `carriedId`, which goes to the spares. Free, as often as the player likes. */
+export function swapMove(run: RunState, rosterId: string, carriedId: string, spareId: string): RunState {
+  const entry = requireEntry(run, rosterId);
+  if (!entry.unlockedMoveIds.includes(carriedId)) throw new ProgressionError(`${carriedId} is not carried by ${rosterId}`);
+  if (!entry.spareMoveIds.includes(spareId)) throw new ProgressionError(`${spareId} is not a spare move of ${rosterId}`);
+  if (isLockedMove(carriedId)) throw new ProgressionError(`${carriedId} is permanent on ${rosterId} and cannot be replaced`);
+  return replaceEntry(run, rosterId, {
+    ...entry,
+    unlockedMoveIds: entry.unlockedMoveIds.map((id) => (id === carriedId ? spareId : id)),
+    spareMoveIds: entry.spareMoveIds.map((id) => (id === spareId ? carriedId : id)),
+    newMoveIds: entry.newMoveIds.filter((id) => id !== spareId),
+  });
+}
+
+/** Carry a spare in an open slot (a loadout under four). */
+export function carryMove(run: RunState, rosterId: string, spareId: string): RunState {
+  const entry = requireEntry(run, rosterId);
+  if (!entry.spareMoveIds.includes(spareId)) throw new ProgressionError(`${spareId} is not a spare move of ${rosterId}`);
+  if (entry.unlockedMoveIds.length >= MOVE_CAP) throw new ProgressionError(`${rosterId} already carries ${MOVE_CAP} moves`);
+  return replaceEntry(run, rosterId, {
+    ...entry,
+    unlockedMoveIds: [...entry.unlockedMoveIds, spareId],
+    spareMoveIds: entry.spareMoveIds.filter((id) => id !== spareId),
+    newMoveIds: entry.newMoveIds.filter((id) => id !== spareId),
+  });
+}
+
+/** The player has seen this hero's spares: the new mark comes off. */
+export function markMovesSeen(run: RunState, rosterId: string): RunState {
+  const entry = requireEntry(run, rosterId);
+  return entry.newMoveIds.length === 0 ? run : replaceEntry(run, rosterId, { ...entry, newMoveIds: [] });
 }
 
 /** A `permanent` move (Motley's Trick): every replace path refuses it. */
@@ -479,11 +518,16 @@ export function chooseEvolutionPath(
     evolutionTypeGraft = path.typeGraft;
   }
 
+  const placed = applyEvolutionMoves(entry.unlockedMoveIds.map(rewire), path.unlocksMoveIds);
+  const spares = entry.spareMoveIds.map(rewire);
+  const overflow = placed.overflow.filter((id) => !spares.includes(id));
   const nextEntry: RosterEntry = {
     ...entry,
     chosenPathIds: [...entry.chosenPathIds, path.id],
-    unlockedMoveIds: applyEvolutionMoves(entry.unlockedMoveIds.map(rewire), path.unlocksMoveIds).unlockedMoveIds,
-    // Both halves are spent: what the cap took, and the overflow the caller is about to offer.
+    unlockedMoveIds: placed.unlockedMoveIds,
+    // What the cap refused is learned all the same, and the caller offers to swap it in.
+    spareMoveIds: [...spares.filter((id) => !placed.unlockedMoveIds.includes(id)), ...overflow],
+    newMoveIds: [...entry.newMoveIds, ...overflow],
     offeredMoveIds: withOffers(entry, path.unlocksMoveIds).map(rewire),
     evolutionStatGrants: mergeStatMods(entry.evolutionStatGrants, swapGrant),
     evolutionPassiveGrants: [...new Set([...entry.evolutionPassiveGrants, ...(path.grantsPassiveIds ?? [])])],
