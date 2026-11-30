@@ -43,7 +43,6 @@ export type TipSceneFocus =
   | 'stageMarks'
   | 'rest'
   | 'switch'
-  | 'bag'
   | 'field'
   | 'bar'
   | 'stock'
@@ -223,7 +222,6 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   'howto.status.Aim': [{ status: 'Aim', steps: [{ magnitude: 10, note: 'Every Arrow +10' }] }],
   // Raiju's Storm Lash, its Conduct named in place, against the Clearing's Slabback.
   'howto.status.Conduct': [{ foes: [{ heroId: 'slabback', level: 12 }], hero: { heroId: 'raiju', level: 4 }, moves: ['stormLash'], callouts: ['rider'] }],
-  'howto.bag': [{ hero: { heroId: 'cinderKnight' }, bar: true, focus: ['bag'] }],
   // The tutorial's party; its arrows are the live lead pick's, lit behind the page (tipStaging.ts).
   'howto.leads': [{ roll: ['cinderKnight', 'raiju', 'cairn', 'dawnwarden'] }, null],
   // The tutorial's lead pick: a hero of every type, then the live pick's arrows lit behind the page.

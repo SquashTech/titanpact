@@ -285,20 +285,6 @@ export interface RestedEvent extends BaseEvent {
   manaRestored: number;
 }
 
-/**
- * A consumable used during the command phase (combat/consumables.ts): a potion drunk. Followed
- * by the HpChanged or ManaChanged
- * carrying the restore. A passive trigger source only through `useConsumableWithReactions`, for a
- * ConsumableUsed card (Drake's Hoard, the one named exception, 2026-10-11).
- */
-export interface ConsumableUsedEvent extends BaseEvent {
-  type: 'ConsumableUsed';
-  combatantId: string;
-  kind: 'hpPotion' | 'mpPotion';
-  /** What actually landed, after the cap. */
-  amount: number;
-}
-
 /** Spent Charges given back to one move (a restoreCharge passive). Never past the move's count. */
 export interface ChargeRestoredEvent extends BaseEvent {
   type: 'ChargeRestored';
@@ -409,7 +395,6 @@ export type CombatEvent =
   | ManaSurchargedEvent
   | BenchRegenTickedEvent
   | RestedEvent
-  | ConsumableUsedEvent
   | ChargeRestoredEvent
   | ManaChangedEvent
   | ManaGrantedEvent

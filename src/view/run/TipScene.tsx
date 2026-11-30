@@ -18,8 +18,6 @@ import { CombatantCard } from '../combat/CombatantCard';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { MoveButtonReplica } from '../shared/MoveTile';
 import { withoutCrit } from '../shared/MoveStrip';
-import { ResourceGlyph } from '../shared/RunGlyph';
-import { Coin } from '../shared/Coin';
 import { FieldGlyph } from '../shared/fieldIcons';
 import { statuses } from '../../data/statuses';
 import { firstStatusApplication } from '../../engine/content';
@@ -344,14 +342,6 @@ export function TipScene({ scene }: { scene: Scene }) {
           <span className="bottom-action bottom-action-primary bottom-action-rest">
             <span className="bottom-action-glyph">☾</span>
             Rest
-          </span>
-          <span className="bottom-action bottom-action-primary bottom-action-bag">
-            <span className="bottom-action-glyph bottom-action-bag-coin">
-              <Coin />
-              <ResourceGlyph kind="hpPotion" tone="inherit" className="bottom-action-bag-glyph" />
-              <span className="bottom-action-bag-count">2</span>
-            </span>
-            Bag
           </span>
         </div>
       )}

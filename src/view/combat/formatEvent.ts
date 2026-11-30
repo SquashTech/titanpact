@@ -220,13 +220,6 @@ export function formatEvents(
       case 'Rested':
         lines.push({ key, text: `${name(e.combatantId)} rests, restoring Mana to full`, className: 'log-mana' });
         break;
-      case 'ConsumableUsed':
-        lines.push({
-          key,
-          text: `${name(e.combatantId)} drinks an ${e.kind === 'hpPotion' ? 'HP' : 'MP'} Potion, restoring ${e.amount} ${e.kind === 'hpPotion' ? 'HP' : 'Mana'}`,
-          className: e.kind === 'mpPotion' ? 'log-mana' : 'log-heal',
-        });
-        break;
       case 'MoveGuarded':
         lines.push({
           key,

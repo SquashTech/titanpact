@@ -51,7 +51,7 @@ test('equipment: every authored item spends its rarity budget exactly', () => {
   assert.deepStrictEqual(offenders, []);
 });
 
-test('equipment: every family exists at every tier, and nothing else does', () => {
+test('equipment: every family exists at every tier, and only the lockets sit beside them', () => {
   for (const familyId of EQUIPMENT_FAMILIES) {
     for (const rarity of RARITY_ORDER) {
       const item = equipment[equipmentIdFor(familyId, rarity)];
@@ -60,7 +60,8 @@ test('equipment: every family exists at every tier, and nothing else does', () =
       assert.strictEqual(item.rarity, rarity);
     }
   }
-  assert.strictEqual(EQUIPMENT_DROP_POOL.length, EQUIPMENT_FAMILIES.length * RARITY_ORDER.length);
+  assert.deepStrictEqual(EQUIPMENT_DROP_POOL.filter((item) => !item.familyId).map((item) => item.id), ['heartLocket', 'moonLocket']);
+  assert.strictEqual(EQUIPMENT_DROP_POOL.length, EQUIPMENT_FAMILIES.length * RARITY_ORDER.length + 2);
 });
 
 test('equipment: a tier upgrade never lowers a number — the monotonicity rule', () => {
@@ -188,11 +189,11 @@ test('equipment: a Unique is enchantable but has no ladder', () => {
   }
 });
 
-test('equipment: the drop pool is unenchanted bases only', () => {
+test('equipment: the drop pool is unenchanted bases and the lockets only', () => {
   // Leaving the variants in would make an enchanted item 14x commoner than a plain one.
   for (const item of EQUIPMENT_DROP_POOL) {
     assert.strictEqual(item.enchantId, undefined, `${item.id} is enchanted and must not be in the drop pool`);
-    assert.ok(item.familyId, `${item.id} has no family and must not be in the drop pool`);
+    assert.ok(item.familyId || item.id.endsWith('Locket'), `${item.id} has no family and must not be in the drop pool`);
   }
 });
 

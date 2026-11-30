@@ -91,7 +91,6 @@ import { recruitNodeEntry, recruitTypeOffers, recruitableOfType, rollRecruitHero
 import { MASTERY_CAP } from '../run/mastery';
 import { campBundle, rollCampDoors } from '../run/camp';
 import type { MvpPick } from '../run/mvp';
-import { grantConsumable, rollConsumableDrop, spendConsumables, type ConsumableKind, type ConsumablePurse, type PotionKind } from '../run/consumables';
 import { generateMap, PATRON_ROWS, type MapNodeType, type RewardNodeType } from '../run/map';
 import { firstUnseenTip, type ScreenTipId } from '../run/tips';
 import { FIGHT_BASICS_TIP_ID, SCREEN_TIPS, WELCOME_TIP } from '../data/tips';
@@ -873,7 +872,6 @@ export function App() {
       // the kind is the tile's, so the figure is known before the fight rather than rolled after it.
       xpGained: xpForEncounter(playerRun.encountersWon + 1, encounterXpKind(mapNodeType)),
       equipmentRewardId: equipmentReward?.id ?? null,
-      consumableReward: rollConsumableDrop(mapNodeType),
       levelSeed: randomSeed(),
     };
     // The Herald is announced before the fight.
@@ -895,12 +893,9 @@ export function App() {
   function handleFightResolved(
     nodeId: string,
     equipmentReward: EquipmentDefinition | null,
-    consumableReward: ConsumableKind | null,
     /** This fight's enemy side. */
     encounter: Encounter,
     outcome: 'win' | 'loss',
-    /** What the fight drank; debited here, so a fight quit and replayed refunds it. */
-    consumablesUsed: ConsumablePurse,
     /** The player's own KO'd roster ids at the end, for telemetry. */
     koRosterIds: readonly string[] = [],
     /** The fight's end state — what the roster's wounds are read off (run/wounds.ts). */
@@ -931,12 +926,9 @@ export function App() {
     // Every Guardian pays its Hoard (docs/seats-and-copies.md §4).
     const hoard = isGuardian;
 
-    let next = spendConsumables(playerRun, consumablesUsed);
-    next = advanceToNode(next, nodeId);
+    let next = advanceToNode(playerRun, nodeId);
     // HP carries to the next node; the act's end is what makes the roster whole (run/wounds.ts).
     if (finalState) next = recordPermanentStatGains(recordWounds(next, finalState, 'A', rosterHeroes), finalState, 'A');
-    // Onto the purse, clamped at the cap — a full flask spills the drop rather than banking it.
-    if (consumableReward) next = grantConsumable(next, consumableReward);
     // Every node kind, unlike `fightsStarted` — this one is the run summary's tally, and since
     // 2026-09-10 it is also what the level curve reads (run/growth.ts).
     next = { ...next, encountersWon: next.encountersWon + 1 };
@@ -980,7 +972,7 @@ export function App() {
       afterScreen = { kind: 'map' };
     }
 
-    // A drop nobody can take is left on the spot, for a flask; the victory overlay has already shown it.
+    // A drop nobody can take is left on the spot; the victory overlay has already shown it.
     const dropId = equipmentReward && anyoneCanReceive(next) ? equipmentReward.id : null;
     if (equipmentReward && !dropId) next = leaveItem(next, equipmentReward.id, equipment);
 
@@ -1050,7 +1042,7 @@ export function App() {
 
   /**
    * Claiming an item advances the node, then asks who carries it — one who-screen per item, in
-   * order, since the Loot Pile event hands over three at once. An item nobody can take is left, for a flask.
+   * order, since the Loot Pile event hands over three at once. An item nobody can take is left.
    * `base` is the run to advance from when the caller has just changed it (an event's cost).
    */
   function handleClaimEquipment(nodeId: string, itemIds: string | string[], base: RunState = playerRun) {
@@ -1483,17 +1475,14 @@ export function App() {
           xpGained={screen.xpGained}
           levelSeed={screen.levelSeed}
           equipmentReward={screen.equipmentRewardId ? equipment[screen.equipmentRewardId] ?? null : null}
-          consumableReward={screen.consumableReward}
           initialSnapshot={resumedCombat?.screen === screen ? resumedCombat.snapshot : undefined}
           onCommandPhase={handleCommandPhase}
-          onResolved={(outcome, finalState, consumablesUsed, mvp) =>
+          onResolved={(outcome, finalState, mvp) =>
             handleFightResolved(
               screen.nodeId,
               screen.equipmentRewardId ? equipment[screen.equipmentRewardId] ?? null : null,
-              screen.consumableReward,
               screen.encounter,
               outcome,
-              consumablesUsed,
               koRosterIdsOf(finalState, 'A'),
               finalState,
               screen.levelSeed,

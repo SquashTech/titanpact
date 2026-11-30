@@ -9,8 +9,6 @@ import type { OpeningCard } from '../data/opening';
 import { patrons } from '../data/patrons';
 import { CAPSTONE_TRUST } from './patrons';
 import type { CombatState, Side } from '../engine/state';
-import type { ConsumableKind, ConsumablePurse } from './consumables';
-import { CONSUMABLE_KINDS } from './consumables';
 import type { Encounter, EncounterNodeType } from './enemyGen';
 import type { GauntletResult } from './gauntlet';
 import type { HeroLevelUp } from './growth';
@@ -25,7 +23,6 @@ import { advanceToNode } from './runProgress';
 import { combatantIdFor } from './combatantIds';
 import {
   Rejected,
-  decodeConsumables,
   decodeRosterEntry,
   isInt,
   isObject,
@@ -68,8 +65,6 @@ export type RunScreen =
       xpGained: number;
       /** Rolled at fight entry so the victory screen can spotlight it; handleFightResolved reuses it. */
       equipmentRewardId: string | null;
-      /** The potion drop, rolled and carried the same way. */
-      consumableReward: ConsumableKind | null;
       /** Seeds the level roll, so the victory screen shows the growth handleFightResolved will land (run/growth.ts previewLevelUp). */
       levelSeed: number;
     }
@@ -149,7 +144,6 @@ export interface CopyCandidate {
 /** What a fight needs to carry on from a command phase. Everything else on the board is playback. */
 export interface CombatSnapshot {
   state: CombatState;
-  usedConsumables: ConsumablePurse;
   leadsPending: boolean;
   mvpTally: MvpTally;
 }
@@ -419,8 +413,6 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
     case 'fight': {
       if (raw.nodeType !== 'fight' && raw.nodeType !== 'elite' && raw.nodeType !== 'boss') reject('fight.nodeType is unknown');
       const reward = raw.equipmentRewardId === null || raw.equipmentRewardId === undefined ? null : itemId(raw.equipmentRewardId, ctx, 'fight.equipmentRewardId');
-      const drop = raw.consumableReward ?? null;
-      if (drop !== null && !CONSUMABLE_KINDS.includes(drop as ConsumableKind)) reject('fight.consumableReward is unknown');
       const squad = decodeSquad(raw.squad, 'fight.squad');
       const roster = new Set(ctx.run.roster.map((entry) => entry.rosterId));
       for (const id of [...squad.activeIds, ...squad.benchIds, ...(squad.downIds ?? [])]) {
@@ -434,7 +426,6 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
         encounter: decodeEncounter(raw.encounter, ctx, 'fight.encounter'),
         xpGained: int(raw.xpGained, 'fight.xpGained'),
         equipmentRewardId: reward,
-        consumableReward: drop as ConsumableKind | null,
         levelSeed: int(raw.levelSeed, 'fight.levelSeed'),
       };
     }
@@ -541,11 +532,8 @@ function decodeCombat(value: unknown, ctx: Ctx, fight: Extract<RunScreen, { kind
     const placed = [...fight.squad.activeIds, ...fight.squad.benchIds, ...(fight.squad.downIds ?? [])].includes(entry.rosterId);
     if (placed && !playerIds.has(combatantIdFor('A', entry.rosterId))) reject(`combat.state has no combatant for "${entry.rosterId}"`);
   }
-  const used = value.usedConsumables === undefined ? { hpPotion: 0, mpPotion: 0 } : decodeConsumables(value.usedConsumables);
-  for (const kind of CONSUMABLE_KINDS) if (used[kind] > ctx.run.consumables[kind]) reject(`combat drank more ${kind} than the purse holds`);
   return {
     state: JSON.parse(JSON.stringify(state)) as CombatState,
-    usedConsumables: used,
     leadsPending: bool(value.leadsPending),
     mvpTally: decodeTally(value.mvpTally),
   };

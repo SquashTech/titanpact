@@ -132,7 +132,6 @@ test('resume: every resumable kind round trips, nested chains included', () => {
       encounter: enemy,
       xpGained: 100,
       equipmentRewardId: item,
-      consumableReward: 'hpPotion',
       levelSeed: 9,
     },
   ];
@@ -159,7 +158,6 @@ test('resume: the finale party and every act a Guardian brings decode', () => {
       encounter,
       xpGained: 0,
       equipmentRewardId: null,
-      consumableReward: null,
       levelSeed: 1,
     };
     assert.ok(roundTrip({ screen }, run), `a party led by ${encounter.run.roster[0].heroId} did not decode`);
@@ -325,7 +323,7 @@ function openFight(): { state: CombatState; a: Encounter; b: Encounter } {
 test('combatSnapshot: a board through JSON resolves the next rounds exactly as the live one does', () => {
   const { state, a, b } = openFight();
   const mid = playRounds(state, 3, a, b);
-  const saved: CombatSnapshot = { state: mid.state, usedConsumables: { hpPotion: 0, mpPotion: 0 }, leadsPending: false, mvpTally: mid.tally };
+  const saved: CombatSnapshot = { state: mid.state, leadsPending: false, mvpTally: mid.tally };
   const restored = JSON.parse(JSON.stringify(saved)) as CombatSnapshot;
   const live = playRounds(mid.state, 4, a, b, mid.tally);
   const resumed = playRounds(restored.state, 4, a, b, restored.mvpTally);
@@ -386,11 +384,10 @@ test('combatSnapshot: a board naming a combatant the run does not hold costs the
     encounter: enemy,
     xpGained: 0,
     equipmentRewardId: null,
-    consumableReward: null,
     levelSeed: 1,
   };
   const state = buildCombatState(3, allCombatants, equipment, [{ side: 'A', squad, roster: run.roster }, { side: 'B', squad: enemy.squad, roster: enemy.run.roster }], passives);
-  const combat: CombatSnapshot = { state, usedConsumables: { hpPotion: 0, mpPotion: 0 }, leadsPending: true, mvpTally: emptyMvpTally() };
+  const combat: CombatSnapshot = { state, leadsPending: true, mvpTally: emptyMvpTally() };
   const good = roundTrip({ screen, combat }, run);
   assert.ok(good?.combat, 'a whole board resumes');
   assert.strictEqual(good!.combat!.leadsPending, true);
@@ -400,10 +397,6 @@ test('combatSnapshot: a board naming a combatant the run does not hold costs the
   const fallback = roundTrip({ screen, combat: broken }, run);
   assert.ok(fallback, 'the fight still resumes');
   assert.strictEqual(fallback!.combat, undefined, 'and opens fresh');
-
-  const greedy = JSON.parse(JSON.stringify(combat));
-  greedy.usedConsumables.hpPotion = run.consumables.hpPotion + 1;
-  assert.strictEqual(roundTrip({ screen, combat: greedy }, run)!.combat, undefined, 'a board that drank more than the purse holds is refused');
 });
 
 // --- The envelope ---

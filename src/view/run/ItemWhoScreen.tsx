@@ -2,7 +2,6 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
-import { CONSUMABLE_HOLD_CAP, CONSUMABLE_NAMES, leftItemFlask } from '../../run/consumables';
 import { leaveItem, seatItem } from '../../run/runProgress';
 import type { RosterEntry, RunState } from '../../run/state';
 import { ItemBox, RARITY_RGB_VARS } from '../shared/EquipmentBox';
@@ -34,7 +33,7 @@ interface Props {
 /**
  * A single item arriving (docs/seats-and-copies.md §3): the piece on top, the six seats below as a
  * ledger of what each hero holds in the stats it grants. A tap seats it; a full seat cannot take
- * it. Leave it is the one decline, and pays a flask.
+ * it. Leave it is the one decline.
  */
 export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone, onlyRosterIds, afterTake, title: arrivalTitle, noLeave = false }: Props) {
   const item = equipment[itemId];
@@ -48,13 +47,11 @@ export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone,
 
   const done = outcome !== null;
   const receipts = useItemReceipts(run, !done && !!item);
-  const flask = leftItemFlask(run);
-  const flaskFull = run.consumables[flask] >= CONSUMABLE_HOLD_CAP;
   const leave = useArmedTap(() => {
     if (!item || done) return;
     playSfx('ui.confirm');
     onRunChange(leaveItem(run, itemId, equipment));
-    setOutcome({ left: flaskFull ? 'Left behind' : `Left for an ${CONSUMABLE_NAMES[flask]}` });
+    setOutcome({ left: 'Left behind' });
   }, true);
 
   if (!item) return null;
@@ -117,7 +114,7 @@ export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone,
           Continue
         </button>
       ) : noLeave ? null : (
-        <LeavePress flask={flask} held={run.consumables[flask]} full={flaskFull} armed={leave.armed} buttonRef={leave.ref} onClick={leave.onClick} className="item-who-sell" />
+        <LeavePress armed={leave.armed} buttonRef={leave.ref} onClick={leave.onClick} className="item-who-sell" />
       )}
 
       {inspecting && equipment[inspecting] && <EquipInspectOverlay item={equipment[inspecting]} onClose={() => setInspecting(null)} />}

@@ -176,10 +176,10 @@ export type PassiveId = string;
 /** 'MoveUsed' is a cast paid for, read after its payload and before any pivot; its subject is the caster, and `damaging` ('true' / 'false') is what eventFieldEquals reads (Poised). */
 /** 'Endured' is a knockout refused (enduresOnce); its subject is the holder, read off a hit or a status tick — never the Pact Clock, which is no trigger source. */
 /** 'RoundStarted' is RoundEnded's mirror, read before the round's first action (Cinder's Ironclad plate). 'FieldEffectSet' a field taking the board, by any setter; both are about nobody, so each active owner is its own subject, and `fieldEffectId` is what eventFieldEquals reads. */
-/** 'ManaGained' reads every way mana arrives — a grant (move or passive), the round's regen, a Rest — never a potion; its subject is the receiver and `manaGained` what landed (Zenith). */
+/** 'ManaGained' reads every way mana arrives — a grant (move or passive), the round's regen, a Rest; its subject is the receiver and `manaGained` what landed (Zenith). */
 /** 'ManaGranted' hears a grant alone — a move's or a passive's, never regen or a Rest (Surging Intellect). */
 /** 'HpChanged' reads a hero's HP moving; pair it with `crossesHpBelow` (Pack Hunter). */
-export type PassiveHook = 'HpChanged' | 'ManaGranted' | 'DamageDealt' | 'Healed' | 'StatusApplied' | 'StatusTicked' | 'StatusDetonated' | 'SwitchedIn' | 'SwitchedOut' | 'StatChanged' | 'RoundEnded' | 'Rested' | 'MoveUsed' | 'Endured' | 'ManaGained' | 'RoundStarted' | 'FieldEffectSet' | 'MoveGuarded' | 'ConsumableUsed' | 'StatusRemoved';
+export type PassiveHook = 'HpChanged' | 'ManaGranted' | 'DamageDealt' | 'Healed' | 'StatusApplied' | 'StatusTicked' | 'StatusDetonated' | 'SwitchedIn' | 'SwitchedOut' | 'StatChanged' | 'RoundEnded' | 'Rested' | 'MoveUsed' | 'Endured' | 'ManaGained' | 'RoundStarted' | 'FieldEffectSet' | 'MoveGuarded' | 'StatusRemoved';
 
 /** 'ally' = the owner's partner, not the owner. */
 export type PassiveRelation = 'self' | 'ally' | 'enemy';
@@ -213,6 +213,8 @@ export interface PassiveTriggerCondition {
   requiresFieldEffect?: FieldEffectId;
   /** The owner's Mana is at or past its pool when the reaction is read (Tempest's Stored Charge). */
   ownerManaFull?: true;
+  /** The owner's Mana is under this share of its pool when the reaction is read (the Moon Locket's Moonrise). */
+  ownerManaBelow?: number;
   /** A living active enemy of the owner holds this status when the reaction is read (Skyshear's Stormveil). */
   anyEnemyHasStatus?: StatusId;
   /** The event's target is the owner itself — with a source-role, enemy-relative condition, "an enemy struck this hero" (Scree's Pangolin). */
@@ -229,6 +231,8 @@ export type PassiveAmount =
   | { kind: 'matchTriggerAmount'; field?: string; multiplier?: number }
   /** A share of the EFFECT TARGET's max HP (Feast: heal half of Ursa's own). Resolved where the target is known. */
   | { kind: 'percentMaxHp'; value: number }
+  /** A share of the EFFECT TARGET's max Mana (Moonrise). manaGrant only. */
+  | { kind: 'percentMaxMana'; value: number }
   /** The EFFECT TARGET's own effective stat right now, times `multiplier` (default 1) — a derived grant, landing unrounded and held by the fight ceiling like any other (Stampede doubling Tusk's Speed). statDelta only. */
   | { kind: 'targetStat'; stat: StatKey; multiplier?: number };
 
@@ -462,7 +466,7 @@ export interface FieldEffectDefinition {
   mpRegenMultiplier?: number;
   /** These timed statuses never fade while the field holds: every round end ticks their FIRST round's percent (Scorched Land on Burn). statusEngine.ts timedTickPercent. */
   holdsTimedStatusAtFirst?: readonly StatusId[];
-  /** A combatant holding this status restores no HP — no heal move, Renew, drain or passive heal; a potion still works (Blood Moon on Bleed). statusEngine.ts healBlocked. */
+  /** A combatant holding this status restores no HP — no heal move, Renew, drain or passive heal (Blood Moon on Bleed). statusEngine.ts healBlocked. */
   blocksHealingWhile?: StatusId;
   /** A hit on a target holding `statusId` heals the attacker `percent` of the HP it removed, as a drain (Blood Moon on Bleed). resolveRound.ts. */
   lifestealAgainst?: { statusId: StatusId; percent: number };

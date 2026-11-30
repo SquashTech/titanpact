@@ -208,6 +208,35 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'manaGrant', target: 'ally', amount: { kind: 'flat', value: 20 } },
     },
   },
+  // The two lockets are the potions as triggers: the same rescue, never a tap.
+  rally: {
+    id: 'rally',
+    name: 'Rally',
+    description: 'Once a fight, when this hero falls under half HP, it heals a fifth of its max HP.',
+    reactive: {
+      oncePerFight: true,
+      hook: 'HpChanged',
+      condition: { relativeTo: 'self', crossesHpBelow: 0.5 },
+      effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.2 } },
+    },
+  },
+  moonrise: {
+    id: 'moonrise',
+    name: 'Moonrise',
+    description: 'With under a quarter of its Mana, it regains 40% of it. {also} Here too — once a fight in all.',
+    reactive: {
+      oncePerFight: true,
+      hook: 'SwitchedIn',
+      condition: { relativeTo: 'self', ownerManaBelow: 0.25 },
+      effect: { kind: 'manaGrant', target: 'self', amount: { kind: 'percentMaxMana', value: 0.4 }, capped: true },
+    },
+    alsoReactive: {
+      oncePerFight: true,
+      hook: 'RoundEnded',
+      condition: { relativeTo: 'self', ownerManaBelow: 0.25 },
+      effect: { kind: 'manaGrant', target: 'self', amount: { kind: 'percentMaxMana', value: 0.4 }, capped: true },
+    },
+  },
 };
 
 // --- Event-granted (events.ts grantPassive) ---
@@ -744,13 +773,12 @@ const evolutionPassives: Record<string, PassiveDefinition> = {
   hoard: {
     id: 'hoard',
     name: 'Hoard',
-    description: 'The first time this hero drinks a potion each fight, it gains Ambush 40.',
-    // The one card a drink sets off (consumables.ts useConsumableWithReactions): a dragon that drinks instead of sleeping still wakes hungry.
+    description: 'Heals for the Mana it recovered.',
+    // A flat heal off the Rest's own number, outside the heal formula: a Rest that recovers nothing heals nothing.
     reactive: {
-      oncePerFight: true,
-      hook: 'ConsumableUsed',
+      hook: 'Rested',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'Ambush', magnitude: 40 },
+      effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount', field: 'manaRestored' } },
     },
   },
   deepgrip: {
@@ -2923,5 +2951,7 @@ export const PASSIVE_ITEM_COST: Readonly<Record<string, number>> = Object.fromEn
     'manaWard',
     'attunement',
     'rallyingStandard',
+    'rally',
+    'moonrise',
   ].map((id) => [id, AWAKENING_COST])
 );

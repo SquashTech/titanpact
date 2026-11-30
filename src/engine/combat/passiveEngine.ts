@@ -110,7 +110,6 @@ function subjectOf(event: CombatEvent, role: 'target' | 'source'): string | unde
     case 'Endured':
     case 'ManaRegenTicked':
     case 'MoveGuarded':
-    case 'ConsumableUsed':
     case 'StatusRemoved':
     case 'HpChanged':
       return event.combatantId;
@@ -172,6 +171,7 @@ function resolveAmount(amount: PassiveAmount, context: TriggerContext, targetMax
   // Read where the target is known (the statDelta arm); anywhere else it has nothing to read.
   if (amount.kind === 'targetStat') return 0;
   if (amount.kind === 'percentMaxHp') return Math.round(targetMaxHp * amount.value);
+  if (amount.kind === 'percentMaxMana') return 0;
   const raw = context[amount.field ?? 'amount'];
   const base = typeof raw === 'number' ? raw : 0;
   return Math.round(base * (amount.multiplier ?? 1));
@@ -401,11 +401,11 @@ function resolveEffectOn(
       };
     }
     case 'manaGrant': {
-      const amount = resolveAmount(effect.amount, context);
+      const maxMana = getMaxMana(heroes[target.heroId], target);
+      const amount = effect.amount.kind === 'percentMaxMana' ? Math.round(maxMana * effect.amount.value) : resolveAmount(effect.amount, context);
       if (amount <= 0) return { state, events: [] };
       // Uncapped by design, exactly as a move's manaGrant is — the overflow IS the payout.
       const previousMana = target.currentMana;
-      const maxMana = getMaxMana(heroes[target.heroId], target);
       const newMana = effect.capped ? Math.max(previousMana, Math.min(previousMana + amount, maxMana)) : previousMana + amount;
       if (newMana === previousMana) return { state, events: [] };
       const nextState: CombatState = {
@@ -610,6 +610,7 @@ export function resolvePassiveReactions(
             if (!partner || eventTargetId !== partner) continue;
           }
           if (reactive.condition.ownerManaFull && owner.currentMana < getMaxMana(heroes[owner.heroId], owner)) continue;
+          if (reactive.condition.ownerManaBelow !== undefined && owner.currentMana >= reactive.condition.ownerManaBelow * getMaxMana(heroes[owner.heroId], owner)) continue;
           if (reactive.condition.anyEnemyHasStatus !== undefined) {
             const foes = working.active[owner.side === 'A' ? 'B' : 'A'];
             const held = reactive.condition.anyEnemyHasStatus;

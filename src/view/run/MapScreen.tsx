@@ -8,7 +8,6 @@ import { equipment } from '../../data/equipment';
 import type { MapNodeType } from '../../run/map';
 import { RosterManagementScreen } from './RosterManagementScreen';
 import { ReferenceOverlay } from '../shared/ReferenceOverlay';
-import { ResourceGlyph, type ResourceKind } from '../shared/RunGlyph';
 import { HubGlyph, NodeGlyph } from '../shared/nodeIcons';
 import { rosterHeroes } from '../../data/content';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -77,16 +76,6 @@ interface Props {
   onAbandonRun?: () => void;
   /** Set while saves are not landing whole: the menu key wears a mark and the menu says why. */
   saveTrouble?: string | null;
-}
-
-/** One run resource in the header track. */
-function ResourceStat({ kind, label, value }: { kind: ResourceKind; label: string; value: number }) {
-  return (
-    <span className="map-stat" aria-label={`${label}: ${value}`}>
-      <ResourceGlyph kind={kind} />
-      <span className="map-stat-value">{value}</span>
-    </span>
-  );
 }
 
 // docs/locations.md §4 — the well carries the act's Location at a fraction of
@@ -173,10 +162,6 @@ export function MapScreen({ run, onRunChange, onSelectNode, onSaveAndQuit, onAba
               <span className="map-act-count">{cycleOf(run.cycle).numeral}</span>
             </span>
           )}
-        </div>
-        <div className="map-purse">
-          <ResourceStat kind="hpPotion" label="HP Potions" value={run.consumables.hpPotion} />
-          <ResourceStat kind="mpPotion" label="MP Potions" value={run.consumables.mpPotion} />
         </div>
         <button
           type="button"

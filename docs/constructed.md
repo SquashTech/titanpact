@@ -105,7 +105,7 @@ Pact Clock, lock-in (3 of 6), Field Effects and the whole roster fielding with l
 the fight all stand.
 
 **Consumables: one HP Potion and one MP Potion a fight, no Revive** (2026-10-11, per user
-direction, replacing "none"): so a card that answers a drink — Drake's Hoard — works here too
+direction, replacing "none"): so a card that answers a drink — Drake's Hoard — works here too (potions deleted 2026-11-30: no fight hands any out)
 (`CONSTRUCTED_POTIONS`). Fresh every fight; the AI side holds them too and never drinks.
 
 ---

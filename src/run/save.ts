@@ -22,7 +22,6 @@ import { MAP_NODE_TYPES, generateMap } from './map';
 import type { ProgressionTable } from './progression';
 import type { BrokenSeal, RosterEntry, RunState } from './state';
 import { FINALE_ACT, ROSTER_CAP, TOTAL_ACTS } from './state';
-import { CONSUMABLE_HOLD_CAP, CONSUMABLE_KINDS, type ConsumablePurse } from './consumables';
 import { MAX_XP, xpForLevel } from './growth';
 import { MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
 import { GEM_ORDER, type Gem } from './gems';
@@ -441,18 +440,6 @@ function decodeBrokenSeals(value: unknown, index: SaveContentIndex): BrokenSeal[
   return seals.sort((a, b) => a.actNumber - b.actNumber);
 }
 
-export function decodeConsumables(value: unknown): ConsumablePurse {
-  if (!isObject(value)) reject('run.consumables is not an object');
-  const purse = {} as ConsumablePurse;
-  for (const kind of CONSUMABLE_KINDS) {
-    // A kind absent from an older file is none held; a retired one (the Revive) is ignored.
-    const held = value[kind] ?? 0;
-    if (!isInt(held, 0, CONSUMABLE_HOLD_CAP)) reject(`run.consumables.${kind} is not a count in 0-${CONSUMABLE_HOLD_CAP}`);
-    purse[kind] = held;
-  }
-  return purse;
-}
-
 /** True for a run saved in the finale act while its map still held the Vigil (deleted 2026-11-09). */
 function holdsVigil(run: unknown): boolean {
   if (!isObject(run) || run.actNumber !== FINALE_ACT || !isObject(run.map) || !isObject(run.map.nodes)) return false;
@@ -483,7 +470,6 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
   // Absent on a file written before the Recruit node; a hero this build no longer ships just drops off the list.
   if (value.departedHeroIds !== undefined && !isStringArray(value.departedHeroIds)) reject('run.departedHeroIds is not a list of ids');
   const departedHeroIds = isStringArray(value.departedHeroIds) ? value.departedHeroIds.filter((id) => index.heroIds.has(id)) : [];
-  const consumables = decodeConsumables(value.consumables);
   if (!isInt(value.fightsStarted, 0)) reject('run.fightsStarted is not a count');
   if (!isInt(value.encountersWon, 0)) reject('run.encountersWon is not a count');
   if (!isInt(value.actNumber, 1, TOTAL_ACTS)) reject(`run.actNumber is not an act in 1-${TOTAL_ACTS}`);
@@ -520,7 +506,6 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
     openSeats,
     relics: requireIds(value.relics, index.relicIds, 'run.relics'),
     ...(departedHeroIds.length > 0 ? { departedHeroIds } : {}),
-    consumables,
     map,
     currentNodeId,
     visitedNodeIds: [...visitedNodeIds],

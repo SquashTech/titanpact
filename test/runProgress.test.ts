@@ -5,7 +5,6 @@ import { equipment } from '../src/data/equipment';
 import { createRunState, createRosterEntry, addRosterEntry, type RunState } from '../src/run/state';
 import { generateMap } from '../src/run/map';
 import { seatCapForAct } from '../src/run/equipment';
-import { CONSUMABLE_HOLD_CAP } from '../src/run/consumables';
 import {
   anyoneCanReceive,
   liftTarget,
@@ -100,14 +99,9 @@ test('runProgress: seatItem rejects a hero not seated and an unknown item', () =
   assert.throws(() => seatItem(run, 'cinderKnight', 'nothing', equipment), RunProgressError);
 });
 
-test('runProgress: leaving an item pays the flask the purse holds fewer of, HP on a tie, lost at the cap', () => {
+test('runProgress: leaving an item leaves it, and pays nothing', () => {
   const run = gearedRun('cinderKnight', ['sword.common']);
-  const next = leaveItem(run, 'spear.rare', equipment);
-  assert.strictEqual(next.consumables.hpPotion, run.consumables.hpPotion + 1, 'HP on a tie');
-  assert.deepStrictEqual(next.roster[0].equipment, ['sword.common'], 'no socket touched');
-  assert.strictEqual(leaveItem(next, 'spear.rare', equipment).consumables.mpPotion, run.consumables.mpPotion + 1, 'the scarcer flask');
-  const full = { ...run, consumables: { hpPotion: CONSUMABLE_HOLD_CAP, mpPotion: CONSUMABLE_HOLD_CAP } };
-  assert.deepStrictEqual(leaveItem(full, 'spear.rare', equipment).consumables, full.consumables, 'nothing past the cap');
+  assert.deepStrictEqual(leaveItem(run, 'spear.rare', equipment), run);
   assert.throws(() => leaveItem(run, 'nothing', equipment), RunProgressError);
 });
 

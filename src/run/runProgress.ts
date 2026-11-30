@@ -11,7 +11,6 @@ import type { EncounterNodeKind } from './difficulty';
 import type { EnchantmentId, EquipmentDefinition, EquipmentRarity } from './equipment';
 import { actAllowsRarity, ENCHANTMENT_IDS, equipItem, equipmentIdFor, nextRarity, parseEquipmentId, seatCapForAct } from './equipment';
 import { generateMap } from './map';
-import { grantConsumable, leftItemFlask } from './consumables';
 import { mergeStatMods } from './statMods';
 import { mendRoster } from './wounds';
 import { rosterIdOfCombatant } from './combatantIds';
@@ -141,10 +140,10 @@ export function seatItem(run: RunState, rosterId: string, itemId: string, equipm
   return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? { ...r, equipment: equipItem(r.equipment, itemId) } : r)) };
 }
 
-/** The who-screen's one decline: the item is left behind, and a flask is taken in its place (docs/guild-hall-overhaul.md §10). */
+/** The who-screen's one decline: the item is left behind for nothing. */
 export function leaveItem(run: RunState, itemId: string, equipmentLookup: Record<string, EquipmentDefinition>): RunState {
   if (!equipmentLookup[itemId]) throw new RunProgressError(`Unknown equipment ${itemId}`);
-  return grantConsumable(run, leftItemFlask(run));
+  return run;
 }
 
 // --- The Forge and merging (docs/equipment.md §5) ---

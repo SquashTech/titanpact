@@ -319,8 +319,7 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
      **Hoard** after every Guardian is a pick of three at Legendary/Mythic (`run/treasure.ts`); the
      Camp's doors are a Mend (+ a Blessing rider), one item of three, two of four, or an item and a
      Blessing. Every pick is one screen (`ItemCounter`): a piece, then a seat. A single item (an
-     event's, a patron's) arrives on the seat ledger (`ItemWhoScreen`), whose decline still pays a
-     flask until phase 5.
+     event's, a patron's) arrives on the seat ledger (`ItemWhoScreen`), whose decline leaves it.
    - **The Hoard is sized to the act it opens.** The chain advances the act before it, so Act 1's
      Hoard rolls in Act 2's window (Legendary) and lands in a 4-cap seat. `ACT_RARITY_WINDOW` is
      untouched: an Act 1 Hoard read in Act 1 would be Epic (`hoardWeights`), which is the precedent
@@ -353,5 +352,25 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
    - **The Camp's Mend door pays one item of three** in place of its Blessing (same day, per user
      direction): the door most often taken now always carries an item. `mendBlessing` stays resolvable
      for a Camp saved on it.
-5. **Potions out**, triggered items in; Drake's Hoard re-authored.
+5. **Potions out** — **IN (2026-11-30)**: the potions, the purse, the Bag and every flask faucet
+   cut; two triggered lockets in; Drake's Hoard re-authored.
+   - **Cut**: `RunState.consumables`, the fight's potion drop, the Bag key and its pouch, the potion
+     loot on the victory screen, the map header's flasks, the How to Play page, the Trials' and the
+     Gauntlet's free pair, and the `ConsumableUsed` event and hook. *Leave it* on the seat ledger
+     now leaves the piece for nothing, still two taps. A save holding a purse, a fight's rolled
+     potion or a board's drink count still opens; the field is ignored.
+   - **The lockets** (`data/equipment.ts`), Rare, in the drop pool beside the 80 family items, so
+     Treasure, the Camp and the Hoard's lower rolls offer them:
+     - **Heart Locket** — +45 HP, +15 Def, **Rally**: once a fight, falling under half HP, heal a
+       fifth of max HP. All existing vocabulary (`crossesHpBelow`, `percentMaxHp`).
+     - **Moon Locket** — +30 Mana, **Moonrise**: once a fight, entering or ending a round under a
+       quarter of its pool, regain 40% of it (never past the pool). Two engine words:
+       `ownerManaBelow` (a condition) and `percentMaxMana` (a manaGrant amount). Entering covers
+       a hero carrying low Mana into the next fight; the round end covers running dry in one.
+   - **Drake's Hoard** takes back its precedent (pre-2026-10-11): *heals for the Mana a Rest
+     recovered*, beside Slumber's Ambush on the same Rest — the dragon sleeps on its hoard.
+   - *Flagged, not decided:* the lockets' figures (a fifth, 40%, a quarter) and Rare are the potions'
+     half-restore scaled down for being free; a second locket in one seat is a stat stick, since the
+     card fires once a fight however many are held. Both are phase 6's catalog questions. The
+     Bag's CSS in `styles.css` is dead and left for a session not holding that file.
 6. **The item catalog**, then play.

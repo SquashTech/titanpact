@@ -13,7 +13,6 @@ import './elementalForce.test';
 import './fieldEffects.test';
 import './pactClock.test';
 import './statStages.test';
-import './consumables.test';
 import './fireMoves.test';
 import './waterMoves.test';
 import './frostMoves.test';

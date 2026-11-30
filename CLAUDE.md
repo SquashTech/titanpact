@@ -363,7 +363,10 @@ don't silently override it.
 > Legendary/Mythic in the act it opens) are the faucets. Gems, Boons, Banners, the Mana Well, the
 > Ley Line, the Forge node and the sockets are cut. Then (same day) enemies lost their fitted Gem
 > stats, every reward row holds a Treasure and the Hoard pays two of four — full-clear 0 → 8.3%
-> (directional).
+> (directional). **Phase 5 is IN (2026-11-30): the potions are gone** — the purse, the Bag, every
+> flask faucet and *leave it pays a flask*; their rescue is two Rare **lockets** in the drop pool, a
+> trigger in a seat (Heart Locket's Rally, Moon Locket's Moonrise), and Drake's Hoard is back on the
+> Rest (heals for the Mana it recovered).
 
 ---
 
@@ -845,25 +848,12 @@ don't silently override it.
   measurement — see `docs/combat.md`.
 
 ### Consumables
-- **Two potions, a team purse, a FREE action** (2026-09-13,
-  `src/run/consumables.ts`, `src/engine/combat/consumables.ts`). HP Potion and MP Potion each restore **half of max**,
-  flat — outside the heal formula, no variance, no STAB. Drunk during the command phase on any
-  **active** hero and applied to state on the spot, NOT declared into the round: the player sees
-  the outcome before declaring, which is the point (an out-of-mana Rest row turns back into
-  moves). **Not a passive trigger source**, like the Pact Clock — **one named exception** (2026-10-11,
-  per user direction): Drake's **Hoard** answers a drink (`ConsumableUsed`, read only through
-  `useConsumableWithReactions`; a potion is still no heal or mana gain to any other card). **A restore, never a grant** —
-  Mana caps at the pool and overflow reads as full. **Player-only**; enemies never drink.
-  Irreversible once drunk. Every run opens with one of each; **hold cap 3 a kind**, an over-cap
-  drop is lost; **the one faucet is a low-odds drop off a won encounter** — deliberately no
-  reward-node type, and **nothing sells a flask** (2026-10-08, per user direction: the Guild
-  Hall's potions were never a good use of gold, and came off its bar). **One named exception
-  (2026-11-13, per user direction, `docs/guild-hall-overhaul.md` §10): leaving an item pays a flask**
-  (`leaveItem`), the kind held fewer of — an item only arrives from a drop or a door, so it cannot
-  be farmed. What a fight drank comes
-  off the purse at resolve, so a replayed fight refunds it. **The Revive is DELETED** (2026-10-15,
-  per user direction, with Permadeath); a downed hero still enters a fight fallen (`Squad.downIds`,
-  `enteredDown`), drawn down at the lead pick. `docs/run-loop.md` "Consumables".
+- **There are none** (2026-11-30, per user direction, `docs/seats-and-copies.md` §5): active items
+  aren't fun. The potions, the purse, the Bag and every flask faucet are deleted; nothing is a free
+  action in the command phase. Their rescue lives in seats as triggers — **Heart Locket** (Rally:
+  once a fight, under half HP, heal a fifth) and **Moon Locket** (Moonrise: once a fight, entering
+  or ending a round under a quarter of the pool, regain 40%), Rare, in the drop pool. A downed hero
+  still enters a fight fallen (`Squad.downIds`, `enteredDown`), drawn down at the lead pick.
 
 ### Architecture
 - **All acquirable content — heroes, moves, abilities, relics, equipment — is pure data**
@@ -1024,7 +1014,7 @@ what's still unimplemented:
   mend, everyone whole (the Revive, a fourth faucet, was deleted 2026-10-15). The 25% walk floor this replaces was the guard against the 2026-08-16
   reversal, where raw persistence bricked a KO'd hero for the run with no way back; the
   faucets are now the way back, and a KO is meant to cost the rest of the act. `down` is a flag,
-  not `wounds >= max`, so a growth roll cannot stand a hero up. Potions stay in-fight only.
+  not `wounds >= max`, so a growth roll cannot stand a hero up.
   Mana carries and refills at the same three mends; the enemy curve is untouched until it has been played. Relics are **stat-only**, by
   design rather than by deferral (see the relic-catalog invariant above).
 - The first run on an account (2026-09-24, per user direction, replacing the scripted

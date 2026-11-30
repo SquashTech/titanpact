@@ -179,7 +179,27 @@ const uniqueEquipment: Record<string, EquipmentDefinition> = {
   },
 };
 
-// --- 3. Enchanted variants ---
+// --- 3. Lockets ---
+
+/** The potions' rescue as a seat's trigger (docs/seats-and-copies.md §10 phase 5): Rare, 30 stats + one 20-point passive. */
+const locketEquipment: Record<string, EquipmentDefinition> = {
+  heartLocket: {
+    id: 'heartLocket',
+    name: 'Heart Locket',
+    rarity: 'rare',
+    statGrants: { hp: 45, defense: 15 },
+    grantsPassiveIds: ['rally'],
+  },
+  moonLocket: {
+    id: 'moonLocket',
+    name: 'Moon Locket',
+    rarity: 'rare',
+    statGrants: { manaPool: 30 },
+    grantsPassiveIds: ['moonrise'],
+  },
+};
+
+// --- 4. Enchanted variants ---
 
 /** Every base item crossed with every enchant. Lookup only — drops roll a base and enchant it (rollEnchantment). */
 function enchantedVariants(item: EquipmentDefinition): Record<string, EquipmentDefinition> {
@@ -202,7 +222,7 @@ function enchantedVariants(item: EquipmentDefinition): Record<string, EquipmentD
 }
 
 const enchanted: Record<string, EquipmentDefinition> = {};
-for (const item of [...Object.values(baseEquipment), ...Object.values(uniqueEquipment), ...Object.values(patronUniques)]) {
+for (const item of [...Object.values(baseEquipment), ...Object.values(locketEquipment), ...Object.values(uniqueEquipment), ...Object.values(patronUniques)]) {
   Object.assign(enchanted, enchantedVariants(item));
 }
 
@@ -211,6 +231,7 @@ for (const item of [...Object.values(baseEquipment), ...Object.values(uniqueEqui
 /** Every item that exists, keyed by id — the lookup, not the drop table. */
 export const equipment: Record<string, EquipmentDefinition> = {
   ...baseEquipment,
+  ...locketEquipment,
   ...uniqueEquipment,
   // A patron's capstone (data/patrons.ts): in the lookup, never in a drop.
   ...patronUniques,
@@ -218,11 +239,11 @@ export const equipment: Record<string, EquipmentDefinition> = {
 };
 
 /**
- * What a drop may roll: the 80 unenchanted family items. Uniques are Guardian-only and enchanted
+ * What a drop may roll: the 80 unenchanted family items and the two lockets. Uniques are Guardian-only and enchanted
  * variants are reached by rolling an enchant ON a drop, not by sitting in the pool — leaving them
  * in would make an enchanted item 14x commoner than a plain one.
  */
-export const EQUIPMENT_DROP_POOL: readonly EquipmentDefinition[] = Object.values(baseEquipment);
+export const EQUIPMENT_DROP_POOL: readonly EquipmentDefinition[] = [...Object.values(baseEquipment), ...Object.values(locketEquipment)];
 
 /** Guardian rewards, one per act (docs/equipment.md §6). */
 export const UNIQUE_EQUIPMENT: readonly EquipmentDefinition[] = Object.values(uniqueEquipment);

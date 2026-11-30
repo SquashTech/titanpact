@@ -199,7 +199,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     GEAR,
     ['node:equipmentReward'],
     '- Your party has *six seats*. An item goes into a seat, and the hero sitting there gets it.\n- Swap a hero out and the items *stay in the seat* for whoever sits there next.',
-    '- A seat holds *2* items in Act 1, *4* in Act 2, *6* in Act 3 and *8* in Act 4.\n- The same item twice is fine.\n- Or *leave it* for a potion.'
+    '- A seat holds *2* items in Act 1, *4* in Act 2, *6* in Act 3 and *8* in Act 4.\n- The same item twice is fine.'
   ),
   page(
     'levels',
@@ -216,13 +216,6 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     ['stat:hp'],
     '- *HP* carries over from fight to fight within an act.\n- *Mana* refills before every fight.',
     '- A knocked-out hero sits out.\n- It stands again at a *Rest* site, the *Guild Hall*, or the *next act*.'
-  ),
-  page(
-    'bag',
-    'The Bag',
-    RUN,
-    ['resource:hpPotion', 'resource:mpPotion'],
-    "- Drinking a potion *doesn't use a turn*: drink, then choose a move.\n- A potion restores *half* of a hero's HP or Mana.\n- Hold up to *three* of each."
   ),
 
   page('heals', 'Heals', RUN, ['kind:heal'], "- [heal] A *heal* restores an ally's HP.\n- It grows with the healer's *Wisdom*.\n- It can't raise a hero who has been knocked out."),

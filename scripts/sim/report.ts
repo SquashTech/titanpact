@@ -607,7 +607,7 @@ export function formatReport(
   out.push(`  merge offered (somebody held the family)  ${num(agg.mergeOffers / R, 2)} /run  (completed runs ${agg.wins > 0 ? num(agg.mergeOffersWon / agg.wins, 2) : '-'})`);
   out.push(`  merge taken by the pilot                  ${num(agg.merges / R, 2)} /run  (completed runs ${agg.wins > 0 ? num(agg.mergesWon / agg.wins, 2) : '-'})`);
   out.push('');
-  out.push('  the Camp door taken, share of visits, and items left for a flask a run that entered the act:');
+  out.push('  the Camp door taken, share of visits, and items left a run that entered the act:');
   const doors = [...new Set(Object.keys(agg.flow).filter((k) => k.includes(':camp:')).map((k) => k.split(':camp:')[1]))].sort();
   out.push(`  ${pad('act', 6)}${doors.map((d) => padStart(d, 13)).join('')}${padStart('left', 8)}`);
   for (let act = 1; act <= TOTAL_ACTS; act++) {

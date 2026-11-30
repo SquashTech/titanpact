@@ -7,7 +7,6 @@ import { heroes as allHeroes } from '../../src/data/heroes';
 import { rosterHeroes } from '../../src/data/content';
 import { isGathering, isLongWinter } from '../../src/run/cycles';
 import { anyDown, anyWounded, mendRoster, recordWounds, standingRoster } from '../../src/run/wounds';
-import { grantConsumable, leftItemFlask, rollConsumableDrop } from '../../src/run/consumables';
 import { moves } from '../../src/data/moves';
 import { equipment } from '../../src/data/equipment';
 import { relics, guardianBannersFor } from '../../src/data/relics';
@@ -196,7 +195,7 @@ export interface RunRecord {
   signatures: Record<string, { reached: number; taken: number }>;
   /** Every rolled move offer (schedule, Mentor, Tutor, signature) by move id: times on the table, times the kit took it. */
   moveOffers: Record<string, { offered: number; taken: number }>;
-  /** The ledger: items left for a flask, `act:left`, and the Camp's door taken, `act:camp:<door id>`. */
+  /** The ledger: items left, `act:left`, and the Camp's door taken, `act:camp:<door id>`. */
   flow: Record<string, number>;
   /** Heroes joining at the Recruit node: `recruit` below the cap, `recruitReplacing` at it. */
   recruitsBySource: Record<string, number>;
@@ -253,7 +252,7 @@ function resolveDrop(run: RunState, itemId: string, record: RunRecord, actNumber
   const target = policy.bestReceiver(run, run.roster, item);
   if (!target || target.gain <= 0) {
     ledger(record, actNumber, 'left', 1);
-    return grantConsumable(run, leftItemFlask(run));
+    return run;
   }
   record.equipped.push(`${actNumber}:${item.rarity}`);
   return seatItem(run, target.rosterId, itemId, equipment);
@@ -641,10 +640,7 @@ function resolveEncounterNode(
   workingRun = recordPermanentStatGains(recordWounds(workingRun, fight.final, PLAYER_SIDE, rosterHeroes), fight.final, PLAYER_SIDE);
   record.knockouts.koInWins += koRosterIds.length;
   record.knockouts.koInWinsByKind[kindKey] = (record.knockouts.koInWinsByKind[kindKey] ?? 0) + koRosterIds.length;
-  // The consumable drop (src/run/consumables.ts). Potions are never drunk here — the pilot has no Bag.
   if (MVP_ON && mapNodeType !== 'finale') workingRun = awardMvp(workingRun, fight.events, fight.final, mapNodeType, record);
-  const consumableDrop = rollConsumableDrop(kindKey, rng);
-  if (consumableDrop) workingRun = grantConsumable(workingRun, consumableDrop);
   return { run: workingRun, won: true, defeatedRoster: encounter.run.roster, drop, encounter, koRosterIds };
 }
 

@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import type { EquipmentDefinition } from '../../run/equipment';
-import { CONSUMABLE_NAMES, type ConsumableKind } from '../../run/consumables';
 import { MAX_LEVEL, MAX_XP, fightXpFor, levelForXp, levelOf, previewLevelUp, xpForLevel, xpProgress } from '../../run/growth';
 import { formIdFor } from '../../run/progression';
 import { LevelUpList } from '../run/LevelUpList';
@@ -18,13 +17,10 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { PlateButton } from '../shared/PlateButton';
 import { NODE_TINT_GOLD, NodeMotes } from '../shared/NodeStage';
 import { prefersReducedMotion } from '../shared/reducedMotion';
-import { RESOURCE_COLORS, ResourceGlyph } from '../shared/RunGlyph';
 import { playXpBar, xpBarSegments, xpBarTickTimes, xpBarTotalMs } from '../shared/xpBar';
 import { getTypeColor } from './typeColors';
 import { gemAmount, type Gem } from '../../run/gems';
 import { GemIcon, GEM_STONES } from '../shared/GemIcon';
-import hpPotionArt from '../../../art/guild/good-hp.png';
-import mpPotionArt from '../../../art/guild/good-mp.png';
 
 /** A loss wears the enemy's red; a win, the run's gold — the Location's own tint stays on the field behind. */
 const TINT_LOSS = '217, 83, 79';
@@ -66,8 +62,6 @@ export interface FightResultProps {
   levelSeed?: number;
   /** The fight's item drop, laid out on the who-screen that follows. */
   equipmentReward: EquipmentDefinition | null;
-  /** A potion drop (run/consumables.ts). Null on the common no-drop win. */
-  consumableReward?: ConsumableKind | null;
   /** The fight's Gem drop (run/gems.ts rollGemDrop), placed on the who-screen that follows. */
   gemReward?: readonly Gem[];
   /**
@@ -99,7 +93,6 @@ export function FightResultOverlay({
   xpGained,
   levelSeed,
   equipmentReward,
-  consumableReward = null,
   gemReward = NO_GEMS,
   hpAfter,
   mvp = null,
@@ -128,10 +121,10 @@ export function FightResultOverlay({
     if (!won) return rows;
     const mvpEntry = mvp ? roster.find((entry) => entry.rosterId === mvp.rosterId) : undefined;
     if (mvp && mvpEntry) rows.push({ key: 'mvp', render: () => <MvpRow heroId={mvpEntry.heroId} pathId={formIdFor(mvpEntry)} pick={mvp} bonusXp={fightXpFor(xpGained, mvp.rosterId, mvp.rosterId) - xpGained} /> });
-    const loot = lootPieces(equipmentReward, gemReward, consumableReward, () => setInspecting(true));
+    const loot = lootPieces(equipmentReward, gemReward, () => setInspecting(true));
     if (loot.length > 0) rows.push({ key: 'loot', render: (shown) => <LootPile pieces={loot} shown={shown} />, holdMs: loot.length * LOOT_STAGGER_MS });
     return rows;
-  }, [won, equipmentReward, consumableReward, gemReward, mvp, xpGained]);
+  }, [won, equipmentReward, gemReward, mvp, xpGained]);
 
   const stageDone = STAGE_LEDGER + ledger.length;
   const [stage, setStage] = useState(() => (prefersReducedMotion() ? stageDone : STAGE_TITLE));
@@ -430,11 +423,10 @@ interface LootPiece {
   item?: EquipmentDefinition;
 }
 
-/** What the fight dropped, as things rather than lines: the piece of gear, each Gem, the flask. */
+/** What the fight dropped, as things rather than lines: the piece of gear, each Gem. */
 function lootPieces(
   item: EquipmentDefinition | null,
   gems: readonly Gem[],
-  potion: ConsumableKind | null,
   onInspectItem: () => void
 ): LootPiece[] {
   const pieces: LootPiece[] = [];
@@ -458,14 +450,6 @@ function lootPieces(
       sub: GEM_STONES[gem.stat].name,
     })
   );
-  if (potion) {
-    pieces.push({
-      key: 'potion',
-      color: RESOURCE_COLORS[potion],
-      art: <img src={potion === 'hpPotion' ? hpPotionArt : mpPotionArt} alt="" draggable={false} />,
-      label: CONSUMABLE_NAMES[potion],
-    });
-  }
   return pieces;
 }
 

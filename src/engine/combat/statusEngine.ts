@@ -92,7 +92,7 @@ export interface StatusApplyParams {
 /**
  * True when the active field refuses this combatant any HP back (Blood Moon on a Bleeding hero,
  * FieldEffectDefinition.blocksHealingWhile). Every heal site reads it: a heal move, a drain, a
- * passive heal and a HoT tick. A potion is not a heal and does not.
+ * passive heal and a HoT tick.
  */
 export function healBlocked(state: CombatState, combatantId: string, fieldEffect: FieldEffectDefinition | undefined): boolean {
   const statusId = fieldEffect?.blocksHealingWhile;

@@ -23,7 +23,6 @@ import {
   woundedHp,
   woundsFrom,
 } from '../src/run/wounds';
-import { CONSUMABLE_KINDS, STARTING_CONSUMABLES, rollConsumableDrop } from '../src/run/consumables';
 
 function seedRoster(ids: string[], gold = 0): RunState {
   let run = createRunState();
@@ -129,13 +128,6 @@ test('wounds: the act boundary is the free mend and stands the downed up, as the
   assert.ok(advanceToNextAct(hurt, 7).roster.every((e) => e.wounds === 0 && !e.down));
   assert.ok(mendRoster(hurt).roster.every((e) => e.wounds === 0 && !e.down));
 
-});
-
-test('wounds: nothing in the purse stands a downed hero up, and a missed potion roll drops nothing', () => {
-  assert.deepStrictEqual([...CONSUMABLE_KINDS], ['hpPotion', 'mpPotion']);
-  assert.deepStrictEqual(Object.keys(STARTING_CONSUMABLES), ['hpPotion', 'mpPotion']);
-  const miss = [0.99];
-  assert.strictEqual(rollConsumableDrop('elite', () => miss.shift()!), null);
 });
 
 test('wounds: the Rest sits in the reward pool as a node type', () => {

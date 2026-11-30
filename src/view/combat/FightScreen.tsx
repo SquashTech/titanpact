@@ -36,17 +36,12 @@ import { fieldHealMultiplier, resolveHealForceBonus, type HealCaster } from '../
 import { resolveRound } from '../../engine/combat/resolveRound';
 import { DEFAULT_PACT_CLOCK, PACT_WARNING_ROUNDS, pactFractionFor, pactRoundOf } from '../../engine/combat/pactClock';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
-import { CONSUMABLE_RESTORE_FRACTION, consumableRefusal, useConsumableWithReactions, type PotionKind } from '../../engine/combat/consumables';
-import { CONSUMABLE_KINDS, CONSUMABLE_NAMES, type ConsumableKind, type ConsumablePurse } from '../../run/consumables';
-import { BagPouch } from './BagPouch';
 import { describeOrder, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
 import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
 import { EnemyPips } from './EnemyPips';
 import { sensedDanger } from './dangerSense';
-import { Coin } from '../shared/Coin';
 import { ConsoleGlyph } from './consoleGlyphs';
 import { previewOrder } from '../../engine/combat/priority';
-import { ResourceGlyph } from '../shared/RunGlyph';
 import { playSfx } from '../../audio/sfx';
 import { resolveBattleStartEntries, resolvePassiveReactions } from '../../engine/combat/passiveEngine';
 import { selectableTargets, statusGatedTargets } from '../../engine/combat/statusEngine';
@@ -523,15 +518,10 @@ interface Props {
   levelSeed?: number;
   /** The opener fight's guaranteed drop, rolled up front so the victory screen can show it. Displayed only. */
   equipmentReward: EquipmentDefinition | null;
-  /** A potion this win drops (run/consumables.ts), rolled up front like the item. Displayed only. */
-  consumableReward?: ConsumableKind | null;
   /** The fight's Gem drop (run/gems.ts rollGemDrop). Displayed only. */
   gemReward?: readonly Gem[];
-  /**
-   * Fired when the player dismisses the result overlay — the caller owns what a win/loss means for
-   * the run. `consumablesUsed` is what this fight drank, for the caller to take off the purse.
-   */
-  onResolved: (outcome: 'win' | 'loss', finalState: CombatState, consumablesUsed: ConsumablePurse, mvp: MvpPick | null) => void;
+  /** Fired when the player dismisses the result overlay — the caller owns what a win/loss means for the run. */
+  onResolved: (outcome: 'win' | 'loss', finalState: CombatState, mvp: MvpPick | null) => void;
   /** Who can be the MVP (run/mvp.ts). Omitted — a fight outside a run, or the finale — names none. */
   mvpRules?: MvpRules;
   /** Leave to the title; the run is saved at this fight's last command phase. Omit for fights outside a run. */
@@ -589,7 +579,6 @@ export function FightScreen({
   xpGained,
   levelSeed,
   equipmentReward,
-  consumableReward = null,
   gemReward,
   onResolved,
   onSaveAndQuit,
@@ -669,10 +658,6 @@ export function FightScreen({
   const [switchOpen, setSwitchOpen] = useState(false);
   /** A line the game says over the field for a moment — a tapped order coin's place in words. Keyed so a second tap replays it. */
   const [fieldNote, setFieldNote] = useState<{ key: number; text: string } | null>(null);
-  /** The Bag, open in the move area: `'open'` shows the pouch, a potion kind is aiming it at a hero. */
-  const [bag, setBag] = useState<'open' | PotionKind | null>(null);
-  /** Potions drunk this fight. The run's purse is only debited at resolve, so a replayed fight refunds them. */
-  const [usedConsumables, setUsedConsumables] = useState<ConsumablePurse>(() => initialSnapshot?.usedConsumables ?? { hpPotion: 0, mpPotion: 0 });
   const [menuOpen, setMenuOpen] = useState(false);
   /** Quit is armed by a first tap and fires on the second; reset whenever the menu opens. */
   const [confirmingQuit, setConfirmingQuit] = useState(false);
@@ -729,8 +714,8 @@ export function FightScreen({
   // Every event the fight has resolved, tallied as it lands — what the MVP is read off (run/mvp.ts).
   const mvpTally = useRef<MvpTally>(initialSnapshot?.mvpTally ?? emptyMvpTally());
   // What a snapshot reads, current even from a playback closure older than the render that changed it.
-  const snapshotParts = useRef({ usedConsumables, leadsPending });
-  snapshotParts.current = { usedConsumables, leadsPending };
+  const snapshotParts = useRef({ leadsPending });
+  snapshotParts.current = { leadsPending };
   /**
    * What a beat holds back: a switch's swap until the recall has played, or a folded KO until the
    * bar has emptied (buildBeats KO_HOLD_MS). The next advance lands it early.
@@ -775,7 +760,7 @@ export function FightScreen({
   }, []);
 
   /** The board is waiting on the player: hand the caller what a resume carries on from. */
-  function reportCommandPhase(state: CombatState, parts: Partial<Pick<CombatSnapshot, 'usedConsumables' | 'leadsPending'>> = {}) {
+  function reportCommandPhase(state: CombatState, parts: Partial<Pick<CombatSnapshot, 'leadsPending'>> = {}) {
     onCommandPhase?.({ state, ...snapshotParts.current, ...parts, mvpTally: mvpTally.current });
   }
 
@@ -809,7 +794,7 @@ export function FightScreen({
   useEffect(() => {
     if (!skipResult) return;
     const t = window.setTimeout(() => {
-      handoff.current('win', combat, usedConsumables, null);
+      handoff.current('win', combat, null);
     }, 650);
     return () => window.clearTimeout(t);
   }, [skipResult]);
@@ -881,10 +866,6 @@ export function FightScreen({
 
   /** Drives the target panel and the Back button (exit targeting rather than step to the previous hero). */
   const showingTargetPanel = selecting !== null && selecting.combatantId === actingId;
-  const bagOpen = bag !== null && actingId !== null;
-  const aimingPotion: PotionKind | null = bagOpen && bag !== 'open' ? bag : null;
-  // The pouch belongs to whoever opened it: command passing on closes it.
-  useEffect(() => setBag(null), [actingId]);
 
   /**
    * The first-time tip for this moment of the fight, if any (docs/tutorial.md). Evaluated only at
@@ -930,36 +911,8 @@ export function FightScreen({
     (combat.combatants[actingId].currentMana < getMaxMana(allCombatants[combat.combatants[actingId].heroId], combat.combatants[actingId]) ||
       Object.keys(combat.combatants[actingId].statuses).some((statusId) => statuses[statusId]?.clearsOnRest));
 
-  // What is left in the Bag this fight, usable while commanding: the potions on an active hero
-  // (engine/combat/consumables.ts).
-  // Versus holds no potions until a drink is synced between the two boards (docs/versus.md §3).
-  const flaskPurse: Record<PotionKind, number> = versus
-    ? { hpPotion: 0, mpPotion: 0 }
-    : {
-        hpPotion: playerRun.consumables.hpPotion - usedConsumables.hpPotion,
-        mpPotion: playerRun.consumables.mpPotion - usedConsumables.mpPotion,
-      };
   const maxHpOf = (id: string) => getMaxHp(allCombatants[combat.combatants[id].heroId], combat.combatants[id]);
   const maxManaOf = (id: string) => getMaxMana(allCombatants[combat.combatants[id].heroId], combat.combatants[id]);
-  const flaskRefusal = (id: string, kind: PotionKind) => consumableRefusal(combat, id, kind, maxHpOf, maxManaOf);
-  const bagCount = CONSUMABLE_KINDS.reduce((n, kind) => n + flaskPurse[kind], 0);
-  /** What a potion would restore on this hero: the HP potion on the HP bar, the MP potion as a chip. */
-  function potionPreview(id: string, kind: PotionKind): { forecast: MoveForecast | null; badge: { text: string; className: string } | null } {
-    const refusal = flaskRefusal(id, kind);
-    if (refusal) return { forecast: null, badge: { text: refusal, className: 'potion-refused' } };
-    const c = combat.combatants[id];
-    if (kind === 'hpPotion') {
-      const maxHp = maxHpOf(id);
-      const restored = Math.min(maxHp - c.currentHp, Math.max(1, Math.round(maxHp * CONSUMABLE_RESTORE_FRACTION)));
-      return {
-        forecast: { kind: 'heal', amount: restored, restored, hpFraction: c.currentHp / maxHp, restoredFraction: restored / maxHp, blocked: false },
-        badge: null,
-      };
-    }
-    const maxMana = maxManaOf(id);
-    const gained = Math.min(maxMana, c.currentMana + Math.max(1, Math.round(maxMana * CONSUMABLE_RESTORE_FRACTION))) - c.currentMana;
-    return { forecast: null, badge: { text: `+${gained} MP`, className: 'potion-mana' } };
-  }
   /** The player's fallen, in roster order, drawn down at the lead pick. Fainted and on neither list: a KO takes a hero off both. */
   const playerFallen = Object.values(combat.combatants)
     .filter((c) => c.side === PLAYER_SIDE && c.fainted)
@@ -1077,9 +1030,7 @@ export function FightScreen({
 
   const selectingMode: TargetMode | null = selecting ? declarationMode(selecting.move) : null;
 
-  const targetableIds: string[] = aimingPotion
-    ? playerActiveAlive.filter((pid) => flaskRefusal(pid, aimingPotion) === null)
-    : !selecting
+  const targetableIds: string[] = !selecting
     ? []
     : selectingMode === 'singleEnemy'
       ? visibleTargets(selecting.move, selectingMode, enemyActiveAlive)
@@ -1164,10 +1115,6 @@ export function FightScreen({
   }
 
   function handleTargetClick(targetId: string) {
-    if (aimingPotion) {
-      handleDrinkPotion(targetId, aimingPotion);
-      return;
-    }
     if (guide?.kind === 'move' && guide.declaredTarget && guide.declaredTarget !== targetId) return;
     declareSelectedMove(targetId);
   }
@@ -1185,42 +1132,6 @@ export function FightScreen({
   function handleRestClick(combatantId: string) {
     if (guide && guide.kind !== 'rest') return;
     commitAction(combatantId, { kind: 'rest' });
-  }
-
-  /**
-   * A consumable is a FREE action applied to the board on the spot (engine/combat/consumables.ts)
-   * — not declared into the round, so the grid re-derives at once: the out-of-mana Rest row turns
-   * back into moves because the Mana is simply there now. Irreversible, like the Rest key.
-   */
-  function handleDrinkPotion(combatantId: string, kind: PotionKind) {
-    if (flaskPurse[kind] <= 0 || flaskRefusal(combatantId, kind) !== null) return;
-    const result = useConsumableWithReactions(combat, combat.round, combatantId, kind, maxHpOf, maxManaOf, { heroes: allCombatants, statuses, passives, fieldEffects, moves });
-    const used = result.events[0];
-    const amount = used.type === 'ConsumableUsed' ? used.amount : 0;
-    setCombat(result.state);
-    appendLog(formatEvents(result.events, allCombatants, result.state.combatants, moves));
-    playSfx(kind === 'mpPotion' ? 'mana' : 'heal');
-    setPopups((prev) => ({
-      ...prev,
-      [combatantId]: [
-        {
-          key: popupSeq.current++,
-          text: kind === 'mpPotion' ? `+${amount} MP` : `+${amount}`,
-          className: kind === 'mpPotion' ? 'popup-mana' : 'popup-heal',
-        },
-      ],
-    }));
-    const spent = { ...usedConsumables, [kind]: usedConsumables[kind] + 1 };
-    setUsedConsumables(spent);
-    setBag(null);
-    reportCommandPhase(result.state, { usedConsumables: spent });
-    // A hero that had committed Rest has lost its reason for it: the console goes back and re-asks.
-    if (pending[combatantId]?.kind === 'rest') {
-      const next = { ...pending };
-      delete next[combatantId];
-      setPending(next);
-      setActionStep(Math.max(0, playerActiveAlive.indexOf(combatantId)));
-    }
   }
 
   function handleForcedReplacement(slot: 0 | 1, benchedCombatantId: string) {
@@ -1695,11 +1606,7 @@ export function FightScreen({
           targetable={targetableIds.includes(id) && targetGuide(id) !== 'dim'}
           guide={targetGuide(id)}
           forecast={
-            aimingPotion && targetableIds.includes(id)
-              ? potionPreview(id, aimingPotion).forecast
-              : selecting && targetableIds.includes(id)
-                ? forecastMove(selecting.move, combat, selecting.combatantId, id)
-                : null
+            selecting && targetableIds.includes(id) ? forecastMove(selecting.move, combat, selecting.combatantId, id) : null
           }
           acting={id === actingId}
           onSelectTarget={() => handleTargetClick(id)}
@@ -2081,47 +1988,6 @@ export function FightScreen({
             const combatant = combat.combatants[id];
             const hero = allCombatants[combatant.heroId];
 
-            if (bagOpen) {
-              const kind = aimingPotion;
-              return (
-                <div className={`action-panel${kind ? ' target-panel' : ' bag-panel'}`} key={`${id}-bag-${kind ?? 'open'}`}>
-                  <ConsoleCrest
-                    state={combat}
-                    activeSlots={combat.active[PLAYER_SIDE]}
-                    actingId={actingId}
-                    combatants={combat.combatants}
-                    pending={pending}
-                    isComplete={isPendingComplete}
-                    label={kind ? CONSUMABLE_NAMES[kind] : 'Bag'}
-                    labelRgb={kind === 'mpPotion' ? '108, 160, 255' : kind === 'hpPotion' ? '255, 106, 106' : '214, 150, 110'}
-                  />
-                  {kind ? (
-                    <div className="target-row is-potion">
-                      {playerActiveAlive.map((tid) => {
-                        const tCombatant = combat.combatants[tid];
-                        const preview = potionPreview(tid, kind);
-                        return (
-                          <CombatantCard
-                            key={tid}
-                            hero={allCombatants[tCombatant.heroId]}
-                            combatant={tCombatant}
-                            level={levelFor(tid)}
-                            targetable={targetableIds.includes(tid)}
-                            onSelectTarget={() => handleDrinkPotion(tid, kind)}
-                            popups={popups[tid]}
-                            effBadge={preview.badge}
-                            forecast={preview.forecast}
-                          />
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <BagPouch purse={flaskPurse} onPick={setBag} />
-                  )}
-                </div>
-              );
-            }
-
             // Move chosen, target not yet declared: a bottom-anchored targeting panel in place of the
             // move grid. The gold `.targetable` glow on the battlefield cards still applies in parallel.
             if (selecting && selecting.combatantId === id) {
@@ -2289,7 +2155,7 @@ export function FightScreen({
       {/* Fixed bottom row; buttons stay mounted and disable rather than hide, so the row's height never changes.
           While a target is being chosen it collapses to a single full-width Back — that state has one legal exit. */}
       <div
-        className={`bottom-bar${(showingTargetPanel || bagOpen || pickingLeads) && !resolving ? ' bottom-bar-solo' : ''}${resolving ? ' bottom-bar-playback' : ''}`}
+        className={`bottom-bar${(showingTargetPanel || pickingLeads) && !resolving ? ' bottom-bar-solo' : ''}${resolving ? ' bottom-bar-playback' : ''}`}
         style={consoleStyle}
       >
         {/* While the round plays out there is nothing to command, so the row carries the
@@ -2326,17 +2192,15 @@ export function FightScreen({
           <>
           <button
             className="bottom-action bottom-action-primary bottom-action-back"
-            disabled={!(actingId !== null && (showingTargetPanel || bagOpen || stepIndex > 0))}
-            onClick={() =>
-              aimingPotion ? setBag('open') : bagOpen ? setBag(null) : showingTargetPanel ? setSelecting(null) : setActionStep(stepIndex - 1)
-            }
+            disabled={!(actingId !== null && (showingTargetPanel || stepIndex > 0))}
+            onClick={() => (showingTargetPanel ? setSelecting(null) : setActionStep(stepIndex - 1))}
           >
             <span className="bottom-action-glyph" aria-hidden="true">
               <ConsoleGlyph kind="back" />
             </span>
             Back
           </button>
-          {!showingTargetPanel && !bagOpen && (
+          {!showingTargetPanel && (
             <>
               <button
                 className={`bottom-action bottom-action-primary bottom-action-switch${guide && guide.kind !== 'switch' ? ' is-unguided' : ''}`}
@@ -2364,24 +2228,6 @@ export function FightScreen({
                   ☾
                 </span>
                 Rest
-              </button>
-              {/* Opens a panel, like Switch — the row's two panel keys flank its one irreversible one. Dark with nothing left to drink. */}
-              <button
-                className={`bottom-action bottom-action-primary bottom-action-bag${guide ? ' is-unguided' : ''}`}
-                disabled={!(actingId !== null && bagCount > 0)}
-                onClick={() => {
-                  setSelecting(null);
-                  setBag('open');
-                }}
-                aria-label={`Bag — ${bagCount} held`}
-              >
-                {/* The flask on a coin (shared/Coin.tsx), the count hung off it — the Bag panel's chips, at the key's size. */}
-                <span className="bottom-action-glyph bottom-action-bag-coin" aria-hidden="true">
-                  <Coin />
-                  <ResourceGlyph kind="hpPotion" tone="inherit" className="bottom-action-bag-glyph" />
-                  {bagCount > 0 && <span className="bottom-action-bag-count">{bagCount}</span>}
-                </span>
-                Bag
               </button>
             </>
           )}
@@ -2614,12 +2460,11 @@ export function FightScreen({
           xpGained={xpGained}
           levelSeed={levelSeed}
           equipmentReward={equipmentReward}
-          consumableReward={consumableReward}
           gemReward={gemReward}
           hpAfter={hpAfter}
           mvp={mvp}
           onContinue={() => {
-            onResolved(winner === PLAYER_SIDE ? 'win' : 'loss', combat, usedConsumables, mvp);
+            onResolved(winner === PLAYER_SIDE ? 'win' : 'loss', combat, mvp);
           }}
         />
       )}

@@ -15,7 +15,6 @@ import { resolveBattleStartEntries } from '../src/engine/combat/passiveEngine';
 import type { Action } from '../src/engine/combat/actions';
 import { matchesTrigger, collectPassiveDamageModifiers } from '../src/engine/combat/passiveEngine';
 import { getEffectiveStat, getMaxHp, getMaxMana, hasStatus, statusMagnitude } from '../src/engine/state';
-import { useConsumable, useConsumableWithReactions } from '../src/engine/combat/consumables';
 import { resolveMultiplierTerm } from '../src/engine/damage/damagePipeline';
 import type { CombatState, PassiveInstance } from '../src/engine/state';
 import { equipmentPassiveGrants, relicTeamPassiveGrants, mergePassiveGrants, toPassiveInstances } from '../src/run/passives';
@@ -1259,20 +1258,41 @@ test('passives: Slumber banks Ambush 45 on the Rest, and a spread spends it on b
   assert.ok(!hasStatus(breathed.combatants.a1, 'Ambush'), 'and the Ambush is spent');
 });
 
-test("passives: Hoard answers a potion — the one card a drink sets off, and only through useConsumableWithReactions", () => {
-  const base = drakeFixture(368, 'hoard');
-  const state: CombatState = { ...base, combatants: { ...base.combatants, a1: { ...base.combatants.a1, currentMana: 0 } } };
-  const maxHpOf = (id: string) => getMaxHp(heroes[state.combatants[id].heroId], state.combatants[id]);
-  const maxManaOf = (id: string) => getMaxMana(heroes[state.combatants[id].heroId], state.combatants[id]);
-  const defs = { heroes, statuses, passives, fieldEffects, moves };
-  const drunk = useConsumableWithReactions(state, 1, 'a1', 'mpPotion', maxHpOf, maxManaOf, defs);
-  assert.strictEqual(statusMagnitude(drunk.state.combatants.a1, 'Ambush'), 40);
-  assert.ok(drunk.events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'hoard'));
-  // Once a fight: the second potion restores, and adds no Ambush.
-  const thirsty: CombatState = { ...drunk.state, combatants: { ...drunk.state.combatants, a1: { ...drunk.state.combatants.a1, currentHp: 10 } } };
-  const again = useConsumableWithReactions(thirsty, 1, 'a1', 'hpPotion', maxHpOf, maxManaOf, defs);
-  assert.strictEqual(statusMagnitude(again.state.combatants.a1, 'Ambush'), 40);
-  assert.ok(!again.events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'hoard'));
-  // The bare verb runs no reactions, as every other caller expects.
-  assert.strictEqual(statusMagnitude(useConsumable(state, 1, 'a1', 'mpPotion', maxHpOf, maxManaOf).state.combatants.a1, 'Ambush'), 0);
+test('passives: Hoard heals for the Mana a Rest recovered', () => {
+  const state = drakeFixture(368, 'hoard');
+  const maxMana = getMaxMana(heroes.drake, state.combatants.a1);
+  const { state: rested, events } = resolveRound(state, [{ kind: 'rest', combatantId: 'a1' }], config);
+  assert.ok(events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'hoard'));
+  assert.strictEqual(rested.combatants.a1.currentHp, Math.min(getMaxHp(heroes.drake, rested.combatants.a1), 60 + maxMana));
+});
+
+test('passives: Rally heals a fifth of max HP the first time its holder falls under half, once a fight', () => {
+  const base = drakeFixture(369, 'rally');
+  const maxHp = getMaxHp(heroes.drake, base.combatants.a1);
+  const line = Math.ceil(maxHp / 2);
+  const state: CombatState = { ...base, combatants: { ...base.combatants, a1: { ...base.combatants.a1, currentHp: line + 1 } } };
+  const attack = heroes.ironWarden.moveIds.find((id) => (moves[id].basePower ?? 0) > 0)!;
+  const strike: Action = { kind: 'move', combatantId: 'b1', moveId: attack, declaredTarget: 'a1' };
+  const armed = (st: CombatState): CombatState => ({ ...st, combatants: { ...st.combatants, b1: withFullPools(st.combatants.b1) } });
+  const hit = resolveRound(armed(state), [strike], config);
+  assert.ok(hit.events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'rally'), 'it rallies');
+  const healed = hit.events.find((e) => e.type === 'HpChanged' && e.combatantId === 'a1' && e.newHp > e.previousHp);
+  assert.ok(healed && healed.type === 'HpChanged' && healed.newHp - healed.previousHp === Math.round(maxHp * 0.2));
+  const again: CombatState = { ...hit.state, combatants: { ...hit.state.combatants, a1: { ...hit.state.combatants.a1, currentHp: line + 1 } } };
+  const second = resolveRound(armed(again), [strike], config);
+  assert.ok(!second.events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'rally'), 'once a fight');
+});
+
+test('passives: Moonrise gives back 40% of the pool at a round end under a quarter, once a fight', () => {
+  const state = drakeFixture(370, 'moonrise');
+  const maxMana = getMaxMana(heroes.drake, state.combatants.a1);
+  const { state: after, events } = resolveRound(state, [], config);
+  assert.ok(events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'moonrise'));
+  assert.ok(after.combatants.a1.currentMana >= Math.round(maxMana * 0.4), 'the Mana is back');
+  assert.ok(after.combatants.a1.currentMana <= maxMana, 'never past the pool');
+  const dry: CombatState = { ...after, combatants: { ...after.combatants, a1: { ...after.combatants.a1, currentMana: 0 } } };
+  assert.ok(!resolveRound(dry, [], config).events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'moonrise'), 'once a fight');
+  const full: CombatState = { ...drakeFixture(371, 'moonrise') };
+  const flush: CombatState = { ...full, combatants: { ...full.combatants, a1: { ...full.combatants.a1, currentMana: maxMana } } };
+  assert.ok(!resolveRound(flush, [], config).events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'moonrise'), 'not with Mana to spare');
 });

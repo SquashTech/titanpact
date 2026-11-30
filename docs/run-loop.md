@@ -372,6 +372,10 @@ deleted 2026-09-10) failed the rule *a bare number never gets a screen*: `docs/g
 
 ### Consumables — the two flasks
 
+> **The potions are DELETED (2026-11-30, per user direction, `docs/seats-and-copies.md` phase 5)**:
+> active items aren't fun. The purse, the Bag, every drop and *leave it pays a flask* are gone; the
+> rescue is two Rare lockets that trigger in a seat. Everything below is history.
+
 > **The Revive is DELETED (2026-10-15, per user direction)**, with Permadeath: finicky, pointless
 > in play, and noise in the loot table. A downed hero stands up at a Rest, the mend or the act's
 > end. Mentions of it below are history.

@@ -6,7 +6,6 @@ import type { PassiveId, StatKey, StatusId, TypeId } from '../engine/content';
 import type { EquipmentLoadout } from './equipment';
 import { createEmptyLoadout } from './equipment';
 import type { RunMap } from './map';
-import { STARTING_CONSUMABLES, type ConsumablePurse } from './consumables';
 import { xpForLevel } from './growth';
 import type { Gem } from './gems';
 
@@ -153,8 +152,6 @@ export interface RunState {
   relics: string[];
   /** Heroes dismissed from the roster this run: the Recruit node never rolls them again (run/recruitNode.ts). */
   departedHeroIds?: readonly string[];
-  /** The potions, a TEAM purse capped per kind (run/consumables.ts). Spent only in a fight. */
-  consumables: ConsumablePurse;
   /** Null for a RunState that never gets a map (enemyGen.ts throwaway rosters). */
   map: RunMap | null;
   /** Null = map generated but not yet entered. */
@@ -194,7 +191,6 @@ export function createRunState(cycle = 1): RunState {
     reserve: [],
     openSeats: [],
     relics: [],
-    consumables: { ...STARTING_CONSUMABLES },
     map: null,
     currentNodeId: null,
     visitedNodeIds: [],
