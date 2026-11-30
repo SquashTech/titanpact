@@ -358,7 +358,6 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
     mastery: value.mastery,
     // Absent on a file written before copies: what its pips had opened stays open.
     copies: isInt(value.copies, 1, MAX_COPIES) ? value.copies : copiesForMastery(value.mastery),
-    // Absent on a file written before Gems: its pips are filled by fit (gems.ts gemStatModifiers).
     gems: decodeGems(value.gems, `${label}.gems`),
     // Absent on a file written before rewire paths; nothing was traded.
     offenseSwapped: value.offenseSwapped === true,

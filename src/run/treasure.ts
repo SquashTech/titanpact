@@ -1,11 +1,12 @@
 // The map's item faucets (docs/seats-and-copies.md §4): Treasure is a pick of three on the act's
-// cache curve, the Hoard after a Guardian a pick of three at the act's top rarities.
+// cache curve, the Hoard after a Guardian two of four at the act's top rarities.
 
 import { rollEquipmentDrops } from '../data/equipment';
 import { RARITY_ORDER, actAllowsRarity, maxRarityForAct, rarityWeightsFor, type EquipmentRarity } from './equipment';
 
 export const TREASURE_CHOICES = 3;
-export const HOARD_CHOICES = 3;
+export const HOARD_CHOICES = 4;
+export const HOARD_TAKE = 2;
 
 /** Legendary or Mythic where the act allows them; Act 1's window stops at Epic, so its Hoard is Epic. */
 const HOARD_RARITIES: readonly EquipmentRarity[] = ['legendary', 'mythic'];

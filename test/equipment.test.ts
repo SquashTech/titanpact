@@ -203,12 +203,13 @@ test('equipment: a seat holds 2 / 4 / 6 / 8 items by act, and the finale reads t
 });
 
 test('equipment: the Hoard is Legendary or Mythic where the act allows them, Epic in Act 1', () => {
-  const { hoardWeights, rollHoard, HOARD_CHOICES } = require('../src/run/treasure') as typeof import('../src/run/treasure');
+  const { hoardWeights, rollHoard, HOARD_CHOICES, HOARD_TAKE } = require('../src/run/treasure') as typeof import('../src/run/treasure');
   assert.deepStrictEqual(Object.keys(hoardWeights(1)).filter((r) => hoardWeights(1)[r as 'epic'] > 0), ['epic']);
   assert.deepStrictEqual(Object.keys(hoardWeights(2)).filter((r) => hoardWeights(2)[r as 'epic'] > 0), ['legendary']);
   assert.deepStrictEqual(Object.keys(hoardWeights(3)).filter((r) => hoardWeights(3)[r as 'epic'] > 0), ['legendary', 'mythic']);
   const ids = rollHoard(4, () => 0.5);
   assert.strictEqual(ids.length, HOARD_CHOICES);
+  assert.strictEqual(HOARD_TAKE, 2, 'two of four');
   for (const id of ids) assert.ok(['legendary', 'mythic'].includes(equipment[id].rarity), id);
 });
 

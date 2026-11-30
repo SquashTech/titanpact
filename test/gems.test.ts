@@ -32,7 +32,7 @@ test('gems: a Gem lands its stat and its pip, for good', () => {
   run = placeGem(run, 'cinderKnight', { stat: 'hp', points: 10 });
   const entry = run.roster[0];
   assert.strictEqual(entry.mastery, 2);
-  assert.deepStrictEqual(gemStatModifiers(entry, heroes.cinderKnight), { attack: 5, hp: 30 }, 'HP at three a point');
+  assert.deepStrictEqual(gemStatModifiers(entry), { attack: 5, hp: 30 }, 'HP at three a point');
   const mods = entryStatModifiers(entry, equipment, passives, entryPassiveCounts(entry, equipment));
   assert.strictEqual(mods.attack, 5, 'summed into the hero sheet and the fight build');
 });
@@ -53,12 +53,9 @@ test('gems: rolled in the fixed order, small through Act 2 and large from Act 3'
   assert.strictEqual(gemAmount({ stat: 'hp', points: 10 }), 30);
 });
 
-test('gems: pips without Gems — an enemy, a hire, an old save — are filled by fit', () => {
+test('gems: pips without Gems — an enemy, an old save — add no stats', () => {
   const entry = { ...createRosterEntry('x', 'cinderKnight', heroes.cinderKnight.moveIds), mastery: 6 };
-  const mods = gemStatModifiers(entry, heroes.cinderKnight);
-  const points = Object.entries(mods).reduce((sum, [stat, amount]) => sum + amount / (stat === 'hp' ? 3 : 1), 0);
-  assert.strictEqual(points, 5 * 4 + 10 * 2, 'two pips an act: four small, two large');
-  assert.ok(Object.keys(mods).length <= 3, 'on the hero\'s best three grades');
+  assert.deepStrictEqual(gemStatModifiers(entry), {});
 });
 
 test('gems: the MVP takes half the fight again in XP', () => {

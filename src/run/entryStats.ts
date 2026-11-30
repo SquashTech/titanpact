@@ -51,7 +51,7 @@ export function entryStatModifiers(
     entry.evolutionStatGrants,
     entry.bonusStatGrants,
     entry.growthStatGrants,
-    gemStatModifiers(entry, rosterHeroes[entry.heroId]),
+    gemStatModifiers(entry),
     teamStatModifiers,
     passiveStatModifiers(passiveCounts, passiveDefs)
   );

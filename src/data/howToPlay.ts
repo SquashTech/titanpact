@@ -301,7 +301,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'A move strong against its other type only breaks even (1×). The [super] or [resist] on each move shows which.',
     'Ancient moves are resisted by nothing: every hit lands at full strength on every type.'
   ),
-  page('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick one of *three* of the rarest items, and a seat for it.'),
+  page('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick *two* of *four* of the rarest items, and a seat for each.'),
   page(
     'nextAct',
     'The Next Act',

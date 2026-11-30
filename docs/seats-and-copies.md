@@ -158,7 +158,7 @@ the **reserve** below. Anything can be examined and moved freely, between nodes.
 | Reward rows (1 of 3) | **Treasure** (an item pick, 1 of 3, then a seat) / the **copy node** / **Rest** / an event |
 | Camp | Mend / an item / *open* |
 | Guardian | XP |
-| **Hoard** (after the Guardian) | A Legendary or Mythic pick |
+| **Hoard** (after the Guardian) | Two of four, Legendary or Mythic |
 
 Items now come only from map nodes: about **4 an act, ~16 a run, ~2.7 a seat**. At that supply the
 2/4/6/8 caps barely bind — the supply and the caps are **one dial**, set together after play (§9).
@@ -342,5 +342,13 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
      ~16, every death at a hero fight. The player lost Gems, Banners, Boons, the Mana Well, the Ley
      Line and every fight drop at once; the enemy kept its fitted Gems. Supply against the caps is
      the §9 dial, and the catalog (phase 6) is where items grow to Banner size.
+   - **Same day, per user direction: both sides lose Gems, and supply rose without a screen.** A pip
+     with no Gem behind it adds nothing — the fill-by-fit is gone, so enemies hold no Gem stats
+     (`gemStatModifiers` reads placed Gems only; an old save's placed Gems and the Trials' still count).
+     **Every reward row holds one Treasure** (rolled beside two others, Act 1 row 1's copy node kept),
+     so an item is always one tile away; **the Hoard pays two of four** on the same screen
+     (`HOARD_TAKE`). Measured (sim, 60 runs, directional): full-clear 0 → 8.3%, acts 77 / 57 / 54 /
+     50%, still every death at a hero fight; the greedy pilot still takes the Treasure only ~0.55 an
+     act, preferring the copy node and the Rest beside it, so a player's supply is a choice.
 5. **Potions out**, triggered items in; Drake's Hoard re-authored.
 6. **The item catalog**, then play.

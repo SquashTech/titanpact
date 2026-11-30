@@ -84,16 +84,10 @@ export function placeGem(run: RunState, rosterId: string, gem: Gem): RunState {
   return { ...pipped, roster: pipped.roster.map((r) => (r.rosterId === rosterId ? { ...r, gems: [...r.gems, gem] } : r)) };
 }
 
-/**
- * The stats a hero's Gems add. A pip with no Gem behind it — an enemy's, a contract's, a hire's,
- * a save from before Gems — is filled by fit: the act it would have been found in, on the hero's
- * best-graded stats in turn, so every hero holding Mastery holds the stats that come with it.
- */
-export function gemStatModifiers(entry: Pick<RosterEntry, 'gems' | 'mastery' | 'offenseSwapped'>, hero: HeroDefinition | undefined): Partial<Record<StatKey, number>> {
+/** The stats a hero's placed Gems add. A pip with no Gem behind it adds nothing (Gems were cut with the seats). */
+export function gemStatModifiers(entry: Pick<RosterEntry, 'gems'>): Partial<Record<StatKey, number>> {
   const out: Partial<Record<StatKey, number>> = {};
-  const add = (gem: Gem) => (out[gem.stat] = (out[gem.stat] ?? 0) + gemAmount(gem));
-  for (const gem of entry.gems) add(gem);
-  for (let i = entry.gems.length; i < entry.mastery; i++) add(fittedGem(hero, entry, i));
+  for (const gem of entry.gems) out[gem.stat] = (out[gem.stat] ?? 0) + gemAmount(gem);
   return out;
 }
 

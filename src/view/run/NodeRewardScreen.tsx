@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { playSfx } from '../../audio/sfx';
 import type { RunState } from '../../run/state';
-import { rollHoard, rollTreasure } from '../../run/treasure';
+import { HOARD_TAKE, rollHoard, rollTreasure } from '../../run/treasure';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import { seededRandom } from '../shared/seededRandom';
 import { ItemCounter } from './ItemCounter';
@@ -91,8 +91,8 @@ export function NodeRewardScreen({ run, onContinue, seed, taken, onTaken }: Prop
   return <ItemCounter run={run} itemIds={itemIds} take={1} title="Treasure" eyebrow="A Forgotten Chest" icon={mapNodeIcon('equipmentReward')} color="#e8b64a" taken={taken} onTaken={onTaken} onContinue={onContinue} />;
 }
 
-/** The Hoard after a Guardian: three pieces at the act's top rarities, one taken. */
+/** The Hoard after a Guardian: four pieces at the act's top rarities, two taken. */
 export function HoardScreen({ run, seed, taken, onTaken, onContinue }: Omit<Props, 'nodeType'>) {
   const [itemIds] = useState(() => rollHoard(run.actNumber, seededRandom(seed, 'hoard')));
-  return <ItemCounter run={run} itemIds={itemIds} take={1} title="The Hoard" eyebrow="The Guardian's" icon={mapNodeIcon('boss')} color="#d9a441" taken={taken} onTaken={onTaken} onContinue={onContinue} />;
+  return <ItemCounter run={run} itemIds={itemIds} take={HOARD_TAKE} title="The Hoard" eyebrow="The Guardian's" icon={mapNodeIcon('boss')} color="#d9a441" taken={taken} onTaken={onTaken} onContinue={onContinue} />;
 }

@@ -361,8 +361,9 @@ don't silently override it.
 > none), capped 2 / 4 / 6 / 8 by act, duplicates allowed, no merge and no replace; no fight drops an
 > item — Treasure (pick 1 of 3), the Camp and the **Hoard** after each Guardian (pick 1 of 3,
 > Legendary/Mythic in the act it opens) are the faucets. Gems, Boons, Banners, the Mana Well, the
-> Ley Line, the Forge node and the sockets are cut; enemies keep fitted Gems. Measured full-clear
-> 11.7 → 0% (directional).
+> Ley Line, the Forge node and the sockets are cut. Then (same day) enemies lost their fitted Gem
+> stats, every reward row holds a Treasure and the Hoard pays two of four — full-clear 0 → 8.3%
+> (directional).
 
 ---
 

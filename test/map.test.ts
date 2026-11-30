@@ -180,3 +180,17 @@ test('map: the row above the fork has nothing left to signpost', () => {
 test('map: the encounters before a node counts the fights in the rows above it', () => {
   assert.deepStrictEqual([0, 2, 4, 6, 9].map(encountersBeforeRow), [0, 1, 2, 3, 4]);
 });
+
+test('map: every reward row holds one Treasure, and Act 1 row 1 a copy node beside it', () => {
+  for (const seed of Array.from({ length: 30 }, (_, i) => i + 1)) {
+    for (const actNumber of [1, 2, 3, 4]) {
+      const map = generateMap(seed, actNumber);
+      for (const row of [1, 5]) {
+        const types = map.rows[row].map((id) => map.nodes[id].type);
+        assert.strictEqual(types.filter((t) => t === 'equipmentReward').length, 1, `act ${actNumber} seed ${seed} row ${row}`);
+        assert.strictEqual(new Set(types).size, types.length, 'no repeat');
+        if (actNumber === 1 && row === 1) assert.ok(types.includes('copyReward'));
+      }
+    }
+  }
+});

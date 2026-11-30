@@ -95,6 +95,9 @@ const TUTOR_WEIGHT = 25;
 /** The copy node holds the Recruit's seat weight (docs/seats-and-copies.md §2.2). */
 export const RECRUIT_WEIGHT = 75;
 
+/** Every reward row holds a Treasure: items come only from the map, so one is always on offer (docs/seats-and-copies.md §4). */
+const GUARANTEED_REWARD: MapNodeType = 'equipmentReward';
+
 /** Act 1's first reward row always holds a copy node: a two-hero draft does not wait on the dice for its third. */
 const GUARANTEED_RECRUIT = { act: 1, row: 1 } as const;
 
@@ -207,15 +210,16 @@ export function generateMap(seed: number, actNumber: number = 1): RunMap {
     const rewardRow = isRewardRow(row);
     let rewardTypes: MapNodeType[] = [];
     if (rewardRow) {
-      const guaranteed = actNumber === GUARANTEED_RECRUIT.act && row === GUARANTEED_RECRUIT.row;
-      const weights = rewardWeightsFor(actNumber).filter(([type]) => !guaranteed || type !== 'copyReward');
-      const picked = pickWeightedDistinct(rng, weights, rowWidths[row] - (guaranteed ? 1 : 0));
+      const fixed: MapNodeType[] = [GUARANTEED_REWARD];
+      if (actNumber === GUARANTEED_RECRUIT.act && row === GUARANTEED_RECRUIT.row) fixed.push('copyReward');
+      const weights = rewardWeightsFor(actNumber).filter(([type]) => !fixed.includes(type));
+      const picked = pickWeightedDistinct(rng, weights, rowWidths[row] - fixed.length);
       rewardTypes = picked.values;
       rng = picked.nextState;
-      if (guaranteed) {
+      for (const type of fixed) {
         const { value, nextState } = nextFloat(rng);
         rng = nextState;
-        rewardTypes.splice(Math.floor(value * rowWidths[row]), 0, 'copyReward');
+        rewardTypes.splice(Math.floor(value * (rewardTypes.length + 1)), 0, type);
       }
     }
     for (let col = 0; col < rowWidths[row]; col++) {

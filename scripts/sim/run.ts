@@ -25,7 +25,7 @@ import { statuses } from '../../src/data/statuses';
 import type { CombatEvent } from '../../src/engine/events';
 import { effectiveManaCost, getMaxMana, type CombatState } from '../../src/engine/state';
 import { campBundle, rollCampDoors, rollCampGear, type CampPiece } from '../../src/run/camp';
-import { rollHoard, rollTreasure } from '../../src/run/treasure';
+import { HOARD_TAKE, rollHoard, rollTreasure } from '../../src/run/treasure';
 import { anyMasteryEligible } from '../../src/run/mastery';
 
 import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
@@ -405,7 +405,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
         tally(record, run.actNumber, 'pactSeal');
         if (run.actNumber < TOTAL_ACTS) {
           run = advanceToNextAct(run, randomSeed(rng));
-          run = takeBestItem(run, rollHoard(run.actNumber, rng), record, 'hoard');
+          run = takeBestItem(run, rollHoard(run.actNumber, rng), record, 'hoard', HOARD_TAKE);
           run = seatNextLocation(run, randomSeed(rng), locationPool(run.cycle));
           tally(record, run.actNumber, 'actIntro');
         }
@@ -743,13 +743,17 @@ function resolveRecruit(run: RunState, locationId: string, rng: Rng, record: Run
   return seatFromReserve(joinEventRecruit(run, best), best.rosterId, weakest.rosterId);
 }
 
-/** Of the pieces offered, the one worth most to some seat with room. */
-function takeBestItem(run: RunState, itemIds: readonly string[], record: RunRecord, source: 'node' | 'hoard' | 'camp'): RunState {
-  const gain = (id: string) => policy.bestReceiver(run, run.roster, equipment[id])?.gain ?? 0;
-  const offered = itemIds.filter((id) => equipment[id]);
-  if (offered.length === 0) return run;
-  const best = offered.reduce((a, b) => (gain(b) > gain(a) ? b : a));
-  return resolveDrop(run, best, record, run.actNumber, source);
+/** Of the pieces offered, the `take` worth most to some seat with room, one at a time. */
+function takeBestItem(run: RunState, itemIds: readonly string[], record: RunRecord, source: 'node' | 'hoard' | 'camp', take = 1): RunState {
+  let offered = itemIds.filter((id) => equipment[id]);
+  for (let i = 0; i < take && offered.length > 0; i++) {
+    const current = run;
+    const gain = (id: string) => policy.bestReceiver(current, current.roster, equipment[id])?.gain ?? 0;
+    const at = offered.reduce((a, _, j) => (gain(offered[j]) > gain(offered[a]) ? j : a), 0);
+    run = resolveDrop(run, offered[at], record, run.actNumber, source);
+    offered = offered.filter((_, j) => j !== at);
+  }
+  return run;
 }
 
 function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: string, rng: Rng, record: RunRecord, options: RunOptions): RunState {

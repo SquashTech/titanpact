@@ -76,7 +76,7 @@ export function effectiveStats(entry: RosterEntry): Record<StatKey, number> {
   const base = { ...heroes[entry.heroId].baseStats } as Record<StatKey, number>;
   let grants = mergeStatMods(entry.evolutionStatGrants, entry.bonusStatGrants);
   grants = mergeStatMods(grants, entry.growthStatGrants);
-  grants = mergeStatMods(grants, gemStatModifiers(entry, heroes[entry.heroId]));
+  grants = mergeStatMods(grants, gemStatModifiers(entry));
   for (const itemId of entry.equipment) {
     if (equipment[itemId]) grants = mergeStatMods(grants, equipment[itemId].statGrants);
   }

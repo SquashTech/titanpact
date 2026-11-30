@@ -11,7 +11,7 @@ import { ENCOUNTER_XP_MULTIPLIER, encounterXpForAct, encounterXpKind } from '../
 import { mentorXpFor } from '../../run/mentor';
 import { HALLWAY_SIZE, championLevel, enemyLevelFor, type EncounterNodeKind } from '../../run/difficulty';
 import { SEAL_ACTS } from '../../run/state';
-import { HOARD_CHOICES, TREASURE_CHOICES } from '../../run/treasure';
+import { HOARD_CHOICES, HOARD_TAKE, TREASURE_CHOICES } from '../../run/treasure';
 import { RECRUIT_TYPE_COUNT } from '../../run/recruitNode';
 
 /** The mark at the head of a row — resolved to a glyph by the view. */
@@ -91,7 +91,7 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
     case 'boss':
       return {
         about: null,
-        facts: [...encounterFacts('boss', actNumber), { glyph: 'item', label: 'Hoard', value: `1 of ${HOARD_CHOICES}`, note: 'the rarest' }],
+        facts: [...encounterFacts('boss', actNumber), { glyph: 'item', label: 'Hoard', value: `${HOARD_TAKE} of ${HOARD_CHOICES}`, note: 'the rarest' }],
         odds: null,
       };
     case 'finale':
