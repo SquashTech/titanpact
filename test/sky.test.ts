@@ -1,7 +1,7 @@
 import * as assert from 'assert';
 import { test } from './harness';
 import { createProfile, decodeProfile, recordRunEnded, recordTipSeen, recordTrialCleared, STARDUST_PER_STAR, totalStars, trialStardust, type Profile, type RunEnd } from '../src/run/profile';
-import { sky, TUTORIAL_STAR } from '../src/data/sky';
+import { sky as shippedSky, TUTORIAL_STAR } from '../src/data/sky';
 import { TRIAL_LIST } from '../src/data/trials';
 import { constellationState, findStar, isConstellationLit, isDrawInUnshown, isStarLit, recordScenarioLit, skyLightingTipId, skyStardust, SkyError, starScenario, type ConstellationState } from '../src/run/sky';
 import { GAUNTLET_MIN_OWNED, isGauntletOpen } from '../src/run/gauntlet';
@@ -16,6 +16,14 @@ const states = (profile: Profile, content = sky): Record<string, ConstellationSt
   Object.fromEntries(Object.keys(content.constellations).map((id) => [id, constellationState(profile, content, id)]));
 
 const playable = (state: ConstellationState) => state === 'open' || state === 'lit';
+
+/** The sky with nothing set aside: how each mode opens once it is back. */
+const sky: typeof shippedSky = { ...shippedSky, constellations: Object.fromEntries(Object.entries(shippedSky.constellations).map(([id, c]) => [id, { ...c, shelved: undefined }])) };
+
+test('sky: the Trials and the Gauntlet are set aside while the roguelike settles, whatever is cleared', () => {
+  const won = { ...recordRunEnded(createProfile(), end(1, 'win'), 1), purchases: Object.keys(heroes).slice(0, GAUNTLET_MIN_OWNED).map(starfallLedgerId) };
+  for (const id of ['trials', 'gauntlet']) assert.strictEqual(constellationState(won, shippedSky, id), 'hidden', id);
+});
 
 
 test('sky: the data hangs together — every wait, line, star and scenario points at something real', () => {

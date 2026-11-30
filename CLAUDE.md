@@ -370,6 +370,9 @@ don't silently override it.
 > items, one rarity each (`data/itemCatalog.ts`), per user direction; the random enchant is cut and an
 > element lives on a typed item as Force, offered only while a held hero fields it; a once-a-fight
 > card held twice fires as one bigger moment.
+> **The Trials and the Gauntlet are SHELVED** (2026-11-30, per user direction) while the roguelike's
+> rules settle: `shelved` on their constellations (`data/sky.ts`) hides their ribbons and Blip's lines; the
+> code stays, and the Dev menu still opens them.
 
 ---
 

@@ -70,6 +70,7 @@ const CONSTELLATIONS: readonly ConstellationDefinition[] = [
     stars: TRIAL_LIST.map((trial, i) => ({ id: `trials.${trial.id}`, ...ring(TRIAL_LIST.length, i), light: { kind: 'trialBeaten', trialId: trial.id } })),
     lines: TRIAL_LIST.map((_, i) => [i, (i + 1) % TRIAL_LIST.length] as const),
     after: ['cycles.1'],
+    shelved: true,
     rewards: [],
   },
   {
@@ -91,6 +92,7 @@ const CONSTELLATIONS: readonly ConstellationDefinition[] = [
     ],
     after: ['cycles.1'],
     minOwned: GAUNTLET_MIN_OWNED,
+    shelved: true,
     rewards: [],
   },
   {

@@ -46,6 +46,8 @@ export interface ConstellationDefinition {
   minOwned?: number;
   /** Its scenarios are not authored yet: what waits on its stars opens as if they were lit, and it lights and pays nothing itself. */
   uncharted?: boolean;
+  /** Set aside while the roguelike's rules settle: hidden, never pointed out, never played. */
+  shelved?: true;
   rewards: readonly SkyReward[];
 }
 
@@ -122,7 +124,7 @@ export function findStar(sky: SkyContent, starId: string): { constellation: Cons
 /** Its own stars decide `lit`; the stars it waits on decide the rest. */
 export function constellationState(profile: Profile, sky: SkyContent, id: string): ConstellationState {
   const constellation = sky.constellations[id];
-  if (!constellation) return 'hidden';
+  if (!constellation || constellation.shelved) return 'hidden';
   if (isConstellationLit(profile, constellation)) return 'lit';
   const open = openByStars(profile, sky, constellation);
   if (open === 'open' && constellation.minOwned && ownedHeroCount(profile.purchases) < constellation.minOwned) return 'glimpsed';

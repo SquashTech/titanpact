@@ -4,7 +4,11 @@ import { GAUNTLET_MIN_OWNED } from '../src/run/gauntlet';
 import { starfallLedgerId } from '../src/run/recruitment';
 import { heroes } from '../src/data/heroes';
 import { createProfile, decodeProfile, recordRunEnded, type RunEnd } from '../src/run/profile';
-import { sky } from '../src/data/sky';
+import { sky as shippedSky } from '../src/data/sky';
+
+/** The sky with nothing set aside: how each mode opens once it is back. */
+const sky: typeof shippedSky = { ...shippedSky, constellations: Object.fromEntries(Object.entries(shippedSky.constellations).map(([id, c]) => [id, { ...c, shelved: undefined }])) };
+
 import { findStar } from '../src/run/sky';
 import { THOUGHTS } from '../src/data/thoughts';
 import { recordThoughtSeen, revealedFirst, revealedThought, thoughtFor } from '../src/run/thoughts';
