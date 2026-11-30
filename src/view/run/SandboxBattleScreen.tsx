@@ -5,7 +5,7 @@ import { equipment, EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT } from '../../data/equ
 import { relics } from '../../data/relics';
 import { progressionTable } from '../../data/progression';
 import type { HeroDefinition, StatKey } from '../../engine/content';
-import { MAX_ITEM_SLOTS, type EquipmentDefinition, type EquipmentLoadout } from '../../run/equipment';
+import { MAX_SEAT_ITEMS, type EquipmentDefinition, type EquipmentLoadout } from '../../run/equipment';
 import type { EvolutionNode, ProgressionTable } from '../../run/progression';
 import { MOVE_CAP } from '../../run/progression';
 import { ROSTER_CAP } from '../../run/state';
@@ -125,11 +125,11 @@ function HeroConfigCard({
         )}
       </div>
 
-      {/* The sandbox ignores the hero's own slot count and offers all MAX_ITEM_SLOTS: it exists to
+      {/* The sandbox ignores the hero's own slot count and offers all MAX_SEAT_ITEMS: it exists to
           test builds the run cannot hand you yet. */}
       <div className="sandbox-section-label">Items</div>
       <div className="sandbox-equip-row">
-        {Array.from({ length: MAX_ITEM_SLOTS }, (_, index) => (
+        {Array.from({ length: MAX_SEAT_ITEMS }, (_, index) => (
           <label key={index} className="sandbox-equip-select">
             <span>Slot {index + 1}</span>
             <select value={config.equipment[index] ?? ''} onChange={(e) => onEquipChange(index, e.target.value || null)}>

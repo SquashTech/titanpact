@@ -4,7 +4,7 @@
 
 import type { HeroDefinition } from '../engine/content';
 import { grantXp, levelAfterEncounters, levelUpEntry, xpForLevel } from './growth';
-import { MAX_COPIES, recruitMastery } from './mastery';
+import { MAX_COPIES } from './mastery';
 import { grantMove, scheduleEntriesBelow } from './progression';
 import { createRosterEntry, heldEntries, joinRun, type RosterEntry, type RunState } from './state';
 
@@ -16,7 +16,7 @@ export function heldCopyOf(run: RunState, heroId: string): RosterEntry | undefin
 
 /** A copy of a hero not yet held: it arrives at par, carrying the moves the hero it was taken from knew. */
 export function newCopyEntry(run: RunState, hero: HeroDefinition, rosterId: string, moveIds: readonly string[], copies: number, random: () => number): RosterEntry {
-  const base = { ...createRosterEntry(rosterId, hero.id, hero.moveIds), mastery: recruitMastery(run.actNumber), copies };
+  const base = { ...createRosterEntry(rosterId, hero.id, hero.moveIds), copies };
   const level = levelAfterEncounters(run.encountersWon);
   const grown = level <= 1 ? base : levelUpEntry(base, hero, level - 1, random).entry;
   const kit = moveIds.length > 0 ? [...new Set(moveIds)] : [...hero.moveIds];

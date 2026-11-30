@@ -14,7 +14,7 @@ import type { EquipmentDefinition } from '../../run/equipment';
 import { relicTeamStatModifiers } from '../../run/relics';
 import { relicTeamPassiveGrants } from '../../run/passives';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
-import { chosenEvolutionPaths, itemSlotsFor, rosterEntryTypes, formIdFor } from '../../run/progression';
+import { chosenEvolutionPaths, rosterEntryTypes, formIdFor } from '../../run/progression';
 import { chosenClass } from '../../run/classes';
 import { innatePassiveIdsFor } from '../../run/innate';
 import { PowerReadout } from '../shared/StatBars';
@@ -152,7 +152,7 @@ export function HeroPreviewOverlay({ hero, entry, equipmentLookup, relicIds = []
 
   const heldItems = entry.equipment.flatMap((id) => (equipmentLookup[id] ? [equipmentLookup[id]] : []));
   const rows = passiveRows(hero, entry, equipmentLookup, teamPassiveGrants);
-  const capacity = itemSlotsFor(hero, entry);
+  const capacity = entry.equipment.length;
 
   const [tab, setTab] = useState<TabId>('stats');
   const [popup, setPopup] = useState<{ kind: 'move' | 'equipment' | 'class'; id: string } | null>(null);

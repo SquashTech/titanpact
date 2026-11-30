@@ -106,14 +106,12 @@ test('mastery: enemies and recruits read their pips off the act — one model fo
   assert.strictEqual(recruitMastery(1), 0, 'and both are raw in Act 1');
 });
 
-test('mastery: the Gem Cache sits in the reward pool at the seat Ichor held, and Ichor is gone', () => {
+test('mastery: the Gem Cache is off the reward pool, kept as a node type for an older map, and Ichor is gone', () => {
   assert.ok(MAP_NODE_TYPES.includes('scrollReward'));
   const types = MAP_NODE_TYPES as readonly string[];
   assert.ok(!types.includes('ichorReward') && !types.includes('ichorDropReward'), 'Ichor retired (docs/mastery.md §4)');
-  const cache = REWARD_WEIGHTS.find(([type]) => type === 'scrollReward');
-  // 20 until 2026-10-07, then 45 per user direction: the Lapidary came down to 3 and its Gems
-  // moved onto the Cache and fight drops (docs/gems.md §4).
-  assert.ok(cache && cache[1] === 45, 'the Gem Cache sits at 45');
+  // Gems were cut with the seats (docs/seats-and-copies.md §5).
+  assert.ok(!REWARD_WEIGHTS.some(([type]) => type === 'scrollReward'), 'no Gem Cache is rolled');
   assert.ok(!REWARD_WEIGHTS.some(([type]) => (type as string).startsWith('ichor')), 'and the Drop seat is not re-pointed');
   // Three pips, any split: three on one hero from two lands the fifth.
   let run = seed(['cinderKnight', 'crimson']);

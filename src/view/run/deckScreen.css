@@ -127,3 +127,22 @@
 .resolve-button.deck-action.is-danger.is-armed {
   --cta-rgb: 178, 34, 34;
 }
+
+/* A seat's items as pips, in a column beside the hero where the sockets stood. */
+.roster-sheet-seat {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 3px 0;
+}
+
+.roster-sheet-seat .seat-pips {
+  flex-direction: column;
+  flex-wrap: wrap;
+  max-height: 104px;
+}
+
+.roster-sheet-seat .seat-pip {
+  width: 10px;
+  height: 10px;
+}

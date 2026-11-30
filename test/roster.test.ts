@@ -12,11 +12,9 @@ import { moves } from '../src/data/moves';
 import { passives } from '../src/data/passives';
 import { statuses } from '../src/data/statuses';
 import { progressionTable } from '../src/data/progression';
-import { BASE_ITEM_SLOTS, MAX_ITEM_SLOTS } from '../src/run/equipment';
 import type { GrowthStatKey } from '../src/engine/content';
 import { GRADE_BUDGET, GROWTH_STATS, gradeBudgetOf, gradeExpectedPoints, gradesFor } from '../src/run/growth';
 import { BURDEN_SURPLUS, HERO_STAT_TOTAL, heroStatTotal, heroStatTotalFor } from '../src/run/statBudget';
-import { itemSlotsFor } from '../src/run/progression';
 import { createRosterEntry } from '../src/run/state';
 import { TYPES } from '../src/data/typechart';
 
@@ -211,25 +209,6 @@ test('roster: every passive in the catalog has a granter — a passive nobody gr
   const orphans = Object.keys(passives).filter((id) => !granted.has(id)).sort();
   assert.deepStrictEqual(orphans, [], 'these passives exist but nothing hands them out');
 });
-test('roster: every hero starts on the same one item slot, whatever its Speed', () => {
-  // Nine heroes used to author `itemSlots: 2` for being at Speed <= 40. Speed and HP are
-  // anti-correlated here, so that rule read as a Speed rule and landed as an HP rule, handing the
-  // bulkiest nine a second item measured at 79.3% in a mirror match (docs/progression.md
-  // "Pricing HP"). The dial is gone; the Forge is the only way to a second slot.
-  const entry = createRosterEntry('probe', 'valor', []);
-  for (const hero of Object.values(heroes)) {
-    assert.strictEqual(
-      itemSlotsFor(hero, entry),
-      BASE_ITEM_SLOTS,
-      hero.id + ' (' + hero.baseStats.speed + ' Speed) does not start on the base slot'
-    );
-  }
-
-  // The Forge still walks anyone to the cap, and never past it.
-  const forged = { ...entry, bonusItemSlots: MAX_ITEM_SLOTS + 5 };
-  assert.strictEqual(itemSlotsFor(heroes.valor, forged), MAX_ITEM_SLOTS);
-});
-
 test('roster: the BASE roster is two a type for the fourteen draftable types, and a bundle hero is outside it', () => {
   // The heroes with no `unlock`: what defines the draftable types (run/deck.ts). Nothing is owned
   // free since docs/worlds.md §2.2; the old base is still the roster's spine.

@@ -24,7 +24,6 @@ import {
   equipmentIdFor,
   holdsItem,
   lootTierFor,
-  mergeIntoHeld,
   parseEquipmentId,
   pickWeightedEquipment,
   rarityWeightsFor,
@@ -186,8 +185,6 @@ test('equipment: a Unique is enchantable but has no ladder', () => {
     const enchanted = equipment[`${unique.id}.feral`];
     assert.ok(enchanted, `${unique.id} has no enchanted variant`);
     assert.deepStrictEqual(equipmentBudgetProblems(enchanted, PASSIVE_ITEM_COST), []);
-    // No ladder to climb: nothing merges it and the Forge has nothing above Mythic to lift to.
-    assert.strictEqual(mergeIntoHeld(unique, unique), null);
   }
 });
 
@@ -199,28 +196,20 @@ test('equipment: the drop pool is unenchanted bases only', () => {
   }
 });
 
-// --- Merging (docs/gear-absorption.md §3) ---
-
-test('equipment: a same-family drop merges into the held piece one tier above the higher of the two', () => {
-  assert.strictEqual(mergeIntoHeld(equipment['spear.rare'], equipment['spear.rare']), 'spear.epic');
-  assert.strictEqual(mergeIntoHeld(equipment['spear.common'], equipment['spear.epic']), 'spear.legendary', 'the drop outranks the holder');
-  assert.strictEqual(mergeIntoHeld(equipment['spear.epic'], equipment['spear.common']), 'spear.legendary', 'the holder outranks the drop');
-  assert.strictEqual(mergeIntoHeld(equipment['spear.legendary'], equipment['spear.common']), 'spear.mythic');
+test('equipment: a seat holds 2 / 4 / 6 / 8 items by act, and the finale reads the last cap', () => {
+  const { seatCapForAct, MAX_SEAT_ITEMS } = require('../src/run/equipment') as typeof import('../src/run/equipment');
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map(seatCapForAct), [2, 4, 6, 8, 8]);
+  assert.strictEqual(MAX_SEAT_ITEMS, 8);
 });
 
-test("equipment: a merge keeps the held enchant, else takes the drop's — one enchant, no choice", () => {
-  const plain = equipment['spear.rare'];
-  const blazing = equipment['spear.rare.blazing'];
-  const tidal = equipment['spear.rare.tidal'];
-  assert.strictEqual(mergeIntoHeld(blazing, tidal), 'spear.epic.blazing', 'the held piece wins');
-  assert.strictEqual(mergeIntoHeld(plain, tidal), 'spear.epic.tidal', "a plain holder takes the drop's");
-  assert.strictEqual(mergeIntoHeld(blazing, plain), 'spear.epic.blazing');
-});
-
-test('equipment: a merge needs a matching family, and Mythic has nowhere to go', () => {
-  assert.strictEqual(mergeIntoHeld(equipment['spear.rare'], equipment['sword.rare']), null, 'different families');
-  assert.strictEqual(mergeIntoHeld(equipment['spear.mythic'], equipment['spear.common']), null, 'nothing above Mythic');
-  assert.strictEqual(mergeIntoHeld(equipment['spear.common'], equipment['spear.mythic']), null, 'nothing above Mythic, whichever side');
+test('equipment: the Hoard is Legendary or Mythic where the act allows them, Epic in Act 1', () => {
+  const { hoardWeights, rollHoard, HOARD_CHOICES } = require('../src/run/treasure') as typeof import('../src/run/treasure');
+  assert.deepStrictEqual(Object.keys(hoardWeights(1)).filter((r) => hoardWeights(1)[r as 'epic'] > 0), ['epic']);
+  assert.deepStrictEqual(Object.keys(hoardWeights(2)).filter((r) => hoardWeights(2)[r as 'epic'] > 0), ['legendary']);
+  assert.deepStrictEqual(Object.keys(hoardWeights(3)).filter((r) => hoardWeights(3)[r as 'epic'] > 0), ['legendary', 'mythic']);
+  const ids = rollHoard(4, () => 0.5);
+  assert.strictEqual(ids.length, HOARD_CHOICES);
+  for (const id of ids) assert.ok(['legendary', 'mythic'].includes(equipment[id].rarity), id);
 });
 
 test('equipment: the Item Cache rolls exact in Act 1 and falls further behind the act as the run goes on', () => {

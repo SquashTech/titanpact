@@ -15,6 +15,7 @@ import {
   TEAM_SIZE,
   TEAM_SLOTS,
   constructedMovePool,
+  CONSTRUCTED_ITEM_SLOTS,
   constructedPath,
   isTeamReady,
   overPoolMoveIds,
@@ -29,7 +30,7 @@ import {
   type Team,
   type TeamSlot,
 } from '../../run/constructed';
-import { BASE_ITEM_SLOTS, EQUIPMENT_FAMILIES, equipmentIdFor, parseEquipmentId, type EquipmentDefinition } from '../../run/equipment';
+import { EQUIPMENT_FAMILIES, equipmentIdFor, parseEquipmentId, type EquipmentDefinition } from '../../run/equipment';
 import { innatePassiveOf, masteredInnateOf } from '../../run/innate';
 import { TRIAL_CLEAR_STARDUST } from '../../run/profile';
 import { GEM_ORDER, gemAmount, gemPointsForPip } from '../../run/gems';
@@ -342,7 +343,7 @@ function MovesTab({ slot, caster, mana, onToggle }: { slot: TeamSlot; caster: Re
 }
 
 function ItemsTab({ slot, onSet, onNext }: { slot: TeamSlot; onSet: (index: number, itemId: string | null) => void; onNext: () => void }) {
-  const [socket, setSocket] = useState(() => Math.min(slot.itemIds.length, BASE_ITEM_SLOTS - 1));
+  const [socket, setSocket] = useState(() => Math.min(slot.itemIds.length, CONSTRUCTED_ITEM_SLOTS - 1));
   const [inspect, setInspect] = useState<EquipmentDefinition | null>(null);
   const held = slot.itemIds[socket] ?? null;
   const elsewhere = new Set(slot.itemIds.filter((_, i) => i !== socket).map((id) => parseEquipmentId(id).base));
@@ -352,13 +353,13 @@ function ItemsTab({ slot, onSet, onNext }: { slot: TeamSlot; onSet: (index: numb
     const next = setItem(slot, socket, itemId);
     onSet(socket, itemId);
     // On to the next empty socket, so three items are three taps.
-    if (next.itemIds.length < BASE_ITEM_SLOTS) setSocket(next.itemIds.length);
+    if (next.itemIds.length < CONSTRUCTED_ITEM_SLOTS) setSocket(next.itemIds.length);
   };
 
   return (
     <div className="cx-items">
       <div className="cx-sockets">
-        {Array.from({ length: BASE_ITEM_SLOTS }, (_, i) => {
+        {Array.from({ length: CONSTRUCTED_ITEM_SLOTS }, (_, i) => {
           const id = slot.itemIds[i];
           const item = id ? (equipment[id] ?? null) : null;
           return (
@@ -406,7 +407,7 @@ const gemsPlaced = (slot: TeamSlot) => (slot.gems ?? []).filter((g) => g !== nul
 /** The next step after `after` neither finished nor already passed, else Review. */
 function firstOpenStep(slot: TeamSlot, after: Tab | null, visited: ReadonlySet<Tab>): Tab {
   const done = (step: Tab) =>
-    step === 'path' ? slot.pathId !== null : step === 'moves' ? slot.moveIds.length >= MOVE_CAP : step === 'gems' ? gemsPlaced(slot) >= MASTERY_CAP : slot.itemIds.length >= BASE_ITEM_SLOTS;
+    step === 'path' ? slot.pathId !== null : step === 'moves' ? slot.moveIds.length >= MOVE_CAP : step === 'gems' ? gemsPlaced(slot) >= MASTERY_CAP : slot.itemIds.length >= CONSTRUCTED_ITEM_SLOTS;
   const from = after === null ? 0 : STEPS.indexOf(after as Exclude<Tab, 'review'>) + 1;
   return STEPS.slice(from).find((step) => !done(step) && !visited.has(step)) ?? 'review';
 }
@@ -613,7 +614,7 @@ function HeroView({
     { id: 'path', label: 'Path', summary: path?.name ?? 'Choose' },
     { id: 'moves', label: 'Moves', summary: `${slot.moveIds.length} / ${MOVE_CAP}` },
     { id: 'gems', label: 'Gems', summary: `${gemsPlaced(slot)} / ${MASTERY_CAP}` },
-    { id: 'items', label: 'Items', summary: `${slot.itemIds.length} / ${BASE_ITEM_SLOTS}` },
+    { id: 'items', label: 'Items', summary: `${slot.itemIds.length} / ${CONSTRUCTED_ITEM_SLOTS}` },
   ];
 
   return (
@@ -696,7 +697,7 @@ function HeroView({
             onSet={(i, id) => {
               const next = setItem(slot, i, id);
               setSlot(next);
-              if (next.itemIds.length >= BASE_ITEM_SLOTS && slot.itemIds.length < BASE_ITEM_SLOTS) advance('items', next);
+              if (next.itemIds.length >= CONSTRUCTED_ITEM_SLOTS && slot.itemIds.length < CONSTRUCTED_ITEM_SLOTS) advance('items', next);
             }}
             onNext={() => advance('items', slot)}
           />

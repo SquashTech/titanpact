@@ -19,7 +19,7 @@ import {
 import type { RosterEntry } from '../../run/state';
 import type { StatScale } from '../../run/statScale';
 import type { EquipmentDefinition } from '../../run/equipment';
-import { chosenEvolutionPaths, itemSlotsFor } from '../../run/progression';
+import { chosenEvolutionPaths } from '../../run/progression';
 import { chosenClass } from '../../run/classes';
 import { levelOf } from '../../run/growth';
 import { progressionTable } from '../../data/progression';
@@ -303,7 +303,7 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
             <>
               <EquipmentSlotGrid
                 loadout={rosterEntry.equipment}
-                capacity={itemSlotsFor(hero, rosterEntry)}
+                capacity={rosterEntry.equipment.length}
                 equipmentLookup={equipmentLookup}
                 onInspect={(id) => openPopup({ kind: 'equipment', id })}
               />

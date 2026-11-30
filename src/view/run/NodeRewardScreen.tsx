@@ -1,11 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { playSfx } from '../../audio/sfx';
-import { rollEquipmentDrops } from '../../data/equipment';
 import type { RunState } from '../../run/state';
-import { rarityWeightsFor } from '../../run/equipment';
+import { rollHoard, rollTreasure } from '../../run/treasure';
 import { prefersReducedMotion } from '../shared/reducedMotion';
-import { withSeededRandom } from '../shared/seededRandom';
-import { ItemWhoScreen } from './ItemWhoScreen';
+import { seededRandom } from '../shared/seededRandom';
+import { ItemCounter } from './ItemCounter';
 import { mapNodeIcon } from './mapNodeArt';
 import { RoadScene } from './RoadEncounter';
 import cacheOpen from '../../../art/cache/chest-open.png';
@@ -34,25 +33,18 @@ const CACHE_SPARKS = [
 interface Props {
   nodeType: RewardNodeType;
   run: RunState;
-  onRunChange: (next: RunState) => void;
   onContinue: () => void;
   /** Fixes what the chest holds, so a resumed run finds the same (docs/save-system.md D2). */
   seed: number;
+  /** Pieces already seated, held by the caller so a reload neither repays nor forgets them. */
+  taken: readonly number[];
+  onTaken: (slot: number, next: RunState) => void;
 }
 
-/**
- * The Equipment Cache (docs/run-loop.md), met on the road: a chest that flashes and swings open
- * on one piece. The Gem nodes are not here: which hero takes a Gem IS
- * a decision (GemNodeScreen).
- */
-export function NodeRewardScreen({ run, onRunChange, onContinue, seed }: Props) {
-  return <EquipmentCache run={run} onRunChange={onRunChange} onContinue={onContinue} seed={seed} />;
-}
-
-/** Chest on the road, then the one piece it held, on the who-screen. A tap on the road skips straight to it. */
-function EquipmentCache({ run, onRunChange, onContinue, seed }: Pick<Props, 'run' | 'onRunChange' | 'onContinue' | 'seed'>) {
-  const [itemId] = useState(() => withSeededRandom(seed, () => rollEquipmentDrops(1, rarityWeightsFor(run.actNumber, 'cache'))[0].id));
-  const [phase, setPhase] = useState<'road' | 'flash' | 'burst' | 'open'>(() => (prefersReducedMotion() ? 'open' : 'road'));
+/** Treasure (docs/seats-and-copies.md §4), met on the road: a chest that flashes and swings open on three pieces, one of them taken. */
+export function NodeRewardScreen({ run, onContinue, seed, taken, onTaken }: Props) {
+  const [itemIds] = useState(() => rollTreasure(run.actNumber, seededRandom(seed, 'treasure')));
+  const [phase, setPhase] = useState<'road' | 'flash' | 'burst' | 'open'>(() => (prefersReducedMotion() || taken.length > 0 ? 'open' : 'road'));
 
   // One timer a phase, so a tap that skips ahead re-times everything after it.
   useEffect(() => {
@@ -96,5 +88,11 @@ function EquipmentCache({ run, onRunChange, onContinue, seed }: Pick<Props, 'run
     );
   }
 
-  return <ItemWhoScreen run={run} itemId={itemId} title="A Forgotten Chest" onRunChange={onRunChange} onDone={onContinue} />;
+  return <ItemCounter run={run} itemIds={itemIds} take={1} title="Treasure" eyebrow="A Forgotten Chest" icon={mapNodeIcon('equipmentReward')} color="#e8b64a" taken={taken} onTaken={onTaken} onContinue={onContinue} />;
+}
+
+/** The Hoard after a Guardian: three pieces at the act's top rarities, one taken. */
+export function HoardScreen({ run, seed, taken, onTaken, onContinue }: Omit<Props, 'nodeType'>) {
+  const [itemIds] = useState(() => rollHoard(run.actNumber, seededRandom(seed, 'hoard')));
+  return <ItemCounter run={run} itemIds={itemIds} take={1} title="The Hoard" eyebrow="The Guardian's" icon={mapNodeIcon('boss')} color="#d9a441" taken={taken} onTaken={onTaken} onContinue={onContinue} />;
 }

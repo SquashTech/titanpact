@@ -7,7 +7,7 @@ import { eraseAllData, readProfile, updateProfile } from './profileStorage';
 import { usePlaytime } from './usePlaytime';
 import type { StatKey, TypeId } from '../engine/content';
 import { saveSummary, type SaveCheckpoint, type SavedRun } from '../run/save';
-import { isResumable, resumeTarget, type CombatSnapshot, type ResumePayload, type RunScreen, type ScrollProgress } from '../run/resume';
+import { isResumable, resumeTarget, type CombatSnapshot, type ResumePayload, type RunScreen } from '../run/resume';
 import {
   recordActReached,
   recordRunEnded,
@@ -27,22 +27,16 @@ import { LaunchScreen } from '../view/run/LaunchScreen';
 import { DraftScreen } from '../view/run/DraftScreen';
 import { MapScreen } from '../view/run/MapScreen';
 import { CampNodeScreen } from '../view/run/CampNodeScreen';
-import { CampGearCounter, CampGemCounter } from '../view/run/CampCounters';
-import { BoonNodeScreen } from '../view/run/BoonNodeScreen';
+import { CampGearCounter } from '../view/run/ItemCounter';
 import { TutorNodeScreen } from '../view/run/TutorNodeScreen';
 import { MentorNodeScreen } from '../view/run/MentorNodeScreen';
 import { PatronCapstoneScreen, PatronNodeScreen } from '../view/run/PatronNodeScreen';
 import { patrons } from '../data/patrons';
 import { capstoneCandidates, meetPatron, patronAtSeat, seatIndexFor } from '../run/patrons';
-import { NodeRewardScreen } from '../view/run/NodeRewardScreen';
+import { HoardScreen, NodeRewardScreen } from '../view/run/NodeRewardScreen';
 import { ItemWhoScreen } from '../view/run/ItemWhoScreen';
-import { GemNodeScreen } from '../view/run/GemNodeScreen';
-import { ManaWellScreen } from '../view/run/ManaWellScreen';
 import { BlessingShrineScreen } from '../view/run/BlessingShrineScreen';
-import { ForgeNodeScreen } from '../view/run/ForgeNodeScreen';
-import { LeyLineScreen } from '../view/run/LeyLineScreen';
 import { RestNodeScreen } from '../view/run/RestNodeScreen';
-import { GuardianBannerScreen } from '../view/run/GuardianBannerScreen';
 import { LevelUpScreen } from '../view/run/LevelUpScreen';
 import { levelPayoffOwed } from '../view/run/levelUpFlow';
 import { AcademyNodeScreen } from '../view/run/AcademyNodeScreen';
@@ -73,7 +67,6 @@ import { koRosterIdsOf } from '../run/buildCombatState';
 import { recordWounds, mendRoster } from '../run/wounds';
 import { entryHp } from '../view/shared/WoundBar';
 import { enemies, finaleEnemies, ENDBRINGER_ID, MANTICORE_ID, titanEyes, EYE_PHASES } from '../data/enemies';
-import { relics } from '../data/relics';
 import { ActIntroScreen } from '../view/run/ActIntroScreen';
 import { PactSealScreen } from '../view/run/PactSealScreen';
 import { HeraldScreen, type HeraldCompanion } from '../view/run/HeraldScreen';
@@ -84,7 +77,6 @@ import {
   equipItem,
   pickWeightedEquipment,
   rarityWeightsFor,
-  BASE_ITEM_SLOTS,
   EQUIPMENT_DROP_CHANCE,
   LOOT_SOURCE,
   type EquipmentDefinition,
@@ -96,8 +88,7 @@ import {
   heroPool,
 } from '../run/recruitment';
 import { recruitNodeEntry, recruitTypeOffers, recruitableOfType, rollRecruitHero } from '../run/recruitNode';
-import { MASTERY_CAP, MasteryError, anyMasteryEligible } from '../run/mastery';
-import { GEM_CACHE_COUNT, SCRIBE_GEMS, placeGem, rollGemDrop, rollGems, type Gem } from '../run/gems';
+import { MASTERY_CAP } from '../run/mastery';
 import { campBundle, rollCampDoors } from '../run/camp';
 import type { MvpPick } from '../run/mvp';
 import { grantConsumable, rollConsumableDrop, spendConsumables, type ConsumableKind, type ConsumablePurse, type PotionKind } from '../run/consumables';
@@ -140,11 +131,9 @@ import {
   advanceToNode,
   advanceToNextAct,
   anyoneCanReceive,
-  absorbItem,
   RunProgressError,
   leaveItem,
   recordBrokenSeal,
-  grantRelicReward,
   recordPermanentStatGains,
 } from '../run/runProgress';
 import { buildSandboxSide, createEmptySandboxSide, type SandboxSideConfig } from '../run/sandbox';
@@ -282,10 +271,12 @@ function createLevel4TestRun(): RunState {
 /**
  * TEMPORARY DEV/TEST — the final battle, repeatedly (docs/titan-eyes.md §10): a finale-act run with
  * six random heroes at the cap, each FINISHED the way a contract hero is (its Evolution walked,
- * its signature in the kit — generateEncounter's own progression walk), wearing three items on
- * Act 5's elite curve in three distinct families, under five Banners, so the only node open is the
+ * its signature in the kit — generateEncounter's own progression walk), each seat holding
+ * TEST_SEAT_ITEMS items on the last seal's elite curve in distinct families, so the only node open is the
  * Herald and the Eyes behind it. Remove with its TitleScreen row.
  */
+const TEST_SEAT_ITEMS = 4;
+
 function createTitanEyesTestRun(): RunState {
   const seed = randomSeed();
   // Two draws, since an encounter is sized by its node kind and a squad is validated at four.
@@ -297,7 +288,7 @@ function createTitanEyesTestRun(): RunState {
   for (const entry of [...four.run.roster, ...two.run.roster]) {
     let loadout = entry.equipment;
     const families = new Set<string>();
-    for (let tries = 0; families.size < BASE_ITEM_SLOTS && tries < 40; tries++) {
+    for (let tries = 0; families.size < TEST_SEAT_ITEMS && tries < 40; tries++) {
       const item = rollEquipmentDrops(1, weights)[0];
       const family = item.familyId ?? item.id;
       if (!item || families.has(family)) continue;
@@ -308,12 +299,10 @@ function createTitanEyesTestRun(): RunState {
   }
   const locationIds = generateItinerary(seed);
   run = { ...run, actNumber: FINALE_ACT, map: generateMap(seed, FINALE_ACT), locationIds, encountersWon: SEAL_ACTS * ENCOUNTERS_PER_ACT };
-  const bannerIds = Object.keys(relics);
   for (let act = 1; act <= SEAL_ACTS; act++) {
     const location = locationForAct(locationIds, act);
     const championId = location.guardianFinalEnemyId ?? MANTICORE_ID;
     run = recordBrokenSeal(run, { actNumber: act, locationId: location.id, championId, level: enemyLevelFor('boss', act) + CHAMPION_LEVEL_BONUS, statGrants: {}, growthStatGrants: {} });
-    run = grantRelicReward(run, bannerIds[Math.floor(Math.random() * bannerIds.length)]);
   }
   return run;
 }
@@ -837,24 +826,15 @@ export function App() {
       setScreen({ kind: 'recruitNode', nodeId, seed: randomSeed() });
     } else if (node.type === 'copyReward') {
       setScreen({ kind: 'copyNode', nodeId, seed: randomSeed() });
-    } else if (node.type === 'manaWellReward') {
-      setScreen({ kind: 'manaWell', nodeId });
     } else if (node.type === 'blessingReward') {
       setScreen({ kind: 'blessingShrine', nodeId });
-    } else if (node.type === 'forgeReward') {
-      setScreen({ kind: 'forge', nodeId });
-    } else if (node.type === 'leyLineReward') {
-      setScreen({ kind: 'leyLine', nodeId });
     } else if (node.type === 'restReward') {
       setScreen({ kind: 'rest', nodeId });
-    } else if (node.type === 'scribeReward') {
-      setScreen({ kind: 'scrolls', plan: { source: 'scribe', gems: rollGems(SCRIBE_GEMS, playerRun.actNumber) }, nodeId, bought: false, next: { kind: 'map' } });
-    } else if (node.type === 'scrollReward') {
-      setScreen({ kind: 'scrolls', plan: { source: 'cache', gems: rollGems(GEM_CACHE_COUNT, playerRun.actNumber) }, nodeId, bought: false, next: { kind: 'map' } });
     } else if (node.type === 'mentorReward') {
       setScreen({ kind: 'mentorNode', nodeId, seed: randomSeed() });
-    } else if (node.type === 'passiveReward') {
-      setScreen({ kind: 'boonNode', nodeId, seed: randomSeed() });
+    } else if (node.type === 'manaWellReward' || node.type === 'forgeReward' || node.type === 'leyLineReward' || node.type === 'scribeReward' || node.type === 'scrollReward' || node.type === 'passiveReward') {
+      // A node cut with the seats (docs/seats-and-copies.md §5) on an older save's map is Treasure now.
+      setScreen({ kind: 'reward', nodeId, nodeType: 'equipmentReward', seed: randomSeed() });
     } else if (node.type === 'tutorReward') {
       setScreen({ kind: 'tutorNode', nodeId, seed: randomSeed() });
     } else if (node.type === 'academyReward') {
@@ -894,7 +874,6 @@ export function App() {
       xpGained: xpForEncounter(playerRun.encountersWon + 1, encounterXpKind(mapNodeType)),
       equipmentRewardId: equipmentReward?.id ?? null,
       consumableReward: rollConsumableDrop(mapNodeType),
-      gemReward: rollGemDrop(mapNodeType, playerRun.actNumber),
       levelSeed: randomSeed(),
     };
     // The Herald is announced before the fight.
@@ -917,8 +896,6 @@ export function App() {
     nodeId: string,
     equipmentReward: EquipmentDefinition | null,
     consumableReward: ConsumableKind | null,
-    /** The fight's Gem drop, placed after the item's who-screen. */
-    gemReward: readonly Gem[],
     /** This fight's enemy side. */
     encounter: Encounter,
     outcome: 'win' | 'loss',
@@ -951,9 +928,8 @@ export function App() {
     const mapNodeType = playerRun.map!.nodes[nodeId].type;
     const isGuardian = mapNodeType === 'boss';
     const isFinale = mapNodeType === 'finale';
-    // EVERY Guardian pays a Banner now that the finale act follows act 5 — the reason act 5's
-    // used to pay none (nothing left to spend it on) is void (docs/run-loop.md §4).
-    const banner = isGuardian;
+    // Every Guardian pays its Hoard (docs/seats-and-copies.md §4).
+    const hoard = isGuardian;
 
     let next = spendConsumables(playerRun, consumablesUsed);
     next = advanceToNode(next, nodeId);
@@ -994,37 +970,28 @@ export function App() {
       if (next.actNumber < TOTAL_ACTS) {
         next = advanceToNextAct(next, randomSeed());
         setActBreak(true);
-        // The seal grants nothing, so it goes last in the chain — the socket fills, then
-        // you arrive somewhere new. The opposite of the Banner's placement, for the same reason.
+        // The seal grants nothing, so it goes last in the chain — the Hoard is placed, then
+        // you arrive somewhere new.
         afterScreen = { kind: 'pactSeal' };
       } else {
         afterScreen = { kind: 'runComplete' };
       }
     } else {
-      // An Elite faced passives, and pays one: the Boon is the chain's last beat.
-      afterScreen = mapNodeType === 'elite' ? { kind: 'eliteBoon', seed: randomSeed(), next: { kind: 'map' } } : { kind: 'map' };
+      afterScreen = { kind: 'map' };
     }
 
     // A drop nobody can take is left on the spot, for a flask; the victory overlay has already shown it.
-    const dropId = equipmentReward && anyoneCanReceive(next, equipmentReward, equipment, rosterHeroes) ? equipmentReward.id : null;
+    const dropId = equipmentReward && anyoneCanReceive(next) ? equipmentReward.id : null;
     if (equipmentReward && !dropId) next = leaveItem(next, equipmentReward.id, equipment);
 
     setPlayerRun(next);
 
-    const afterBanner: Screen = banner ? { kind: 'guardianBanner', next: afterScreen } : afterScreen;
-
-    // The drop asks who carries it right behind the levels — the fight's own consequence, ahead of
-    // the Banner and everything under it (docs/gear-absorption.md §2).
-    // The Gems the fight dropped are placed behind the item, ahead of the Banner — still the fight's own pay.
-    const afterGems: Screen =
-      gemReward.length > 0 && anyMasteryEligible(next.roster)
-        ? { kind: 'scrolls', plan: { source: 'drop', gems: [...gemReward] }, nodeId: null, bought: false, next: afterBanner }
-        : afterBanner;
-    const afterItem: Screen = dropId ? { kind: 'itemWho', itemId: dropId, next: afterGems } : afterGems;
+    const afterHoard: Screen = hoard ? { kind: 'hoard', seed: randomSeed(), next: afterScreen } : afterScreen;
+    const afterItem: Screen = dropId ? { kind: 'itemWho', itemId: dropId, next: afterHoard } : afterHoard;
     // A hero fight pays a copy of one hero beaten, the fight's own pay, ahead of everything else it dropped.
     const candidates = mapNodeType === 'skirmish' ? copyCandidates(defeatedRoster) : [];
     const afterLevels: Screen = candidates.length > 0 ? { kind: 'copyPick', candidates, next: afterItem } : afterItem;
-    // What the levels PAY goes first, ahead of the Banner and everything under it: they are what
+    // What the levels PAY goes first, ahead of the Hoard and everything under it: they are what
     // this fight did, and the rest of the chain is what the ACT pays. The report itself lives on
     // the victory screen (FightResultOverlay, stat gains a tap away), so this beat only exists when
     // somebody is owed a move, a signature or an Evolution. A raw hire with a backlog still gets its
@@ -1056,10 +1023,9 @@ export function App() {
     const next = campStep(screen.campNodeId, screen.bundleId, screen.step + 1, screen.seed);
     const pieceSeed = screen.seed + screen.step;
     if (!piece || piece.kind === 'mend') return null;
-    if (piece.kind === 'gems' || piece.kind === 'gear') {
-      const Counter = piece.kind === 'gems' ? CampGemCounter : CampGearCounter;
+    if (piece.kind === 'gear') {
       return (
-        <Counter
+        <CampGearCounter
           key={pieceSeed}
           run={playerRun}
           take={piece.take}
@@ -1070,13 +1036,11 @@ export function App() {
             setPlayerRun(landed);
             setScreen((at) => (at.kind === 'campDoor' ? { ...at, taken: [...(at.taken ?? []), slot] } : at));
           }}
-          onRunChange={setPlayerRun}
           onContinue={() => setScreen(next)}
         />
       );
     }
-    if (piece.kind === 'blessing') return <BlessingShrineScreen key={pieceSeed} run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => setScreen(next)} />;
-    return <BoonNodeScreen key={pieceSeed} run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => setScreen(next)} seed={pieceSeed} />;
+    return <BlessingShrineScreen key={pieceSeed} run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => setScreen(next)} />;
   }
 
   function handleNodeContinue(nodeId: string) {
@@ -1103,7 +1067,7 @@ export function App() {
     for (const id of itemIds) {
       const item = equipment[id];
       if (!item) continue;
-      if (anyoneCanReceive(settled, item, equipment, rosterHeroes)) asking.push(id);
+      if (anyoneCanReceive(settled)) asking.push(id);
       else settled = leaveItem(settled, id, equipment);
     }
     if (settled !== run) setPlayerRun(settled);
@@ -1520,7 +1484,6 @@ export function App() {
           levelSeed={screen.levelSeed}
           equipmentReward={screen.equipmentRewardId ? equipment[screen.equipmentRewardId] ?? null : null}
           consumableReward={screen.consumableReward}
-          gemReward={screen.gemReward}
           initialSnapshot={resumedCombat?.screen === screen ? resumedCombat.snapshot : undefined}
           onCommandPhase={handleCommandPhase}
           onResolved={(outcome, finalState, consumablesUsed, mvp) =>
@@ -1528,7 +1491,6 @@ export function App() {
               screen.nodeId,
               screen.equipmentRewardId ? equipment[screen.equipmentRewardId] ?? null : null,
               screen.consumableReward,
-              screen.gemReward,
               screen.encounter,
               outcome,
               consumablesUsed,
@@ -1639,39 +1601,35 @@ export function App() {
 
       {screen.kind === 'reward' && (
         <NodeRewardScreen
+          key={screen.seed}
           nodeType={screen.nodeType}
           run={playerRun}
-          onRunChange={settlingRunChange(screen)}
           onContinue={() => handleNodeContinue(screen.nodeId)}
           seed={screen.seed}
+          taken={screen.taken ?? []}
+          onTaken={(slot, landed) => {
+            setPlayerRun(landed);
+            setScreen((at) => (at.kind === 'reward' ? { ...at, taken: [...(at.taken ?? []), slot] } : at));
+          }}
         />
       )}
 
-      {screen.kind === 'scrolls' && (
-        <GemNodeScreen
+      {screen.kind === 'hoard' && (
+        <HoardScreen
+          key={screen.seed}
           run={playerRun}
-          onRunChange={setPlayerRun}
-          plan={screen.plan}
-          onDone={() => (screen.nodeId ? handleNodeContinue(screen.nodeId) : setScreen(screen.next))}
-          progress={screen.progress}
-          onProgress={(progress: ScrollProgress) => setScreen((at) => (at.kind === 'scrolls' ? { ...at, progress } : at))}
+          onContinue={() => setScreen(screen.next)}
+          seed={screen.seed}
+          taken={screen.taken ?? []}
+          onTaken={(slot, landed) => {
+            setPlayerRun(landed);
+            setScreen((at) => (at.kind === 'hoard' ? { ...at, taken: [...(at.taken ?? []), slot] } : at));
+          }}
         />
-      )}
-
-      {screen.kind === 'manaWell' && (
-        <ManaWellScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => handleNodeContinue(screen.nodeId)} />
       )}
 
       {screen.kind === 'blessingShrine' && (
         <BlessingShrineScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => handleNodeContinue(screen.nodeId)} />
-      )}
-
-      {screen.kind === 'forge' && (
-        <ForgeNodeScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => handleNodeContinue(screen.nodeId)} />
-      )}
-
-      {screen.kind === 'leyLine' && (
-        <LeyLineScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => handleNodeContinue(screen.nodeId)} />
       )}
 
       {screen.kind === 'rest' && (
@@ -1682,14 +1640,6 @@ export function App() {
         <ItemWhoScreen key={`${screen.itemId}:${whoScreensBehind(screen.next)}`} run={playerRun} itemId={screen.itemId} upcoming={whoQueue(screen.next)} onRunChange={settlingRunChange(screen)} onDone={() => setScreen(screen.next)} />
       )}
 
-
-      {screen.kind === 'eliteBoon' && (
-        <BoonNodeScreen key={screen.seed} run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => setScreen(screen.next)} seed={screen.seed} />
-      )}
-
-      {screen.kind === 'boonNode' && (
-        <BoonNodeScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => handleNodeContinue(screen.nodeId)} seed={screen.seed} />
-      )}
 
       {screen.kind === 'tutorNode' && (
         <TutorNodeScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => handleNodeContinue(screen.nodeId)} seed={screen.seed} />
@@ -1750,10 +1700,6 @@ export function App() {
       )}
 
 
-
-      {screen.kind === 'guardianBanner' && (
-        <GuardianBannerScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => setScreen(screen.next)} />
-      )}
 
       {screen.kind === 'patronNode' && (
         <PatronNodeScreen

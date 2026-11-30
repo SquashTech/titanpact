@@ -147,6 +147,8 @@ export interface RunState {
   roster: RosterEntry[];
   /** Every other hero the run holds. Uncapped; it levels and learns with the seated, and never fights. */
   reserve: RosterEntry[];
+  /** The items of seats left open, first filled first: a seat's items stay when its hero leaves (docs/seats-and-copies.md §3). */
+  openSeats: EquipmentLoadout[];
   /** Owned relic ids — duplicates stack. */
   relics: string[];
   /** Heroes dismissed from the roster this run: the Recruit node never rolls them again (run/recruitNode.ts). */
@@ -190,6 +192,7 @@ export function createRunState(cycle = 1): RunState {
   return {
     roster: [],
     reserve: [],
+    openSeats: [],
     relics: [],
     consumables: { ...STARTING_CONSUMABLES },
     map: null,
@@ -249,10 +252,16 @@ export function heldEntries(run: Pick<RunState, 'roster' | 'reserve'>): RosterEn
 /** The fewest a side may seat — doubles leads two. */
 export const MIN_SEATED = 2;
 
+/** Into an open seat, taking the items that seat was left holding. */
+function intoOpenSeat(run: RunState, entry: RosterEntry): RunState {
+  const [held, ...rest] = run.openSeats ?? [];
+  return { ...run, roster: [...run.roster, held ? { ...entry, equipment: [...held, ...entry.equipment] } : entry], openSeats: rest };
+}
+
 /** A hero joins a seat while one is open, else the reserve. */
 export function joinRun(run: RunState, entry: RosterEntry): RunState {
   if (heldEntries(run).some((r) => r.rosterId === entry.rosterId)) throw new Error(`rosterId ${entry.rosterId} already exists`);
-  return run.roster.length < ROSTER_CAP ? { ...run, roster: [...run.roster, entry] } : { ...run, reserve: [...run.reserve, entry] };
+  return run.roster.length < ROSTER_CAP ? intoOpenSeat(run, entry) : { ...run, reserve: [...run.reserve, { ...entry, equipment: [] }] };
 }
 
 /**
@@ -264,12 +273,12 @@ export function seatFromReserve(run: RunState, reserveId: string, seatedId?: str
   if (!incoming) throw new Error(`${reserveId} is not in the reserve`);
   if (!seatedId) {
     if (run.roster.length >= ROSTER_CAP) throw new RosterFullError('Every seat is taken');
-    return { ...run, roster: [...run.roster, incoming], reserve: run.reserve.filter((r) => r.rosterId !== reserveId) };
+    return intoOpenSeat({ ...run, reserve: run.reserve.filter((r) => r.rosterId !== reserveId) }, incoming);
   }
   const outgoing = run.roster.find((r) => r.rosterId === seatedId);
   if (!outgoing) throw new Error(`${seatedId} is not seated`);
   const seated = { ...incoming, equipment: outgoing.equipment };
-  const benched = { ...outgoing, equipment: incoming.equipment };
+  const benched = { ...outgoing, equipment: [] };
   return {
     ...run,
     roster: run.roster.map((r) => (r.rosterId === seatedId ? seated : r)),
@@ -277,15 +286,16 @@ export function seatFromReserve(run: RunState, reserveId: string, seatedId?: str
   };
 }
 
-/** Send a seated hero to the reserve without a replacement, its gear with it. Never below MIN_SEATED. */
+/** Send a seated hero to the reserve without a replacement; its seat's items stay with the seat. Never below MIN_SEATED. */
 export function sendToReserve(run: RunState, rosterId: string): RunState {
   const entry = run.roster.find((r) => r.rosterId === rosterId);
   if (!entry) throw new Error(`${rosterId} is not seated`);
   if (run.roster.length <= MIN_SEATED) throw new Error(`At least ${MIN_SEATED} heroes stay seated`);
-  return { ...run, roster: run.roster.filter((r) => r.rosterId !== rosterId), reserve: [...run.reserve, entry] };
+  const openSeats = entry.equipment.length > 0 ? [...(run.openSeats ?? []), entry.equipment] : (run.openSeats ?? []);
+  return { ...run, roster: run.roster.filter((r) => r.rosterId !== rosterId), reserve: [...run.reserve, { ...entry, equipment: [] }], openSeats };
 }
 
-/** Dismissed for good, with whatever it holds. Only from the reserve. */
+/** Dismissed for good. Only from the reserve, which holds no items. */
 export function dismissFromReserve(run: RunState, reserveId: string): RunState {
   const entry = run.reserve.find((r) => r.rosterId === reserveId);
   if (!entry) throw new Error(`${reserveId} is not in the reserve`);

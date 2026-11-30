@@ -6,7 +6,6 @@ import { TYPES } from '../src/data/typechart';
 import type { TypeId } from '../src/engine/content';
 import { createRng, nextFloat, type RngState } from '../src/engine/rng/seededRng';
 import { MOVE_CAP, scheduleEntriesBelow } from '../src/run/progression';
-import { MASTERY_EVOLUTION, recruitMastery } from '../src/run/mastery';
 import { levelAfterEncounters, levelOf } from '../src/run/growth';
 import { createRunState, createRosterEntry, addRosterEntry, replaceRosterEntry, terminateRosterEntry, type RunState } from '../src/run/state';
 import { deckRowOf, libraryRows } from '../src/run/deck';
@@ -84,21 +83,20 @@ test('recruit: a run with no deck rolls from every hero; one saved with a deck k
 
 // --- The arrival: raw, at par, scaled by act ---
 
-test('recruit: arrives at the player\'s par with the act\'s pips, unevolved, its kit filled only by what needed no decision', () => {
+test('recruit: arrives at the player\'s par with no pips, unevolved, its kit filled only by what needed no decision', () => {
   for (const act of [1, 2, 3, 4]) {
     const run = { ...seedRoster(['cinderKnight']), actNumber: act, encountersWon: (act - 1) * 3 + 1 };
     const entry = recruitNodeEntry(run, heroes.ironWarden, 'ironWarden', seeded(act));
     const level = levelAfterEncounters(run.encountersWon);
     assert.strictEqual(levelOf(entry), level, `act ${act}: at par`);
-    assert.strictEqual(entry.mastery, recruitMastery(act), `act ${act}: the act's pips`);
+    assert.strictEqual(entry.mastery, 0, `act ${act}: no pips — copies evolve a hero (docs/seats-and-copies.md §2.3)`);
+    assert.strictEqual(entry.copies, 1, `act ${act}: one copy`);
     assert.deepStrictEqual(entry.chosenPathIds, [], `act ${act}: never arrives evolved`);
     const starting = heroes.ironWarden.moveIds.length;
     const receipts = Math.min(scheduleEntriesBelow(heroes.ironWarden, level), MOVE_CAP - starting);
     assert.strictEqual(entry.scheduleTaken, receipts, `act ${act}: the receipts taken, the questions still owed`);
     assert.strictEqual(entry.unlockedMoveIds.length, starting + receipts, `act ${act}`);
   }
-  assert.deepStrictEqual([1, 2, 3, 4].map(recruitMastery), [0, 1, 3, 5]);
-  assert.ok(recruitMastery(4) >= MASTERY_EVOLUTION, 'an Act 4 recruit has the pips to evolve, and the path is the player\'s');
 });
 
 test('recruit: raw is unbuilt, not hollow — a recruit carries the growth its levels earned', () => {

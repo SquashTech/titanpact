@@ -15,9 +15,8 @@ import type { Encounter, EncounterNodeType } from './enemyGen';
 import type { GauntletResult } from './gauntlet';
 import type { HeroLevelUp } from './growth';
 import type { RewardNodeType } from './map';
-import { GEM_ORDER, rollGems, type Gem, type GemPlan } from './gems';
 import { campBundle, rollCampDoors } from './camp';
-import type { GrowthStatKey, TypeId } from '../engine/content';
+import type { TypeId } from '../engine/content';
 import type { MvpLedger, MvpTally } from './mvp';
 import type { Squad } from './squad';
 import type { RosterEntry, RunState } from './state';
@@ -71,8 +70,6 @@ export type RunScreen =
       equipmentRewardId: string | null;
       /** The potion drop, rolled and carried the same way. */
       consumableReward: ConsumableKind | null;
-      /** The fight's Gem drop (run/gems.ts rollGemDrop), placed after the item's who-screen. */
-      gemReward: Gem[];
       /** Seeds the level roll, so the victory screen shows the growth handleFightResolved will land (run/growth.ts previewLevelUp). */
       levelSeed: number;
     }
@@ -102,24 +99,12 @@ export type RunScreen =
    * walking the node (`resumeTarget`).
    */
   | { kind: 'campDoor'; campNodeId: string; bundleId: string; step: number; seed: number; taken?: number[]; settled?: boolean }
-  /** `seed` fixes what the chest holds, so a reload opens the same one. */
-  | { kind: 'reward'; nodeId: string; nodeType: RewardNodeType; seed: number; settled?: boolean }
-  /** An item has arrived and asks who carries it (docs/gear-absorption.md §2). `next` is where the run goes once it is absorbed or sold. */
+  /** Treasure: `seed` fixes the three pieces, so a reload opens the same chest; `taken` is set once one is seated. */
+  | { kind: 'reward'; nodeId: string; nodeType: RewardNodeType; seed: number; taken?: number[]; settled?: boolean }
+  /** An item has arrived and asks which seat holds it (docs/seats-and-copies.md §3). `next` is where the run goes once it is seated or left. */
   | { kind: 'itemWho'; itemId: string; next: RunScreen; settled?: boolean }
-  | { kind: 'manaWell'; nodeId: string; settled?: boolean }
   | { kind: 'blessingShrine'; nodeId: string; settled?: boolean }
-  | { kind: 'forge'; nodeId: string; settled?: boolean }
-  | { kind: 'leyLine'; nodeId: string; settled?: boolean }
   | { kind: 'rest'; nodeId: string; settled?: boolean }
-  /**
-   * Gems to whoever the player taps (run/gems.ts, docs/gems.md): the Scribe's
-   * forced row, the Gem Cache's reward seat, and the Camp's Gems door. `progress` is the pips still to land and the heroes already paid,
-   * kept here so a reload neither repays nor forgets them.
-   */
-  | { kind: 'scrolls'; plan: GemPlan; nodeId: string | null; bought: boolean; next: RunScreen; progress?: ScrollProgress }
-  | { kind: 'boonNode'; nodeId: string; seed: number; settled?: boolean }
-  /** A won Elite's Boon, the last of its chain (docs/guild-hall-overhaul.md §4.3). */
-  | { kind: 'eliteBoon'; seed: number; next: RunScreen; settled?: boolean }
   /** The Mentor (acts 1-3): pick a hero, and one Mid move is rolled for it. */
   | { kind: 'mentorNode'; nodeId: string; seed: number; settled?: boolean }
   /** The Tutor (acts 4-5): pick a hero, and one Late move is rolled for it. */
@@ -146,8 +131,8 @@ export type RunScreen =
   | { kind: 'recruitNode'; nodeId: string; seed: number; pickedType?: TypeId; settled?: boolean }
   /** What the fight just did to the roster. `taken` is who has already taken a schedule entry this report; `asking` the replace-or-decline still open. */
   | { kind: 'levelUp'; report: readonly HeroLevelUp[]; next: RunScreen; seed: number; taken?: string[]; asking?: LevelUpQuestion }
-  /** Guardian's Banner after a Guardian win. Not a map node, so no nodeId. */
-  | { kind: 'guardianBanner'; next: RunScreen; settled?: boolean }
+  /** The Hoard after a Guardian win: a pick of three at the act's top rarities. Not a map node, so no nodeId. */
+  | { kind: 'hoard'; seed: number; next: RunScreen; taken?: number[]; settled?: boolean }
   /** The Eyes have closed: the roster presented as the heroes of the land, then the summary. */
   | { kind: 'champions' }
   | { kind: 'runComplete' }
@@ -159,11 +144,6 @@ export type RunScreenKind = RunScreen['kind'];
 export interface CopyCandidate {
   heroId: string;
   moveIds: readonly string[];
-}
-
-export interface ScrollProgress {
-  remaining: number;
-  pickedIds: string[];
 }
 
 /** What a fight needs to carry on from a command phase. Everything else on the board is playback. */
@@ -195,14 +175,8 @@ const RESUMABLE: ReadonlySet<RunScreenKind> = new Set<RunScreenKind>([
   'campDoor',
   'reward',
   'itemWho',
-  'manaWell',
   'blessingShrine',
-  'forge',
-  'leyLine',
   'rest',
-  'scrolls',
-  'boonNode',
-  'eliteBoon',
   'mentorNode',
   'tutorNode',
   'academyNode',
@@ -210,7 +184,7 @@ const RESUMABLE: ReadonlySet<RunScreenKind> = new Set<RunScreenKind>([
   'patronCapstone',
   'event',
   'levelUp',
-  'guardianBanner',
+  'hoard',
   'recruitNode',
   'heroFightPick',
   'copyPick',
@@ -369,28 +343,18 @@ function decodeLevelUps(value: unknown, ctx: Ctx): HeroLevelUp[] {
 }
 
 
-function decodeGems(value: unknown, label: string): Gem[] {
-  if (!Array.isArray(value)) reject(`${label} is not a list of Gems`);
-  return value.map((gem, i) =>
-    isObject(gem) && GEM_ORDER.includes(gem.stat as GrowthStatKey) && typeof gem.points === 'number'
-      ? { stat: gem.stat as GrowthStatKey, points: gem.points }
-      : reject(`${label}[${i}] is not a Gem`)
-  );
+const NODE_SCREENS = ['blessingShrine', 'rest', 'heroFightPick'] as const;
+const SEEDED_NODE_SCREENS = ['mentorNode', 'tutorNode', 'academyNode', 'copyNode'] as const;
+/** Node screens cut with the seats (docs/seats-and-copies.md §5): a run saved on one opens a Treasure in its place. */
+const CUT_NODE_SCREENS = ['manaWell', 'forge', 'leyLine', 'boonNode'] as const;
+
+function treasureAt(raw: Record<string, unknown>, ctx: Ctx, label: string): RunScreen {
+  return { kind: 'reward', nodeId: nodeId(raw.nodeId, ctx, `${label}.nodeId`), nodeType: 'equipmentReward', seed: isInt(raw.seed, 0) ? (raw.seed as number) : 0 };
 }
 
-function decodePlan(value: unknown, ctx: Ctx): GemPlan {
-  if (isObject(value) && (value.source === 'scribe' || value.source === 'cache' || value.source === 'camp' || value.source === 'shelf' || value.source === 'drop') && Array.isArray(value.gems)) {
-    // A shelf Gem bought in the Guild Hall (deleted 2026-11-11) places as the Camp's do.
-    return { source: value.source === 'shelf' ? 'camp' : value.source, gems: decodeGems(value.gems, 'scrolls.plan.gems') };
-  }
-  // A screen saved before Gems: its Scrolls arrive as Gems, rolled now.
-  if (isObject(value) && value.kind === 'scribe') return { source: 'scribe', gems: rollGems(4, ctx.run.actNumber) };
-  if (isObject(value) && value.kind === 'scrolls') return { source: 'cache', gems: rollGems(int(value.count, 'scrolls.plan.count', 1), ctx.run.actNumber) };
-  reject('scrolls.plan is unknown');
+function takenSlots(raw: Record<string, unknown>): { taken?: number[] } {
+  return Array.isArray(raw.taken) && raw.taken.length > 0 && raw.taken.every((slot) => isInt(slot, 0)) ? { taken: [...(raw.taken as number[])] } : {};
 }
-
-const NODE_SCREENS = ['manaWell', 'blessingShrine', 'forge', 'leyLine', 'rest', 'heroFightPick'] as const;
-const SEEDED_NODE_SCREENS = ['boonNode', 'mentorNode', 'tutorNode', 'academyNode', 'copyNode'] as const;
 const PASS_THROUGH = ['pactSeal', 'blessing', 'actIntro', 'map', 'champions'] as const;
 
 function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
@@ -413,6 +377,12 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
   if (raw.kind === 'shop') return { kind: 'camp', nodeId: nodeId(raw.nodeId, ctx, 'shop.nodeId'), doorIds: rollCampDoors(ctx.run) };
   // A run saved at the Camp's first Gear door (2026-11-11) opens on its bundle's twin.
   if (raw.kind === 'campGear') return { kind: 'campDoor', campNodeId: nodeId(raw.nodeId, ctx, 'campGear.nodeId'), bundleId: 'gear', step: 0, seed: int(raw.seed, 'campGear.seed') };
+  if ((CUT_NODE_SCREENS as readonly unknown[]).includes(raw.kind)) return treasureAt(raw, ctx, String(raw.kind));
+  // Gems placed off a node open a Treasure in their place; a fight's Gems walk on past.
+  if (raw.kind === 'scrolls') return raw.nodeId === null || raw.nodeId === undefined ? decodeScreen(raw.next, ctx, depth + 1) : treasureAt(raw, ctx, 'scrolls');
+  // A won Elite's Boon (deleted 2026-11-29) walks on past it; a Guardian's Banner is its Hoard now.
+  if (raw.kind === 'eliteBoon') return decodeScreen(raw.next, ctx, depth + 1);
+  if (raw.kind === 'guardianBanner') return { kind: 'hoard', seed: 0, next: decodeScreen(raw.next, ctx, depth + 1) };
   const kind = raw.kind as RunScreenKind;
   if (!isResumable(kind)) reject(`screen "${kind}" is not one a run is saved on`);
   const next = () => decodeScreen(raw.next, ctx, depth + 1);
@@ -465,8 +435,6 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
         xpGained: int(raw.xpGained, 'fight.xpGained'),
         equipmentRewardId: reward,
         consumableReward: drop as ConsumableKind | null,
-        // Absent on a fight saved before fights dropped Gems.
-        gemReward: raw.gemReward === undefined ? [] : decodeGems(raw.gemReward, 'fight.gemReward'),
         levelSeed: int(raw.levelSeed, 'fight.levelSeed'),
       };
     }
@@ -489,7 +457,7 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
       if (raw.nodeType === 'contractReward') return { kind: 'recruitNode', nodeId: nodeId(raw.nodeId, ctx, 'reward.nodeId'), seed: int(raw.seed, 'reward.seed'), ...settled(raw) };
       // The purse (deleted with gold, 2026-11-13) opens the Item Cache's chest in its place.
       if (raw.nodeType !== 'currencyReward' && raw.nodeType !== 'equipmentReward') reject('reward.nodeType is unknown');
-      return { kind, nodeId: nodeId(raw.nodeId, ctx, 'reward.nodeId'), nodeType: 'equipmentReward', seed: int(raw.seed, 'reward.seed'), ...settled(raw) };
+      return { kind, nodeId: nodeId(raw.nodeId, ctx, 'reward.nodeId'), nodeType: 'equipmentReward', seed: int(raw.seed, 'reward.seed'), ...takenSlots(raw), ...settled(raw) };
     case 'recruitNode': {
       const picked = raw.pickedType;
       if (picked !== undefined && (typeof picked !== 'string' || !ctx.index.typeIds.has(picked as TypeId))) reject('recruitNode.pickedType is unknown');
@@ -501,8 +469,6 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
         ...settled(raw),
       };
     }
-    case 'eliteBoon':
-      return { kind, seed: int(raw.seed, 'eliteBoon.seed'), next: next(), ...settled(raw) };
     case 'copyPick': {
       if (!Array.isArray(raw.candidates)) reject('copyPick.candidates is not a list');
       const candidates = (raw.candidates as unknown[]).map((c, i) => {
@@ -515,21 +481,6 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
     }
     case 'itemWho':
       return { kind, itemId: itemId(raw.itemId, ctx, 'itemWho.itemId'), next: next(), ...settled(raw) };
-    case 'scrolls': {
-      const progress = raw.progress === undefined
-        ? undefined
-        : isObject(raw.progress)
-          ? { remaining: int(raw.progress.remaining, 'scrolls.progress.remaining'), pickedIds: rosterIds(raw.progress.pickedIds, ctx, 'scrolls.progress.pickedIds') }
-          : reject('scrolls.progress is not an object');
-      return {
-        kind,
-        plan: decodePlan(raw.plan, ctx),
-        nodeId: raw.nodeId === null ? null : nodeId(raw.nodeId, ctx, 'scrolls.nodeId'),
-        bought: bool(raw.bought),
-        next: next(),
-        ...(progress ? { progress } : {}),
-      };
-    }
     case 'event': {
       const eventId = str(raw.eventId, 'event.eventId');
       if (!ctx.index.eventIds.has(eventId)) reject(`event references unknown event "${eventId}"`);
@@ -544,8 +495,8 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
         ...(raw.taken !== undefined ? { taken: rosterIds(raw.taken, ctx, 'levelUp.taken') } : {}),
         ...(raw.asking !== undefined ? { asking: decodeLevelUpQuestion(raw.asking, ctx) } : {}),
       };
-    case 'guardianBanner':
-      return { kind, next: next(), ...settled(raw) };
+    case 'hoard':
+      return { kind, seed: int(raw.seed, 'hoard.seed'), next: next(), ...takenSlots(raw), ...settled(raw) };
     default:
       reject(`screen "${kind}" has no reader`);
   }

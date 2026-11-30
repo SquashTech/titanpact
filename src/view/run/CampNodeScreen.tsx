@@ -4,7 +4,6 @@ import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import type { HeroDefinition } from '../../engine/content';
 import { campBundle, type CampPiece } from '../../run/camp';
-import { gemPointsForAct } from '../../run/gems';
 import type { RosterEntry, RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
 import { mendRoster } from '../../run/wounds';
@@ -30,24 +29,18 @@ interface Props {
 
 const PIECE_ART: Record<CampPiece['kind'], string | undefined> = {
   mend: mapNodeIcon('restReward'),
-  gems: mapNodeIcon('scrollReward'),
   gear: mapNodeIcon('equipmentReward'),
   blessing: mapNodeIcon('blessingReward'),
-  boon: mapNodeIcon('passiveReward'),
 };
 
 function pieceWords(piece: CampPiece, actNumber: number): { name: string; sub: string } {
   switch (piece.kind) {
     case 'mend':
       return { name: 'Mend', sub: 'Everyone whole' };
-    case 'gems':
-      return { name: `${piece.take} Gem${piece.take === 1 ? '' : 's'}`, sub: `of ${piece.of} · +${gemPointsForAct(actNumber)}` };
     case 'gear':
       return { name: `${piece.take} Item${piece.take === 1 ? '' : 's'}`, sub: `of ${piece.of}` };
     case 'blessing':
       return { name: 'Blessing', sub: 'One KO refused' };
-    case 'boon':
-      return { name: 'Boon', sub: 'A passive' };
   }
 }
 

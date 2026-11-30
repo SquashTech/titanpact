@@ -106,7 +106,7 @@ test('resume: every resumable kind round trips, nested chains included', () => {
       next: {
         kind: 'itemWho',
         itemId: item,
-        next: { kind: 'guardianBanner', next: { kind: 'pactSeal' } },
+        next: { kind: 'hoard', seed: 3, taken: [1], next: { kind: 'pactSeal' } },
       },
   };
   const screens: RunScreen[] = [
@@ -114,20 +114,16 @@ test('resume: every resumable kind round trips, nested chains included', () => {
     chain,
     { kind: 'actIntro' },
     { kind: 'herald', next: { kind: 'titanBound', next: { kind: 'champions' } } },
-    { kind: 'camp', nodeId, doorIds: ['mendGem', 'gear', 'gemsBoon'], chosen: 0 },
-    { kind: 'campDoor', campNodeId: nodeId, bundleId: 'itemGems', step: 1, seed: 9 },
+    { kind: 'camp', nodeId, doorIds: ['mendBlessing', 'gear', 'item'], chosen: 0 },
+    { kind: 'campDoor', campNodeId: nodeId, bundleId: 'itemBlessing', step: 1, seed: 9 },
     { kind: 'recruitNode', nodeId, seed: 12, pickedType: 'Fire' },
-    { kind: 'reward', nodeId, nodeType: 'equipmentReward', seed: 11 },
-    { kind: 'boonNode', nodeId, seed: 1 },
-    { kind: 'eliteBoon', seed: 13, next: map },
+    { kind: 'reward', nodeId, nodeType: 'equipmentReward', seed: 11, taken: [0] },
     { kind: 'mentorNode', nodeId, seed: 2 },
     { kind: 'tutorNode', nodeId, seed: 3, settled: true },
     { kind: 'academyNode', nodeId, seed: 5 },
     { kind: 'event', nodeId, eventId: Object.keys(runEvents)[0], seed: 4 },
-    { kind: 'manaWell', nodeId },
     { kind: 'levelUp', report: [], seed: 8, asking: { kind: 'overflow', rosterId: 'rime-1', queue: [heroes.rime.moveIds[0]], eyebrow: 'e' }, next: map },
     { kind: 'rest', nodeId },
-    { kind: 'scrolls', plan: { source: 'scribe', gems: [{ stat: 'attack', points: 5 }, { stat: 'speed', points: 5 }] }, nodeId, bought: false, next: map, progress: { remaining: 1, pickedIds: ['rime-1'] } },
     {
       kind: 'fight',
       nodeId,
@@ -137,7 +133,6 @@ test('resume: every resumable kind round trips, nested chains included', () => {
       xpGained: 100,
       equipmentRewardId: item,
       consumableReward: 'hpPotion',
-      gemReward: [{ stat: 'hp', points: 5 }, { stat: 'speed', points: 5 }],
       levelSeed: 9,
     },
   ];
@@ -165,7 +160,6 @@ test('resume: the finale party and every act a Guardian brings decode', () => {
       xpGained: 0,
       equipmentRewardId: null,
       consumableReward: null,
-      gemReward: [],
       levelSeed: 1,
     };
     assert.ok(roundTrip({ screen }, run), `a party led by ${encounter.run.roster[0].heroId} did not decode`);
@@ -174,10 +168,25 @@ test('resume: the finale party and every act a Guardian brings decode', () => {
 
 test('resume: a bad node, item or hero fails the screen, which then falls back rather than throwing', () => {
   const run = sampleRun();
-  assert.strictEqual(roundTrip({ screen: { kind: 'manaWell', nodeId: 'nowhere' } }, run), null);
+  assert.strictEqual(roundTrip({ screen: { kind: 'rest', nodeId: 'nowhere' } }, run), null);
   assert.strictEqual(roundTrip({ screen: { kind: 'itemWho', itemId: 'itemThatWasCut', next: { kind: 'map' } } }, run), null);
   assert.strictEqual(decodeResume('junk', index, run), null);
   assert.strictEqual(decodeResume({ screen: { kind: 'map', next: 5 } }, index, run)?.screen.kind, 'map');
+});
+
+test('resume: a run saved on a screen cut with the seats opens a Treasure, or walks on, or opens the Hoard', () => {
+  const run = sampleRun();
+  const nodeId = anyNode(run);
+  for (const kind of ['manaWell', 'forge', 'leyLine', 'boonNode']) {
+    const back = roundTrip({ screen: { kind, nodeId, seed: 4 } as unknown as RunScreen }, run);
+    assert.deepStrictEqual(back?.screen, { kind: 'reward', nodeId, nodeType: 'equipmentReward', seed: 4 }, kind);
+  }
+  const gems = roundTrip({ screen: { kind: 'scrolls', plan: { source: 'drop', gems: [] }, nodeId: null, bought: false, next: { kind: 'map' } } as unknown as RunScreen }, run);
+  assert.strictEqual(gems?.screen.kind, 'map');
+  const boon = roundTrip({ screen: { kind: 'eliteBoon', seed: 2, next: { kind: 'map' } } as unknown as RunScreen }, run);
+  assert.strictEqual(boon?.screen.kind, 'map');
+  const banner = roundTrip({ screen: { kind: 'guardianBanner', next: { kind: 'pactSeal' } } as unknown as RunScreen }, run);
+  assert.deepStrictEqual(banner?.screen, { kind: 'hoard', seed: 0, next: { kind: 'pactSeal' } });
 });
 
 test('resume: a run saved in the old Guardian Crucible walks on to what followed it', () => {
@@ -217,13 +226,13 @@ test('resume: the title, the draft, the dev fights and the run end are never res
 test('resume: a settled grant is gone past — a node walks on, a chain link opens what follows it', () => {
   const run = sampleRun();
   const nodeId = anyNode(run);
-  const walked = resumeTarget({ kind: 'boonNode', nodeId, seed: 1, settled: true }, run);
+  const walked = resumeTarget({ kind: 'mentorNode', nodeId, seed: 1, settled: true }, run);
   assert.deepStrictEqual(walked.screen, { kind: 'map' });
   assert.ok(walked.run.visitedNodeIds.includes(nodeId), 'the node is walked, so it cannot be granted twice');
-  const after = resumeTarget({ kind: 'itemWho', itemId: 'x', settled: true, next: { kind: 'guardianBanner', settled: true, next: { kind: 'pactSeal' } } }, run);
+  const after = resumeTarget({ kind: 'itemWho', itemId: 'x', settled: true, next: { kind: 'hoard', seed: 1, settled: true, next: { kind: 'pactSeal' } } }, run);
   assert.deepStrictEqual(after.screen, { kind: 'pactSeal' });
   assert.strictEqual(after.run, run);
-  const open: RunScreen = { kind: 'boonNode', nodeId, seed: 1 };
+  const open: RunScreen = { kind: 'mentorNode', nodeId, seed: 1 };
   assert.strictEqual(resumeTarget(open, run).screen, open, 'an unsettled screen opens on itself');
 });
 
@@ -232,7 +241,7 @@ test('resume: a settled grant is gone past — a node walks on, a chain link ope
 test('save: v21 carries the screen and the checkpoint behind it; a bad run half falls back to it', () => {
   const checkpointRun = sampleRun();
   const run = { ...checkpointRun, encountersWon: checkpointRun.encountersWon + 1 };
-  const resume: ResumePayload = { screen: { kind: 'boonNode', nodeId: anyNode(run), seed: 4 } };
+  const resume: ResumePayload = { screen: { kind: 'mentorNode', nodeId: anyNode(run), seed: 4 } };
   const raw = JSON.parse(JSON.stringify(encodeSave(run, 'map', 1, { fallbackRun: checkpointRun, resume })));
   const read = decodeSave(raw, index);
   assert.ok(read.ok);
@@ -378,7 +387,6 @@ test('combatSnapshot: a board naming a combatant the run does not hold costs the
     xpGained: 0,
     equipmentRewardId: null,
     consumableReward: null,
-    gemReward: [],
     levelSeed: 1,
   };
   const state = buildCombatState(3, allCombatants, equipment, [{ side: 'A', squad, roster: run.roster }, { side: 'B', squad: enemy.squad, roster: enemy.run.roster }], passives);

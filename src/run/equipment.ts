@@ -135,16 +135,15 @@ export function unenchantedIdOf(id: string): string {
   return equipmentIdFor(parsed.base, parsed.rarity);
 }
 
-// --- Item slots ---
+// --- Seats (docs/seats-and-copies.md §3) ---
 
-/**
- * Every hero has three sockets, always (docs/gear-absorption.md §4). An item fills one for the
- * run and never comes off, so the socket count is a constant rather than a dial: permanence is
- * what makes an item matter, and supply is the balance number. There is no per-hero override and
- * nothing grants more — the Forge is gone.
- */
-export const BASE_ITEM_SLOTS = 3;
-export const MAX_ITEM_SLOTS = BASE_ITEM_SLOTS;
+/** Items a seat holds by act, so one carry seat cannot snowball early. First pass. */
+export const SEAT_CAP_BY_ACT: readonly number[] = [2, 4, 6, 8];
+export const MAX_SEAT_ITEMS = SEAT_CAP_BY_ACT[SEAT_CAP_BY_ACT.length - 1];
+
+export function seatCapForAct(actNumber: number): number {
+  return SEAT_CAP_BY_ACT[Math.min(Math.max(actNumber, 1), SEAT_CAP_BY_ACT.length) - 1];
+}
 
 // --- The rarity budget ---
 
@@ -401,12 +400,12 @@ export function cacheLootTier(actNumber: number): number {
  * is worse than no simulator.
  */
 export const EQUIPMENT_DROP_CHANCE: Record<EncounterNodeKind, number> = {
-  fight: 1,
+  // No fight drops an item: items come from the map (docs/seats-and-copies.md §1).
+  fight: 0,
   battle: 0,
-  // A hero fight pays a copy instead (docs/seats-and-copies.md §1).
   skirmish: 0,
-  elite: 1,
-  boss: 1,
+  elite: 0,
+  boss: 0,
   finale: 0,
 };
 
@@ -486,48 +485,17 @@ export function maybeEnchantDrop(
   return equipmentLookup[id] ?? item;
 }
 
-/**
- * Held item ids in the order they were absorbed. Compact — index N IS the Nth socket and a
- * hero never holds a hole, so the list's length is what fills the socket boxes. Capacity is
- * BASE_ITEM_SLOTS for everyone (itemSlotsFor).
- */
+/** A seat's items in the order they were placed; the seated hero gains them all, the same item twice included. */
 export type EquipmentLoadout = readonly string[];
 
 export function createEmptyLoadout(): EquipmentLoadout {
   return [];
 }
 
-/**
- * A hero never holds two items of the same FAMILY — not merely two of the same id. Every tier of
- * a family grants the same Awakening, so an Etched Sword beside a Godforged one would count-stack
- * Sunder while both cards show it once. Comparing the id's BASE covers a Unique too, which has no
- * family: Worldbreaker and Blazing Worldbreaker are still one item.
- */
+/** Whether a loadout holds a piece of this item's family (a Unique is its own family). */
 export function holdsItem(loadout: EquipmentLoadout, itemId: string): boolean {
   const base = parseEquipmentId(itemId).base;
   return loadout.some((held) => parseEquipmentId(held).base === base);
-}
-
-// --- Merging (docs/gear-absorption.md §3) ---
-
-/**
- * A same-family drop given to the hero holding that family merges: the held piece becomes one
- * tier above the HIGHER of the two, and the drop is consumed. Never a downgrade — held Common +
- * dropped Epic is a Legendary, and so is the reverse — so a duplicate of any tier is good news.
- * The enchant is the held piece's if it has one, otherwise the drop's: one rule, no screen.
- *
- * Null when the pair cannot merge: different families, a Unique (no ladder), or the higher of
- * the two already Mythic (nothing above it). The act window does NOT cap a merge — it caps what
- * drops and what the Forge lifts to; a merge is a finite roll meeting a finite roster and cannot
- * be bought or hoarded past it.
- */
-export function mergeIntoHeld(held: EquipmentDefinition, drop: EquipmentDefinition): string | null {
-  if (held.familyId === undefined || drop.familyId === undefined) return null;
-  if (held.familyId !== drop.familyId) return null;
-  const higher = RARITY_ORDER.indexOf(held.rarity) >= RARITY_ORDER.indexOf(drop.rarity) ? held.rarity : drop.rarity;
-  const up = nextRarity(higher);
-  if (up === null) return null;
-  return equipmentIdFor(held.familyId, up, held.enchantId ?? drop.enchantId);
 }
 
 export function nextRarity(rarity: EquipmentRarity): EquipmentRarity | null {
@@ -551,7 +519,7 @@ export function equipmentStatModifiers(
   return mergeStatMods(...grants);
 }
 
-/** Appends into the next free socket. Overwrites `replaceIndex` instead when given — what a merge does to the held piece. */
+/** Appends to the seat. Overwrites `replaceIndex` instead when given — a lift in place. */
 export function equipItem(loadout: EquipmentLoadout, itemId: string, replaceIndex?: number): EquipmentLoadout {
   if (replaceIndex === undefined) return [...loadout, itemId];
   return loadout.map((held, i) => (i === replaceIndex ? itemId : held));

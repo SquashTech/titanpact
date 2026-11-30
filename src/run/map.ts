@@ -60,7 +60,8 @@ export interface RunMap {
 
 // row 0 the Doodle opener, 2/4/6 hero fights, 1/5 pick-1-of-3 rewards, 3 and 7 patron seats, 8 the
 // funnel, 9 boss (docs/seats-and-copies.md §2.1, per user direction 2026-11-29). `elite`, `battle`,
-// `recruitReward` and `scribeReward` stay node types so an older save's map still resolves.
+// `recruitReward`, `scribeReward` and the cut reward nodes (Gems, Boon, Mana Well, Forge, Ley Line)
+// stay node types so an older save's map still resolves.
 const ROW_WIDTHS = [1, 3, 1, 2, 1, 3, 1, 2, 1, 1] as const;
 
 /** The act's fights before the Guardian: the Doodle opener, then a hero fight after each reward row and at the old fork. */
@@ -109,44 +110,17 @@ function rowWidthsFor(actNumber: number): number[] {
 
 /** Reward-row pool, before the act's Mentor or Tutor joins it (rewardWeightsFor). Weights are a first-pass balance. */
 export const REWARD_WEIGHTS: readonly [MapNodeType, number][] = [
-  // The Equipment Cache: the deliberate gear faucet, where the player picks a family (docs/
-  // gear-absorption.md §5). 40 + the Forge's 38 since 2026-09-15 — the Forge's seat came to the
-  // Cache rather than vanishing, so every other reward keeps the frequency it had.
+  // Treasure: an item, picked 1 of 3, into a seat — the map is where items come from (docs/seats-and-copies.md §4).
   ['equipmentReward', 78],
-  // The Gem Cache: GEM_CACHE_COUNT Gems (run/gems.ts). 20 → 45 on 2026-10-07 (per user direction):
-  // the pool had grown around it to where an act showed one about half the time, and the Lapidary
-  // came down 6 → 3 with its Gems moved here and onto fight drops (docs/gems.md §4).
-  ['scrollReward', 45],
-  // The Boon: the part of the deleted relic pool that was actually worth having, handed to ONE
-  // hero instead of all four. It is the only reward row node that changes how a hero plays
-  // rather than how big its numbers are.
-  ['passiveReward', 22],
   // The copy node: two copies of one hero, beside the hero fights' one (docs/seats-and-copies.md §2.2).
   ['copyReward', RECRUIT_WEIGHT],
   // 16 → 30 when the slate grew from six to twenty-six, two thirds Location-gated (docs/wild-innates-and-events.md
   // §3.4): about five events offered a run where there were three. Still an inference, not a measured figure.
   ['event', 30],
-  // The Mana Well (2026-09-13, per user direction): +MANA_WELL_AMOUNT max Mana and +MANA_WELL_REGEN
-  // MP Regen to one hero. The one bare-number screen the constitution allows, because a pool is the
-  // stat that gates a whole tier of moves, where +10 Attack was never visible.
-  // Weighted with the purse: a top-up, not the axis you plan around.
-  ['manaWellReward', 20],
-  // The Rest (2026-09-15, per user direction, docs/run-loop.md "Wounds"): the roster made whole,
-  // priced the only way a reward row prices anything — against the two rewards beside it. Weighted
-  // so it is usually somewhere in an act and never in every row; the Camp's Mend
-  // and the act's end are the other two answers to a wound, and this is the one that costs power.
+  // The Rest: the roster made whole, priced against the two rewards beside it (docs/run-loop.md "Wounds").
   ['restReward', 30],
-  // The Forge and the Ley Line (2026-09-17, per user direction): a lift-and-bind and a binding,
-  // each a free seat on the map — one worn piece lifted and bound,
-  // one hero drawing LEY_LINE_FORCE of its own element's Force for the run. Weighted level with
-  // each other, under Rest and over the Cache: neither is the axis you plan around. Nine types into nine
-  // seats an act is what makes a reward row a draw again; seven into nine showed every type every
-  // act (docs/run-loop.md "The Forge and the Ley Line").
-  ['forgeReward', 25],
-  ['leyLineReward', 25],
   // The Pactwarden's Shrine (2026-10-03, per user direction): a Blessing for one hero not already
-  // holding one. Very rare on purpose — the run's opening pair is the Blessing supply, and this is
-  // the one way to add to it: about one act in eleven, a third of runs.
+  // holding one. Very rare on purpose — the run's opening pair is the Blessing supply.
   ['blessingReward', 3],
 ];
 

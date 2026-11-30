@@ -3,7 +3,7 @@ import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import type { EquipmentDefinition, EquipmentRarity } from '../../run/equipment';
 import { levelOf } from '../../run/growth';
-import { itemSlotsFor, rosterEntryTypes, formIdFor } from '../../run/progression';
+import { rosterEntryTypes, formIdFor } from '../../run/progression';
 import type { ItemRef } from '../../run/runProgress';
 import type { RunState } from '../../run/state';
 import { getTypeAbbr, getTypeColor, getTypeColorRgb } from '../combat/typeColors';
@@ -30,7 +30,7 @@ interface Props {
 
 /**
  * The roster as benches (2026-09-16, per user direction): each hero, the hero on it, and its
- * three sockets — the same sockets the who-screen fills. The Forge node (ForgeNodeScreen) works
+ * seat's items. The Forgemistress's forge step (ForgeNodeScreen) works
  * on them.
  */
 export function SmithyBenches({ run, liftFor, pickable, onPick, fresh }: Props) {
@@ -39,7 +39,7 @@ export function SmithyBenches({ run, liftFor, pickable, onPick, fresh }: Props) 
       {run.roster.map((entry) => {
         const hero = rosterHeroes[entry.heroId];
         if (!hero) return null;
-        const capacity = itemSlotsFor(hero, entry);
+        const capacity = Math.max(1, entry.equipment.length);
         const boxes = slotBoxes(entry.equipment, capacity);
         const bare = entry.equipment.length === 0;
         return (

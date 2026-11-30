@@ -9,9 +9,8 @@ import { SEAL_ACTS, type BrokenSeal, type RunState, type RosterEntry } from './s
 import { FINALE_LOCATION_ID } from '../data/locations';
 import type { EncounterNodeKind } from './difficulty';
 import type { EnchantmentId, EquipmentDefinition, EquipmentRarity } from './equipment';
-import { actAllowsRarity, ENCHANTMENT_IDS, equipItem, equipmentIdFor, holdsItem, mergeIntoHeld, nextRarity, parseEquipmentId } from './equipment';
+import { actAllowsRarity, ENCHANTMENT_IDS, equipItem, equipmentIdFor, nextRarity, parseEquipmentId, seatCapForAct } from './equipment';
 import { generateMap } from './map';
-import { itemSlotsFor } from './progression';
 import { grantConsumable, leftItemFlask } from './consumables';
 import { mergeStatMods } from './statMods';
 import { mendRoster } from './wounds';
@@ -91,16 +90,8 @@ export function grantRelicReward(run: RunState, relicId: string): RunState {
 
 
 /**
- * The Mana Well node (docs/run-loop.md "The Mana Well"): +MANA_WELL_AMOUNT max Mana and
- * +MANA_WELL_REGEN MP Regen to one hero, permanently, onto `bonusStatGrants` beside every other map
- * grant — the map's one per-hero regen. Never refused — there is no cap on a pool.
- */
-export const MANA_WELL_AMOUNT = 40;
-export const MANA_WELL_REGEN = 5;
-
-/**
  * What a `permanent` passive statDelta banked this fight (Combatant.permanentStatGains — Rex's
- * Tyrant's Due), written onto the roster's bonusStatGrants beside the Mana Well's. Called where
+ * Tyrant's Due), written onto the roster's bonusStatGrants. Called where
  * wounds are recorded, on the same side, after a fight that was not replayed.
  */
 export function recordPermanentStatGains(run: RunState, state: CombatState, side: Side): RunState {
@@ -126,201 +117,28 @@ export function recordPermanentStatGains(run: RunState, state: CombatState, side
   };
 }
 
-export function grantManaWell(run: RunState, rosterId: string): RunState {
+// --- Seats (docs/seats-and-copies.md §3) ---
+
+/** What placing an item in a hero's seat would do — what the seat screen's card reads. */
+export type ItemReceipt = { kind: 'take' } | { kind: 'none'; reason: 'full' };
+
+/** A seat takes an item while it is under the act's cap; it never replaces one. */
+export function itemReceiptFor(run: RunState, entry: RosterEntry): ItemReceipt {
+  return entry.equipment.length < seatCapForAct(run.actNumber) ? { kind: 'take' } : { kind: 'none', reason: 'full' };
+}
+
+/** Whether any seated hero's seat has room; when none, the item is left (leaveItem) and no screen is raised. */
+export function anyoneCanReceive(run: RunState): boolean {
+  return run.roster.some((entry) => itemReceiptFor(run, entry).kind === 'take');
+}
+
+/** The item goes into `rosterId`'s seat. Throws on a full seat or a hero not seated. */
+export function seatItem(run: RunState, rosterId: string, itemId: string, equipmentLookup: Record<string, EquipmentDefinition>): RunState {
   const entry = run.roster.find((r) => r.rosterId === rosterId);
-  if (!entry) throw new RunProgressError(`${rosterId} is not on the roster`);
-  const nextEntry: RosterEntry = {
-    ...entry,
-    bonusStatGrants: {
-      ...entry.bonusStatGrants,
-      manaPool: (entry.bonusStatGrants.manaPool ?? 0) + MANA_WELL_AMOUNT,
-      mpRegen: (entry.bonusStatGrants.mpRegen ?? 0) + MANA_WELL_REGEN,
-    },
-  };
-  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? nextEntry : r)) };
-}
-
-/**
- * The Ley Line (docs/run-loop.md "The Forge and the Ley Line", 2026-09-17, per user direction):
- * one hero draws LEY_LINE_FORCE of Elemental Force at its innate primary type, for the run — the
- * Forge's binding, and on the hero rather than a piece, so it sums with any enchant of
- * the type. A Rare enchant's figure: +20-25% on every hit of the type at Early BasePower, and
- * flat, so Late moves outgrow it. Never refused — Force has no cap.
- */
-export const LEY_LINE_FORCE = 10;
-
-/** The status id the Ley Line grants a hero: its innate primary's Force. */
-export function leyLineStatusId(hero: HeroDefinition): StatusId {
-  return `${hero.types[0]}Force`;
-}
-
-export function grantLeyLine(run: RunState, rosterId: string, heroes: Record<string, HeroDefinition>): RunState {
-  const entry = run.roster.find((r) => r.rosterId === rosterId);
-  if (!entry) throw new RunProgressError(`${rosterId} is not on the roster`);
-  const hero = heroes[entry.heroId];
-  if (!hero) throw new RunProgressError(`Unknown hero ${entry.heroId}`);
-  const statusId = leyLineStatusId(hero);
-  const nextEntry: RosterEntry = {
-    ...entry,
-    bonusStatusGrants: { ...entry.bonusStatusGrants, [statusId]: (entry.bonusStatusGrants[statusId] ?? 0) + LEY_LINE_FORCE },
-  };
-  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? nextEntry : r)) };
-}
-
-// --- Absorption (docs/gear-absorption.md) ---
-
-/** What handing an item to a hero would do — what the who-screen's card reads. */
-export type ItemReceipt =
-  | { kind: 'take' }
-  | { kind: 'merge'; heldItemId: string; resultId: string; resultRarity: EquipmentRarity }
-  | { kind: 'replace' }
-  | { kind: 'none'; reason: 'ceiling' };
-
-/**
- * A free socket takes the item; the holder of its family merges it (mergeIntoHeld); a hero with
- * three full sockets and no family match overwrites one, the old piece lost for nothing; a hero
- * holding the family at Mythic cannot receive it.
- * Read the hero's sockets, not the roster's — the roster-wide question is `anyoneCanReceive`.
- */
-export function itemReceiptFor(
-  entry: RosterEntry,
-  item: EquipmentDefinition,
-  hero: HeroDefinition,
-  equipmentLookup: Record<string, EquipmentDefinition>
-): ItemReceipt {
-  const heldIndex = entry.equipment.findIndex((heldId) => parseEquipmentId(heldId).base === parseEquipmentId(item.id).base);
-  if (heldIndex >= 0) {
-    const held = equipmentLookup[entry.equipment[heldIndex]];
-    const resultId = held ? mergeIntoHeld(held, item) : null;
-    const result = resultId ? equipmentLookup[resultId] : undefined;
-    if (!result) return { kind: 'none', reason: 'ceiling' };
-    return { kind: 'merge', heldItemId: held!.id, resultId: result.id, resultRarity: result.rarity };
-  }
-  return entry.equipment.length < itemSlotsFor(hero, entry) ? { kind: 'take' } : { kind: 'replace' };
-}
-
-/** Whether the who-screen has anyone to offer; when nobody, the item is left (leaveItem) and no screen is raised. */
-export function anyoneCanReceive(
-  run: RunState,
-  item: EquipmentDefinition,
-  equipmentLookup: Record<string, EquipmentDefinition>,
-  heroLookup: Record<string, HeroDefinition>
-): boolean {
-  return run.roster.some((entry) => {
-    const hero = heroLookup[entry.heroId];
-    return hero !== undefined && itemReceiptFor(entry, item, hero, equipmentLookup).kind !== 'none';
-  });
-}
-
-/**
- * The item is absorbed by `rosterId`: seated in a free socket, merged into the family it already
- * holds, or written over the socket at `replaceIndex` when all three are full. Throws where the
- * card would have been disabled, or on a full hero with no socket named.
- */
-export function absorbItem(
-  run: RunState,
-  rosterId: string,
-  itemId: string,
-  equipmentLookup: Record<string, EquipmentDefinition>,
-  heroLookup: Record<string, HeroDefinition>,
-  replaceIndex?: number
-): RunState {
-  const entry = run.roster.find((r) => r.rosterId === rosterId);
-  if (!entry) throw new RunProgressError(`${rosterId} is not on the roster`);
-  const item = equipmentLookup[itemId];
-  if (!item) throw new RunProgressError(`Unknown equipment ${itemId}`);
-  const hero = heroLookup[entry.heroId];
-  if (!hero) throw new RunProgressError(`Unknown hero ${entry.heroId}`);
-  const receipt = itemReceiptFor(entry, item, hero, equipmentLookup);
-  if (receipt.kind === 'none') {
-    throw new RunProgressError(`${rosterId} already holds ${item.name} at its ceiling`);
-  }
-  if (receipt.kind === 'replace' && (replaceIndex === undefined || !entry.equipment[replaceIndex])) {
-    throw new RunProgressError(`${rosterId} is full: name the socket to overwrite`);
-  }
-  const nextLoadout =
-    receipt.kind === 'take'
-      ? equipItem(entry.equipment, itemId)
-      : receipt.kind === 'replace'
-        ? equipItem(entry.equipment, itemId, replaceIndex)
-        : equipItem(entry.equipment, receipt.resultId, entry.equipment.indexOf(receipt.heldItemId));
-  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? { ...r, equipment: nextLoadout } : r)) };
-}
-
-// --- Moving gear between heroes (docs/gear-absorption.md §2b) ---
-
-/** What dropping a held piece on another hero's socket would do. */
-export type MoveReceipt =
-  | { kind: 'move' }
-  | { kind: 'merge'; resultId: string; resultRarity: EquipmentRarity }
-  | { kind: 'swap' }
-  | { kind: 'none' };
-
-/**
- * A piece at `from` dropped on `to`'s socket `toIndex`: an empty socket takes it; the target's
- * piece of the same family merges with it; any other piece trades places with it. A move that
- * would leave either hero holding two of a family, or a merge past Mythic, is refused.
- */
-export function moveReceiptFor(
-  run: RunState,
-  from: { rosterId: string; index: number },
-  to: { rosterId: string; index: number },
-  equipmentLookup: Record<string, EquipmentDefinition>,
-  heroLookup: Record<string, HeroDefinition>
-): MoveReceipt {
-  if (from.rosterId === to.rosterId) return { kind: 'none' };
-  const source = run.roster.find((r) => r.rosterId === from.rosterId);
-  const target = run.roster.find((r) => r.rosterId === to.rosterId);
-  const movingId = source?.equipment[from.index];
-  const moving = movingId ? equipmentLookup[movingId] : undefined;
-  const targetHero = target ? heroLookup[target.heroId] : undefined;
-  if (!source || !target || !moving || !targetHero) return { kind: 'none' };
-  const family = (id: string) => parseEquipmentId(id).base;
-  const heldId = target.equipment[to.index];
-
-  if (!heldId) {
-    if (to.index >= itemSlotsFor(targetHero, target)) return { kind: 'none' };
-    return target.equipment.some((id) => family(id) === family(moving.id)) ? { kind: 'none' } : { kind: 'move' };
-  }
-  const held = equipmentLookup[heldId];
-  if (!held) return { kind: 'none' };
-  if (family(heldId) === family(moving.id)) {
-    const result = equipmentLookup[mergeIntoHeld(held, moving) ?? ''];
-    return result ? { kind: 'merge', resultId: result.id, resultRarity: result.rarity } : { kind: 'none' };
-  }
-  const targetKeeps = target.equipment.filter((_, i) => i !== to.index);
-  const sourceKeeps = source.equipment.filter((_, i) => i !== from.index);
-  if (targetKeeps.some((id) => family(id) === family(moving.id))) return { kind: 'none' };
-  if (sourceKeeps.some((id) => family(id) === family(heldId))) return { kind: 'none' };
-  return { kind: 'swap' };
-}
-
-/** Carries out `moveReceiptFor`; throws where it would have refused. */
-export function moveItem(
-  run: RunState,
-  from: { rosterId: string; index: number },
-  to: { rosterId: string; index: number },
-  equipmentLookup: Record<string, EquipmentDefinition>,
-  heroLookup: Record<string, HeroDefinition>
-): RunState {
-  const receipt = moveReceiptFor(run, from, to, equipmentLookup, heroLookup);
-  if (receipt.kind === 'none') throw new RunProgressError(`That piece cannot go to ${to.rosterId} there`);
-  const source = run.roster.find((r) => r.rosterId === from.rosterId)!;
-  const target = run.roster.find((r) => r.rosterId === to.rosterId)!;
-  const movingId = source.equipment[from.index];
-  const heldId = target.equipment[to.index];
-  const sourceNext =
-    receipt.kind === 'swap' ? equipItem(source.equipment, heldId, from.index) : source.equipment.filter((_, i) => i !== from.index);
-  const targetNext =
-    receipt.kind === 'move'
-      ? equipItem(target.equipment, movingId)
-      : equipItem(target.equipment, receipt.kind === 'merge' ? receipt.resultId : movingId, to.index);
-  return {
-    ...run,
-    roster: run.roster.map((r) =>
-      r.rosterId === source.rosterId ? { ...r, equipment: sourceNext } : r.rosterId === target.rosterId ? { ...r, equipment: targetNext } : r
-    ),
-  };
+  if (!entry) throw new RunProgressError(`${rosterId} is not seated`);
+  if (!equipmentLookup[itemId]) throw new RunProgressError(`Unknown equipment ${itemId}`);
+  if (itemReceiptFor(run, entry).kind !== 'take') throw new RunProgressError(`${rosterId}'s seat is full`);
+  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? { ...r, equipment: equipItem(r.equipment, itemId) } : r)) };
 }
 
 /** The who-screen's one decline: the item is left behind, and a flask is taken in its place (docs/guild-hall-overhaul.md §10). */

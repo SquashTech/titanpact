@@ -6,14 +6,12 @@
 import { encountersBeforeRow, type MapNodeType } from '../../run/map';
 import type { EquipmentRarity } from '../../run/equipment';
 import { EQUIPMENT_DROP_CHANCE, LOOT_SOURCE, rarityWeightsFor } from '../../run/equipment';
-import { GEM_CACHE_COUNT, GEM_DROP, SCRIBE_GEMS, gemPointsForAct } from '../../run/gems';
 import { CAMP_DOOR_COUNT } from '../../run/camp';
 import { ENCOUNTER_XP_MULTIPLIER, encounterXpForAct, encounterXpKind } from '../../run/growth';
-import { LEY_LINE_FORCE, MANA_WELL_AMOUNT, MANA_WELL_REGEN } from '../../run/runProgress';
-import { BOON_OFFER_COUNT } from '../../run/boons';
 import { mentorXpFor } from '../../run/mentor';
 import { HALLWAY_SIZE, championLevel, enemyLevelFor, type EncounterNodeKind } from '../../run/difficulty';
 import { SEAL_ACTS } from '../../run/state';
+import { HOARD_CHOICES, TREASURE_CHOICES } from '../../run/treasure';
 import { RECRUIT_TYPE_COUNT } from '../../run/recruitNode';
 
 /** The mark at the head of a row — resolved to a glyph by the view. */
@@ -64,30 +62,18 @@ function percent(chance: number): string {
 
 /** The lanes every fight is compared on, in one order, so Elite and Skirmish read as two columns of one table. */
 function encounterFacts(type: EncounterNodeKind, actNumber: number, row?: number): NodeFact[] {
-  const drop = EQUIPMENT_DROP_CHANCE[type];
   const xp = Math.round(encounterXpForAct(actNumber) * ENCOUNTER_XP_MULTIPLIER[encounterXpKind(type)]);
   const level = enemyLevelFor(type, actNumber, row === undefined ? undefined : encountersBeforeRow(row));
   return [
     { glyph: 'enemy', label: 'Enemies', threat: true, value: `Lv ${level}`, note: type === 'boss' ? `Guardian Lv ${championLevel(level)}` : undefined },
     { glyph: 'xp', label: 'XP', value: `${xp}` },
-    { glyph: 'item', label: 'Item', value: drop > 0 ? percent(drop) : null, note: drop > 0 && LOOT_SOURCE[type] === 'elite' ? 'rarer' : undefined },
-    gemFact(type),
   ];
-}
-
-/** A won fight's Gem drop (run/gems.ts GEM_DROP): a sure count, or the chance of one. */
-function gemFact(type: EncounterNodeKind): NodeFact {
-  const { chance, count } = GEM_DROP[type];
-  if (chance <= 0 || count <= 0) return { glyph: 'scroll', label: 'Gems', value: null };
-  return { glyph: 'scroll', label: 'Gems', value: chance >= 1 ? `${count}` : percent(chance) };
 }
 
 /** A hallway tile: its level, and how many. */
 function spawnFacts(type: 'fight' | 'battle', actNumber: number, row?: number): NodeFact[] {
   return encounterFacts(type, actNumber, row).map((fact) => (fact.label === 'Enemies' ? { ...fact, note: `× ${HALLWAY_SIZE}` } : fact));
 }
-
-const gemNote = (actNumber: number) => `+${gemPointsForAct(actNumber)} to a stat each`;
 
 export function nodeDossier(type: MapNodeType, actNumber: number, row?: number): NodeDossier {
   const odds = (kind: EncounterNodeKind | 'standard' | 'cache') =>
@@ -101,16 +87,12 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
     case 'skirmish':
       return { about: null, facts: [...encounterFacts('skirmish', actNumber), { glyph: 'hero', label: 'Copy', value: '1', note: 'of a hero beaten' }], odds: odds('skirmish') };
     case 'elite':
-      return {
-        about: null,
-        facts: [...encounterFacts('elite', actNumber), { glyph: 'passive', label: 'Boon', value: `1 of ${BOON_OFFER_COUNT}`, who: 'one' }],
-        odds: odds('elite'),
-      };
+      return { about: null, facts: encounterFacts('elite', actNumber), odds: null };
     case 'boss':
       return {
         about: null,
-        facts: [...encounterFacts('boss', actNumber), { glyph: 'banner', label: 'Banner', value: '1 of 3', who: 'team' }],
-        odds: odds('boss'),
+        facts: [...encounterFacts('boss', actNumber), { glyph: 'item', label: 'Hoard', value: `1 of ${HOARD_CHOICES}`, note: 'the rarest' }],
+        odds: null,
       };
     case 'finale':
       return {
@@ -128,43 +110,20 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
         odds: null,
       };
     case 'equipmentReward':
-      return { about: null, facts: [{ glyph: 'item', label: 'Item', value: '1' }], odds: odds('cache') };
+    // Nodes cut with the seats, on an older save's map, open a Treasure.
     case 'scrollReward':
-      return { about: null, facts: [{ glyph: 'scroll', label: 'Gems', value: `${GEM_CACHE_COUNT}`, note: gemNote(actNumber) }], odds: null };
     case 'scribeReward':
-      return { about: null, facts: [{ glyph: 'scroll', label: 'Gems', value: `${SCRIBE_GEMS}`, note: gemNote(actNumber) }], odds: null };
     case 'manaWellReward':
-      return {
-        about: null,
-        facts: [
-          { glyph: 'mana', label: 'Max Mana', value: `+${MANA_WELL_AMOUNT}`, who: 'one' },
-          { glyph: 'mana', label: 'MP Regen', value: `+${MANA_WELL_REGEN}`, who: 'one' },
-        ],
-        odds: null,
-      };
     case 'forgeReward':
-      return {
-        about: null,
-        facts: [
-          { glyph: 'anvil', label: 'Lift', value: '1 piece', note: 'a tier up' },
-          { glyph: 'enchant', label: 'Bind', value: '1 element', note: 'your pick' },
-        ],
-        odds: null,
-      };
     case 'leyLineReward':
-      return {
-        about: null,
-        facts: [{ glyph: 'enchant', label: 'Force', value: `+${LEY_LINE_FORCE}`, who: 'one', note: 'its own element' }],
-        odds: null,
-      };
+    case 'passiveReward':
+      return { about: null, facts: [{ glyph: 'item', label: 'Item', value: `1 of ${TREASURE_CHOICES}` }], odds: odds('cache') };
     case 'restReward':
       return { about: null, facts: [{ glyph: 'hp', label: 'Heal', value: 'Everyone' }], odds: null };
     case 'copyReward':
       return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: '2', note: 'one hero' }], odds: null };
     case 'recruitReward':
       return { about: null, facts: [{ glyph: 'hero', label: 'Recruit', value: `1 of ${RECRUIT_TYPE_COUNT}`, note: 'types' }], odds: null };
-    case 'passiveReward':
-      return { about: null, facts: [{ glyph: 'passive', label: 'Boon', value: `1 of ${BOON_OFFER_COUNT}`, who: 'one' }], odds: null };
     case 'blessingReward':
       return { about: 'The Pactwarden shields a hero from a fatal blow.', facts: [{ glyph: 'hero', label: 'Blessing', value: '1', who: 'one' }], odds: null };
     case 'mentorReward':

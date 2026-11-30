@@ -4,57 +4,47 @@ import { equipment } from '../../data/equipment';
 import { classes } from '../../data/classes';
 import { progressionTable } from '../../data/progression';
 import type { HeroDefinition } from '../../engine/content';
-import { MAX_ITEM_SLOTS } from '../../run/equipment';
+import { seatCapForAct } from '../../run/equipment';
 import { chosenClass } from '../../run/classes';
 import { levelOf, xpProgress } from '../../run/growth';
-import { chosenEvolutionPaths, itemSlotsFor, rosterEntryTypes, formIdFor } from '../../run/progression';
+import { chosenEvolutionPaths, rosterEntryTypes, formIdFor } from '../../run/progression';
 import { dismissFromReserve, seatFromReserve, ROSTER_CAP, type RunState, type RosterEntry } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
-import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
-import { ItemBox, MergeMark, RARITY_COLOR_VARS, slotBoxes } from '../shared/EquipmentBox';
+import { SeatPips } from '../shared/SeatPips';
 import { CopyPips } from '../shared/MasteryPips';
 import { WoundBar, entryHp } from '../shared/WoundBar';
 import { BlessingMark } from '../shared/BlessingMark';
 import { playSfx } from '../../audio/sfx';
-import { moveItem, moveReceiptFor, type MoveReceipt } from '../../run/runProgress';
-import { MergeBurst, type MergeEvent } from './MergeBurst';
 import { MovesLoadoutOverlay } from './MovesLoadoutOverlay';
 import './deckScreen.css';
 
 interface Props {
   run: RunState;
-  /** Given, a piece can be moved between heroes (docs/gear-absorption.md §2b); absent, the screen only reads. */
+  /** Given, heroes can be seated and loadouts edited; absent, the screen only reads. */
   onRunChange?: (next: RunState) => void;
   onClose: () => void;
 }
 
-type Socket = { rosterId: string; index: number };
-
 /**
- * The deck screen (docs/seats-and-copies.md §2.4): the six seated over the reserve. Tap a reserve
- * hero, then a seat, to swap them — the seat's gear stays in the seat. The Roster: the whole screen given to the squad, six heroes standing in six alcoves with what
- * the act has left them — level, HP, form, Mastery — and their sockets underneath. Tap a hero for
- * the full sheet. Tap a piece to lift it, then another hero's socket to move, swap or merge it
- * there (docs/gear-absorption.md §2b); hold a piece for what it does.
+ * The deck screen (docs/seats-and-copies.md §2.4): the six seated over the reserve, each seat's
+ * items as pips under its hero. Tap a reserve hero, then a seat, to swap them — the seat's items
+ * stay in the seat. Tap a hero for the full sheet, a seat's pips for its items.
  */
 export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
   const [inspecting, setInspecting] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
-  const [viewedItemId, setViewedItemId] = useState<string | null>(null);
-  const [lifted, setLifted] = useState<Socket | null>(null);
-  const [burst, setBurst] = useState<MergeEvent | null>(null);
   const [editingMoves, setEditingMoves] = useState<string | null>(null);
   const [benchPick, setBenchPick] = useState<string | null>(null);
   const [dismissing, setDismissing] = useState(false);
   const picked = benchPick ? (run.reserve.find((r) => r.rosterId === benchPick) ?? null) : null;
   const openSeats = Math.max(0, ROSTER_CAP - run.roster.length);
+  const cap = seatCapForAct(run.actNumber);
 
   function pickBench(rosterId: string) {
     playSfx('ui.pick');
-    setLifted(null);
     setDismissing(false);
     setBenchPick(benchPick === rosterId ? null : rosterId);
   }
@@ -78,48 +68,18 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
     playSfx('ui.back');
   }
 
-  function handleSocket(at: Socket) {
-    const heldHere = run.roster.find((r) => r.rosterId === at.rosterId)?.equipment[at.index];
-    if (!lifted || lifted.rosterId === at.rosterId) {
-      const same = lifted && lifted.rosterId === at.rosterId && lifted.index === at.index;
-      if (same || !heldHere) {
-        setLifted(null);
-        return;
-      }
-      playSfx('ui.pick');
-      setLifted(at);
-      return;
-    }
-    const receipt = moveReceiptFor(run, lifted, at, equipment, rosterHeroes);
-    if (receipt.kind === 'none') return;
-    const liftedId = run.roster.find((r) => r.rosterId === lifted.rosterId)?.equipment[lifted.index];
-    onRunChange!(moveItem(run, lifted, at, equipment, rosterHeroes));
-    setLifted(null);
-    if (receipt.kind === 'merge') {
-      setBurst({ resultId: receipt.resultId, inputIds: [liftedId ?? receipt.resultId, heldHere ?? receipt.resultId] });
-    } else playSfx('equip');
-  }
-
   return (
     <div
       className="log-overlay roster-sheet-overlay"
       onClick={() => {
-        // The long-press item popup mounts mid-gesture, so the release click's mousedown and
-        // mouseup targets differ and the browser dispatches it on their common ancestor — this
-        // overlay — bypassing the popup's own stopPropagation. Treat that click as closing the popup.
-        if (viewedItemId) {
-          setViewedItemId(null);
-          return;
-        }
-        if (lifted || benchPick) {
-          setLifted(null);
+        if (benchPick) {
           setBenchPick(null);
           return;
         }
         onClose();
       }}
     >
-      <div className={`log-panel roster-sheet${picked ? ' is-seating' : ''}`} onClick={(e) => { e.stopPropagation(); setLifted(null); setBenchPick(null); }}>
+      <div className={`log-panel roster-sheet${picked ? ' is-seating' : ''}`} onClick={(e) => { e.stopPropagation(); setBenchPick(null); }}>
         <div className="log-panel-header roster-sheet-header">
           <span>Roster</span>
         </div>
@@ -133,15 +93,12 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
                 hero={hero}
                 entry={entry}
                 relicIds={run.relics}
+                cap={cap}
                 onInspect={() => {
                   if (picked) return seat(entry.rosterId);
                   playSfx('ui.select');
                   setInspecting({ hero, entry });
                 }}
-                onItem={setViewedItemId}
-                lifted={lifted}
-                receiptAt={(index) => (lifted && lifted.rosterId !== entry.rosterId ? moveReceiptFor(run, lifted, { rosterId: entry.rosterId, index }, equipment, rosterHeroes) : null)}
-                onSocket={onRunChange ? (index) => handleSocket({ rosterId: entry.rosterId, index }) : undefined}
                 onMoves={onRunChange ? () => setEditingMoves(entry.rosterId) : undefined}
               />
             );
@@ -194,8 +151,6 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
         />
       )}
 
-      <ItemDetailOverlay item={viewedItemId ? (equipment[viewedItemId] ?? null) : null} onClose={() => setViewedItemId(null)} />
-      {burst && equipment[burst.resultId] && <MergeBurst merge={burst} onDone={() => setBurst(null)} />}
       {editingMoves && onRunChange && (
         <MovesLoadoutOverlay run={run} rosterId={editingMoves} onRunChange={onRunChange} onClose={() => setEditingMoves(null)} />
       )}
@@ -230,32 +185,19 @@ interface CardProps {
   hero: HeroDefinition;
   entry: RosterEntry;
   relicIds: readonly string[];
+  /** The seat's cap this act. */
+  cap: number;
   onInspect: () => void;
-  onItem: (itemId: string) => void;
-  lifted: Socket | null;
-  /** What dropping the lifted piece on this hero's socket would do; null when nothing is lifted or it is this hero's own. */
-  receiptAt: (index: number) => MoveReceipt | null;
-  /** Absent on a read-only roster: a tap then shows the piece. */
-  onSocket?: (index: number) => void;
   /** Absent on a read-only roster. */
   onMoves?: () => void;
 }
 
-function socketClass(receipt: MoveReceipt | null, isLifted: boolean): string | undefined {
-  if (isLifted) return 'selected';
-  if (!receipt) return undefined;
-  if (receipt.kind === 'merge') return 'merge-target';
-  return receipt.kind === 'none' ? 'is-refused' : 'drop-target';
-}
-
-/** One hero: the alcove it stands in (tap for the sheet), then its HP, Mastery and sockets. */
-function RosterSheetCard({ hero, entry, relicIds, onInspect, onItem, lifted, receiptAt, onSocket, onMoves }: CardProps) {
+/** One hero: the alcove it stands in (tap for the sheet), its seat's items, then its HP and copies. */
+function RosterSheetCard({ hero, entry, relicIds, cap, onInspect, onMoves }: CardProps) {
   const level = levelOf(entry);
   const { hp, maxHp } = entryHp(hero, entry, relicIds);
   const form = chosenEvolutionPaths(progressionTable, entry).slice(-1)[0]?.name ?? null;
   const heroClass = chosenClass(classes, entry);
-  const boxes = slotBoxes(entry.equipment, itemSlotsFor(hero, entry));
-  const locked = Math.max(0, MAX_ITEM_SLOTS - boxes.length);
   const types = rosterEntryTypes(hero, entry);
 
   const label = `${hero.name}, level ${level} — view sheet`;
@@ -300,28 +242,8 @@ function RosterSheetCard({ hero, entry, relicIds, onInspect, onItem, lifted, rec
           </button>
         )}
 
-        <div className="equip-mount roster-sheet-mount" onClick={onSocket ? (e) => e.stopPropagation() : undefined}>
-          {boxes.map((itemId, index) => {
-            const item = itemId ? (equipment[itemId] ?? null) : null;
-            const receipt = receiptAt(index);
-            const isLifted = lifted?.rosterId === entry.rosterId && lifted.index === index;
-            return (
-              <ItemBox
-                key={index}
-                item={item}
-                className={socketClass(receipt, isLifted)}
-                style={receipt?.kind === 'merge' ? ({ '--merge-color': RARITY_COLOR_VARS[receipt.resultRarity] } as CSSProperties) : undefined}
-                sfx={onSocket ? 'none' : undefined}
-                onTap={onSocket ? () => onSocket(index) : item ? () => onItem(item.id) : undefined}
-                onLongPress={item ? () => onItem(item.id) : undefined}
-              >
-                {receipt?.kind === 'merge' && <MergeMark />}
-              </ItemBox>
-            );
-          })}
-          {Array.from({ length: locked }, (_, i) => (
-            <span key={`locked-${i}`} className="item-box is-locked" aria-hidden="true" />
-          ))}
+        <div className="roster-sheet-seat">
+          <SeatPips items={entry.equipment} cap={cap} />
         </div>
       </div>
 

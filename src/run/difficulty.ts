@@ -5,7 +5,7 @@
 import type { SpawnTier } from '../data/titanspawn';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, levelAfterEncounters, type GrowthGrade } from './growth';
 import { masteryForAct } from './mastery';
-import { LOOT_SOURCE, MAX_ITEM_SLOTS, rarityWeightsFor } from './equipment';
+import { LOOT_SOURCE, MAX_SEAT_ITEMS, rarityWeightsFor } from './equipment';
 import type { EnemyLoadout } from './enemyGen';
 
 /**
@@ -204,6 +204,6 @@ export const ELITE_EXTRA_GEAR_FROM_ACT = 2;
 /** What a node's enemies arrive holding in this act; undefined in an act that fields them bare. */
 export function enemyLoadoutFor(kind: EncounterNodeKind, actNumber: number): EnemyLoadout | undefined {
   const eliteExtra = kind === 'elite' && clampAct(actNumber) >= ELITE_EXTRA_GEAR_FROM_ACT ? ELITE_EXTRA_GEAR : 0;
-  const gearCount = Math.min(enemyGearCountFor(actNumber) + eliteExtra, MAX_ITEM_SLOTS);
+  const gearCount = Math.min(enemyGearCountFor(actNumber) + eliteExtra, MAX_SEAT_ITEMS);
   return gearCount > 0 ? { gear: rarityWeightsFor(actNumber, LOOT_SOURCE[kind]), gearCount } : undefined;
 }

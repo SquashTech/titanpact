@@ -339,7 +339,7 @@ don't silently override it.
 > **Twofold Heroes**. Its §4 is open and its §5 lists what it reverses; until a phase lands, every
 > rule below stands.
 
-> **A condensing overhaul is SHAPE-DECIDED, PHASES 1–3 IN: `docs/seats-and-copies.md`** (2026-11-29,
+> **A condensing overhaul is SHAPE-DECIDED, PHASES 1–4 IN: `docs/seats-and-copies.md`** (2026-11-29,
 > per user direction). **Heroes are who, seats are what power.** Hero fights offer enemy types and
 > pay a **copy** of a hero fought; **three copies evolve** (path picked at the merge); a hero knows a
 > list of moves and carries four, learned automatically, edited on a Clash Royale **deck screen** of
@@ -356,7 +356,13 @@ don't silently override it.
 > **Phase 3 is IN (same day): copies** — rows 2, 4 and 6 are hero fights with a type pick, paying a
 > copy of a hero beaten; the copy node pays two; **three copies are the Evolution and six master the
 > innate** (per user direction), replacing the fifth and tenth pips. The Elite and the Recruit node
-> are off the map.
+> are off the map. **Phase 4 is IN (same day): seats** — items go into the six seats (a seat is the
+> seated hero's `equipment`, an open seat keeps its items in `RunState.openSeats`, the reserve holds
+> none), capped 2 / 4 / 6 / 8 by act, duplicates allowed, no merge and no replace; no fight drops an
+> item — Treasure (pick 1 of 3), the Camp and the **Hoard** after each Guardian (pick 1 of 3,
+> Legendary/Mythic in the act it opens) are the faucets. Gems, Boons, Banners, the Mana Well, the
+> Ley Line, the Forge node and the sockets are cut; enemies keep fitted Gems. Measured full-clear
+> 11.7 → 0% (directional).
 
 ---
 

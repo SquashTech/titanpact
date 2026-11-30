@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ScrollProgress } from '../../run/resume';
+import type { ScrollProgress } from '../run/GemNodeScreen';
 import type { RunState } from '../../run/state';
 import type { StoryScreen } from '../../run/story';
 import { GemNodeScreen } from '../run/GemNodeScreen';

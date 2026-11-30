@@ -73,6 +73,22 @@ test('reserve: an open seat takes a reserve hero outright; a seat is never left 
   assert.throws(() => sendToReserve(small, SIX[0]));
 });
 
+test('reserve: a seat left open keeps its items, and whoever fills it next takes them; the reserve holds none', () => {
+  let run = party(['crimson']);
+  const piece = equipment['dagger.common'].id;
+  run = { ...run, roster: run.roster.map((r) => (r.rosterId === 'ursa' ? { ...r, equipment: [piece, piece] } : r)) };
+  run = sendToReserve(run, 'ursa');
+  assert.deepStrictEqual(run.reserve.find((r) => r.rosterId === 'ursa')!.equipment, [], 'the hero leaves bare');
+  assert.deepStrictEqual(run.openSeats, [[piece, piece]], 'the seat keeps them');
+  run = seatFromReserve(run, 'crimson');
+  assert.deepStrictEqual(run.roster.find((r) => r.rosterId === 'crimson')!.equipment, [piece, piece]);
+  assert.deepStrictEqual(run.openSeats, []);
+  const joined = joinRun({ ...party(), roster: party().roster.slice(0, 5), openSeats: [[piece]] }, createRosterEntry('motley', 'motley', heroes.motley.moveIds));
+  assert.deepStrictEqual(joined.roster[5].equipment, [piece], 'a new hero into an open seat takes its items');
+  const full = joinRun(party(), { ...createRosterEntry('motley', 'motley', heroes.motley.moveIds), equipment: [piece] });
+  assert.deepStrictEqual(full.reserve[0].equipment, [], 'the reserve holds no items');
+});
+
 test('reserve: dismissed is gone for good, and the Recruit node never rolls that hero again', () => {
   const run = dismissFromReserve(party(['crimson']), 'crimson');
   assert.strictEqual(run.reserve.length, 0);

@@ -198,8 +198,8 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Items',
     GEAR,
     ['node:equipmentReward'],
-    '- An item goes to one hero and *stays* there.\n- Each hero holds *three*.',
-    '- A second of the same kind *merges* into a stronger one.\n- A full hero can *replace* one: the old one is lost.\n- Or *leave it* for a potion.'
+    '- Your party has *six seats*. An item goes into a seat, and the hero sitting there gets it.\n- Swap a hero out and the items *stay in the seat* for whoever sits there next.',
+    '- A seat holds *2* items in Act 1, *4* in Act 2, *6* in Act 3 and *8* in Act 4.\n- The same item twice is fine.\n- Or *leave it* for a potion.'
   ),
   page(
     'levels',
@@ -236,11 +236,11 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
   ),
   page(
     'fork',
-    'Elite or Skirmish',
+    'Hero Fights',
     RUN,
-    ['node:elite', 'node:skirmish'],
-    'At the fork, an *Elite*, against a Skirmish:\n- is a *level higher*\n- carries *one or two rules* of its own, and opens on a *field*\n- *always* drops an item\n- pays *more XP*, and a *Boon*',
-    'Tap a tile to see the types it fields against your roster.'
+    ['node:skirmish'],
+    '- At a *hero fight*, pick which type of heroes to fight.\n- Win, and take a *copy* of one hero you beat.',
+    'Tap the tile to see the three types on offer.'
   ),
   page(
     'recruit',
@@ -289,7 +289,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     RUN,
     ['node:camp'],
     'The last stop before every *Guardian*. Three doors, and you take one.',
-    '- One door always *Mends*: your whole roster healed, the downed back on their feet, and a little more.\n- The other two hold *Gems* you choose, *items* you choose, a *Blessing* or a *Boon*, two at a time.',
+    '- One door always *Mends*: your whole roster healed, the downed back on their feet, and a little more.\n- The other two hold *items* you choose, or an item and a *Blessing*.',
     'Whatever you pass up, you face the Guardian without.'
   ),
   page(
@@ -301,7 +301,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'A move strong against its other type only breaks even (1×). The [super] or [resist] on each move shows which.',
     'Ancient moves are resisted by nothing: every hit lands at full strength on every type.'
   ),
-  page('banner', 'Banners', RUN, ['glyph:banner'], '- Beating a Guardian earns a *Banner*.\n- It boosts your *whole team* for the rest of the run.\n- Banners stack.'),
+  page('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick one of *three* of the rarest items, and a seat for it.'),
   page(
     'nextAct',
     'The Next Act',

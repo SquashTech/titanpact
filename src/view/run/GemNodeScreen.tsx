@@ -5,7 +5,11 @@ import { equipment } from '../../data/equipment';
 import type { HeroDefinition } from '../../engine/content';
 import { gemAmount, placeGem, GEM_ORDER, type GemPlan } from '../../run/gems';
 import { MASTERY_CAP, MASTERY_EVOLUTION, anyMasteryEligible, canTakeMastery, crossesMastery } from '../../run/mastery';
-import type { ScrollProgress } from '../../run/resume';
+/** The Gems still to land and the heroes already paid, held by the caller across a reload. */
+export interface ScrollProgress {
+  remaining: number;
+  pickedIds: string[];
+}
 import type { RosterEntry, RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
 import { GemIcon, GEM_STONES } from '../shared/GemIcon';

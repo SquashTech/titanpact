@@ -16,7 +16,7 @@ import { CAPSTONE_TRUST, SEAT_COUNT, createPatronState, type PatronState } from 
 import type { GrowthStatKey, PassiveId, StatKey, StatusId, TypeId } from '../engine/content';
 import { STAT_ORDER } from '../engine/content';
 import type { EquipmentLoadout } from './equipment';
-import { MAX_ITEM_SLOTS } from './equipment';
+import { MAX_SEAT_ITEMS } from './equipment';
 import type { MapNode, MapNodeType, RunMap } from './map';
 import { MAP_NODE_TYPES, generateMap } from './map';
 import type { ProgressionTable } from './progression';
@@ -287,16 +287,11 @@ function decodeStatusGrants(value: unknown, index: SaveContentIndex, label: stri
   return out;
 }
 
-/** The held-item list. Length is checked against the hard cap, not the hero's own capacity — a hero can legitimately be over its count after a build lowered `itemSlots`, and the UI shows the overflow rather than deleting it. */
+/** A seat's items, checked against the largest cap: the same item twice is allowed (docs/seats-and-copies.md §3). */
 function decodeLoadout(value: unknown, index: SaveContentIndex, label: string): EquipmentLoadout {
   if (!isStringArray(value)) reject(`${label} is not a list of item ids`);
-  if (value.length > MAX_ITEM_SLOTS) reject(`${label} holds ${value.length} items, past the ${MAX_ITEM_SLOTS}-slot cap`);
-  const seen = new Set<string>();
-  for (const id of value) {
-    if (!index.equipmentIds.has(id)) reject(`${label} references unknown equipment "${id}"`);
-    if (seen.has(id)) reject(`${label} holds two copies of "${id}"`);
-    seen.add(id);
-  }
+  if (value.length > MAX_SEAT_ITEMS) reject(`${label} holds ${value.length} items, past the ${MAX_SEAT_ITEMS}-item cap`);
+  for (const id of value) if (!index.equipmentIds.has(id)) reject(`${label} references unknown equipment "${id}"`);
   return [...value];
 }
 
@@ -476,6 +471,9 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
   // Absent on a file written before the reserve.
   if (value.reserve !== undefined && !Array.isArray(value.reserve)) reject('run.reserve is not a list');
   const reserve = ((value.reserve ?? []) as unknown[]).map((entry, at) => decodeRosterEntry(entry, index, `reserve[${at}]`));
+  // Absent on a file written before seats.
+  if (value.openSeats !== undefined && !Array.isArray(value.openSeats)) reject('run.openSeats is not a list');
+  const openSeats = ((value.openSeats ?? []) as unknown[]).map((items, at) => decodeLoadout(items, index, `openSeats[${at}]`));
   const seen = new Set<string>();
   for (const entry of [...roster, ...reserve]) {
     if (seen.has(entry.rosterId)) reject(`run.roster repeats rosterId "${entry.rosterId}"`);
@@ -520,6 +518,7 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
   return {
     roster,
     reserve,
+    openSeats,
     relics: requireIds(value.relics, index.relicIds, 'run.relics'),
     ...(departedHeroIds.length > 0 ? { departedHeroIds } : {}),
     consumables,

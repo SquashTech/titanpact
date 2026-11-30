@@ -8,7 +8,6 @@
 
 import type { HeroDefinition, LevelSchedule, MoveDefinition, MoveTier, PassiveId, StatKey, TypeId } from '../engine/content';
 import type { HeroLookup } from '../engine/state';
-import { BASE_ITEM_SLOTS } from './equipment';
 import { COPIES_FOR_EVOLUTION } from './mastery';
 import { turnedCurse } from './curse';
 import type { RosterEntry, RunState } from './state';
@@ -430,17 +429,6 @@ export function rosterEntryTypes(hero: HeroDefinition, entry: Pick<RosterEntry, 
   const curse = turnedCurse(entry);
   if (curse) return curse.types;
   return entry.evolutionTypeGraft ? [hero.types[0], entry.evolutionTypeGraft] : hero.types;
-}
-
-/**
- * Three sockets for everyone (docs/gear-absorption.md §4). Still the ONE place capacity is
- * decided — UI, save and runProgress all read this — and `hero` and `entry` stay in the
- * signature because capacity is a per-hero question even when every hero answers it the same way.
- */
-export function itemSlotsFor(hero: HeroDefinition, entry: RosterEntry): number {
-  void hero;
-  void entry;
-  return BASE_ITEM_SLOTS;
 }
 
 /** The types a hero ends up with down a path — a graft replaces the secondary, never the innate primary. */

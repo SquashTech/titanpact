@@ -22,7 +22,8 @@ import { useLongPress } from '../shared/MoveTile';
 import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { STAT_COLORS, StatGlyph } from '../shared/statIcons';
 import { StatusGlyph } from '../shared/statusIcons';
-import { GearSockets } from './gearShared';
+import { seatCapForAct } from '../../run/equipment';
+import { SeatPips } from '../shared/SeatPips';
 
 export interface LedgerRow {
   hero: HeroDefinition;
@@ -84,7 +85,7 @@ export function ItemLedger({ run, item, rows, onGive, onPreview }: { run: RunSta
       </div>
       <div className="item-ledger-rows">
         {reads.map(({ row, stats, chips }) => (
-          <LedgerRowView key={row.entry.rosterId} row={row} onGive={onGive} onPreview={onPreview}>
+          <LedgerRowView key={row.entry.rosterId} cap={seatCapForAct(run.actNumber)} row={row} onGive={onGive} onPreview={onPreview}>
             {chips.map((chip, i) =>
               chip.kind === 'stat' ? (
                 <span
@@ -107,7 +108,7 @@ export function ItemLedger({ run, item, rows, onGive, onPreview }: { run: RunSta
   );
 }
 
-function LedgerRowView({ row, onGive, onPreview, children }: { row: LedgerRow; onGive: (entry: RosterEntry) => void; onPreview: (row: LedgerRow) => void; children: ReactNode }) {
+function LedgerRowView({ row, cap, onGive, onPreview, children }: { row: LedgerRow; cap: number; onGive: (entry: RosterEntry) => void; onPreview: (row: LedgerRow) => void; children: ReactNode }) {
   const activate = row.open ? () => { playSfx('ui.pick'); onGive(row.entry); } : () => onPreview(row);
   const longPress = useLongPress(() => onPreview(row), activate);
   return (
@@ -133,7 +134,7 @@ function LedgerRowView({ row, onGive, onPreview, children }: { row: LedgerRow; o
           <b>
             {row.hero.name} <small>Lv {levelOf(row.entry)}</small>
           </b>
-          <GearSockets hero={row.hero} entry={row.entry} receipt={row.receipt} open={row.open} />
+          <SeatPips items={row.entry.equipment} cap={cap} lit={row.open} className="item-who-sockets" />
         </span>
       </span>
       {children}

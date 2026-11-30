@@ -15,7 +15,7 @@ export type ScreenKind =
   | 'offer'
   | 'moveLearned'
   | 'evolution'
-  | 'banner'
+  | 'hoard'
   | 'pactSeal'
   | 'actIntro'
   | 'scrollReward'
@@ -54,7 +54,7 @@ export const SCREEN_SECONDS: Record<ScreenKind, number> = {
   offer: 12,
   moveLearned: 4,
   evolution: 30,
-  banner: 12,
+  hoard: 12,
   pactSeal: 8,
   actIntro: 8,
   // Three taps on a pick-a-hero screen, no comparison asked: the Forge's price.

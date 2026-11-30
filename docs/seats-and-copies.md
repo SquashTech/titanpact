@@ -1,6 +1,6 @@
 # seats-and-copies.md — Heroes are who, seats are what power
 
-> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); PHASES 1–3 IN (2026-11-29).** Every number marked
+> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); PHASES 1–4 IN (2026-11-29).** Every number marked
 > *first pass* is a placeholder for playtest. §8 lists the invariants it reverses; until a phase in
 > §10 lands, the rule in force is still the one in `CLAUDE.md`. §9 holds what is still open.
 
@@ -305,7 +305,42 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
    - Measured (sim, 60 runs, greedy pilot — directional): ~2.6 Evolutions and ~6.5 fight copies a
      run; full-clear 15.0 → 11.7%, every death now at a hero fight, which replaced two Doodle
      breathers an act at the player's par.
-4. **Seats**: items into seats, caps by act, the Hoard; cut sockets, absorption, merges, Gems, Boons,
-   Banners, the Mana Well, the Ley Line, the Forge.
+4. **Seats** — **IN (2026-11-29)**: items into seats, caps by act, the Hoard; sockets, absorption,
+   merges, Gems, Boons, Banners, the Mana Well, the Ley Line and the Forge node cut.
+   - **A seat is the seated hero's `equipment`**, its position in `RunState.roster`; the reserve holds
+     no items. A seat left open keeps its items (`RunState.openSeats`), and whoever fills it next
+     takes them; a swap leaves them in the seat. Dismissing a reserve hero loses nothing.
+   - **Caps by act**: `SEAT_CAP_BY_ACT` = 2 / 4 / 6 / 8 (`seatCapForAct`, the finale reads 8). A full
+     seat cannot take an item and nothing replaces one; the same item twice is allowed (no family
+     rule, no merge — `mergeIntoHeld` is deleted). How a duplicate stacks is whatever the engine
+     already does with two of a card; authoring it per item is phase 6.
+   - **Where items come from**: no fight drops one (`EQUIPMENT_DROP_CHANCE` all 0). **Treasure** (the
+     `equipmentReward` chest, weight 78) is a pick of three on the cache curve, then a seat; the
+     **Hoard** after every Guardian is a pick of three at Legendary/Mythic (`run/treasure.ts`); the
+     Camp's doors are a Mend (+ a Blessing rider), one item of three, two of four, or an item and a
+     Blessing. Every pick is one screen (`ItemCounter`): a piece, then a seat. A single item (an
+     event's, a patron's) arrives on the seat ledger (`ItemWhoScreen`), whose decline still pays a
+     flask until phase 5.
+   - **The Hoard is sized to the act it opens.** The chain advances the act before it, so Act 1's
+     Hoard rolls in Act 2's window (Legendary) and lands in a 4-cap seat. `ACT_RARITY_WINDOW` is
+     untouched: an Act 1 Hoard read in Act 1 would be Epic (`hoardWeights`), which is the precedent
+     shipped where the doc's "Legendary or Mythic" and the window disagree.
+   - **Cut**: the Gem Cache, Lapidary, Gem drops and the Camp's Gem counter; the Boon node and the
+     Elite's Boon; the Banner screen; the Mana Well, Ley Line and Forge nodes and screens; the socket
+     rows, the replace sheet, the merge burst and moving a piece between heroes. Their node types stay
+     so an older map resolves, and a tile of one opens a Treasure; a run saved on one of their screens
+     opens a Treasure (a node), walks on (a fight's Gems, the Elite's Boon) or opens the Hoard (a Banner).
+   - **Kept on purpose**: `RosterEntry.gems` and fitted Gems — enemies still read their pips as
+     fitted Gem stats, and an old save's player Gems still count; the Trials teambuilder keeps its
+     Gems and three item slots (`CONSTRUCTED_ITEM_SLOTS`); `run.relics` (an old save's Banners still
+     count); the Forgemistress's forge step (patrons are parked, §5); `run/boons.ts` as the first
+     draft of the item catalog. A recruit or copy now arrives with **no pips** — copies evolve a hero.
+   - **The tutorial still teaches Gems and the Recruit node** (`TUTORIAL_GEMS`, `TUTORIAL_ROAD`); the
+     lesson needs re-authoring around copies and seats.
+   - Measured (sim, 60 runs, greedy pilot — directional): no crash or stranded state; **full-clear
+     11.7 → 0%** (Act 1 70%, Act 2 52%, Act 3 36%), ~3.2 items a completed act-run against the doc's
+     ~16, every death at a hero fight. The player lost Gems, Banners, Boons, the Mana Well, the Ley
+     Line and every fight drop at once; the enemy kept its fitted Gems. Supply against the caps is
+     the §9 dial, and the catalog (phase 6) is where items grow to Banner size.
 5. **Potions out**, triggered items in; Drake's Hoard re-authored.
 6. **The item catalog**, then play.

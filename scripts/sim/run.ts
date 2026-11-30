@@ -24,8 +24,8 @@ import { chooseMvp, mvpLedgersFromEvents } from '../../src/run/mvp';
 import { statuses } from '../../src/data/statuses';
 import type { CombatEvent } from '../../src/engine/events';
 import { effectiveManaCost, getMaxMana, type CombatState } from '../../src/engine/state';
-import { GEM_CACHE_COUNT, SCRIBE_GEMS, placeGem, rollGemDrop, rollGems, type Gem } from '../../src/run/gems';
-import { campBundle, rollCampDoors, rollCampGear, rollCampGemShelf, type CampPiece } from '../../src/run/camp';
+import { campBundle, rollCampDoors, rollCampGear, type CampPiece } from '../../src/run/camp';
+import { rollHoard, rollTreasure } from '../../src/run/treasure';
 import { anyMasteryEligible } from '../../src/run/mastery';
 
 import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
@@ -47,17 +47,14 @@ import { libraryRows } from '../../src/run/deck';
 import { generateFinaleEncounter, type Encounter, type EncounterNodeType } from '../../src/run/enemyGen';
 import { pickSquad, requiredSquadSize, STANDARD_SQUAD_SIZE, type Squad } from '../../src/run/squad';
 import {
-  absorbItem,
+  seatItem,
   itemReceiptFor,
   advanceToNode,
   advanceToNextAct,
-  grantRelicReward,
   reachableNodeIds,
   recordBrokenSeal,
-  grantManaWell,
   forgeItem,
   forgeTarget,
-  grantLeyLine,
   recordPermanentStatGains,
 } from '../../src/run/runProgress';
 import { MOVE_CAP, recordMoveOffer, grantOfferedMove, grantMove } from '../../src/run/progression';
@@ -248,24 +245,18 @@ function resolveAcademy(run: RunState, rng: Rng, choices: ChoiceEvent[], count?:
   return grantClass(run, classes, target.rosterId, picked.id, replaceId ?? undefined);
 }
 
-/**
- * The item policy on the who-screen (docs/gear-absorption.md §2): taken or merged by whoever
- * gains most, sold when nobody gains. A merge counts as an item obtained and an item worn, at
- * the tier it reached.
- */
-function resolveDrop(run: RunState, itemId: string, record: RunRecord, actNumber: number, source: 'drop' | 'node' | 'event' | 'camp'): RunState {
+/** An item into the seat whose hero gains most (docs/seats-and-copies.md §3), left when nobody gains. */
+function resolveDrop(run: RunState, itemId: string, record: RunRecord, actNumber: number, source: 'drop' | 'node' | 'event' | 'camp' | 'hoard'): RunState {
   const item = equipment[itemId];
   if (!item || run.roster.length === 0) return run;
   record.itemsBySource[`${actNumber}:${source}`] = (record.itemsBySource[`${actNumber}:${source}`] ?? 0) + 1;
-  const target = policy.bestReceiver(run.roster, item);
-  if (run.roster.some((entry) => itemReceiptFor(entry, item, rosterHeroes[entry.heroId], equipment).kind === 'merge')) record.mergeOffers += 1;
+  const target = policy.bestReceiver(run, run.roster, item);
   if (!target || target.gain <= 0) {
     ledger(record, actNumber, 'left', 1);
     return grantConsumable(run, leftItemFlask(run));
   }
-  if (target.receipt.kind === 'merge') record.merges += 1;
-  record.equipped.push(`${actNumber}:${target.receipt.kind === 'merge' ? target.receipt.resultRarity : item.rarity}`);
-  return absorbItem(run, target.rosterId, itemId, equipment, rosterHeroes);
+  record.equipped.push(`${actNumber}:${item.rarity}`);
+  return seatItem(run, target.rosterId, itemId, equipment);
 }
 
 function rosterSquad(run: RunState, size: number): Squad {
@@ -398,7 +389,6 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
 
       if (node.type === 'boss') {
         record.actsCleared.push(run.actNumber);
-        run = claimBanner(run, rng, record);
         const champion = outcome.defeatedRoster.find((e) => e.rosterId === location.guardianFinalEnemyId);
         if (champion) {
           run = recordBrokenSeal(run, {
@@ -410,11 +400,12 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
             growthStatGrants: champion.growthStatGrants,
           });
         }
-        // Guardian → Banner → Pact Seal.
-        tally(record, run.actNumber, 'banner');
+        // Guardian → Hoard → Pact Seal. The Hoard is sized to the act it opens, as the game's is.
+        tally(record, run.actNumber, 'hoard');
         tally(record, run.actNumber, 'pactSeal');
         if (run.actNumber < TOTAL_ACTS) {
           run = advanceToNextAct(run, randomSeed(rng));
+          run = takeBestItem(run, rollHoard(run.actNumber, rng), record, 'hoard');
           run = seatNextLocation(run, randomSeed(rng), locationPool(run.cycle));
           tally(record, run.actNumber, 'actIntro');
         }
@@ -654,8 +645,6 @@ function resolveEncounterNode(
   if (MVP_ON && mapNodeType !== 'finale') workingRun = awardMvp(workingRun, fight.events, fight.final, mapNodeType, record);
   const consumableDrop = rollConsumableDrop(kindKey, rng);
   if (consumableDrop) workingRun = grantConsumable(workingRun, consumableDrop);
-  workingRun = landGems(workingRun, rollGemDrop(kindKey, workingRun.actNumber, rng), 'drop', rng, record, options);
-  if (mapNodeType === 'elite') workingRun = resolveRewardNode(workingRun, 'passiveReward', locationId, rng, record, options);
   return { run: workingRun, won: true, defeatedRoster: encounter.run.roster, drop, encounter, koRosterIds };
 }
 
@@ -693,14 +682,6 @@ function awardMvp(run: RunState, events: readonly CombatEvent[], final: CombatSt
   record.mvpLast = pick.rosterId;
   const bonus = Math.round(xpForEncounter(run.encountersWon + 1, encounterXpKind(mapNodeType)) * MVP_XP_SHARE);
   return { ...run, roster: run.roster.map((e) => (e.rosterId === pick.rosterId ? grantXp(e, rosterHeroes[e.heroId], bonus).entry : e)) };
-}
-
-/** The Guardian's Banner: a fixed 1-of-5, taken at random. */
-function claimBanner(run: RunState, rng: Rng, record: RunRecord): RunState {
-  const offered = guardianBannersFor(isLongWinter(run)).map((r) => r.id);
-  const picked = pick(rng, offered);
-  record.choices.push({ bucket: 'banner', offered, picked: [picked], encountersWonAtChoice: run.encountersWon });
-  return grantRelicReward(run, picked);
 }
 
 /** A won hero fight's copy: one the pilot already holds (closest to a triple first), else the strongest new hero. */
@@ -762,38 +743,17 @@ function resolveRecruit(run: RunState, locationId: string, rng: Rng, record: Run
   return seatFromReserve(joinEventRecruit(run, best), best.rosterId, weakest.rosterId);
 }
 
-/**
- * Each Gem placed on the hero the policy names as it stands after the last, and what its pip opens
- * paid on the spot. The Evolution is logged as the choice it is.
- */
-function landGems(run: RunState, gems: readonly Gem[], source: string, rng: Rng, record: RunRecord, options: RunOptions): RunState {
-  let next = run;
-  for (const gem of gems) {
-    const target = policy.scrollTarget(next.roster, options.levelPolicy);
-    if (!target) break;
-    record.pipsBySource[source] = (record.pipsBySource[source] ?? 0) + 1;
-    const payout = policy.emptyPayout();
-    next = policy.payMastery(placeGem(next, target.rosterId, gem), rng, payout);
-    recordPayout(record, payout, next.encountersWon);
-    tally(record, run.actNumber, 'evolution', payout.evolutions.length);
-  }
-  return next;
-}
-
-function resolveScribe(run: RunState, rng: Rng, record: RunRecord, options: RunOptions): RunState {
-  return landGems(run, rollGems(SCRIBE_GEMS, run.actNumber, rng), 'scribe', rng, record, options);
-}
-
-function resolveScrollCache(run: RunState, rng: Rng, record: RunRecord, options: RunOptions): RunState {
-  return landGems(run, rollGems(GEM_CACHE_COUNT, run.actNumber, rng), 'cache', rng, record, options);
+/** Of the pieces offered, the one worth most to some seat with room. */
+function takeBestItem(run: RunState, itemIds: readonly string[], record: RunRecord, source: 'node' | 'hoard' | 'camp'): RunState {
+  const gain = (id: string) => policy.bestReceiver(run, run.roster, equipment[id])?.gain ?? 0;
+  const offered = itemIds.filter((id) => equipment[id]);
+  if (offered.length === 0) return run;
+  const best = offered.reduce((a, b) => (gain(b) > gain(a) ? b : a));
+  return resolveDrop(run, best, record, run.actNumber, source);
 }
 
 function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: string, rng: Rng, record: RunRecord, options: RunOptions): RunState {
   switch (nodeType) {
-    case 'scribeReward':
-      return resolveScribe(run, rng, record, options);
-    case 'scrollReward':
-      return resolveScrollCache(run, rng, record, options);
     case 'recruitReward':
       return resolveRecruit(run, locationId, rng, record);
     case 'copyReward': {
@@ -805,49 +765,20 @@ function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: str
     case 'restReward':
       if (anyDown(run)) record.knockouts.restsWhileDown += 1;
       return mendRoster(run);
-    case 'manaWellReward': {
-      // The hero the pool is worth most to (policy.statBoostTarget) — the one screen that asks who.
-      const target = policy.statBoostTarget(run.roster, 'manaPool');
-      return target ? grantManaWell(run, target.rosterId) : run;
-    }
     case 'blessingReward': {
       // The strongest hero not already Blessed: the carry is the one a turned-aside KO saves most.
       const target = policy.statBoostTarget(run.roster.filter(canBless), 'hp');
       return target ? grantBlessing(run, target.rosterId) : run;
     }
+    case 'equipmentReward':
+    // Nodes cut with the seats resolve as Treasure, as on an older save's map.
+    case 'scribeReward':
+    case 'scrollReward':
+    case 'manaWellReward':
     case 'forgeReward':
-      // The piece where the lift and the binding gain most.
-      return resolveForge(run);
-    case 'leyLineReward': {
-      // Force pays only on the hero's own type's hits, so it goes to the strongest hero — the one
-      // most fielded — which is what a player does with a typed grant it cannot mis-aim.
-      const target = policy.passiveTarget(run.roster);
-      return target ? grantLeyLine(run, target.rosterId, rosterHeroes) : run;
-    }
-    case 'equipmentReward': {
-      // Three offered; the policy takes the one worth most to somebody. Equipment is a
-      // power question, not a design experiment — the rarity curve is what's under test.
-      const choices = pickWeightedEquipment(EQUIPMENT_POOL, 3, rarityWeightsFor(run.actNumber, 'cache'));
-      if (choices.length === 0) return run;
-      const best = choices.reduce((a, b) => ((policy.bestReceiver(run.roster, b)?.gain ?? 0) > (policy.bestReceiver(run.roster, a)?.gain ?? 0) ? b : a));
-      return resolveDrop(run, best.id, record, run.actNumber, 'node');
-    }
-    case 'passiveReward': {
-      // Offered 3 and taken at random — the pool is under test, not the policy. The TARGET is not
-      // random though: a type-locked Boon goes to whoever has the most moves of its type, which
-      // is what a player does, and measuring it on the strongest hero regardless would score the
-      // type half of the pool as weaker than it is. Generic Boons ride the strongest hero.
-      const offered = pickBoonOffers(run.roster, rosterHeroes, undefined, rng);
-      if (offered.length === 0) return run;
-      const picked = pick(rng, offered);
-      const byFit = [...run.roster].sort(
-        (a, b) => (boonMoveCount(passives[picked], b, moves) ?? 0) - (boonMoveCount(passives[picked], a, moves) ?? 0)
-      );
-      const target = boonMoveCount(passives[picked], run.roster[0], moves) === null ? policy.passiveTarget(run.roster) : byFit[0];
-      if (!target) return run;
-      record.choices.push({ bucket: 'boon', offered, picked: [picked], encountersWonAtChoice: run.encountersWon });
-      return grantEventPassive(run, target.rosterId, picked, passives);
-    }
+    case 'leyLineReward':
+    case 'passiveReward':
+      return takeBestItem(run, rollTreasure(run.actNumber, rng), record, 'node');
     // The Mentor (acts 1-3): the act's XP onto one hero.
     case 'mentorReward':
       return resolveMentor(run, rng, record);
@@ -894,9 +825,9 @@ function resolvePatronStep(run: RunState, patronId: string, step: PatronStep, rn
   const giveItem = (itemId: string): RunState => {
     const item = equipment[itemId];
     const roster = student ? run.roster.filter((e) => e.rosterId === student) : run.roster;
-    const target = policy.bestReceiver(roster, item);
-    if (!target || target.receipt.kind === 'replace') return run;
-    return claim(absorbItem(run, target.rosterId, itemId, equipment, rosterHeroes), target.rosterId);
+    const target = policy.bestReceiver(run, roster, item);
+    if (!target) return run;
+    return claim(seatItem(run, target.rosterId, itemId, equipment), target.rosterId);
   };
   switch (step.kind) {
     case 'item':
@@ -1104,20 +1035,13 @@ function resolveCampPiece(run: RunState, piece: CampPiece, locationId: string, r
   switch (piece.kind) {
     case 'mend':
       return mendRoster(run);
-    case 'gems': {
-      // The stats taken at random off the shelf: the policy places them, as at every Gem screen.
-      const shelf = rollCampGemShelf(act, piece.of, rng);
-      return landGems(run, sample(rng, shelf, piece.take), 'camp', rng, record, options);
-    }
     case 'gear': {
       // The pieces worth most to somebody.
-      const gain = (id: string) => policy.bestReceiver(run.roster, equipment[id])?.gain ?? 0;
+      const gain = (id: string) => policy.bestReceiver(run, run.roster, equipment[id])?.gain ?? 0;
       const taken = rollCampGear(act, piece.of, rng).filter((id) => equipment[id]).sort((a, b) => gain(b) - gain(a)).slice(0, piece.take);
       return taken.reduce((next, id) => resolveDrop(next, id, record, act, 'camp'), run);
     }
     case 'blessing':
       return resolveRewardNode(run, 'blessingReward', locationId, rng, record, options);
-    case 'boon':
-      return resolveRewardNode(run, 'passiveReward', locationId, rng, record, options);
   }
 }

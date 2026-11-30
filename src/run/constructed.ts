@@ -8,7 +8,7 @@ import type { Profile } from './profile';
 import type { Squad } from './squad';
 import { openingSquad } from './squad';
 import { createRosterEntry, createRunState, ROSTER_CAP, type RosterEntry, type RunState } from './state';
-import { BASE_ITEM_SLOTS, equipmentIdFor, parseEquipmentId, type EquipmentDefinition, type EquipmentRarity } from './equipment';
+import { equipmentIdFor, parseEquipmentId, type EquipmentDefinition, type EquipmentRarity } from './equipment';
 import { MAX_LEVEL, expectedGrowthAt, xpForLevel } from './growth';
 import { MASTERY_CAP, MAX_COPIES } from './mastery';
 import { GEM_ORDER, fittedGem, gemPointsForPip, type Gem } from './gems';
@@ -19,6 +19,8 @@ import { MOVE_CAP, chooseEvolutionPath, rosterEntryTypes, scheduleEntries, sched
 export const TEAM_SIZE = ROSTER_CAP;
 export const CONSTRUCTED_LEVEL = MAX_LEVEL;
 export const CONSTRUCTED_RARITY: EquipmentRarity = 'mythic';
+/** A Trials hero holds three Mythic items, one a family. */
+export const CONSTRUCTED_ITEM_SLOTS = 3;
 
 export interface TeamSlot {
   heroId: string;
@@ -26,7 +28,7 @@ export interface TeamSlot {
   pathId: string | null;
   /** 1 to MOVE_CAP, from `constructedMovePool`. */
   moveIds: string[];
-  /** Up to BASE_ITEM_SLOTS family items at Mythic, one a family; no enchants, no Uniques. */
+  /** Up to CONSTRUCTED_ITEM_SLOTS family items at Mythic, one a family; no enchants, no Uniques. */
   itemIds: string[];
   /**
    * The ten Gems behind Mastery 10, by pip: a stat the player chose, or null (or past the end) for
@@ -128,7 +130,7 @@ export function slotProblems(content: ConstructedContent, slot: TeamSlot, unlock
     for (const id of overPoolMoveIds(content, slot)) problems.push(`${id} costs more Mana than ${slot.heroId} holds`);
   }
 
-  if (slot.itemIds.length > BASE_ITEM_SLOTS) problems.push(`${slot.heroId} holds ${slot.itemIds.length} items, the sockets are ${BASE_ITEM_SLOTS}`);
+  if (slot.itemIds.length > CONSTRUCTED_ITEM_SLOTS) problems.push(`${slot.heroId} holds ${slot.itemIds.length} items, the sockets are ${CONSTRUCTED_ITEM_SLOTS}`);
   const bases = new Set<string>();
   for (const id of slot.itemIds) {
     const item = content.equipment[id];
@@ -284,7 +286,7 @@ export function setItem(slot: TeamSlot, index: number, itemId: string | null): T
   if (index < items.length) items[index] = itemId;
   else items.push(itemId);
   const placed = Math.min(index, items.length - 1);
-  return { ...slot, itemIds: items.filter((id, i) => i === placed || parseEquipmentId(id).base !== family).slice(0, BASE_ITEM_SLOTS) };
+  return { ...slot, itemIds: items.filter((id, i) => i === placed || parseEquipmentId(id).base !== family).slice(0, CONSTRUCTED_ITEM_SLOTS) };
 }
 
 /** Pip `index` takes `stat`, or goes back to fit on null. */

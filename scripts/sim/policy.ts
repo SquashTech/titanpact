@@ -16,7 +16,7 @@ import { equipment } from '../../src/data/equipment';
 import { passives } from '../../src/data/passives';
 import { statuses } from '../../src/data/statuses';
 import type { EquipmentDefinition } from '../../src/run/equipment';
-import { itemReceiptFor, type ItemReceipt } from '../../src/run/runProgress';
+import { itemReceiptFor } from '../../src/run/runProgress';
 import type { RosterEntry, RunState } from '../../src/run/state';
 import { MASTERY_EVOLUTION, canTakeMastery } from '../../src/run/mastery';
 import { gemStatModifiers } from '../../src/run/gems';
@@ -158,26 +158,15 @@ export function itemValueFor(entry: RosterEntry, item: EquipmentDefinition | nul
 }
 
 /**
- * Who should receive `item` (docs/gear-absorption.md §2): a free socket takes it for its whole
- * value, the holder of its family merges it for the difference between the piece it would become
- * and the piece it holds. `gain` ≤ 0 means selling is the better verb. Null when nobody can.
+ * Which seat should take `item` (docs/seats-and-copies.md §3): the seat with room whose hero gains
+ * most. `gain` ≤ 0 means leaving it is the better verb. Null when every seat is full.
  */
-export function bestReceiver(
-  roster: readonly RosterEntry[],
-  item: EquipmentDefinition
-): { rosterId: string; gain: number; receipt: ItemReceipt } | null {
-  let best: { rosterId: string; gain: number; receipt: ItemReceipt } | null = null;
+export function bestReceiver(run: RunState, roster: readonly RosterEntry[], item: EquipmentDefinition): { rosterId: string; gain: number } | null {
+  let best: { rosterId: string; gain: number } | null = null;
   for (const entry of roster) {
-    const hero = heroes[entry.heroId];
-    if (!hero) continue;
-    const receipt = itemReceiptFor(entry, item, hero, equipment);
-    // The pilot never overwrites a worn piece, so a full roster sells what it cannot merge.
-    if (receipt.kind === 'none' || receipt.kind === 'replace') continue;
-    const gain =
-      receipt.kind === 'take'
-        ? itemValueFor(entry, item)
-        : itemValueFor(entry, equipment[receipt.resultId] ?? null) - itemValueFor(entry, equipment[receipt.heldItemId] ?? null);
-    if (!best || gain > best.gain + 1e-9) best = { rosterId: entry.rosterId, gain, receipt };
+    if (!heroes[entry.heroId] || itemReceiptFor(run, entry).kind !== 'take') continue;
+    const gain = itemValueFor(entry, item);
+    if (!best || gain > best.gain + 1e-9) best = { rosterId: entry.rosterId, gain };
   }
   return best;
 }
