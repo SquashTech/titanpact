@@ -12,7 +12,8 @@ import { titanspawn } from '../src/data/titanspawn';
 import { generateMap } from '../src/run/map';
 import { generateItinerary, locationForAct } from '../src/run/locations';
 import { addRosterEntry, createRosterEntry, createRunState, type RunState } from '../src/run/state';
-import { encounterSeedFor, nodeEncounter, scoutedTypes, type EncounterContext } from '../src/run/encounters';
+import { HERO_FIGHT_TYPE_COUNT, encounterSeedFor, heroFightTypes, nodeEncounter, scoutedTypes, type EncounterContext } from '../src/run/encounters';
+import { TYPES } from '../src/data/typechart';
 import { isRecruitable } from '../src/run/recruitment';
 import { wokenChampion, wokenChampionMark, wokenEscortCount } from '../src/run/cycles';
 import { guardianEscortPool } from '../src/run/spawn';
@@ -48,31 +49,37 @@ test('encounters: the seed is a function of the map and the node, so two builds 
   assert.notStrictEqual(encounterSeedFor(run.map!, 'r2-c0'), encounterSeedFor(run.map!, 'r2-c0', 1), 'the salt re-rolls');
 });
 
-test('encounters: the fork is Elite-or-Skirmish, both recruitable, and the two never show the same typing', () => {
-  for (let seed = 1; seed <= 40; seed++) {
-    const run = runAt(seed, 2 + (seed % 3));
+test('encounters: a hero fight offers up to three types in chart order, one of them fielded, fixed by the map', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const run = runAt(seed, 1 + (seed % 4));
     const ctx = contextFor(run);
-    const [elite] = nodesOfType(run, 'elite');
-    const fork = run.map!.rows[elite.row].map((id) => run.map!.nodes[id]);
-    assert.deepStrictEqual(fork.map((n) => n.type).sort(), ['elite', 'skirmish'], `seed ${seed}: the fork is not Elite-or-Skirmish`);
-    const [eliteTypes, skirmishTypes] = fork.map((n) => scoutedTypes(nodeEncounter(n, ctx), allCombatants).sort());
-    assert.notDeepStrictEqual(eliteTypes, skirmishTypes, `seed ${seed}: both options read ${eliteTypes.join('/')}`);
-    for (const n of fork) {
-      for (const entry of nodeEncounter(n, ctx).run.roster) assert.ok(isRecruitable(entry.heroId, heroes), `${entry.heroId} is not a contract`);
+    const fielded = new Set(run.roster.flatMap((r) => heroes[r.heroId].types));
+    for (const node of nodesOfType(run, 'skirmish')) {
+      const offered = heroFightTypes(node, ctx, TYPES);
+      assert.ok(offered.length >= 1 && offered.length <= HERO_FIGHT_TYPE_COUNT, `seed ${seed}: ${offered.length} types`);
+      assert.deepStrictEqual(offered, TYPES.filter((t) => offered.includes(t)), 'chart order');
+      assert.ok(offered.some((t) => fielded.has(t)), `seed ${seed}: no fielded type on ${node.id}`);
+      assert.deepStrictEqual(heroFightTypes(node, ctx, TYPES), offered, 'the same offer twice');
     }
   }
 });
 
-test('encounters: the Elite fields one more enemy than the Skirmish beside it from Act 2; in Act 1 the Skirmish is a 2v2', () => {
+test('encounters: a picked type fields only heroes of it, held ones included; Act 1 is a 2v2', () => {
   for (const act of [1, 2, 3, 4]) {
     const run = runAt(7, act);
     const ctx = contextFor(run);
-    const [elite] = nodesOfType(run, 'elite');
-    const [skirmish] = nodesOfType(run, 'skirmish');
-    const eliteSize = nodeEncounter(elite, ctx).run.roster.length;
-    const skirmishSize = nodeEncounter(skirmish, ctx).run.roster.length;
-    if (act === 1) assert.strictEqual(skirmishSize, 2, 'the first hero-pool fight of a run stays light');
-    else assert.strictEqual(eliteSize, skirmishSize + eliteExtraEnemiesFor(act), `act ${act}: Elite ${eliteSize}, Skirmish ${skirmishSize}`);
+    for (const node of nodesOfType(run, 'skirmish')) {
+      for (const type of heroFightTypes(node, ctx, TYPES)) {
+        const encounter = nodeEncounter(node, ctx, type);
+        assert.ok(encounter.run.roster.length >= 1);
+        if (act === 1) assert.ok(encounter.run.roster.length <= 2, 'the first hero fights of a run stay light');
+        for (const entry of encounter.run.roster) {
+          assert.ok(heroes[entry.heroId]?.types.includes(type), `${entry.heroId} is not ${type}`);
+          assert.ok(isRecruitable(entry.heroId, heroes));
+        }
+        assert.deepStrictEqual(nodeEncounter(node, ctx, type).run.roster, encounter.run.roster, 'deterministic');
+      }
+    }
   }
 });
 

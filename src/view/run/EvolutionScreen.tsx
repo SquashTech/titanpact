@@ -25,8 +25,8 @@ import { overlayHost } from '../shared/overlayHost';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import { playSfx } from '../../audio/sfx';
 import { RosterPeek } from './RosterPeek';
-import { MasteryPips } from '../shared/MasteryPips';
-import { MASTERY_EVOLUTION } from '../../run/mastery';
+import { CopyPips } from '../shared/MasteryPips';
+import { COPIES_FOR_EVOLUTION } from '../../run/mastery';
 import { EvolutionStar } from '../shared/EvolutionStar';
 import { useHasEvolutionStar } from '../shared/ProfileContext';
 import { PassiveText } from '../shared/PassiveText';
@@ -178,10 +178,10 @@ function EvolutionAwakening({ hero, onDone }: { hero: HeroDefinition; onDone: ()
         <span className="evolve-flash" aria-hidden="true" />
       </div>
 
-      <MasteryPips mastery={MASTERY_EVOLUTION} className="evolve-awakening-pips" />
+      <CopyPips copies={COPIES_FOR_EVOLUTION} className="evolve-awakening-pips" />
 
       <div className="evolve-cinematic-plate">
-        <div className="evolve-cinematic-eyebrow">Mastery {MASTERY_EVOLUTION}</div>
+        <div className="evolve-cinematic-eyebrow">Third copy</div>
         <h2 className="evolve-cinematic-name">{hero.name} is ready to evolve</h2>
         <div className="evolve-awakening-prompt">Tap to choose a path</div>
       </div>

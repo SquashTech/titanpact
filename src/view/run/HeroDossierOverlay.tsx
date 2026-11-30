@@ -9,7 +9,7 @@ import { gradesFor } from '../../run/growth';
 import { pathTypes, type EvolutionPath } from '../../run/progression';
 import { pathTint } from '../shared/pathTint';
 import { scheduleFor, signatureLevelFor } from '../../run/progression';
-import { MASTERY_EVOLUTION } from '../../run/mastery';
+import { COPIES_FOR_EVOLUTION } from '../../run/mastery';
 import type { LevelSchedule } from '../../engine/content';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -423,7 +423,7 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
           {tab === 'evolution' &&
             nodes.map((node, i) => (
               <div key={i}>
-                <div className="tab-subhead">Mastery {MASTERY_EVOLUTION}</div>
+                <div className="tab-subhead">{COPIES_FOR_EVOLUTION} copies</div>
                 {node.paths.map((path) => (
                   <EvolutionPathCard key={path.id} hero={hero} path={path} caster={caster} onInspect={setPopupMoveId} />
                 ))}

@@ -10,7 +10,7 @@ import { openingSquad } from './squad';
 import { createRosterEntry, createRunState, ROSTER_CAP, type RosterEntry, type RunState } from './state';
 import { BASE_ITEM_SLOTS, equipmentIdFor, parseEquipmentId, type EquipmentDefinition, type EquipmentRarity } from './equipment';
 import { MAX_LEVEL, expectedGrowthAt, xpForLevel } from './growth';
-import { MASTERY_CAP } from './mastery';
+import { MASTERY_CAP, MAX_COPIES } from './mastery';
 import { GEM_ORDER, fittedGem, gemPointsForPip, type Gem } from './gems';
 import { entryPassiveCounts, entryStatModifiers } from './entryStats';
 import { innatePassiveIdsFor } from './innate';
@@ -177,6 +177,7 @@ export function slotEntry(content: ConstructedContent, slot: TeamSlot): RosterEn
     ...createRosterEntry(slot.heroId, slot.heroId, hero.moveIds),
     xp: xpForLevel(CONSTRUCTED_LEVEL),
     mastery: MASTERY_CAP,
+    copies: MAX_COPIES,
     growthStatGrants: expectedGrowthGrants(hero),
     scheduleTaken: scheduleEntries(scheduleFor(hero)).length,
   };

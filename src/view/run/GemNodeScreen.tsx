@@ -91,12 +91,12 @@ function GemPlacement({ run, onRunChange, plan, onDone, progress, onProgress, on
     if (!gem || flow.busy || !canTakeMastery(entry) || (onlyRosterIds && !onlyRosterIds.includes(entry.rosterId))) return;
     const next = placeGem(run, entry.rosterId, gem);
     onRunChange(next);
-    const milestone = crossesMastery(entry, 1, MASTERY_EVOLUTION) || crossesMastery(entry, 1, MASTERY_CAP);
+    const milestone = false;
     playSfx('gem.set', { pitch: (milestone ? 1.26 : 1) * (0.9 + GEM_ORDER.indexOf(gem.stat) * 0.035) });
     setBurst({ rosterId: entry.rosterId, key: Date.now() });
     onProgress({ remaining: remaining - 1, pickedIds: [] });
     // What the pip opened is raised over the LANDED run, not the one this render closed over.
-    flow.raise(entry.rosterId, next, entry.mastery);
+    flow.raise(entry.rosterId, next);
   }
 
   const evolvingEntry = flow.evolving ? (run.roster.find((r) => r.rosterId === flow.evolving!.rosterId) ?? null) : null;
@@ -125,7 +125,7 @@ function GemPlacement({ run, onRunChange, plan, onDone, progress, onProgress, on
       </span>
       <span className="gem-hand-words">
         <span className="gem-hand-name">
-          {stone.name} <span className="gem-hand-pip">· +1 Mastery</span>
+          {stone.name}
         </span>
         <span className="gem-hand-grant">
           +{amount} {statName}
@@ -159,10 +159,10 @@ function GemPlacement({ run, onRunChange, plan, onDone, progress, onProgress, on
         {run.roster.map((entry) => {
           const hero = rosterHeroes[entry.heroId];
           const open = !finished && canTakeMastery(entry) && (!onlyRosterIds || onlyRosterIds.includes(entry.rosterId));
-          const evolves = crossesMastery(entry, 1, MASTERY_EVOLUTION);
-          const masters = crossesMastery(entry, 1, MASTERY_CAP) && !!hero.masteredPassiveIds?.length;
+          const evolves = false;
+          const masters = false;
           const now = entryStatTotals(hero, entry, run.relics)[shown.stat];
-          const cta = !canTakeMastery(entry) ? 'Mastered' : evolves ? 'Evolves!' : masters ? 'Masters!' : `${entry.mastery}/${MASTERY_CAP}`;
+          const cta = !canTakeMastery(entry) ? 'Full' : evolves ? 'Evolves!' : masters ? 'Masters!' : `${entry.mastery}/${MASTERY_CAP}`;
           const flaring = burst?.rosterId === entry.rosterId;
           return (
             <HeroPickCard

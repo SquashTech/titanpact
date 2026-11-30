@@ -131,6 +131,13 @@ export const NODE_PATHS: Record<MapNodeType, ReactNode> = {
       <path d="M7.9 15.1 3.1 20.8l2 1.7 4.5-5.8Z" />
     </>
   ),
+  // Two cards, one behind the other: a hero's copies.
+  copyReward: (
+    <>
+      <path d="M8 2.5h10.5a2 2 0 0 1 2 2v13h-2.2V4.7H8Z" />
+      <path d="M3.5 6.5h11a2 2 0 0 1 2 2v12.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z" />
+    </>
+  ),
   // The Mana stat's own drop: a stat reward reuses the exact glyph of what it grants.
   manaWellReward: STAT_PATHS.manaPool,
   // One free lift.

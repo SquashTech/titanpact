@@ -9,7 +9,7 @@ import { createRng, nextFloat, type RngState } from '../engine/rng/seededRng';
 import type { BrokenSeal, RunState, RosterEntry } from './state';
 import { createRunState, createRosterEntry, addRosterEntry } from './state';
 import { levelUpEntry, xpForLevel } from './growth';
-import { MASTERY_CAP } from './mastery';
+import { MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
 import { unsealedIdFor } from '../data/enemies';
 import { spawnPool, type SpawnTier } from '../data/titanspawn';
 import { rollFittingGear } from '../data/equipment';
@@ -349,7 +349,7 @@ export function generateEncounter(
     const { entry: grown, nextState: afterGrowth } = growTo(createRosterEntry(heroId, heroId, startingMoveIds), heroPool[heroId], scaling.level, rng);
     rng = afterGrowth;
     const { entry, nextState: afterLoadout } = applyLoadout(
-      { ...grown, mastery: scaling.mastery, evolutionStatGrants: flatGrants ? { ...flatGrants } : {} },
+      { ...grown, mastery: scaling.mastery, copies: copiesForMastery(scaling.mastery), evolutionStatGrants: flatGrants ? { ...flatGrants } : {} },
       heroPool[heroId],
       loadout,
       rng
@@ -391,7 +391,7 @@ export function appendFinalEnemy(
 
   // Over its escorts by CHAMPION_LEVEL_BONUS: a champion ships a full kit, so its level is stats.
   const { entry: grown, nextState } = growTo(createRosterEntry(enemyId, enemyId, definition.moveIds), definition, championLevel(scaling.level), createRng(seed));
-  const { entry } = applyLoadout({ ...grown, mastery: scaling.mastery }, definition, loadout, nextState);
+  const { entry } = applyLoadout({ ...grown, mastery: scaling.mastery, copies: copiesForMastery(scaling.mastery) }, definition, loadout, nextState);
   const run = addRosterEntry(encounter.run, entry);
   return { run, squad: { ...encounter.squad, benchIds: [...encounter.squad.benchIds, enemyId] } };
 }
@@ -463,7 +463,7 @@ export function generateFinaleEncounter(
       const { entry, nextState: afterGrowth } = growTo(createRosterEntry(rosterId, heroId, pool[heroId].moveIds), pool[heroId], endbringerScaling.level, rng);
       const { entry: armed, nextState: afterLoadout } = applyLoadout(entry, pool[heroId], escorts.loadout, afterGrowth);
       rng = afterLoadout;
-      run = addFinaleEntry(run, { ...armed, mastery: MASTERY_CAP });
+      run = addFinaleEntry(run, { ...armed, mastery: MASTERY_CAP, copies: MAX_COPIES });
       orderedIds.push(rosterId);
     }
   } else {
@@ -472,7 +472,7 @@ export function generateFinaleEncounter(
       const definition = enemyPool[unsealedId];
       if (!definition || run.roster.some((r) => r.rosterId === unsealedId)) continue;
       const entry = createRosterEntry(unsealedId, unsealedId, definition.moveIds);
-      run = addFinaleEntry(run, { ...entry, xp: xpForLevel(seal.level), mastery: MASTERY_CAP, evolutionStatGrants: seal.statGrants, growthStatGrants: seal.growthStatGrants });
+      run = addFinaleEntry(run, { ...entry, xp: xpForLevel(seal.level), mastery: MASTERY_CAP, copies: MAX_COPIES, evolutionStatGrants: seal.statGrants, growthStatGrants: seal.growthStatGrants });
       orderedIds.push(unsealedId);
     }
   }
@@ -481,7 +481,7 @@ export function generateFinaleEncounter(
   if (endbringer) {
     const { entry, nextState } = growTo(createRosterEntry(endbringerId, endbringerId, endbringer.moveIds), endbringer, endbringerScaling.level, rng);
     rng = nextState;
-    run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP });
+    run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP, copies: MAX_COPIES });
     if (escorts?.heraldLeads) orderedIds.unshift(endbringerId);
     else orderedIds.push(endbringerId);
   }
@@ -495,7 +495,7 @@ export function generateFinaleEncounter(
       if (!definition || run.roster.some((r) => r.rosterId === id)) continue;
       const { entry, nextState } = growTo(createRosterEntry(id, id, definition.moveIds), definition, endbringerScaling.level, rng);
       rng = nextState;
-      run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP });
+      run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP, copies: MAX_COPIES });
       ids.push(id);
     }
     if (ids.length > 0) reserves.push(ids);

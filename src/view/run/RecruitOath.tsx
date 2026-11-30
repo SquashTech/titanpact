@@ -12,7 +12,7 @@ import { MoveDetailOverlay } from '../combat/MoveDetailOverlay';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { healCasterForEntry } from '../shared/healCaster';
 import { HeroPortrait } from '../shared/HeroPortrait';
-import { MasteryPips } from '../shared/MasteryPips';
+import { CopyPips } from '../shared/MasteryPips';
 import { MoveButtonReplica } from '../shared/MoveTile';
 import { passiveColor, PassiveGlyph } from '../shared/passiveIcons';
 import { PassiveText } from '../shared/PassiveText';
@@ -75,7 +75,7 @@ export function RecruitOath({ run, entry, onContinue }: { run: RunState; entry: 
               <TypeBadge key={type} type={type} />
             ))}
             <span className="recruit-oath-level">Lv {levelOf(entry)}</span>
-            <MasteryPips mastery={entry.mastery} />
+            <CopyPips copies={entry.copies} />
           </div>
           <div className="recruit-oath-passives">
             {innate.map((passive) => (

@@ -40,7 +40,7 @@ const REWARD_TYPES = new Set([
   'equipmentReward',
   'scrollReward',
   'passiveReward',
-  'recruitReward',
+  'copyReward',
   'manaWellReward',
   'restReward',
   'forgeReward',
@@ -49,7 +49,7 @@ const REWARD_TYPES = new Set([
   'event',
 ]);
 
-test('map: the per-act shape — Fight, reward, Fight, patron, (Elite or Skirmish), reward, Fight, patron, funnel, Guardian', () => {
+test('map: the per-act shape — Doodles, reward, hero fight, patron, hero fight, reward, hero fight, patron, funnel, Guardian', () => {
   for (const seed of [1, 2, 3, 4, 5]) {
     for (const actNumber of [1, 2, 3, 4]) {
       const map = generateMap(seed, actNumber);
@@ -61,25 +61,21 @@ test('map: the per-act shape — Fight, reward, Fight, patron, (Elite or Skirmis
       assert.deepStrictEqual(rowTypes(0), ['fight']);
       assert.ok(rowTypes(1).every((t) => REWARD_TYPES.has(t)), `${where} row 1 has a non-reward type: ${rowTypes(1)}`);
       assert.strictEqual(rows[1].length, 3);
-      assert.deepStrictEqual(rowTypes(2), ['battle'], `${where}: the second hallway fight`);
+      assert.deepStrictEqual(rowTypes(2), ['skirmish'], `${where}: the first hero fight`);
       assert.deepStrictEqual(rowTypes(3), ['patronSeat', 'patronSeat'], `${where}: the first patron seat`);
-      assert.strictEqual(rows[4].length, 2);
-      assert.deepStrictEqual(rowTypes(4).slice().sort(), ['elite', 'skirmish'], `${where}: the fork is the act's one Skirmish`);
+      assert.deepStrictEqual(rowTypes(4), ['skirmish'], `${where}: the second hero fight, where the fork was`);
       assert.ok(rowTypes(5).every((t) => REWARD_TYPES.has(t)), `${where} row 5 has a non-reward type: ${rowTypes(5)}`);
       assert.strictEqual(rows[5].length, 3);
-      assert.deepStrictEqual(rowTypes(6), ['battle'], `${where}: the third hallway fight`);
+      assert.deepStrictEqual(rowTypes(6), ['skirmish'], `${where}: the third hero fight`);
       assert.deepStrictEqual(rowTypes(7), ['patronSeat', 'patronSeat'], `${where}: the second patron seat`);
       assert.deepStrictEqual(rowTypes(8), ['camp'], `${where}: the funnel is one forced Camp (docs/guild-hall-overhaul.md §3)`);
       assert.deepStrictEqual(rowTypes(9), ['boss']);
-      // No un-forked Skirmish anywhere: the fork is the only one.
-      const skirmishes = Object.values(map.nodes).filter((n) => n.type === 'skirmish');
-      assert.strictEqual(skirmishes.length, 1, `${where}: ${skirmishes.length} Skirmish nodes`);
-      assert.strictEqual(skirmishes[0].row, 4);
+      assert.ok(!Object.values(map.nodes).some((n) => n.type === 'elite' || n.type === 'battle' || n.type === 'recruitReward'), `${where}: an Elite, Battle or Recruit node`);
       assert.ok(!Object.values(map.nodes).some((n) => n.type === 'scribeReward'), `${where}: a Lapidary node`);
       const seats = Object.values(map.nodes).filter((n) => n.type === 'patronSeat');
       assert.strictEqual(seats.length, 4, `${where}: ${seats.length} patron tiles`);
       assert.ok(!Object.values(map.nodes).some((n) => n.type === 'academyReward'), `${where}: an Academy node`);
-      for (const id of rows[4]) assert.deepStrictEqual(map.nodes[id].nextIds, rows[5], `${where}: both fork options lead to the whole reward row`);
+      for (const id of rows[4]) assert.deepStrictEqual(map.nodes[id].nextIds, rows[5], `${where}: the hero fight leads to the whole reward row`);
     }
   }
 });
@@ -159,23 +155,11 @@ test('map: every node past row 0 has at least one incoming edge (no orphans)', (
   }
 });
 
-test('map: the patron seat above Elite-or-Skirmish keeps both options open', () => {
+test('map: every patron tile above the middle hero fight leads into it', () => {
   for (const act of [1, 2, 3, 4]) {
     for (const seed of [1, 7, 42, 99, 2024]) {
       const map = generateMap(seed, act);
-      const eliteRow = 4;
-      const feeding = map.rows[eliteRow - 1];
-      const [eliteId, skirmishId] = map.rows[eliteRow];
-      assert.strictEqual(map.nodes[eliteId].type, 'elite');
-      assert.strictEqual(map.nodes[skirmishId].type, 'skirmish');
-
-      for (const fromId of feeding) {
-        assert.deepStrictEqual(
-          [...map.nodes[fromId].nextIds].sort(),
-          [eliteId, skirmishId].sort(),
-          `act ${act} seed ${seed}: ${fromId} must reach both the Elite and the Skirmish`,
-        );
-      }
+      for (const fromId of map.rows[3]) assert.deepStrictEqual(map.nodes[fromId].nextIds, map.rows[4], `act ${act} seed ${seed}`);
     }
   }
 });

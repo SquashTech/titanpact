@@ -16,7 +16,7 @@ import { RosterManagementScreen } from './RosterManagementScreen';
 import { levelOf } from '../../run/growth';
 import { statScaleFor } from '../../run/statScale';
 import { WoundBar, entryHp } from '../shared/WoundBar';
-import { MasteryPips } from '../shared/MasteryPips';
+import { CopyPips } from '../shared/MasteryPips';
 
 interface Props {
   run: RunState;
@@ -93,7 +93,7 @@ export function RosterPeek({ run, className }: Props) {
                       detail={
                         <>
                           <WoundBar {...entryHp(hero, entry, run.relics)} />
-                          <MasteryPips mastery={entry.mastery} />
+                          <CopyPips copies={entry.copies} />
                         </>
                       }
                       /* The Class if any; the card's own badge already shows the level. */

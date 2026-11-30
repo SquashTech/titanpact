@@ -173,7 +173,7 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
           name={hero.name}
           level={rosterEntry ? levelOf(rosterEntry) : undefined}
           types={types}
-          mastery={rosterEntry?.mastery}
+          copies={rosterEntry?.copies}
           badges={
             <>
               {evolved.map((path) => (

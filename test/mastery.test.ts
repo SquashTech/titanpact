@@ -21,6 +21,8 @@ import {
   masteryForAct,
   isInnateMastered,
   masteryRoom,
+  COPIES_FOR_MASTERY,
+  COPIES_FOR_EVOLUTION,
 } from '../src/run/mastery';
 import { MOVE_CAP, atEvolution, availableEvolution, chooseEvolutionPath, grantOfferedMove, pendingScheduleEntry, pendingSignature, recordMoveOffer, scheduleEntries, scheduleFor, signatureLevelFor } from '../src/run/progression';
 import { currentInnateOf, innatePassiveIdsFor, innatePassiveOf, masteredInnateOf } from '../src/run/innate';
@@ -74,22 +76,22 @@ test('mastery: a pip lands the moment it is granted, caps at ten, and a hero at 
   assert.ok(!anyMasteryEligible(run.roster));
 });
 
-test('mastery: the fifth pip opens the Evolution, at any level, and the Evolution spends no schedule entry', () => {
+test('copies: the third copy opens the Evolution, at any level, and pips open nothing', () => {
   let run = seed(['cinderKnight']);
   const hero = heroes.cinderKnight;
-  run = grantMastery(run, 'cinderKnight', MASTERY_EVOLUTION - 1);
-  assert.strictEqual(availableEvolution(progressionTable, run.roster[0]), null, 'four pips open nothing');
-  assert.ok(crossesMastery(run.roster[0], 1, MASTERY_EVOLUTION), 'and the card says the next one will');
-  assert.ok(!crossesMastery(run.roster[0], 1, MASTERY_CAP));
-  run = grantMastery(run, 'cinderKnight', 1);
+  run = grantMastery(run, 'cinderKnight', MASTERY_CAP);
+  assert.strictEqual(availableEvolution(progressionTable, run.roster[0]), null, 'pips open nothing');
+  run = { ...run, roster: [{ ...run.roster[0], copies: COPIES_FOR_EVOLUTION - 1 }] };
+  assert.strictEqual(availableEvolution(progressionTable, run.roster[0]), null, 'two copies open nothing');
+  run = { ...run, roster: [{ ...run.roster[0], copies: COPIES_FOR_EVOLUTION }] };
   const node = availableEvolution(progressionTable, run.roster[0]);
-  assert.ok(node && node.paths.length === 3, 'the fifth opens it — at level 1');
+  assert.ok(node && node.paths.length === 3, 'the third opens it — at level 1');
   assert.strictEqual(pendingScheduleEntry(hero, run.roster[0]), null, 'nothing on the schedule is involved');
   const taken = run.roster[0].scheduleTaken;
   run = chooseEvolutionPath(run, progressionTable, heroes, 'cinderKnight', node!.paths[0].id);
   assert.strictEqual(run.roster[0].scheduleTaken, taken, 'the pips paid, not a level');
   assert.strictEqual(availableEvolution(progressionTable, run.roster[0]), null, 'one-shot');
-  assert.deepStrictEqual(atEvolution(seed(['cinderKnight']).roster[0]).mastery, MASTERY_EVOLUTION, 'the fixture stands a hero at the pip');
+  assert.deepStrictEqual(atEvolution(seed(['cinderKnight']).roster[0]).copies, COPIES_FOR_EVOLUTION, 'the fixture stands a hero at the triple');
   // No schedule anywhere carries an Evolution any more.
   for (const h of Object.values(heroes)) assert.ok(scheduleEntries(scheduleFor(h)).every((e) => e.kind === 'offer'), h.id);
 });
@@ -118,7 +120,6 @@ test('mastery: the Gem Cache sits in the reward pool at the seat Ichor held, and
   run = grantMastery(run, 'cinderKnight', 2);
   for (let i = 0; i < 3; i++) run = grantMastery(run, 'cinderKnight', 1);
   assert.strictEqual(run.roster[0].mastery, MASTERY_EVOLUTION);
-  assert.ok(availableEvolution(progressionTable, run.roster[0]));
 });
 
 test('mastery: the Lapidary has no row on the map and is never in the reward pool', () => {
@@ -306,28 +307,28 @@ test('mastered innate: a SIZABLE buff — every flat figure at least doubled, or
 test('mastered innate: the tenth pip REPLACES the innate in the fight build — never stacks — and a pip short keeps the born card', () => {
   const hero = heroes.cinderKnight;
   const entry = createRosterEntry('c', hero.id, hero.moveIds);
-  assert.ok(!isInnateMastered({ ...entry, mastery: MASTERY_CAP - 1 }));
-  const born = entryPassiveCounts({ ...entry, mastery: MASTERY_CAP - 1 }, equipment, {}, innatePassiveIdsFor(hero, { mastery: MASTERY_CAP - 1 }));
+  assert.ok(!isInnateMastered({ ...entry, copies: COPIES_FOR_MASTERY - 1 }));
+  const born = entryPassiveCounts({ ...entry, copies: COPIES_FOR_MASTERY - 1 }, equipment, {}, innatePassiveIdsFor(hero, { copies: COPIES_FOR_MASTERY - 1 }));
   assert.strictEqual(born.kindling, 1);
   assert.strictEqual(born.forgeheart, undefined);
-  const mastered = entryPassiveCounts({ ...entry, mastery: MASTERY_CAP }, equipment, {}, innatePassiveIdsFor(hero, { mastery: MASTERY_CAP }));
+  const mastered = entryPassiveCounts({ ...entry, copies: COPIES_FOR_MASTERY }, equipment, {}, innatePassiveIdsFor(hero, { copies: COPIES_FOR_MASTERY }));
   assert.strictEqual(mastered.forgeheart, 1);
   assert.strictEqual(mastered.kindling, undefined, 'the born card is gone, not stacked under');
-  assert.strictEqual(currentInnateOf(hero, { mastery: MASTERY_CAP })?.id, 'forgeheart');
+  assert.strictEqual(currentInnateOf(hero, { copies: COPIES_FOR_MASTERY })?.id, 'forgeheart');
   assert.strictEqual(currentInnateOf(hero, undefined)?.id, 'kindling', 'a definition read without an entry is the born card');
   // A two-card upgrade arrives whole; Scallywag's keeps Broadside's firing card.
-  assert.deepStrictEqual([...innatePassiveIdsFor(heroes.scallywag, { mastery: MASTERY_CAP })!], ['grandBroadside']);
+  assert.deepStrictEqual([...innatePassiveIdsFor(heroes.scallywag, { copies: COPIES_FOR_MASTERY })!], ['grandBroadside']);
   // A definition with none (a spawn) keeps its Mark at ten.
-  assert.deepStrictEqual(innatePassiveIdsFor(allCombatants.cubling, { mastery: MASTERY_CAP }), allCombatants.cubling.passiveIds);
+  assert.deepStrictEqual(innatePassiveIdsFor(allCombatants.cubling, { copies: COPIES_FOR_MASTERY }), allCombatants.cubling.passiveIds);
 });
 
 test('mastered innate: the fight build fields the mastered cards at ten on either side, keeps a Burden locked, and a pip short fields the born card', () => {
   const { buildCombatState } = require('../src/run/buildCombatState') as typeof import('../src/run/buildCombatState');
   const { allCombatants } = require('../src/data/content') as typeof import('../src/data/content');
   const roster = [
-    { ...createRosterEntry('r1', 'steamColossus', heroes.steamColossus.moveIds), mastery: MASTERY_CAP },
-    { ...createRosterEntry('r2', 'sorrow', heroes.sorrow.moveIds), mastery: MASTERY_CAP },
-    { ...createRosterEntry('r3', 'valor', heroes.valor.moveIds), mastery: MASTERY_CAP - 1 },
+    { ...createRosterEntry('r1', 'steamColossus', heroes.steamColossus.moveIds), copies: COPIES_FOR_MASTERY },
+    { ...createRosterEntry('r2', 'sorrow', heroes.sorrow.moveIds), copies: COPIES_FOR_MASTERY },
+    { ...createRosterEntry('r3', 'valor', heroes.valor.moveIds), copies: COPIES_FOR_MASTERY - 1 },
   ];
   const state = buildCombatState(1, allCombatants, equipment, [{ side: 'B', squad: { activeIds: ['r1', 'r2'], benchIds: ['r3'] }, roster }], passives);
   const byRoster = (rosterId: string) => state.combatants[Object.keys(state.combatants).find((k) => k.endsWith(rosterId))!];

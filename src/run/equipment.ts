@@ -403,7 +403,8 @@ export function cacheLootTier(actNumber: number): number {
 export const EQUIPMENT_DROP_CHANCE: Record<EncounterNodeKind, number> = {
   fight: 1,
   battle: 0,
-  skirmish: 0.3,
+  // A hero fight pays a copy instead (docs/seats-and-copies.md §1).
+  skirmish: 0,
   elite: 1,
   boss: 1,
   finale: 0,

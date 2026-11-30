@@ -21,7 +21,7 @@ import { addRosterEntry, createRosterEntry, joinRun, replaceRosterEntry, ROSTER_
 import { mergeStatMods } from './statMods';
 import { statGrantCost } from './equipment';
 import { levelAfterEncounters, levelUpEntry } from './growth';
-import { recruitMastery } from './mastery';
+import { copiesForMastery, recruitMastery } from './mastery';
 import { lookupOf } from './deck';
 import { signatureMoves } from '../data/signatures';
 import { classMoves } from '../data/classes';
@@ -286,7 +286,7 @@ export function eventRecruitEntry(
   rosterId: string,
   random: () => number = Math.random
 ): RosterEntry {
-  const base = { ...createRosterEntry(rosterId, hero.id, hero.moveIds), mastery: recruitMastery(run.actNumber) };
+  const base = { ...createRosterEntry(rosterId, hero.id, hero.moveIds), mastery: recruitMastery(run.actNumber), copies: copiesForMastery(recruitMastery(run.actNumber)) };
   const level = levelAfterEncounters(run.encountersWon);
   return level <= 1 ? base : levelUpEntry(base, hero, level - 1, random).entry;
 }

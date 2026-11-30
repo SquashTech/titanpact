@@ -24,7 +24,7 @@ import type { BrokenSeal, RosterEntry, RunState } from './state';
 import { FINALE_ACT, ROSTER_CAP, TOTAL_ACTS } from './state';
 import { CONSUMABLE_HOLD_CAP, CONSUMABLE_KINDS, type ConsumablePurse } from './consumables';
 import { MAX_XP, xpForLevel } from './growth';
-import { MASTERY_CAP } from './mastery';
+import { MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
 import { GEM_ORDER, type Gem } from './gems';
 import { curses } from '../data/curses';
 import { spawnPosition } from '../data/titanspawn';
@@ -361,6 +361,8 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
     growthStatGrants: decodeStatGrants(value.growthStatGrants, `${label}.growthStatGrants`),
     scheduleTaken: value.scheduleTaken,
     mastery: value.mastery,
+    // Absent on a file written before copies: what its pips had opened stays open.
+    copies: isInt(value.copies, 1, MAX_COPIES) ? value.copies : copiesForMastery(value.mastery),
     // Absent on a file written before Gems: its pips are filled by fit (gems.ts gemStatModifiers).
     gems: decodeGems(value.gems, `${label}.gems`),
     // Absent on a file written before rewire paths; nothing was traded.

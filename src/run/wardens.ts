@@ -8,6 +8,7 @@
 // that level and act have opened — the Evolution at the pips an enemy has, the Class from Act 2,
 // as many pieces of its gear as the act's enemies carry.
 
+import { copiesForMastery } from './mastery';
 import type { HeroDefinition, TypeId } from '../engine/content';
 import type { HeroLookup } from '../engine/state';
 import { createRng } from '../engine/rng/seededRng';
@@ -188,7 +189,7 @@ export function buildWarden(warden: Warden, heroes: HeroLookup, table: Progressi
   const rosterId = wardenRosterId(warden.heroId);
   const level = build.level + WARDEN_LEVEL_BONUS;
   const { entry: grown } = growTo(createRosterEntry(rosterId, warden.heroId, hero.moveIds), hero, level, createRng(build.seed));
-  let run = addRosterEntry(createRunState(), { ...grown, mastery: build.mastery });
+  let run = addRosterEntry(createRunState(), { ...grown, mastery: build.mastery, copies: copiesForMastery(build.mastery) });
 
   const entryOf = () => run.roster[0];
   if (warden.pathId && availableEvolution(table, entryOf())?.paths.some((p) => p.id === warden.pathId)) {

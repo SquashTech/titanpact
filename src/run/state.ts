@@ -75,6 +75,8 @@ export interface RosterEntry {
    * hero and a hire read theirs off the act (masteryForAct).
    */
   mastery: number;
+  /** Copies of this hero merged into it (run/copies.ts): three are its Evolution, six master its innate. */
+  copies: number;
   /** The Gems placed on this hero, in order (run/gems.ts) — each one also lit a pip. */
   gems: readonly Gem[];
   /** A rewire path has traded Attack and Intelligence — base, growth and grades (EvolutionPath.swapsOffense). */
@@ -224,6 +226,7 @@ export function createRosterEntry(rosterId: string, heroId: string, startingMove
     growthStatGrants: {},
     scheduleTaken: 0,
     mastery: 0,
+    copies: 1,
     gems: [],
     offenseSwapped: false,
     evolutionTypeGraft: null,

@@ -1,0 +1,47 @@
+/* The copy pick, the copy node and the hero fight's type pick (CopyScreens.tsx). */
+/* One hero, centred, at the size a pair of columns would give it. */
+.pick-grid.copy-node-grid {
+  grid-template-columns: minmax(0, 200px);
+  justify-content: center;
+}
+
+.hero-fight-types {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 360px);
+  margin: 16px auto 0;
+  padding: 0 16px;
+}
+
+.hero-fight-type {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 3px solid #0b0a0e;
+  border-radius: 10px;
+  background: #fbf3de;
+  color: #2a1c0e;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hero-fight-party {
+  display: flex;
+  gap: 6px;
+}
+
+.hero-fight-foe {
+  display: inline-flex;
+  gap: 1px;
+  padding: 2px 3px;
+  border-radius: 6px;
+  background: rgba(11, 10, 14, 0.12);
+}
+
+.hero-fight-back {
+  margin: 16px auto;
+}

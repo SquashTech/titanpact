@@ -24,6 +24,8 @@ export const MAP_NODE_TYPES = [
   'passiveReward',
   'blessingReward',
   'recruitReward',
+  // Two copies of one hero of a type the player fields (docs/seats-and-copies.md §2.2).
+  'copyReward',
   'mentorReward',
   'tutorReward',
   'scribeReward',
@@ -56,12 +58,12 @@ export interface RunMap {
   bossNodeId: string;
 }
 
-// row 0 fight, 2 and 6 hallway fights, 1/5 pick-1-of-3 rewards, 3 and 7 patron seats, 4
-// elite-or-skirmish, 8 the funnel, 9 boss (docs/run-loop.md "Five fights an act"). `scribeReward`
-// stays a node type so an older save's map still resolves.
-const ROW_WIDTHS = [1, 3, 1, 2, 2, 3, 1, 2, 1, 1] as const;
+// row 0 the Doodle opener, 2/4/6 hero fights, 1/5 pick-1-of-3 rewards, 3 and 7 patron seats, 8 the
+// funnel, 9 boss (docs/seats-and-copies.md §2.1, per user direction 2026-11-29). `elite`, `battle`,
+// `recruitReward` and `scribeReward` stay node types so an older save's map still resolves.
+const ROW_WIDTHS = [1, 3, 1, 2, 1, 3, 1, 2, 1, 1] as const;
 
-/** The act's short fights: the opener, then a `battle` after each reward row. */
+/** The act's fights before the Guardian: the Doodle opener, then a hero fight after each reward row and at the old fork. */
 const HALLWAY_ROWS: readonly number[] = [0, 2, 6];
 
 /** The first patron seat, right before the fork. */
@@ -89,10 +91,10 @@ export const PATRON_ROWS: readonly number[] = [SPLICED_ROW, ACADEMY_ROW];
 const MENTOR_WEIGHT = 25;
 const TUTOR_WEIGHT = 25;
 
-/** Sized so two reward rows show a Recruit about as often as three rows did at 40: ~1.07 an act. */
+/** The copy node holds the Recruit's seat weight (docs/seats-and-copies.md §2.2). */
 export const RECRUIT_WEIGHT = 75;
 
-/** Act 1's first reward row always holds a Recruit: a two-hero draft does not wait on the dice for its third. */
+/** Act 1's first reward row always holds a copy node: a two-hero draft does not wait on the dice for its third. */
 const GUARANTEED_RECRUIT = { act: 1, row: 1 } as const;
 
 export function rewardWeightsFor(actNumber: number): readonly [MapNodeType, number][] {
@@ -119,9 +121,8 @@ export const REWARD_WEIGHTS: readonly [MapNodeType, number][] = [
   // hero instead of all four. It is the only reward row node that changes how a hero plays
   // rather than how big its numbers are.
   ['passiveReward', 22],
-  // The Recruit (docs/guild-hall-overhaul.md §2.3): the only way a hero joins but an event, priced
-  // against the two rewards beside it.
-  ['recruitReward', RECRUIT_WEIGHT],
+  // The copy node: two copies of one hero, beside the hero fights' one (docs/seats-and-copies.md §2.2).
+  ['copyReward', RECRUIT_WEIGHT],
   // 16 → 30 when the slate grew from six to twenty-six, two thirds Location-gated (docs/wild-innates-and-events.md
   // §3.4): about five events offered a run where there were three. Still an inference, not a measured figure.
   ['event', 30],
@@ -214,11 +215,9 @@ export function generateMap(seed: number, actNumber: number = 1): RunMap {
 
   function fixedNodeType(row: number, col: number): MapNodeType {
     if (row === 0) return 'fight';
-    if (HALLWAY_ROWS.includes(row)) return 'battle';
+    // A hero fight: the player picks the enemy type, and takes a copy of a hero beaten.
+    if (HALLWAY_ROWS.includes(row) || row === eliteRow) return 'skirmish';
     if (PATRON_ROWS.includes(row)) return 'patronSeat';
-    // Elite-or-Skirmish since 2026-09-13 — both hero pool, both recruitable, and the two
-    // preview their typing on the tile (run/encounters.ts guarantees they differ in a type).
-    if (row === eliteRow) return col === 0 ? 'elite' : 'skirmish';
     if (row === funnelRow) return 'camp';
     return 'boss';
   }
@@ -235,14 +234,14 @@ export function generateMap(seed: number, actNumber: number = 1): RunMap {
     let rewardTypes: MapNodeType[] = [];
     if (rewardRow) {
       const guaranteed = actNumber === GUARANTEED_RECRUIT.act && row === GUARANTEED_RECRUIT.row;
-      const weights = rewardWeightsFor(actNumber).filter(([type]) => !guaranteed || type !== 'recruitReward');
+      const weights = rewardWeightsFor(actNumber).filter(([type]) => !guaranteed || type !== 'copyReward');
       const picked = pickWeightedDistinct(rng, weights, rowWidths[row] - (guaranteed ? 1 : 0));
       rewardTypes = picked.values;
       rng = picked.nextState;
       if (guaranteed) {
         const { value, nextState } = nextFloat(rng);
         rng = nextState;
-        rewardTypes.splice(Math.floor(value * rowWidths[row]), 0, 'recruitReward');
+        rewardTypes.splice(Math.floor(value * rowWidths[row]), 0, 'copyReward');
       }
     }
     for (let col = 0; col < rowWidths[row]; col++) {

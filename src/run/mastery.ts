@@ -17,6 +17,18 @@ export const MASTERY_EVOLUTION = 5;
  */
 export const MASTERY_INNATE = MASTERY_CAP;
 
+/** Copies (run/copies.ts): three are the Evolution, six — the second triple — master the innate. */
+export const COPIES_FOR_EVOLUTION = 3;
+export const COPIES_FOR_MASTERY = 6;
+export const MAX_COPIES = COPIES_FOR_MASTERY;
+
+/** A hero the player does not build (an enemy, an old save's hero) reads its copies off the pips it holds. */
+export function copiesForMastery(mastery: number): number {
+  if (mastery >= MASTERY_CAP) return COPIES_FOR_MASTERY;
+  if (mastery >= MASTERY_EVOLUTION) return COPIES_FOR_EVOLUTION;
+  return 1;
+}
+
 export class MasteryError extends Error {}
 
 /**
@@ -51,9 +63,9 @@ export function masteryRoom(entry: Pick<RosterEntry, 'mastery'>, pips: number): 
   return Math.max(0, Math.min(pips, MASTERY_CAP - entry.mastery));
 }
 
-/** Whether this hero's innate has been mastered — the tenth pip landed (run/innate.ts reads it). */
-export function isInnateMastered(entry: Pick<RosterEntry, 'mastery'>): boolean {
-  return entry.mastery >= MASTERY_INNATE;
+/** Whether this hero's innate has been mastered — its sixth copy landed (run/innate.ts reads it). */
+export function isInnateMastered(entry: Partial<Pick<RosterEntry, 'copies'>>): boolean {
+  return (entry.copies ?? 1) >= COPIES_FOR_MASTERY;
 }
 
 /** Whether a grant of `pips` would carry this hero across `milestone`. */

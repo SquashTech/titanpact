@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { TypeId } from '../../engine/content';
 import { HeroPortrait } from './HeroPortrait';
 import { TypeBadge } from './TypeBadge';
-import { MasteryPips } from './MasteryPips';
+import { CopyPips } from './MasteryPips';
 
 interface Props {
   heroId: string;
@@ -10,7 +10,7 @@ interface Props {
   name: string;
   level?: number;
   types: readonly TypeId[];
-  mastery?: number;
+  copies?: number;
   /** Evolution and Class badges, beside the types. */
   badges?: ReactNode;
   /** The stat columns, under the name. */
@@ -18,7 +18,7 @@ interface Props {
 }
 
 /** The hero sheet's top: the hero large on the left, its name and its stat line beside it, read on every page. */
-export function HeroSheetBanner({ heroId, pathId, name, level, types, mastery, badges, stats }: Props) {
+export function HeroSheetBanner({ heroId, pathId, name, level, types, copies, badges, stats }: Props) {
   return (
     <div className="sheet-banner">
       <span className="sheet-banner-portrait">
@@ -37,7 +37,7 @@ export function HeroSheetBanner({ heroId, pathId, name, level, types, mastery, b
           ))}
           {badges}
         </div>
-        {mastery !== undefined && <MasteryPips mastery={mastery} className="sheet-banner-mastery" />}
+        {copies !== undefined && <CopyPips copies={copies} className="sheet-banner-mastery" />}
         {stats}
       </div>
     </div>

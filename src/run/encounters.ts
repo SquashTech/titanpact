@@ -67,7 +67,7 @@ export function encounterKindOf(type: EncounterMapNodeType): EncounterNodeType {
  * The bodies a hero-pool node fields, drawn at `seed`. Split from `nodeEncounter` so the fork
  * can compare two draws before committing to one.
  */
-function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: EncounterContext, seed: number): Encounter {
+function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: EncounterContext, seed: number, fieldsHeld = false): Encounter {
   const { run, location, heroes, strangers, enemies, progression } = ctx;
   const encounterKind = encounterKindOf(type);
   // Act 1's Skirmish is a deliberately lighter 2v2.
@@ -76,9 +76,8 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
   const loadout = enemyLoadoutFor(type, run.actNumber);
   // A Guardian's escorts are the act's tier of the Location's spawn.
   const pool = type === 'boss' ? guardianEscortPool(location, run.actNumber) : heroes;
-  // A hero on the roster never stands on the other side. Passed unconditionally: enemy and hero ids
-  // never collide, so it is inert on a mob pool.
-  const excludeHeroIds = heldEntries(run).map((r) => r.heroId);
+  // A hero the player holds stands on the other side only in a hero fight, where its copy is the pay.
+  const excludeHeroIds = fieldsHeld ? [] : heldEntries(run).map((r) => r.heroId);
   // From Cycle II the Guardians wake (run/cycles.ts): the escorts climb with the act, the champion wears its Mark.
   const woken = type === 'boss' && guardiansWake(run);
   const standardCount = encounterKind === 'boss' ? (woken ? wokenEscortCount(run.actNumber) : guardianEscortCount(run.actNumber)) : 4;
@@ -196,16 +195,59 @@ function forkPartner(map: RunMap, node: MapNode): MapNode | null {
 /** Bounded: the pool is 42 heroes over 14 types, so two identical type sets in a row are rare and eight tries is generous. */
 const FORK_REROLLS = 8;
 
+// --- Hero fights (docs/seats-and-copies.md §2.1) ---
+
+/** How many enemy types a hero fight's tile offers. */
+export const HERO_FIGHT_TYPE_COUNT = 3;
+
+/** Heroes of `type` a hero fight can field: any whose typing holds it — the player's own included, since a copy of a held hero is how it evolves. */
+function poolOfType<T extends HeroLookup | undefined>(pool: T, type: TypeId): T {
+  if (!pool) return pool;
+  return Object.fromEntries(Object.entries(pool).filter(([, hero]) => hero.types.includes(type))) as T;
+}
+
 /**
- * The encounter a node fields. The fork's Skirmish is drawn against its Elite: the generator
- * guarantees the two differ in at least one type (docs/titanspawn-overhaul.md §4), re-rolling
- * the Skirmish's seed until they do, or the choice is empty.
+ * The types a hero fight offers, in chart order and fixed by the map: one the player fields, one
+ * of the Location's, the rest from any type with two heroes to field.
  */
-export function nodeEncounter(node: MapNode, ctx: EncounterContext): Encounter {
+export function heroFightTypes(node: MapNode, ctx: Pick<EncounterContext, 'run' | 'location' | 'heroes' | 'strangers'>, chart: readonly TypeId[]): TypeId[] {
+  const { run, location } = ctx;
+  const catalog = { ...(ctx.strangers ?? {}), ...ctx.heroes };
+  const open = chart.filter((type) => Object.keys(poolOfType(catalog, type)).length >= 2);
+  let state = createRng(encounterSeedFor(run.map!, `${node.id}:types`));
+  const draw = (from: TypeId[]): TypeId | null => {
+    if (from.length === 0) return null;
+    const { value, nextState } = nextFloat(state);
+    state = nextState;
+    return from[Math.floor(value * from.length)];
+  };
+  const fielded = new Set(run.roster.flatMap((r) => (catalog[r.heroId] ? rosterEntryTypes(catalog[r.heroId], r) : [])));
+  const picked: TypeId[] = [];
+  const add = (type: TypeId | null) => type && !picked.includes(type) && picked.push(type);
+  add(draw(open.filter((t) => fielded.has(t))));
+  add(draw(open.filter((t) => (location.spawnTypes ?? []).includes(t) && !picked.includes(t))));
+  while (picked.length < HERO_FIGHT_TYPE_COUNT) {
+    const rest = open.filter((t) => !picked.includes(t));
+    if (rest.length === 0) break;
+    add(draw(rest));
+  }
+  return chart.filter((t) => picked.includes(t));
+}
+
+/**
+ * The encounter a node fields. A hero fight fields `pickedType`'s heroes; without one (an old
+ * save's Skirmish, a preview) it draws as the fork did. The fork's Skirmish is drawn against its
+ * Elite: the generator guarantees the two differ in at least one type, re-rolling until they do.
+ */
+export function nodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?: TypeId): Encounter {
   const type = node.type;
   if (!isEncounterNodeType(type)) throw new Error(`${node.id} is a ${type} node, which fields no encounter`);
   const map = ctx.run.map!;
   const { location, run } = ctx;
+  if (pickedType && type === 'skirmish') {
+    const typed = { ...ctx, heroes: poolOfType(ctx.heroes, pickedType), strangers: poolOfType(ctx.strangers, pickedType) };
+    return heroPoolEncounter(node, type, typed, encounterSeedFor(map, `${node.id}:${pickedType}`), true);
+  }
   if (type === 'fight' || type === 'battle') {
     return mobEncounter(location, run.actNumber, encounterSeedFor(map, node.id), encounterScaling(type, run.actNumber, encountersBeforeRow(node.row)));
   }

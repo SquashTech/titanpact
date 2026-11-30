@@ -41,6 +41,7 @@ const LENS: Record<MapNodeType, Lens> = {
   academyReward: 'moves',
   patronSeat: null,
   recruitReward: null,
+  copyReward: null,
   event: null,
 };
 

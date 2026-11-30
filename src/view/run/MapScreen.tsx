@@ -26,7 +26,8 @@ import { getTypeColor } from '../combat/typeColors';
 import { LocationAmbience } from '../shared/LocationSky';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { AudioSettings } from '../shared/AudioSettings';
-import { eliteDressingFor, nodeEncounter, scoutedParty } from '../../run/encounters';
+import { eliteDressingFor, heroFightTypes, nodeEncounter, scoutedParty } from '../../run/encounters';
+import { TYPES } from '../../data/typechart';
 import type { EliteDressing } from '../../run/eliteAffixes';
 import { heroes } from '../../data/heroes';
 import { encounterPools } from '../../run/deck';
@@ -50,7 +51,14 @@ function scoutChoices(run: RunState, choiceIds: readonly string[]): Record<strin
   for (const id of choiceIds) {
     const node = map.nodes[id];
     if (!node || (node.type !== 'skirmish' && node.type !== 'elite')) continue;
-    const encounter = nodeEncounter(node, { run, location, heroes: pools.heroes, strangers: pools.strangers, allCombatants, enemies, progression: progressionTable });
+    const ctx = { run, location, heroes: pools.heroes, strangers: pools.strangers, allCombatants, enemies, progression: progressionTable };
+    // A hero fight previews the types it offers, one per chip; the pick comes on entering.
+    const offered = node.type === 'skirmish' ? heroFightTypes(node, ctx, TYPES) : [];
+    if (offered.length > 0) {
+      scouted[id] = { party: offered.map((type) => [type]) };
+      continue;
+    }
+    const encounter = nodeEncounter(node, ctx);
     scouted[id] = {
       party: scoutedParty(encounter, allCombatants),
       ...(node.type === 'elite' ? { elite: eliteDressingFor(map, id, run.actNumber, encounter, allCombatants) } : {}),

@@ -4,7 +4,7 @@
 
 import { curses, type CurseDefinition } from '../data/curses';
 import type { HeroDefinition, StatKey } from '../engine/content';
-import { MASTERY_CAP } from './mastery';
+import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY } from './mastery';
 import type { RosterEntry } from './state';
 
 type CurseFields = Partial<Pick<RosterEntry, 'curseId' | 'curseTurned'>>;
@@ -20,16 +20,16 @@ export function turnedCurse(entry: CurseFields): CurseDefinition | null {
 }
 
 /** Marked, at or past the Turn's pip, and not yet turned: the beat is owed (masteryFlow raises it). */
-export function curseTurnOwed(entry: CurseFields & Pick<RosterEntry, 'mastery'>): boolean {
+export function curseTurnOwed(entry: CurseFields & Partial<Pick<RosterEntry, 'copies'>>): boolean {
   const curse = curseOf(entry);
-  return !!curse && !entry.curseTurned && entry.mastery >= curse.turnAt;
+  return !!curse && !entry.curseTurned && (entry.copies ?? 1) >= COPIES_FOR_EVOLUTION;
 }
 
 /** The innate a Turned hero fights with: the curse's, its mastered form from the tenth pip. */
-export function curseInnateIds(entry: CurseFields & Pick<RosterEntry, 'mastery'>): readonly string[] | null {
+export function curseInnateIds(entry: CurseFields & Partial<Pick<RosterEntry, 'copies'>>): readonly string[] | null {
   const curse = turnedCurse(entry);
   if (!curse) return null;
-  return entry.mastery >= MASTERY_CAP && curse.masteredPassiveIds.length > 0 ? curse.masteredPassiveIds : curse.passiveIds;
+  return (entry.copies ?? 1) >= COPIES_FOR_MASTERY && curse.masteredPassiveIds.length > 0 ? curse.masteredPassiveIds : curse.passiveIds;
 }
 
 /**

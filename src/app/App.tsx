@@ -48,6 +48,8 @@ import { levelPayoffOwed } from '../view/run/levelUpFlow';
 import { AcademyNodeScreen } from '../view/run/AcademyNodeScreen';
 import { RecruitNodeScreen, type RecruitOffer } from '../view/run/RecruitNodeScreen';
 import { seededRandom } from '../view/shared/seededRandom';
+import { CopyNodeScreen, CopyPickScreen, HeroFightPickScreen } from '../view/run/CopyScreens';
+import { TYPES as TYPE_CHART } from '../data/typechart';
 import { RecruitFanfare } from '../view/run/RecruitFanfare';
 import { EventNodeScreen } from '../view/run/EventNodeScreen';
 import { runEvents } from '../data/events';
@@ -124,7 +126,7 @@ import { CHAMPION_LEVEL_BONUS, encounterScaling, enemyLevelFor, enemyLoadoutFor 
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, levelRandomFor, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
 import { learnReserveMoves } from '../run/reserve';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
-import { encounterKindOf, encounterSeedFor, nodeEncounter } from '../run/encounters';
+import { encounterKindOf, encounterSeedFor, heroFightTypes, nodeEncounter, scoutedParty } from '../run/encounters';
 import { locations } from '../data/locations';
 import { LocationProvider } from '../view/shared/LocationContext';
 import { ProfileProvider } from '../view/shared/ProfileContext';
@@ -740,9 +742,52 @@ export function App() {
     return heroId ? recruitNodeEntry(playerRun, recruitPool[heroId], freshRosterId(playerRun, heroId), seededRandom(seed, `entry:${type}`)) : null;
   }
 
+  /** What an encounter node reads its draw from — the map's preview and the fight both. */
+  function encounterContext() {
+    return {
+      run: playerRun,
+      location: locationForAct(playerRun.locationIds, playerRun.actNumber),
+      heroes: recruitPool,
+      strangers: runPools.strangers,
+      allCombatants,
+      enemies,
+      progression: progressionTable,
+      wardens: readProfile().wardens,
+    };
+  }
+
+  /** A hero fight's offers, each with the party it would field (docs/seats-and-copies.md §2.1). */
+  function heroFightOffers(nodeId: string) {
+    const node = playerRun.map!.nodes[nodeId];
+    const ctx = encounterContext();
+    return heroFightTypes(node, ctx, TYPE_CHART).map((type) => ({ type, party: scoutedParty(nodeEncounter(node, ctx, type), allCombatants) }));
+  }
+
+  /** The heroes a won hero fight beat that a copy can be taken of: hero-pool heroes, never a spawn. */
+  function copyCandidates(defeated: readonly RosterEntry[]) {
+    const seen = new Set<string>();
+    return defeated.flatMap((entry) => {
+      if (!rosterHeroes[entry.heroId] || seen.has(entry.heroId)) return [];
+      seen.add(entry.heroId);
+      return [{ heroId: entry.heroId, moveIds: [...entry.unlockedMoveIds, ...entry.spareMoveIds] }];
+    });
+  }
+
+  function handlePickHeroFight(nodeId: string, type: TypeId) {
+    const node = playerRun.map!.nodes[nodeId];
+    const encounter = nodeEncounter(node, encounterContext(), type);
+    setPlayerRun((run) => ({ ...run, fightsStarted: run.fightsStarted + 1 }));
+    handleEnterFight(openingSquad(playerRun.roster), nodeId, 'fight', encounter);
+  }
+
   function handleSelectNode(nodeId: string) {
     const node = playerRun.map!.nodes[nodeId];
     const location = locationForAct(playerRun.locationIds, playerRun.actNumber);
+    // A hero fight asks which type to fight first.
+    if (node.type === 'skirmish' && heroFightTypes(node, encounterContext(), TYPE_CHART).length > 0) {
+      setScreen({ kind: 'heroFightPick', nodeId });
+      return;
+    }
     if (node.type === 'finale') {
       // The Herald at the front, behind it what the five lands turned — one Late spawn per broken
       // seal, drawn from that seal's Location, every pip (docs/run-loop.md "The finale") — and
@@ -790,6 +835,8 @@ export function App() {
       setScreen({ kind: 'camp', nodeId, doorIds: rollCampDoors(playerRun) });
     } else if (node.type === 'recruitReward') {
       setScreen({ kind: 'recruitNode', nodeId, seed: randomSeed() });
+    } else if (node.type === 'copyReward') {
+      setScreen({ kind: 'copyNode', nodeId, seed: randomSeed() });
     } else if (node.type === 'manaWellReward') {
       setScreen({ kind: 'manaWell', nodeId });
     } else if (node.type === 'blessingReward') {
@@ -973,7 +1020,10 @@ export function App() {
       gemReward.length > 0 && anyMasteryEligible(next.roster)
         ? { kind: 'scrolls', plan: { source: 'drop', gems: [...gemReward] }, nodeId: null, bought: false, next: afterBanner }
         : afterBanner;
-    const afterLevels: Screen = dropId ? { kind: 'itemWho', itemId: dropId, next: afterGems } : afterGems;
+    const afterItem: Screen = dropId ? { kind: 'itemWho', itemId: dropId, next: afterGems } : afterGems;
+    // A hero fight pays a copy of one hero beaten, the fight's own pay, ahead of everything else it dropped.
+    const candidates = mapNodeType === 'skirmish' ? copyCandidates(defeatedRoster) : [];
+    const afterLevels: Screen = candidates.length > 0 ? { kind: 'copyPick', candidates, next: afterItem } : afterItem;
     // What the levels PAY goes first, ahead of the Banner and everything under it: they are what
     // this fight did, and the rest of the chain is what the ACT pays. The report itself lives on
     // the victory screen (FightResultOverlay, stat gains a tap away), so this beat only exists when
@@ -1536,6 +1586,40 @@ export function App() {
       )}
 
       {screen.kind === 'campDoor' && campDoorPiece(screen)}
+
+      {screen.kind === 'heroFightPick' && (
+        <HeroFightPickScreen
+          offers={heroFightOffers(screen.nodeId)}
+          onPick={(type) => handlePickHeroFight(screen.nodeId, type)}
+          onBack={() => setScreen({ kind: 'map' })}
+        />
+      )}
+
+      {screen.kind === 'copyPick' && (
+        <CopyPickScreen
+          run={playerRun}
+          candidates={screen.candidates}
+          seed={playerRun.encountersWon}
+          onRunChange={(next) => {
+            setPlayerRun(next);
+            setScreen((at) => (at.kind === 'copyPick' ? { ...at, settled: true } : at));
+          }}
+          onContinue={() => setScreen(screen.next)}
+        />
+      )}
+
+      {screen.kind === 'copyNode' && (
+        <CopyNodeScreen
+          key={screen.seed}
+          run={playerRun}
+          seed={screen.seed}
+          onRunChange={(next) => {
+            setPlayerRun(next);
+            setScreen((at) => (at.kind === 'copyNode' ? { ...at, settled: true } : at));
+          }}
+          onContinue={() => handleNodeContinue(screen.nodeId)}
+        />
+      )}
 
       {screen.kind === 'recruitNode' && (
         <RecruitNodeScreen

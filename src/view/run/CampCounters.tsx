@@ -95,12 +95,12 @@ export function CampGemCounter({ run, take, of, seed, taken, onTaken, onRunChang
   function handleHero(entry: RosterEntry) {
     if (pick === null || !gem || !canTakeMastery(entry)) return;
     const landed = placeGem(run, entry.rosterId, gem);
-    const milestone = crossesMastery(entry, 1, MASTERY_EVOLUTION) || crossesMastery(entry, 1, MASTERY_CAP);
+    const milestone = false;
     playSfx('gem.set', { pitch: (milestone ? 1.26 : 1) * (0.9 + GEM_ORDER.indexOf(gem.stat) * 0.035) });
     setBurst({ rosterId: entry.rosterId, key: Date.now() });
     setPick(null);
     onTaken(pick, landed);
-    flow.raise(entry.rosterId, landed, entry.mastery);
+    flow.raise(entry.rosterId, landed);
   }
 
   const evolvingEntry = flow.evolving ? (run.roster.find((r) => r.rosterId === flow.evolving!.rosterId) ?? null) : null;
@@ -118,11 +118,11 @@ export function CampGemCounter({ run, take, of, seed, taken, onTaken, onRunChang
             const hero = rosterHeroes[entry.heroId];
             const eligible = canTakeMastery(entry);
             const open = !!gem && eligible;
-            const evolves = crossesMastery(entry, 1, MASTERY_EVOLUTION);
-            const masters = crossesMastery(entry, 1, MASTERY_CAP) && !!hero.masteredPassiveIds?.length;
+            const evolves = false;
+            const masters = false;
             const flaring = burst?.rosterId === entry.rosterId;
             const now = gem ? entryStatTotals(hero, entry, run.relics)[gem.stat] : 0;
-            const cta = !eligible ? 'Mastered' : !gem ? `${entry.mastery}/${MASTERY_CAP}` : evolves ? 'Evolves!' : masters ? 'Masters!' : `+${gemAmount(gem)} ${GEM_STAT_SHORT[gem.stat]}`;
+            const cta = !eligible ? 'Full' : !gem ? `${entry.mastery}/${MASTERY_CAP}` : evolves ? 'Evolves!' : masters ? 'Masters!' : `+${gemAmount(gem)} ${GEM_STAT_SHORT[gem.stat]}`;
             return (
               <HeroPickCard
                 key={entry.rosterId}

@@ -167,8 +167,8 @@ export function StageInnate({
   onOpen,
 }: {
   hero: Pick<HeroDefinition, 'passiveIds' | 'masteredPassiveIds'>;
-  /** A roster hero's own entry: at ten Mastery the innate shown is the mastered one. */
-  entry?: Pick<RosterEntry, 'mastery'>;
+  /** A roster hero's own entry: at its sixth copy the innate shown is the mastered one. */
+  entry?: Partial<Pick<RosterEntry, 'copies'>>;
   onOpen?: (passive: PassiveDefinition) => void;
 }) {
   const innate = currentInnateOf(hero, entry);

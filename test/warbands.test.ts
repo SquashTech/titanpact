@@ -57,7 +57,8 @@ test('warbands: a Gathering’s Elite is cast around one from the deck, its move
   for (let seed = 1; seed <= 12; seed++) {
     for (const act of [2, 3, 4]) {
       const run = runAt(seed, act, 4);
-      const elite = Object.values(run.map!.nodes).find((n) => n.type === 'elite')!;
+      // An old save's Elite tile: the map no longer rolls one.
+      const elite = { ...Object.values(run.map!.nodes).find((n) => n.type === 'skirmish')!, type: 'elite' as const };
       const gathering = nodeEncounter(elite, contextFor(run));
       assert.strictEqual(gathering.run.roster.length, 4 + eliteExtraEnemiesFor(act), 'a warband never shrinks the party');
       const withEngine = Object.values(warbands).some((w) =>

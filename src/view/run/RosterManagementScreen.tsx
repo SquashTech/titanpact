@@ -16,7 +16,7 @@ import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { ItemBox, MergeMark, RARITY_COLOR_VARS, slotBoxes } from '../shared/EquipmentBox';
-import { MasteryPips } from '../shared/MasteryPips';
+import { CopyPips } from '../shared/MasteryPips';
 import { WoundBar, entryHp } from '../shared/WoundBar';
 import { BlessingMark } from '../shared/BlessingMark';
 import { playSfx } from '../../audio/sfx';
@@ -331,7 +331,7 @@ function RosterSheetCard({ hero, entry, relicIds, onInspect, onItem, lifted, rec
           {formLine && <span className="roster-sheet-form">{formLine}</span>}
         </span>
         <WoundBar hp={hp} maxHp={maxHp} figure className="roster-sheet-hp" />
-        <MasteryPips mastery={entry.mastery} marked className="roster-sheet-mastery" />
+        <CopyPips copies={entry.copies} marked className="roster-sheet-mastery" />
       </button>
     </div>
   );

@@ -31,7 +31,7 @@ export function MasteredInnateOverlay({ entry, turn = false, onClose }: Props) {
   const hero = rosterHeroes[entry.heroId];
   const curse = turn ? curseOf(entry) : null;
   // Before the Turn the hero held its own innate, mastered or not; after it, the curse's.
-  const before = curse ? currentInnateOf(hero, { mastery: entry.mastery }) : innatePassiveOf(hero);
+  const before = curse ? currentInnateOf(hero, { copies: entry.copies }) : innatePassiveOf(hero);
   const after = curse ? currentInnateOf(hero, entry) : masteredInnateFor(hero, entry);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export function MasteredInnateOverlay({ entry, turn = false, onClose }: Props) {
         <p className="offer-hero-eyebrow">
           {curse
             ? `Mastery ${curse.turnAt} — the curse takes hold: pure ${curse.types.join(' / ')}, a ${Object.values(curse.baseStats).reduce((a, b) => a + b, 0)} body`
-            : `Mastery ${MASTERY_INNATE} — the innate, perfected`}
+            : 'Sixth copy — the innate, perfected'}
         </p>
 
         {before && (

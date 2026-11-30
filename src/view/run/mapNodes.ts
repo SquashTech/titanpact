@@ -8,7 +8,7 @@ import type { MapNodeType } from '../../run/map';
 // difficulty. The two channels are deliberately not redundant.
 export const NODE_NAMES: Record<MapNodeType, string> = {
   fight: 'Doodles',
-  skirmish: 'Skirmish',
+  skirmish: 'Hero Fight',
   battle: 'Doodles',
   elite: 'Skirmish',
   boss: 'Guardian',
@@ -18,6 +18,7 @@ export const NODE_NAMES: Record<MapNodeType, string> = {
   passiveReward: 'Boon',
   blessingReward: "Pactwarden's Shrine",
   recruitReward: 'Recruit',
+  copyReward: 'Two Copies',
   manaWellReward: 'Mana Well',
   forgeReward: 'Forge',
   leyLineReward: 'Attunement',
@@ -35,7 +36,7 @@ export const NODE_NAMES: Record<MapNodeType, string> = {
 // full name for the long-press dossier and the accessible label.
 export const NODE_LABELS: Record<MapNodeType, string> = {
   fight: 'Fight',
-  skirmish: 'Skirmish',
+  skirmish: 'Heroes',
   battle: 'Fight',
   elite: 'Elite',
   boss: 'Guardian',
@@ -45,6 +46,7 @@ export const NODE_LABELS: Record<MapNodeType, string> = {
   passiveReward: 'Boon',
   blessingReward: 'Blessing',
   recruitReward: 'Recruit',
+  copyReward: 'Copies',
   manaWellReward: 'Mana Well',
   forgeReward: 'Forge',
   leyLineReward: 'Attune',
@@ -78,6 +80,7 @@ export const NODE_COLORS: Record<MapNodeType, string> = {
   blessingReward: 'var(--blessing)',
   // The contract counter's own blue (RunGlyph RESOURCE_COLORS): the tile reads as what it adds to.
   recruitReward: '#9bc9ff',
+  copyReward: '#9bc9ff',
   // The MP gauge's own blue (RunGlyph RESOURCE_COLORS mpPotion): a Mana Well reads as the bar it deepens.
   manaWellReward: '#8fb4ff',
   // The HP bar's own green: a Rest reads as the bar it refills.
@@ -116,6 +119,7 @@ export const NODE_TIERS: Record<MapNodeType, NodeTier> = {
   passiveReward: 'reward',
   blessingReward: 'reward',
   recruitReward: 'reward',
+  copyReward: 'reward',
   manaWellReward: 'reward',
   forgeReward: 'reward',
   leyLineReward: 'reward',

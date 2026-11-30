@@ -34,7 +34,7 @@ export function titansMarkOf(hero: Pick<HeroDefinition, 'passiveIds'>): PassiveD
 /** The passive ids this hero fights with as its own: the mastered set once the tenth pip has landed, the born set before. */
 export function innatePassiveIdsFor(
   hero: Pick<HeroDefinition, 'passiveIds' | 'masteredPassiveIds'>,
-  entry: (Pick<RosterEntry, 'mastery'> & Partial<Pick<RosterEntry, 'curseId' | 'curseTurned' | 'innateQuiet'>>) | undefined
+  entry: (Partial<Pick<RosterEntry, 'copies'>> & Partial<Pick<RosterEntry, 'curseId' | 'curseTurned' | 'innateQuiet'>>) | undefined
 ): readonly PassiveId[] | undefined {
   if (entry?.innateQuiet) return [];
   // A Turned curse (Werewolf Bite) replaces the innate outright, and masters into its own upgrade.
@@ -62,7 +62,7 @@ export function masteredInnateOf(hero: Pick<HeroDefinition, 'masteredPassiveIds'
 /** The innate as it stands on THIS roster entry — mastered once the tenth pip has landed. What an entry-aware surface names. */
 export function currentInnateOf(
   hero: Pick<HeroDefinition, 'passiveIds' | 'masteredPassiveIds'>,
-  entry: (Pick<RosterEntry, 'mastery'> & Partial<Pick<RosterEntry, 'curseId' | 'curseTurned'>>) | undefined
+  entry: (Partial<Pick<RosterEntry, 'copies'>> & Partial<Pick<RosterEntry, 'curseId' | 'curseTurned'>>) | undefined
 ): PassiveDefinition | null {
   return innatePassiveOf({ passiveIds: innatePassiveIdsFor(hero, entry) });
 }

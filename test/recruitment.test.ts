@@ -116,14 +116,15 @@ test('recruit: the same seed meets the same hero at the same build', () => {
 
 // --- The map ---
 
-test('recruit: Act 1\'s first reward row always holds a Recruit; the Contract node is gone', () => {
+test("copies: Act 1's first reward row always holds a copy node; the Recruit and the Contract are off the map", () => {
   for (let seed = 1; seed <= 50; seed++) {
     const map = generateMap(seed, 1);
-    assert.ok(map.rows[1].some((id) => map.nodes[id].type === 'recruitReward'), `seed ${seed}`);
+    assert.ok(map.rows[1].some((id) => map.nodes[id].type === 'copyReward'), `seed ${seed}`);
     assert.strictEqual(new Set(map.rows[1].map((id) => map.nodes[id].type)).size, map.rows[1].length, 'a reward row never repeats');
     for (const id of map.rows[1]) assert.ok(map.nodes[map.startNodeIds[0]].nextIds.includes(id), 'every path meets it');
   }
-  assert.ok(REWARD_WEIGHTS.some(([type]) => type === 'recruitReward'));
+  assert.ok(REWARD_WEIGHTS.some(([type]) => type === 'copyReward'));
+  assert.ok(!REWARD_WEIGHTS.some(([type]) => type === 'recruitReward'));
   assert.ok(!(MAP_NODE_TYPES as readonly string[]).includes('contractReward'));
 });
 

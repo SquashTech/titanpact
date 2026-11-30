@@ -19,7 +19,7 @@ import { applyCurse, curseTurnsOnBite, turnCurse, RunEventError } from '../src/r
 import { curseStatDelta, curseTurnOwed, turnedCurse } from '../src/run/curse';
 import { formIdFor, rosterEntryTypes, MOVE_CAP } from '../src/run/progression';
 import { innatePassiveIdsFor, masteredInnateFor } from '../src/run/innate';
-import { MASTERY_CAP } from '../src/run/mastery';
+import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MASTERY_CAP, copiesForMastery } from '../src/run/mastery';
 import { buildCombatState } from '../src/run/buildCombatState';
 import { effectiveTypes, getEffectiveStat } from '../src/engine/state';
 import { generateMap } from '../src/run/map';
@@ -30,7 +30,7 @@ import { STAT_ORDER } from '../src/engine/content';
 const WOLF = curses.werewolf;
 
 function seed(heroId = 'cinderKnight', moveIds: readonly string[] = heroes[heroId].moveIds, mastery = 0): RunState {
-  const entry = { ...createRosterEntry(heroId, heroId, moveIds), mastery };
+  const entry = { ...createRosterEntry(heroId, heroId, moveIds), mastery, copies: mastery >= 6 ? COPIES_FOR_EVOLUTION : copiesForMastery(mastery) };
   return addRosterEntry(createRunState(), entry);
 }
 
@@ -53,7 +53,7 @@ test('werewolf: the bite only MARKS — below the pip the hero is exactly itself
   assert.strictEqual(formIdFor(entry), null);
   assert.deepStrictEqual(curseStatDelta(heroes.cinderKnight, entry), {});
   assert.ok(!curseTurnOwed(entry));
-  assert.ok(curseTurnOwed({ ...entry, mastery: WOLF.turnAt }), 'the fifth pip owes the Turn');
+  assert.ok(curseTurnOwed({ ...entry, copies: COPIES_FOR_EVOLUTION }), 'the fifth pip owes the Turn');
 });
 
 test('werewolf: a hero already at the pip Turns on the bite — pure Beast, Lacerate, Lycanthrope and the form', () => {
@@ -64,7 +64,7 @@ test('werewolf: a hero already at the pip Turns on the bite — pure Beast, Lace
   assert.deepStrictEqual(rosterEntryTypes(heroes.cinderKnight, { ...entry, evolutionTypeGraft: 'Iron' }), ['Beast'], 'a graft is suppressed');
   assert.ok(entry.unlockedMoveIds.includes('lacerate'));
   assert.deepStrictEqual(innatePassiveIdsFor(heroes.cinderKnight, entry), ['lycanthrope']);
-  assert.deepStrictEqual(innatePassiveIdsFor(heroes.cinderKnight, { ...entry, mastery: MASTERY_CAP }), ['lycanthropeMastered']);
+  assert.deepStrictEqual(innatePassiveIdsFor(heroes.cinderKnight, { ...entry, copies: COPIES_FOR_MASTERY }), ['lycanthropeMastered']);
   assert.strictEqual(masteredInnateFor(heroes.cinderKnight, entry)?.id, 'lycanthropeMastered');
   assert.strictEqual(formIdFor(entry), 'werewolf');
 });
@@ -93,8 +93,8 @@ test("werewolf: the Turned body replaces the hero's base line with the 650, leve
 test('werewolf: the Turn at a full kit needs a move named or declined; a held Lacerate is not taught twice', () => {
   const full = ['claw', 'lull', 'psiBolt', 'gore'].slice(0, MOVE_CAP);
   const marked = applyCurse(seed('cinderKnight', full, WOLF.turnAt - 1), 'cinderKnight', 'werewolf');
-  assert.ok(curseTurnsOnBite({ ...marked.roster[0], mastery: WOLF.turnAt }, 'werewolf'));
-  const atPip = { ...marked, roster: [{ ...marked.roster[0], mastery: WOLF.turnAt }] };
+  assert.ok(curseTurnsOnBite({ ...marked.roster[0], copies: COPIES_FOR_EVOLUTION }, 'werewolf'));
+  const atPip = { ...marked, roster: [{ ...marked.roster[0], copies: COPIES_FOR_EVOLUTION }] };
   const declined = turnCurse(atPip, 'cinderKnight');
   assert.ok(declined.roster[0].curseTurned && !declined.roster[0].unlockedMoveIds.includes('lacerate'), 'declining keeps the kit and Turns anyway');
   const swapped = turnCurse(atPip, 'cinderKnight', 'lull');

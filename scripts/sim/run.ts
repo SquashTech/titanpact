@@ -15,7 +15,9 @@ import { classes } from '../../src/data/classes';
 import { runEvents } from '../../src/data/events';
 import { progressionTable } from '../../src/data/progression';
 import { enemies, finaleEnemies, ENDBRINGER_ID, titanEyes, EYE_PHASES } from '../../src/data/enemies';
-import { encounterKindOf, encounterSeedFor, nodeEncounter } from '../../src/run/encounters';
+import { encounterKindOf, encounterSeedFor, heroFightTypes, nodeEncounter } from '../../src/run/encounters';
+import { TYPES } from '../../src/data/typechart';
+import { COPY_NODE_COPIES, copyNodeHeroId, takeCopies } from '../../src/run/copies';
 import { wardensFromRun, type Warden } from '../../src/run/wardens';
 import { allCombatants } from '../../src/data/content';
 import { chooseMvp, mvpLedgersFromEvents } from '../../src/run/mvp';
@@ -26,7 +28,7 @@ import { GEM_CACHE_COUNT, SCRIBE_GEMS, placeGem, rollGemDrop, rollGems, type Gem
 import { campBundle, rollCampDoors, rollCampGear, rollCampGemShelf, type CampPiece } from '../../src/run/camp';
 import { anyMasteryEligible } from '../../src/run/mastery';
 
-import { createRunState, createRosterEntry, addRosterEntry, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
+import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
 import { patrons } from '../../src/data/patrons';
 import { rollFittingGear } from '../../src/data/equipment';
 import { RARITY_ORDER, type EquipmentRarity } from '../../src/run/equipment';
@@ -390,6 +392,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
       // Automatic and roster-wide, benched heroes included (src/run/growth.ts); the payoffs are the
       // schedule (docs/xp-overhaul.md §4). The report itself is on the fight result, not a screen.
       run = learnReserveMoves(grantEncounterLevels(run, rosterHeroes, rng, encounterXpKind(node.type)), rosterHeroes, () => rng);
+      if (node.type === 'skirmish') run = takeSimCopy(run, outcome.defeatedRoster, rng, record);
       run = paySchedule(run, rng, record);
       record.encountersWon = run.encountersWon;
 
@@ -533,7 +536,12 @@ function resolveEncounterNode(
     // The same deterministic draw the game makes (run/encounters.ts): seeded off the map, so the
     // sim's own rng is not consulted here and a map seed reproduces its fights.
     const encounterKind = encounterKindOf(mapNodeType as Exclude<EncounterMapNodeType, 'finale'>);
-    encounter = nodeEncounter(node, { run, location, heroes, allCombatants, enemies, progression: progressionTable, wardens: options.wardens });
+    const ctx = { run, location, heroes, allCombatants, enemies, progression: progressionTable, wardens: options.wardens };
+    // A hero fight: the pilot hunts a type it fields, for the triple, else takes the first offered.
+    const offered = mapNodeType === 'skirmish' ? heroFightTypes(node, ctx, TYPES) : [];
+    const fielded = new Set(run.roster.flatMap((r) => heroes[r.heroId]?.types ?? []));
+    const pickedType = offered.find((t) => fielded.has(t)) ?? offered[0];
+    encounter = nodeEncounter(node, ctx, pickedType);
     if (encounterKind === 'fight') workingRun = { ...workingRun, fightsStarted: workingRun.fightsStarted + 1 };
   }
 
@@ -695,6 +703,43 @@ function claimBanner(run: RunState, rng: Rng, record: RunRecord): RunState {
   return grantRelicReward(run, picked);
 }
 
+/** A won hero fight's copy: one the pilot already holds (closest to a triple first), else the strongest new hero. */
+function takeSimCopy(run: RunState, defeated: readonly RosterEntry[], rng: Rng, record: RunRecord): RunState {
+  const candidates = defeated.filter((e) => heroes[e.heroId]);
+  if (candidates.length === 0) return run;
+  const held = candidates
+    .map((e) => ({ e, copies: heldEntries(run).find((r) => r.heroId === e.heroId)?.copies ?? 0 }))
+    .filter((c) => c.copies > 0)
+    .sort((a, b) => b.copies - a.copies);
+  const chosen = held[0]?.e ?? policy.byPower(candidates)[0];
+  record.recruitsBySource.copy = (record.recruitsBySource.copy ?? 0) + 1;
+  const landed = takeCopies(run, heroes[chosen.heroId], [...chosen.unlockedMoveIds, ...chosen.spareMoveIds], 1, freshRosterId(run, chosen.heroId), rng).run;
+  return payCopies(seatBestFromReserve(landed), rng, record);
+}
+
+/** What copies opened — the Evolution at the triple — paid and logged as the Gems' pips were. */
+function payCopies(run: RunState, rng: Rng, record: RunRecord): RunState {
+  const payout = policy.emptyPayout();
+  const next = policy.payMastery(run, rng, payout);
+  recordPayout(record, payout, next.encountersWon);
+  tally(record, next.actNumber, 'evolution', payout.evolutions.length);
+  return next;
+}
+
+/** The pilot keeps its six strongest seated: a reserve hero stronger than the weakest seated takes its seat. */
+function seatBestFromReserve(run: RunState): RunState {
+  let next = run;
+  for (const entry of policy.byPower(next.reserve)) {
+    if (next.roster.length < ROSTER_CAP) {
+      next = seatFromReserve(next, entry.rosterId);
+      continue;
+    }
+    const weakest = policy.byPower(next.roster)[next.roster.length - 1];
+    if (policy.powerScore(entry) > policy.powerScore(weakest)) next = seatFromReserve(next, entry.rosterId, weakest.rosterId);
+  }
+  return next;
+}
+
 /**
  * The Recruit (run/recruitNode.ts): the type whose answer the policy scores highest. Free power below
  * the cap; above it, only for a real upgrade on the weakest.
@@ -751,6 +796,12 @@ function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: str
       return resolveScrollCache(run, rng, record, options);
     case 'recruitReward':
       return resolveRecruit(run, locationId, rng, record);
+    case 'copyReward': {
+      const heroId = copyNodeHeroId(run, heroes, rng);
+      if (!heroId) return run;
+      const landed = takeCopies(run, heroes[heroId], [], COPY_NODE_COPIES, freshRosterId(run, heroId), rng).run;
+      return payCopies(seatBestFromReserve(landed), rng, record);
+    }
     case 'restReward':
       if (anyDown(run)) record.knockouts.restsWhileDown += 1;
       return mendRoster(run);

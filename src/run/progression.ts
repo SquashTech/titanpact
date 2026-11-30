@@ -9,7 +9,7 @@
 import type { HeroDefinition, LevelSchedule, MoveDefinition, MoveTier, PassiveId, StatKey, TypeId } from '../engine/content';
 import type { HeroLookup } from '../engine/state';
 import { BASE_ITEM_SLOTS } from './equipment';
-import { MASTERY_EVOLUTION } from './mastery';
+import { COPIES_FOR_EVOLUTION } from './mastery';
 import { turnedCurse } from './curse';
 import type { RosterEntry, RunState } from './state';
 import { mergeStatMods } from './statMods';
@@ -172,7 +172,7 @@ export function offenseSwapDelta(hero: HeroDefinition, entry: RosterEntry): Part
 }
 
 export interface EvolutionNode {
-  /** Exactly three. Opens at MASTERY_EVOLUTION pips, the same for every hero. */
+  /** Exactly three. Opens at COPIES_FOR_EVOLUTION copies, the same for every hero. */
   paths: EvolutionPath[];
 }
 
@@ -320,9 +320,9 @@ export function signatureIdFor(hero: HeroDefinition | undefined, entry: Pick<Ros
   return entry.offenseSwapped ? rewiredSignatureId(id) : id;
 }
 
-/** A fixture helper: the entry stood at its Evolution — Mastery raised to the pip that opens it. What the sandbox and the tests use to evolve a hero without walking it there. */
+/** A fixture helper: the entry stood at its Evolution — copies raised to the triple that opens it. What the sandbox and the tests use to evolve a hero without walking it there. */
 export function atEvolution(entry: RosterEntry): RosterEntry {
-  return { ...entry, mastery: Math.max(entry.mastery, MASTERY_EVOLUTION) };
+  return { ...entry, copies: Math.max(entry.copies ?? 1, COPIES_FOR_EVOLUTION) };
 }
 
 /** Every move this hero has learned: the four it carries, then the spares (docs/seats-and-copies.md §2.5). */
@@ -422,7 +422,7 @@ export function pendingEvolution(table: ProgressionTable, entry: RosterEntry): E
  * reads the same pips (enemyGen.ts) and passes the same gate.
  */
 export function availableEvolution(table: ProgressionTable, entry: RosterEntry): EvolutionNode | null {
-  return entry.mastery >= MASTERY_EVOLUTION ? pendingEvolution(table, entry) : null;
+  return (entry.copies ?? 1) >= COPIES_FOR_EVOLUTION ? pendingEvolution(table, entry) : null;
 }
 
 /** The primary plus the current graft — the out-of-combat mirror of engine/state.ts effectiveTypes, and it must stay identical to it. UI must read this, not `hero.types`. */

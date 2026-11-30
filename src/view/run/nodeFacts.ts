@@ -99,7 +99,7 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
     case 'battle':
       return { about: null, facts: spawnFacts('battle', actNumber, row), odds: odds('battle') };
     case 'skirmish':
-      return { about: null, facts: encounterFacts('skirmish', actNumber), odds: odds('skirmish') };
+      return { about: null, facts: [...encounterFacts('skirmish', actNumber), { glyph: 'hero', label: 'Copy', value: '1', note: 'of a hero beaten' }], odds: odds('skirmish') };
     case 'elite':
       return {
         about: null,
@@ -159,6 +159,8 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
       };
     case 'restReward':
       return { about: null, facts: [{ glyph: 'hp', label: 'Heal', value: 'Everyone' }], odds: null };
+    case 'copyReward':
+      return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: '2', note: 'one hero' }], odds: null };
     case 'recruitReward':
       return { about: null, facts: [{ glyph: 'hero', label: 'Recruit', value: `1 of ${RECRUIT_TYPE_COUNT}`, note: 'types' }], odds: null };
     case 'passiveReward':

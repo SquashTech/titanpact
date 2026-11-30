@@ -1,6 +1,6 @@
 # seats-and-copies.md — Heroes are who, seats are what power
 
-> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); PHASES 1–2 IN (2026-11-29).** Every number marked
+> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); PHASES 1–3 IN (2026-11-29).** Every number marked
 > *first pass* is a placeholder for playtest. §8 lists the invariants it reverses; until a phase in
 > §10 lands, the rule in force is still the one in `CLAUDE.md`. §9 holds what is still open.
 
@@ -229,7 +229,7 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
 | A Banner is the only team-wide grant; relics are a team-wide axis | Nothing is team-wide |
 | Gems are a stat grant and a pip | Deleted |
 | Evolution at 5 Mastery pips | Evolution at three copies |
-| Mastery 10 masters the innate | Open (§9) |
+| Mastery 10 masters the innate | The sixth copy — the second triple — masters it (2026-11-29, per user direction) |
 | Moves: take-or-decline offer, replace-or-decline at `MOVE_CAP` | Learned automatically into a known list; `MOVE_CAP` is the loadout |
 | The level-up report carries exactly one decision kind | A report only |
 | Nothing recruits after a fight (2026-11-11) | A hero fight pays a copy |
@@ -245,9 +245,9 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
 ## 9. Open
 
 - **Copies needed for the Evolution** — 3 *first pass*; more if supply makes Evolutions common.
-- **The mastered innate** lost its home at the tenth pip: a fourth copy, a Mythic item, or deleted.
+- ~~**The mastered innate**~~ — DECIDED 2026-11-29, per user direction: the second triple (six copies).
 - **Item supply against seat caps** — ~16 items a run vs 2/4/6/8; one dial.
-- **Hero fights an act** and how many Doodle fights stay as breathers.
+- ~~**Hero fights an act**~~ — DECIDED 2026-11-29, per user direction: rows 2, 4 and 6 (three an act); the opener stays a Doodle breather.
 - **The hero-fight party size** (4 *first pass*) and a new hero's arrival level (par *first pass*).
 - **The MVP's +50% XP** — keep or cut.
 - **The Camp's third door** now that Gems and Gear are gone.
@@ -282,8 +282,29 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
    Dismiss is reserve-only, takes two taps, loses the hero's gear, and bars it from the Recruit node.
    *Not yet:* a reserve hero that arrives with its Evolution pips evolves when seated (the level-up
    report's catch-all), not in the reserve.
-3. **Copies**: hero fights with a type pick, the copy after, the copy node, the triple Evolution;
-   cut the Elite/Skirmish, the Recruit node and Mastery pips.
+3. **Copies** — **IN (2026-11-29)**: hero fights with a type pick, the copy after, the copy node,
+   the triple Evolution; cut the Elite/Skirmish, the Recruit node and Mastery pips.
+   - **The map**: rows 2, 4 and 6 are hero fights (`skirmish` nodes, one tile each); the opener stays
+     Doodles; no Elite, Battle or Recruit tile is rolled (the types stay, so old saves resolve).
+   - **The type pick**: entering a hero fight raises *Choose Your Foes* — three types in chart order,
+     fixed by the map (`heroFightTypes`): one the player fields, one of the Location's, one from any
+     type. The tile's tap card previews the three. The party is drawn from heroes of the type picked,
+     **the player's own included** — a held hero's copy is how it reaches three. Act 1's are 2v2.
+   - **The copy**: a won hero fight raises *Take a Copy* after the level report (`copyPick`), one of
+     the heroes beaten. A new hero joins at par with the moves it fought with (a seat, else the
+     reserve); a held one merges — copies counted, its moves learned, XP caught up to par
+     (`run/copies.ts takeCopies`). Hero fights drop no item and no Gem now.
+   - **The copy node** (`copyReward`) takes the Recruit's seat and weight, guaranteed in Act 1's first
+     reward row: two copies of one hero of a type the player fields.
+   - **The triple**: `RosterEntry.copies` gates the Evolution at 3 and the mastered innate at 6 (the
+     curse's Turn and its mastered form likewise). Enemies and old saves read copies off their pips
+     (`copiesForMastery`). The cards wear six copy pips, Evolve and Master marked.
+   - *Left for phase 4:* Gems still place a stat and count toward a ten-Gem limit a hero, but open
+     nothing; the Elite's code stays for old saves. *Kept on purpose:* the Recruit node screen,
+     which the tutorial's scripted road still teaches with — re-author that lesson around copies.
+   - Measured (sim, 60 runs, greedy pilot — directional): ~2.6 Evolutions and ~6.5 fight copies a
+     run; full-clear 15.0 → 11.7%, every death now at a hero fight, which replaced two Doodle
+     breathers an act at the player's par.
 4. **Seats**: items into seats, caps by act, the Hoard; cut sockets, absorption, merges, Gems, Boons,
    Banners, the Mana Well, the Ley Line, the Forge.
 5. **Potions out**, triggered items in; Drake's Hoard re-authored.

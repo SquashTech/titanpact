@@ -1,13 +1,14 @@
 // Who an account owns, and the ids a recruit takes. A hero joins a run at the Recruit node
 // (run/recruitNode.ts) or through an event (run/events.ts); a run reads every hero, owned or not.
 
-import type { RunState } from './state';
+import { heldEntries, type RunState } from './state';
 
 /** A rosterId that doesn't collide even when the same heroId is acquired more than once. */
 export function freshRosterId(run: RunState, heroId: string): string {
-  if (!run.roster.some((r) => r.rosterId === heroId)) return heroId;
+  const held = heldEntries(run);
+  if (!held.some((r) => r.rosterId === heroId)) return heroId;
   let n = 2;
-  while (run.roster.some((r) => r.rosterId === `${heroId}-${n}`)) n++;
+  while (held.some((r) => r.rosterId === `${heroId}-${n}`)) n++;
   return `${heroId}-${n}`;
 }
 

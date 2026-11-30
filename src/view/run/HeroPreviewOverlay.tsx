@@ -207,7 +207,7 @@ export function HeroPreviewOverlay({ hero, entry, equipmentLookup, relicIds = []
           name={hero.name}
           level={levelOf(entry)}
           types={types}
-          mastery={entry.mastery}
+          copies={entry.copies}
           badges={
             <>
               {evolved.map((path) => (

@@ -136,6 +136,12 @@ export type RunScreen =
   | { kind: 'patronCapstone'; candidates: readonly string[]; next: RunScreen }
   /** Which event this node is gets rolled ONCE at node-select time; `seed` fixes what its options hold. */
   | { kind: 'event'; nodeId: string; eventId: string; seed: number; settled?: boolean }
+  /** A hero fight's tile, entered: which enemy type to fight (run/encounters.ts heroFightTypes, fixed by the map). */
+  | { kind: 'heroFightPick'; nodeId: string; settled?: boolean }
+  /** A won hero fight's pay: one copy of a hero beaten (run/copies.ts). `candidates` are the beaten heroes and what they knew. */
+  | { kind: 'copyPick'; candidates: readonly CopyCandidate[]; next: RunScreen; settled?: boolean }
+  /** The copy node: two copies of one hero, `seed` fixing which. */
+  | { kind: 'copyNode'; nodeId: string; seed: number; settled?: boolean }
   /** A Recruit (run/recruitNode.ts): `seed` fixes the types on offer and who answers; `pickedType` is set once one is chosen. */
   | { kind: 'recruitNode'; nodeId: string; seed: number; pickedType?: TypeId; settled?: boolean }
   /** What the fight just did to the roster. `taken` is who has already taken a schedule entry this report; `asking` the replace-or-decline still open. */
@@ -148,6 +154,12 @@ export type RunScreen =
   | { kind: 'runFailed' };
 
 export type RunScreenKind = RunScreen['kind'];
+
+/** A beaten hero a copy can be taken of, with the moves it fought with. */
+export interface CopyCandidate {
+  heroId: string;
+  moveIds: readonly string[];
+}
 
 export interface ScrollProgress {
   remaining: number;
@@ -200,6 +212,9 @@ const RESUMABLE: ReadonlySet<RunScreenKind> = new Set<RunScreenKind>([
   'levelUp',
   'guardianBanner',
   'recruitNode',
+  'heroFightPick',
+  'copyPick',
+  'copyNode',
   'champions',
 ]);
 
@@ -374,8 +389,8 @@ function decodePlan(value: unknown, ctx: Ctx): GemPlan {
   reject('scrolls.plan is unknown');
 }
 
-const NODE_SCREENS = ['manaWell', 'blessingShrine', 'forge', 'leyLine', 'rest'] as const;
-const SEEDED_NODE_SCREENS = ['boonNode', 'mentorNode', 'tutorNode', 'academyNode'] as const;
+const NODE_SCREENS = ['manaWell', 'blessingShrine', 'forge', 'leyLine', 'rest', 'heroFightPick'] as const;
+const SEEDED_NODE_SCREENS = ['boonNode', 'mentorNode', 'tutorNode', 'academyNode', 'copyNode'] as const;
 const PASS_THROUGH = ['pactSeal', 'blessing', 'actIntro', 'map', 'champions'] as const;
 
 function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
@@ -488,6 +503,16 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
     }
     case 'eliteBoon':
       return { kind, seed: int(raw.seed, 'eliteBoon.seed'), next: next(), ...settled(raw) };
+    case 'copyPick': {
+      if (!Array.isArray(raw.candidates)) reject('copyPick.candidates is not a list');
+      const candidates = (raw.candidates as unknown[]).map((c, i) => {
+        if (!isObject(c)) reject(`copyPick.candidates[${i}] is not an object`);
+        heroId(c.heroId, ctx, `copyPick.candidates[${i}].heroId`);
+        if (!isStringArray(c.moveIds) || !c.moveIds.every((id) => ctx.index.moveIds.has(id))) reject(`copyPick.candidates[${i}].moveIds names unknown moves`);
+        return { heroId: c.heroId as string, moveIds: [...(c.moveIds as string[])] };
+      });
+      return { kind, candidates, next: next(), ...settled(raw) };
+    }
     case 'itemWho':
       return { kind, itemId: itemId(raw.itemId, ctx, 'itemWho.itemId'), next: next(), ...settled(raw) };
     case 'scrolls': {
