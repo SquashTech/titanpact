@@ -115,14 +115,13 @@ function applyLoadout(entry: RosterEntry, hero: HeroLookup[string], loadout: Ene
   const draw = drawFrom(rng);
   let next = entry;
   if (loadout.gear) {
-    // Rolled to fit the wearer — the contract keeps it (docs/gear-absorption.md §7). A second of
-    // a family would merge on a hero, so a repeat is rerolled, and dropped if it keeps repeating.
+    // Rolled to fit the wearer; a repeat is rerolled, and dropped if it keeps repeating.
     const families = new Set<string>();
     for (let i = 0; i < (loadout.gearCount ?? 1); i++) {
       for (let attempt = 0; attempt < 5; attempt++) {
         const item = rollFittingGear(hero.baseStats, rosterEntryTypes(hero, entry), loadout.gear, draw.random);
-        if (!item || families.has(item.familyId ?? item.id)) continue;
-        families.add(item.familyId ?? item.id);
+        if (!item || families.has(item.id)) continue;
+        families.add(item.id);
         next = { ...next, equipment: equipItem(next.equipment, item.id) };
         break;
       }

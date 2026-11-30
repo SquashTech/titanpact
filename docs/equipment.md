@@ -1,5 +1,9 @@
 # equipment.md
 
+> **Superseded for the drop pool (2026-11-30, per user direction, `docs/seats-and-copies.md` phase 6)**:
+> what drops is the named catalog (`data/itemCatalog.ts`), one item at one rarity, and the random
+> enchant is cut. The family ladder below stays in the lookup for old saves, the Trials and the patrons.
+
 > **Read with `docs/gear-absorption.md` (2026-09-15, per user direction).** Gear is absorbed on
 > receipt and never comes off: there is no bag, no carry, no Roster gear board and no later sale;
 > merging is `mergeIntoHeld` on the who-screen (any tier, the held enchant surviving, no act

@@ -26,16 +26,19 @@ const ENCHANT_ART = byName(
   import.meta.glob<string>('../../../art/equipment/enchants/*.png', { eager: true, query: '?url', import: 'default' })
 );
 
+/** A catalog item's own sprite, else its kind's, tinted to its element where that sprite exists. */
 export function equipmentArt(item: EquipmentDefinition): string | undefined {
-  const { base, enchantId } = parseEquipmentId(item.id);
+  const { base, enchantId: parsed } = parseEquipmentId(item.id);
+  const enchantId = item.look ?? parsed;
   const family = item.familyId ?? base;
-  return (enchantId ? ENCHANTED_ART[`${enchantId}/${family}`] : undefined) ?? ITEM_ART[family];
+  return ITEM_ART[item.id] ?? (enchantId ? ENCHANTED_ART[`${enchantId}/${family}`] : undefined) ?? ITEM_ART[family];
 }
 
-/** True when the item's enchant is drawn into its sprite, so no gem is needed to say it. */
+/** True when the item's element is drawn into its sprite, so no gem is needed to say it. */
 export function hasEnchantedArt(item: EquipmentDefinition): boolean {
-  const { base, enchantId } = parseEquipmentId(item.id);
-  return !!enchantId && !!ENCHANTED_ART[`${enchantId}/${item.familyId ?? base}`];
+  const { base, enchantId: parsed } = parseEquipmentId(item.id);
+  const enchantId = item.look ?? parsed;
+  return !!enchantId && !ITEM_ART[item.id] && !!ENCHANTED_ART[`${enchantId}/${item.familyId ?? base}`];
 }
 
 export function enchantArt(enchantId: EnchantmentId): string | undefined {

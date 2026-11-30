@@ -73,20 +73,21 @@ export function slotBoxes(loadout: EquipmentLoadout, capacity: number): (string 
   return boxes;
 }
 
-/**
- * The element an enchant feeds, or null for a plain item. Read off the id rather than off the
- * granted Force status: an enchant IS the third segment of the id (`sword.epic.blazing`), while a
- * Unique may grant a Force without being enchanted.
- */
+/** An item's element look (a catalog item's, or an old enchant), never read off a granted Force. */
+function lookOf(item: EquipmentDefinition) {
+  return item.look ?? item.enchantId ?? parseEquipmentId(item.id).enchantId;
+}
+
+/** The element an item is bound to, or null for a plain item. */
 export function enchantTypeOf(item: EquipmentDefinition | null): string | null {
   if (!item) return null;
-  const { enchantId } = parseEquipmentId(item.id);
+  const enchantId = lookOf(item);
   return enchantId ? (ENCHANTMENTS[enchantId] ?? null) : null;
 }
 
 /** The enchant's gem in the box's corner, or the element glyph where no gem is drawn. */
 function EnchantMark({ item, type }: { item: EquipmentDefinition; type: string }) {
-  const { enchantId } = parseEquipmentId(item.id);
+  const enchantId = lookOf(item);
   const art = enchantId ? enchantArt(enchantId) : undefined;
   if (art) {
     return (

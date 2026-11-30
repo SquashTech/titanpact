@@ -2,7 +2,7 @@
 // the hero) so termination strips it. Owns the rarity budget and the act-scaled drop
 // curve (docs/progression.md).
 
-import type { PassiveId, StatKey, StatusGrant } from '../engine/content';
+import type { PassiveId, StatKey, StatusGrant, TypeId } from '../engine/content';
 import { isValidFlatStatGrant } from '../engine/content';
 import type { StatModifiers } from '../engine/state';
 import { mergeStatMods } from './statMods';
@@ -24,6 +24,10 @@ export interface EquipmentDefinition {
   familyId?: EquipmentFamilyId;
   /** The bound element, if any. Uniques carry this too — they are enchantable, just not upgradeable. */
   enchantId?: EnchantmentId;
+  /** A catalog item's element tint on its sprite; art only (data/itemCatalog.ts). */
+  look?: EnchantmentId;
+  /** Offered only while a held hero fields this type (data/itemCatalog.ts). */
+  requiresType?: TypeId;
 }
 
 // --- Families, tiers and enchantments (docs/equipment.md) ---
@@ -436,7 +440,12 @@ export function rarityWeightsFor(actNumber: number, source: LootSource = 'standa
 /** Act-1 standard odds — the default, so an un-threaded call site is conservative. */
 export const RARITY_DROP_WEIGHTS: Record<EquipmentRarity, number> = rarityWeightsFor(1, 'standard');
 
-/** Weighted sample of `count` distinct items. Zero-weight rarities are filtered out (not left in at 0 — float drift); the unfiltered pool is the fallback only if the filter empties it. `random` is the seeded generators' hook. */
+/**
+ * Weighted sample of `count` distinct items. A rarity's weight is shared among the items of it in
+ * the pool, so the curve reads as rarity odds however many items each rarity holds. Zero-weight
+ * rarities are filtered out (not left in at 0 — float drift); the unfiltered pool is the fallback
+ * only if the filter empties it. `random` is the seeded generators' hook.
+ */
 export function pickWeightedEquipment(
   pool: readonly EquipmentDefinition[],
   count: number,
@@ -446,12 +455,15 @@ export function pickWeightedEquipment(
   const eligible = pool.filter((item) => weights[item.rarity] > 0);
   const remaining = eligible.length > 0 ? eligible : [...pool];
   const picked: EquipmentDefinition[] = [];
+  const held: Partial<Record<EquipmentRarity, number>> = {};
+  for (const item of remaining) held[item.rarity] = (held[item.rarity] ?? 0) + 1;
+  const weightOf = (item: EquipmentDefinition) => weights[item.rarity] / (held[item.rarity] ?? 1);
   while (picked.length < Math.min(count, remaining.length)) {
-    const total = remaining.reduce((sum, item) => sum + weights[item.rarity], 0);
+    const total = remaining.reduce((sum, item) => sum + weightOf(item), 0);
     let roll = random() * total;
     let index = remaining.length - 1;
     for (let i = 0; i < remaining.length; i++) {
-      roll -= weights[remaining[i].rarity];
+      roll -= weightOf(remaining[i]);
       if (roll <= 0) {
         index = i;
         break;

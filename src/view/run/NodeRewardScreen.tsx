@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { playSfx } from '../../audio/sfx';
 import type { RunState } from '../../run/state';
-import { HOARD_TAKE, rollHoard, rollTreasure } from '../../run/treasure';
+import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../run/treasure';
+import { rosterHeroes } from '../../data/content';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import { seededRandom } from '../shared/seededRandom';
 import { ItemCounter } from './ItemCounter';
@@ -43,7 +44,7 @@ interface Props {
 
 /** Treasure (docs/seats-and-copies.md §4), met on the road: a chest that flashes and swings open on three pieces, one of them taken. */
 export function NodeRewardScreen({ run, onContinue, seed, taken, onTaken }: Props) {
-  const [itemIds] = useState(() => rollTreasure(run.actNumber, seededRandom(seed, 'treasure')));
+  const [itemIds] = useState(() => rollTreasure(run.actNumber, seededRandom(seed, 'treasure'), heldTypes(run, rosterHeroes)));
   const [phase, setPhase] = useState<'road' | 'flash' | 'burst' | 'open'>(() => (prefersReducedMotion() || taken.length > 0 ? 'open' : 'road'));
 
   // One timer a phase, so a tap that skips ahead re-times everything after it.
@@ -93,6 +94,6 @@ export function NodeRewardScreen({ run, onContinue, seed, taken, onTaken }: Prop
 
 /** The Hoard after a Guardian: four pieces at the act's top rarities, two taken. */
 export function HoardScreen({ run, seed, taken, onTaken, onContinue }: Omit<Props, 'nodeType'>) {
-  const [itemIds] = useState(() => rollHoard(run.actNumber, seededRandom(seed, 'hoard')));
+  const [itemIds] = useState(() => rollHoard(run.actNumber, seededRandom(seed, 'hoard'), heldTypes(run, rosterHeroes)));
   return <ItemCounter run={run} itemIds={itemIds} take={HOARD_TAKE} title="The Hoard" eyebrow="The Guardian's" icon={mapNodeIcon('boss')} color="#d9a441" hoard taken={taken} onTaken={onTaken} onContinue={onContinue} />;
 }

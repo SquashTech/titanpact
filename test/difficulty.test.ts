@@ -22,8 +22,7 @@ import { appendFinalEnemy, generateEncounter, generateSpawnEncounter } from '../
 import { MOVE_CAP } from '../src/run/progression';
 import { MASTERY_EVOLUTION, masteryForAct } from '../src/run/mastery';
 import { heroes } from '../src/data/heroes';
-import { equipment, familyFitsHero, rollFittingGear } from '../src/data/equipment';
-import { ENCHANTMENTS } from '../src/run/equipment';
+import { equipment, itemFitsHero, rollFittingGear } from '../src/data/equipment';
 import { enemies } from '../src/data/enemies';
 import { titanspawn } from '../src/data/titanspawn';
 import { locations } from '../src/data/locations';
@@ -196,13 +195,11 @@ test('difficulty: a loadout hands every enemy its item and passives', () => {
 });
 
 test('difficulty: an enemy wears gear that FITS it, and a contract keeps that piece (docs/gear-absorption.md §7)', () => {
-  // The family suits the offensive stat the hero swings with, and an enchant is a type it fields:
-  // the piece the player saw it wearing is the piece the contract arrives with, so it must be
-  // a piece the player would have chosen.
-  assert.ok(familyFitsHero('sword', heroes.cinderKnight.baseStats), 'a physical hero fits a Sword');
-  assert.ok(!familyFitsHero('staff', heroes.cinderKnight.baseStats), 'and not a Staff');
-  assert.ok(familyFitsHero('plate', heroes.cinderKnight.baseStats), 'a defensive family fits anyone');
-  assert.ok(familyFitsHero('crest', heroes.cinderKnight.baseStats), 'the Crest carries both and fits anyone');
+  // The item suits the offensive stat the hero swings with, and a typed item is a type it fields.
+  assert.ok(itemFitsHero(equipment.ironSword, heroes.cinderKnight.baseStats), 'a physical hero fits a Sword');
+  assert.ok(!itemFitsHero(equipment.oakStaff, heroes.cinderKnight.baseStats), 'and not a Staff');
+  assert.ok(itemFitsHero(equipment.chainShirt, heroes.cinderKnight.baseStats), 'a defensive piece fits anyone');
+  assert.ok(itemFitsHero(equipment.tinBadge, heroes.cinderKnight.baseStats), 'a piece carrying both fits anyone');
 
   const loadout = { gear: { common: 0, rare: 1, epic: 0, legendary: 0, mythic: 0 } } as const;
   for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -210,19 +207,16 @@ test('difficulty: an enemy wears gear that FITS it, and a contract keeps that pi
     for (const entry of run.roster) {
       const hero = heroes[entry.heroId];
       const item = equipment[entry.equipment[0]];
-      assert.ok(item?.familyId, `${entry.heroId} holds nothing`);
-      assert.ok(familyFitsHero(item.familyId!, hero.baseStats), `${entry.heroId} wears a ${item.name}`);
-      if (item.enchantId) assert.ok(hero.types.includes(ENCHANTMENTS[item.enchantId]), `${entry.heroId} wears an off-type ${item.name}`);
+      assert.ok(item, `${entry.heroId} holds nothing`);
+      assert.ok(itemFitsHero(item, hero.baseStats), `${entry.heroId} wears a ${item.name}`);
+      if (item.requiresType) assert.ok(hero.types.includes(item.requiresType), `${entry.heroId} wears an off-type ${item.name}`);
     }
   }
-
-  // Forced enchant: with the roll pinned high the piece is enchanted, and always in the hero's own type.
-  let calls = 0;
-  const always = () => (calls++ === 0 ? 0.5 : 0);
-  for (let i = 0; i < 20; i++) {
-    calls = 0;
-    const item = rollFittingGear(heroes.cinderKnight.baseStats, heroes.cinderKnight.types, loadout.gear, always)!;
-    assert.ok(item.enchantId && heroes.cinderKnight.types.includes(ENCHANTMENTS[item.enchantId]), item.name);
+  let seed = 3;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 200; i++) {
+    const item = rollFittingGear(heroes.cinderKnight.baseStats, heroes.cinderKnight.types, { common: 1, rare: 1, epic: 0, legendary: 0, mythic: 0 }, random)!;
+    assert.ok(!item.requiresType || heroes.cinderKnight.types.includes(item.requiresType), item.name);
   }
 });
 

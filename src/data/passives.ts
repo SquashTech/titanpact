@@ -237,6 +237,150 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'manaGrant', target: 'self', amount: { kind: 'percentMaxMana', value: 0.4 }, capped: true },
     },
   },
+  // The item catalog's own cards (docs/seats-and-copies.md §10 phase 6): verbs no innate owns.
+  oakenGuard: {
+    id: 'oakenGuard',
+    name: 'Oaken Guard',
+    description: 'Gains Shield 15.',
+    reactive: { hook: 'DamageDealt', condition: { relativeTo: 'self' }, effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 15 } },
+  },
+  trophy: {
+    id: 'trophy',
+    name: 'Trophy',
+    description: 'Heals a fifth of its max HP.',
+    reactive: { hook: 'DamageDealt', condition: { relativeTo: 'self', subjectRole: 'source', finishingBlow: true }, effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.2 } } },
+  },
+  emberTouch: {
+    id: 'emberTouch',
+    name: 'Ember Touch',
+    description: 'Sets the target Burning, once a foe.',
+    reactive: { hook: 'DamageDealt', condition: { relativeTo: 'self', subjectRole: 'source' }, effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Burn', onlyIfAbsent: true }, oncePerTarget: true },
+  },
+  rimeNeedle: {
+    id: 'rimeNeedle',
+    name: 'Rime Needle',
+    description: 'Target loses SPD ▼.',
+    reactive: { hook: 'DamageDealt', condition: { relativeTo: 'self', subjectRole: 'source' }, effect: { kind: 'statDelta', target: 'triggerTarget', stat: 'speed', stages: -1 } },
+  },
+  bedroll: {
+    id: 'bedroll',
+    name: 'Bedroll',
+    description: 'Heals a fifth of its max HP.',
+    reactive: { hook: 'Rested', condition: { relativeTo: 'self' }, effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.2 } } },
+  },
+  sentryHorn: {
+    id: 'sentryHorn',
+    name: 'Sentry Horn',
+    description: 'Partner gains DEF ▲ and WIS ▲.',
+    reactive: { hook: 'SwitchedIn', condition: { relativeTo: 'self' }, effect: { kind: 'statDelta', target: 'ally', stat: ['defense', 'wisdom'], stages: 1 } },
+  },
+  fieldDressing: {
+    id: 'fieldDressing',
+    name: 'Field Dressing',
+    description: 'Heals a fifth of its max HP.',
+    reactive: { hook: 'SwitchedOut', condition: { relativeTo: 'self' }, effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.2 } } },
+  },
+  mirrorShard: {
+    id: 'mirrorShard',
+    name: 'Mirror Shard',
+    description: 'The attacker loses ATK ▼ and INT ▼.',
+    reactive: { hook: 'DamageDealt', condition: { relativeTo: 'enemy', subjectRole: 'source', targetsOwner: true }, effect: { kind: 'statDelta', target: 'triggerSubject', stat: ['attack', 'intelligence'], stages: -1 } },
+  },
+  executioner: {
+    id: 'executioner',
+    name: 'Executioner',
+    description: 'Gains ATK ▲, INT ▲ and SPD ▲.',
+    reactive: { hook: 'DamageDealt', condition: { relativeTo: 'self', subjectRole: 'source', finishingBlow: true }, effect: { kind: 'statDelta', target: 'self', stat: ['attack', 'intelligence', 'speed'], stages: 1 } },
+  },
+  reaper: {
+    id: 'reaper',
+    name: 'Reaper',
+    description: 'Refills its Mana and gains SPD ▲.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source', finishingBlow: true },
+      effect: { kind: 'restoreMana', target: 'self' },
+      alsoEffect: { kind: 'statDelta', target: 'self', stat: 'speed', stages: 1 },
+    },
+  },
+  phoenixFeather: {
+    id: 'phoenixFeather',
+    name: 'Phoenix Feather',
+    description: 'Once a fight, when this hero falls under a quarter of its HP, it heals half its max HP.',
+    reactive: { oncePerFight: true, hook: 'HpChanged', condition: { relativeTo: 'self', crossesHpBelow: 0.25 }, effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.5 } } },
+  },
+  lastLight: {
+    id: 'lastLight',
+    name: 'Last Light',
+    description: 'The first time this hero would be knocked out each fight, it stands at 1 HP instead.',
+    enduresOnce: true,
+  },
+  breaker: {
+    id: 'breaker',
+    name: 'Breaker',
+    description: "This hero's hits go straight to HP, past any Shield.",
+    piercesShield: true,
+  },
+  anchored: {
+    id: 'anchored',
+    name: 'Anchored',
+    description: "This hero's stats can't be lowered.",
+    refusesStatDrops: true,
+  },
+  purified: {
+    id: 'purified',
+    name: 'Purified',
+    description: "No foe can lay a negative status on this hero.",
+    refusesAfflictions: true,
+  },
+  dragonscale: {
+    id: 'dragonscale',
+    name: 'Dragonscale',
+    description: 'At full HP, this hero takes 25% less damage.',
+    damageTakenModifier: { whileFullHp: true, amount: -0.25 },
+  },
+  outrun: {
+    id: 'outrun',
+    name: 'Outrun',
+    description: 'While this hero is the fastest on the field, +20 ATK and +20 INT.',
+    conditionalStatGrants: { requiresFastest: true, statGrants: { attack: 20, intelligence: 20 } },
+  },
+  butcher: {
+    id: 'butcher',
+    name: 'Butcher',
+    description: 'Hits on a Bleeding foe deal 25% more.',
+    damageModifier: { requiresTargetStatuses: ['Bleed'], amount: 0.25 },
+  },
+  kindler: {
+    id: 'kindler',
+    name: 'Kindler',
+    description: 'Hits on a Burning foe deal 25% more.',
+    damageModifier: { requiresTargetStatuses: ['Burn'], amount: 0.25 },
+  },
+  plagueMask: {
+    id: 'plagueMask',
+    name: 'Plague Mask',
+    description: "While this hero stands, neither it nor its partner can be Poisoned or made to Bleed.",
+    sideRefusesStatuses: ['Poison', 'Bleed'],
+  },
+  warDrum: {
+    id: 'warDrum',
+    name: 'Drumbeat',
+    description: 'Both foes lose 4% of their max HP.',
+    reactive: { hook: 'RoundEnded', condition: { relativeTo: 'self' }, effect: { kind: 'damage', target: 'activeEnemies', percentMaxHp: 0.04 } },
+  },
+  satchel: {
+    id: 'satchel',
+    name: 'Satchel',
+    description: 'Partner heals 5% of its max HP.',
+    reactive: { hook: 'RoundEnded', condition: { relativeTo: 'self' }, effect: { kind: 'heal', target: 'ally', amount: { kind: 'percentMaxHp', value: 0.05 } } },
+  },
+  everfull: {
+    id: 'everfull',
+    name: 'Everfull',
+    description: 'Gains 10 Mana.',
+    reactive: { hook: 'RoundEnded', condition: { relativeTo: 'self' }, effect: { kind: 'manaGrant', target: 'self', amount: { kind: 'flat', value: 10 }, capped: true } },
+  },
 };
 
 // --- Event-granted (events.ts grantPassive) ---
@@ -2934,8 +3078,11 @@ export const boonPassives: Record<string, PassiveDefinition> = { ...equipmentPas
  */
 export const AWAKENING_COST = 20;
 
-export const PASSIVE_ITEM_COST: Readonly<Record<string, number>> = Object.fromEntries(
-  [
+/** The strong item cards: a knockout refused, a whole class of harm refused, or a payout every round. */
+const STRONG_ITEM_CARDS = ['phoenixFeather', 'lastLight', 'anchored', 'purified', 'dragonscale', 'plagueMask', 'warDrum'];
+
+export const PASSIVE_ITEM_COST: Readonly<Record<string, number>> = Object.fromEntries([
+  ...[
     'sunder',
     'bloodthirst',
     'vengefulEmblem',
@@ -2953,5 +3100,24 @@ export const PASSIVE_ITEM_COST: Readonly<Record<string, number>> = Object.fromEn
     'rallyingStandard',
     'rally',
     'moonrise',
-  ].map((id) => [id, AWAKENING_COST])
-);
+    'imposingPresence',
+    'oakenGuard',
+    'trophy',
+    'emberTouch',
+    'rimeNeedle',
+    'bedroll',
+    'sentryHorn',
+    'fieldDressing',
+    'mirrorShard',
+    'executioner',
+    'reaper',
+    'breaker',
+    'outrun',
+    'butcher',
+    'kindler',
+    'satchel',
+    'everfull',
+    ...Object.values(FIELD_HERALD_NAMES).map((herald) => herald.id),
+  ].map((id) => [id, AWAKENING_COST] as const),
+  ...STRONG_ITEM_CARDS.map((id) => [id, 2 * AWAKENING_COST] as const),
+]);

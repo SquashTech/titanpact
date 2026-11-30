@@ -47,6 +47,6 @@ export function rollCampDoors(run: RunState, random: () => number = Math.random)
 }
 
 /** `count` pieces on the act's standard curve. */
-export function rollCampGear(actNumber: number, count: number, random: () => number = Math.random): string[] {
-  return rollEquipmentDrops(count, rarityWeightsFor(actNumber, 'standard'), undefined, random).map((item) => item.id);
+export function rollCampGear(actNumber: number, count: number, random: () => number = Math.random, fields?: ReadonlySet<string>): string[] {
+  return rollEquipmentDrops(count, rarityWeightsFor(actNumber, 'standard'), random, fields).map((item) => item.id);
 }

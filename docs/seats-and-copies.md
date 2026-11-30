@@ -255,8 +255,9 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
 - **Owed moves roll from the current band**: a hero levelled in the reserve past `midLevel` never
   learns its Early pool. Probably right; confirm in play.
 - **Classes and Patrons.**
-- **The item catalog** — a satisfying run wants ~100–150 items. Today's equipment passives, the Boon
-  pool, the Mythic Awakenings and the Banners are the first draft of it.
+- ~~**The item catalog**~~ — BUILT 2026-11-30 (phase 6): 124 named items, one rarity each.
+- **Rerolls as items** and **Charge / family items** (Riposte, Deep Breath, Whetstone…) — not in the
+  first catalog: both want a gate or a run-level verb the catalog doesn't have yet.
 
 ---
 
@@ -373,4 +374,47 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
      half-restore scaled down for being free; a second locket in one seat is a stat stick, since the
      card fires once a fight however many are held. Both are phase 6's catalog questions. The
      Bag's CSS in `styles.css` is dead and left for a session not holding that file.
-6. **The item catalog**, then play.
+6. **The item catalog** — **IN (2026-11-30)**, then play.
+   - **Shape, per user direction**: every item is **one named thing at one rarity** (Risk of Rain 2,
+     Slay the Spire) — the family ladder retires from the drop pool. **The random enchant is cut**;
+     an element lives on a **typed item**, as **Force, never a % buff** (per user direction), offered
+     only while a held hero fields that type (`requiresType`, `heldTypes`).
+   - **124 items** (`data/itemCatalog.ts`), every one spending `RARITY_BUDGET` exactly:
+     - **Common 33** — 19 stat sticks a Banner's chunk (the families' shapes, named: Iron Sword +30
+       Attack) and **14 charms**, one a type, Force 15 (Kindled Heart, Deepcurrent… the old type
+       Boons' names).
+     - **Rare 43** — 30 stats + one card: the old Awakenings and Boons (Bloodthirst, Sunder, Barbs,
+       Quickening…), the two lockets, eight new cards, seven stat pieces, the **Bulwark and Wellspring
+       Banners** as items, and the **eight field Heralds** as typed items (Ashen Brazier sets Scorched
+       Land on entering).
+     - **Epic 21**, **Legendary 15**, **Mythic 12** — bigger stats, two cards, or a strong card
+       priced at 40 (`STRONG_ITEM_CARDS`: a knockout refused, a class of harm refused, a payout
+       every round). The **Warcry Banner** is an Epic; the six Guardian Uniques are Mythics in the pool.
+   - **New cards** (`data/passives.ts`, all existing vocabulary): Oaken Guard (struck: Shield 15),
+     Trophy (takedown: heal a fifth), Ember Touch (the first hit on each foe Burns it), Rime Needle
+     (hit: SPD ▼), Bedroll (Rest: heal a fifth), Sentry Horn (enter: partner DEF ▲ WIS ▲), Field
+     Dressing (leave: heal a fifth), Mirror Shard (struck: the attacker ATK ▼ INT ▼), Executioner
+     (takedown: ATK ▲ INT ▲ SPD ▲), Reaper (takedown: Mana refilled, SPD ▲), Phoenix Feather (once,
+     under a quarter: heal half), Last Light (the first knockout refused at 1 HP), Breaker (hits pass
+     Shields), Anchored (stats can't be lowered), Purified (no foe's negative status lands), Dragonscale
+     (25% less at full HP), Outrun (fastest: +20 ATK +20 INT), Butcher / Kindler (+25% on the
+     Bleeding / Burning), Plague Mask (the pair can't be Poisoned or Bleed), Drumbeat (round end:
+     both foes lose 4%), Satchel (round end: partner heals 5%), Everfull (round end: +10 Mana).
+   - **Stacking**: two of one item add their stats and Force and fire their card twice a trigger, as
+     before; **a once-a-fight card held twice now fires as one bigger moment** (two Heart Lockets
+     heal two fifths) — the engine's `oncePerFight` reads stacks, which closes phase 5's stat-stick
+     flag.
+   - **The roll shares a rarity's odds among its items** (`pickWeightedEquipment`), so the act curve
+     still reads as rarity odds when one rarity holds 43 items and another 12.
+   - **Enemies** draw from the catalog too, fitted by the item's own stats (`itemFitsHero`) and a
+     typed item only of a type they field; no two of one item.
+   - **Kept on purpose**: the family ladder and its enchanted variants stay in the lookup — an old
+     save's seats, the Trials teambuilder (`CONSTRUCTED_ITEM_SLOTS`, families) and the patrons'
+     family steps still name them. Moving the Trials onto the catalog is a follow-up.
+   - **Art**: a catalog item draws its kind's sprite (the family's), tinted to its element where it
+     has one; the Uniques keep theirs. Bespoke sprites are a PixelLab pass for later.
+   - *Flagged, first pass:* every figure — Force 15 on a Common, the 40-point strong cards, Drumbeat's
+     4% — and the rarity counts. Rerolls and Charge / family items are not in it (§9).
+   - Measured (sim, 60 runs, greedy pilot, same seed as phase 5 — directional): no crash or stranded
+     state; full-clear 6.7 → 11.7%, acts 75 / 62 / 79 / 46%, the finale 70%; field sets 50 per 1000
+     player turns, the Heralds now arriving on items. The pilot still takes ~5.6 items a run.

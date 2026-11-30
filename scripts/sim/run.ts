@@ -24,7 +24,7 @@ import { statuses } from '../../src/data/statuses';
 import type { CombatEvent } from '../../src/engine/events';
 import { effectiveManaCost, getMaxMana, type CombatState } from '../../src/engine/state';
 import { campBundle, rollCampDoors, rollCampGear, type CampPiece } from '../../src/run/camp';
-import { HOARD_TAKE, rollHoard, rollTreasure } from '../../src/run/treasure';
+import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../src/run/treasure';
 import { anyMasteryEligible } from '../../src/run/mastery';
 
 import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
@@ -404,7 +404,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
         tally(record, run.actNumber, 'pactSeal');
         if (run.actNumber < TOTAL_ACTS) {
           run = advanceToNextAct(run, randomSeed(rng));
-          run = takeBestItem(run, rollHoard(run.actNumber, rng), record, 'hoard', HOARD_TAKE);
+          run = takeBestItem(run, rollHoard(run.actNumber, rng, heldTypes(run, rosterHeroes)), record, 'hoard', HOARD_TAKE);
           run = seatNextLocation(run, randomSeed(rng), locationPool(run.cycle));
           tally(record, run.actNumber, 'actIntro');
         }
@@ -778,7 +778,7 @@ function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: str
     case 'forgeReward':
     case 'leyLineReward':
     case 'passiveReward':
-      return takeBestItem(run, rollTreasure(run.actNumber, rng), record, 'node');
+      return takeBestItem(run, rollTreasure(run.actNumber, rng, heldTypes(run, rosterHeroes)), record, 'node');
     // The Mentor (acts 1-3): the act's XP onto one hero.
     case 'mentorReward':
       return resolveMentor(run, rng, record);
@@ -1038,7 +1038,7 @@ function resolveCampPiece(run: RunState, piece: CampPiece, locationId: string, r
     case 'gear': {
       // The pieces worth most to somebody.
       const gain = (id: string) => policy.bestReceiver(run, run.roster, equipment[id])?.gain ?? 0;
-      const taken = rollCampGear(act, piece.of, rng).filter((id) => equipment[id]).sort((a, b) => gain(b) - gain(a)).slice(0, piece.take);
+      const taken = rollCampGear(act, piece.of, rng, heldTypes(run, rosterHeroes)).filter((id) => equipment[id]).sort((a, b) => gain(b) - gain(a)).slice(0, piece.take);
       return taken.reduce((next, id) => resolveDrop(next, id, record, act, 'camp'), run);
     }
     case 'blessing':

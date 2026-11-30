@@ -366,7 +366,10 @@ don't silently override it.
 > (directional). **Phase 5 is IN (2026-11-30): the potions are gone** — the purse, the Bag, every
 > flask faucet and *leave it pays a flask*; their rescue is two Rare **lockets** in the drop pool, a
 > trigger in a seat (Heart Locket's Rally, Moon Locket's Moonrise), and Drake's Hoard is back on the
-> Rest (heals for the Mana it recovered).
+> Rest (heals for the Mana it recovered). **Phase 6 is IN (same day): the item catalog** — 124 named
+> items, one rarity each (`data/itemCatalog.ts`), per user direction; the random enchant is cut and an
+> element lives on a typed item as Force, offered only while a held hero fields it; a once-a-fight
+> card held twice fires as one bigger moment.
 
 ---
 

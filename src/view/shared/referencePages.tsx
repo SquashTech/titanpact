@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { TYPES, typeChart } from '../../data/typechart';
-import { equipment, EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT } from '../../data/equipment';
+import { equipment, EQUIPMENT_DROP_POOL } from '../../data/equipment';
 import type { TypeId } from '../../engine/content';
 import type { EquipmentDefinition, EquipmentRarity } from '../../run/equipment';
 import { RARITY_ORDER } from '../../run/equipment';
@@ -97,7 +97,7 @@ export function TypeDial() {
 // and the page is laid out as one shelf per tier.
 const EQUIPMENT_SHELVES = RARITY_ORDER.map((rarity) => ({
   rarity,
-  items: [...EQUIPMENT_DROP_POOL, ...UNIQUE_EQUIPMENT].filter((item) => item.rarity === rarity),
+  items: EQUIPMENT_DROP_POOL.filter((item) => item.rarity === rarity),
 })).filter((shelf) => shelf.items.length > 0);
 
 /**

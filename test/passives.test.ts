@@ -1283,6 +1283,20 @@ test('passives: Rally heals a fifth of max HP the first time its holder falls un
   assert.ok(!second.events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'rally'), 'once a fight');
 });
 
+test('passives: a once-a-fight card held twice fires as one bigger moment', () => {
+  const base = drakeFixture(372, 'rally');
+  const maxHp = getMaxHp(heroes.drake, base.combatants.a1);
+  const line = Math.ceil(maxHp / 2);
+  const a1 = base.combatants.a1;
+  const twice = { ...a1, currentHp: line + 1, passives: { ...a1.passives, rally: { ...a1.passives.rally, stacks: 2 } } };
+  const state: CombatState = { ...base, combatants: { ...base.combatants, a1: twice } };
+  const attack = heroes.ironWarden.moveIds.find((id) => (moves[id].basePower ?? 0) > 0)!;
+  const hit = resolveRound({ ...state, combatants: { ...state.combatants, b1: withFullPools(state.combatants.b1) } }, [{ kind: 'move', combatantId: 'b1', moveId: attack, declaredTarget: 'a1' }], config);
+  const heals = hit.events.filter((e) => e.type === 'HpChanged' && e.combatantId === 'a1' && e.newHp > e.previousHp);
+  const healed = heals.reduce((sum, e) => sum + (e.type === 'HpChanged' ? e.newHp - e.previousHp : 0), 0);
+  assert.strictEqual(healed, 2 * Math.round(maxHp * 0.2), 'two fifths');
+});
+
 test('passives: Moonrise gives back 40% of the pool at a round end under a quarter, once a fight', () => {
   const state = drakeFixture(370, 'moonrise');
   const maxMana = getMaxMana(heroes.drake, state.combatants.a1);

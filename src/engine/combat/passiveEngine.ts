@@ -641,7 +641,7 @@ export function resolvePassiveReactions(
           const held = working.combatants[ownerId]?.passives[instance.passiveId];
           const skip: ReadonlySet<string> = held?.touchedRound !== round ? new Set() : new Set(held.touchedIds ?? []);
           const touched = new Set<string>();
-          for (let i = 0; i < (reactive.oncePerFight ? 1 : instance.stacks); i++) {
+          for (let i = 0; i < instance.stacks; i++) {
             if (limit !== undefined && firesSoFar(working, ownerId, instance.passiveId) >= limit) break;
             if (reactive.chance !== undefined) {
               const roll = nextFloat(working.rngState);

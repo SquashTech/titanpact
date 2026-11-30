@@ -30,7 +30,9 @@ import {
   unenchantedIdOf,
   type EquipmentRarity,
 } from '../src/run/equipment';
-import { EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT } from '../src/data/equipment';
+import { EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT, rollEquipmentDrops } from '../src/data/equipment';
+import { ITEM_CATALOG } from '../src/data/itemCatalog';
+import { fieldEffects } from '../src/data/fieldEffects';
 
 const catalog = Object.values(equipment);
 const ACTS = [1, 2, 3, 4, 5];
@@ -51,7 +53,7 @@ test('equipment: every authored item spends its rarity budget exactly', () => {
   assert.deepStrictEqual(offenders, []);
 });
 
-test('equipment: every family exists at every tier, and only the lockets sit beside them', () => {
+test('equipment: the old family ladder stays in the lookup, every family at every tier', () => {
   for (const familyId of EQUIPMENT_FAMILIES) {
     for (const rarity of RARITY_ORDER) {
       const item = equipment[equipmentIdFor(familyId, rarity)];
@@ -60,8 +62,67 @@ test('equipment: every family exists at every tier, and only the lockets sit bes
       assert.strictEqual(item.rarity, rarity);
     }
   }
-  assert.deepStrictEqual(EQUIPMENT_DROP_POOL.filter((item) => !item.familyId).map((item) => item.id), ['heartLocket', 'moonLocket']);
-  assert.strictEqual(EQUIPMENT_DROP_POOL.length, EQUIPMENT_FAMILIES.length * RARITY_ORDER.length + 2);
+});
+
+// --- The catalog (docs/seats-and-copies.md §10 phase 6) ---
+
+test('equipment: the catalog is ~120 named items, each one name at one rarity, and it is the drop pool', () => {
+  assert.strictEqual(EQUIPMENT_DROP_POOL, ITEM_CATALOG);
+  assert.ok(ITEM_CATALOG.length >= 100 && ITEM_CATALOG.length <= 150, `${ITEM_CATALOG.length} items`);
+  assert.strictEqual(new Set(ITEM_CATALOG.map((item) => item.id)).size, ITEM_CATALOG.length, 'two items share an id');
+  assert.strictEqual(new Set(ITEM_CATALOG.map((item) => item.name)).size, ITEM_CATALOG.length, 'two items share a name');
+  for (const item of ITEM_CATALOG) {
+    assert.ok(!item.id.includes('.'), `${item.id} is a ladder id`);
+    assert.strictEqual(item.enchantId, undefined, `${item.id} carries a rolled enchant`);
+    assert.strictEqual(equipment[item.id], item, `${item.id} is not in the lookup`);
+  }
+  for (const rarity of RARITY_ORDER) assert.ok(ITEM_CATALOG.filter((item) => item.rarity === rarity).length >= 10, `too few ${rarity}`);
+});
+
+test('equipment: an element lives on a typed item as Force, one charm a type, and a field Herald on its own type', () => {
+  const charms = ITEM_CATALOG.filter((item) => item.requiresType && item.grantsStatusIds?.length);
+  assert.strictEqual(charms.length, 14);
+  for (const charm of charms) {
+    assert.deepStrictEqual(charm.grantsStatusIds!.map((g) => g.statusId), [`${charm.requiresType}Force`], charm.id);
+    assert.strictEqual(ENCHANTMENTS[charm.look!], charm.requiresType, `${charm.id} wears another element`);
+  }
+  const heralds = ITEM_CATALOG.filter((item) => item.requiresType && !item.grantsStatusIds);
+  assert.strictEqual(heralds.length, Object.keys(fieldEffects).filter((id) => id !== 'witheringGaze').length);
+  for (const herald of heralds) {
+    const passive = passives[herald.grantsPassiveIds![0]];
+    const effect = passive.reactive?.effect;
+    assert.ok(effect?.kind === 'setFieldEffect', herald.id);
+    if (effect?.kind === 'setFieldEffect') assert.strictEqual(fieldEffects[effect.fieldEffectId].flavorType, herald.requiresType, herald.id);
+  }
+  // No % damage term rides on a type: the element is Force (per user direction).
+  for (const item of ITEM_CATALOG) {
+    for (const id of item.grantsPassiveIds ?? []) assert.strictEqual(passives[id].damageModifier?.eventFieldEquals?.moveType, undefined, `${item.id} grants a typed %`);
+  }
+});
+
+test('equipment: a typed item is offered only while a held hero fields its type', () => {
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const weights = { common: 1, rare: 1, epic: 0, legendary: 0, mythic: 0 };
+  for (let i = 0; i < 200; i++) {
+    for (const item of rollEquipmentDrops(3, weights, random, new Set(['Fire']))) {
+      assert.ok(!item.requiresType || item.requiresType === 'Fire', `${item.id} offered to a Fire-only party`);
+    }
+  }
+  assert.ok(Array.from({ length: 200 }, () => rollEquipmentDrops(3, weights, random, new Set(['Fire']))).flat().some((item) => item.id === 'kindledHeart'));
+});
+
+test("equipment: a rarity's odds are shared among its items, however many it holds", () => {
+  let seed = 11;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const pool = [
+    { id: 'a', name: 'A', rarity: 'common' as const, statGrants: {} },
+    ...Array.from({ length: 9 }, (_, i) => ({ id: `r${i}`, name: `R${i}`, rarity: 'rare' as const, statGrants: {} })),
+  ];
+  let commons = 0;
+  const draws = 4000;
+  for (let i = 0; i < draws; i++) if (pickWeightedEquipment(pool, 1, { common: 50, rare: 50, epic: 0, legendary: 0, mythic: 0 }, random)[0].rarity === 'common') commons++;
+  assert.ok(Math.abs(commons / draws - 0.5) < 0.04, `common drawn ${commons / draws}`);
 });
 
 test('equipment: a tier upgrade never lowers a number — the monotonicity rule', () => {
@@ -186,14 +247,6 @@ test('equipment: a Unique is enchantable but has no ladder', () => {
     const enchanted = equipment[`${unique.id}.feral`];
     assert.ok(enchanted, `${unique.id} has no enchanted variant`);
     assert.deepStrictEqual(equipmentBudgetProblems(enchanted, PASSIVE_ITEM_COST), []);
-  }
-});
-
-test('equipment: the drop pool is unenchanted bases and the lockets only', () => {
-  // Leaving the variants in would make an enchanted item 14x commoner than a plain one.
-  for (const item of EQUIPMENT_DROP_POOL) {
-    assert.strictEqual(item.enchantId, undefined, `${item.id} is enchanted and must not be in the drop pool`);
-    assert.ok(item.familyId || item.id.endsWith('Locket'), `${item.id} has no family and must not be in the drop pool`);
   }
 });
 

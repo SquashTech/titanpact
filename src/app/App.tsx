@@ -289,9 +289,8 @@ function createTitanEyesTestRun(): RunState {
     const families = new Set<string>();
     for (let tries = 0; families.size < TEST_SEAT_ITEMS && tries < 40; tries++) {
       const item = rollEquipmentDrops(1, weights)[0];
-      const family = item.familyId ?? item.id;
-      if (!item || families.has(family)) continue;
-      families.add(family);
+      if (!item || families.has(item.id)) continue;
+      families.add(item.id);
       loadout = equipItem(loadout, item.id);
     }
     run = addRosterEntry(run, { ...entry, equipment: loadout });
