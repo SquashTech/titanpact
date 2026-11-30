@@ -2479,7 +2479,7 @@ export function FightScreen({
               ? leadsReady
                 ? '.bottom-action-battle'
                 : '.lead-formation .lead-stander.is-guided'
-              : '.switch-pick.is-guided:not(.is-staged), .switch-send.is-guided .plate-cta'
+              : '.switch-card.is-guided:not(.is-featured), .switch-send.is-guided .plate-cta'
           }
         />
       )}
@@ -2490,7 +2490,7 @@ export function FightScreen({
               ? '.rest-move, .bottom-action-rest'
               : guide.kind === 'switch'
                 ? switchOpen
-                  ? '.switch-pick.is-guided:not(.is-staged), .switch-send.is-guided .plate-cta'
+                  ? '.switch-card.is-guided:not(.is-featured), .switch-send.is-guided .plate-cta'
                   : '.bottom-action-switch'
                 : !showingTargetPanel
                   ? '.move-list .move-button.is-guided'

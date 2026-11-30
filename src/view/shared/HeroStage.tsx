@@ -9,6 +9,7 @@ import type { StatModifiers } from '../../engine/state';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { MoveDetailOverlay } from '../combat/MoveDetailOverlay';
 import { HeroPortrait } from './HeroPortrait';
+import { HeroCard } from './HeroCard';
 import { MoveButtonReplica } from './MoveTile';
 import { TypeBadge } from './TypeBadge';
 import { STAT_COLORS, STAT_LABELS, computeStatTotal, statFraction } from './StatBars';
@@ -253,19 +254,17 @@ export function StageCandidate({
   onSelect: () => void;
 }) {
   return (
-    <button
-      className={`draft-candidate${featured ? ' featured' : ''}${sealed ? ' chosen' : ''}`}
-      style={{ '--type-rgb': getTypeColorRgb(primaryType) } as CSSProperties}
+    <HeroCard
+      as="button"
+      heroId={heroId}
+      name={heroName}
+      type={primaryType}
+      featured={featured}
+      chosen={sealed}
+      size="sm"
+      className="draft-card"
       onClick={onSelect}
       aria-pressed={featured}
-    >
-      <HeroPortrait heroId={heroId} className="draft-candidate-portrait" />
-      <span className="draft-candidate-name">{heroName}</span>
-      {sealed && (
-        <span className="draft-candidate-seal" aria-hidden="true">
-          ✦
-        </span>
-      )}
-    </button>
+    />
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
@@ -13,6 +13,7 @@ import { PassiveDetailCard } from '../shared/PassiveDossier';
 import { PassiveGlyph } from '../shared/passiveIcons';
 import { overlayHost } from '../shared/overlayHost';
 import { PassiveText } from '../shared/PassiveText';
+import { CardMerge } from '../shared/CardMerge';
 
 interface Props {
   entry: RosterEntry;
@@ -34,13 +35,20 @@ export function MasteredInnateOverlay({ entry, turn = false, onClose }: Props) {
   const before = curse ? currentInnateOf(hero, { copies: entry.copies }) : innatePassiveOf(hero);
   const after = curse ? currentInnateOf(hero, entry) : masteredInnateFor(hero, entry);
 
+  // The sixth copy's echo of the merge plays first; a curse's Turn has its own.
+  const [echoing, setEchoing] = useState(!turn);
+
   useEffect(() => {
+    if (echoing) return;
     playSfx('seal.strike');
     playSfx('blessing', { delay: 0.3 });
-  }, []);
+  }, [echoing]);
 
   if (!after) return null;
   const type = curse ? curse.types[0] : hero.types[0];
+  if (echoing) {
+    return <CardMerge heroId={hero.id} name={hero.name} type={type} pathId={formIdFor(entry)} kind="master" word="Mastered!" onDone={() => setEchoing(false)} />;
+  }
   return createPortal(
     <div
       className="log-overlay moveoffer-overlay is-signature is-mastered"

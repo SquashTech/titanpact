@@ -45,7 +45,7 @@ export function LessonScreen({ screen, run, onRunChange, onDone, guided }: Lesso
         onlyRosterIds={current ? [current.to] : []}
         onDone={onDone}
       />
-      {guided && current && <GuideHand selector=".gem-screen .pick-card:not(.is-locked)" />}
+      {guided && current && <GuideHand selector=".gem-screen .pick-hero-card:not(.is-locked)" />}
     </>
   );
 }

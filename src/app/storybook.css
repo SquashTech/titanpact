@@ -704,66 +704,12 @@ button * { text-shadow: none !important; }
 /* A hero as a card (chosen 2026-11-30, per user direction, from art/concepts/draft-screen/): ink
    rim, the type's colour behind the figure, a white name plate; on stage it stands in an orange ring. */
 .draft-rail { gap: 8px; margin-bottom: 12px; padding: 0 10px; align-items: flex-end; }
-.draft-candidate,
-.draft-candidate.featured,
-.draft-candidate.chosen,
-.draft-candidate.chosen.featured {
-  gap: 0;
-  padding: 0 0 4px;
-  overflow: hidden;
-  opacity: 1;
-  border: 3px solid var(--ink);
-  border-image: none;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgb(var(--type-rgb)) 0 62%, #fffaf0 62%) padding-box;
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 var(--ink);
-  color: var(--ink);
-  transform: scale(0.92);
-  transform-origin: 50% 100%;
-  animation: draft-deal 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
-  animation-delay: calc(0.12s + var(--deal-i, 0) * 0.09s);
-}
-.draft-candidate::before,
-.draft-candidate.featured::after { display: none; }
-.draft-candidate:not(.featured):not(.chosen) { filter: saturate(0.6) brightness(1.02); }
-.draft-candidate.featured,
-.draft-candidate.chosen.featured {
-  transform: translateY(-4px);
-  border-color: #ff8a3d;
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 0 0 3px #fff, 0 0 0 6px #ff8a3d, 0 8px 0 #d36a1a;
-}
-.draft-candidate.chosen,
-.draft-candidate.chosen.featured { background: linear-gradient(180deg, rgb(var(--type-rgb)) 0 62%, #6cd69b 62%) padding-box; }
-.draft-candidate-portrait { width: 56px; height: 56px; margin-top: 2px; filter: drop-shadow(0 2px 0 rgba(43, 35, 64, 0.45)); }
-.draft-candidate-name { padding-top: 2px; font-size: 10px; font-weight: 900; color: var(--ink); }
-.draft-candidate.chosen .draft-candidate-name { color: #fff; text-shadow: 0 1px 0 #1d6a3e !important; }
-.draft-candidate-seal {
-  top: 3px;
-  right: 3px;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #6cd69b;
-  font-size: 0;
-  text-shadow: none;
-}
-.draft-candidate-seal::before { content: '✓'; font: 900 11px/1 system-ui, sans-serif; color: #fff; }
-.draft-candidate:nth-child(1) { --deal-i: 0; --deal-x: 150%; }
-.draft-candidate:nth-child(2) { --deal-i: 1; --deal-x: 50%; }
-.draft-candidate:nth-child(3) { --deal-i: 2; --deal-x: -50%; }
-.draft-candidate:nth-child(4) { --deal-i: 3; --deal-x: -150%; }
-/* Dealt off one stack at the rail's middle, each card spinning out to its place. */
-@keyframes draft-deal {
-  0% { translate: var(--deal-x, 0) 70px; rotate: -14deg; opacity: 0; }
-  30% { opacity: 1; }
-  100% { translate: 0 0; rotate: 0deg; opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .draft-candidate { animation: none; }
-}
+.draft-card { flex: 1 1 0; max-width: calc((100% - 24px) / 4); --hc-sprite: 56px; animation: hero-card-deal 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; animation-delay: calc(0.12s + var(--deal-i, 0) * 0.09s); }
+.draft-card:not(.is-featured):not(.is-chosen) .hero-card-face { filter: saturate(0.6) brightness(1.02); }
+.draft-card:nth-child(1) { --deal-i: 0; --deal-x: 150%; }
+.draft-card:nth-child(2) { --deal-i: 1; --deal-x: 50%; }
+.draft-card:nth-child(3) { --deal-i: 2; --deal-x: -50%; }
+.draft-card:nth-child(4) { --deal-i: 3; --deal-x: -150%; }
 
 /* The innate: a band in the passive's colour carrying its name in title lettering, the rule on paper. */
 .draft-innate {

@@ -38,6 +38,7 @@ import { MASTERY_CAP } from '../../run/mastery';
 import type { RosterEntry } from '../../run/state';
 import { MOVE_CAP, pathTypes, signatureIdFor } from '../../run/progression';
 import { HeroPortrait } from '../shared/HeroPortrait';
+import { HeroCard } from '../shared/HeroCard';
 import { TypeBadge } from '../shared/TypeBadge';
 import { ElementGlyph } from '../shared/elementIcons';
 import { MoveButtonReplica } from '../shared/MoveTile';
@@ -764,24 +765,30 @@ function PickView({ team, unlocked, onPick, onBack }: { team: Team; unlocked: Re
               const locked = !unlocked.has(hero.id);
               const taken = onTeam.has(hero.id);
               return (
-                <button key={hero.id} type="button" className={`cx-pick-card${locked ? ' is-locked' : ''}${taken ? ' is-taken' : ''}`} disabled={locked || taken} onClick={() => onPick(hero.id)}>
-                  {locked && (
-                    <span className="cx-lock" aria-label="Locked">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <rect x="5" y="11" width="14" height="10" rx="2" />
-                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                      </svg>
-                    </span>
-                  )}
-                  <HeroPortrait heroId={hero.id} className="cx-pick-portrait" />
-                  <span className="cx-pick-name">{hero.name}</span>
-                  <span className="cx-pick-types">
-                    {hero.types.map((t) => (
-                      <TypeBadge key={t} type={t} />
-                    ))}
-                  </span>
-                  {(locked || taken) && <span className="cx-pick-note">{locked ? `Win a run with ${hero.name}` : 'On this team'}</span>}
-                </button>
+                <HeroCard
+                  key={hero.id}
+                  as="button"
+                  heroId={hero.id}
+                  name={hero.name}
+                  type={hero.types[0]}
+                  size="sm"
+                  locked={locked}
+                  chosen={taken}
+                  disabled={locked || taken}
+                  className="cx-pick-hero"
+                  onClick={() => onPick(hero.id)}
+                  corner={
+                    locked ? (
+                      <span className="cx-lock" aria-label="Locked">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="5" y="11" width="14" height="10" rx="2" />
+                          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        </svg>
+                      </span>
+                    ) : undefined
+                  }
+                  below={locked ? <span className="cx-pick-note">Win a run with {hero.name}</span> : undefined}
+                />
               );
             })}
           </div>

@@ -94,7 +94,23 @@ Chosen 2026-11-24 from `art/concepts/vibrant/` over "jewel night":
   **A hero is a trading card** (2026-11-30, per user direction, from `art/concepts/draft-screen/`,
   over bubbly cards and coins): an ink rim, the type's colour behind the figure, a white name
   plate that turns green once chosen, the one on stage in an orange ring, dealt in off one stack.
-  Meant to become the universal way a hero is shown; in a run it will want health bars. **An innate
+  **It is now the one way a hero is shown in a picker or a list** (2026-11-30, per user direction,
+  from `art/concepts/hero-card/`): `HeroCard` (`src/view/shared/HeroCard.tsx`, one CSS block in
+  `heroCard.css`) backs every `HeroPickCard` screen, the draft, the Roster and its reserve, the
+  switch bench, the Collection and the Trials picker. **In a run, HP hangs under the card** with
+  the level on a blue medal at its head (Clash Royale style), over a bar in the plate or on the
+  seam; a downed hero's card drains to grey with the hero lying down and a red cross in the
+  corner. **A card does not count copies**: a pick says so only when it would merge (*Evolves!*,
+  *Masters!* as a shining badge, the card glowing), over gem pips, a count bar or a stacked pile.
+  **A hero won arrives as a card turned face up** with a shine across it — the copy and recruit
+  reveal, the Starfall's painted page turning over into the card, a fresh Collection card.
+  **The third copy is the Slam**, over a stack-and-burst and an orbit: the held card in the middle,
+  the other two slammed onto it one at a time (a felt thud each, the screen kicking), a bar
+  filling to green, then a white flash, a screen kick, rays and confetti, and the card bursts out
+  in gold with *Evolve!*; the flash opens on the path choice. It replaces the Evolution's
+  stir-crack-call awakening. **The sixth copy plays it at four-fifths size** with no flash or kick,
+  ending on *Mastered!* ahead of the mastered innate's card. The lead pick keeps its heroes
+  standing on the field (2026-11-28) rather than as cards. **An innate
   is a band** in the passive's colour carrying its name in title lettering, its rule on paper. **A
   stat chip** is a rimmed chip with dark lettering, since pale stat colours vanish on paper. **The
   commit plate is green** when nothing names its colour: gold read as a stock interface.

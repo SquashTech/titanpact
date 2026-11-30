@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import { classes } from '../../data/classes';
@@ -6,17 +6,14 @@ import { progressionTable } from '../../data/progression';
 import type { HeroDefinition } from '../../engine/content';
 import { seatCapForAct } from '../../run/equipment';
 import { chosenClass } from '../../run/classes';
-import { levelOf, xpProgress } from '../../run/growth';
+import { levelOf } from '../../run/growth';
 import { chosenEvolutionPaths, rosterEntryTypes, formIdFor } from '../../run/progression';
 import { dismissFromReserve, seatFromReserve, ROSTER_CAP, type RunState, type RosterEntry } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
-import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
-import { HeroPortrait } from '../shared/HeroPortrait';
-import { TypeBadge } from '../shared/TypeBadge';
+import { HeroCard } from '../shared/HeroCard';
 import { SeatPips } from '../shared/SeatPips';
-import { CopyPips } from '../shared/MasteryPips';
-import { WoundBar, entryHp } from '../shared/WoundBar';
+import { entryHp } from '../shared/WoundBar';
 import { BlessingMark } from '../shared/BlessingMark';
 import { playSfx } from '../../audio/sfx';
 import { MovesLoadoutOverlay } from './MovesLoadoutOverlay';
@@ -163,21 +160,20 @@ function ReserveCard({ entry, selected, onTap }: { entry: RosterEntry; selected:
   const hero = rosterHeroes[entry.heroId];
   const types = rosterEntryTypes(hero, entry);
   return (
-    <button
-      type="button"
-      className={`deck-reserve-card${selected ? ' is-selected' : ''}${entry.newMoveIds.length > 0 ? ' is-new' : ''}`}
-      style={{ '--hero-rgb': getTypeColorRgb(types[0]) } as CSSProperties}
+    <HeroCard
+      as="button"
+      heroId={hero.id}
+      name={hero.name}
+      type={types[0]}
+      pathId={formIdFor(entry)}
+      level={levelOf(entry)}
+      size="sm"
+      featured={selected}
+      className={`deck-reserve-hero${entry.newMoveIds.length > 0 ? ' is-new' : ''}`}
       data-sfx="none"
       onClick={onTap}
       aria-label={`${hero.name}, level ${levelOf(entry)}`}
-    >
-      <HeroPortrait heroId={hero.id} pathId={formIdFor(entry)} className="deck-reserve-figure" />
-      <span className="deck-reserve-level">
-        <small>Lv</small>
-        {levelOf(entry)}
-      </span>
-      <span className="deck-reserve-name">{hero.name}</span>
-    </button>
+    />
   );
 }
 
@@ -204,30 +200,24 @@ function RosterSheetCard({ hero, entry, relicIds, cap, onInspect, onMoves }: Car
   const formLine = [form, heroClass?.name.replace('Class - ', '')].filter(Boolean).join(' · ');
 
   return (
-    <div
-      className={`roster-sheet-card${entry.down ? ' is-down' : ''}`}
-      style={{ '--hero-color': getTypeColor(types[0]), '--hero-rgb': getTypeColorRgb(types[0]) } as CSSProperties}
-    >
-      <div className="roster-sheet-top">
-        <button type="button" className="roster-sheet-alcove" data-sfx="none" onClick={onInspect} aria-label={label}>
-          <HeroPortrait heroId={hero.id} pathId={formIdFor(entry)} className="roster-sheet-figure" />
-          <span className="roster-sheet-level">
-            <small>Lv</small>
-            {level}
-          </span>
-          <span className="roster-sheet-types">
-            {types.map((t) => (
-              <TypeBadge key={t} type={t} iconOnly />
-            ))}
-          </span>
-          {entry.down && <span className="roster-sheet-down">Down</span>}
-          {entry.blessed && <BlessingMark className="roster-sheet-blessing" />}
-          {/* The level's bar, laid along the alcove's floor. */}
-          <span className="roster-sheet-xp" aria-hidden="true">
-            <span style={{ width: `${Math.round(xpProgress(entry.xp) * 100)}%` }} />
-          </span>
-        </button>
-
+    <div className="roster-deck-card">
+      <HeroCard
+        as="button"
+        heroId={hero.id}
+        name={hero.name}
+        type={types[0]}
+        pathId={formIdFor(entry)}
+        level={level}
+        hp={maxHp > 0 ? hp / maxHp : 0}
+        down={entry.down}
+        className="roster-deck-hero"
+        data-sfx="none"
+        onClick={onInspect}
+        aria-label={label}
+        corner={entry.blessed ? <BlessingMark className="roster-deck-blessing" /> : undefined}
+        plate={formLine ? <span className="roster-deck-form">{formLine}</span> : undefined}
+      />
+      <div className="roster-deck-side">
         {onMoves && (
           <button
             type="button"
@@ -241,20 +231,10 @@ function RosterSheetCard({ hero, entry, relicIds, cap, onInspect, onMoves }: Car
             Moves
           </button>
         )}
-
         <div className="roster-sheet-seat">
           <SeatPips items={entry.equipment} cap={cap} />
         </div>
       </div>
-
-      <button type="button" className="roster-sheet-foot" data-sfx="none" onClick={onInspect} aria-label={label} tabIndex={-1}>
-        <span className="roster-sheet-ident">
-          <span className="roster-sheet-name">{hero.name}</span>
-          {formLine && <span className="roster-sheet-form">{formLine}</span>}
-        </span>
-        <WoundBar hp={hp} maxHp={maxHp} figure className="roster-sheet-hp" />
-        <CopyPips copies={entry.copies} marked className="roster-sheet-mastery" />
-      </button>
     </div>
   );
 }

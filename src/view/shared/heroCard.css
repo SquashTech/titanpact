@@ -1,0 +1,280 @@
+/* The hero card (HeroCard.tsx). */
+.hero-card {
+  --hc-ink: #2b2340;
+  --hc-sprite: 64px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hc-ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hero-card.is-sm { --hc-sprite: 48px; }
+.hero-card.is-lg { --hc-sprite: 96px; }
+.hero-card:not(.is-disabled):active { transform: scale(0.96); filter: none; }
+.hero-card.is-disabled { cursor: default; }
+
+.hero-card-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 3px solid var(--hc-ink);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgb(var(--type-rgb)) 0 64%, #fffaf0 64%) padding-box;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 var(--hc-ink);
+  aspect-ratio: 3 / 3.9;
+}
+.hero-card-art {
+  position: relative;
+  flex: 0 0 64%;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.35), transparent 62%);
+}
+.hero-card-portrait {
+  width: var(--hc-sprite);
+  height: var(--hc-sprite);
+  max-width: 92%;
+  max-height: 92%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(43, 35, 64, 0.45));
+}
+.hero-card-level {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--hc-ink);
+  border-radius: 7px;
+  background: #fff;
+  font: 900 11px/1 system-ui, sans-serif;
+  color: var(--hc-ink);
+}
+.hero-card-corner { position: absolute; right: 4px; top: 4px; display: flex; gap: 2px; }
+.hero-card-plate {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 0 5px 2px;
+}
+.hero-card-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--hc-ink);
+}
+.hero-card.is-sm .hero-card-name { font-size: 10.5px; }
+.hero-card.is-lg .hero-card-name { font-size: 15px; }
+
+.hero-card.is-featured { transform: translateY(-4px); }
+.hero-card.is-featured .hero-card-face {
+  border-color: #ff8a3d;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 0 0 3px #fff, 0 0 0 6px #ff8a3d, 0 8px 0 #d36a1a;
+}
+.hero-card.is-chosen .hero-card-face { background: linear-gradient(180deg, rgb(var(--type-rgb)) 0 64%, #6cd69b 64%) padding-box; }
+.hero-card.is-chosen .hero-card-name { color: #fff; text-shadow: 0 1px 0 #1d6a3e; }
+.hero-card-check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #6cd69b;
+}
+.hero-card-check::before { content: '✓'; font: 900 11px/1 system-ui, sans-serif; color: #fff; }
+.hero-card.is-locked .hero-card-face { filter: saturate(0.45) brightness(1.04); opacity: 0.78; }
+
+/* Down: the colour drains and the hero lies down; a red cross in the corner. */
+.hero-card.is-down .hero-card-face { background: linear-gradient(180deg, #9a96a3 0 64%, #e6e2da 64%) padding-box; }
+.hero-card.is-down .hero-card-portrait { rotate: -90deg; translate: 0 6px; filter: grayscale(1); opacity: 0.75; }
+.hero-card.is-down .hero-card-name { opacity: 0.7; }
+.hero-card-downmark {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--hc-ink);
+  border-radius: 50%;
+  background: #ff5a5a;
+}
+.hero-card-downmark::before,
+.hero-card-downmark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 3px;
+  border-radius: 2px;
+  background: #fff;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+.hero-card-downmark::after { rotate: -45deg; }
+
+/* HP hangs under the card, the level on a blue medal at its head. */
+.hero-card-hp { position: relative; display: flex; align-items: center; height: 12px; margin: 7px 3px 0; }
+.hero-card-hp.has-medal { margin-left: 9px; }
+.hero-card-medal {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-right: -8px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--hc-ink);
+  border-radius: 50%;
+  background: #3d8bff;
+  font: 900 11px/1 system-ui, sans-serif;
+  color: #fff;
+}
+.hero-card-hp-track {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid var(--hc-ink);
+  border-radius: 999px;
+  background: #3b3150;
+}
+.hero-card-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: #5fd27f;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  transition: width 0.4s ease-out;
+}
+.hero-card-hp.hp-mid .hero-card-hp-fill { background: #ffc94a; }
+.hero-card-hp.hp-low .hero-card-hp-fill { background: #ff5a5a; }
+
+/* A line under the card: what the tap does. */
+.hero-card-cta {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--hc-ink);
+}
+/* A pick that would merge: the line becomes a shining badge and the card glows. */
+.hero-card-cta.is-merge {
+  justify-self: center;
+  align-self: center;
+  padding: 2px 9px;
+  border: 2.5px solid var(--hc-ink);
+  border-radius: 999px;
+  background: linear-gradient(100deg, #ff8a3d 20%, #ffd76a 45%, #ff8a3d 70%);
+  background-size: 220% 100%;
+  color: #fff;
+  text-shadow: -1px 0 var(--hc-ink), 1px 0 var(--hc-ink), 0 -1px var(--hc-ink), 0 1.5px var(--hc-ink);
+  box-shadow: 0 3px 0 var(--hc-ink);
+  animation: hero-card-shine 1.8s linear infinite;
+}
+.hero-card.is-merging .hero-card-face { animation: hero-card-glow 1.6s ease-in-out infinite; }
+@keyframes hero-card-shine { to { background-position: -220% 0; } }
+@keyframes hero-card-glow {
+  0%, 100% { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 var(--hc-ink), 0 0 0 rgba(255, 196, 92, 0); }
+  50% { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 var(--hc-ink), 0 0 18px 4px rgba(255, 196, 92, 0.9); }
+}
+
+/* Dealt off one stack, each card spinning out to its place. */
+.hero-card.is-dealt {
+  animation: hero-card-deal 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  animation-delay: calc(0.1s + var(--deal-i, 0) * 0.08s);
+}
+@keyframes hero-card-deal {
+  0% { translate: var(--deal-x, 0) 70px; rotate: -14deg; opacity: 0; }
+  30% { opacity: 1; }
+  100% { translate: 0 0; rotate: 0deg; opacity: 1; }
+}
+
+/* A card arriving face down, turning over, a shine sweeping it. */
+.hero-card.is-revealing .hero-card-face { animation: hero-card-flip 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+.hero-card.is-revealing .hero-card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.9) 45%, rgba(255, 240, 180, 0.4) 52%, transparent 62%);
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: hero-card-foil 0.9s 0.5s ease-in-out both;
+}
+@keyframes hero-card-flip {
+  0% { transform: perspective(600px) rotateY(180deg) scale(0.7); filter: brightness(0.2); }
+  49% { filter: brightness(0.2); }
+  50% { filter: brightness(1.6); }
+  100% { transform: perspective(600px) rotateY(0deg) scale(1); filter: none; }
+}
+@keyframes hero-card-foil { from { background-position: 130% 0; } to { background-position: -70% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card.is-dealt,
+  .hero-card.is-revealing .hero-card-face,
+  .hero-card.is-revealing .hero-card-face::after,
+  .hero-card.is-merging .hero-card-face,
+  .hero-card-cta.is-merge { animation: none; }
+}
+
+/* In a pick grid: the column count sets the figure. */
+.pick-cols-2 > .pick-hero-card { --hc-sprite: 96px; justify-self: center; width: min(100%, 150px); }
+.pick-cols-3 > .pick-hero-card { --hc-sprite: 64px; }
+.pick-cols-2 > .pick-hero-card .hero-card-name { font-size: 14px; }
+.pick-grid.is-waking > .pick-hero-card { animation: pick-card-wake 0.4s var(--ease-spring) backwards; }
+.pick-grid.is-waking > .pick-hero-card:nth-child(2) { animation-delay: 55ms; }
+.pick-grid.is-waking > .pick-hero-card:nth-child(3) { animation-delay: 110ms; }
+.pick-grid.is-waking > .pick-hero-card:nth-child(4) { animation-delay: 165ms; }
+.pick-grid.is-waking > .pick-hero-card:nth-child(5) { animation-delay: 220ms; }
+.pick-grid.is-waking > .pick-hero-card:nth-child(6) { animation-delay: 275ms; }
+@media (prefers-reduced-motion: reduce) {
+  .draft-card { animation: none; }
+}
+
+/* The switch panel's bench: a hand of small cards, the matchup arrows on each corner. */
+.switch-bench > .switch-card { flex: 1 1 0; max-width: 92px; animation: hero-card-deal 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; animation-delay: calc(0.08s + var(--deal-i, 0) * 0.05s); }
+.switch-card-arrows { display: flex; gap: 1px; padding: 1px 2px; border: 2px solid var(--hc-ink); border-radius: 999px; background: #fff; }
+.switch-card .switch-pick-stamp { z-index: 2; top: 30%; left: 50%; right: auto; translate: -50% 0; rotate: -12deg; font-size: 10px; }
+
+/* The Roster: each seat is the hero's card with its Moves and items beside it. */
+.roster-deck-card { position: relative; display: flex; align-items: flex-start; gap: 6px; min-height: 0; padding: 0 2px; }
+.roster-deck-hero { flex: 0 0 96px; width: 96px; --hc-sprite: 64px; }
+.roster-deck-form { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; font-weight: 800; color: #675b78; }
+.roster-deck-side { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; gap: 6px; padding-bottom: 22px; }
+.roster-deck-side .roster-sheet-moves { position: relative; inset: auto; order: 2; margin-top: auto; padding: 5px 6px; border: 2.5px solid var(--hc-ink) !important; border-radius: 10px !important; background: #fffaf0 !important; color: var(--hc-ink) !important; box-shadow: 0 3px 0 var(--hc-ink) !important; }
+.roster-deck-blessing { width: 16px; height: 16px; }
+.deck-reserve-hero { flex: none; width: 68px; }
+.deck-reserve-hero.is-new::after { content: ''; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border: 2px solid var(--hc-ink); border-radius: 50%; background: #ff8a3d; }
+
+/* The Collection: owned heroes in colour, the rest faded with their price under them. */
+.coll-hero { width: 100%; }
+.coll-hero .coll-card-stars,
+.coll-hero .coll-card-price { justify-content: center; margin-top: 6px; text-shadow: none; }
+.coll-hero-new { padding: 1px 5px; border: 2px solid var(--hc-ink); border-radius: 999px; background: #ff8a3d; color: #fff; font-size: 9px; font-weight: 900; text-shadow: 0 1px 0 var(--hc-ink); }
+.cx-pick-hero .cx-pick-note { display: block; margin-top: 5px; font-size: 9px; font-weight: 800; white-space: normal; color: #675b78; }

@@ -26,31 +26,14 @@ import './copyScreens.css';
 
 const COPY_RGB = '155, 201, 255';
 
-/** The copies held toward the next milestone, and the ones this pick would add, glowing. */
-function CopyPips({ run, heroId, count }: { run: RunState; heroId: string; count: number }) {
-  const held = heldCopyOf(run, heroId)?.copies ?? 0;
-  const after = Math.min(held + count, COPIES_FOR_MASTERY);
-  const goal = held < COPIES_FOR_EVOLUTION ? COPIES_FOR_EVOLUTION : COPIES_FOR_MASTERY;
-  const from = goal === COPIES_FOR_EVOLUTION ? 0 : COPIES_FOR_EVOLUTION;
-  return (
-    <span className={`copy-pips${after >= goal ? ' is-complete' : ''}`} aria-hidden="true">
-      {Array.from({ length: goal - from }, (_, i) => {
-        const n = from + i + 1;
-        const state = n <= held ? ' is-held' : n <= after ? ' is-coming' : '';
-        return <span key={n} className={`copy-pip${state}`} style={{ '--i': i } as CSSProperties} />;
-      })}
-    </span>
-  );
-}
-
-/** What taking `count` copies of this hero would do, said on its card. */
-function copyCta(run: RunState, heroId: string, count: number): { cta: string; accent: boolean } {
+/** What taking `count` copies would do, said on the card only when it is a merge. */
+function copyCta(run: RunState, heroId: string, count: number): { cta: string | null; merge: boolean } {
   const held = heldCopyOf(run, heroId);
-  if (!held) return { cta: count > 1 ? `New ×${count}` : 'New', accent: false };
+  if (!held) return { cta: 'New', merge: false };
   const after = held.copies + count;
-  if (held.copies < COPIES_FOR_EVOLUTION && after >= COPIES_FOR_EVOLUTION) return { cta: 'Evolves!', accent: true };
-  if (held.copies < COPIES_FOR_MASTERY && after >= COPIES_FOR_MASTERY) return { cta: 'Masters!', accent: true };
-  return { cta: `${Math.min(after, COPIES_FOR_MASTERY)} copies`, accent: false };
+  if (held.copies < COPIES_FOR_EVOLUTION && after >= COPIES_FOR_EVOLUTION) return { cta: 'Evolves!', merge: true };
+  if (held.copies < COPIES_FOR_MASTERY && after >= COPIES_FOR_MASTERY) return { cta: 'Masters!', merge: true };
+  return { cta: null, merge: false };
 }
 
 /**
@@ -133,19 +116,18 @@ export function CopyPickScreen({ run, candidates, seed, onRunChange, onContinue 
         {offered.map((c) => {
           const hero = rosterHeroes[c.heroId];
           const entry = shownEntry(run, hero, c.moveIds, 1);
-          const { cta, accent } = copyCta(run, c.heroId, 1);
+          const { cta, merge } = copyCta(run, c.heroId, 1);
           return (
             <HeroPickCard
               key={c.heroId}
               hero={hero}
               entry={entry}
               cta={cta}
-              ctaClassName={accent ? 'is-accent is-milestone' : undefined}
-              className={accent ? 'is-milestone' : undefined}
-              detail={<CopyPips run={run} heroId={c.heroId} count={1} />}
+              ctaClassName={merge ? 'is-merge' : undefined}
+              className={merge ? 'is-merging' : undefined}
               onActivate={() => landing.take(c.heroId, c.moveIds, 1, seed)}
               onPreview={() => setPreview({ hero, entry })}
-              ariaLabel={`${hero.name} — ${cta}`}
+              ariaLabel={cta ? `${hero.name} — ${cta}` : hero.name}
             />
           );
         })}
@@ -179,7 +161,7 @@ export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeP
 
   const hero = heroId ? rosterHeroes[heroId] : null;
   const entry = hero ? shownEntry(run, hero, hero.moveIds, COPY_NODE_COPIES) : null;
-  const { cta, accent } = hero ? copyCta(run, hero.id, COPY_NODE_COPIES) : { cta: '', accent: false };
+  const { cta, merge } = hero ? copyCta(run, hero.id, COPY_NODE_COPIES) : { cta: null, merge: false };
   return (
     <div className="node-screen rite-screen recruit-node-screen copy-screen" style={{ '--rite-color': `rgb(${COPY_RGB})` } as CSSProperties}>
       <span className="node-sky" aria-hidden="true" />
@@ -193,12 +175,11 @@ export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeP
               hero={hero}
               entry={entry}
               cta={cta}
-              ctaClassName={accent ? 'is-accent is-milestone' : undefined}
-              className={accent ? 'is-milestone' : undefined}
-              detail={<CopyPips run={run} heroId={hero.id} count={COPY_NODE_COPIES} />}
+              ctaClassName={merge ? 'is-merge' : undefined}
+              className={merge ? 'is-merging' : undefined}
               onActivate={() => landing.take(hero.id, [], COPY_NODE_COPIES, seed)}
               onPreview={() => setPreview({ hero, entry })}
-              ariaLabel={`${hero.name} — ${cta}`}
+              ariaLabel={cta ? `${hero.name} — ${cta}` : hero.name}
             />
           </HeroPickGrid>
         </>

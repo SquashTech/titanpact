@@ -1,0 +1,178 @@
+/* The copy merge (CardMerge.tsx). Every keyframe is a share of one timeline; the TSX beats match it. */
+.card-merge {
+  --merge-time: 2.9s;
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: card-merge-kick var(--merge-time) linear both;
+}
+.card-merge.is-master { --merge-time: 2.3s; animation-name: card-merge-nudge; }
+.card-merge * { animation-duration: var(--merge-time); animation-fill-mode: both; animation-timing-function: linear; }
+
+.card-merge-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 236, 190, 0.95), rgba(251, 243, 223, 0.97) 60%);
+  animation-name: card-merge-veil;
+}
+.card-merge-rays {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 900px;
+  height: 900px;
+  margin: -450px;
+  opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 106, 0.6) 0 10deg, transparent 10deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 55%);
+  mask: radial-gradient(circle, #000 10%, transparent 55%);
+  animation-name: card-merge-rays;
+}
+.card-merge-stage { position: relative; width: 180px; aspect-ratio: 3 / 3.9; margin-top: -20px; animation-name: card-merge-stage; }
+.card-merge.is-master .card-merge-stage { scale: 0.8; }
+.card-merge-card { position: absolute !important; inset: 0 0 auto 0; width: 180px; pointer-events: none; --hc-sprite: 128px; }
+.card-merge-card .hero-card-name { font-size: 19px; }
+.card-merge-card.is-held { animation-name: card-merge-held; }
+.card-merge-card.is-first { animation-name: card-merge-slam-first; z-index: 1; }
+.card-merge-card.is-second { animation-name: card-merge-slam-second; z-index: 1; }
+.card-merge-card.is-result { opacity: 0; z-index: 2; animation-name: card-merge-pop; }
+.card-merge-card.is-result .hero-card-face {
+  box-shadow: 0 0 0 3px #ffd76a, 0 0 0 5px #2b2340, 0 7px 0 #2b2340, 0 0 30px 8px rgba(255, 215, 106, 0.8);
+}
+.card-merge-card.is-result .hero-card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 240, 180, 0.4) 52%, transparent 62%);
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: card-merge-foil var(--merge-time) linear both;
+}
+.card-merge-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -36px;
+  height: 20px;
+  overflow: hidden;
+  border: 3px solid #2b2340;
+  border-radius: 8px;
+  background: #3b3150;
+  animation-name: card-merge-bar;
+}
+.card-merge-fill { position: absolute; inset: 0 auto 0 0; width: 33.4%; background: #4fa8ff; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4); animation-name: card-merge-fill; }
+.card-merge-word {
+  position: absolute;
+  top: 17%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 42px;
+  font-weight: 900;
+  color: #ffd76a;
+  text-shadow: -2.5px 0 #2b2340, 2.5px 0 #2b2340, 0 -2.5px #2b2340, 0 2.5px #2b2340, 0 5px 0 #2b2340;
+  opacity: 0;
+  animation-name: card-merge-word;
+}
+.card-merge-bit {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border: 2px solid #2b2340;
+  border-radius: 4px;
+  background: hsl(var(--h) 90% 65%);
+  opacity: 0;
+  z-index: 3;
+  animation-name: card-merge-bit;
+}
+.card-merge-bit:nth-child(odd) { border-radius: 50%; }
+.card-merge-flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; animation-name: card-merge-flash; }
+.card-merge.is-master .card-merge-flash { display: none; }
+
+@keyframes card-merge-veil { 0% { opacity: 0; } 6%, 100% { opacity: 1; } }
+@keyframes card-merge-held {
+  0% { opacity: 0; scale: 0.6; }
+  6% { opacity: 1; scale: 1; }
+  44% { opacity: 1; scale: 1; filter: none; }
+  52% { opacity: 1; scale: 1.08; filter: drop-shadow(0 0 10px #fff); }
+  58% { opacity: 1; scale: 1.18; filter: drop-shadow(0 0 22px #fff) drop-shadow(0 0 8px #ffd76a); }
+  59%, 100% { opacity: 0; }
+}
+@keyframes card-merge-slam-first {
+  0%, 8% { opacity: 1; translate: 0 -720px; rotate: -8deg; }
+  17.9% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+  19.5% { opacity: 1; scale: 1.06 0.92; }
+  23%, 100% { opacity: 0; scale: 1; translate: 0 0; }
+}
+@keyframes card-merge-slam-second {
+  0%, 29% { opacity: 1; translate: 0 -980px; rotate: 8deg; }
+  40.7% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+  42.3% { opacity: 1; scale: 1.06 0.92; }
+  46%, 100% { opacity: 0; scale: 1; translate: 0 0; }
+}
+@keyframes card-merge-stage {
+  0%, 17.9% { translate: 0 0; }
+  19.5% { translate: 0 10px; }
+  22% { translate: 0 0; }
+  40.7% { translate: 0 0; }
+  42.3% { translate: 0 14px; }
+  45% { translate: 0 0; }
+  48% { translate: -4px 0; }
+  50% { translate: 5px 0; }
+  52% { translate: -6px 0; }
+  54% { translate: 6px 0; }
+  56% { translate: -7px 0; }
+  58.6%, 100% { translate: 0 0; }
+}
+@keyframes card-merge-fill {
+  0%, 17.9% { width: 33.4%; }
+  21% { width: 66.7%; }
+  40.7% { width: 66.7%; background: #4fa8ff; }
+  44%, 100% { width: 100%; background: #5fd27f; }
+}
+@keyframes card-merge-bar { 0% { opacity: 0; } 6%, 57% { opacity: 1; } 59%, 100% { opacity: 0; } }
+@keyframes card-merge-flash { 0%, 57% { opacity: 0; } 59.5% { opacity: 1; } 66%, 100% { opacity: 0; } }
+@keyframes card-merge-pop {
+  0%, 58.5% { opacity: 0; scale: 0.3; }
+  58.6% { opacity: 1; scale: 0.4; }
+  65% { scale: 1.22; }
+  70% { scale: 0.95; }
+  75%, 100% { opacity: 1; scale: 1; }
+}
+@keyframes card-merge-foil { 0%, 66% { background-position: 130% 0; } 92%, 100% { background-position: -70% 0; } }
+@keyframes card-merge-rays { 0%, 58.5% { opacity: 0; rotate: 0deg; } 62% { opacity: 1; } 100% { opacity: 0.85; rotate: 50deg; } }
+@keyframes card-merge-bit {
+  0%, 58.5% { opacity: 0; transform: rotate(var(--a)) translateX(0); }
+  60% { opacity: 1; }
+  82% { opacity: 1; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.5)) rotate(200deg); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.7)) translateY(50px) rotate(320deg); }
+}
+@keyframes card-merge-word { 0%, 64% { opacity: 0; scale: 2; } 70% { opacity: 1; scale: 0.9; } 74%, 100% { opacity: 1; scale: 1; } }
+@keyframes card-merge-kick {
+  0%, 17.9% { translate: 0 0; }
+  19% { translate: 0 4px; }
+  21%, 40.7% { translate: 0 0; }
+  42% { translate: -3px 6px; }
+  44%, 58.6% { translate: 0 0; }
+  60% { translate: -10px 7px; }
+  62% { translate: 9px -8px; }
+  64% { translate: -6px 4px; }
+  66% { translate: 4px -2px; }
+  69%, 100% { translate: 0 0; }
+}
+@keyframes card-merge-nudge {
+  0%, 17.9% { translate: 0 0; }
+  19% { translate: 0 3px; }
+  21%, 40.7% { translate: 0 0; }
+  42% { translate: 0 4px; }
+  44%, 100% { translate: 0 0; }
+}

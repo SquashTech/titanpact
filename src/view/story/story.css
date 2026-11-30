@@ -7,7 +7,8 @@
 }
 .move-button.is-unguided,
 .bottom-action.is-unguided,
-.switch-pick.is-unguided {
+.switch-pick.is-unguided,
+.switch-card.is-unguided {
   opacity: 0.35;
   pointer-events: none;
 }

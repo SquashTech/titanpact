@@ -6,6 +6,7 @@ import { STARFALL_PRICE } from '../../run/starShop';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
 import { HeroPortrait } from '../shared/HeroPortrait';
+import { HeroCard } from '../shared/HeroCard';
 import { HubGlyph } from '../shared/nodeIcons';
 import { TypeWheel, WHEEL_STEP_DEG, wheelRestDeg } from '../shared/TypeWheel';
 import { overlayHost } from '../shared/overlayHost';
@@ -164,6 +165,7 @@ export function StarfallScreen({ heroId, balanceBefore, onClose }: ScreenProps) 
     at(BEATS.reveal, () => {
       setPhase('reveal');
       playSfx('star.reveal');
+      playSfx('card.flip', { delay: 0.2 });
     });
     at(BEATS.settled, () => setSettled(true));
     return () => {
@@ -221,6 +223,8 @@ export function StarfallScreen({ heroId, balanceBefore, onClose }: ScreenProps) 
             <ElementGlyph type={type} />
           </span>
         </div>
+
+        {past('reveal') && <HeroCard heroId={hero.id} name={hero.name} type={type} size="lg" className="quill-card is-revealing" aria-hidden="true" />}
 
         <div className="quill-dial" aria-hidden="true">
           <div ref={wheelRef} className="quill-wheel" style={{ '--spin': '0deg', '--wheel-tint': getTypeColor(type) } as CSSProperties}>

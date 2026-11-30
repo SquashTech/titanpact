@@ -11,7 +11,7 @@ import type { RosterEntry, RunState } from '../../run/state';
 import { MoveDetailOverlay } from '../combat/MoveDetailOverlay';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { healCasterForEntry } from '../shared/healCaster';
-import { HeroPortrait } from '../shared/HeroPortrait';
+import { HeroCard } from '../shared/HeroCard';
 import { CopyPips } from '../shared/MasteryPips';
 import { MoveButtonReplica } from '../shared/MoveTile';
 import { passiveColor, PassiveGlyph } from '../shared/passiveIcons';
@@ -23,6 +23,8 @@ import './recruitNode.css';
 
 /** When the reveal is done and Continue may be pressed (ms). */
 const OATH_SETTLED_MS = 2600;
+/** When the card turns face up (ms), matched to recruitNode.css. */
+const OATH_FLIP_MS = 950;
 
 /**
  * A hero sworn to the pact (docs/guild-hall-overhaul.md §2): a sigil in its type's colour, a beam
@@ -41,8 +43,9 @@ export function RecruitOath({ run, entry, onContinue }: { run: RunState; entry: 
   useEffect(() => {
     playSfx('pact.bind');
     if (settled) return;
+    const flip = window.setTimeout(() => playSfx('card.flip'), OATH_FLIP_MS);
     const timer = window.setTimeout(() => setSettled(true), OATH_SETTLED_MS);
-    return () => window.clearTimeout(timer);
+    return () => [flip, timer].forEach(window.clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -63,7 +66,7 @@ export function RecruitOath({ run, entry, onContinue }: { run: RunState; entry: 
             <i />
           </span>
           <span className="recruit-oath-beam" />
-          <HeroPortrait heroId={hero.id} pathId={formIdFor(entry)} className="recruit-oath-hero" />
+          <HeroCard heroId={hero.id} name={hero.name} type={types[0]} pathId={formIdFor(entry)} level={levelOf(entry)} size="lg" className="recruit-oath-card is-revealing" />
         </div>
         <h2 className="recruit-oath-name">{hero.name}</h2>
         <span className="recruit-oath-kicker">Sworn to the Pact</span>

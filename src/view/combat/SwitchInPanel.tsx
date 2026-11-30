@@ -4,6 +4,7 @@ import type { Combatant } from '../../engine/state';
 import { effectiveTypes, getMaxHp, getMaxMana, hasAffordableMove } from '../../engine/state';
 import { resolveTypeMult, TYPE_MULT_FLOOR, type TypeChart } from '../../engine/damage/typeMult';
 import { HeroPortrait } from '../shared/HeroPortrait';
+import { HeroCard } from '../shared/HeroCard';
 import { TypeBadge } from '../shared/TypeBadge';
 import { StatGlyph, hpTier, ShieldFill, ShieldLabel } from '../shared/StatBars';
 import { PlateButton } from '../shared/PlateButton';
@@ -202,14 +203,33 @@ export function SwitchInPanel({ outgoingHero, outgoing, options, enemies, typeCh
             const optionTypes = effectiveTypes(option.hero, option.combatant);
             const max = getMaxHp(option.hero, option.combatant);
             const fraction = max > 0 ? option.combatant.currentHp / max : 0;
+            const verdicts = enemyTypings.map((enemyTypes) => duel(typeChart, optionTypes, enemyTypes).verdict);
             return (
-              <button
+              <HeroCard
                 key={option.combatantId}
-                type="button"
-                className={`switch-pick${option.combatantId === staged.combatantId ? ' is-staged' : ''}${option.claimedByOther ? ' is-claimed' : ''}${guidedId ? (option.combatantId === guidedId ? ' is-guided' : ' is-unguided') : ''}`}
-                style={{ '--rgb': getTypeColorRgb(optionTypes[0]), animationDelay: `${80 + i * 50}ms` } as CSSProperties}
+                as="button"
+                heroId={option.hero.id}
+                name={option.hero.name}
+                type={optionTypes[0]}
+                pathId={option.combatant.formPathId}
+                hp={fraction}
+                size="sm"
+                featured={option.combatantId === staged.combatantId}
+                locked={option.claimedByOther}
+                className={`switch-card${guidedId ? (option.combatantId === guidedId ? ' is-guided' : ' is-unguided') : ''}`}
+                style={{ '--deal-i': i } as CSSProperties}
                 aria-disabled={option.claimedByOther}
                 aria-pressed={option.combatantId === staged.combatantId}
+                corner={
+                  verdicts.some(Boolean) ? (
+                    <span className="switch-card-arrows">
+                      {verdicts.map((verdict, k) => (
+                        <MatchupArrow key={k} verdict={verdict} />
+                      ))}
+                    </span>
+                  ) : undefined
+                }
+                overlay={option.claimedByOther ? <span className="switch-pick-stamp">Taken</span> : undefined}
                 onClick={() => {
                   if (!option.claimedByOther) setStagedId(option.combatantId);
                 }}
@@ -217,19 +237,7 @@ export function SwitchInPanel({ outgoingHero, outgoing, options, enemies, typeCh
                   e.preventDefault();
                   onInspect(option.combatantId);
                 }}
-              >
-                {option.claimedByOther && <span className="switch-pick-stamp">Taken</span>}
-                <HeroPortrait heroId={option.hero.id} pathId={option.combatant.formPathId} className="switch-pick-sprite" />
-                <span className="switch-pick-name">{option.hero.name}</span>
-                <span className="switch-pick-arrows">
-                  {enemyTypings.map((enemyTypes, k) => (
-                    <MatchupArrow key={k} verdict={duel(typeChart, optionTypes, enemyTypes).verdict} />
-                  ))}
-                </span>
-                <span className="switch-pick-hp">
-                  <span className={`bar-fill ${hpTier(fraction)}`} style={{ width: `${Math.max(0, Math.min(1, fraction)) * 100}%` }} />
-                </span>
-              </button>
+              />
             );
           })}
         </div>

@@ -748,3 +748,19 @@
 .quill.is-settled .quill-splat {
   display: none;
 }
+
+/* The painted page turns over into the hero's card. */
+.quill.was-reveal .quill-page { animation: quill-page-turn 0.35s ease-in both; }
+.quill-card {
+  position: absolute !important;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  translate: -50% -50%;
+  --hc-sprite: 144px;
+  pointer-events: none;
+}
+.quill-card .hero-card-face { animation-delay: 0.2s !important; }
+.quill-card .hero-card-face::after { animation-delay: 0.75s !important; }
+.quill-card .hero-card-name { font-size: 20px; }
+@keyframes quill-page-turn { to { transform: perspective(700px) rotateY(-90deg) scale(0.8); opacity: 0; } }

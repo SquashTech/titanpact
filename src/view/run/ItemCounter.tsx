@@ -190,7 +190,7 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
     if (pick === null || !item || flight || receipts.get(entry.rosterId)?.kind !== 'take') return;
     const frame = frameRef.current;
     const fromEl = frame?.querySelector(`[data-good="${pick}"] .counter-good-art`);
-    const toEl = frame?.querySelector(`[data-roster-id="${entry.rosterId}"] .pick-figure`);
+    const toEl = frame?.querySelector(`[data-roster-id="${entry.rosterId}"] .hero-card-art`);
     setPick(null);
     if (!frame || !fromEl || !toEl || prefersReducedMotion()) {
       land(pick, entry.rosterId, item.id);

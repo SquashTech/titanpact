@@ -12,7 +12,7 @@ import { playSfx } from '../../audio/sfx';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
 import { EvolutionStar } from '../shared/EvolutionStar';
-import { HeroPortrait } from '../shared/HeroPortrait';
+import { HeroCard } from '../shared/HeroCard';
 import { HeroDossierOverlay } from './HeroDossierOverlay';
 import { createPortal } from 'react-dom';
 import { overlayHost } from '../shared/overlayHost';
@@ -127,33 +127,36 @@ export function CollectionScreen({ profile, onBuy, freshHeroIds, onAcknowledge }
     const isSelected = selected === heroId;
     return (
       <div key={heroId} className={`coll-slot is-col-${column}${isSelected ? ' is-selected' : ''}`}>
-        <button
-          type="button"
-          ref={(el) => {
+        <HeroCard
+          as="button"
+          cardRef={(el) => {
             if (el) cardRefs.current[heroId] = el;
             else delete cardRefs.current[heroId];
           }}
-          className={`coll-card ${locked ? 'is-locked' : 'is-reserve'}`}
+          heroId={heroId}
+          name={heroes[heroId].name}
+          type={heroes[heroId].types[0]}
+          locked={locked}
+          featured={isSelected}
+          className={`coll-hero${freshHeroIds.includes(heroId) ? ' is-revealing' : ''}`}
           data-hero-card={heroId}
           data-sfx="none"
           onClick={() => tapCard(heroId)}
           aria-pressed={isSelected}
           aria-label={`${heroes[heroId].name}${locked ? ', not owned' : ''}`}
-        >
-          <span className="coll-card-light" aria-hidden="true" />
-          <HeroPortrait heroId={heroId} className="coll-card-portrait" />
-          <span className="coll-card-name">{heroes[heroId].name}</span>
-          {freshHeroIds.includes(heroId) && <span className="coll-card-new">New</span>}
-          {locked ? (
-            <span className={`coll-card-price${price === undefined ? ' is-constellation' : ''}`}>{price === undefined ? CONSTELLATION_LABEL : `✦ ${price}`}</span>
-          ) : (
-            <span className="coll-card-stars">
-              {evolutionPathsOf(heroes[heroId]).map((path) => (
-                <EvolutionStar key={path.id} path={path} />
-              ))}
-            </span>
-          )}
-        </button>
+          corner={freshHeroIds.includes(heroId) ? <span className="coll-hero-new">New</span> : undefined}
+          below={
+            locked ? (
+              <span className={`coll-card-price${price === undefined ? ' is-constellation' : ''}`}>{price === undefined ? CONSTELLATION_LABEL : `✦ ${price}`}</span>
+            ) : (
+              <span className="coll-card-stars">
+                {evolutionPathsOf(heroes[heroId]).map((path) => (
+                  <EvolutionStar key={path.id} path={path} />
+                ))}
+              </span>
+            )
+          }
+        />
 
         {isSelected && (
           <div className="coll-tray">

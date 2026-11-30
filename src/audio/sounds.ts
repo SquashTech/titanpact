@@ -31,6 +31,9 @@ export type SfxId =
   | 'wax.stamp'
   | 'evolve.charge'
   | 'evolve.fanfare'
+  | 'card.flip'
+  | 'card.slam'
+  | 'card.burst'
   | 'shrine'
   | 'scroll.spend'
   | 'gem.set'
@@ -304,6 +307,37 @@ export const sounds: Record<SfxId, SoundSpec> = {
       ...bar(784, 2.45, 0.17, 0.2),
       ...bar(1047, 2.65, 0.18, 0.2),
       ...bar(1319, 2.8, 0.19, 0.2),
+    ],
+  },
+
+  /** A card turned face up: a paper flick and a bright xylophone tick. */
+  'card.flip': {
+    gain: 0.4,
+    jitter: 0.03,
+    voices: [...paper(0, 0.34), ...swish(1800, 5200, 0, 0.18, 0.12), ...xylo(2093, 0.09, 0.14, 0.18), ...xylo(3136, 0.13, 0.1, 0.24)],
+  },
+
+  /** A copy slammed onto its hero: a felt drum thud under a wooden knock. The merge plays it per copy, pitched up. */
+  'card.slam': {
+    gain: 0.75,
+    jitter: 0,
+    voices: [...felt(98, 0, 0.7, 0.3), ...woodBlock(330, 0, 0.5), ...swish(4000, 600, 0, 0.22, 0.14), ...bar(196, 0.02, 0.16, 0.35)],
+  },
+
+  /** Three copies burst into one card: a big drum, a whoosh up, and a marimba chord splashing open. */
+  'card.burst': {
+    gain: 0.8,
+    jitter: 0,
+    voices: [
+      ...felt(65, 0, 0.8, 0.5),
+      ...swish(500, 7000, 0, 0.3, 0.45),
+      ...marimba(523, 0.04, 0.3, 1.1),
+      ...bar(659, 0.04, 0.24, 1.0),
+      ...bar(784, 0.04, 0.22, 1.0),
+      ...xylo(2093, 0.1, 0.12, 0.5),
+      ...xylo(2637, 0.16, 0.1, 0.5),
+      ...xylo(3136, 0.22, 0.09, 0.6),
+      ...shaker(0.04, 0.16, 0.7, 0.02),
     ],
   },
 
