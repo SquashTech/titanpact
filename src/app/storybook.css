@@ -85,8 +85,8 @@ body,
   --star-glints: none;
 }
 
-/* The commit plate: a round, flat, chunky button in the colour of what is being chosen. */
-.plate-socket { filter: none; }
+/* The commit plate: a round, flat, chunky button in the colour of what is being chosen; green when nothing names a colour. */
+.plate-socket { filter: none; --plate-color: #4dbb76; }
 .plate-socket::before,
 .plate-socket::after,
 .plate-wing-tip,
@@ -111,7 +111,7 @@ body,
 }
 .plate-label::before,
 .plate-label::after { background: #fff; filter: drop-shadow(0 1px 0 var(--ink)); }
-.plate-socket.is-disabled { --plate-color: #cbbf9f; }
+.plate-socket.is-disabled { --plate-color: #cbbf9f !important; }
 .plate-socket.is-disabled .plate-cta { color: #8a7d5e; text-shadow: none; }
 .plate-socket.is-disabled .plate-label::before,
 .plate-socket.is-disabled .plate-label::after { background: #8a7d5e; filter: none; }
@@ -677,21 +677,151 @@ button * { text-shadow: none !important; }
   background: none !important;
   text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 3px 0 var(--ink) !important;
 }
-.draft-eyebrow,
-.draft-socket-mark { color: #a5520a !important; text-shadow: none !important; }
+.draft-screen .draft-title { font-size: 30px; margin-top: 8px; }
 .draft-name { color: var(--ink) !important; text-shadow: none !important; }
-.draft-innate {
-  background: radial-gradient(130% 100% at 6% -16%, rgba(255, 200, 60, 0.25), transparent 60%), #fffaf0 !important;
-  border-color: #e3cfa4 !important;
-}
-.draft-innate-name,
 .target-figures-random { filter: brightness(0.62) saturate(1.4); text-shadow: none !important; }
 .move-list.draft-console { background: linear-gradient(165deg, #fff4dc, #fbecc8) !important; }
-.draft-choose {
+
+/* Choose: a chunky ink-rimmed card button; once chosen, green. */
+.draft-choose,
+.draft-choose.chosen {
+  border: 3px solid var(--ink) !important;
+  border-radius: 14px !important;
   background: #fffaf0 !important;
-  border: 2px solid #e3cfa4 !important;
-  color: #7b5a2a !important;
-  box-shadow: 0 3px 0 #d8bd87 !important;
+  color: var(--ink) !important;
+  text-shadow: none !important;
+  box-shadow: inset 0 3px 0 #fff, 0 4px 0 var(--ink) !important;
+  filter: none !important;
+}
+.draft-choose.chosen {
+  background: #6cd69b !important;
+  color: #fff !important;
+  text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 2.5px 0 var(--ink) !important;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 4px 0 var(--ink) !important;
+}
+.draft-choose:disabled { background: #ece2c8 !important; color: #8a7d5e !important; border-color: #8a7d5e !important; box-shadow: 0 3px 0 #8a7d5e !important; }
+
+/* A hero as a card (chosen 2026-11-30, per user direction, from art/concepts/draft-screen/): ink
+   rim, the type's colour behind the figure, a white name plate; on stage it stands in an orange ring. */
+.draft-rail { gap: 8px; margin-bottom: 12px; padding: 0 10px; align-items: flex-end; }
+.draft-candidate,
+.draft-candidate.featured,
+.draft-candidate.chosen,
+.draft-candidate.chosen.featured {
+  gap: 0;
+  padding: 0 0 4px;
+  overflow: hidden;
+  opacity: 1;
+  border: 3px solid var(--ink);
+  border-image: none;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgb(var(--type-rgb)) 0 62%, #fffaf0 62%) padding-box;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 var(--ink);
+  color: var(--ink);
+  transform: scale(0.92);
+  transform-origin: 50% 100%;
+  animation: draft-deal 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  animation-delay: calc(0.12s + var(--deal-i, 0) * 0.09s);
+}
+.draft-candidate::before,
+.draft-candidate.featured::after { display: none; }
+.draft-candidate:not(.featured):not(.chosen) { filter: saturate(0.6) brightness(1.02); }
+.draft-candidate.featured,
+.draft-candidate.chosen.featured {
+  transform: translateY(-4px);
+  border-color: #ff8a3d;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 0 0 3px #fff, 0 0 0 6px #ff8a3d, 0 8px 0 #d36a1a;
+}
+.draft-candidate.chosen,
+.draft-candidate.chosen.featured { background: linear-gradient(180deg, rgb(var(--type-rgb)) 0 62%, #6cd69b 62%) padding-box; }
+.draft-candidate-portrait { width: 56px; height: 56px; margin-top: 2px; filter: drop-shadow(0 2px 0 rgba(43, 35, 64, 0.45)); }
+.draft-candidate-name { padding-top: 2px; font-size: 10px; font-weight: 900; color: var(--ink); }
+.draft-candidate.chosen .draft-candidate-name { color: #fff; text-shadow: 0 1px 0 #1d6a3e !important; }
+.draft-candidate-seal {
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #6cd69b;
+  font-size: 0;
+  text-shadow: none;
+}
+.draft-candidate-seal::before { content: '✓'; font: 900 11px/1 system-ui, sans-serif; color: #fff; }
+.draft-candidate:nth-child(1) { --deal-i: 0; --deal-x: 150%; }
+.draft-candidate:nth-child(2) { --deal-i: 1; --deal-x: 50%; }
+.draft-candidate:nth-child(3) { --deal-i: 2; --deal-x: -50%; }
+.draft-candidate:nth-child(4) { --deal-i: 3; --deal-x: -150%; }
+/* Dealt off one stack at the rail's middle, each card spinning out to its place. */
+@keyframes draft-deal {
+  0% { translate: var(--deal-x, 0) 70px; rotate: -14deg; opacity: 0; }
+  30% { opacity: 1; }
+  100% { translate: 0 0; rotate: 0deg; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draft-candidate { animation: none; }
+}
+
+/* The innate: a band in the passive's colour carrying its name in title lettering, the rule on paper. */
+.draft-innate {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--ink) !important;
+  border-radius: 14px;
+  background: #fffaf0 !important;
+  box-shadow: 0 4px 0 var(--ink) !important;
+}
+.draft-innate-icon {
+  position: absolute;
+  left: 8px;
+  top: 5px;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--passive-color);
+}
+.draft-innate-body { gap: 0; }
+.draft-innate-head {
+  justify-content: space-between;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px 0 46px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--passive-color) 75%, #fff), var(--passive-color));
+  border-bottom: 3px solid var(--ink);
+}
+.draft-innate-name {
+  order: -1;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 2.5px 0 var(--ink) !important;
+}
+.draft-innate-kind,
+.draft-innate.is-burden .draft-innate-kind,
+.draft-innate.is-mark .draft-innate-kind {
+  padding: 2px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 8.5px;
+}
+.draft-innate-desc { display: block; padding: 7px 10px 8px; opacity: 1; }
+
+/* A stat raise in a sentence: the stat's colour as a rimmed chip with dark lettering, never pale text on paper. */
+.stat-tag {
+  color: color-mix(in srgb, var(--tag-color) 45%, #2b2340);
+  background: color-mix(in srgb, var(--tag-color) 24%, #fff);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tag-color) 70%, #2b2340);
+  border-radius: 5px;
 }
 
 /* Hub pages (the Collection and its kin): paper, the locked heroes as faded paper cards. */

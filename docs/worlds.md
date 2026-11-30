@@ -91,6 +91,13 @@ Chosen 2026-11-24 from `art/concepts/vibrant/` over "jewel night":
   `art/concepts/move-buttons/`, over cream, a night card and a full type-colour face): rim and lip a
   shade deeper, the type in a coloured disc, and every icon (reach, chevrons, the stub's kind) in its
   own colour. Forcing ink onto the icons sucked the life out of them.
+  **A hero is a trading card** (2026-11-30, per user direction, from `art/concepts/draft-screen/`,
+  over bubbly cards and coins): an ink rim, the type's colour behind the figure, a white name
+  plate that turns green once chosen, the one on stage in an orange ring, dealt in off one stack.
+  Meant to become the universal way a hero is shown; in a run it will want health bars. **An innate
+  is a band** in the passive's colour carrying its name in title lettering, its rule on paper. **A
+  stat chip** is a rimmed chip with dark lettering, since pale stat colours vanish on paper. **The
+  commit plate is green** when nothing names its colour: gold read as a stock interface.
 - **Arenas:** sunny and undimmed (the mock's Wild's Edge: Pixen 196x228, seed 8, low detail).
   Text over a bright arena needs a white face with an ink rim, or it disappears into the grass.
 - **Heroes:** redrawn cartoony with bigger heads, rounder shapes, two-tone cel shading and bright

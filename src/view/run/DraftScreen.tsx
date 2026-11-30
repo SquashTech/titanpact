@@ -7,7 +7,6 @@ import { STARTER_PICK_COUNT } from '../../run/draft';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
-import { HeroPortrait } from '../shared/HeroPortrait';
 import { PlateButton } from '../shared/PlateButton';
 import { PactForging } from './PactForging';
 import { PassiveDetailOverlay } from '../shared/PassiveDossier';
@@ -80,35 +79,12 @@ export function DraftScreen({ optionIds, onConfirm }: Props) {
       <StageSky starry />
 
       <header className="draft-header">
-        <div className="draft-eyebrow">A Titan Stirs</div>
         <h2 className="draft-title">
           <span className="draft-title-glow" aria-hidden="true">
-            Forge Your Pact
+            Choose Two Heroes
           </span>
-          Forge Your Pact
+          Choose Two Heroes
         </h2>
-        <div className="draft-sockets" aria-label={`${pickedIds.length} of ${STARTER_PICK_COUNT} allies chosen`}>
-          {Array.from({ length: STARTER_PICK_COUNT }, (_, i) => {
-            const id = pickedIds[i];
-            const hero = id ? rosterHeroes[id] : null;
-            return (
-              <span
-                key={i}
-                className={`draft-socket${hero ? ' filled' : ''}`}
-                style={hero ? ({ '--type-rgb': getTypeColorRgb(hero.types[0]) } as CSSProperties) : undefined}
-                title={hero?.name}
-              >
-                {hero ? (
-                  <HeroPortrait heroId={hero.id} className="draft-socket-portrait" />
-                ) : (
-                  <span className="draft-socket-mark" aria-hidden="true">
-                    ◆
-                  </span>
-                )}
-              </span>
-            );
-          })}
-        </div>
       </header>
 
       <div className="draft-stage">
@@ -144,7 +120,7 @@ export function DraftScreen({ optionIds, onConfirm }: Props) {
           onClick={() => toggle(featuredId)}
         >
           <ElementGlyph type={featured.types[0]} className="draft-choose-glyph" />
-          {featuredChosen ? `✦ ${featured.name} is bound` : pactFull ? 'Pact is full' : `Choose ${featured.name}`}
+          {featuredChosen ? `${featured.name} is chosen` : pactFull ? 'Both are chosen' : `Choose ${featured.name}`}
         </button>
       </div>
 
@@ -165,8 +141,8 @@ export function DraftScreen({ optionIds, onConfirm }: Props) {
         })}
       </StageRail>
 
-      <PlateButton disabled={!complete || forging} tint="#e0a63c" data-sfx="ui.commit" onClick={() => setForging(true)}>
-        {complete ? 'Seal the Pact' : `Choose ${STARTER_PICK_COUNT - pickedIds.length} more`}
+      <PlateButton disabled={!complete || forging} data-sfx="ui.commit" onClick={() => setForging(true)}>
+        {complete ? 'Begin' : `Choose ${STARTER_PICK_COUNT - pickedIds.length} more`}
       </PlateButton>
 
       {forging && <PactForging heroIds={pickedIds} onDone={() => onConfirm(pickedIds)} />}

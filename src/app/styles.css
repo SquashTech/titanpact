@@ -14093,15 +14093,6 @@ button.star-shop-bundle-face {
   text-align: center;
 }
 
-.draft-eyebrow {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--accent);
-  animation: title-tagline-fade 0.6s ease both;
-}
-
 .draft-title {
   position: relative;
   font-size: 25px;
@@ -14138,64 +14129,6 @@ button.star-shop-bundle-face {
    line is where a signed contract is confirmed. */
 .draft-flavor.is-live {
   color: var(--text);
-}
-
-/* The pick counter, as two sockets rather than an "(n/2)" in a heading. Same
-   fixed-denominator pip-track idiom as the Field Effect plaque's duration
-   clock: the shape of a full pact is learned once and then read at a glance.
-   A filled socket shows the bound hero's own sprite at 24px — the one clean
-   downscale a 48px source has. */
-.draft-sockets {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 6px;
-  animation: title-tagline-fade 0.6s ease 0.24s both;
-}
-
-.draft-socket {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px dashed rgba(224, 166, 60, 0.32);
-  background: rgba(224, 166, 60, 0.04);
-}
-
-.draft-socket-mark {
-  font-size: 9px;
-  color: rgba(224, 166, 60, 0.4);
-}
-
-.draft-socket.filled {
-  border-style: solid;
-  border-color: rgba(var(--type-rgb), 0.75);
-  background: radial-gradient(circle, rgba(var(--type-rgb), 0.3), rgba(var(--type-rgb), 0.06) 72%);
-  box-shadow: 0 0 13px rgba(var(--type-rgb), 0.4);
-  animation: draft-socket-seal 0.45s var(--ease-spring);
-}
-
-@keyframes draft-socket-seal {
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  55% {
-    transform: scale(1.14);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.draft-socket-portrait {
-  display: block;
-  width: 24px;
-  height: 24px;
-  image-rendering: pixelated;
 }
 
 /* Centred rather than top-aligned: the figure is the subject of the screen,
@@ -41355,32 +41288,6 @@ img.smithy-service-art {
 .title-icon-button:hover {
   color: #fff3d6;
   filter: drop-shadow(0 0 6px rgba(224, 166, 60, 0.6));
-}
-
-/* -- The draft in the kit. The pact's two sockets are the map's own medallion rim (stone, a gold
-   band), a bound hero standing in its light; Choose is a dark bar, gold once spoken for; on the rail
-   the candidate on stage wears the reticle's corners and a bound one sits in a gold-lipped slot. -- */
-.draft-socket {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  background: url('../../art/ui/medallion.png') 0 0 / 48px 48px no-repeat;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
-}
-
-.draft-socket-mark {
-  color: rgba(224, 166, 60, 0.55);
-}
-
-.draft-socket.filled {
-  border: 0;
-  background:
-    radial-gradient(circle, rgba(var(--type-rgb), 0.45), rgba(var(--type-rgb), 0.1) 45%, transparent 47%),
-    url('../../art/ui/medallion.png') 0 0 / 48px 48px no-repeat;
-  box-shadow: none;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 8px rgba(var(--type-rgb), 0.6));
 }
 
 /* Choose is a dark bar in the hero's type, its element glyph beside it; binding turns the bar gold. */
