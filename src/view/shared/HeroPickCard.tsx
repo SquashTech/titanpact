@@ -60,6 +60,7 @@ export function HeroPickCard({
       tabIndex={disabled ? -1 : 0}
       aria-disabled={disabled}
       aria-label={ariaLabel ?? `${hero.name}, level ${levelOf(entry)}`}
+      data-roster-id={entry.rosterId}
       data-sfx={disabled ? undefined : 'none'}
       onKeyDown={(e) => {
         if ((e.key === 'Enter' || e.key === ' ') && !disabled) {
@@ -92,7 +93,7 @@ export function HeroPickCard({
 
       {detail}
 
-      <span className={`pick-cta${ctaClassName ? ` ${ctaClassName}` : ''}`}>{cta}</span>
+      {cta !== null && cta !== undefined && <span className={`pick-cta${ctaClassName ? ` ${ctaClassName}` : ''}`}>{cta}</span>}
     </div>
   );
 }

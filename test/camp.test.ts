@@ -40,11 +40,11 @@ test('camp: three doors, the first a Mend bundle, the other two distinct bundles
   }
 });
 
-test('camp: a Mend door carries only a small rider, and every table bundle pays about one full reward', () => {
+test('camp: a Mend door carries one item of three, and every table bundle pays about one full reward', () => {
   for (const bundle of MEND_BUNDLES) {
     assert.strictEqual(bundle.pieces.length, 2);
     const rider = bundle.pieces[1];
-    assert.ok(rider.kind === 'blessing', `${bundle.id}'s rider is too big`);
+    assert.ok(rider.kind === 'gear' && rider.take === 1, `${bundle.id}'s rider is one item`);
   }
   for (const bundle of CAMP_BUNDLES) {
     assert.ok(!bundle.pieces.some((p) => p.kind === 'mend'), `${bundle.id} heals`);
@@ -53,12 +53,12 @@ test('camp: a Mend door carries only a small rider, and every table bundle pays 
 });
 
 test('camp: a bundle nobody can take is never rolled — a Blessing with everyone Blessed', () => {
+  assert.ok(campBundle('mendBlessing'), 'a Camp saved on the retired Mend door still opens');
   const base = seedRoster(['cinderKnight', 'ironWarden']);
   const blessed = { ...base, roster: base.roster.map((e) => ({ ...e, blessed: true })) };
   for (let seed = 1; seed <= 30; seed++) {
     for (const id of rollCampDoors(blessed, seeded(seed))) assert.ok(bundleOpen(blessed, campBundle(id)!), `seed ${seed}: ${id}`);
   }
-  assert.strictEqual(rollCampDoors(blessed, seeded(1))[0], PLAIN_MEND.id, 'no rider left: a plain Mend');
 });
 
 // --- The pieces ---

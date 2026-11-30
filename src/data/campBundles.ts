@@ -3,8 +3,13 @@
 
 import type { CampBundle } from '../run/camp';
 
-/** The Mend door: a whole roster and a small rider, so healing is the light door. */
+/** The Mend door: a whole roster and one item of three (docs/seats-and-copies.md §4). */
 export const MEND_BUNDLES: readonly CampBundle[] = [
+  { id: 'mendItem', pieces: [{ kind: 'mend' }, { kind: 'gear', take: 1, of: 3 }] },
+];
+
+/** Doors no longer rolled, kept so a Camp saved on one still opens. */
+export const RETIRED_BUNDLES: readonly CampBundle[] = [
   { id: 'mendBlessing', pieces: [{ kind: 'mend' }, { kind: 'blessing' }] },
 ];
 

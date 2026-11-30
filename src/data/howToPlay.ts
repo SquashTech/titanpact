@@ -289,7 +289,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     RUN,
     ['node:camp'],
     'The last stop before every *Guardian*. Three doors, and you take one.',
-    '- One door always *Mends*: your whole roster healed, the downed back on their feet, and a little more.\n- The other two hold *items* you choose, or an item and a *Blessing*.',
+    '- One door always *Mends*: your whole roster healed, the downed back on their feet, and an *item* to choose.\n- The other two hold *items* you choose, or an item and a *Blessing*.',
     'Whatever you pass up, you face the Guardian without.'
   ),
   page(

@@ -1,47 +1,270 @@
 /* The copy pick, the copy node and the hero fight's type pick (CopyScreens.tsx). */
+
+.copy-screen .node-sky {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(155, 201, 255, 0.45), transparent 62%),
+    radial-gradient(ellipse at 50% 110%, rgba(255, 214, 150, 0.5), transparent 60%);
+}
+
+.copy-screen .copy-grid.pick-grid {
+  flex: 1;
+  align-content: center !important;
+  padding-bottom: 40px;
+}
+
 /* One hero, centred, at the size a pair of columns would give it. */
 .pick-grid.copy-node-grid {
   grid-template-columns: minmax(0, 200px);
   justify-content: center;
 }
 
-.hero-fight-types {
+/* Dealt in, one after another. */
+.copy-screen .copy-grid > .pick-card {
+  animation: copy-deal 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+
+.copy-screen .copy-grid > .pick-card:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.copy-screen .copy-grid > .pick-card:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.copy-screen .copy-grid > .pick-card:active:not(.is-locked) {
+  transform: scale(0.96);
+}
+
+/* A copy that evolves or masters: the card glows and its word shines. */
+.copy-screen .pick-card.is-milestone {
+  animation:
+    copy-deal 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) backwards,
+    copy-milestone 1.6s 0.6s ease-in-out infinite;
+}
+
+.pick-cta.is-milestone {
+  background: linear-gradient(100deg, #ff8a3d 20%, #ffd76a 45%, #ff8a3d 70%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: copy-shine 1.8s linear infinite;
+}
+
+.copy-pips {
+  display: inline-flex;
+  gap: 4px;
+  margin: 2px 0 1px;
+}
+
+.copy-pip {
+  width: 11px;
+  height: 11px;
+  rotate: 45deg;
+  border-radius: 3px;
+  border: 2px dashed rgba(43, 35, 64, 0.35);
+  background: rgba(255, 255, 255, 0.5);
+  box-sizing: border-box;
+}
+
+.copy-pip.is-held {
+  border: 2px solid #2b2340;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 18%, transparent 26%), #6fb4ff;
+}
+
+.copy-pip.is-coming {
+  border: 2px solid #2b2340;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 18%, transparent 26%), #ffd76a;
+  animation: copy-pip-pulse 0.9s calc(var(--i, 0) * 0.15s) ease-in-out infinite alternate;
+}
+
+.copy-pips.is-complete .copy-pip {
+  box-shadow: 0 0 6px rgba(255, 196, 92, 0.9);
+}
+
+/* The type pick: a banner a type, sliding in. */
+.hero-fight-pick .hero-fight-types {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  flex: 1;
+  justify-content: center;
+  gap: 16px;
   width: min(100%, 360px);
-  margin: 16px auto 0;
-  padding: 0 16px;
+  margin: 0 auto;
+  padding: 0 18px 0 30px;
+  box-sizing: border-box;
 }
 
 .hero-fight-type {
+  position: relative;
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  min-height: 64px;
-  padding: 10px 14px;
-  border: 3px solid #0b0a0e;
-  border-radius: 10px;
-  background: #fbf3de;
-  color: #2a1c0e;
-  font-weight: 800;
+  min-height: 62px;
+  padding: 8px 14px 8px 46px;
+  border: 3px solid #2b2340;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 55%),
+    var(--type-color);
+  color: #fff;
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.18),
+    0 5px 0 #2b2340;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
+  overflow: visible;
+  animation: fight-type-in 0.5s calc(0.15s + var(--i, 0) * 0.1s) cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s;
+}
+
+.hero-fight-type::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.5) 48%, transparent 60%);
+  background-size: 260% 100%;
+  pointer-events: none;
+  animation: copy-shine 3.2s calc(1s + var(--i, 0) * 0.5s) ease-in-out infinite;
+}
+
+.hero-fight-type:active {
+  transform: translateY(4px) scale(0.98);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 1px 0 #2b2340;
+}
+
+.hero-fight-medal {
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-top: -27px;
+  border: 3px solid #2b2340;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.7), transparent 45%),
+    color-mix(in srgb, var(--type-color) 75%, #fff);
+  box-shadow: 0 4px 0 #2b2340;
+  color: #fff;
+  font-size: 26px;
+  animation: fight-medal-wobble 3s calc(var(--i, 0) * 0.4s) ease-in-out infinite;
+}
+
+.hero-fight-medal svg,
+.hero-fight-medal img {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 0 #2b2340);
+}
+
+.hero-fight-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display, Fredoka, system-ui, sans-serif);
+  font-size: 21px;
+  font-weight: 700;
+  -webkit-text-stroke: 4px #2b2340;
+  paint-order: stroke fill;
+  letter-spacing: 0.02em;
 }
 
 .hero-fight-party {
   display: flex;
-  gap: 6px;
+  gap: 3px;
 }
 
 .hero-fight-foe {
-  display: inline-flex;
-  gap: 1px;
-  padding: 2px 3px;
-  border-radius: 6px;
-  background: rgba(11, 10, 14, 0.12);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid #2b2340;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--foe-a) 50%, var(--foe-b) 50%);
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 2px 0 rgba(43, 35, 64, 0.5);
+}
+
+.hero-fight-foe svg,
+.hero-fight-foe img {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 1px 0 #2b2340);
 }
 
 .hero-fight-back {
   margin: 16px auto;
+}
+
+@keyframes copy-deal {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-6deg) scale(0.85);
+  }
+}
+
+@keyframes copy-milestone {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 196, 92, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(255, 196, 92, 0.55), 0 0 22px rgba(255, 196, 92, 0.6);
+  }
+}
+
+@keyframes copy-shine {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+
+@keyframes copy-pip-pulse {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1.2);
+  }
+}
+
+@keyframes fight-type-in {
+  from {
+    opacity: 0;
+    transform: translateX(80px) scale(0.9);
+  }
+}
+
+@keyframes fight-medal-wobble {
+  0%,
+  100% {
+    rotate: -6deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-screen .copy-grid > .pick-card,
+  .copy-screen .pick-card.is-milestone,
+  .pick-cta.is-milestone,
+  .copy-pip.is-coming,
+  .hero-fight-type,
+  .hero-fight-type::after,
+  .hero-fight-medal {
+    animation: none !important;
+  }
 }

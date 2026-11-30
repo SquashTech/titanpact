@@ -10,7 +10,8 @@ import { heldEntries, type RosterEntry, type RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
 import { HeroPickCard, HeroPickGrid } from '../shared/HeroPickCard';
 import { NodeMotes } from '../shared/NodeStage';
-import { TypeBadge } from '../shared/TypeBadge';
+import { ElementGlyph } from '../shared/elementIcons';
+import { getTypeColor } from '../combat/typeColors';
 import { seededRandom } from '../shared/seededRandom';
 import { EvolutionScreen } from './EvolutionScreen';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
@@ -24,6 +25,23 @@ import './recruitNode.css';
 import './copyScreens.css';
 
 const COPY_RGB = '155, 201, 255';
+
+/** The copies held toward the next milestone, and the ones this pick would add, glowing. */
+function CopyPips({ run, heroId, count }: { run: RunState; heroId: string; count: number }) {
+  const held = heldCopyOf(run, heroId)?.copies ?? 0;
+  const after = Math.min(held + count, COPIES_FOR_MASTERY);
+  const goal = held < COPIES_FOR_EVOLUTION ? COPIES_FOR_EVOLUTION : COPIES_FOR_MASTERY;
+  const from = goal === COPIES_FOR_EVOLUTION ? 0 : COPIES_FOR_EVOLUTION;
+  return (
+    <span className={`copy-pips${after >= goal ? ' is-complete' : ''}`} aria-hidden="true">
+      {Array.from({ length: goal - from }, (_, i) => {
+        const n = from + i + 1;
+        const state = n <= held ? ' is-held' : n <= after ? ' is-coming' : '';
+        return <span key={n} className={`copy-pip${state}`} style={{ '--i': i } as CSSProperties} />;
+      })}
+    </span>
+  );
+}
 
 /** What taking `count` copies of this hero would do, said on its card. */
 function copyCta(run: RunState, heroId: string, count: number): { cta: string; accent: boolean } {
@@ -111,7 +129,7 @@ export function CopyPickScreen({ run, candidates, seed, onRunChange, onContinue 
       <NodeMotes count={10} />
       <RosterPeek run={run} />
       <RecruitPoster text="Take a Copy" />
-      <HeroPickGrid count={offered.length} fill>
+      <HeroPickGrid count={offered.length} fill className="copy-grid">
         {offered.map((c) => {
           const hero = rosterHeroes[c.heroId];
           const entry = shownEntry(run, hero, c.moveIds, 1);
@@ -122,7 +140,9 @@ export function CopyPickScreen({ run, candidates, seed, onRunChange, onContinue 
               hero={hero}
               entry={entry}
               cta={cta}
-              ctaClassName={accent ? 'is-accent' : undefined}
+              ctaClassName={accent ? 'is-accent is-milestone' : undefined}
+              className={accent ? 'is-milestone' : undefined}
+              detail={<CopyPips run={run} heroId={c.heroId} count={1} />}
               onActivate={() => landing.take(c.heroId, c.moveIds, 1, seed)}
               onPreview={() => setPreview({ hero, entry })}
               ariaLabel={`${hero.name} — ${cta}`}
@@ -168,12 +188,14 @@ export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeP
       <RecruitPoster text="Two Copies" />
       {hero && entry ? (
         <>
-          <HeroPickGrid count={1} fill className="copy-node-grid">
+          <HeroPickGrid count={1} fill className="copy-grid copy-node-grid">
             <HeroPickCard
               hero={hero}
               entry={entry}
               cta={cta}
-              ctaClassName={accent ? 'is-accent' : undefined}
+              ctaClassName={accent ? 'is-accent is-milestone' : undefined}
+              className={accent ? 'is-milestone' : undefined}
+              detail={<CopyPips run={run} heroId={hero.id} count={COPY_NODE_COPIES} />}
               onActivate={() => landing.take(hero.id, [], COPY_NODE_COPIES, seed)}
               onPreview={() => setPreview({ hero, entry })}
               ariaLabel={`${hero.name} — ${cta}`}
@@ -207,23 +229,30 @@ export function HeroFightPickScreen({ offers, onPick, onBack }: HeroFightPickPro
       <NodeMotes count={8} />
       <RecruitPoster text="Choose Your Foes" />
       <div className="hero-fight-types">
-        {offers.map(({ type, party }) => (
+        {offers.map(({ type, party }, i) => (
           <button
             key={type}
             type="button"
             className="hero-fight-type"
+            style={{ '--type-color': getTypeColor(type), '--i': i } as CSSProperties}
             onClick={() => {
               playSfx('ui.select');
               onPick(type);
             }}
           >
-            <TypeBadge type={type} />
+            <span className="hero-fight-medal" aria-hidden="true">
+              <ElementGlyph type={type} />
+            </span>
+            <span className="hero-fight-name">{type}</span>
             <span className="hero-fight-party" aria-hidden="true">
-              {party.map((types, i) => (
-                <span key={i} className="hero-fight-foe">
-                  {types.map((t) => (
-                    <TypeBadge key={t} type={t} iconOnly />
-                  ))}
+              {party.map((types, j) => (
+                <span
+                  key={j}
+                  className="hero-fight-foe"
+                  style={{ '--foe-a': getTypeColor(types[0]), '--foe-b': getTypeColor(types[1] ?? types[0]) } as CSSProperties}
+                  title={types.join(' / ')}
+                >
+                  <ElementGlyph type={types[0]} />
                 </span>
               ))}
             </span>

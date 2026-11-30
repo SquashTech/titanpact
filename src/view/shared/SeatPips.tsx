@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { playSfx } from '../../audio/sfx';
 import { equipment } from '../../data/equipment';
@@ -22,6 +22,12 @@ interface Props {
 /** A seat's items as rarity-coloured pips (docs/seats-and-copies.md §3); a tap lists them. */
 export function SeatPips({ items, cap, lit = false, examinable = true, className }: Props) {
   const [open, setOpen] = useState(false);
+  // Pips past the count last drawn are new: they pop in.
+  const seen = useRef<number | null>(null);
+  const newFrom = seen.current === null ? items.length : seen.current;
+  useEffect(() => {
+    seen.current = items.length;
+  }, [items.length]);
   const empty = Math.max(0, (cap ?? items.length) - items.length);
   const canOpen = examinable && items.length > 0;
   return (
@@ -42,7 +48,7 @@ export function SeatPips({ items, cap, lit = false, examinable = true, className
       >
         {items.map((id, i) => {
           const item = equipment[id];
-          return <span key={`${id}:${i}`} className="seat-pip is-held" style={{ '--pip-color': item ? RARITY_COLOR_VARS[item.rarity] : undefined } as CSSProperties} />;
+          return <span key={`${id}:${i}`} className={`seat-pip is-held${i >= newFrom ? ' is-new' : ''}`} style={{ '--pip-color': item ? RARITY_COLOR_VARS[item.rarity] : undefined } as CSSProperties} />;
         })}
         {Array.from({ length: empty }, (_, i) => (
           <span key={`empty:${i}`} className={`seat-pip${lit && i === 0 ? ' is-lit' : ''}`} />

@@ -1,0 +1,379 @@
+/* The item pick (ItemCounter.tsx): loot floating over its rarity's glow, a piece arcing into its seat. */
+
+.camp-counter-screen .camp-counter-room {
+  justify-content: center;
+  gap: 10px;
+}
+
+.camp-counter-screen .hall-counter-room .counter-roster {
+  flex: none;
+}
+
+/* The stock: no cards, just the loot on its light. */
+.camp-counter-screen .counter-stock {
+  gap: 4px;
+  padding: 6px 4px 2px;
+  overflow: visible;
+}
+
+.camp-counter-screen .counter-good.is-loot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 0 0 2px;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  filter: none;
+  animation: loot-pop 0.5s calc(0.12s + var(--i, 0) * 0.11s) cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s, filter 0.3s;
+}
+
+.camp-counter-screen .counter-good.is-loot:active:not(.is-left):not(.is-taken) {
+  transform: scale(0.92);
+}
+
+.loot-halo {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  margin-left: -36px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--rarity-color) 70%, #fff) 0%, color-mix(in srgb, var(--rarity-color) 40%, transparent) 42%, transparent 70%);
+  opacity: 0.85;
+  z-index: 0;
+  pointer-events: none;
+  animation: loot-breathe 2.4s calc(var(--i, 0) * -0.7s) ease-in-out infinite;
+}
+
+.counter-good.is-loot .counter-good-art {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  animation: loot-bob 2.4s calc(var(--i, 0) * -0.8s) ease-in-out infinite;
+}
+
+.counter-good.is-loot .counter-good-art.is-piece .item-piece {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 3px 0 rgba(43, 35, 64, 0.35));
+}
+
+.loot-name {
+  position: relative;
+  max-width: 100%;
+  padding: 2px 9px;
+  border: 2.5px solid #2b2340;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #2b2340;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: normal;
+  hyphens: none;
+  box-shadow: 0 3px 0 rgba(43, 35, 64, 0.25);
+}
+
+.loot-tier {
+  position: relative;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rarity-color) 70%, #2b2340);
+}
+
+/* Epic and up glint. */
+.counter-good.is-loot:is(.is-epic, .is-legendary, .is-mythic) .counter-good-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.85) 48%, transparent 60%);
+  background-size: 250% 100%;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  animation: loot-glint 2.8s calc(var(--i, 0) * 0.4s) ease-in-out infinite;
+}
+
+.counter-good.is-loot.is-picked {
+  transform: translateY(-8px) scale(1.08);
+}
+
+.counter-good.is-loot.is-picked .loot-halo {
+  opacity: 1;
+  background:
+    radial-gradient(circle, transparent 52%, color-mix(in srgb, var(--rarity-color) 80%, #fff) 54%, transparent 62%),
+    radial-gradient(circle, color-mix(in srgb, var(--rarity-color) 75%, #fff) 0%, color-mix(in srgb, var(--rarity-color) 45%, transparent) 45%, transparent 70%);
+  animation: loot-ring 0.9s ease-out infinite;
+}
+
+.counter-good.is-loot.is-picked .loot-name {
+  border-color: #ff8a3d;
+  background: #fff1d6;
+}
+
+.counter-good.is-loot.is-taken {
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
+
+.counter-good.is-loot.is-left {
+  opacity: 0.45;
+  filter: saturate(0.3);
+  transform: translateY(6px) scale(0.92);
+}
+
+.counter-good.is-loot.is-left .loot-halo,
+.counter-good.is-loot.is-left .counter-good-art {
+  animation: none;
+}
+
+/* The piece in flight. */
+.loot-flyer {
+  position: absolute !important;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rarity-color) 80%, #fff)) drop-shadow(0 4px 0 rgba(43, 35, 64, 0.3));
+}
+
+.loot-flyer .item-piece {
+  width: 100%;
+  height: 100%;
+}
+
+/* The card it lands in. */
+.camp-counter-screen .pick-card.is-landed {
+  animation: loot-land 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: visible !important;
+}
+
+.loot-burst {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.loot-burst::before {
+  content: '';
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 4px solid #ffd76a;
+  animation: loot-shock 0.55s ease-out forwards;
+}
+
+.loot-spark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #ffd76a;
+  border: 1.5px solid #2b2340;
+  rotate: var(--a);
+  animation: loot-spark 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.loot-spark:nth-child(even) {
+  background: #fff;
+  width: 6px;
+  height: 6px;
+}
+
+.loot-continue {
+  animation: loot-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+/* The Hoard: a pile's gold light turning behind it. */
+.loot-rays {
+  position: absolute !important;
+  left: 50%;
+  bottom: 60px;
+  width: 760px;
+  height: 760px;
+  margin: 0 0 -380px -380px;
+  z-index: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 200, 90, 0.3) 0deg 8deg, transparent 12deg 18deg, rgba(255, 200, 90, 0.3) 22deg);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 25%, transparent 55%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 25%, transparent 55%);
+  pointer-events: none;
+  animation: loot-rays 30s linear infinite;
+}
+
+.is-hoard .loot-halo {
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  top: -10px;
+}
+
+.is-hoard .counter-good.is-loot {
+  animation-name: loot-drop;
+  animation-duration: 0.65s;
+}
+
+@keyframes loot-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.3);
+  }
+}
+
+@keyframes loot-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-120px) scale(0.6) rotate(-20deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(6px) scale(1.05, 0.92);
+  }
+}
+
+@keyframes loot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes loot-breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+@keyframes loot-ring {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes loot-glint {
+  0%,
+  55% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -30% 0;
+  }
+}
+
+@keyframes loot-land {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.1, 0.9) translateY(4px);
+  }
+  60% {
+    transform: scale(0.96, 1.05) translateY(-4px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes loot-shock {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes loot-spark {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-46px) scale(0.4);
+  }
+}
+
+@keyframes loot-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-counter-screen .counter-good.is-loot,
+  .loot-halo,
+  .counter-good.is-loot .counter-good-art,
+  .counter-good.is-loot .counter-good-art::after,
+  .loot-rays,
+  .loot-continue,
+  .camp-counter-screen .pick-card.is-landed {
+    animation: none !important;
+  }
+}
+
+/* Loot is the sprite itself, not a chip: no bevel, no plate. */
+:is(.counter-good.is-loot, .loot-flyer) .item-piece {
+  --item-box-size: 64px;
+  clip-path: none;
+  background: none;
+}
+
+:is(.counter-good.is-loot, .loot-flyer) .item-piece::after,
+:is(.counter-good.is-loot, .loot-flyer) .item-piece-facet,
+:is(.counter-good.is-loot, .loot-flyer) .item-box-pips {
+  display: none;
+}
+
+:is(.counter-good.is-loot, .loot-flyer) .item-box-icon {
+  width: 80%;
+  height: 80%;
+  margin: 0;
+  filter: drop-shadow(0 0 0 #2b2340) drop-shadow(2px 0 0 #2b2340) drop-shadow(-2px 0 0 #2b2340) drop-shadow(0 2px 0 #2b2340) drop-shadow(0 -2px 0 #2b2340);
+  image-rendering: pixelated;
+}
+
+/* An enchant reads as a glow in its element, not a frame. */
+:is(.counter-good.is-loot, .loot-flyer) .item-piece.is-enchanted::before {
+  display: none;
+}
+
+:is(.counter-good.is-loot, .loot-flyer) .item-piece.is-enchanted .item-box-icon {
+  filter: drop-shadow(2px 0 0 #2b2340) drop-shadow(-2px 0 0 #2b2340) drop-shadow(0 2px 0 #2b2340) drop-shadow(0 -2px 0 #2b2340) drop-shadow(0 0 5px var(--enchant-color));
+}

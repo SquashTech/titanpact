@@ -156,7 +156,7 @@ the **reserve** below. Anything can be examined and moved freely, between nodes.
 | Doodle fights (hallway) | XP |
 | Hero fights, type picked | XP + a copy |
 | Reward rows (1 of 3) | **Treasure** (an item pick, 1 of 3, then a seat) / the **copy node** / **Rest** / an event |
-| Camp | Mend / an item / *open* |
+| Camp | Mend + an item / an item / two of four |
 | Guardian | XP |
 | **Hoard** (after the Guardian) | Two of four, Legendary or Mythic |
 
@@ -350,5 +350,8 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
      (`HOARD_TAKE`). Measured (sim, 60 runs, directional): full-clear 0 → 8.3%, acts 77 / 57 / 54 /
      50%, still every death at a hero fight; the greedy pilot still takes the Treasure only ~0.55 an
      act, preferring the copy node and the Rest beside it, so a player's supply is a choice.
+   - **The Camp's Mend door pays one item of three** in place of its Blessing (same day, per user
+     direction): the door most often taken now always carries an item. `mendBlessing` stays resolvable
+     for a Camp saved on it.
 5. **Potions out**, triggered items in; Drake's Hoard re-authored.
 6. **The item catalog**, then play.

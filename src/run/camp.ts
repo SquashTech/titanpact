@@ -1,7 +1,7 @@
 // The Camp (docs/guild-hall-overhaul.md §3, §10): the forced row before the Guardian, three doors,
 // each a bundle of rewards; one is taken.
 
-import { CAMP_BUNDLES, MEND_BUNDLES, PLAIN_MEND } from '../data/campBundles';
+import { CAMP_BUNDLES, MEND_BUNDLES, PLAIN_MEND, RETIRED_BUNDLES } from '../data/campBundles';
 import { rollEquipmentDrops } from '../data/equipment';
 import { canBless } from './blessings';
 import { rarityWeightsFor } from './equipment';
@@ -21,7 +21,7 @@ export interface CampBundle {
 export const CAMP_DOOR_COUNT = 3;
 
 const BUNDLES_BY_ID: Readonly<Record<string, CampBundle>> = Object.fromEntries(
-  [...MEND_BUNDLES, PLAIN_MEND, ...CAMP_BUNDLES].map((bundle) => [bundle.id, bundle])
+  [...MEND_BUNDLES, PLAIN_MEND, ...CAMP_BUNDLES, ...RETIRED_BUNDLES].map((bundle) => [bundle.id, bundle])
 );
 
 export function campBundle(id: string): CampBundle | undefined {

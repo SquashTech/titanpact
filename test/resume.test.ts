@@ -114,7 +114,7 @@ test('resume: every resumable kind round trips, nested chains included', () => {
     chain,
     { kind: 'actIntro' },
     { kind: 'herald', next: { kind: 'titanBound', next: { kind: 'champions' } } },
-    { kind: 'camp', nodeId, doorIds: ['mendBlessing', 'gear', 'item'], chosen: 0 },
+    { kind: 'camp', nodeId, doorIds: ['mendItem', 'gear', 'item'], chosen: 0 },
     { kind: 'campDoor', campNodeId: nodeId, bundleId: 'itemBlessing', step: 1, seed: 9 },
     { kind: 'recruitNode', nodeId, seed: 12, pickedType: 'Fire' },
     { kind: 'reward', nodeId, nodeType: 'equipmentReward', seed: 11, taken: [0] },
