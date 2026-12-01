@@ -109,6 +109,11 @@ the **reserve** below. Anything can be examined and moved freely, between nodes.
   level would rot.
 - Reserve size: **unlimited** (*first pass*), capped only if play says so.
 - Dismissing a hero is deleting it from the reserve; its seat's items stay in the seat (§3).
+- **Built as Clash Royale's deck tab** (2026-11-30, per user direction, picked from
+  `art/concepts/roster-deck/`): the six in a framed deck, the reserve below as a collection. A tapped
+  card opens Info / Moves (and Use / Dismiss on a reserve hero); Use lifts it to a tray, the seats
+  wiggle, a tapped seat swaps. **Each seat shows one item, hung under its card**, built ahead of a
+  coming change to one item a seat; until it lands, a seat holding more shows its first and a +N.
 
 ### 2.5 Moves: a known list and a loadout
 

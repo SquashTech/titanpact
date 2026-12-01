@@ -1,148 +1,296 @@
-/* The deck screen's reserve (RosterManagementScreen): a strip under the six seats. */
-.deck-reserve {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 2px 6px;
+/* The deck screen (RosterManagementScreen): Clash Royale's deck tab in the storybook palette. */
+.deck-overlay {
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
 }
-
-.deck-reserve-title {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #7a4a16;
-}
-
-.deck-reserve-strip {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px;
-}
-
-.deck-reserve-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.deck-reserve-card {
+.deck-sheet {
+  --ink: #2b2340;
   position: relative;
-  flex: none;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  width: 72px;
-  padding: 2px 2px 4px;
-  border: 2px solid #0b0a0e;
-  border-radius: 8px;
-  background: linear-gradient(170deg, rgba(var(--hero-rgb, 120, 128, 142), 0.45), rgba(10, 11, 18, 0.85) 70%);
-  color: #f1e6cc;
-  cursor: pointer;
-}
-
-.deck-reserve-card.is-selected {
-  outline: 3px solid #f4d27a;
-  outline-offset: 1px;
-}
-
-.deck-reserve-figure {
-  width: 56px;
-  height: 56px;
-}
-
-.deck-reserve-level {
-  position: absolute;
-  top: 2px;
-  left: 4px;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.deck-reserve-level small {
-  font-size: 8px;
-  margin-right: 1px;
-}
-
-.deck-reserve-name {
-  max-width: 100%;
+  min-height: 0;
+  padding: 14px 12px 0;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 0%, #fff6dc, #f3e2b8 70%);
+  color: var(--ink);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
-  font-weight: 800;
 }
+.deck-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 3px var(--ink);
+}
+.deck-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 16px;
+}
+.deck-scroll::-webkit-scrollbar { display: none; }
 
-.deck-reserve-card.is-new::after {
+/* The deck: six seats in a frame, each a card with its item hung under it. */
+.deck-frame {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+  padding: 12px 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #6f5fd0, #5246a8);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.25), 0 5px 0 var(--ink);
+}
+.deck-seat {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.deck-seat-hero { width: 100%; }
+.deck-seat-hero.is-new::after,
+.deck-reserve-hero.is-new::after {
   content: '';
   position: absolute;
   top: -4px;
   right: -4px;
-  width: 8px;
-  height: 8px;
+  width: 13px;
+  height: 13px;
+  border: 2.5px solid var(--ink);
   border-radius: 50%;
-  background: #f4d27a;
-  box-shadow: 0 0 0 2px #0b0a0e, 0 0 6px rgba(244, 210, 122, 0.8);
+  background: #ff8a3d;
 }
-
-/* While a reserve hero is picked up, every seat answers a tap. */
-.roster-sheet.is-seating .roster-sheet-alcove {
-  outline: 2px dashed #f4d27a;
-  outline-offset: -2px;
-  border-radius: 6px;
-}
-
 .deck-open-seat {
-  min-height: 96px;
-  border: 2px dashed #f4d27a;
-  border-radius: 8px;
-  background: rgba(244, 210, 122, 0.08);
+  aspect-ratio: 3 / 3.9;
+  border: 3px dashed rgba(255, 255, 255, 0.55);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: default;
+}
+.deck-sheet.is-using .deck-open-seat {
+  border-color: #fff;
+  background: rgba(77, 187, 118, 0.35);
   cursor: pointer;
 }
 
-.deck-actions {
-  flex: none;
+/* The seat's one item: a socket in its rarity, with its name, hanging off the seat. */
+.deck-item {
+  position: relative;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 6px 0 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 2px var(--rarity, #cbbf9f), 0 3px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.deck-item.is-empty {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  cursor: default;
+}
+.deck-item-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--rarity) 30%, #fff);
+}
+.deck-item-icon .item-piece,
+.deck-item-icon .item-box-icon,
+.deck-item-icon svg,
+.deck-item-icon img { width: 28px !important; height: 28px !important; }
+.deck-item-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.deck-item-more {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  padding: 0 4px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 900;
 }
 
-.resolve-button.deck-action {
-  --cta-rgb: 150, 160, 180;
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 44px;
-  margin: 8px 0 10px;
-  padding: 11px 4px;
-  font-size: 14px;
+/* Use: the hero lifted to the tray, every seat wiggling with a swap mark. */
+.deck-sheet.is-using .deck-seat:not(.is-open) .deck-seat-hero {
+  animation: deck-wiggle 0.36s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.09s);
+}
+@keyframes deck-wiggle {
+  from { rotate: -2.5deg; }
+  to { rotate: 2.5deg; }
+}
+.deck-swap-mark {
+  position: absolute;
+  z-index: 2;
+  top: 24%;
+  left: 50%;
+  translate: -50% 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #4dbb76;
+  color: #fff;
+  font-weight: 900;
+  pointer-events: none;
+}
+.deck-tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 14px 14px 18px;
+  background: rgba(43, 35, 64, 0.9);
+  border-top: 3px solid var(--ink);
+}
+.deck-tray-card {
+  width: 86px;
+  rotate: -6deg;
+  translate: 0 -18px;
+  animation: deck-lift 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes deck-lift {
+  from { translate: 0 30px; rotate: 0deg; }
+}
+
+/* The reserve: a collection below the deck. */
+.deck-reserve-title {
+  margin: 16px 4px 8px;
+  font-size: 15px;
+  font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: #7a4a16;
 }
-
-.resolve-button.deck-action.is-danger {
-  --cta-rgb: 214, 84, 66;
+.deck-reserve-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
 }
+.deck-reserve-cell { position: relative; min-width: 0; }
+.deck-reserve-hero { width: 100%; }
 
-.resolve-button.deck-action.is-danger.is-armed {
-  --cta-rgb: 178, 34, 34;
-}
-
-/* A seat's items as pips, in a column beside the hero where the sockets stood. */
-.roster-sheet-seat {
-  flex: none;
+/* A tapped card's menu, hung under it. */
+.deck-menu {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: calc(100% + 6px);
+  translate: -50% 0;
   display: flex;
-  align-items: flex-start;
-  padding: 6px 3px 0;
-}
-
-.roster-sheet-seat .seat-pips {
   flex-direction: column;
-  flex-wrap: wrap;
-  max-height: 104px;
+  gap: 5px;
+  min-width: 84px;
+  padding: 6px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fffaf0;
+  box-shadow: 0 4px 0 var(--ink);
+  animation: deck-menu-pop 0.18s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.deck-seat .deck-menu { top: 52%; }
+.deck-menu::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-bottom-color: var(--ink);
+  border-top: 0;
+}
+@keyframes deck-menu-pop {
+  from { scale: 0.6; opacity: 0; }
+}
+.deck-menu-btn {
+  position: relative;
+  border: 3px solid var(--ink) !important;
+  border-radius: 12px !important;
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 900;
+  font-size: 14px;
+  color: #fff !important;
+  white-space: nowrap;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 3px 0 var(--ink) !important;
+  text-shadow: 0 1.5px 0 var(--ink) !important;
+  cursor: pointer;
+}
+.deck-menu-btn.is-info { background: #4c9be8 !important; }
+.deck-menu-btn.is-moves { background: #9b7be0 !important; }
+.deck-menu-btn.is-use { background: #4dbb76 !important; }
+.deck-menu-btn.is-dismiss { background: #c9b994 !important; font-size: 12px; }
+.deck-menu-btn.is-dismiss.is-armed { background: #e8463e !important; }
+.deck-menu-btn.is-cancel { background: #e8463e !important; }
+.deck-menu-btn.is-moves.is-new::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #ff8a3d;
 }
 
-.roster-sheet-seat .seat-pip {
-  width: 10px;
-  height: 10px;
+.deck-sheet > .roster-close-button {
+  flex: none;
+  margin: 8px 4px 12px !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 16px !important;
+  background: #fffaf0 !important;
+  box-shadow: inset 0 -4px 0 #e6d8b4, 0 4px 0 var(--ink) !important;
+  color: var(--ink) !important;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+  text-shadow: none !important;
 }
+.deck-sheet > .roster-close-button::before,
+.deck-sheet > .roster-close-button::after { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-sheet.is-using .deck-seat-hero,
+  .deck-tray-card,
+  .deck-menu { animation: none; }
+}
+
+.deck-sheet.is-using .deck-scroll { padding-bottom: 150px; }
+.deck-scroll.has-menu { padding-bottom: 170px; }
