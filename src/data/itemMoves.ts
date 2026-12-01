@@ -60,7 +60,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Water', C, 'tideShell', 'Tide Shell', 'shield', 'Tide Guard', 'bothAllies', shield(30)),
   row('Water', R, 'harpoon', 'Harpoon', 'spear', 'Riptide Lance', 'singleEnemy', down('speed')),
   row('Water', E, 'rainChime', 'Rain Chime', 'wand', 'Rain Hymn', 'bothAllies', { ...heal(50), fieldEffectApplication: 'downpour' }),
-  row('Water', M, 'deepTrident', 'Deep Trident', 'spear', 'Maelstrom Crash', 'bothEnemies', down('speed')),
+  row('Water', M, 'maelstromOrb', 'Maelstrom Orb', 'orb', 'Whirlpool Surge', 'bothEnemies', down('speed')),
   // --- Frost ---
   row('Frost', C, 'icicleShiv', 'Icicle Shiv', 'dagger', 'Ice Shard', 'singleEnemy', { priority: 1 }),
   row('Frost', R, 'rimebow', 'Rimebow', 'bow', 'Frost Arrow', 'singleEnemy', freeze(0.2)),
@@ -80,7 +80,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   // --- Stone ---
   row('Stone', C, 'sling', 'Sling', 'bow', 'Rock Throw', 'singleEnemy'),
   row('Stone', R, 'bastionShield', 'Bastion Shield', 'shield', 'Bastion', 'bothAllies', shield(45)),
-  row('Stone', E, 'quakeMaul', 'Quake Maul', 'greataxe', 'Earthquake', 'bothEnemies'),
+  row('Stone', E, 'tremorTotem', 'Tremor Totem', 'crest', 'Earthquake', 'bothEnemies'),
   row('Stone', L, 'mountainPlate', 'Mountain Plate', 'plate', 'Avalanche', 'singleEnemy', down('defense')),
   // --- Nature ---
   row('Nature', C, 'thornWhip', 'Thorn Whip', 'wand', 'Thorn Lash', 'singleEnemy', poison),
@@ -104,7 +104,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   // --- Arcane ---
   row('Arcane', C, 'runeWand', 'Rune Wand', 'wand', 'Arcane Bolt', 'singleEnemy'),
   row('Arcane', R, 'manaPrism', 'Mana Prism', 'orb', 'Mana Font', 'bothAllies', { kind: 'buff', manaGrant: 30 }),
-  row('Arcane', E, 'grimoire', 'Grimoire', 'tome', 'Arcane Barrage', 'bothEnemies'),
+  row('Arcane', E, 'spellblade', 'Spellblade', 'sword', 'Runic Cleave', 'bothEnemies'),
   row('Arcane', L, 'archonsStaff', "Archon's Staff", 'staff', 'Astral Lance', 'singleEnemy', { fieldEffectApplication: 'surgingMagic' }),
   // --- Mind ---
   row('Mind', C, 'focusCrystal', 'Focus Crystal', 'orb', 'Mind Spike', 'singleEnemy'),
@@ -119,7 +119,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   // --- Iron ---
   row('Iron', C, 'ironSword', 'Iron Sword', 'sword', 'Iron Cut', 'singleEnemy'),
   row('Iron', R, 'towerShield', 'Tower Shield', 'shield', 'Iron Wall', 'bothAllies', shield(40)),
-  row('Iron', E, 'broadsword', 'Broadsword', 'sword', 'Cleave', 'bothEnemies'),
+  row('Iron', E, 'magnetCore', 'Magnet Core', 'orb', 'Shrapnel Storm', 'bothEnemies'),
   row('Iron', M, 'worldbreaker', 'Worldbreaker', 'greataxe', 'Worldbreaker', 'singleEnemy', down('defense')),
   // --- Mech ---
   row('Mech', C, 'boltCaster', 'Bolt Caster', 'bow', 'Rivet Shot', 'singleEnemy'),
@@ -130,7 +130,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Beast', C, 'wolfFang', 'Wolf Fang', 'dagger', 'Fang', 'singleEnemy', bleed(0.3)),
   row('Beast', R, 'warHorn', 'War Horn', 'crest', 'Howl', 'bothAllies', { kind: 'buff', statDeltas: [{ stat: 'attack', stages: 1 }, { stat: 'intelligence', stages: 1 }] }),
   row('Beast', E, 'bearClaws', 'Bear Claws', 'greataxe', 'Maul', 'singleEnemy', bleed()),
-  row('Beast', M, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', 'Moonlit Rampage', 'bothEnemies', { category: 'physical', fieldEffectApplication: 'bloodMoon' }),
+  row('Beast', M, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', 'Blood Moon Rite', 'bothEnemies', { fieldEffectApplication: 'bloodMoon' }),
 ];
 
 const SPREAD: readonly TargetMode[] = ['bothEnemies', 'allOthers'];

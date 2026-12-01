@@ -111,6 +111,16 @@ test('equipment: every type but Ancient holds a Common, a Rare, an Epic and one 
   }
 });
 
+test('equipment: every type holds a hit for Attack and a hit for Intelligence', () => {
+  for (const type of Object.values(ENCHANTMENTS)) {
+    const hits = ITEM_CATALOG.filter((item) => item.requiresType === type && item.active)
+      .map((item) => moves[item.active!.moveId])
+      .filter((move) => move.kind === 'damage');
+    assert.ok(hits.some((move) => move.category === 'physical'), `${type} has no Attack hit`);
+    assert.ok(hits.some((move) => move.category === 'magical'), `${type} has no Intelligence hit`);
+  }
+});
+
 test('equipment: a typed item is offered only while a held hero fields its type', () => {
   let seed = 7;
   const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

@@ -168,9 +168,12 @@ right. Three things here make the choice real:
    - **An item hits with the stat its sprite does** (2026-12-01, per user direction, replacing a
      shipped rule that followed the holder's higher stat): a dagger, sword, spear, bow, axe, boots,
      leathers, shield or plate with Attack; a wand, staff, orb, tome, ring, robe or crest with
-     Intelligence (`CATEGORY_BY_KIND`, `data/itemMoves.ts`). One row overrides it, the Blood Moon
-     Idol's Moonlit Rampage, physical. Whoever holds it, an item's hit is the sprite's — so a
-     caster's sword is a weak sword, and the pick is part of reading the item.
+     Intelligence (`CATEGORY_BY_KIND`, `data/itemMoves.ts`). Whoever holds it, an item's hit is the
+     sprite's — so a caster's sword is a weak sword, and the pick is part of reading the item.
+     **Every type holds a hit of each** (same day, per user direction; `test/equipment` pins it):
+     five types had one side only, so one item each changed sprite — the Maelstrom Orb (Water,
+     Mythic), Tremor Totem (Stone, Epic), Magnet Core (Iron, Epic) and Blood Moon Idol's Blood Moon
+     Rite (Beast, Mythic) hit with Intelligence, the Spellblade (Arcane, Epic) with Attack.
    - **The fight's fourth key** (where the Bag sat, per user direction): a pill twice a coin's
      width at the end of the console row. Its coin is the meter, a pie in the item's rarity colour
      around the item's silhouette; beside it the move's name in its type and, under it, `40/90`
