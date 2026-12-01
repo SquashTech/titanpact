@@ -24,12 +24,143 @@ export type Delivery =
   | 'sweep' // one great slash crosses the row
   // the caster's own side
   | 'rise' // a column of light lifts from under one figure
-  | 'ring'; // one ring across the row, motes rising
+  | 'ring' // one ring across the row, motes rising
+  // a signature's own, played on every target it names
+  | 'meteor' // a blazing body falls out of the sky
+  | 'pillar' // a towering column bursts from the ground
+  | 'vortex' // the element spirals in and closes
+  | 'barrage' // a rapid volley of shots
+  | 'maw' // jaws close on the target
+  | 'gaze' // an eye opens over the target and stares it down
+  | 'shockwave' // the caster slams the ground and the ripple runs out
+  | 'blades' // a cross of two cuts
+  | 'charge' // the caster runs straight through, trailing afterimages
+  | 'bloom' // petals burst open
+  | 'nova' // a gathered star explodes
+  | 'halo'; // a crown of light settles over each ally
 
+/** A delivery that plays on each target it is given, so it serves one figure or a whole side alike. */
+const EACH: ReadonlySet<Delivery> = new Set(['meteor', 'pillar', 'vortex', 'barrage', 'maw', 'gaze', 'shockwave', 'blades', 'charge', 'bloom', 'nova', 'halo']);
 const ROW: ReadonlySet<Delivery> = new Set(['wall', 'wave', 'chain', 'rain', 'quake', 'pulse', 'sweep', 'ring']);
 
 export function spansRow(d: Delivery): boolean {
   return ROW.has(d);
+}
+
+export function playsOnEach(d: Delivery): boolean {
+  return EACH.has(d);
+}
+
+/** How much louder than an ordinary cast: a signature stops the field, a Late move lands harder. */
+export type Grandeur = 'signature' | 'late';
+
+export interface MoveFx {
+  delivery: Delivery;
+  type: string;
+  grand?: Grandeur;
+}
+
+/** Every signature move's own picture, keyed by base id. */
+const SIGNATURE_FX: Record<string, Delivery> = {
+  fairyRing: 'bloom',
+  erasure: 'nova',
+  runeVolley: 'barrage',
+  culmination: 'nova',
+  runebreaker: 'blades',
+  mimicsMaw: 'maw',
+  stranglehold: 'vortex',
+  allAboard: 'halo',
+  packCall: 'charge',
+  overbear: 'maw',
+  exsanguinate: 'maw',
+  hearthfire: 'nova',
+  flashover: 'vortex',
+  wyrmfire: 'wall',
+  hammerbrand: 'charge',
+  hoarfrost: 'pillar',
+  silentDescent: 'meteor',
+  coldMass: 'meteor',
+  whiteout: 'vortex',
+  ferrousCrush: 'maw',
+  fullTilt: 'charge',
+  wallStrike: 'shockwave',
+  drawCut: 'blades',
+  broadside: 'barrage',
+  oathstrike: 'blades',
+  daybreak: 'halo',
+  antlerCrown: 'halo',
+  bulwarkStrike: 'charge',
+  solarPounce: 'charge',
+  overhaul: 'halo',
+  foregoneConclusion: 'gaze',
+  overwind: 'charge',
+  devour: 'maw',
+  boilerBlow: 'nova',
+  wingbeatBarrage: 'barrage',
+  stingingBloom: 'bloom',
+  tragicomedy: 'gaze',
+  hollowing: 'vortex',
+  mindlink: 'gaze',
+  sandman: 'bloom',
+  foreseenBlow: 'blades',
+  blightbloom: 'bloom',
+  petalfall: 'bloom',
+  deathdrink: 'vortex',
+  evilEye: 'gaze',
+  crossedPath: 'blades',
+  bogslam: 'shockwave',
+  nightfall: 'blades',
+  widowbite: 'maw',
+  ancestorsRise: 'halo',
+  lastKeen: 'shockwave',
+  nevermore: 'halo',
+  soulTithe: 'vortex',
+  dirgeOfAsh: 'shockwave',
+  upheaval: 'pillar',
+  roostGuard: 'halo',
+  groundsplit: 'shockwave',
+  rollout: 'charge',
+  stormkite: 'vortex',
+  twinbolt: 'chain',
+  stoop: 'meteor',
+  relayStrike: 'charge',
+  inkBlast: 'nova',
+  sealskinCloak: 'halo',
+  deepsurge: 'pillar',
+  vise: 'maw',
+  lizardRush: 'charge',
+  mammothCharge: 'charge',
+  cloudburst: 'rain',
+  galeVolley: 'barrage',
+  sporestorm: 'bloom',
+  grandFinale: 'nova',
+  tailfireVolley: 'barrage',
+  greatToll: 'shockwave',
+  groundPound: 'shockwave',
+  icefall: 'meteor',
+  deadfall: 'meteor',
+  guillotine: 'blades',
+  sundive: 'meteor',
+  risingPyre: 'pillar',
+  raiseTheCairn: 'pillar',
+  rootrend: 'pillar',
+  sandbreach: 'vortex',
+  pullUnder: 'vortex',
+};
+
+export function isSignatureMove(moveId: string): boolean {
+  return baseId(moveId) in SIGNATURE_FX;
+}
+
+function baseId(moveId: string): string {
+  return moveId.replace(/Rewired$/, '');
+}
+
+/** The whole picture of a cast: how it travels, in what colour, and how loud. */
+export function moveFxFor(move: MoveDefinition, type: string = move.type): MoveFx {
+  const signature = SIGNATURE_FX[baseId(move.id)];
+  if (signature) return { delivery: signature, type, grand: 'signature' };
+  return { delivery: deliveryFor(move, type), type, ...(move.tier === 'late' ? { grand: 'late' as const } : {}) };
 }
 
 const MAGICAL_SINGLE: Record<string, Delivery> = {
@@ -78,12 +209,8 @@ const MOVE_FX: Record<string, Delivery> = {
   rimeWind: 'wall',
   snowBlast: 'wall',
   itemWinterCrown: 'rain',
-  mammothCharge: 'sweep',
-  cloudburst: 'rain',
-  galeVolley: 'rain',
   arrowStorm: 'rain',
   volley: 'rain',
-  sporestorm: 'wall',
   knifeFan: 'rain',
   shadowsweep: 'sweep',
   steamVent: 'wall',
@@ -93,17 +220,13 @@ const MOVE_FX: Record<string, Delivery> = {
   shrapnel: 'rain',
   itemMagnetCore: 'rain',
   gravelSpray: 'rain',
-  grandFinale: 'rain',
   cataclysm: 'rain',
   prismBurst: 'rain',
-  tailfireVolley: 'rain',
   willOWisp: 'rain',
   solarFlare: 'wall',
   blindingFlash: 'pulse',
-  greatToll: 'pulse',
   itemGraveBell: 'pulse',
   requiem: 'pulse',
-  groundPound: 'quake',
   weightOfAges: 'quake',
   // one target
   huntersArrow: 'shot',
@@ -120,28 +243,19 @@ const MOVE_FX: Record<string, Delivery> = {
   iceShard: 'shot',
   itemIcicleShiv: 'shot',
   seedShot: 'shot',
-  icefall: 'fall',
-  deadfall: 'fall',
-  guillotine: 'fall',
   itemMountainPlate: 'fall',
   itemWorldbreaker: 'fall',
   boulderSlam: 'fall',
-  sundive: 'fall',
   skyfall: 'smite',
   itemSkyHammer: 'smite',
   thunderclap: 'smite',
   judgment: 'smite',
   flareUp: 'erupt',
-  risingPyre: 'erupt',
   volcanicSurge: 'erupt',
-  raiseTheCairn: 'erupt',
   faultLine: 'erupt',
   tectonicSlam: 'erupt',
-  rootrend: 'erupt',
   ivySpike: 'erupt',
-  sandbreach: 'erupt',
   spireClaw: 'erupt',
-  pullUnder: 'erupt',
   undertow: 'erupt',
   glaciate: 'erupt',
   absoluteZero: 'erupt',

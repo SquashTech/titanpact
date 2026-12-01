@@ -3571,3 +3571,25 @@ Per user direction, picked off `art/concepts/fight-console/`:
   dashed lead spots; a tap steps a hero into one and dims it in the ranks, and a tap on a filled spot
   steps it back (`LeadSpot`). The exit says **Battle!**, not Take the Field, on a candy-red key rimmed
   in ink: the gold the CTA family defaults to was ruled out for it.
+
+## Moves cross the field (2026-12-01)
+
+Per user direction, after a side-by-side comparison (`art/concepts/combat-fx/`). Every move now has
+a **delivery** (`src/view/combat/moveFx.ts`, drawn by `MoveFxLayer.tsx`): on the declaration beat the
+caster winds up and the payload travels; on the landing beat it pays off, with the type's own burst
+(TypeFx) still underneath. A tap cuts whatever is still playing, so a long animation only costs the
+player who watches it.
+
+- **Singles** — orb, shot, dash (the hero's body), beam, smite (from the sky), erupt (from the
+  ground), fall. **Spreads cross the whole side** — wall, wave, chain, rain, quake, pulse, sweep. A
+  buff on the caster's side rises (one) or rings (both).
+- The delivery is derived from target, category and type, so a new move animates the day it is
+  authored; `MOVE_FX` overrides it for moves whose name asks for something else.
+- **Every signature has its own picture** (`SIGNATURE_FX`, pinned by `test/moveFx`): meteor,
+  pillar, vortex, barrage, maw, gaze, shockwave, blades, charge, bloom, nova or halo. A signature
+  **stops the field** — the arena darkens around a spotlit caster with a sunburst behind it, and the
+  landing flashes the type's colour and jolts the whole arena. A **Late** move lands louder (an extra
+  ring) without stopping the field.
+- **Shake**: a spread or a heavy single shakes the side it hits; only a signature (and the old
+  full-HP knockout, `impactOf`) moves the whole arena. This loosens "the rare moment" on purpose.
+- Solid pieces carry a thin ink rim so they hold against the bright arenas.
