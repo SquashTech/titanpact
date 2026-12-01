@@ -688,8 +688,6 @@ export interface MoveDefinition {
    * edge, by state.ts moveForHero; engine and view both read the resolved move, never this flag.
    */
   typeFollowsUser?: boolean;
-  /** Swings with whichever of Attack and Intelligence the user's base line is higher in (an active item, data/itemMoves.ts); resolved by moveForHero beside typeFollowsUser. */
-  categoryFollowsUser?: boolean;
   /**
    * Motley's Trick (docs/wild-innates-and-events.md §1): this move is never cast as itself. Each
    * round it is swapped, at declaration, for a FACE — another move rolled from the whole catalog,

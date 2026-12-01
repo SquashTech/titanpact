@@ -165,11 +165,12 @@ right. Three things here make the choice real:
      item (heal, Shield, Renew, a field, a stage, Mana) is priced by the move it reuses at its
      rarity's charge. Speed is the sprite's: a knife 100, boots 110, a maul 35, a shield 30. Ice
      Shard alone carries priority +1. The moves are in no pool, never a Motley face nor an event's.
-   - **Shipped on precedent, FLAGGED:** **an item's hit swings with whichever of Attack and
-     Intelligence its holder's base line is higher in** (`MoveDefinition.categoryFollowsUser`,
-     resolved by `moveForHero` beside `typeFollowsUser`), so no typed item is a trap on half of its
-     type's heroes. §2 said "by category"; with one category a move, half of every type would hold
-     the wrong one. Say if an item should keep a fixed category instead.
+   - **An item hits with the stat its sprite does** (2026-12-01, per user direction, replacing a
+     shipped rule that followed the holder's higher stat): a dagger, sword, spear, bow, axe, boots,
+     leathers, shield or plate with Attack; a wand, staff, orb, tome, ring, robe or crest with
+     Intelligence (`CATEGORY_BY_KIND`, `data/itemMoves.ts`). One row overrides it, the Blood Moon
+     Idol's Moonlit Rampage, physical. Whoever holds it, an item's hit is the sprite's — so a
+     caster's sword is a weak sword, and the pick is part of reading the item.
    - **The fight's fourth key** (where the Bag sat, per user direction): a pill twice a coin's
      width at the end of the console row. Its coin is the meter, a pie in the item's rarity colour
      around the item's silhouette; beside it the move's name in its type and, under it, `40/90`

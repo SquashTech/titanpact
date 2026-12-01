@@ -196,12 +196,12 @@ test('active items: a swap leaves the meter with the seat', () => {
   assert.strictEqual(swapped.reserve.find((e) => e.rosterId === 'cinderKnight')!.itemCharge, 0);
 });
 
-test('active items: an item hit swings with whichever of Attack and Intelligence its holder is higher in', () => {
+test('active items: an item hits with the stat its sprite does, whoever holds it', () => {
   const { moveForHero } = require('../src/engine/state') as typeof import('../src/engine/state');
-  const lance = moves[equipment.harpoon.active!.moveId];
-  const physical = Object.values(heroes).find((h) => h.baseStats.attack > h.baseStats.intelligence)!;
-  const magical = Object.values(heroes).find((h) => h.baseStats.intelligence > h.baseStats.attack)!;
-  assert.strictEqual(moveForHero(lance, physical).category, 'physical');
-  assert.strictEqual(moveForHero(lance, magical).category, 'magical');
-  assert.strictEqual(moveForHero(strike, magical).category, strike.category, 'a hero move keeps its own');
+  const sword = moves[equipment.ironSword.active!.moveId];
+  const staff = moves[equipment.lightningRod.active!.moveId];
+  const caster = Object.values(heroes).find((h) => h.baseStats.intelligence > h.baseStats.attack)!;
+  const brawler = Object.values(heroes).find((h) => h.baseStats.attack > h.baseStats.intelligence)!;
+  assert.strictEqual(moveForHero(sword, caster).category, 'physical');
+  assert.strictEqual(moveForHero(staff, brawler).category, 'magical');
 });

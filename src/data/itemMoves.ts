@@ -1,7 +1,7 @@
 // The active items (docs/active-items.md): every one a move, a charge cost and a Speed, and nothing
 // else. Power and charge by rarity are §4's first-pass table; a spread pays its usual uplift in
-// charge. A hit swings with whichever of Attack and Intelligence its holder is higher in. The
-// moves live in no pool: an item is their only source.
+// charge. A hit swings with the stat its sprite does: a blade with Attack, a staff with Intelligence.
+// The moves live in no pool: an item is their only source.
 
 import type { MoveDefinition, TargetMode, TypeId } from '../engine/content';
 import type { EquipmentFamilyId, EquipmentRarity } from '../run/equipment';
@@ -15,6 +15,13 @@ export const SPREAD_CHARGE: Record<EquipmentRarity, number> = { common: 15, rare
 const SPEED_BY_KIND: Record<EquipmentFamilyId, number> = {
   boots: 110, dagger: 100, wand: 90, bow: 85, leathers: 80, spear: 75, sword: 70, ring: 65,
   staff: 60, crest: 60, orb: 55, tome: 50, robe: 50, greataxe: 35, plate: 30, shield: 30,
+};
+
+/** Which stat each sprite hits with. */
+const CATEGORY_BY_KIND: Record<EquipmentFamilyId, MoveDefinition['category']> = {
+  dagger: 'physical', sword: 'physical', spear: 'physical', bow: 'physical', greataxe: 'physical',
+  boots: 'physical', leathers: 'physical', shield: 'physical', plate: 'physical',
+  wand: 'magical', staff: 'magical', orb: 'magical', tome: 'magical', ring: 'magical', robe: 'magical', crest: 'magical',
 };
 
 type Extra = Partial<Omit<MoveDefinition, 'id' | 'name' | 'type' | 'target'>>;
@@ -123,7 +130,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Beast', C, 'wolfFang', 'Wolf Fang', 'dagger', 'Fang', 'singleEnemy', bleed(0.3)),
   row('Beast', R, 'warHorn', 'War Horn', 'crest', 'Howl', 'bothAllies', { kind: 'buff', statDeltas: [{ stat: 'attack', stages: 1 }, { stat: 'intelligence', stages: 1 }] }),
   row('Beast', E, 'bearClaws', 'Bear Claws', 'greataxe', 'Maul', 'singleEnemy', bleed()),
-  row('Beast', M, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', 'Moonlit Rampage', 'bothEnemies', { fieldEffectApplication: 'bloodMoon' }),
+  row('Beast', M, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', 'Moonlit Rampage', 'bothEnemies', { category: 'physical', fieldEffectApplication: 'bloodMoon' }),
 ];
 
 const SPREAD: readonly TargetMode[] = ['bothEnemies', 'allOthers'];
@@ -143,8 +150,7 @@ function moveFor(row: ActiveItemRow): MoveDefinition {
     id: itemMoveIdFor(row.itemId),
     name: row.moveName,
     type: row.type,
-    category: 'physical',
-    categoryFollowsUser: true,
+    category: CATEGORY_BY_KIND[row.kind],
     kind,
     ...(kind === 'damage' ? { basePower: ITEM_POWER[row.rarity] } : {}),
     manaCost: 0,
