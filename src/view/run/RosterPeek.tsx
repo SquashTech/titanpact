@@ -15,8 +15,7 @@ import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 import { RosterManagementScreen } from './RosterManagementScreen';
 import { levelOf } from '../../run/growth';
 import { statScaleFor } from '../../run/statScale';
-import { WoundBar, entryHp } from '../shared/WoundBar';
-import { CopyPips } from '../shared/MasteryPips';
+import { entryHp } from '../shared/WoundBar';
 
 interface Props {
   run: RunState;
@@ -81,6 +80,7 @@ export function RosterPeek({ run, className }: Props) {
                 {run.roster.map((entry) => {
                   const hero = rosterHeroes[entry.heroId];
                   const heroClass = chosenClass(classes, entry);
+                  const { hp, maxHp } = entryHp(hero, entry, run.relics);
                   return (
                     <HeroPickCard
                       key={entry.rosterId}
@@ -89,22 +89,13 @@ export function RosterPeek({ run, className }: Props) {
                       onActivate={() => setInspecting({ hero, entry })}
                       onPreview={() => setInspecting({ hero, entry })}
                       ariaLabel={`${hero.name}, level ${levelOf(entry)} — view sheet`}
-                      /* HP and Mastery: what a mend and a Gem are bought against. */
-                      detail={
-                        <>
-                          <WoundBar {...entryHp(hero, entry, run.relics)} />
-                          <CopyPips copies={entry.copies} />
-                        </>
-                      }
-                      /* The Class if any; the card's own badge already shows the level. */
-                      cta={heroClass ? heroClass.name.replace('Class - ', '') : 'Inspect'}
+                      hp={maxHp > 0 ? hp / maxHp : 0}
+                      cta={heroClass ? heroClass.name.replace('Class - ', '') : null}
                     />
                   );
                 })}
               </HeroPickGrid>
             </div>
-
-            <div className="move-popup-hint">Tap a hero to read its full sheet</div>
           </div>
         </div>
       )}

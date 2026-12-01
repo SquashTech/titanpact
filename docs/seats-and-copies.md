@@ -100,6 +100,13 @@ of 84 was rejected — it would almost never land on anything the player is buil
   needed is the dial for how many (§9).
 - This is the Evolution trigger's fourth home (level schedule → Mastery pips → Gem pips → copies).
   `RosterEntry.mastery` and the pip track go.
+- **Shown on the card** (2026-12-01, per user direction, picked from `art/concepts/card-info/` and
+  `art/concepts/copy-collect/`): every run hero's card carries a Clash Royale copy bar under its
+  name, blue to 3/3, then gold with a star to 6/6, and a pick stripes what it would add. HP runs
+  along the seam between the figure and the name and the level stays in its corner, so nothing
+  about the hero hangs under the card; only the seat's item does. **Copies landing are dealt onto
+  the card held**, one slam a copy, the bar stepping each time, a finished triple ending in the
+  burst that leads into the Evolution (`CopyDeal`).
 
 ### 2.4 The deck screen
 

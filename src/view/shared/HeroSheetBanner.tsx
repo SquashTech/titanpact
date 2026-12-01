@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { TypeId } from '../../engine/content';
 import { HeroPortrait } from './HeroPortrait';
 import { TypeBadge } from './TypeBadge';
-import { CopyPips } from './MasteryPips';
+import { CopyBar } from './CopyBar';
 
 interface Props {
   heroId: string;
@@ -37,7 +37,7 @@ export function HeroSheetBanner({ heroId, pathId, name, level, types, copies, ba
           ))}
           {badges}
         </div>
-        {copies !== undefined && <CopyPips copies={copies} className="sheet-banner-mastery" />}
+        {copies !== undefined && <CopyBar copies={copies} className="sheet-banner-copies" />}
         {stats}
       </div>
     </div>

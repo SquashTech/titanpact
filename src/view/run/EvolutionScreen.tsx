@@ -37,6 +37,8 @@ interface Props {
   /** Only for the corner roster glyph — checking the team's type coverage before locking a graft in. */
   run: RunState;
   onChoose: (pathId: string) => void;
+  /** The copies were dealt on already, ending in the burst: the merge does not play again. */
+  merged?: boolean;
 }
 
 /** The type a graft COSTS — only a hero born dual has one to give up. */
@@ -49,9 +51,9 @@ function tradedType(hero: HeroDefinition, path: EvolutionPath): TypeId | null {
  * The choice is permanent for the run, so the confirm lives there, on the screen that explains it,
  * rather than under three cards that only headline it.
  */
-export function EvolutionScreen({ hero, entry, node, run, onChoose }: Props) {
+export function EvolutionScreen({ hero, entry, node, run, onChoose, merged = false }: Props) {
   /** The awakening has played (or was skipped): the choice is on screen. Reduced motion skips it. */
-  const [awakened, setAwakened] = useState(() => prefersReducedMotion());
+  const [awakened, setAwakened] = useState(() => merged || prefersReducedMotion());
   const [inspectedIndex, setInspectedIndex] = useState<number | null>(null);
   /** Set once the choice is spent: the cinematic runs over the screen and calls `onChoose` at the end. */
   const [sealingPathId, setSealingPathId] = useState<string | null>(null);

@@ -219,7 +219,7 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
   );
 }
 
-/** A seated hero: its card, HP under it. */
+/** A seated hero: its card, its item under it. */
 function SeatHero({ entry, index, relicIds, open, onTap, onReadItem }: { entry: RosterEntry; index: number; relicIds: readonly string[]; open: boolean; onTap: () => void; onReadItem: (item: EquipmentDefinition) => void }) {
   const hero = rosterHeroes[entry.heroId];
   const level = levelOf(entry);
@@ -234,6 +234,7 @@ function SeatHero({ entry, index, relicIds, open, onTap, onReadItem }: { entry: 
       level={level}
       hp={maxHp > 0 ? hp / maxHp : 0}
       down={entry.down}
+      copies={entry.copies}
       size="sm"
       deal={index}
       featured={open}
@@ -261,6 +262,7 @@ function ReserveCard({ entry, selected, lifted, onTap }: { entry: RosterEntry; s
       type={rosterEntryTypes(hero, entry)[0]}
       pathId={formIdFor(entry)}
       level={levelOf(entry)}
+      copies={entry.copies}
       size="sm"
       featured={selected}
       locked={lifted}

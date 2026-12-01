@@ -26,12 +26,14 @@ interface HeroPickCardProps {
   selected?: boolean;
   /** HP as a fraction, for screens in a run where wounds matter. */
   hp?: number;
+  /** Copies this pick would add, striped on the bar. */
+  copyGain?: number;
   onActivate?: () => void;
   onPreview?: () => void;
   ariaLabel?: string;
 }
 
-export function HeroPickCard({ hero, entry, cta, ctaClassName, item, detail, overlay, className, disabled, selected, hp, onActivate, onPreview, ariaLabel }: HeroPickCardProps) {
+export function HeroPickCard({ hero, entry, cta, ctaClassName, item, detail, overlay, className, disabled, selected, hp, copyGain, onActivate, onPreview, ariaLabel }: HeroPickCardProps) {
   // Sounded on the activate, not the press: the same pointerdown starts the hold that only inspects.
   const activate = disabled || !onActivate ? undefined : () => { playSfx('ui.pick'); onActivate(); };
   const longPress = useLongPress(onPreview, activate);
@@ -44,6 +46,8 @@ export function HeroPickCard({ hero, entry, cta, ctaClassName, item, detail, ove
       level={levelOf(entry)}
       hp={hp}
       down={entry.down}
+      copies={entry.copies}
+      copyGain={copyGain}
       featured={selected}
       locked={disabled}
       disabled={disabled}

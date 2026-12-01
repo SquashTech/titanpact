@@ -1,0 +1,92 @@
+/* Copies dealt onto the card held (CopyDeal.tsx). */
+.copy-deal {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.copy-deal-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 236, 190, 0.95), rgba(251, 243, 223, 0.97) 60%);
+  animation: copy-deal-fade 0.25s ease-out both;
+}
+.copy-deal-stage { position: relative; width: 180px; margin-top: -20px; }
+.copy-deal-card { width: 180px; --hc-sprite: 128px; pointer-events: none; }
+.copy-deal-card .hero-card-name { font-size: 19px; }
+.copy-deal-card.is-held { animation: copy-deal-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.copy-deal-card.is-held.is-revealing { animation: none; }
+.copy-deal-card .copy-bar-track { height: 22px; border-width: 3px; border-radius: 11px; }
+.copy-deal-card .copy-bar-count { font-size: 14px; line-height: 16px; }
+.copy-deal-card .copy-bar-star { width: 24px; height: 24px; left: -11px; }
+.copy-deal-card.is-flyer {
+  position: absolute !important;
+  left: 50%;
+  top: 50%;
+  margin: -4px 0 0 -88px;
+  translate: 0 -50%;
+  z-index: 2;
+  animation: copy-deal-fly 0.42s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+.copy-deal-word {
+  position: absolute;
+  top: 15%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 42px;
+  font-weight: 900;
+  color: #ffd76a;
+  text-shadow: -2.5px 0 #2b2340, 2.5px 0 #2b2340, 0 -2.5px #2b2340, 0 2.5px #2b2340, 0 5px 0 #2b2340;
+  opacity: 0;
+}
+.copy-deal-rays {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 900px;
+  height: 900px;
+  margin: -450px;
+  opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 106, 0.6) 0 10deg, transparent 10deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 55%);
+  mask: radial-gradient(circle, #000 10%, transparent 55%);
+}
+.copy-deal-flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+.copy-deal-bit {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border: 2px solid #2b2340;
+  border-radius: 4px;
+  background: hsl(var(--h) 90% 65%);
+  animation: copy-deal-bit 1.2s ease-out both;
+}
+.copy-deal-bit:nth-child(odd) { border-radius: 50%; }
+.copy-deal.is-burst .copy-deal-word { animation: copy-deal-word 0.45s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.copy-deal.is-burst .copy-deal-rays { animation: copy-deal-rays 1.7s ease-out both; }
+.copy-deal.is-burst .copy-deal-flash { animation: copy-deal-flash 0.45s ease-out both; }
+.copy-deal.is-burst .copy-deal-card.is-held .hero-card-face {
+  box-shadow: 0 0 0 3px #ffd76a, 0 0 0 5px #2b2340, 0 7px 0 #2b2340, 0 0 30px 8px rgba(255, 215, 106, 0.8);
+}
+
+@keyframes copy-deal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes copy-deal-pop { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
+@keyframes copy-deal-fly {
+  from { transform: translate(calc(var(--deal-tilt) * 140px), -620px) rotate(calc(var(--deal-tilt) * 24deg)) scale(1.08); }
+  to { transform: none; }
+}
+@keyframes copy-deal-word { from { opacity: 0; scale: 2; } to { opacity: 1; scale: 1; } }
+@keyframes copy-deal-rays { 0% { opacity: 0; rotate: 0deg; } 20% { opacity: 1; } 100% { opacity: 0.85; rotate: 50deg; } }
+@keyframes copy-deal-flash { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes copy-deal-bit {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(0); }
+  70% { opacity: 1; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.5)) rotate(200deg); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.7)) translateY(50px) rotate(320deg); }
+}

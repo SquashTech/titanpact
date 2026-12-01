@@ -3,6 +3,7 @@ import type { TypeId } from '../../engine/content';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { HeroPortrait } from './HeroPortrait';
 import { hpTier } from './StatBars';
+import { CopyBar } from './CopyBar';
 import './heroCard.css';
 
 // The one way a hero is shown in a picker or a list (chosen 2026-11-30, per user direction, from
@@ -15,9 +16,12 @@ export interface HeroCardProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   type: TypeId;
   pathId?: string | null;
   level?: number;
-  /** HP as a fraction: a bar hangs under the card with the level on a medal at its head. */
+  /** HP as a fraction, drawn along the seam between the figure and the name. */
   hp?: number | null;
   down?: boolean;
+  /** A run hero's copies, as the bar under the name; `copyGain` stripes what a pick would add. */
+  copies?: number;
+  copyGain?: number;
   featured?: boolean;
   chosen?: boolean;
   /** Not owned, or not offered: drawn faded. Still tappable unless `disabled`. */
@@ -49,6 +53,8 @@ export function HeroCard({
   level,
   hp,
   down,
+  copies,
+  copyGain,
   featured,
   chosen,
   locked,
@@ -88,26 +94,24 @@ export function HeroCard({
       <span className="hero-card-face">
         <span className="hero-card-art">
           <HeroPortrait heroId={heroId} pathId={pathId} seed={seed} className="hero-card-portrait" />
-          {level !== undefined && fraction === null && <span className="hero-card-level">{level}</span>}
+          {level !== undefined && <span className="hero-card-level">{level}</span>}
           {(corner || chosen || down) && (
             <span className="hero-card-corner">{corner ?? (down ? <span className="hero-card-downmark" /> : <span className="hero-card-check" />)}</span>
           )}
         </span>
         <span className="hero-card-plate">
           <span className="hero-card-name">{name}</span>
+          {copies !== undefined && <CopyBar copies={copies} gain={copyGain} />}
           {plate}
         </span>
+        {fraction !== null && (
+          <span className={`hero-card-hp ${hpTier(fraction)}`}>
+            <span className="hero-card-hp-fill" style={{ width: `${fraction * 100}%` }} />
+          </span>
+        )}
         {overlay}
       </span>
       {item}
-      {fraction !== null && (
-        <span className={`hero-card-hp ${hpTier(fraction)}${level !== undefined ? ' has-medal' : ''}`}>
-          {level !== undefined && <span className="hero-card-medal">{level}</span>}
-          <span className="hero-card-hp-track">
-            <span className="hero-card-hp-fill" style={{ width: `${fraction * 100}%` }} />
-          </span>
-        </span>
-      )}
       {below}
     </>
   );

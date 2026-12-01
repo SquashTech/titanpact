@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
@@ -21,6 +21,9 @@ import { MoveOfferOverlay } from './MoveOfferOverlay';
 import { RecruitOath } from './RecruitOath';
 import { RecruitPoster } from './RecruitDeal';
 import { RosterPeek } from './RosterPeek';
+import { CopyDeal } from '../shared/CopyDeal';
+import { formIdFor, rosterEntryTypes } from '../../run/progression';
+import { levelOf } from '../../run/growth';
 import './recruitNode.css';
 import './copyScreens.css';
 
@@ -37,21 +40,35 @@ function copyCta(run: RunState, heroId: string, count: number): { cta: string | 
 }
 
 /**
- * Copies landing and what they owe: the Evolution at the third, the mastered innate at the sixth,
- * then the hero's reveal. Shared by the pick after a hero fight and the copy node.
+ * Copies landing and what they owe: the deal onto the card held, then the Evolution at the third or
+ * the mastered innate at the sixth, and a hero not held before sworn in. Shared by the pick after a
+ * hero fight and the copy node.
  */
-function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void) {
+function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, onContinue: () => void) {
   const flow = useMasteryFlow(run, onRunChange);
   const [landedId, setLandedId] = useState<string | null>(null);
+  const [dealing, setDealing] = useState<{ rosterId: string; from: number; count: number; landed: RunState } | null>(null);
+  const [joined, setJoined] = useState(false);
 
   function take(heroId: string, moveIds: readonly string[], count: number, seed: number) {
     const hero = rosterHeroes[heroId];
     const before = heldCopyOf(run, heroId)?.copies ?? 0;
     const landed = takeCopies(run, hero, moveIds, count, freshRosterId(run, heroId), seededRandom(seed, `copy:${heroId}`));
     onRunChange(landed.run);
-    playSfx('class.learn');
     setLandedId(landed.rosterId);
-    flow.raise(landed.rosterId, landed.run, before);
+    setJoined(before === 0);
+    if (before === 0 && count === 1) {
+      playSfx('class.learn');
+      flow.raise(landed.rosterId, landed.run, before);
+      return;
+    }
+    setDealing({ rosterId: landed.rosterId, from: before, count, landed: landed.run });
+  }
+
+  function dealt() {
+    if (!dealing) return;
+    setDealing(null);
+    flow.raise(dealing.rosterId, dealing.landed, dealing.from);
   }
 
   const find = (id: string | null | undefined) => (id ? (heldEntries(run).find((r) => r.rosterId === id) ?? null) : null);
@@ -59,16 +76,37 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void) {
   const overflowEntry = find(flow.overflow?.rosterId);
   const masteredEntry = find(flow.mastered?.rosterId);
   const landedEntry = find(landedId);
+  const merged = !!landedId && !joined;
+  // A merge owes nothing past its deal and what it raised: the node is done once those are.
+  const done = merged && !dealing && !flow.busy;
+  useEffect(() => {
+    if (done) onContinue();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
 
-  function screen(onContinue: () => void) {
+  function screen() {
+    if (dealing && landedEntry) {
+      const hero = rosterHeroes[landedEntry.heroId];
+      return (
+        <CopyDeal
+          heroId={hero.id}
+          name={hero.name}
+          type={rosterEntryTypes(hero, landedEntry)[0]}
+          pathId={formIdFor(landedEntry)}
+          level={levelOf(landedEntry)}
+          from={dealing.from}
+          count={dealing.count}
+          onDone={dealt}
+        />
+      );
+    }
     if (flow.evolving && evolvingEntry) {
-      return <EvolutionScreen hero={rosterHeroes[evolvingEntry.heroId]} entry={evolvingEntry} node={flow.evolving.node} run={run} onChoose={flow.chooseEvolution} />;
+      return <EvolutionScreen hero={rosterHeroes[evolvingEntry.heroId]} entry={evolvingEntry} node={flow.evolving.node} run={run} merged={merged} onChoose={flow.chooseEvolution} />;
     }
     if (!landedEntry) return null;
-    return (
+    const after = (
       <>
-        <RecruitOath key={landedEntry.chosenPathIds.length} run={run} entry={landedEntry} onContinue={() => !flow.busy && onContinue()} />
-        {flow.mastered && masteredEntry && <MasteredInnateOverlay entry={masteredEntry} turn={flow.mastered.turn} onClose={flow.closeMastered} />}
+        {flow.mastered && masteredEntry && <MasteredInnateOverlay entry={masteredEntry} turn={flow.mastered.turn} merged={merged} onClose={flow.closeMastered} />}
         {flow.overflow && overflowEntry && (
           <MoveOfferOverlay
             run={run}
@@ -80,14 +118,21 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void) {
         )}
       </>
     );
+    if (!joined) return after;
+    return (
+      <>
+        <RecruitOath key={landedEntry.chosenPathIds.length} run={run} entry={landedEntry} onContinue={() => !flow.busy && onContinue()} />
+        {after}
+      </>
+    );
   }
 
   return { take, landed: !!landedEntry || !!flow.evolving, screen };
 }
 
-/** The entry a candidate card shows: the held hero, or what the copy would arrive as. */
-function shownEntry(run: RunState, hero: HeroDefinition, moveIds: readonly string[], count: number): RosterEntry {
-  return heldCopyOf(run, hero.id) ?? newCopyEntry(run, hero, hero.id, moveIds, count, seededRandom(0, `shown:${hero.id}`));
+/** The entry a candidate card shows: the held hero, or what the copy would arrive as, its copies still to come. */
+function shownEntry(run: RunState, hero: HeroDefinition, moveIds: readonly string[]): RosterEntry {
+  return heldCopyOf(run, hero.id) ?? newCopyEntry(run, hero, hero.id, moveIds, 0, seededRandom(0, `shown:${hero.id}`));
 }
 
 interface CopyPickProps {
@@ -100,9 +145,9 @@ interface CopyPickProps {
 
 /** After a won hero fight: one copy of one hero beaten (docs/seats-and-copies.md §2.1). */
 export function CopyPickScreen({ run, candidates, seed, onRunChange, onContinue }: CopyPickProps) {
-  const landing = useCopyLanding(run, onRunChange);
+  const landing = useCopyLanding(run, onRunChange, onContinue);
   const [preview, setPreview] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
-  const shown = landing.screen(onContinue);
+  const shown = landing.screen();
   if (landing.landed && shown) return shown;
 
   const offered = candidates.filter((c) => rosterHeroes[c.heroId]);
@@ -115,7 +160,7 @@ export function CopyPickScreen({ run, candidates, seed, onRunChange, onContinue 
       <HeroPickGrid count={offered.length} fill className="copy-grid">
         {offered.map((c) => {
           const hero = rosterHeroes[c.heroId];
-          const entry = shownEntry(run, hero, c.moveIds, 1);
+          const entry = shownEntry(run, hero, c.moveIds);
           const { cta, merge } = copyCta(run, c.heroId, 1);
           return (
             <HeroPickCard
@@ -123,6 +168,7 @@ export function CopyPickScreen({ run, candidates, seed, onRunChange, onContinue 
               hero={hero}
               entry={entry}
               cta={cta}
+              copyGain={1}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}
               onActivate={() => landing.take(c.heroId, c.moveIds, 1, seed)}
@@ -153,14 +199,14 @@ interface CopyNodeProps {
 
 /** The copy node (docs/seats-and-copies.md §2.2): two copies of one hero of a type the player fields. */
 export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeProps) {
-  const landing = useCopyLanding(run, onRunChange);
+  const landing = useCopyLanding(run, onRunChange, onContinue);
   const [heroId] = useState(() => copyNodeHeroId(run, rosterHeroes, seededRandom(seed, 'copyNode')));
   const [preview, setPreview] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
-  const shown = landing.screen(onContinue);
+  const shown = landing.screen();
   if (landing.landed && shown) return shown;
 
   const hero = heroId ? rosterHeroes[heroId] : null;
-  const entry = hero ? shownEntry(run, hero, hero.moveIds, COPY_NODE_COPIES) : null;
+  const entry = hero ? shownEntry(run, hero, hero.moveIds) : null;
   const { cta, merge } = hero ? copyCta(run, hero.id, COPY_NODE_COPIES) : { cta: null, merge: false };
   return (
     <div className="node-screen rite-screen recruit-node-screen copy-screen" style={{ '--rite-color': `rgb(${COPY_RGB})` } as CSSProperties}>
@@ -175,6 +221,7 @@ export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeP
               hero={hero}
               entry={entry}
               cta={cta}
+              copyGain={COPY_NODE_COPIES}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}
               onActivate={() => landing.take(hero.id, [], COPY_NODE_COPIES, seed)}

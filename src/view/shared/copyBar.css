@@ -1,0 +1,61 @@
+/* The copy bar (CopyBar.tsx). */
+.copy-bar { position: relative; display: block; width: 100%; }
+.copy-bar-track {
+  position: relative;
+  display: block;
+  height: 15px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid #2b2340;
+  border-radius: 8px;
+  background: #e3d6bb;
+}
+.copy-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(180deg, #8fd0ff, #4aa8ff);
+  transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.copy-bar.is-gold .copy-bar-fill { background: linear-gradient(180deg, #ffe28a, #f5a623); }
+.copy-bar-ghost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, rgba(74, 168, 255, 0.9) 0 4px, rgba(255, 255, 255, 0.9) 4px 8px);
+  animation: copy-bar-ghost 0.9s ease-in-out infinite alternate;
+}
+.copy-bar.is-gold .copy-bar-ghost { background: repeating-linear-gradient(135deg, rgba(245, 166, 35, 0.9) 0 4px, rgba(255, 255, 255, 0.9) 4px 8px); }
+@keyframes copy-bar-ghost { from { opacity: 0.45; } to { opacity: 1; } }
+.copy-bar-track > i { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(43, 35, 64, 0.3); }
+.copy-bar-count {
+  position: relative;
+  z-index: 1;
+  display: block;
+  text-align: center;
+  font: 900 10.5px/11px system-ui, sans-serif;
+  color: #fff;
+  text-shadow: -1px 0 #2b2340, 1px 0 #2b2340, 0 -1px #2b2340, 0 1px #2b2340;
+}
+.copy-bar-star {
+  position: absolute;
+  z-index: 2;
+  left: -7px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  translate: 0 -50%;
+  fill: #ffc93c;
+  stroke: #2b2340;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.hero-card.is-sm .copy-bar-track { height: 14px; }
+.hero-card.is-sm .copy-bar-count { font-size: 10px; line-height: 10px; letter-spacing: 0.02em; }
+.hero-card.is-sm .copy-bar-star { width: 14px; height: 14px; left: -6px; }
+.hero-card.is-lg .copy-bar-track { height: 19px; border-width: 2.5px; border-radius: 10px; }
+.hero-card.is-lg .copy-bar-count { font-size: 12.5px; line-height: 14px; }
+.hero-card.is-lg .copy-bar-star { width: 21px; height: 21px; left: -9px; }
+@media (prefers-reduced-motion: reduce) {
+  .copy-bar-ghost { animation: none; }
+}
+.sheet-banner-copies { width: 112px; margin-top: 6px; }

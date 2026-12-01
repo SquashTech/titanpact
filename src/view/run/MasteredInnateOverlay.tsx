@@ -19,6 +19,8 @@ interface Props {
   entry: RosterEntry;
   /** A curse's Turn (run/curse.ts): the innate the curse replaces, and the body that came with it. */
   turn?: boolean;
+  /** The copies were dealt on already, ending in the burst: the merge's echo does not play. */
+  merged?: boolean;
   onClose: () => void;
 }
 
@@ -28,7 +30,7 @@ interface Props {
  * the pip landed — so this is one card, one button and the signature's crest in the pip's gold.
  * The born card is drawn small above the new one so the step reads as a step, not a swap.
  */
-export function MasteredInnateOverlay({ entry, turn = false, onClose }: Props) {
+export function MasteredInnateOverlay({ entry, turn = false, merged = false, onClose }: Props) {
   const hero = rosterHeroes[entry.heroId];
   const curse = turn ? curseOf(entry) : null;
   // Before the Turn the hero held its own innate, mastered or not; after it, the curse's.
@@ -36,7 +38,7 @@ export function MasteredInnateOverlay({ entry, turn = false, onClose }: Props) {
   const after = curse ? currentInnateOf(hero, entry) : masteredInnateFor(hero, entry);
 
   // The sixth copy's echo of the merge plays first; a curse's Turn has its own.
-  const [echoing, setEchoing] = useState(!turn);
+  const [echoing, setEchoing] = useState(!turn && !merged);
 
   useEffect(() => {
     if (echoing) return;

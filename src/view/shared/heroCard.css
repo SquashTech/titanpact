@@ -135,45 +135,31 @@
 }
 .hero-card-downmark::after { rotate: -45deg; }
 
-/* HP hangs under the card, the level on a blue medal at its head. */
-.hero-card-hp { position: relative; display: flex; align-items: center; height: 12px; margin: 7px 3px 0; }
-.hero-card-hp.has-medal { margin-left: 9px; }
-.hero-card-medal {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin-right: -8px;
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--hc-ink);
-  border-radius: 50%;
-  background: #3d8bff;
-  font: 900 11px/1 system-ui, sans-serif;
-  color: #fff;
-}
-.hero-card-hp-track {
-  position: relative;
-  flex: 1;
-  height: 100%;
+/* HP runs along the seam between the figure and the name. */
+.hero-card-hp {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: calc(64% - 5px);
+  height: 10px;
   overflow: hidden;
   box-sizing: border-box;
-  border: 2px solid var(--hc-ink);
-  border-radius: 999px;
+  border-top: 2px solid var(--hc-ink);
+  border-bottom: 2px solid var(--hc-ink);
   background: #3b3150;
 }
+.hero-card.is-sm .hero-card-hp { height: 8px; top: calc(64% - 4px); }
 .hero-card-hp-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 999px;
   background: #5fd27f;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
   transition: width 0.4s ease-out;
 }
 .hero-card-hp.hp-mid .hero-card-hp-fill { background: #ffc94a; }
 .hero-card-hp.hp-low .hero-card-hp-fill { background: #ff5a5a; }
+.hero-card-plate .copy-bar { margin-top: 1px; }
 
 /* A line under the card: what the tap does. */
 .hero-card-cta {

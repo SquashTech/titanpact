@@ -12,7 +12,6 @@ import { MoveDetailOverlay } from '../combat/MoveDetailOverlay';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { healCasterForEntry } from '../shared/healCaster';
 import { HeroCard } from '../shared/HeroCard';
-import { CopyPips } from '../shared/MasteryPips';
 import { MoveButtonReplica } from '../shared/MoveTile';
 import { passiveColor, PassiveGlyph } from '../shared/passiveIcons';
 import { PassiveText } from '../shared/PassiveText';
@@ -66,7 +65,7 @@ export function RecruitOath({ run, entry, onContinue }: { run: RunState; entry: 
             <i />
           </span>
           <span className="recruit-oath-beam" />
-          <HeroCard heroId={hero.id} name={hero.name} type={types[0]} pathId={formIdFor(entry)} level={levelOf(entry)} size="lg" className="recruit-oath-card is-revealing" />
+          <HeroCard heroId={hero.id} name={hero.name} type={types[0]} pathId={formIdFor(entry)} level={levelOf(entry)} copies={entry.copies} size="lg" className="recruit-oath-card is-revealing" />
         </div>
         <h2 className="recruit-oath-name">{hero.name}</h2>
         <span className="recruit-oath-kicker">Sworn to the Pact</span>
@@ -78,7 +77,6 @@ export function RecruitOath({ run, entry, onContinue }: { run: RunState; entry: 
               <TypeBadge key={type} type={type} />
             ))}
             <span className="recruit-oath-level">Lv {levelOf(entry)}</span>
-            <CopyPips copies={entry.copies} />
           </div>
           <div className="recruit-oath-passives">
             {innate.map((passive) => (
