@@ -515,6 +515,17 @@ body,
 .moveoffer-confirm:disabled .moveoffer-icon { color: #8a7d5e !important; text-shadow: none !important; }
 .moveoffer-sub { color: var(--text-dim) !important; text-shadow: none !important; }
 
+/* Every dialog is paper with a gold rim; the stone frame is gone. */
+:is(.log-panel, .detail-panel, .result-panel):not(.is-gilt-sheet) {
+  border: 3px solid #f0d49b !important;
+  border-image: none !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #fffaf0, #fff3d8 60%) !important;
+  box-shadow: 0 4px 0 #d8bd87, 0 12px 30px rgba(120, 90, 40, 0.25) !important;
+  color: var(--ink);
+}
+.log-panel:not(.is-gilt-sheet) { padding: 12px !important; }
+
 /* Dialogs on the gilt sheet (Options and its kin): paper with a gold rim. */
 .log-panel.is-gilt-sheet {
   background:
