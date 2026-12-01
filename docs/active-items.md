@@ -1,0 +1,134 @@
+# active-items.md — An item is a move you charge up
+
+> **DECIDED 2026-11-30, per user direction. Not built.** Supersedes `docs/seats-and-copies.md` §3 (seats
+> and items) and phase 6's catalog wherever they disagree. Until a phase below lands, the rule it
+> replaces stands.
+
+## 0. Why
+
+Phase 6's catalog played as boring. A stat stick or a passive card is held, never used, so an item
+never becomes a moment and never a decision. The fix is to make most items **active**: Broadsword is
+not +30 Attack, it is an Iron attack the hero charges up and unleashes mid-fight as a bonus action.
+
+The reference is **Honkai: Star Rail's ultimates**: acting fills a meter, and a full meter lets you
+cut into the turn order with a free action at a moment you choose. The friendly Titanspawn's Call
+(deleted 2026-11-09) had the button without the choice. Firing it whenever it was up was always
+right. Three things here make the choice real:
+- the charge comes from how the holder plays;
+- the charge carries across the act;
+- the item is one hero's, in one seat.
+
+## 1. Decided (2026-11-30, per user direction)
+
+- **An item is a move, a charge cost and a Speed. Nothing else: no stats.**
+- **The charge fills from Mana the holder spends.** Firing costs nothing and empties the meter.
+  Paying Mana to fire was rejected: it would make the item just another move competing with the
+  hero's own.
+- **Firing is a bonus action**, on top of the hero's own action for the round. A round where both
+  active heroes fire is six actions on the timeline.
+- **The item carries its own Speed** and takes its own place in the turn order.
+- **The item appears on the timeline when the player selects a charged item**, not before.
+- **The charge is drawn prominently** on each fielded hero in combat.
+- **The charge carries across an act's fights**, the way Mana does (2026-11-24), and empties at the
+  act's end. Saving a full item for the Guardian is the trade against using it now.
+- **A seat holds ONE item, the whole run.** The 2 / 4 / 6 / 8 caps are gone, and with them the
+  same item twice in a seat.
+- **Enemies may hold items too; most won't.**
+- **The exception is reactive items**: an item may instead be a trigger that fires on its own, with
+  no charge and no button. Heart Locket's "heal at half HP" is the template.
+- **Power is how items scale through a run.** A Mythic's move is the run's biggest moment, and
+  supply is re-tuned around fewer, bigger items.
+
+## 2. The rules, in detail
+
+- **The item's hit is a move on the locked formula.** It swings with the holder's Attack or
+  Intelligence by category, and it is defended by Defense or Wisdom. It gets STAB when its type is
+  one of the holder's. A typed item is still offered only while a held hero fields that type
+  (`requiresType`, `heldTypes`, already built), and that gate is what makes the STAB pay.
+- **What counts as spent**: any Mana the holder spends on a cast, overflow included, since spent is
+  spent. Rest, a switch and the bench spend nothing, so a benched hero charges nothing. That fits
+  the no-bench-passives rule.
+- **The charge belongs to the seat's item**, so it survives a switch and a deck-screen swap. A new
+  hero seated into a charged seat inherits the meter.
+- **A meter never fills past full.** A full meter is the cue that waiting has a cost.
+- **An item resolves like a move.** It stays charged until it resolves; a holder knocked out first
+  keeps the charge (see §4). Its bracket is 0 unless authored, and its own Speed orders it within
+  the bracket (`priority.ts` reads it as it reads a combatant's Speed).
+- **Reactive items** are passive cards on the existing hook-and-condition vocabulary. They carry
+  their own `oncePerFight` and never show a meter.
+
+## 3. What it reverses
+
+- **Consumables, "active items aren't fun"** (2026-11-30). The rule stands for generic buttons
+  anyone carries. This is the exception, because the item is a hero's and fills from that hero's
+  play. "Nothing is a free action in the command phase" gains the same exception.
+- **The Companion Call's deletion reason** ("added taps and did not help"). This answers it with a
+  choice, and the playtest judges it.
+- **`docs/seats-and-copies.md` §3**: the act caps, stacking, "a bare number is fine in a big chunk",
+  and `RARITY_BUDGET` as the price list. Power is now the move's power against its charge cost.
+- **Phase 6's catalog**: the stat sticks, the charms' Force and most passive cards go. The Banners
+  and Heralds as items are re-authored as actives or cut. The lockets, Last Light and Phoenix
+  Feather are the reactive kind and stay.
+- **Enemy gear from Act 3** (`ENEMY_GEAR_BY_ACT`) as stat gear. Enemies now hold actives rarely
+  (§4).
+
+## 4. Shipped on precedent. FLAGGED, say if any is wrong
+
+- **A new item into a full seat REPLACES or is declined.** With a cap of 1, the only alternative is
+  never acquiring again. The precedent is the 2026-10-15 Replace (`docs/gear-absorption.md`): the
+  lost item is named on the confirm and is gone for nothing.
+- **A holder knocked out before its item resolves keeps the charge.** The precedent is a move that
+  never happens costing nothing. The alternative, losing the charge, punishes waiting twice.
+- **Daze (flinch) stops the hero's move, not its item.** The item is not the hero's turn. This is
+  the cheapest reading and the one most open to playtest.
+- **Lock-in does not touch items.** It only governs switching.
+- **Supply, first pass**: about two item offers an act, eight a run, against six seats. Every offer
+  after the first six is a replace-or-decline, which is the decision supply now buys. The faucets
+  are Treasure (rarer in the reward rows), the Camp's Gear door and the Hoard after each Guardian.
+  The Hoard is the big one, keeping Legendary and Mythic to the act they open.
+- **Power and charge cost by rarity, first pass:**
+
+  | Rarity    | BasePower | Charge (Mana spent) | Roughly           |
+  |-----------|-----------|---------------------|-------------------|
+  | Common    | 60        | 60                  | every 2–3 rounds  |
+  | Rare      | 80        | 90                  | every 3 rounds    |
+  | Epic      | 100       | 120                 | every 3–4 rounds  |
+  | Legendary | 130       | 150                 | once or twice a fight |
+  | Mythic    | 160       | 200                 | once a fight, maybe saved for the Guardian |
+
+  A non-damage item (heal, Shield, field, stage) is priced by the move it reuses, at the same
+  charge cost. Spread damage pays its usual +20/+15 (`docs/authoring-moves.md`).
+- **The brawler problem**: a hero on cheap moves, or one that Rests, charges slowly. The answer on
+  paper is that a cheap hero wants a cheap item. If play shows the brawlers starved, the fallback is
+  a second faucet (damage taken charges too). That fallback is not built.
+- **Enemy holders**: each Guardian from Act 2 and the Herald hold one item, and nothing else does
+  (the Elite is off the map). The AI fires on charge, except a heal it holds for under half HP.
+  The timeline shows an enemy's item the round it is used, so the beat reads as a threat.
+
+## 5. Open — DO NOT resolve without the designer
+
+- The figures in §4's table, and supply.
+- Which phase-6 items survive as reactive exceptions, beyond the lockets, Last Light and Phoenix
+  Feather.
+- Whether an item may carry a Charge count (`chargesPerFight`) as well as a meter, e.g. a lockout
+  item.
+- Rerolls as items: a reroll is a map verb, not a combat move. Do they stay reactive map items, or
+  leave?
+- The Constructed modes (shelved) and the patrons' family steps still name the old families.
+
+## 6. Phases (proposed)
+
+1. **Engine.** An `item` action on `Action` (`engine/combat/actions.ts`), the seat item's charge on
+   the combatant, filled where Mana is spent, carried on the roster entry across an act's fights
+   like `manaSpent`, and emptied at the act's end. Events: `ItemChargeChanged` and `ItemUsed`, with
+   the engine pure. Tests pin the fill, the carry, the bonus action, the order, and keeping the
+   charge on a knockout.
+2. **View.** A charge ring on each fielded hero's plate, lit when full; selecting the item in the
+   command phase inserts it into `OrderTrack`; a cast beat of its own.
+3. **Seats to one.** Cap 1 for the whole run, replace-or-decline on receipt, supply re-tuned
+   (Treasure weight, the Camp's Gear door, the Hoard).
+4. **The catalog, re-authored.** Actives by rarity on §4's table, every one a `MoveDefinition` on
+   the shared vocabulary, plus the reactive exceptions. The stat sticks and charms are deleted.
+5. **Enemies.** The Guardians' and the Herald's items, and the AI rule.
+6. **Measure, then play.** A sim pass for faults (stranded charge, an item never firing, the
+   printed charge against the read one), directional only. Then a playtest.

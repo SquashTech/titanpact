@@ -374,6 +374,13 @@ don't silently override it.
 > rules settle: `shelved` on their constellations (`data/sky.ts`) hides their ribbons and Blip's lines; the
 > code stays, and the Dev menu still opens them.
 
+> **Items go ACTIVE: `docs/active-items.md`** (2026-11-30, per user direction; DECIDED, not built).
+> An item is a move, a charge cost and a Speed — no stats; its meter fills from Mana its holder
+> spends, carries across an act, and fires free as a bonus action on its own place in the turn order.
+> **A seat holds ONE item all run.** Reactive triggers (the lockets) are the exception; most enemies
+> hold none. It reverses the seats doc's §3 and phase 6's catalog; until its §6 phase lands, the rule
+> it replaces stands.
+
 ---
 
 ## Locked invariants — do not violate without an explicit decision
