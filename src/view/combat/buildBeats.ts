@@ -18,6 +18,7 @@ import type {
 import type { CombatState, Side } from '../../engine/state';
 import { moveForHero, STAGE_LIMIT } from '../../engine/state';
 import type { HeroDefinition, MoveDefinition, StatKey } from '../../engine/content';
+import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
 import { fieldEffects } from '../../data/fieldEffects';
 import { statuses } from '../../data/statuses';
@@ -88,6 +89,8 @@ export interface BeatRosterEntry {
 /** A declared move as the console draws it, against its live caster. */
 export interface BeatMove {
   moveId: string;
+  /** Fired as the caster's item (docs/active-items.md), not cast as its move. */
+  itemId?: string;
   casterId: string;
   enemy: boolean;
   /** Who it was aimed at, as declared. */
@@ -288,6 +291,8 @@ export interface Beat extends BeatFlavor {
 const ACTION_EVENTS: ReadonlySet<CombatEvent['type']> = new Set([
   'MoveDeclared',
   'MoveUsed',
+  'ItemUsed',
+  'ItemChargeChanged',
   'ManaChanged',
   'ManaGranted',
   'DamageDealt',
@@ -735,11 +740,16 @@ export function buildBeats(
         const applied: CombatEvent[] = [e];
         i++;
         let manaSpent: number | undefined;
+        let itemId: string | undefined;
         if (events[i]?.type === 'MoveUsed') {
           manaSpent = (events[i] as MoveUsedEvent).manaSpent;
           applied.push(events[i++]);
+        } else if (events[i]?.type === 'ItemUsed') {
+          itemId = (events[i] as Extract<CombatEvent, { type: 'ItemUsed' }>).itemId;
+          applied.push(events[i++]);
         }
         if (events[i]?.type === 'ManaChanged') applied.push(events[i++]);
+        if (events[i]?.type === 'ItemChargeChanged') applied.push(events[i++]);
 
         const actorHero = heroes[combatants[e.combatantId]?.heroId];
         const move = actorHero ? moveForHero(moves[e.moveId], actorHero) : moves[e.moveId];
@@ -749,10 +759,17 @@ export function buildBeats(
         const clause = targetClause(e.targetCombatantIds, e.combatantId, name);
         const cost = manaSpent ?? move.manaCost;
         const lead = name(e.combatantId);
-        strikerAction = { moveId: e.moveId, casterId: e.combatantId, enemy: !!actorSide && actorSide !== playerSide, targetIds: e.targetCombatantIds };
+        strikerAction = {
+          moveId: e.moveId,
+          ...(itemId ? { itemId } : {}),
+          casterId: e.combatantId,
+          enemy: !!actorSide && actorSide !== playerSide,
+          targetIds: e.targetCombatantIds,
+        };
+        const itemName = itemId ? equipment[itemId]?.name ?? itemId : undefined;
         push(
           applied,
-          `${actorName} uses ${move.name}${clause}`,
+          itemName ? `${actorName} unleashes ${itemName}${clause}` : `${actorName} uses ${move.name}${clause}`,
           [],
           {
             bannerLead: lead,
@@ -760,11 +777,13 @@ export function buildBeats(
             // `clause` is " on X and Y" — slice past " on".
             bannerSub: clause ? `▸${clause.slice(3)}` : undefined,
             bannerAccent: getTypeColor(move.type),
-            bannerCast: {
-              kind: moveKindGlyph(move),
-              label: castLabel(move),
-              cost,
-            },
+            bannerCast: itemId
+              ? undefined
+              : {
+                  kind: moveKindGlyph(move),
+                  label: castLabel(move),
+                  cost,
+                },
             bannerMove: strikerAction,
           },
           { declares: true }
@@ -1391,7 +1410,9 @@ export function buildBeats(
       case 'ActionBlocked': {
         const targetName = name(e.combatantId);
         const text =
-          e.reason === 'dazed'
+          e.reason === 'itemNotReady'
+            ? `${targetName}'s item isn't charged!`
+            : e.reason === 'dazed'
             ? `${targetName} is Dazed and can't move!`
             : e.reason === 'targetStatusMissing'
               ? `${targetName} has nothing to aim at!`

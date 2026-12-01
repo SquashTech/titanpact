@@ -1,0 +1,208 @@
+/* Active items (docs/active-items.md): the meter ring on a fielded figure, the commanding hero's
+   item strip, its entry on the order track and its cast beat. */
+
+.item-charge-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(40, 46, 62, 0.95), rgba(13, 16, 24, 0.96) 72%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+
+.item-charge-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 26px;
+  height: 26px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.item-charge-ring-track,
+.item-charge-ring-fill {
+  fill: none;
+  stroke-width: 2.6;
+}
+
+.item-charge-ring-track {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+.item-charge-ring-fill {
+  stroke: var(--rarity-color);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.45s var(--ease-out, ease-out);
+}
+
+.item-charge-ring-icon {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  opacity: 0.55;
+  transition: opacity 0.3s ease-out;
+}
+
+.item-charge-ring.is-full .item-charge-ring-icon {
+  opacity: 1;
+}
+
+.item-charge-ring.is-full {
+  animation: item-charge-ready 1.6s ease-in-out infinite;
+}
+
+.item-charge-ring.is-full .item-charge-ring-fill {
+  stroke: rgb(255, 205, 90);
+}
+
+@keyframes item-charge-ready {
+  0%,
+  100% {
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(255, 205, 90, 0);
+  }
+  50% {
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45), 0 0 10px 2px rgba(255, 205, 90, 0.75);
+  }
+}
+
+/* On the field: at the figure's foot, on the inner side, away from the type chips. */
+.combatant-stage > .item-charge-ring.on-figure {
+  position: absolute;
+  bottom: 2px;
+  z-index: 2;
+}
+
+.team-row .combatant-card:first-child .combatant-stage > .item-charge-ring.on-figure {
+  right: 8px;
+}
+
+.team-row .combatant-card:not(:first-child) .combatant-stage > .item-charge-ring.on-figure {
+  left: 8px;
+}
+
+.target-row .combatant-stage > .item-charge-ring.on-figure {
+  display: none;
+}
+
+/* The commanding hero's item, between the crest and the moves. */
+.item-strip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  width: 100%;
+  min-height: 42px;
+  margin: 0 0 5px;
+  padding: 5px 12px 5px 7px;
+  border: 3px solid #2b2340;
+  border-radius: 14px;
+  background: #fbf3df;
+  color: #2b2340;
+  box-shadow: 0 3px 0 #2b2340;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item-strip.is-full {
+  background: #ffd666;
+}
+
+.item-strip.selected {
+  background: rgb(var(--move-type-rgb));
+  color: #fff;
+}
+
+.item-strip.is-dim {
+  opacity: 0.45;
+}
+
+.item-strip-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  line-height: 1.15;
+}
+
+.item-strip-name {
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-strip-move {
+  font-size: 11px;
+  font-weight: 700;
+  color: color-mix(in srgb, rgb(var(--move-type-rgb)) 75%, #2b2340);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-strip.selected .item-strip-move {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.item-strip-state {
+  flex: none;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-strip.is-full:not(.selected) .item-strip-state {
+  text-transform: uppercase;
+}
+
+/* The order track: the item stands as its own frame, ringed in gold with a spark at its corner. */
+.order-track-step.is-item .order-track-frame {
+  border-color: rgb(255, 205, 90);
+  box-shadow: 0 0 8px -1px rgba(255, 205, 90, 0.8);
+}
+
+.order-track-item {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255, 245, 210) 0 30%, rgb(255, 205, 90) 31% 100%);
+  box-shadow: 0 0 0 1.5px rgb(13, 16, 24);
+  pointer-events: none;
+}
+
+/* The cast beat: the item fired, drawn where a move's bar would be. */
+.combat-banner-declare-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 10px;
+  border: 3px solid #2b2340;
+  background: #ffd666;
+  box-shadow: 0 3px 0 #2b2340, 0 0 16px -2px rgba(255, 205, 90, 0.7);
+  animation: item-fire-burst 0.4s cubic-bezier(0.2, 1.4, 0.45, 1) both;
+}
+
+.combat-banner-declare-item .item-strip-body {
+  color: #2b2340;
+}
+
+@keyframes item-fire-burst {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

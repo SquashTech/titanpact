@@ -15,19 +15,26 @@ export interface OrderMark {
 
 export interface OrderSource {
   combatantId: string;
+  /** The holder's item, an entry of its own beside the holder's (docs/active-items.md). */
+  item?: true;
   priority: number | null;
   speed: number;
   tiedWithPrevious: boolean;
   phase?: 'done' | 'current' | 'pending';
 }
 
-/** The marks for a whole order, keyed by combatant. */
+/** An entry's key: its combatant, or its combatant's item. */
+export function orderKey(entry: { combatantId: string; item?: true }): string {
+  return entry.item ? `${entry.combatantId}:item` : entry.combatantId;
+}
+
+/** The marks for a whole order, keyed by orderKey. */
 export function orderMarksFor(entries: readonly OrderSource[], reversedSpeed: boolean): Record<string, OrderMark> {
   const marks: Record<string, OrderMark> = {};
   let rank = 1;
   entries.forEach((entry, i) => {
     if (!entry.tiedWithPrevious) rank = i + 1;
-    marks[entry.combatantId] = {
+    marks[orderKey(entry)] = {
       rank,
       tied: entry.tiedWithPrevious || entries[i + 1]?.tiedWithPrevious === true,
       priority: entry.priority,

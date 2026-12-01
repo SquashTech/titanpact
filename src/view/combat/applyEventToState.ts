@@ -44,6 +44,12 @@ export function applyEventToState(state: CombatState, event: CombatEvent): Comba
         combatants: { ...state.combatants, [event.combatantId]: { ...state.combatants[event.combatantId], currentHp: event.newHp } },
       };
 
+    case 'ItemChargeChanged': {
+      const holder = state.combatants[event.combatantId];
+      if (!holder?.item) return state;
+      return { ...state, combatants: { ...state.combatants, [event.combatantId]: { ...holder, item: { ...holder.item, charge: event.newCharge } } } };
+    }
+
     case 'ManaChanged':
       return {
         ...state,

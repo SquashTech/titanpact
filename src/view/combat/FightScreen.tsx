@@ -36,7 +36,8 @@ import { fieldHealMultiplier, resolveHealForceBonus, type HealCaster } from '../
 import { resolveRound } from '../../engine/combat/resolveRound';
 import { DEFAULT_PACT_CLOCK, PACT_WARNING_ROUNDS, pactFractionFor, pactRoundOf } from '../../engine/combat/pactClock';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
-import { describeOrder, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
+import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
+import { ItemChargeRing, ItemStrip } from './ItemCharge';
 import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
 import { EnemyPips } from './EnemyPips';
 import { sensedDanger } from './dangerSense';
@@ -272,12 +273,15 @@ function ActionStrip({
   combatant,
   move,
   caster,
+  itemId,
 }: {
   name: string;
   enemy: boolean;
   combatant: Combatant;
   move: MoveDefinition;
   caster: HealCaster;
+  /** The firing is the holder's item, not its move. */
+  itemId?: string;
 }) {
   return (
     <div className={`combat-banner-declare${enemy ? ' is-enemy' : ' is-ally'}`}>
@@ -285,7 +289,17 @@ function ActionStrip({
       <div className="combat-banner-declare-body">
         <span className="combat-banner-declare-name">{name}</span>
         <div className="combat-banner-declare-move">
-          <MoveButtonReplica move={move} caster={caster} chargeHolder={combatant} />
+          {itemId && combatant.item ? (
+            <span className="combat-banner-declare-item" style={{ '--move-type-rgb': getTypeColorRgb(move.type) } as CSSProperties}>
+              <ItemChargeRing item={{ ...combatant.item, itemId, charge: combatant.item.chargeCost }} />
+              <span className="item-strip-body">
+                <span className="item-strip-name">{equipment[itemId]?.name ?? itemId}</span>
+                <span className="item-strip-move">{move.name}</span>
+              </span>
+            </span>
+          ) : (
+            <MoveButtonReplica move={move} caster={caster} chargeHolder={combatant} />
+          )}
         </div>
       </div>
     </div>
@@ -681,7 +695,10 @@ export function FightScreen({
   const [replacementPicks, setReplacementPicks] = useState<string[]>([]);
   const [inboxTick, setInboxTick] = useState(0);
   const [pending, setPending] = useState<Record<string, PendingAction>>({});
-  const [selecting, setSelecting] = useState<{ combatantId: string; move: MoveDefinition } | null>(null);
+  /** `forItem`: the move being aimed is the hero's item, fired beside its own action. */
+  const [selecting, setSelecting] = useState<{ combatantId: string; move: MoveDefinition; forItem?: true } | null>(null);
+  /** Each hero whose item fires this round, and where it is aimed (null for a spread). */
+  const [pendingItems, setPendingItems] = useState<Record<string, string | null>>({});
   /** Second stage of a switchesUserOut declaration: target chosen, now picking who comes in. Commits a move, not a switch. */
   const [pivoting, setPivoting] = useState<{ combatantId: string; move: MoveDefinition; declaredTarget: string | null } | null>(null);
   const [actionStep, setActionStep] = useState(0);
@@ -945,6 +962,7 @@ export function FightScreen({
       if (p!.kind === 'rest') return [{ kind: 'rest', combatantId: id }];
       return [{ kind: 'move', combatantId: id, moveId: p!.moveId!, declaredTarget: p!.declaredTarget }];
     });
+    declared.push(...itemActions());
     return previewOrder(
       combat,
       allCombatants,
@@ -962,11 +980,13 @@ export function FightScreen({
   const playbackEntries: OrderSource[] = (() => {
     if (!playbackOrder) return [];
     const { order, begun, ended } = playbackOrder;
-    const currentIndex = ended ? order.length : begun.length > 0 ? order.findIndex((o) => o.combatantId === begun[begun.length - 1]) : -1;
+    const keyOf = (o: RoundOrderEntry) => orderKey({ combatantId: o.combatantId, item: o.kind === 'item' ? true : undefined });
+    const currentIndex = ended ? order.length : begun.length > 0 ? order.findIndex((o) => keyOf(o) === begun[begun.length - 1]) : -1;
     return order.map((entry, i) => {
       const prev = order[i - 1];
       return {
         combatantId: entry.combatantId,
+        ...(entry.kind === 'item' ? { item: true as const } : {}),
         priority: entry.priority,
         speed: entry.speed,
         tiedWithPrevious: prev !== undefined && prev.priority === entry.priority && prev.speed === entry.speed,
@@ -976,11 +996,15 @@ export function FightScreen({
   })();
 
   /** A tapped sprite on the order track, in words: the whole round's order first to last, and the tapped hero's bracket if it has one. */
-  function sayOrder(combatantId: string) {
-    if (!orderMarks[combatantId]) return;
-    const nameOf = (id: string) => allCombatants[combat.combatants[id].heroId].name;
-    const ordered = orderPreview.entries.map((e) => ({ combatantId: e.combatantId, name: nameOf(e.combatantId), mark: orderMarks[e.combatantId] }));
-    setFieldNote({ key: popupSeq.current++, text: describeOrder(ordered, combatantId) });
+  function sayOrder(key: string) {
+    if (!orderMarks[key]) return;
+    const nameOf = (e: OrderSource) => {
+      const c = combat.combatants[e.combatantId];
+      const hero = allCombatants[c.heroId].name;
+      return e.item && c.item ? `${hero}'s ${equipment[c.item.itemId]?.name ?? 'item'}` : hero;
+    };
+    const ordered = orderPreview.entries.map((e) => ({ combatantId: orderKey(e), name: nameOf(e), mark: orderMarks[orderKey(e)] }));
+    setFieldNote({ key: popupSeq.current++, text: describeOrder(ordered, key) });
   }
 
   // Laid on the horizon (OrderTrack): the preview while commanding, the settled order walked
@@ -995,9 +1019,10 @@ export function FightScreen({
       : orderMarksFor(orderPreview.entries, orderPreview.reversedSpeed);
   const orderTrack: OrderTrackEntry[] = orderSources.flatMap((source) => {
     const c = combat.combatants[source.combatantId];
-    const mark = orderMarks[source.combatantId];
+    const key = orderKey(source);
+    const mark = orderMarks[key];
     return c && mark
-      ? [{ combatantId: c.combatantId, heroId: c.heroId, formPathId: c.formPathId, side: c.side === PLAYER_SIDE ? 'ally' : 'enemy', mark }]
+      ? [{ key, ...(source.item ? { item: true as const } : {}), combatantId: c.combatantId, heroId: c.heroId, formPathId: c.formPathId, side: c.side === PLAYER_SIDE ? 'ally' : 'enemy', mark }]
       : [];
   });
 
@@ -1121,7 +1146,32 @@ export function FightScreen({
 
   function declareSelectedMove(targetId: string | null) {
     if (!selecting) return;
+    if (selecting.forItem) {
+      setPendingItems({ ...pendingItems, [selecting.combatantId]: targetId });
+      setSelecting(null);
+      return;
+    }
     declareMove(selecting.combatantId, selecting.move, targetId);
+  }
+
+  /** The armed items, as the engine reads them: each fires beside its holder's own action. */
+  function itemActions(): Action[] {
+    return Object.entries(pendingItems)
+      .filter(([id]) => playerActiveAlive.includes(id) && combat.combatants[id]?.item)
+      .map(([id, target]): Action => ({ kind: 'item', combatantId: id, declaredTarget: target }));
+  }
+
+  /** A full item is pressed to aim it; pressed again once armed, it is put back. */
+  function handleItemClick(combatantId: string) {
+    const item = combat.combatants[combatantId].item;
+    if (!item || guide) return;
+    if (combatantId in pendingItems) {
+      const rest = { ...pendingItems };
+      delete rest[combatantId];
+      setPendingItems(rest);
+      return;
+    }
+    setSelecting({ combatantId, move: moveForHero(moves[item.moveId], allCombatants[combat.combatants[combatantId].heroId]), forItem: true });
   }
 
   /** The nameplate's level, either side — the enemy's roster is the encounter's (src/run/enemyGen.ts). */
@@ -1342,7 +1392,7 @@ export function FightScreen({
   const clockLeft = useTurnClock(clockKey, clockSeconds, !!versus && !versus.channel.friendHere(), handleClockExpired);
 
   function resolveRoundWith(pendingMap: Record<string, PendingAction>) {
-    const playerActions: Action[] = playerActiveAlive.map((id) => actionOf(id, pendingMap[id]));
+    const playerActions: Action[] = [...playerActiveAlive.map((id) => actionOf(id, pendingMap[id])), ...itemActions()];
     if (versus) {
       sendCommands(playerActions);
       return;
@@ -1488,6 +1538,7 @@ export function FightScreen({
       setPlaybackOrder(null);
       setResolving(false);
       setPending({});
+      setPendingItems({});
       setSelecting(null);
       setMovePopup(null);
       setSwitchOpen(false);
@@ -1512,6 +1563,8 @@ export function FightScreen({
       for (const e of revealed.events) {
         if (e.type === 'RoundOrdered') cur = { order: e.order, reversedSpeed: e.reversedSpeed, begun: [], ended: false };
         else if (!cur || cur.ended) continue;
+        else if (e.type === 'ItemUsed' || (e.type === 'ActionBlocked' && e.reason === 'itemNotReady'))
+          cur = { ...cur, begun: [...cur.begun, orderKey({ combatantId: e.combatantId, item: true })] };
         else if (e.type === 'TurnStarted' || e.type === 'ActionBlocked') cur = { ...cur, begun: [...cur.begun, e.combatantId] };
         else if (e.type === 'SwitchedIn' && e.outCombatantId && cur.order.some((o) => o.combatantId === e.outCombatantId && o.kind === 'switch'))
           cur = { ...cur, begun: [...cur.begun, e.outCombatantId] };
@@ -1563,7 +1616,7 @@ export function FightScreen({
   function startAutoPlay(mode: Exclude<AutoPlayMode, 'off'>) {
     if (autoPlayTimer.current !== null) clearTimeout(autoPlayTimer.current);
     const shown = shownBeat.current;
-    const cast = shown?.events.some((e) => e.type === 'MoveUsed') ? AUTO_PLAY_CAST_MS[mode] : 0;
+    const cast = shown?.events.some((e) => e.type === 'MoveUsed' || e.type === 'ItemUsed') ? AUTO_PLAY_CAST_MS[mode] : 0;
     const wait = AUTO_PLAY_STEP_MS[mode] + cast + (shown ? beatDwellMs(shown, mode === 'fast' ? 0.35 : 1) : 0);
     const timer = window.setTimeout(() => {
       if (!handleAdvance()) {
@@ -1905,12 +1958,13 @@ export function FightScreen({
             {bannerAction && (
               /* Keyed on the action, not the beat: it arrives with the declaration and holds while the result lands. */
               <ActionStrip
-                key={`${bannerAction.casterId}:${bannerAction.moveId}`}
+                key={`${bannerAction.casterId}:${bannerAction.moveId}${bannerAction.itemId ? ':item' : ''}`}
                 name={allCombatants[combat.combatants[bannerAction.casterId].heroId]?.name ?? ''}
                 enemy={bannerAction.enemy}
                 combatant={combat.combatants[bannerAction.casterId]}
                 move={moves[bannerAction.moveId]}
                 caster={healCasterOf(bannerAction.casterId)}
+                itemId={bannerAction.itemId}
               />
             )}
             <div className="combat-banner-current" key={beatSeq}>
@@ -2106,6 +2160,16 @@ export function FightScreen({
                   isComplete={isPendingComplete}
                   label={hero.name}
                 />
+                {combatant.item && (
+                  <ItemStrip
+                    item={combatant.item}
+                    move={moveForHero(moves[combatant.item.moveId], hero)}
+                    armed={id in pendingItems}
+                    dim={!!guide || !hasLegalTarget(moveForHero(moves[combatant.item.moveId], hero), id)}
+                    onFire={() => handleItemClick(id)}
+                    onInspect={() => setMovePopup({ combatantId: id, move: moveForHero(moves[combatant.item!.moveId], hero) })}
+                  />
+                )}
                 {!canAffordAnyMove && (
                   <div className="move-list is-rest-only" key={`${id}-moves`}>
                     <button
@@ -2132,7 +2196,7 @@ export function FightScreen({
                     const cost = resolveManaCost(combat, id, move, allCombatants);
                     const isSelected =
                       (pending[id]?.kind === 'move' && pending[id]?.moveId === moveId) ||
-                      (selecting?.combatantId === id && selecting.move.id === moveId);
+                      (selecting?.combatantId === id && !selecting.forItem && selecting.move.id === moveId);
                     return (
                       <MoveRow
                         key={moveId}

@@ -26,6 +26,7 @@ import { MAX_POPUPS_PER_FIGURE, POPUP_STAGGER_MS } from './buildBeats';
 import { koLabel, type MoveForecast } from './forecast';
 import { ForecastBite } from './ForecastBite';
 import { ManaCost } from '../shared/ManaCost';
+import { ItemChargeRing } from './ItemCharge';
 
 export interface Popup {
   key: number;
@@ -517,6 +518,7 @@ export function CombatantCard({
           className={['combatant-portrait', bossClass, titanspawn[hero.id]?.tier === 'late' && 'is-late-spawn'].filter(Boolean).join(' ')}
           pose={pose}
         />
+        {combatant.item && !combatant.fainted && !compact && <ItemChargeRing item={combatant.item} className="on-figure" />}
         {fx && <TypeFx key={fx.key} type={fx.type} kind={fx.kind} count={fx.count} />}
         {shown.filter((p) => p.className === 'popup-blessed').map((p) => <BlessingBreak key={p.key} />)}
       </div>

@@ -1,6 +1,6 @@
 # active-items.md — An item is a move you charge up
 
-> **DECIDED 2026-11-30, per user direction. Phase 1 (the engine) is IN.** Supersedes `docs/seats-and-copies.md` §3 (seats
+> **DECIDED 2026-11-30, per user direction. Phases 1 (the engine) and 2 (the view) are IN.** Supersedes `docs/seats-and-copies.md` §3 (seats
 > and items) and phase 6's catalog wherever they disagree. Until a phase below lands, the rule it
 > replaces stands.
 
@@ -135,6 +135,17 @@ right. Three things here make the choice real:
      view nor the AI fires one (phases 2, 5): `test/activeItems.test.ts`.
 2. **View.** A charge ring on each fielded hero's plate, lit when full; selecting the item in the
    command phase inserts it into `OrderTrack`; a cast beat of its own.
+   - **IN (2026-11-30).** `ItemChargeRing` (`view/combat/ItemCharge.tsx`) sits at each fielded
+     figure's foot on the inner side, its rim the item's rarity, gold and pulsing when full.
+     Between the crest and the moves, the commanding hero's `ItemStrip` shows the item, its move
+     and `charge / cost`, or *Ready*. Pressed when full, it aims like a move and arms the item
+     (*Fires this round*); pressed again, it is put back; pressed short, it opens the move. **The
+     item is armed before the hero's own action**, because the last hero's action resolves the
+     round. The order track gives an armed item a frame of its own (`orderKey`), ringed in gold
+     with a spark, and walks it in playback off `ItemUsed`. The firing is a declaration beat of its
+     own, *X unleashes Broadsword*, the item drawn where a move's bar would be and no Mana gem. The
+     ring follows `ItemChargeChanged`. Checked in the browser on a harness item; the AI still never
+     fires one.
 3. **Seats to one.** Cap 1 for the whole run, replace-or-decline on receipt, supply re-tuned
    (Treasure weight, the Camp's Gear door, the Hoard).
    - **Cap and replace IN (2026-11-30, per user direction); supply NOT re-tuned.** `MAX_SEAT_ITEMS`

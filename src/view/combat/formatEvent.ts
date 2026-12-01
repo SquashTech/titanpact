@@ -4,6 +4,7 @@
 import type { CombatEvent } from '../../engine/events';
 import type { HeroDefinition, MoveDefinition } from '../../engine/content';
 import type { CombatState } from '../../engine/state';
+import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
 import { fieldEffects } from '../../data/fieldEffects';
 import { statuses } from '../../data/statuses';
@@ -53,6 +54,10 @@ export function formatEvents(
           text: `${name(e.combatantId)} uses ${move?.name ?? e.moveId} (-${e.manaSpent} MP${discount})`,
           className: 'log-mana',
         });
+        break;
+      }
+      case 'ItemUsed': {
+        lines.push({ key, text: `${name(e.combatantId)} unleashes ${equipment[e.itemId]?.name ?? e.itemId} (${moves[e.moveId]?.name ?? e.moveId})`, className: 'log-mana' });
         break;
       }
       case 'DamageDealt': {
