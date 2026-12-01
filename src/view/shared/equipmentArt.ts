@@ -1,10 +1,9 @@
 import type { EnchantmentId, EquipmentDefinition } from '../../run/equipment';
 import { parseEquipmentId } from '../../run/equipment';
 
-// Pixel item art (art/equipment): one 32x32 sprite per family and per Unique, named by the id's
-// base; one enchanted sprite per family and enchant (art/equipment/enchanted/<enchant>/<family>,
-// PixelLab edits of the plain one); and one 24x24 gem per enchant, worn by a Unique, which has
-// no enchanted sprite. Tier never changes the sprite: the box around it carries the tier.
+// Pixel item art (art/equipment): every catalog item's own 48x48 sticker sprite, named by its id;
+// the older 32x32 family sprites and their enchanted edits (art/equipment/enchanted/<enchant>/<family>)
+// as the fallback; and one 24x24 gem per enchant. Tier never changes the sprite: the box carries it.
 
 function byName(files: Record<string, string>): Record<string, string> {
   return Object.fromEntries(
@@ -38,7 +37,7 @@ export function equipmentArt(item: EquipmentDefinition): string | undefined {
 export function hasEnchantedArt(item: EquipmentDefinition): boolean {
   const { base, enchantId: parsed } = parseEquipmentId(item.id);
   const enchantId = item.look ?? parsed;
-  return !!enchantId && !ITEM_ART[item.id] && !!ENCHANTED_ART[`${enchantId}/${item.familyId ?? base}`];
+  return !!enchantId && (!!ITEM_ART[item.id] || !!ENCHANTED_ART[`${enchantId}/${item.familyId ?? base}`]);
 }
 
 export function enchantArt(enchantId: EnchantmentId): string | undefined {

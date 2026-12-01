@@ -17,16 +17,18 @@
   text-align: left;
 }
 .seat-plate.is-readable { cursor: pointer; }
+/* The sticker at its native 48px, standing proud of the band. */
 .seat-plate-icon {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
+  margin: -6px -4px -6px -6px;
   display: grid;
   place-items: center;
 }
 .seat-plate-icon .equip-glyph {
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
   image-rendering: pixelated;
   filter: drop-shadow(0 1.5px 0 rgba(43, 35, 64, 0.45));
 }
@@ -62,8 +64,9 @@
   border-radius: 999px;
   font-size: 10px;
 }
+.seat-plate.is-compact .seat-plate-icon { margin: 0; }
 .seat-plate.is-compact .seat-plate-icon,
-.seat-plate.is-compact .seat-plate-icon .equip-glyph { width: 22px; height: 22px; }
+.seat-plate.is-compact .seat-plate-icon .equip-glyph { width: 24px; height: 24px; }
 .seat-plate.is-compact .seat-plate-name { -webkit-line-clamp: 1; white-space: nowrap; display: block; text-overflow: ellipsis; }
 
 /* An open seat. */
