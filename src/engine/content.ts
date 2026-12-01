@@ -517,6 +517,18 @@ export interface MetamorphicRule {
   anyTier?: true;
 }
 
+/** An item fired as a bonus action once its meter fills from Mana its holder spends (docs/active-items.md). */
+export interface ActiveItem {
+  /** The move it casts, on the locked formula off the holder's stats. */
+  moveId: string;
+  /** Mana the holder must spend to fill the meter. */
+  chargeCost: number;
+  /** Its own place in the turn order, in place of the holder's Speed. */
+  speed: number;
+  /** Its bracket; 0 unless authored. */
+  priority?: number;
+}
+
 export interface MoveDefinition {
   id: string;
   name: string;

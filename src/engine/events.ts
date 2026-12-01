@@ -15,7 +15,7 @@ export interface RoundStartedEvent extends BaseEvent {
 /** One declared action in the order the round resolves it; a switch or a Rest carries its own bracket (priority.ts). */
 export interface RoundOrderEntry {
   combatantId: string;
-  kind: 'move' | 'switch' | 'rest';
+  kind: 'move' | 'switch' | 'rest' | 'item';
   /** The bracket sorted on — a random bracket already rolled, a switch +Infinity, a Rest -Infinity. */
   priority: number;
   speed: number;
@@ -27,6 +27,25 @@ export interface RoundOrderedEvent extends BaseEvent {
   order: RoundOrderEntry[];
   /** Sorted under Stasis Bubble: within a bracket the slower combatant went first. */
   reversedSpeed: boolean;
+}
+
+/** A charged item fired; its move's payload follows. Stands in for MoveUsed, so a cast passive does not read it. */
+export interface ItemUsedEvent extends BaseEvent {
+  type: 'ItemUsed';
+  combatantId: string;
+  itemId: string;
+  moveId: string;
+  damaging: boolean;
+}
+
+/** An item's meter moved: filled by Mana spent, or emptied by firing. */
+export interface ItemChargeChangedEvent extends BaseEvent {
+  type: 'ItemChargeChanged';
+  combatantId: string;
+  itemId: string;
+  previousCharge: number;
+  newCharge: number;
+  chargeCost: number;
 }
 
 export interface TurnStartedEvent extends BaseEvent {
@@ -227,7 +246,7 @@ export interface ActionBlockedEvent extends BaseEvent {
   type: 'ActionBlocked';
   combatantId: string;
   /** 'noValidTarget': declared target no longer legal. 'targetStatusMissing': requiresTargetStatus unmet. 'switchBlocked': switchesUserOut pivot refused by lock-in or an empty bench — payload still landed, mana spent. 'moveUnavailable': no Charge left or a firstTurnOnly gate unmet (state.ts isMoveUsable) — no mana spent. */
-  reason: 'dazed' | 'noValidTarget' | 'targetStatusMissing' | 'switchBlocked' | 'moveUnavailable';
+  reason: 'dazed' | 'noValidTarget' | 'targetStatusMissing' | 'switchBlocked' | 'moveUnavailable' | 'itemNotReady';
 }
 
 export interface FaintedEvent extends BaseEvent {
@@ -375,6 +394,8 @@ export type CombatEvent =
   | TurnStartedEvent
   | MoveDeclaredEvent
   | MoveUsedEvent
+  | ItemUsedEvent
+  | ItemChargeChangedEvent
   | DamageDealtEvent
   | HealedEvent
   | HpChangedEvent

@@ -1,6 +1,6 @@
 // Combat state — the COMBAT tier only (docs/architecture.md "State shapes"). Run and meta state are separate tiers.
 
-import type { FieldEffectDefinition, FieldEffectId, HeroDefinition, MoveDefinition, MoveTier, PassiveDefinition, PassiveId, StatKey, StatusId, TargetMode, TypeId } from './content';
+import type { ActiveItem, FieldEffectDefinition, FieldEffectId, HeroDefinition, MoveDefinition, MoveTier, PassiveDefinition, PassiveId, StatKey, StatusId, TargetMode, TypeId } from './content';
 import { nextRange, type RngState } from './rng/seededRng';
 
 export type Side = 'A' | 'B';
@@ -98,6 +98,8 @@ export interface Combatant {
   /** What permanent passive gains this roster hero banked in earlier fights, seeded at fight build (RosterEntry.permanentPassiveGains) — the base a `permanentCap` counts from. */
   permanentStatPrior?: Partial<Record<StatKey, number>>;
   fainted: boolean;
+  /** The seat's active item and its meter (docs/active-items.md); the meter carries across an act's fights. */
+  item?: CombatItem;
   /**
    * Came into the fight already down (Squad.downIds): no knockout of this fight's, so it counts
    * toward neither the side's size nor its knockouts.
@@ -709,6 +711,17 @@ export function createCombatant(
 }
 
 export type HeroLookup = Record<string, HeroDefinition>;
+
+export interface CombatItem extends ActiveItem {
+  itemId: string;
+  /** Mana spent toward `chargeCost`, never past it. */
+  charge: number;
+}
+
+/** A full meter: the item can be fired this round. */
+export function itemReady(combatant: Combatant): boolean {
+  return !!combatant.item && combatant.item.charge >= combatant.item.chargeCost;
+}
 
 /** Innate types plus type-graft grants (STAB, TypeMult). Never written back to HeroDefinition. */
 export function effectiveTypes(hero: HeroDefinition, combatant: Combatant): readonly TypeId[] {

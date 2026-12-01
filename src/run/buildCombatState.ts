@@ -2,7 +2,7 @@
 // Equipment/Evolution/relic grants land as baselineStatModifiers (kept apart
 // from statModifiers, which is reserved for in-combat deltas).
 
-import type { HeroLookup, CombatState, Side, Combatant, StatModifiers } from '../engine/state';
+import type { HeroLookup, CombatState, Side, Combatant, CombatItem, StatModifiers } from '../engine/state';
 import { createCombatant, getMaxHp, getMaxMana } from '../engine/state';
 import { combatantIdFor, koRosterIdsOf, rosterIdOfCombatant } from './combatantIds';
 import { standingMana, woundedHp } from './wounds';
@@ -76,8 +76,16 @@ function placeEntry(
     ...(formPathId ? { formPathId } : {}),
     ...quiverStamp(entry, hero),
     ...(holdsMixedKit(entry, hero) ? { mixedKit: true as const } : {}),
+    ...(combatItemFor(entry, equipmentLookup) ? { item: combatItemFor(entry, equipmentLookup) } : {}),
   };
   return { ...withMods, currentHp: woundedHp(getMaxHp(hero, withMods), entry.wounds), currentMana: standingMana(getMaxMana(hero, withMods), entry) };
+}
+
+/** The seat's active item, its meter carried from the last fight. */
+export function combatItemFor(entry: RosterEntry, equipmentLookup: Record<string, EquipmentDefinition>): CombatItem | undefined {
+  const held = entry.equipment.map((id) => equipmentLookup[id]).find((def) => def?.active);
+  if (!held?.active) return undefined;
+  return { ...held.active, itemId: held.id, charge: Math.min(held.active.chargeCost, entry.itemCharge ?? 0) };
 }
 
 /** A kit holding both a physical and a magical attack (Either Hand). */

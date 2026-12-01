@@ -23,4 +23,11 @@ export interface RestAction {
   combatantId: string;
 }
 
-export type Action = MoveAction | SwitchAction | RestAction;
+/** Fire the holder's charged item: a bonus action on top of its own, at the item's Speed (docs/active-items.md). */
+export interface ItemAction {
+  kind: 'item';
+  combatantId: string;
+  declaredTarget?: string | null;
+}
+
+export type Action = MoveAction | SwitchAction | RestAction | ItemAction;

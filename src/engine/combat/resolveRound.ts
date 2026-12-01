@@ -120,6 +120,9 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     });
   }
 
+  // One item a hero a round; a second declared item is refused.
+  const itemsFired = new Set<string>();
+
   for (const action of ordered) {
     sweepPassing();
     const actor = working.combatants[action.combatantId];
@@ -171,16 +174,25 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
       continue;
     }
 
-    // action.kind === 'move'. Resolved for the actor once, here: a typeFollowsUser move is the
-    // actor's type for every read below — STAB, the chart, Force, Conduct, the events' moveType.
-    const move = moveForHero(moves[action.moveId], heroes[actor.heroId]);
+    // A move, or an item: the item is not the hero's turn, so Daze does not stop it and it
+    // resets nothing the turn resets (docs/active-items.md §4).
+    const isItem = action.kind === 'item';
+    const item = actor.item;
+    if (isItem && (!item || item.charge < item.chargeCost || itemsFired.has(action.combatantId) || !working.active[actor.side].includes(action.combatantId))) {
+      events.push({ type: 'ActionBlocked', round, combatantId: action.combatantId, reason: 'itemNotReady' });
+      continue;
+    }
 
-    if (hasStatus(actor, 'Daze')) {
+    // Resolved for the actor once, here: a typeFollowsUser move is the
+    // actor's type for every read below — STAB, the chart, Force, Conduct, the events' moveType.
+    const move = moveForHero(moves[action.kind === 'move' ? action.moveId : item!.moveId], heroes[actor.heroId]);
+
+    if (!isItem && hasStatus(actor, 'Daze')) {
       events.push({ type: 'ActionBlocked', round, combatantId: action.combatantId, reason: 'dazed' });
       continue;
     }
 
-    events.push({ type: 'TurnStarted', round, combatantId: action.combatantId });
+    if (!isItem) events.push({ type: 'TurnStarted', round, combatantId: action.combatantId });
 
     // A once-a-fight move already cast, or a first-turn move past its turn: the view must prevent it, so this is the backstop.
     if (!isMoveUsable(working, action.combatantId, move)) {
@@ -189,7 +201,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     }
 
     // Live cost and live target mode, read off `working` so a faster action this round already counts.
-    const manaCost = resolveManaCost(working, action.combatantId, move, heroes);
+    const manaCost = isItem ? 0 : resolveManaCost(working, action.combatantId, move, heroes);
     if (actor.currentMana < manaCost) continue; // engine-level legality guard; view must already prevent this
 
     const targetMode = resolveTargetMode(working, move);
@@ -266,8 +278,17 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
 
     events.push({ type: 'MoveDeclared', round, combatantId: action.combatantId, moveId: move.id, targetCombatantIds: targetIds });
 
+    if (isItem) {
+      itemsFired.add(action.combatantId);
+      working = {
+        ...working,
+        combatants: { ...working.combatants, [action.combatantId]: { ...working.combatants[action.combatantId], item: { ...item!, charge: 0 } } },
+      };
+    }
     const previousMana = actor.currentMana;
     const newMana = previousMana - manaCost;
+    // The meter fills from Mana spent, never past full.
+    const filledItem = !isItem && item && manaCost > 0 ? { ...item, charge: Math.min(item.chargeCost, item.charge + manaCost) } : item;
     const nextDiscounts = move.manaDiscountOnUse
       ? { ...actor.moveManaDiscounts, [move.id]: (actor.moveManaDiscounts[move.id] ?? 0) + move.manaDiscountOnUse }
       : actor.moveManaDiscounts;
@@ -275,12 +296,13 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     const nextBasePowerBonuses = move.basePowerGainOnUse
       ? { ...actor.moveBasePowerBonuses, [move.id]: (actor.moveBasePowerBonuses[move.id] ?? 0) + move.basePowerGainOnUse.amount }
       : actor.moveBasePowerBonuses;
-    working = {
+    if (!isItem) working = {
       ...working,
       combatants: {
         ...working.combatants,
         [action.combatantId]: {
           ...actor,
+          ...(filledItem ? { item: filledItem } : {}),
           currentMana: newMana,
           moveManaDiscounts: nextDiscounts,
           moveBasePowerBonuses: nextBasePowerBonuses,
@@ -292,7 +314,9 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
         },
       },
     };
-    const moveUsed: CombatEvent = {
+    const moveUsed: CombatEvent = isItem
+      ? { type: 'ItemUsed', round, combatantId: action.combatantId, itemId: item!.itemId, moveId: move.id, damaging: move.kind === 'damage' }
+      : {
       type: 'MoveUsed',
       round,
       combatantId: action.combatantId,
@@ -302,14 +326,21 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
       damaging: move.kind === 'damage',
     };
     events.push(moveUsed);
-    events.push({
-      type: 'ManaChanged',
-      round,
-      combatantId: action.combatantId,
-      previousMana,
-      newMana,
-      maxMana: maxManaOf(action.combatantId),
-    });
+    if (isItem) {
+      events.push({ type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previousCharge: item!.charge, newCharge: 0, chargeCost: item!.chargeCost });
+    } else {
+      events.push({
+        type: 'ManaChanged',
+        round,
+        combatantId: action.combatantId,
+        previousMana,
+        newMana,
+        maxMana: maxManaOf(action.combatantId),
+      });
+      if (item && filledItem && filledItem.charge !== item.charge) {
+        events.push({ type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item.itemId, previousCharge: item.charge, newCharge: filledItem.charge, chargeCost: item.chargeCost });
+      }
+    }
 
     const attackerHero = heroes[actor.heroId];
     const attackerTypes = effectiveTypes(attackerHero, actor);
@@ -981,7 +1012,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
 
     // The pivot runs dead last and through applyVoluntarySwitch so lock-in applies.
     // A block does not fizzle the move — payload and mana are already spent.
-    if (move.switchesUserOut) {
+    if (move.switchesUserOut && action.kind === 'move') {
       const incoming = action.switchToCombatantId;
       const stillStanding = working.combatants[action.combatantId];
       const incomingOk =

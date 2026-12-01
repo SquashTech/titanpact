@@ -2,7 +2,7 @@
 // the hero) so termination strips it. Owns the rarity budget and the act-scaled drop
 // curve (docs/progression.md).
 
-import type { PassiveId, StatKey, StatusGrant, TypeId } from '../engine/content';
+import type { ActiveItem, PassiveId, StatKey, StatusGrant, TypeId } from '../engine/content';
 import { isValidFlatStatGrant } from '../engine/content';
 import type { StatModifiers } from '../engine/state';
 import { mergeStatMods } from './statMods';
@@ -28,6 +28,8 @@ export interface EquipmentDefinition {
   look?: EnchantmentId;
   /** Offered only while a held hero fields this type (data/itemCatalog.ts). */
   requiresType?: TypeId;
+  /** A move fired once its meter fills (docs/active-items.md). */
+  active?: ActiveItem;
 }
 
 // --- Families, tiers and enchantments (docs/equipment.md) ---

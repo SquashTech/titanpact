@@ -72,8 +72,13 @@ export function advanceToNextAct(run: RunState, seed: number): RunState {
   // The Threshold is where five broken seals lead, not a place to pick, so it seats itself;
   // a seal act seats nothing and opens on the location choice instead (run/locations.ts).
   const locationIds = actNumber > SEAL_ACTS && run.locationIds.length < actNumber ? [...run.locationIds, FINALE_LOCATION_ID] : run.locationIds;
+  // The one place an item's meter empties (docs/active-items.md).
+  const mended = mendRoster(run);
+  const emptied = (entry: RosterEntry) => (entry.itemCharge ? { ...entry, itemCharge: 0 } : entry);
   return {
-    ...mendRoster(run),
+    ...mended,
+    roster: mended.roster.map(emptied),
+    reserve: mended.reserve.map(emptied),
     map: generateMap(seed, actNumber),
     currentNodeId: null,
     visitedNodeIds: [],

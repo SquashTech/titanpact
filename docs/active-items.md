@@ -1,6 +1,6 @@
 # active-items.md — An item is a move you charge up
 
-> **DECIDED 2026-11-30, per user direction. Not built.** Supersedes `docs/seats-and-copies.md` §3 (seats
+> **DECIDED 2026-11-30, per user direction. Phase 1 (the engine) is IN.** Supersedes `docs/seats-and-copies.md` §3 (seats
 > and items) and phase 6's catalog wherever they disagree. Until a phase below lands, the rule it
 > replaces stands.
 
@@ -123,6 +123,16 @@ right. Three things here make the choice real:
    like `manaSpent`, and emptied at the act's end. Events: `ItemChargeChanged` and `ItemUsed`, with
    the engine pure. Tests pin the fill, the carry, the bonus action, the order, and keeping the
    charge on a knockout.
+   - **IN (2026-11-30).** `ActiveItem` (`engine/content.ts`) on `EquipmentDefinition.active`;
+     `Combatant.item` (`CombatItem`, `itemReady`) placed by `combatItemFor` from the seat's first
+     active item; `ItemAction` ordered at the item's Speed and bracket (`priority.ts`, and
+     `previewOrder` gives a declared item an entry of its own). The firing stands in for
+     `MoveUsed` with `ItemUsed`, so a cast passive never reads it while a hit passive does; it
+     skips Daze and resets nothing a turn resets; a second item a round, a short meter or a holder
+     off the field is `ActionBlocked 'itemNotReady'`. `RosterEntry.itemCharge` carries the meter
+     (`recordWounds`), `advanceToNextAct` empties it, `seatFromReserve` moves it with the seat's
+     gear, and a seat left open loses it. No item carries `active` yet (phase 4), and neither the
+     view nor the AI fires one (phases 2, 5): `test/activeItems.test.ts`.
 2. **View.** A charge ring on each fielded hero's plate, lit when full; selecting the item in the
    command phase inserts it into `OrderTrack`; a cast beat of its own.
 3. **Seats to one.** Cap 1 for the whole run, replace-or-decline on receipt, supply re-tuned

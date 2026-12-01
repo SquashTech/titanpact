@@ -7,6 +7,7 @@ import './heal.test';
 import './passives.test';
 import './keywords.test';
 import './tallGrass.test';
+import './activeItems.test';
 import './charges.test';
 import './quiver.test';
 import './elementalForce.test';
