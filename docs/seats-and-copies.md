@@ -1,6 +1,8 @@
 # seats-and-copies.md — Heroes are who, seats are what power
 
-> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); PHASES 1–4 IN (2026-11-29).** Every number marked
+> **STATUS: SHAPE DECIDED 2026-11-29 (per user direction); ALL SIX PHASES IN (2026-11-29/30).**
+> **§3's item rules are superseded by `docs/active-items.md`** (2026-11-30): a seat holds ONE active
+> item, a full seat replacing, and the caps by act are gone. Every number marked
 > *first pass* is a placeholder for playtest. §8 lists the invariants it reverses; until a phase in
 > §10 lands, the rule in force is still the one in `CLAUDE.md`. §9 holds what is still open.
 
@@ -135,6 +137,11 @@ the **reserve** below. Anything can be examined and moved freely, between nodes.
 
 ## 3. Seats and items — what power
 
+> **Superseded 2026-11-30 by `docs/active-items.md`:** a seat holds one item, an active move charged
+> by the Mana its hero spends, and a second replaces the first. The caps, pips, stacking and stat
+> chunks below are the shape that phase 4 built and phase 6 catalogued; seats, no merging, nothing
+> team-wide and items only off the map still stand.
+
 - **The party has six seats.** A seat is a loadout, **not a field position** — leads are still
   picked in the fight.
 - **Items go into seats, not heroes.** The hero sat in a seat gains everything in it; move the hero
@@ -171,8 +178,8 @@ the **reserve** below. Anything can be examined and moved freely, between nodes.
 | Guardian | XP |
 | **Hoard** (after the Guardian) | Two of four, Legendary or Mythic |
 
-Items now come only from map nodes: about **4 an act, ~16 a run, ~2.7 a seat**. At that supply the
-2/4/6/8 caps barely bind — the supply and the caps are **one dial**, set together after play (§9).
+Items come only from map nodes. With one item a seat (`docs/active-items.md`), supply now decides how
+often a seat's item is replaced, not how full it gets.
 
 ---
 
@@ -257,7 +264,7 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
 
 - **Copies needed for the Evolution** — 3 *first pass*; more if supply makes Evolutions common.
 - ~~**The mastered innate**~~ — DECIDED 2026-11-29, per user direction: the second triple (six copies).
-- **Item supply against seat caps** — ~16 items a run vs 2/4/6/8; one dial.
+- ~~**Item supply against seat caps**~~ — the caps are gone, one item a seat (`docs/active-items.md`); supply is that doc's open phase-3 question.
 - ~~**Hero fights an act**~~ — DECIDED 2026-11-29, per user direction: rows 2, 4 and 6 (three an act); the opener stays a Doodle breather.
 - **The hero-fight party size** (4 *first pass*) and a new hero's arrival level (par *first pass*).
 - **The MVP's +50% XP** — keep or cut.
@@ -272,7 +279,7 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
 
 ---
 
-## 10. Phases (proposed)
+## 10. Phases
 
 1. **Moves** — **IN (2026-11-29)**: known list + loadout, automatic learning, delete the
    replace-or-decline offer. `RosterEntry.spareMoveIds` holds what is known and not carried

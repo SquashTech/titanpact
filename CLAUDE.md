@@ -339,12 +339,12 @@ don't silently override it.
 > **Twofold Heroes**. Its §4 is open and its §5 lists what it reverses; until a phase lands, every
 > rule below stands.
 
-> **A condensing overhaul is SHAPE-DECIDED, PHASES 1–4 IN: `docs/seats-and-copies.md`** (2026-11-29,
+> **A condensing overhaul is BUILT, ALL SIX PHASES IN: `docs/seats-and-copies.md`** (2026-11-29,
 > per user direction). **Heroes are who, seats are what power.** Hero fights offer enemy types and
 > pay a **copy** of a hero fought; **three copies evolve** (path picked at the merge); a hero knows a
 > list of moves and carries four, learned automatically, edited on a Clash Royale **deck screen** of
-> six seated and an unlimited reserve. **Items go into six SEATS**, stacking under caps that open by
-> act, no merging, stats to verbs. **One node, one reward**: fights pay XP (and a copy), the map
+> six seated and an unlimited reserve. **Items go into six SEATS**, no merging — **one active item a
+> seat since 2026-11-30** (`docs/active-items.md`), replacing the stacking under caps by act. **One node, one reward**: fights pay XP (and a copy), the map
 > pays items. Gems, pips, Boons, Banners, sockets, the Mana Well, Ley Line, Forge, Elite/Skirmish,
 > the Recruit node and the potions are cut. Its §8 lists what it reverses; until its §10 phase
 > lands, every rule below stands. **Phase 1 is IN (same day): a learned move is never refused** —
@@ -358,7 +358,7 @@ don't silently override it.
 > innate** (per user direction), replacing the fifth and tenth pips. The Elite and the Recruit node
 > are off the map. **Phase 4 is IN (same day): seats** — items go into the six seats (a seat is the
 > seated hero's `equipment`, an open seat keeps its items in `RunState.openSeats`, the reserve holds
-> none), capped 2 / 4 / 6 / 8 by act, duplicates allowed, no merge and no replace; no fight drops an
+> none), capped 2 / 4 / 6 / 8 by act (one a seat since 2026-11-30, a full seat replacing), no merge; no fight drops an
 > item — Treasure (pick 1 of 3), the Camp and the **Hoard** after each Guardian (pick 1 of 3,
 > Legendary/Mythic in the act it opens) are the faucets. Gems, Boons, Banners, the Mana Well, the
 > Ley Line, the Forge node and the sockets are cut. Then (same day) enemies lost their fitted Gem
