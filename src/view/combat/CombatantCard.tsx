@@ -5,6 +5,7 @@ import { effectiveTypes, getCombatStatDelta, getMaxHp, getMaxMana, statModifierC
 import { fieldEffects } from '../../data/fieldEffects';
 import { TypeBadge } from '../shared/TypeBadge';
 import { HeroPortrait } from '../shared/HeroPortrait';
+import { ElementGlyph } from '../shared/elementIcons';
 import { isWardenCombatant } from '../../run/wardens';
 import { ENDBRINGER_ID, isGuardianId, isTitanEye } from '../../data/enemies';
 import { titanspawn } from '../../data/titanspawn';
@@ -177,6 +178,8 @@ interface Props {
   sensesDanger?: boolean;
   /** A Story's guided round: the one target to tap glows, the others step back (docs/stories.md §5). */
   guide?: 'lit' | 'dim';
+  /** Arriving as a card dealt onto the field, this place in the deal: it lands face down and turns into the figure. */
+  dealIn?: number;
 }
 
 const BLESSING_STAR = 'M6 0 L7.3 4.7 L12 6 L7.3 7.3 L6 12 L4.7 7.3 L0 6 L4.7 4.7 Z';
@@ -359,6 +362,7 @@ export function CombatantCard({
   forecast,
   sensesDanger,
   guide,
+  dealIn,
 }: Props) {
   const [inspectingStatus, setInspectingStatus] = useState<string | null>(null);
   const shown = (popups ?? []).slice(0, MAX_POPUPS_PER_FIGURE);
@@ -456,6 +460,7 @@ export function CombatantCard({
   if (sendingOut) classes.push('summoning');
   if (struck && hitClass) classes.push(hitClass);
   if (released) classes.push('releasing', `releasing-${released}`);
+  if (dealIn !== undefined) classes.push('is-dealt-in');
 
   // effectiveTypes, not hero.types — a type-graft Evolution should retint the card too.
   const types = effectiveTypes(hero, combatant);
@@ -476,7 +481,7 @@ export function CombatantCard({
   return (
     <div
       className={classes.join(' ')}
-      style={typeStyle}
+      style={dealIn !== undefined ? ({ ...typeStyle, '--deal-i': dealIn } as CSSProperties) : typeStyle}
       data-types={types.join(' ')}
       data-hero={hero.id}
       onClick={handleCardClick}
@@ -499,6 +504,11 @@ export function CombatantCard({
       {!compact && typeChips}
       <div className="combatant-stage">
         <span className="combatant-platform" aria-hidden="true" />
+        {dealIn !== undefined && (
+          <span className="field-deal-card" aria-hidden="true">
+            <ElementGlyph type={primaryType} className="field-deal-glyph" />
+          </span>
+        )}
         {sensing && <span className="danger-rim" role="img" aria-label="Senses danger" />}
         <HeroPortrait
           heroId={hero.id}

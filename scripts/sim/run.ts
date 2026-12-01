@@ -14,7 +14,7 @@ import { classes } from '../../src/data/classes';
 import { runEvents } from '../../src/data/events';
 import { progressionTable } from '../../src/data/progression';
 import { enemies, finaleEnemies, ENDBRINGER_ID, titanEyes, EYE_PHASES } from '../../src/data/enemies';
-import { encounterKindOf, encounterSeedFor, heroFightTypes, nodeEncounter } from '../../src/run/encounters';
+import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter } from '../../src/run/encounters';
 import { TYPES } from '../../src/data/typechart';
 import { COPY_NODE_COPIES, copyNodeHeroId, takeCopies } from '../../src/run/copies';
 import { wardensFromRun, type Warden } from '../../src/run/wardens';
@@ -530,7 +530,7 @@ function resolveEncounterNode(
     // A hero fight: the pilot hunts a type it fields, for the triple, else takes the first offered.
     const offered = mapNodeType === 'skirmish' ? heroFightTypes(node, ctx, TYPES) : [];
     const fielded = new Set(run.roster.flatMap((r) => heroes[r.heroId]?.types ?? []));
-    const pickedType = offered.find((t) => fielded.has(t)) ?? offered[0];
+    const pickedType = heroFightTypeOf(node, ctx, TYPES) ?? offered.find((t) => fielded.has(t)) ?? offered[0];
     encounter = nodeEncounter(node, ctx, pickedType);
     if (encounterKind === 'fight') workingRun = { ...workingRun, fightsStarted: workingRun.fightsStarted + 1 };
   }

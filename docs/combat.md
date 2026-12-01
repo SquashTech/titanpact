@@ -60,6 +60,12 @@ and **Battle!** in the bottom row sends them on. The two are placed by `placeLea
 entry passives run through `resolveBattleStartEntries` for that side alone, and round 1 follows
 at once. Two standing and nobody down still lead without asking.
 
+**Dealt as cards** (2026-11-30, per user direction): a fight opens on a gust across the screen, then
+the enemy's leads are dealt onto their spots as cards that turn over into the figures, and the VS
+card waits for that (`DEAL_MS`, `FightScreen.tsx`). The roster is dealt as a hand of hero cards;
+a tap stands the hero in the exact spot and form it will fight in, so **Battle!** changes nothing on
+screen. A tap on the standing figure sends it back to the hand.
+
 It is the VGC order made honest: the lead-order screen it replaced scouted all four enemies
 and asked for leads blind to which two opened, so the arrows answered a question the fight
 never asked. Now they

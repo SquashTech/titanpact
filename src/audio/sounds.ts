@@ -32,6 +32,7 @@ export type SfxId =
   | 'evolve.charge'
   | 'evolve.fanfare'
   | 'card.flip'
+  | 'fight.whoosh'
   | 'card.slam'
   | 'card.burst'
   | 'shrine'
@@ -315,6 +316,13 @@ export const sounds: Record<SfxId, SoundSpec> = {
     gain: 0.4,
     jitter: 0.03,
     voices: [...paper(0, 0.34), ...swish(1800, 5200, 0, 0.18, 0.12), ...xylo(2093, 0.09, 0.14, 0.18), ...xylo(3136, 0.13, 0.1, 0.24)],
+  },
+
+  /** A fight opening: a gust tearing across the screen, and a soft thump as it lands. */
+  'fight.whoosh': {
+    gain: 0.7,
+    jitter: 0.02,
+    voices: [...swish(250, 5200, 0, 0.45, 0.42, 0.08), ...swish(5200, 700, 0.3, 0.3, 0.3), ...shaker(0.05, 0.12, 0.35, 0.02), ...felt(82, 0.42, 0.45, 0.3)],
   },
 
   /** A copy slammed onto its hero: a felt drum thud under a wooden knock. The merge plays it per copy, pitched up. */

@@ -5,7 +5,7 @@ import type { RunState } from '../../run/state';
 import { SEAL_ACTS } from '../../run/state';
 import { reachableNodeIds } from '../../run/runProgress';
 import { equipment } from '../../data/equipment';
-import type { MapNodeType } from '../../run/map';
+import type { MapNode, MapNodeType } from '../../run/map';
 import { RosterManagementScreen } from './RosterManagementScreen';
 import { ReferenceOverlay } from '../shared/ReferenceOverlay';
 import { HubGlyph, NodeGlyph } from '../shared/nodeIcons';
@@ -25,7 +25,7 @@ import { getTypeColor } from '../combat/typeColors';
 import { LocationAmbience } from '../shared/LocationSky';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { AudioSettings } from '../shared/AudioSettings';
-import { eliteDressingFor, heroFightTypes, nodeEncounter, scoutedParty } from '../../run/encounters';
+import { eliteDressingFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedParty } from '../../run/encounters';
 import { TYPES } from '../../data/typechart';
 import type { EliteDressing } from '../../run/eliteAffixes';
 import { heroes } from '../../data/heroes';
@@ -41,17 +41,22 @@ import partyArt from '../../../art/ui/party.svg';
  * each one fields, from the same deterministic draw the tap will start (run/encounters.ts).
  * Only the hero-pool nodes — the mob layer's tier already says what a Monsters tile is.
  */
-function scoutChoices(run: RunState, choiceIds: readonly string[]): Record<string, { party: (readonly TypeId[])[]; elite?: EliteDressing }> {
+function scoutChoices(run: RunState, choiceIds: readonly string[]): Record<string, { party: (readonly TypeId[])[]; elite?: EliteDressing; type?: TypeId }> {
   const map = run.map!;
   const location = locationForAct(run.locationIds, run.actNumber);
-  const scouted: Record<string, { party: (readonly TypeId[])[]; elite?: EliteDressing }> = {};
+  const scouted: Record<string, { party: (readonly TypeId[])[]; elite?: EliteDressing; type?: TypeId }> = {};
   // The same pools App.tsx hands the fight, or the tile would preview a different party.
   const pools = encounterPools(run, heroes, heroes);
   for (const id of choiceIds) {
     const node = map.nodes[id];
     if (!node || (node.type !== 'skirmish' && node.type !== 'elite')) continue;
     const ctx = { run, location, heroes: pools.heroes, strangers: pools.strangers, allCombatants, enemies, progression: progressionTable };
-    // A hero fight previews the types it offers, one per chip; the pick comes on entering.
+    // A hero fight's tile is its type, so it previews that type's party; an older save's lone tile previews the types it offers.
+    const tileType = heroFightTypeOf(node, ctx, TYPES);
+    if (tileType) {
+      scouted[id] = { party: scoutedParty(nodeEncounter(node, ctx, tileType), allCombatants), type: tileType };
+      continue;
+    }
     const offered = node.type === 'skirmish' ? heroFightTypes(node, ctx, TYPES) : [];
     if (offered.length > 0) {
       scouted[id] = { party: offered.map((type) => [type]) };
@@ -64,6 +69,13 @@ function scoutChoices(run: RunState, choiceIds: readonly string[]): Record<strin
     };
   }
   return scouted;
+}
+
+/** A hero fight tile's enemy type, read off the same pools the fight will field from. */
+function fightTypeOn(run: RunState, node: MapNode): TypeId | null {
+  if (node.type !== 'skirmish') return null;
+  const pools = encounterPools(run, heroes, heroes);
+  return heroFightTypeOf(node, { run, location: locationForAct(run.locationIds, run.actNumber), heroes: pools.heroes, strangers: pools.strangers }, TYPES);
 }
 
 interface Props {
@@ -189,6 +201,7 @@ export function MapScreen({ run, onRunChange, onSelectNode, onSaveAndQuit, onAba
         leadHeroId={run.roster[0]?.heroId}
         onSelectNode={onSelectNode}
         renderDossier={(node) => <NodeDossier node={node} run={run} party={scouted[node.id]?.party} elite={scouted[node.id]?.elite} />}
+        fightTypeFor={(node) => fightTypeOn(run, node)}
         patronFor={(node) => {
           const patron = patronOfNode(run, node);
           return patron ? { id: patron.id, title: patron.title, name: patron.name, color: patronColor(patron.id), trust: trustOf(run, patron.id) } : null;

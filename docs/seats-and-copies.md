@@ -65,6 +65,12 @@ win **takes a copy of one hero they fought**.
 - The Doodles (the Titanspawn, being reframed in a separate session) can ride along as escorts; only
   the heroes in the party are copy candidates.
 
+**The types are on the map** (2026-11-30, per user direction): a hero fight row is three tiles, one
+per offered type, each in its type's colour with its glyph and name, and the tap card previews that
+type's party. Picking the tile is picking the type; the *Choose Your Foes* screen is gone (it stays
+only for an older save's lone tile). Every tile above a hero fight row reaches all three, and all
+three reach the whole row after (`heroFightTypeOf`, `src/run/encounters.ts`; `ROW_WIDTHS`).
+
 **Odds** (6 heroes a type, *first pass* party of 4 heroes): a wanted hero is in the party **67%** of
 the time.
 

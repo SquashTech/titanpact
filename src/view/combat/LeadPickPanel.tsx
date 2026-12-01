@@ -1,15 +1,15 @@
 // The lead pick (2026-09-28, per user direction; on the field since 2026-11-28): a run fight opens
 // with the enemy's leads on the field and the whole roster standing on the player's half in two
-// ranks. A tap steps a hero into a lead spot; Battle! in the console's bottom row sends them on.
+// ranks, dealt as cards (2026-11-30). A tap stands a hero in its lead slot; Battle! sends them on.
 
 import type { CSSProperties } from 'react';
 import type { Combatant } from '../../engine/state';
 import { effectiveTypes } from '../../engine/state';
 import type { HeroDefinition, TypeId } from '../../engine/content';
 import { HeroPortrait } from '../shared/HeroPortrait';
+import { HeroCard } from '../shared/HeroCard';
 import { BlessingMark } from '../shared/BlessingMark';
 import { MatchupRow } from '../shared/MatchupArrows';
-import { hpTier } from '../shared/StatBars';
 import { useLongPress } from '../shared/MoveTile';
 
 export interface LeadPickHero {
@@ -39,6 +39,7 @@ export const LEAD_COUNT = 2;
 
 function Stander({
   entry,
+  index,
   picked,
   down,
   guide,
@@ -47,6 +48,7 @@ function Stander({
   onInspect,
 }: {
   entry: LeadPickHero;
+  index: number;
   picked: boolean;
   down: boolean;
   guide?: 'lit' | 'dim';
@@ -57,10 +59,22 @@ function Stander({
   const press = useLongPress(onInspect, onActivate);
   const { hero, combatant, level, maxHp } = entry;
   const hp = down ? 0 : combatant.currentHp;
-  const fraction = maxHp > 0 ? Math.max(0, hp) / maxHp : 0;
+  const types = effectiveTypes(hero, combatant);
   return (
-    <div
-      className={`lead-stander${picked ? ' is-picked' : ''}${down ? ' is-down' : ''}${guide === 'lit' ? ' is-guided' : guide === 'dim' ? ' is-guide-dim' : ''}`}
+    <HeroCard
+      heroId={hero.id}
+      name={hero.name}
+      type={types[0]}
+      pathId={combatant.formPathId}
+      level={level}
+      hp={maxHp > 0 ? Math.max(0, hp) / maxHp : 0}
+      down={down}
+      size="sm"
+      deal={index}
+      className={`lead-card${picked ? ' is-picked' : ''}${guide === 'lit' ? ' is-guided' : guide === 'dim' ? ' is-guide-dim' : ''}`}
+      style={{ '--deal-i': index } as CSSProperties}
+      corner={down ? undefined : <MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
+      plate={combatant.blessed ? <BlessingMark className="squad-slot-blessing" /> : undefined}
       role="button"
       tabIndex={0}
       aria-pressed={down ? undefined : picked}
@@ -72,32 +86,23 @@ function Stander({
         }
       }}
       {...press}
-    >
-      <span className="lead-stander-over">
-        {down ? <span className="lead-stander-down">Down</span> : <MatchupRow heroTypes={effectiveTypes(hero, combatant)} enemyTypes={enemyTypes} />}
-      </span>
-      <HeroPortrait heroId={hero.id} pathId={combatant.formPathId} className="lead-stander-art" />
-      <span className="lead-stander-name">
-        {hero.name}
-        {combatant.blessed && <BlessingMark className="squad-slot-blessing" />}
-      </span>
-      <span className={`lead-stander-hp ${hpTier(fraction)}`} style={{ '--f': fraction } as CSSProperties} />
-    </div>
+    />
   );
 }
 
-/** The roster in two ranks on the player's half of the field. */
+/** The roster as a hand of cards, dealt onto the player's half of the field. */
 export function LeadFormation({ candidates, fallen, enemyTypes, picks, onToggle, onInspect, guided }: Props) {
   const nextGuided = guided?.find((id) => !picks.includes(id)) ?? null;
   const all = [...candidates.map((entry) => ({ entry, down: false })), ...fallen.map((entry) => ({ entry, down: true }))];
   return (
     <div className="lead-formation">
-      {all.map(({ entry, down }) => {
+      {all.map(({ entry, down }, index) => {
         const id = entry.combatantId;
         return (
           <Stander
             key={id}
             entry={entry}
+            index={index}
             picked={picks.includes(id)}
             down={down}
             enemyTypes={enemyTypes}

@@ -336,6 +336,9 @@ const ARENA_MOTE_DENSITY = 0.45;
 
 /** How long a send-out plays (styles.css .summoning) — how long a replacement made outside a round holds its class. */
 const SUMMON_MS = 700;
+/** The opening gust and the enemy's deal (storybook.css .battle-whoosh, .is-dealt-in); the VS card waits for it. */
+const DEAL_MS = 1500;
+const DEAL_FLIP_MS = 820;
 /** How long a switch beat holds the outgoing hero on the field for its recall (styles.css .recalling) before the swap lands. */
 const RECALL_MS = 440;
 
@@ -651,6 +654,8 @@ export function FightScreen({
   // A resumed fight has no opening: its board is the snapshot, and the intro already played.
   const [opening] = useState(() => (initialSnapshot ? null : openBattle(versus ? versus.seed : story ? story.seed : Math.floor(Math.random() * 2 ** 31))));
   const [combat, setCombat] = useState<CombatState>(() => initialSnapshot?.state ?? opening!.start);
+  /** The fight's first moment: a gust across the screen, and the enemy's leads dealt onto the field as cards. */
+  const [dealing, setDealing] = useState(() => !!opening);
   /** Empty at open: the opening events reach the log through the intro's beats as they reveal, like any round's. */
   const [log, setLog] = useState<LogLine[]>([]);
   const [logOpen, setLogOpen] = useState(false);
@@ -757,6 +762,17 @@ export function FightScreen({
               : openingBeat(opening.start, allCombatants, AI_SIDE, location),
           ]
     );
+  }, []);
+
+  useEffect(() => {
+    if (!dealing) return;
+    playSfx('fight.whoosh');
+    const flip = window.setTimeout(() => playSfx('card.flip'), DEAL_FLIP_MS);
+    const done = window.setTimeout(() => setDealing(false), DEAL_MS);
+    return () => {
+      window.clearTimeout(flip);
+      window.clearTimeout(done);
+    };
   }, []);
 
   /** The board is waiting on the player: hand the caller what a resume carries on from. */
@@ -1180,7 +1196,6 @@ export function FightScreen({
     setLeadsPending(false);
     snapshotParts.current = { ...snapshotParts.current, leadsPending: false };
     setLeadPicks([]);
-    summon(effectiveLeadPicks);
     playSfx('switchIn');
     startBeatPlayback(placed, entry.events, entry.state);
   }
@@ -1619,6 +1634,7 @@ export function FightScreen({
           fx={figureFx[id]}
           warded={wardOn(combat, id, passives)}
           sensesDanger={sensed.has(id)}
+          dealIn={dealing && side === AI_SIDE ? slot : undefined}
         />
       );
     }
@@ -1646,7 +1662,19 @@ export function FightScreen({
     const bench = combat.bench[side];
     if (side === PLAYER_SIDE && pickingLeads) {
       const picked = effectiveLeadPicks[slot];
-      return <LeadSpot key={`lead-${slot}`} entry={picked ? leadPickHero(picked) : null} onToggle={handleToggleLead} />;
+      if (!picked) return <LeadSpot key={`lead-${slot}`} entry={null} onToggle={handleToggleLead} />;
+      // Standing where it will fight, keyed as the placed card is, so Battle! changes nothing on screen.
+      return (
+        <CombatantCard
+          key={picked}
+          hero={allCombatants[combat.combatants[picked].heroId]}
+          combatant={combat.combatants[picked]}
+          level={levelFor(picked)}
+          onInspect={() => handleToggleLead(picked)}
+          statCtx={statCtx}
+          dealIn={0}
+        />
+      );
     }
     if (side === PLAYER_SIDE && bench.length > 0 && !resolving && openReplacementSlots.length > 0) {
       return (
@@ -1672,7 +1700,18 @@ export function FightScreen({
           The VS card is tap-only whatever the keys say: no hold, and a latched key
           only takes over once it has been dismissed. */}
       {awaitingCinematic && createPortal(<TitanRiseScreen onDone={resumeAfterEngagement} />, overlayHost())}
-      {awaitingEngagementTap ? (
+      {dealing && (
+        <div className="battle-whoosh" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
+      {dealing ? (
+        <div className="advance-overlay" />
+      ) : awaitingEngagementTap ? (
         <div className="advance-overlay" onClick={resumeAfterEngagement} />
       ) : (
         resolving && !awaitingCinematic && (
@@ -1857,7 +1896,7 @@ export function FightScreen({
 
       <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}`} style={consoleStyle}>
         <TurnClock left={clockLeft} total={clockSeconds} className="vs-fight-clock" />
-        {resolving && beat && (
+        {resolving && beat && !dealing && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */
           <div
             className={`combat-banner${beat.bannerFocusKind ? ` banner-kind-${beat.bannerFocusKind}` : ''}${bannerAction ? ' has-action' : ''}`}

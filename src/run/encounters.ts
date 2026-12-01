@@ -214,7 +214,8 @@ export function heroFightTypes(node: MapNode, ctx: Pick<EncounterContext, 'run' 
   const { run, location } = ctx;
   const catalog = { ...(ctx.strangers ?? {}), ...ctx.heroes };
   const open = chart.filter((type) => Object.keys(poolOfType(catalog, type)).length >= 2);
-  let state = createRng(encounterSeedFor(run.map!, `${node.id}:types`));
+  // Seeded off the row's first tile, so every tile of a row reads the same offer.
+  let state = createRng(encounterSeedFor(run.map!, `r${node.row}-c0:types`));
   const draw = (from: TypeId[]): TypeId | null => {
     if (from.length === 0) return null;
     const { value, nextState } = nextFloat(state);
@@ -232,6 +233,15 @@ export function heroFightTypes(node: MapNode, ctx: Pick<EncounterContext, 'run' 
     add(draw(rest));
   }
   return chart.filter((t) => picked.includes(t));
+}
+
+/** A hero fight tile's own type when its row lays one tile a type; null for an older save's lone tile, which asks on entering. */
+export function heroFightTypeOf(node: MapNode, ctx: Pick<EncounterContext, 'run' | 'location' | 'heroes' | 'strangers'>, chart: readonly TypeId[]): TypeId | null {
+  if (node.type !== 'skirmish') return null;
+  const map = ctx.run.map!;
+  if ((map.rows[node.row] ?? []).filter((id) => map.nodes[id]?.type === 'skirmish').length < 2) return null;
+  const types = heroFightTypes(node, ctx, chart);
+  return types.length > 0 ? types[node.col % types.length] : null;
 }
 
 /**

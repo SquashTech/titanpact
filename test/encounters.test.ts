@@ -12,7 +12,7 @@ import { titanspawn } from '../src/data/titanspawn';
 import { generateMap } from '../src/run/map';
 import { generateItinerary, locationForAct } from '../src/run/locations';
 import { addRosterEntry, createRosterEntry, createRunState, type RunState } from '../src/run/state';
-import { HERO_FIGHT_TYPE_COUNT, encounterSeedFor, heroFightTypes, nodeEncounter, scoutedTypes, type EncounterContext } from '../src/run/encounters';
+import { HERO_FIGHT_TYPE_COUNT, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedTypes, type EncounterContext } from '../src/run/encounters';
 import { TYPES } from '../src/data/typechart';
 import { isRecruitable } from '../src/run/recruitment';
 import { wokenChampion, wokenChampionMark, wokenEscortCount } from '../src/run/cycles';
@@ -60,6 +60,21 @@ test('encounters: a hero fight offers up to three types in chart order, one of t
       assert.deepStrictEqual(offered, TYPES.filter((t) => offered.includes(t)), 'chart order');
       assert.ok(offered.some((t) => fielded.has(t)), `seed ${seed}: no fielded type on ${node.id}`);
       assert.deepStrictEqual(heroFightTypes(node, ctx, TYPES), offered, 'the same offer twice');
+    }
+  }
+});
+
+test('encounters: a hero fight row lays one tile a type, each tile its own', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const run = runAt(seed, 1 + (seed % 4));
+    const ctx = contextFor(run);
+    for (const row of run.map!.rows) {
+      const tiles = row.map((id) => run.map!.nodes[id]).filter((n) => n.type === 'skirmish');
+      if (tiles.length === 0) continue;
+      const offered = heroFightTypes(tiles[0], ctx, TYPES);
+      const types = tiles.map((n) => heroFightTypeOf(n, ctx, TYPES));
+      for (const n of tiles) assert.deepStrictEqual(heroFightTypes(n, ctx, TYPES), offered, 'every tile reads the same offer');
+      if (offered.length === tiles.length) assert.deepStrictEqual(types, offered, `seed ${seed}: one tile a type`);
     }
   }
 });

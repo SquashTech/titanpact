@@ -61,12 +61,13 @@ test('map: the per-act shape — Doodles, reward, hero fight, patron, hero fight
       assert.deepStrictEqual(rowTypes(0), ['fight']);
       assert.ok(rowTypes(1).every((t) => REWARD_TYPES.has(t)), `${where} row 1 has a non-reward type: ${rowTypes(1)}`);
       assert.strictEqual(rows[1].length, 3);
-      assert.deepStrictEqual(rowTypes(2), ['skirmish'], `${where}: the first hero fight`);
+      assert.deepStrictEqual(rowTypes(2), ['skirmish', 'skirmish', 'skirmish'], `${where}: the first hero fight, a tile a type`);
       assert.deepStrictEqual(rowTypes(3), ['patronSeat', 'patronSeat'], `${where}: the first patron seat`);
-      assert.deepStrictEqual(rowTypes(4), ['skirmish'], `${where}: the second hero fight, where the fork was`);
+      assert.deepStrictEqual(rowTypes(4), ['skirmish', 'skirmish', 'skirmish'], `${where}: the second hero fight, where the fork was`);
       assert.ok(rowTypes(5).every((t) => REWARD_TYPES.has(t)), `${where} row 5 has a non-reward type: ${rowTypes(5)}`);
       assert.strictEqual(rows[5].length, 3);
-      assert.deepStrictEqual(rowTypes(6), ['skirmish'], `${where}: the third hero fight`);
+      assert.deepStrictEqual(rowTypes(6), ['skirmish', 'skirmish', 'skirmish'], `${where}: the third hero fight`);
+      for (const r of [1, 2, 5, 6]) for (const id of rows[r]) assert.deepStrictEqual([...map.nodes[id].nextIds].sort(), [...rows[r + 1]].sort(), `${where}: row ${r} reaches every tile after it`);
       assert.deepStrictEqual(rowTypes(7), ['patronSeat', 'patronSeat'], `${where}: the second patron seat`);
       assert.deepStrictEqual(rowTypes(8), ['camp'], `${where}: the funnel is one forced Camp (docs/guild-hall-overhaul.md §3)`);
       assert.deepStrictEqual(rowTypes(9), ['boss']);

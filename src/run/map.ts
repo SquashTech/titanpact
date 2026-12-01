@@ -58,11 +58,11 @@ export interface RunMap {
   bossNodeId: string;
 }
 
-// row 0 the Doodle opener, 2/4/6 hero fights, 1/5 pick-1-of-3 rewards, 3 and 7 patron seats, 8 the
+// row 0 the Doodle opener, 2/4/6 hero fights (a tile a type, run/encounters.ts heroFightTypeOf), 1/5 pick-1-of-3 rewards, 3 and 7 patron seats, 8 the
 // funnel, 9 boss (docs/seats-and-copies.md §2.1, per user direction 2026-11-29). `elite`, `battle`,
 // `recruitReward`, `scribeReward` and the cut reward nodes (Gems, Boon, Mana Well, Forge, Ley Line)
 // stay node types so an older save's map still resolves.
-const ROW_WIDTHS = [1, 3, 1, 2, 1, 3, 1, 2, 1, 1] as const;
+const ROW_WIDTHS = [1, 3, 3, 2, 3, 3, 3, 2, 1, 1] as const;
 
 /** The act's fights before the Guardian: the Doodle opener, then a hero fight after each reward row and at the old fork. */
 const HALLWAY_ROWS: readonly number[] = [0, 2, 6];
@@ -247,7 +247,7 @@ export function generateMap(seed: number, actNumber: number = 1): RunMap {
     // visible, a reward two steps back quietly closing an encounter is a rule the player is asked
     // to hold in their head rather than see. The choice is now simply always there.
     // Both fork options lead to the whole reward row after it, so the fight taken never narrows the reward.
-    if ((row + 1 === funnelRow || row + 1 === eliteRow || row === eliteRow || PATRON_ROWS.includes(row + 1) || PATRON_ROWS.includes(row)) && to.length > 1) {
+    if ((row + 1 === funnelRow || HALLWAY_ROWS.includes(row + 1) || HALLWAY_ROWS.includes(row) || row + 1 === eliteRow || row === eliteRow || PATRON_ROWS.includes(row + 1) || PATRON_ROWS.includes(row)) && to.length > 1) {
       for (const fromId of from) nodes[fromId].nextIds = [...to];
       continue;
     }

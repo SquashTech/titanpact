@@ -116,7 +116,7 @@ import { CHAMPION_LEVEL_BONUS, encounterScaling, enemyLevelFor, enemyLoadoutFor 
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, levelRandomFor, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
 import { learnReserveMoves } from '../run/reserve';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
-import { encounterKindOf, encounterSeedFor, heroFightTypes, nodeEncounter, scoutedParty } from '../run/encounters';
+import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedParty } from '../run/encounters';
 import { locations } from '../data/locations';
 import { LocationProvider } from '../view/shared/LocationContext';
 import { ProfileProvider } from '../view/shared/ProfileContext';
@@ -770,7 +770,12 @@ export function App() {
   function handleSelectNode(nodeId: string) {
     const node = playerRun.map!.nodes[nodeId];
     const location = locationForAct(playerRun.locationIds, playerRun.actNumber);
-    // A hero fight asks which type to fight first.
+    // A hero fight's tile is its type; an older save's lone tile asks which first.
+    const tileType = heroFightTypeOf(node, encounterContext(), TYPE_CHART);
+    if (tileType) {
+      handlePickHeroFight(nodeId, tileType);
+      return;
+    }
     if (node.type === 'skirmish' && heroFightTypes(node, encounterContext(), TYPE_CHART).length > 0) {
       setScreen({ kind: 'heroFightPick', nodeId });
       return;
