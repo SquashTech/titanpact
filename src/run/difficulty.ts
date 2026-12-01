@@ -5,7 +5,7 @@
 import type { SpawnTier } from '../data/titanspawn';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, levelAfterEncounters, type GrowthGrade } from './growth';
 import { masteryForAct } from './mastery';
-import { LOOT_SOURCE, MAX_SEAT_ITEMS, rarityWeightsFor } from './equipment';
+import { LOOT_SOURCE, rarityWeightsFor } from './equipment';
 import type { EnemyLoadout } from './enemyGen';
 
 /**
@@ -184,26 +184,12 @@ export function hallwayTiersFor(actNumber: number): readonly SpawnTier[] {
 }
 
 /**
- * Items every hero-pool enemy, Guardian escort and champion carries, by act (index 0 unused; acts
- * past the table hold at its last entry), each rolled on its node's own rarity curve
- * (equipment.ts LOOT_SOURCE), no two of a family. Level alone falls behind a player stacking
- * Banners and late-window gear (docs/enemy-levels.md §5); gear is the axis that grows the way the
- * player's does. Rolled to fit the wearer (data/equipment.ts rollFittingGear), and a contract
- * keeps it (docs/gear-absorption.md §7).
+ * What an enemy holds (docs/active-items.md §4): the Guardian's champion one item from Act 2 and the
+ * Herald one; nothing else holds any. Rolled on the node's own rarity curve, fitted to its holder.
  */
-export const ENEMY_GEAR_BY_ACT: readonly number[] = [0, 0, 0, 1, 1];
+export const CHAMPION_ITEM_FROM_ACT = 2;
 
-export function enemyGearCountFor(actNumber: number): number {
-  return ENEMY_GEAR_BY_ACT[Math.min(clampAct(actNumber), ENEMY_GEAR_BY_ACT.length - 1)];
-}
-
-/** An Elite's enemies carry one item more than the act's from Act 2 (2026-10-26, per user direction), never past the seat's one. */
-export const ELITE_EXTRA_GEAR = 1;
-export const ELITE_EXTRA_GEAR_FROM_ACT = 2;
-
-/** What a node's enemies arrive holding in this act; undefined in an act that fields them bare. */
-export function enemyLoadoutFor(kind: EncounterNodeKind, actNumber: number): EnemyLoadout | undefined {
-  const eliteExtra = kind === 'elite' && clampAct(actNumber) >= ELITE_EXTRA_GEAR_FROM_ACT ? ELITE_EXTRA_GEAR : 0;
-  const gearCount = Math.min(enemyGearCountFor(actNumber) + eliteExtra, MAX_SEAT_ITEMS);
-  return gearCount > 0 ? { gear: rarityWeightsFor(actNumber, LOOT_SOURCE[kind]), gearCount } : undefined;
+export function championLoadoutFor(kind: 'boss' | 'finale', actNumber: number): EnemyLoadout | undefined {
+  if (kind === 'boss' && clampAct(actNumber) < CHAMPION_ITEM_FROM_ACT) return undefined;
+  return { gear: rarityWeightsFor(actNumber, LOOT_SOURCE[kind]), gearCount: 1 };
 }

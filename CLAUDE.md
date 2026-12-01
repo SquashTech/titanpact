@@ -374,7 +374,7 @@ don't silently override it.
 > rules settle: `shelved` on their constellations (`data/sky.ts`) hides their ribbons and Blip's lines; the
 > code stays, and the Dev menu still opens them.
 
-> **Items go ACTIVE: `docs/active-items.md`** (2026-11-30, per user direction; DECIDED, phases 1, 2 and 4 — the engine, the fight screen and the catalog — IN; phase 3 IN but for supply).
+> **Items go ACTIVE: `docs/active-items.md`** (2026-11-30, per user direction; DECIDED, phases 1, 2, 4 and 5 — the engine, the fight screen, the catalog and the enemies — IN; phase 3 IN but for supply).
 > An item is a move, a charge cost and a Speed — no stats; its meter fills from Mana its holder
 > spends, carries across an act, and fires free as a bonus action on its own place in the turn order.
 > **A seat holds ONE item all run.** Reactive triggers (the lockets) are the exception; most enemies
@@ -959,7 +959,7 @@ what's still unimplemented:
   ONE fight since 2026-09-18, `docs/titan-eyes.md` §10; the Vigil before it DELETED 2026-11-09, per user
   direction, so Act 4's seal leads through the Pact Seal and the Threshold's arrival straight to the
   Herald** — the Herald leading one Late
-  Titanspawn per broken seal, **armed with Act 4's two items since 2026-10-05**, **warded while any of its company stands** (`wardedWhileCompanyStands`,
+  Titanspawn per broken seal, **the Herald alone holding one item since 2026-12-01** (`docs/active-items.md` phase 5), **warded while any of its company stands** (`wardedWhileCompanyStands`,
   bench included, so it falls last), then two mono-Ancient Eyes whose Gaze marks a hero Beheld
   and whose Regard can only be aimed at one — a `reserves` PHASE that enters once the Herald's
   is down, the Pact Clock counting from the phase, the phase-2 wide pair cut and **nothing given
@@ -1004,8 +1004,8 @@ what's still unimplemented:
   direction — it was one in Acts 1–2 with the champion leading; **every champion, woken or not,
   waits on the bench for the first KO**, the entrance being the fight's cinematic beat); the champion grows on **D in Act 4 and C in Act 5**
   (`GUARDIAN_ESCORTS_BY_ACT`, `CHAMPION_GRADE_BY_ACT`, `src/run/difficulty.ts`). **Enemy gear from Act 3**
-  (`ENEMY_GEAR_BY_ACT`, `EnemyLoadout`, 2026-10-05: one item in Act 3, two in Act 4, no two of a
-  family) on the node's own rarity curve,
+  (2026-10-05; **reversed 2026-12-01**, `docs/active-items.md` phase 5: only a Guardian from Act 2 and
+  the Herald hold an item, an active the AI fires when full) on the node's own rarity curve,
   stripped on a contract claim — level alone cannot track a player stacking Banners and
   late-window gear, and gear is the seam passives will share. Measured (sim pass 9): full-clear
   42.4% against the step curve's 43.6%, acts 79 / 79 / 98 / 76 / 92 against 85 / 85 / 96 / 76 /

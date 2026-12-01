@@ -205,3 +205,19 @@ test('active items: an item hits with the stat its sprite does, whoever holds it
   assert.strictEqual(moveForHero(sword, caster).category, 'physical');
   assert.strictEqual(moveForHero(staff, brawler).category, 'magical');
 });
+
+test('active items: the enemy fires a full item, holds an empty one, and holds a heal until an ally is under half', () => {
+  const { pickAiItemAction } = require('../src/run/ai') as typeof import('../src/run/ai');
+  const ctx = { heroes, moves, statuses, typeChart, moveIdsFor: () => [strike.id], random: () => 0 };
+  const base = fixture(3);
+  assert.strictEqual(pickAiItemAction(withItem(base, 'b1', { charge: 10 }), 'b1', ctx), null);
+  const fired = pickAiItemAction(withItem(base, 'b1', { charge: 60 }), 'b1', ctx);
+  assert.strictEqual(fired?.kind, 'item');
+  assert.ok(['a1', 'a2'].includes(fired!.declaredTarget!));
+
+  const healItem = { itemId: 'rainChime', moveId: equipment.rainChime.active!.moveId, chargeCost: 120, charge: 120 };
+  const healthy = withItem(base, 'b1', healItem);
+  assert.strictEqual(pickAiItemAction(healthy, 'b1', ctx), null, 'everyone is above half');
+  const hurt = { ...healthy, combatants: { ...healthy.combatants, b2: { ...healthy.combatants.b2, currentHp: 10 } } };
+  assert.strictEqual(pickAiItemAction(hurt, 'b1', ctx)?.kind, 'item');
+});

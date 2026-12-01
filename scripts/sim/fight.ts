@@ -21,7 +21,7 @@ import { applyForcedReplacement, replacementCandidates } from '../../src/engine/
 import { resolveBattleStartEntries, resolvePassiveReactions } from '../../src/engine/combat/passiveEngine';
 import { DEFAULT_PACT_CLOCK } from '../../src/engine/combat/pactClock';
 import { buildCombatState, rosterIdOfCombatant } from '../../src/run/buildCombatState';
-import { pickAiAction, type AiContext } from '../../src/run/ai';
+import { pickAiAction, pickAiItemAction, type AiContext } from '../../src/run/ai';
 import { canSwitchOut, hasAffordableMoveInFight, isLockedIn } from '../../src/engine/state';
 import { relicTeamStatModifiers } from '../../src/run/relics';
 import { relicTeamPassiveGrants } from '../../src/run/passives';
@@ -117,6 +117,8 @@ export interface FightOutcome {
   playerTurns: number;
   playerRests: number;
   playerSwitches: number;
+  /** Items that resolved, by side. */
+  itemsFired: { player: number; enemy: number };
   /** The player side lost 2+ heroes, so voluntary switching was locked out. */
   lockedIn: boolean;
   /** Player-side casts by the move's authored tier — is the late-tier movepool ever reached? */
@@ -529,6 +531,7 @@ export function simulateFight(input: FightInput): FightOutcome {
   let playerTurns = 0;
   let playerRests = 0;
   let playerSwitches = 0;
+  const itemsFired = { player: 0, enemy: 0 };
   const casts = { byTier: {} as Record<string, number>, byManaBand: {} as Record<string, number>, byMove: {} as Record<string, number> };
   const deltas = { count: 0, authored: 0, landed: 0, enemyCount: 0, enemyAuthored: 0, enemyLanded: 0, held: 0, enemyHeld: 0 };
   const shield = { tally: emptyShieldTally(), held: {} as Record<string, number> };
@@ -571,7 +574,14 @@ export function simulateFight(input: FightInput): FightOutcome {
       else if (action.kind === 'switch') playerSwitches += 1;
     }
 
-    const result = resolveRound(state, actions, config);
+    // Both sides fire a full item by the enemy's rule; a hero switching out holds its own.
+    const switching = new Set(actions.filter((a) => a.kind === 'switch').map((a) => a.combatantId));
+    const items = [...playerActive.map((id) => [id, playerCtx] as const), ...aiActive.map((id) => [id, aiCtx] as const)].flatMap(([id, ctx]) => {
+      const item = switching.has(id) ? null : pickAiItemAction(state, id, ctx);
+      return item ? [item] : [];
+    });
+    const result = resolveRound(state, [...actions, ...items], config);
+    for (const e of result.events) if (e.type === 'ItemUsed') itemsFired[state.combatants[e.combatantId]?.side === PLAYER_SIDE ? 'player' : 'enemy'] += 1;
     state = result.state;
     if (REGEN_SCALE !== 1) {
       const combatants = { ...state.combatants };
@@ -635,6 +645,7 @@ export function simulateFight(input: FightInput): FightOutcome {
     playerTurns,
     playerRests,
     playerSwitches,
+    itemsFired,
     lockedIn: state.koCount[PLAYER_SIDE] >= 2,
     playerSquadStats: squadStatTotal(opening.state, PLAYER_SIDE),
     enemySquadStats: squadStatTotal(opening.state, AI_SIDE),

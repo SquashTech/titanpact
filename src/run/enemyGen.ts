@@ -110,7 +110,8 @@ export function growTo(entry: RosterEntry, hero: HeroLookup[string], level: numb
   return { entry: grown, nextState: draw.state() };
 }
 
-function applyLoadout(entry: RosterEntry, hero: HeroLookup[string], loadout: EnemyLoadout | undefined, rng: RngState): { entry: RosterEntry; nextState: RngState } {
+/** `types` stands in for the holder's own when it fields none an item is made for (the Herald, mono-Ancient). */
+function applyLoadout(entry: RosterEntry, hero: HeroLookup[string], loadout: EnemyLoadout | undefined, rng: RngState, types?: readonly TypeId[]): { entry: RosterEntry; nextState: RngState } {
   if (!loadout) return { entry, nextState: rng };
   const draw = drawFrom(rng);
   let next = entry;
@@ -119,7 +120,7 @@ function applyLoadout(entry: RosterEntry, hero: HeroLookup[string], loadout: Ene
     const families = new Set<string>();
     for (let i = 0; i < (loadout.gearCount ?? 1); i++) {
       for (let attempt = 0; attempt < 5; attempt++) {
-        const item = rollFittingGear(hero.baseStats, rosterEntryTypes(hero, entry), loadout.gear, draw.random);
+        const item = rollFittingGear(hero.baseStats, types ?? rosterEntryTypes(hero, entry), loadout.gear, draw.random, true);
         if (!item || families.has(item.id)) continue;
         families.add(item.id);
         next = { ...next, equipment: equipItem(next.equipment, item.id) };
@@ -413,8 +414,8 @@ export function appendFinalEnemy(
 export interface FinaleEscortOptions {
   spawnTypesFor: (locationId: string) => readonly TypeId[] | null;
   heraldLeads?: boolean;
-  /** What each of the company arrives holding (difficulty.ts enemyLoadoutFor); omitted = bare. */
-  loadout?: EnemyLoadout;
+  /** What the Herald arrives holding (difficulty.ts championLoadoutFor), an item of a type its company fields; omitted = bare. */
+  heraldLoadout?: EnemyLoadout;
 }
 
 /**
@@ -447,6 +448,7 @@ export function generateFinaleEncounter(
 
   let run = createRunState();
   const orderedIds: string[] = [];
+  const companyTypes = new Set<TypeId>();
   let rng = createRng(seed);
   if (escorts) {
     const seen = new Map<string, number>();
@@ -460,9 +462,9 @@ export function generateFinaleEncounter(
       seen.set(heroId, n);
       const rosterId = n === 1 ? heroId : `${heroId}-${n}`;
       const { entry, nextState: afterGrowth } = growTo(createRosterEntry(rosterId, heroId, pool[heroId].moveIds), pool[heroId], endbringerScaling.level, rng);
-      const { entry: armed, nextState: afterLoadout } = applyLoadout(entry, pool[heroId], escorts.loadout, afterGrowth);
-      rng = afterLoadout;
-      run = addFinaleEntry(run, { ...armed, mastery: MASTERY_CAP, copies: MAX_COPIES });
+      rng = afterGrowth;
+      for (const type of pool[heroId].types) companyTypes.add(type);
+      run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP, copies: MAX_COPIES });
       orderedIds.push(rosterId);
     }
   } else {
@@ -478,8 +480,9 @@ export function generateFinaleEncounter(
 
   const endbringer = enemyPool[endbringerId];
   if (endbringer) {
-    const { entry, nextState } = growTo(createRosterEntry(endbringerId, endbringerId, endbringer.moveIds), endbringer, endbringerScaling.level, rng);
-    rng = nextState;
+    const { entry: grown, nextState } = growTo(createRosterEntry(endbringerId, endbringerId, endbringer.moveIds), endbringer, endbringerScaling.level, rng);
+    const { entry, nextState: afterLoadout } = applyLoadout(grown, endbringer, escorts?.heraldLoadout, nextState, [...companyTypes]);
+    rng = afterLoadout;
     run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP, copies: MAX_COPIES });
     if (escorts?.heraldLeads) orderedIds.unshift(endbringerId);
     else orderedIds.push(endbringerId);

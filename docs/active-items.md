@@ -1,6 +1,6 @@
 # active-items.md — An item is a move you charge up
 
-> **DECIDED 2026-11-30, per user direction. Phases 1 (the engine), 2 (the view) and 4 (the catalog, 2026-12-01) are IN; 3 is IN but for supply.** Supersedes `docs/seats-and-copies.md` §3 (seats
+> **DECIDED 2026-11-30, per user direction. Phases 1 (the engine), 2 (the view), 4 (the catalog) and 5 (the enemies, 2026-12-01) are IN; 3 is IN but for supply.** Supersedes `docs/seats-and-copies.md` §3 (seats
 > and items) and phase 6's catalog wherever they disagree. Until a phase below lands, the rule it
 > replaces stands.
 
@@ -185,11 +185,29 @@ right. Three things here make the choice real:
      each figure's foot stays. Off the field, an item's card (reward, ledger, counter, dossier)
      draws `ActiveItemFace`: the move, what it does, its Power (or Heal or Shield), Speed and Mana
      to fill.
-   - **Not done:** enemies now roll actives into `ENEMY_GEAR_BY_ACT`'s Act 4 seat, and the AI
-     never fires one (phase 5). The Forge and the enchant variants do not reach the new catalog;
+   - **Not done:** the Forge and the enchant variants do not reach the new catalog;
      the old family ladder stays in the lookup for old saves and the patrons. Supply is still
      phase 3's. Measured in a browser fight: a Rare (80) Searing Cut on a level-10 Cinder took 148 of
      a level-10 Fang's 200, so the table is worth a first look in play.
 5. **Enemies.** The Guardians' and the Herald's items, and the AI rule.
+   - **IN (2026-12-01).** `ENEMY_GEAR_BY_ACT` and the Elite's extra piece are deleted: no
+     hero-pool enemy, escort, Warden or finale spawn holds an item. The Guardian's champion holds one
+     from Act 2 and the Herald one (`championLoadoutFor`, `run/difficulty.ts`), on its node's
+     rarity curve, an active only, fitted to its holder: a type it fields and a hit on the stat it
+     swings with (`itemFitsHero` now reads the item's move). The AI fires a full item the round it
+     fills (`pickAiItemAction`, `run/ai.ts`), aimed as it aims a move; a heal waits for an ally
+     under half HP and an item that would do nothing waits too. The planned item is on the order
+     track from the command phase, its own step, and danger sense reads it like a move.
+   - **Shipped on precedent, FLAGGED:** **the Herald's item is of a type its company fields.** It is
+     mono-Ancient and no item is Ancient, so it borrows from the lands it walked through. A Guardian
+     champion's item is a type of its own (its mortal half).
+   - **The sim fires items on both sides by the same rule**, and the report counts them (`items
+     fired`). Its item policy valued an item by stats alone, so its players left every active
+     behind; it now values the move. Measured (200 runs, chart pilot, against the commit before):
+     full clear 0% both, Acts 2 / 3 / 4 cleared 43.6 / 26.4 / 10.5% against 32.7 / 20.4 / 9.1%, the
+     player firing 0.54 items a fight and the enemy 0.05. The 0% predates this phase: it is the
+     catalog losing its stats with supply not yet re-tuned (phase 3). Patrons still hand out the old
+     stat family items (§5). In the browser an enemy Common (Wolf Fang, 60) took 107 of a level-10
+     Riptide's 210.
 6. **Measure, then play.** A sim pass for faults (stranded charge, an item never firing, the
    printed charge against the read one), directional only. Then a playtest.

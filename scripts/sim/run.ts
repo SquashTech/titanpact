@@ -39,7 +39,7 @@ import { generateMap, type MapNode, type MapNodeType } from '../../src/run/map';
 import { generateStarterOptions, STARTER_PICK_COUNT } from '../../src/run/draft';
 import { actOneLocationFor, locationForAct, locationPool, seatNextLocation } from '../../src/run/locations';
 import { locations } from '../../src/data/locations';
-import { encounterScaling, enemyLoadoutFor } from '../../src/run/difficulty';
+import { championLoadoutFor, encounterScaling } from '../../src/run/difficulty';
 import { MAX_XP, MVP_XP_SHARE, encounterXpKind, grantEncounterLevels, grantXp, levelOf, MAX_LEVEL, xpForEncounter } from '../../src/run/growth';
 import { learnReserveMoves } from '../../src/run/reserve';
 import { libraryRows } from '../../src/run/deck';
@@ -130,6 +130,7 @@ export interface FightRecord {
   playerTurns: number;
   playerRests: number;
   playerSwitches: number;
+  itemsFired: { player: number; enemy: number };
   lockedIn: boolean;
   playerSquadStats: number;
   enemySquadStats: number;
@@ -511,7 +512,7 @@ function resolveEncounterNode(
     const finaleEscorts =
       process.env.SIM_FINALE === 'guardians'
         ? undefined
-        : { spawnTypesFor: (locationId: string) => locations[locationId]?.spawnTypes ?? null, heraldLeads: process.env.SIM_FINALE !== 'spawnLast', loadout: enemyLoadoutFor('finale', TOTAL_ACTS) };
+        : { spawnTypesFor: (locationId: string) => locations[locationId]?.spawnTypes ?? null, heraldLeads: process.env.SIM_FINALE !== 'spawnLast', heraldLoadout: championLoadoutFor('finale', TOTAL_ACTS) };
     encounter = generateFinaleEncounter(
       run.brokenSeals,
       location.guardianFinalEnemyId ?? ENDBRINGER_ID,
@@ -592,6 +593,7 @@ function resolveEncounterNode(
     playerTurns: fight.playerTurns,
     playerRests: fight.playerRests,
     playerSwitches: fight.playerSwitches,
+    itemsFired: fight.itemsFired,
     lockedIn: fight.lockedIn,
     playerSquadStats: fight.playerSquadStats,
     enemySquadStats: fight.enemySquadStats,

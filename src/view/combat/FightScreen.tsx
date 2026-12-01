@@ -70,7 +70,7 @@ import type { CombatSnapshot } from '../../run/resume';
 import { woundedHp, woundsFrom } from '../../run/wounds';
 import { entryHp } from '../shared/WoundBar';
 import { levelOf } from '../../run/growth';
-import { pickAiAction, type AiContext } from '../../run/ai';
+import { pickAiAction, pickAiItemAction, type AiContext } from '../../run/ai';
 import { isGathering } from '../../run/cycles';
 import { pilotActions } from '../../run/pilot';
 import { applyVersusReplacements, otherSide, placeVersusLeads, replacementsOwed, SIDES as VERSUS_SIDES, stateHash, versusActions, VERSUS_CLOCK } from '../../run/versus';
@@ -951,6 +951,19 @@ export function FightScreen({
     .filter((c) => c.side === PLAYER_SIDE && c.fainted)
     .map((c) => c.combatantId);
 
+  const aiContext: AiContext = {
+    heroes: allCombatants,
+    moves,
+    statuses,
+    typeChart,
+    playsEngines: isGathering(playerRun),
+    moveIdsFor: (combatantId) => {
+      const entry = entryFor(aiRun.roster, combatantId);
+      if (entry.unlockedMoveIds.length > 0) return entry.unlockedMoveIds;
+      return allCombatants[combat.combatants[combatantId].heroId].moveIds;
+    },
+  };
+
   // The round's resolve order as it stands: the player's declared actions at their real bracket,
   // everyone else at 0 (engine/combat/priority.ts previewOrder). Re-derived every render, so a
   // priority move or a Speed change moves its hero the moment it is committed.
@@ -962,7 +975,7 @@ export function FightScreen({
       if (p!.kind === 'rest') return [{ kind: 'rest', combatantId: id }];
       return [{ kind: 'move', combatantId: id, moveId: p!.moveId!, declaredTarget: p!.declaredTarget }];
     });
-    declared.push(...itemActions());
+    declared.push(...itemActions(), ...(versus ? [] : planAiItemActions()));
     return previewOrder(
       combat,
       allCombatants,
@@ -1260,19 +1273,6 @@ export function FightScreen({
     return kitForRound(combat, combatantId, entryFor(playerRun.roster, combatantId).unlockedMoveIds, moves, passives);
   }
 
-  const aiContext: AiContext = {
-    heroes: allCombatants,
-    moves,
-    statuses,
-    typeChart,
-    playsEngines: isGathering(playerRun),
-    moveIdsFor: (combatantId) => {
-      const entry = entryFor(aiRun.roster, combatantId);
-      if (entry.unlockedMoveIds.length > 0) return entry.unlockedMoveIds;
-      return allCombatants[combat.combatants[combatantId].heroId].moveIds;
-    },
-  };
-
   // The pilot reads threats across the board, so its kits come from whichever side a combatant stands on.
   const pilotContext: AiContext = {
     ...aiContext,
@@ -1287,9 +1287,19 @@ export function FightScreen({
   function planAiActions(): Action[] {
     const scripted = story ? scriptedEnemyActions(story, combat) : null;
     if (scripted) return scripted;
-    return aiPilot
+    const own = aiPilot
       ? pilotActions(combat, AI_SIDE, pilotContext, { switching: true })
       : enemyActiveAlive.map((id) => pickAiAction(combat, id, { ...aiContext, random: derivedRandom(combat, id, 'ai') }));
+    return [...own, ...planAiItemActions()];
+  }
+
+  /** The enemy items full and fired this round: on the order track from the command phase, so the beat reads as a threat. */
+  function planAiItemActions(): Action[] {
+    if (story) return [];
+    return enemyActiveAlive.flatMap((id) => {
+      const action = pickAiItemAction(combat, id, { ...aiContext, random: derivedRandom(combat, id, 'aiItem') });
+      return action ? [action] : [];
+    });
   }
 
   const sensing = !versus && !resolving && !winner && !pickingLeads;

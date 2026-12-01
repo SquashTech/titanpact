@@ -9,7 +9,7 @@
 // shift the AI's choices with every damage roll that preceded them.
 
 import { statusApplicationsOf, type HeroDefinition, type MoveDefinition, type PassiveDefinition, type PassiveId, type StatusApplication, type StatusDefinition, type TargetMode, type FieldEffectDefinition } from '../engine/content';
-import type { Action } from '../engine/combat/actions';
+import type { Action, ItemAction } from '../engine/combat/actions';
 import type { CombatState, Side } from '../engine/state';
 import {
   applyStageDelta,
@@ -17,6 +17,7 @@ import {
   getMaxHp,
   hasAffordableMoveInFight,
   isMoveUsable,
+  itemReady,
   hasStatus,
   moveForHero,
   resolveManaCost,
@@ -439,4 +440,31 @@ export function pickAiAction(state: CombatState, combatantId: string, ctx: AiCon
     declaredTarget: pickTarget(state, combatantId, move, ctx, random),
     switchToCombatantId,
   };
+}
+
+/** A heal item waits for an ally under this share of its HP. */
+const ITEM_HEAL_BELOW = 0.5;
+
+/**
+ * An enemy's item (docs/active-items.md §4): fired the round it is full, a bonus action beside the
+ * holder's own, aimed as the holder would aim the move. A heal waits for an ally under half HP, and
+ * an item that would do nothing on the board waits too. Null when it holds.
+ */
+export function pickAiItemAction(state: CombatState, combatantId: string, ctx: AiContext): ItemAction | null {
+  const combatant = state.combatants[combatantId];
+  if (!combatant || combatant.fainted || !itemReady(combatant) || !state.active[combatant.side].includes(combatantId)) return null;
+  const authored = ctx.moves[combatant.item!.moveId];
+  if (!authored) return null;
+  const move = moveForHero(authored, ctx.heroes[combatant.heroId]);
+  if (!isDeclarable(state, combatantId, move, ctx) || !hasLegalTarget(state, combatantId, move, ctx)) return null;
+  if (isInertOnBoard(state, combatantId, move, ctx)) return null;
+  if (move.kind === 'heal') {
+    const allies = candidateTargets(state, combatantId, move, ctx, resolveTargetMode(state, move));
+    const low = allies.some((id) => {
+      const ally = state.combatants[id];
+      return ally.currentHp < getMaxHp(ctx.heroes[ally.heroId], ally) * ITEM_HEAL_BELOW;
+    });
+    if (!low) return null;
+  }
+  return { kind: 'item', combatantId, declaredTarget: pickTarget(state, combatantId, move, ctx, ctx.random ?? Math.random) };
 }

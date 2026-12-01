@@ -185,6 +185,8 @@ export function foldRun(agg: Aggregate, record: RunRecord): void {
     foldMoves(agg.movesByHero, fight.movesByHero);
     agg.playerRests += fight.playerRests;
     agg.playerSwitches += fight.playerSwitches;
+    agg.playerItems += fight.itemsFired.player;
+    agg.enemyItems += fight.itemsFired.enemy;
     if (fight.lockedIn) agg.lockInFights += 1;
     agg.statDeltaCountByAct[fight.act] = (agg.statDeltaCountByAct[fight.act] ?? 0) + fight.statDeltaCount;
     agg.statDeltaAuthoredByAct[fight.act] = (agg.statDeltaAuthoredByAct[fight.act] ?? 0) + fight.statDeltaAuthored;

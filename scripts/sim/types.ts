@@ -207,6 +207,9 @@ export interface Aggregate {
   playerTurns: number;
   playerRests: number;
   playerSwitches: number;
+  /** Items that resolved, by side. */
+  playerItems: number;
+  enemyItems: number;
   /** Fights where the player side reached the 2-KO lock-in threshold. */
   lockInFights: number;
   /** Per act (index = act): scaled stat deltas landed, |authored| and |landed| summed, fights, fights a [−½S, +S] ceiling would have clamped, and the peak modifier/S summed (docs/stat-scaling.md §8, §10). */
@@ -305,6 +308,8 @@ export function emptyAggregate(): Aggregate {
     playerTurns: 0,
     playerRests: 0,
     playerSwitches: 0,
+    playerItems: 0,
+    enemyItems: 0,
     lockInFights: 0,
     statDeltaCountByAct: [],
     shieldByAct: {},
@@ -431,6 +436,8 @@ export function mergeAggregate(into: Aggregate, from: Aggregate): void {
   into.playerTurns += from.playerTurns;
   into.playerRests += from.playerRests;
   into.playerSwitches += from.playerSwitches;
+  into.playerItems += from.playerItems;
+  into.enemyItems += from.enemyItems;
   into.lockInFights += from.lockInFights;
   mergeArray(into.statDeltaCountByAct, from.statDeltaCountByAct);
   mergeArray(into.statDeltaAuthoredByAct, from.statDeltaAuthoredByAct);

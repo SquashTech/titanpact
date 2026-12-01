@@ -14,7 +14,7 @@ import { encountersBeforeRow, type MapNode, type MapNodeType, type RunMap } from
 import { heldEntries, type RunState } from './state';
 import type { ProgressionTable } from './progression';
 import { rosterEntryTypes } from './progression';
-import { championGradeFor, encounterScaling, encounterHeroCountOverride, eliteExtraEnemiesFor, enemyLoadoutFor, guardianEscortCount } from './difficulty';
+import { championGradeFor, encounterScaling, encounterHeroCountOverride, eliteExtraEnemiesFor, championLoadoutFor, guardianEscortCount } from './difficulty';
 import { appendFinalEnemy, generateEncounter, type Encounter, type EncounterNodeType } from './enemyGen';
 import { locationBias } from './locations';
 import { guardiansWake, isGathering, isLongWinter, wardensHold, wokenChampion, wokenChampionMark, wokenEscortCount } from './cycles';
@@ -73,7 +73,6 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
   // Act 1's Skirmish is a deliberately lighter 2v2.
   const actOneSkirmish = encounterKind === 'fight' && run.actNumber <= 1;
   const scaling = encounterScaling(type, run.actNumber);
-  const loadout = enemyLoadoutFor(type, run.actNumber);
   // A Guardian's escorts are the act's tier of the Location's spawn.
   const pool = type === 'boss' ? guardianEscortPool(location, run.actNumber) : heroes;
   // A hero the player holds stands on the other side only in a hero fight, where its copy is the pay.
@@ -96,7 +95,6 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
     bias,
     excludeHeroIds,
     scaling,
-    loadout,
     // A spawn has no progression data; only the hero pool cashes a level in.
     progression: pool === heroes ? progression : undefined,
     strangers: pool === heroes ? strangers : undefined,
@@ -105,7 +103,7 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
   const finalEnemyId = type === 'boss' ? location.guardianFinalEnemyId : null;
   if (finalEnemyId && enemies[finalEnemyId]) {
     const champion = woken ? wokenChampion(enemies[finalEnemyId]) : grownOnActGrade(enemies[finalEnemyId], run.actNumber);
-    encounter = appendFinalEnemy(encounter, finalEnemyId, { ...enemies, [finalEnemyId]: champion }, encounterSeedFor(ctx.run.map!, `${node.id}:champion`), scaling, loadout);
+    encounter = appendFinalEnemy(encounter, finalEnemyId, { ...enemies, [finalEnemyId]: champion }, encounterSeedFor(ctx.run.map!, `${node.id}:champion`), scaling, championLoadoutFor('boss', run.actNumber));
     const mark = woken ? wokenChampionMark(enemies[finalEnemyId]) : null;
     if (mark) encounter = grantPassive(encounter, finalEnemyId, mark);
     // A Long Winter wards the champion while its company stands — the Herald's rule (docs/cycles.md §3).
@@ -125,7 +123,6 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
       level: scaling.level,
       mastery: scaling.mastery,
       actNumber: run.actNumber,
-      loadout,
       seed: encounterSeedFor(ctx.run.map!, `${node.id}:warden`),
     });
     if (entry) encounter = appendWarden(encounter, entry);

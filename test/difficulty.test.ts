@@ -14,8 +14,8 @@ import {
   encounterScaling,
   enemyLevelFor,
   parLevelAtNode,
-  enemyGearCountFor,
-  enemyLoadoutFor,
+  championLoadoutFor,
+  CHAMPION_ITEM_FROM_ACT,
   type EncounterNodeKind,
 } from '../src/run/difficulty';
 import { appendFinalEnemy, generateEncounter, generateSpawnEncounter } from '../src/run/enemyGen';
@@ -28,7 +28,7 @@ import { titanspawn } from '../src/data/titanspawn';
 import { locations } from '../src/data/locations';
 import { mobEncounter } from '../src/run/spawn';
 import { progressionTable } from '../src/data/progression';
-import { SEAL_ACTS, TOTAL_ACTS } from '../src/run/state';
+import { SEAL_ACTS, TOTAL_ACTS, createRunState } from '../src/run/state';
 import { grantBudgetTotal } from '../src/run/statBudget';
 import type { StatKey } from '../src/engine/content';
 
@@ -196,10 +196,9 @@ test('difficulty: a loadout hands every enemy its item and passives', () => {
 
 test('difficulty: an enemy wears gear that FITS it, and a contract keeps that piece (docs/gear-absorption.md §7)', () => {
   // The item suits the offensive stat the hero swings with, and a typed item is a type it fields.
-  assert.ok(itemFitsHero(equipment['sword.common'], heroes.cinderKnight.baseStats), 'a physical hero fits a Sword');
-  assert.ok(!itemFitsHero(equipment['staff.common'], heroes.cinderKnight.baseStats), 'and not a Staff');
-  assert.ok(itemFitsHero(equipment['plate.common'], heroes.cinderKnight.baseStats), 'a defensive piece fits anyone');
-  assert.ok(itemFitsHero(equipment['crest.common'], heroes.cinderKnight.baseStats), 'a piece carrying both fits anyone');
+  assert.ok(itemFitsHero(equipment.ironSword, heroes.cinderKnight.baseStats), 'a physical hero fits a Sword');
+  assert.ok(!itemFitsHero(equipment.lightningRod, heroes.cinderKnight.baseStats), 'and not a Staff');
+  assert.ok(itemFitsHero(equipment.tideShell, heroes.cinderKnight.baseStats), 'a piece that is not a hit fits anyone');
 
   const loadout = { gear: { common: 0, rare: 1, epic: 0, legendary: 0, mythic: 0 } } as const;
   for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -207,7 +206,7 @@ test('difficulty: an enemy wears gear that FITS it, and a contract keeps that pi
     for (const entry of run.roster) {
       const hero = heroes[entry.heroId];
       const item = equipment[entry.equipment[0]];
-      assert.ok(item, `${entry.heroId} holds nothing`);
+      assert.ok(item?.active, `${entry.heroId} holds no active item`);
       assert.ok(itemFitsHero(item, hero.baseStats), `${entry.heroId} wears a ${item.name}`);
       if (item.requiresType) assert.ok(hero.types.includes(item.requiresType), `${entry.heroId} wears an off-type ${item.name}`);
     }
@@ -251,12 +250,15 @@ test('difficulty: no act fields more bodies than the player holds', () => {
   assert.strictEqual(encounterHeroCountOverride('skirmish', 1, 0, 4), undefined);
 });
 
-test('difficulty: an Elite carries one item more than the act from Act 2, never past a seat’s one; Act 1 and the Skirmish are untouched', () => {
-  assert.strictEqual(enemyLoadoutFor('elite', 1), undefined);
-  for (const act of [2, 3, 4]) {
-    const elite = enemyLoadoutFor('elite', act)?.gearCount ?? 0;
-    const skirmish = enemyLoadoutFor('skirmish', act)?.gearCount ?? 0;
-    assert.strictEqual(skirmish, enemyGearCountFor(act), `act ${act}: the Skirmish holds the act's count`);
-    assert.strictEqual(elite, Math.min(skirmish + 1, 1), `act ${act}: Elite ${elite}, Skirmish ${skirmish}`);
-  }
+test('difficulty: only a Guardian from Act 2 and the Herald hold an item (docs/active-items.md §4)', () => {
+  assert.strictEqual(championLoadoutFor('boss', CHAMPION_ITEM_FROM_ACT - 1), undefined);
+  for (const act of [2, 3, 4]) assert.strictEqual(championLoadoutFor('boss', act)?.gearCount, 1, `act ${act}`);
+  assert.strictEqual(championLoadoutFor('finale', 5)?.gearCount, 1);
+
+  const { run } = generateEncounter('elite', 11, heroes, { scaling: encounterScaling('elite', 4) });
+  for (const entry of run.roster) assert.strictEqual(entry.equipment.length, 0, `${entry.heroId} holds nothing`);
+  const champion = appendFinalEnemy({ run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } }, 'dragon', enemies, 4, encounterScaling('boss', 3), championLoadoutFor('boss', 3));
+  const held = equipment[champion.run.roster[0].equipment[0]];
+  assert.ok(held?.active, 'the Act 3 Guardian holds an active item');
+  assert.ok(!held.requiresType || enemies.dragon.types.includes(held.requiresType), held.name);
 });

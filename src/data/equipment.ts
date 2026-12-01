@@ -4,6 +4,7 @@
 
 import type { StatKey, StatLine, TypeId } from '../engine/content';
 import { ITEM_CATALOG } from './itemCatalog';
+import { itemMoves } from './itemMoves';
 import type { EquipmentDefinition, EquipmentFamilyId, EnchantmentId } from '../run/equipment';
 import { patronUniques } from './patrons';
 import {
@@ -189,24 +190,25 @@ export function rollEquipmentDrops(
 }
 
 /**
- * Whether an item suits a hero: it grants no offensive stat, or it grants the one the hero swings
- * with. A Staff on a physical hero is the trap a player would never pick, so an enemy should not
- * wear one either. Read off base stats: the hero's identity, not its current roll.
+ * Whether an item suits a hero: its hit swings with the stat the hero does, so a staff never goes on
+ * a brawler. Anything that is not a hit suits anyone. Read off base stats: the hero's identity.
  */
 export function itemFitsHero(item: EquipmentDefinition, baseStats: StatLine): boolean {
-  const physical = baseStats.attack >= baseStats.intelligence;
-  const offStat: StatKey = physical ? 'intelligence' : 'attack';
-  const ownStat: StatKey = physical ? 'attack' : 'intelligence';
-  return !item.statGrants[offStat] || !!item.statGrants[ownStat];
+  const move = item.active ? itemMoves[item.active.moveId] : undefined;
+  if (!move || move.kind !== 'damage') return true;
+  return move.category === (baseStats.attack >= baseStats.intelligence ? 'physical' : 'magical');
 }
 
-/** The item an ENEMY's seat holds, rolled to fit it: on the node's curve, a typed item only of a type it fields. */
+/** An item rolled to fit a hero: on the curve, a typed item only of a type it fields; `activeOnly` for an enemy, which holds no reactive piece. */
 export function rollFittingGear(
   baseStats: StatLine,
   types: readonly TypeId[],
   weights: Record<EquipmentRarity, number>,
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  activeOnly = false
 ): EquipmentDefinition | undefined {
-  const pool = EQUIPMENT_DROP_POOL.filter((item) => itemFitsHero(item, baseStats) && (!item.requiresType || types.includes(item.requiresType)));
+  const pool = EQUIPMENT_DROP_POOL.filter(
+    (item) => (!activeOnly || !!item.active) && itemFitsHero(item, baseStats) && (!item.requiresType || types.includes(item.requiresType))
+  );
   return pickWeightedEquipment(pool, 1, weights, random)[0];
 }

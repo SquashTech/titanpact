@@ -12,7 +12,7 @@ import type { MoveDefinition, StatKey } from '../../src/engine/content';
 import { statusApplicationsOf } from '../../src/engine/content';
 import { rosterHeroes as heroes } from '../../src/data/content';
 import { moves } from '../../src/data/moves';
-import { equipment } from '../../src/data/equipment';
+import { equipment, itemFitsHero } from '../../src/data/equipment';
 import { passives } from '../../src/data/passives';
 import { statuses } from '../../src/data/statuses';
 import type { EquipmentDefinition } from '../../src/run/equipment';
@@ -149,6 +149,13 @@ export function itemValueFor(entry: RosterEntry, item: EquipmentDefinition | nul
   }
   value += (item.grantsPassiveIds?.length ?? 0) * 8;
   const types = rosterEntryTypes(heroes[entry.heroId], entry);
+  if (item.active) {
+    // An active item is its move: worth more on a hero it fits and whose type it shares.
+    const move = moves[item.active.moveId];
+    const fits = itemFitsHero(item, heroes[entry.heroId].baseStats) ? 1 : 0.4;
+    const stab = move && types.includes(move.type) ? 1.25 : 1;
+    value += moveValue(item.active.moveId) * fits * stab * 0.25;
+  }
   for (const grant of item.grantsStatusIds ?? []) {
     // Elemental Force is worth its magnitude only on a hero that casts that type.
     const onType = types.some((type) => grant.statusId.startsWith(type));

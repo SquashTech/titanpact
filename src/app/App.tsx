@@ -112,7 +112,7 @@ import {
   type EncounterNodeType,
   type Encounter,
 } from '../run/enemyGen';
-import { CHAMPION_LEVEL_BONUS, encounterScaling, enemyLevelFor, enemyLoadoutFor } from '../run/difficulty';
+import { CHAMPION_LEVEL_BONUS, championLoadoutFor, encounterScaling, enemyLevelFor } from '../run/difficulty';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, levelRandomFor, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
 import { learnReserveMoves } from '../run/reserve';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
@@ -790,7 +790,7 @@ export function App() {
         finaleEnemies,
         encounterSeedFor(playerRun.map!, nodeId),
         encounterScaling('finale', FINALE_ACT),
-        { spawnTypesFor: (locationId) => locations[locationId]?.spawnTypes ?? null, heraldLeads: true, loadout: enemyLoadoutFor('finale', FINALE_ACT) },
+        { spawnTypesFor: (locationId) => locations[locationId]?.spawnTypes ?? null, heraldLeads: true, heraldLoadout: championLoadoutFor('finale', FINALE_ACT) },
         { phases: EYE_PHASES, pool: titanEyes }
       );
       handleEnterFight(openingSquad(playerRun.roster), nodeId, 'boss', encounter);
