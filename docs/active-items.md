@@ -137,6 +137,13 @@ right. Three things here make the choice real:
    command phase inserts it into `OrderTrack`; a cast beat of its own.
 3. **Seats to one.** Cap 1 for the whole run, replace-or-decline on receipt, supply re-tuned
    (Treasure weight, the Camp's Gear door, the Hoard).
+   - **Cap and replace IN (2026-11-30, per user direction); supply NOT re-tuned.** `MAX_SEAT_ITEMS`
+     = 1 and `seatCapForAct` is deleted. On a full seat the receipt is `replace`: the first tap
+     names the piece that would be lost (*Lose Sword?*) and the second replaces it, on both the
+     ledger and the counter. Leave it stays the decline. A save holding more keeps each seat's first
+     item. Enemies are held to the same one, so `ENEMY_GEAR_BY_ACT` is 0/0/0/1/1 (Act 4 was 2).
+     Treasure, the Camp's Gear door and the Hoard's two of four still pay what they did, so most
+     offers after Act 1 are a replace.
 4. **The catalog, re-authored.** Actives by rarity on §4's table, every one a `MoveDefinition` on
    the shared vocabulary, plus the reactive exceptions. The stat sticks and charms are deleted.
 5. **Enemies.** The Guardians' and the Herald's items, and the AI rule.

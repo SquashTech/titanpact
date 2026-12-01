@@ -4,7 +4,6 @@ import { heroes } from '../src/data/heroes';
 import { equipment } from '../src/data/equipment';
 import { createRunState, createRosterEntry, addRosterEntry, type RunState } from '../src/run/state';
 import { generateMap } from '../src/run/map';
-import { seatCapForAct } from '../src/run/equipment';
 import {
   anyoneCanReceive,
   liftTarget,
@@ -80,17 +79,15 @@ test('runProgress: grantRelicReward appends a relic id, duplicates allowed', () 
 
 // --- Seats (docs/seats-and-copies.md §3) ---
 
-test('runProgress: a seat takes items up to the act cap, the same item twice included, and never replaces one', () => {
+test('runProgress: a seat takes one item, and a second replaces it', () => {
   let run = seedRoster(['cinderKnight']);
-  assert.strictEqual(seatCapForAct(run.actNumber), 2);
+  assert.deepStrictEqual(itemReceiptFor(run, run.roster[0]), { kind: 'take' });
   run = seatItem(run, 'cinderKnight', 'sword.common', equipment);
-  run = seatItem(run, 'cinderKnight', 'sword.common', equipment);
-  assert.deepStrictEqual(run.roster[0].equipment, ['sword.common', 'sword.common'], 'no merge, two of one');
-  assert.deepStrictEqual(itemReceiptFor(run, run.roster[0]), { kind: 'none', reason: 'full' });
-  assert.ok(!anyoneCanReceive(run));
-  assert.throws(() => seatItem(run, 'cinderKnight', 'spear.rare', equipment), RunProgressError);
-  const later = { ...run, actNumber: 2 };
-  assert.deepStrictEqual(itemReceiptFor(later, later.roster[0]), { kind: 'take' }, 'the cap opens by act');
+  assert.deepStrictEqual(itemReceiptFor(run, run.roster[0]), { kind: 'replace', replacedId: 'sword.common' });
+  assert.ok(anyoneCanReceive(run), 'a full seat can still take one');
+  run = seatItem(run, 'cinderKnight', 'spear.rare', equipment);
+  assert.deepStrictEqual(run.roster[0].equipment, ['spear.rare'], 'the first is gone');
+  assert.deepStrictEqual(itemReceiptFor({ ...run, actNumber: 4 }, run.roster[0]).kind, 'replace', 'no act opens a second');
 });
 
 test('runProgress: seatItem rejects a hero not seated and an unknown item', () => {

@@ -250,10 +250,9 @@ test('equipment: a Unique is enchantable but has no ladder', () => {
   }
 });
 
-test('equipment: a seat holds 2 / 4 / 6 / 8 items by act, and the finale reads the last cap', () => {
-  const { seatCapForAct, MAX_SEAT_ITEMS } = require('../src/run/equipment') as typeof import('../src/run/equipment');
-  assert.deepStrictEqual([1, 2, 3, 4, 5].map(seatCapForAct), [2, 4, 6, 8, 8]);
-  assert.strictEqual(MAX_SEAT_ITEMS, 8);
+test('equipment: a seat holds one item the whole run', () => {
+  const { MAX_SEAT_ITEMS } = require('../src/run/equipment') as typeof import('../src/run/equipment');
+  assert.strictEqual(MAX_SEAT_ITEMS, 1);
 });
 
 test('equipment: the Hoard is Legendary or Mythic where the act allows them, Epic in Act 1', () => {

@@ -32,14 +32,15 @@ interface Props {
 
 /**
  * A single item arriving (docs/seats-and-copies.md §3): the piece on top, the six seats below as a
- * ledger of what each hero holds in the stats it grants. A tap seats it; a full seat cannot take
- * it. Leave it is the one decline.
+ * ledger of what each hero holds in the stats it grants. A tap seats it; on a full seat a second tap
+ * replaces what it held, lost for nothing. Leave it is the one decline.
  */
 export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone, onlyRosterIds, afterTake, title: arrivalTitle, noLeave = false }: Props) {
   const item = equipment[itemId];
   const [outcome, setOutcome] = useState<{ rosterId: string } | { left: string } | null>(null);
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [preview, setPreview] = useState<PreviewState | null>(null);
+  const [armed, setArmed] = useState<string | null>(null);
 
   useEffect(() => {
     playSfx('discovery');
@@ -59,7 +60,14 @@ export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone,
   const takenBy = outcome && 'rosterId' in outcome ? outcome.rosterId : null;
 
   function handleSeat(entry: RosterEntry) {
-    if (done || receipts.get(entry.rosterId)?.kind !== 'take') return;
+    const receipt = receipts.get(entry.rosterId);
+    if (done || !receipt) return;
+    if (receipt.kind === 'replace' && armed !== entry.rosterId) {
+      playSfx('ui.select');
+      setArmed(entry.rosterId);
+      return;
+    }
+    setArmed(null);
     const taken = seatItem(run, entry.rosterId, itemId, equipment);
     onRunChange(afterTake ? afterTake(taken, entry.rosterId) : taken);
     playSfx('equip');
@@ -69,7 +77,7 @@ export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone,
   function labelFor(entry: RosterEntry): string {
     if (takenBy === entry.rosterId) return 'Seated';
     if (done) return '';
-    return receipts.get(entry.rosterId)?.kind === 'take' ? 'Seat' : 'Full';
+    return receipts.get(entry.rosterId)?.kind === 'replace' ? 'Replace' : 'Seat';
   }
 
   // The title is the whole header: no readout, so its height never changes under the roster.
@@ -101,8 +109,9 @@ export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone,
           rows={run.roster.map((entry) => {
             const hero = rosterHeroes[entry.heroId];
             const receipt = receipts.get(entry.rosterId);
-            const open = !done && receipt?.kind === 'take' && (!onlyRosterIds || onlyRosterIds.includes(entry.rosterId));
-            return { hero, entry, receipt, open, isTaker: takenBy === entry.rosterId, label: labelFor(entry) };
+            const open = !done && !!receipt && (!onlyRosterIds || onlyRosterIds.includes(entry.rosterId));
+            const lost = armed === entry.rosterId && receipt?.kind === 'replace' ? equipment[receipt.replacedId] : undefined;
+            return { hero, entry, receipt, open, isTaker: takenBy === entry.rosterId, label: labelFor(entry), armed: lost ? `Lose ${lost.name}?` : undefined };
           })}
           onGive={(entry) => handleSeat(entry)}
           onPreview={(row) => setPreview({ hero: row.hero, entry: row.entry })}

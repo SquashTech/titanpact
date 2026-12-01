@@ -3,7 +3,7 @@ import { rosterHeroes } from '../../data/content';
 import { moves } from '../../data/moves';
 import { progressionTable } from '../../data/progression';
 import type { MapNodeType } from '../../run/map';
-import { seatCapForAct } from '../../run/equipment';
+import { MAX_SEAT_ITEMS } from '../../run/equipment';
 import { levelOf } from '../../run/growth';
 import { MOVE_CAP, rosterEntryTypes } from '../../run/progression';
 import { tutorMovePool } from '../../run/tutor';
@@ -72,7 +72,7 @@ export function nodeLensMark(type: MapNodeType, entry: RosterEntry, run: RunStat
         </span>
       );
     case 'gear': {
-      const cap = seatCapForAct(run.actNumber);
+      const cap = MAX_SEAT_ITEMS;
       return mark(<SeatPips items={entry.equipment} cap={cap} examinable={false} className="node-lens-gear" />, entry.equipment.length >= cap);
     }
     case 'moves':

@@ -249,7 +249,7 @@ function SeatHero({ entry, index, relicIds, open, onTap }: { entry: RosterEntry;
   );
 }
 
-/** The seat's item, hung under the card; a tap reads it. Room for one — a second is shown as a count. */
+/** The seat's item, hung under the card; a tap reads it. */
 function SeatItem({ items, onRead }: { items: EquipmentLoadout; onRead: (item: EquipmentDefinition) => void }) {
   const item = items[0] ? equipment[items[0]] : undefined;
   if (!item) return <span className="deck-item is-empty" aria-label="No item" />;
@@ -269,7 +269,6 @@ function SeatItem({ items, onRead }: { items: EquipmentLoadout; onRead: (item: E
         <ItemPiece item={item} />
       </span>
       <span className="deck-item-name">{item.name}</span>
-      {items.length > 1 && <span className="deck-item-more">+{items.length - 1}</span>}
     </button>
   );
 }

@@ -183,6 +183,20 @@
   font-weight: 900;
   color: var(--hc-ink);
 }
+/* A replace waiting on its second tap: the piece it would cost, in red. */
+.hero-card-cta.is-armed {
+  justify-self: center;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 2.5px solid var(--hc-ink);
+  border-radius: 999px;
+  background: #e8463e;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1.5px 0 var(--hc-ink);
+}
 /* A pick that would merge: the line becomes a shining badge and the card glows. */
 .hero-card-cta.is-merge {
   justify-self: center;

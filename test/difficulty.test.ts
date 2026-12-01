@@ -251,12 +251,12 @@ test('difficulty: no act fields more bodies than the player holds', () => {
   assert.strictEqual(encounterHeroCountOverride('skirmish', 1, 0, 4), undefined);
 });
 
-test('difficulty: an Elite carries one item more than the act from Act 2, never past three; Act 1 and the Skirmish are untouched', () => {
+test('difficulty: an Elite carries one item more than the act from Act 2, never past a seat’s one; Act 1 and the Skirmish are untouched', () => {
   assert.strictEqual(enemyLoadoutFor('elite', 1), undefined);
   for (const act of [2, 3, 4]) {
     const elite = enemyLoadoutFor('elite', act)?.gearCount ?? 0;
     const skirmish = enemyLoadoutFor('skirmish', act)?.gearCount ?? 0;
     assert.strictEqual(skirmish, enemyGearCountFor(act), `act ${act}: the Skirmish holds the act's count`);
-    assert.strictEqual(elite, Math.min(skirmish + 1, 3), `act ${act}: Elite ${elite}, Skirmish ${skirmish}`);
+    assert.strictEqual(elite, Math.min(skirmish + 1, 1), `act ${act}: Elite ${elite}, Skirmish ${skirmish}`);
   }
 });

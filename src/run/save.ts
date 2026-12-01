@@ -286,12 +286,11 @@ function decodeStatusGrants(value: unknown, index: SaveContentIndex, label: stri
   return out;
 }
 
-/** A seat's items, checked against the largest cap: the same item twice is allowed (docs/seats-and-copies.md §3). */
+/** A seat's item; a save from before the one-item seat keeps its first. */
 function decodeLoadout(value: unknown, index: SaveContentIndex, label: string): EquipmentLoadout {
   if (!isStringArray(value)) reject(`${label} is not a list of item ids`);
-  if (value.length > MAX_SEAT_ITEMS) reject(`${label} holds ${value.length} items, past the ${MAX_SEAT_ITEMS}-item cap`);
   for (const id of value) if (!index.equipmentIds.has(id)) reject(`${label} references unknown equipment "${id}"`);
-  return [...value];
+  return value.slice(0, MAX_SEAT_ITEMS);
 }
 
 /** `label` names the entry in a refusal. An enemy party passes an index whose heroIds are every combatant. */

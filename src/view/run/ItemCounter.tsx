@@ -5,7 +5,7 @@ import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import { rollCampGear } from '../../run/camp';
 import { heldTypes } from '../../run/treasure';
-import { seatCapForAct } from '../../run/equipment';
+import { MAX_SEAT_ITEMS } from '../../run/equipment';
 import { anyoneCanReceive, seatItem } from '../../run/runProgress';
 import type { RosterEntry, RunState } from '../../run/state';
 import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS } from '../shared/EquipmentBox';
@@ -157,14 +157,15 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [flare, setFlare] = useState<string | null>(null);
   const [preview, setPreview] = useState<PreviewState | null>(null);
+  const [armed, setArmed] = useState<string | null>(null);
 
   const flying = flight && flightSlot.current !== null ? [flightSlot.current] : [];
   const full = taken.length >= Math.min(take, itemIds.length);
   const item = pick !== null && !taken.includes(pick) && !full ? equipment[itemIds[pick]] : undefined;
   const receipts = useItemReceipts(run, !!item);
-  // Done at the count, or when every seat is full.
+  // Done at the count, or when nobody is seated to take one.
   const done = !flight && (full || !anyoneCanReceive(run));
-  const cap = seatCapForAct(run.actNumber);
+  const cap = MAX_SEAT_ITEMS;
 
   useEffect(() => {
     if (!flare) return;
@@ -187,7 +188,14 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
   }
 
   function handleSeat(entry: RosterEntry) {
-    if (pick === null || !item || flight || receipts.get(entry.rosterId)?.kind !== 'take') return;
+    const receipt = receipts.get(entry.rosterId);
+    if (pick === null || !item || flight || !receipt) return;
+    if (receipt.kind === 'replace' && armed !== entry.rosterId) {
+      playSfx('ui.select');
+      setArmed(entry.rosterId);
+      return;
+    }
+    setArmed(null);
     const frame = frameRef.current;
     const fromEl = frame?.querySelector(`[data-good="${pick}"] .counter-good-art`);
     const toEl = frame?.querySelector(`[data-roster-id="${entry.rosterId}"] .hero-card-art`);
@@ -209,8 +217,10 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
         <HeroPickGrid count={run.roster.length} columns={3} fill className="counter-roster">
           {run.roster.map((entry) => {
             const hero = rosterHeroes[entry.heroId];
-            const open = !!item && receipts.get(entry.rosterId)?.kind === 'take';
-            const cta = item ? (open ? 'Seat' : 'Full') : null;
+            const receipt = item ? receipts.get(entry.rosterId) : undefined;
+            const open = !!receipt;
+            const lost = armed === entry.rosterId && receipt?.kind === 'replace' ? equipment[receipt.replacedId] : undefined;
+            const cta = !receipt ? null : lost ? `Lose ${lost.name}?` : receipt.kind === 'replace' ? 'Replace' : 'Seat';
             return (
               <HeroPickCard
                 key={entry.rosterId}
@@ -221,7 +231,7 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
                 onActivate={item ? () => handleSeat(entry) : () => setPreview({ hero, entry })}
                 onPreview={() => setPreview({ hero, entry })}
                 ariaLabel={`${hero.name} — ${cta ?? `${entry.equipment.length} of ${cap} items`}`}
-                ctaClassName={open ? 'is-accent' : undefined}
+                ctaClassName={lost ? 'is-armed' : open ? 'is-accent' : undefined}
                 overlay={flare === entry.rosterId ? <LootBurst /> : undefined}
                 detail={<SeatGauge run={run} entry={entry} open={open} />}
                 cta={cta}
@@ -242,6 +252,7 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
               onPick={() => {
                 if (flight) return;
                 playSfx('ui.pick');
+                setArmed(null);
                 setPick(pick === i ? null : i);
               }}
               onInspect={() => setInspecting(id)}

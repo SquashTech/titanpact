@@ -191,13 +191,13 @@ export function hallwayTiersFor(actNumber: number): readonly SpawnTier[] {
  * player's does. Rolled to fit the wearer (data/equipment.ts rollFittingGear), and a contract
  * keeps it (docs/gear-absorption.md §7).
  */
-export const ENEMY_GEAR_BY_ACT: readonly number[] = [0, 0, 0, 1, 2];
+export const ENEMY_GEAR_BY_ACT: readonly number[] = [0, 0, 0, 1, 1];
 
 export function enemyGearCountFor(actNumber: number): number {
   return ENEMY_GEAR_BY_ACT[Math.min(clampAct(actNumber), ENEMY_GEAR_BY_ACT.length - 1)];
 }
 
-/** An Elite's enemies carry one item more than the act's from Act 2 (2026-10-26, per user direction), never past the three sockets. */
+/** An Elite's enemies carry one item more than the act's from Act 2 (2026-10-26, per user direction), never past the seat's one. */
 export const ELITE_EXTRA_GEAR = 1;
 export const ELITE_EXTRA_GEAR_FROM_ACT = 2;
 

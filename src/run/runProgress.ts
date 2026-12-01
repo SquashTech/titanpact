@@ -9,7 +9,7 @@ import { SEAL_ACTS, type BrokenSeal, type RunState, type RosterEntry } from './s
 import { FINALE_LOCATION_ID } from '../data/locations';
 import type { EncounterNodeKind } from './difficulty';
 import type { EnchantmentId, EquipmentDefinition, EquipmentRarity } from './equipment';
-import { actAllowsRarity, ENCHANTMENT_IDS, equipItem, equipmentIdFor, nextRarity, parseEquipmentId, seatCapForAct } from './equipment';
+import { actAllowsRarity, ENCHANTMENT_IDS, equipmentIdFor, MAX_SEAT_ITEMS, nextRarity, parseEquipmentId } from './equipment';
 import { generateMap } from './map';
 import { mergeStatMods } from './statMods';
 import { mendRoster } from './wounds';
@@ -124,25 +124,24 @@ export function recordPermanentStatGains(run: RunState, state: CombatState, side
 // --- Seats (docs/seats-and-copies.md §3) ---
 
 /** What placing an item in a hero's seat would do — what the seat screen's card reads. */
-export type ItemReceipt = { kind: 'take' } | { kind: 'none'; reason: 'full' };
+export type ItemReceipt = { kind: 'take' } | { kind: 'replace'; replacedId: string };
 
-/** A seat takes an item while it is under the act's cap; it never replaces one. */
-export function itemReceiptFor(run: RunState, entry: RosterEntry): ItemReceipt {
-  return entry.equipment.length < seatCapForAct(run.actNumber) ? { kind: 'take' } : { kind: 'none', reason: 'full' };
+/** An empty seat takes the item; a full one replaces what it holds, which is lost for nothing. */
+export function itemReceiptFor(_run: RunState, entry: RosterEntry): ItemReceipt {
+  return entry.equipment.length < MAX_SEAT_ITEMS ? { kind: 'take' } : { kind: 'replace', replacedId: entry.equipment[0] };
 }
 
-/** Whether any seated hero's seat has room; when none, the item is left (leaveItem) and no screen is raised. */
+/** Whether any hero is seated to take it; when none, the item is left (leaveItem) and no screen is raised. */
 export function anyoneCanReceive(run: RunState): boolean {
-  return run.roster.some((entry) => itemReceiptFor(run, entry).kind === 'take');
+  return run.roster.length > 0;
 }
 
-/** The item goes into `rosterId`'s seat. Throws on a full seat or a hero not seated. */
+/** The item goes into `rosterId`'s seat, replacing what it held. Throws on a hero not seated. */
 export function seatItem(run: RunState, rosterId: string, itemId: string, equipmentLookup: Record<string, EquipmentDefinition>): RunState {
   const entry = run.roster.find((r) => r.rosterId === rosterId);
   if (!entry) throw new RunProgressError(`${rosterId} is not seated`);
   if (!equipmentLookup[itemId]) throw new RunProgressError(`Unknown equipment ${itemId}`);
-  if (itemReceiptFor(run, entry).kind !== 'take') throw new RunProgressError(`${rosterId}'s seat is full`);
-  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? { ...r, equipment: equipItem(r.equipment, itemId) } : r)) };
+  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? { ...r, equipment: [itemId] } : r)) };
 }
 
 /** The who-screen's one decline: the item is left behind for nothing. */

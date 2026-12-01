@@ -143,13 +143,8 @@ export function unenchantedIdOf(id: string): string {
 
 // --- Seats (docs/seats-and-copies.md §3) ---
 
-/** Items a seat holds by act, so one carry seat cannot snowball early. First pass. */
-export const SEAT_CAP_BY_ACT: readonly number[] = [2, 4, 6, 8];
-export const MAX_SEAT_ITEMS = SEAT_CAP_BY_ACT[SEAT_CAP_BY_ACT.length - 1];
-
-export function seatCapForAct(actNumber: number): number {
-  return SEAT_CAP_BY_ACT[Math.min(Math.max(actNumber, 1), SEAT_CAP_BY_ACT.length) - 1];
-}
+/** A seat holds one item the whole run (docs/active-items.md §1); a new one replaces it or is left. */
+export const MAX_SEAT_ITEMS = 1;
 
 // --- The rarity budget ---
 

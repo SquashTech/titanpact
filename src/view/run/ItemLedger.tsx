@@ -22,7 +22,7 @@ import { useLongPress } from '../shared/MoveTile';
 import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { STAT_COLORS, StatGlyph } from '../shared/statIcons';
 import { StatusGlyph } from '../shared/statusIcons';
-import { seatCapForAct } from '../../run/equipment';
+import { MAX_SEAT_ITEMS } from '../../run/equipment';
 import { SeatPips } from '../shared/SeatPips';
 
 export interface LedgerRow {
@@ -33,6 +33,8 @@ export interface LedgerRow {
   isTaker: boolean;
   /** What a tap on the row does, for a screen reader: the row itself carries no button. */
   label: string;
+  /** A replace waiting on its second tap: the piece that would be lost, named over the row. */
+  armed?: string;
 }
 
 const forceColor = (statusId: string) => {
@@ -85,7 +87,7 @@ export function ItemLedger({ run, item, rows, onGive, onPreview }: { run: RunSta
       </div>
       <div className="item-ledger-rows">
         {reads.map(({ row, stats, chips }) => (
-          <LedgerRowView key={row.entry.rosterId} cap={seatCapForAct(run.actNumber)} row={row} onGive={onGive} onPreview={onPreview}>
+          <LedgerRowView key={row.entry.rosterId} cap={MAX_SEAT_ITEMS} row={row} onGive={onGive} onPreview={onPreview}>
             {chips.map((chip, i) =>
               chip.kind === 'stat' ? (
                 <span
@@ -113,7 +115,7 @@ function LedgerRowView({ row, cap, onGive, onPreview, children }: { row: LedgerR
   const longPress = useLongPress(() => onPreview(row), activate);
   return (
     <div
-      className={['item-ledger-row', row.open ? 'is-offered' : '', row.isTaker ? 'is-blessed' : '', !row.open && !row.isTaker ? 'is-locked' : ''].filter(Boolean).join(' ')}
+      className={['item-ledger-row', row.open ? 'is-offered' : '', row.isTaker ? 'is-blessed' : '', row.armed ? 'is-armed' : '', !row.open && !row.isTaker ? 'is-locked' : ''].filter(Boolean).join(' ')}
       style={{ '--type-rgb': getTypeColorRgb(row.hero.types[0]) } as CSSProperties}
       role="button"
       tabIndex={row.open ? 0 : -1}
@@ -128,6 +130,7 @@ function LedgerRowView({ row, cap, onGive, onPreview, children }: { row: LedgerR
       {...longPress}
     >
       {row.isTaker && <span className="blessing-flare" aria-hidden="true" />}
+      {row.armed && <span className="item-ledger-armed">{row.armed}</span>}
       <span className="item-ledger-who">
         <HeroPortrait heroId={row.hero.id} className="item-ledger-portrait" />
         <span className="item-ledger-name">

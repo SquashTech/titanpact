@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { equipment } from '../../data/equipment';
 import type { HeroDefinition } from '../../engine/content';
-import { seatCapForAct } from '../../run/equipment';
+import { MAX_SEAT_ITEMS } from '../../run/equipment';
 import { itemReceiptFor, type ItemReceipt } from '../../run/runProgress';
 import type { RosterEntry, RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
@@ -29,12 +29,12 @@ export function Preview({ run, preview, onClose }: { run: RunState; preview: Pre
   );
 }
 
-/** A seat's pips against this act's cap, the next one lit when the piece in hand would land there. */
-export function SeatGauge({ run, entry, open }: { run: RunState; entry: RosterEntry; open: boolean }) {
-  return <SeatPips items={entry.equipment} cap={seatCapForAct(run.actNumber)} lit={open} className="item-who-sockets" />;
+/** A seat's item as a pip, lit when the piece in hand would land there. */
+export function SeatGauge({ entry, open }: { run: RunState; entry: RosterEntry; open: boolean }) {
+  return <SeatPips items={entry.equipment} cap={MAX_SEAT_ITEMS} lit={open} className="item-who-sockets" />;
 }
 
-/** What every seat would do with a piece: take it, or nothing when full. */
+/** What every seat would do with a piece: take it, or replace what it holds. */
 export function useItemReceipts(run: RunState, active: boolean) {
   return useMemo(() => {
     const out = new Map<string, ItemReceipt>();

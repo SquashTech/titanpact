@@ -322,7 +322,8 @@ nodes the player stops at anyway (Rest, Camp), as Pokémon's move relearner does
    - **A seat is the seated hero's `equipment`**, its position in `RunState.roster`; the reserve holds
      no items. A seat left open keeps its items (`RunState.openSeats`), and whoever fills it next
      takes them; a swap leaves them in the seat. Dismissing a reserve hero loses nothing.
-   - **Caps by act**: `SEAT_CAP_BY_ACT` = 2 / 4 / 6 / 8 (`seatCapForAct`, the finale reads 8). A full
+   - **One item a seat since 2026-11-30** (`docs/active-items.md` phase 3, a full seat replaces).
+     *Was:* **Caps by act**: `SEAT_CAP_BY_ACT` = 2 / 4 / 6 / 8 (`seatCapForAct`, the finale reads 8). A full
      seat cannot take an item and nothing replaces one; the same item twice is allowed (no family
      rule, no merge — `mergeIntoHeld` is deleted). How a duplicate stacks is whatever the engine
      already does with two of a card; authoring it per item is phase 6.

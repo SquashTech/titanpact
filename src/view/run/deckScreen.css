@@ -126,17 +126,6 @@
   font-weight: 800;
   line-height: 1.1;
 }
-.deck-item-more {
-  position: absolute;
-  top: -8px;
-  right: -6px;
-  padding: 0 4px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: #fff;
-  font-size: 10px;
-  font-weight: 900;
-}
 
 /* Use: the hero lifted to the tray, every seat wiggling with a swap mark. */
 .deck-sheet.is-using .deck-seat:not(.is-open) .deck-seat-hero {

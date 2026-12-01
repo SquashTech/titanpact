@@ -1419,3 +1419,23 @@ button * { text-shadow: none !important; }
   .team-row .combatant-card.is-dealt-in .combatant-plate,
   .team-row .combatant-card.is-dealt-in .combatant-types { animation: none; }
 }
+
+/* The ledger's replace, armed: the piece it would cost, named over the row. */
+.item-ledger-row.is-armed { box-shadow: 0 0 0 3px #e8463e, var(--elev-2); }
+.item-ledger-armed {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 8px;
+  translate: 0 -50%;
+  padding: 3px 10px;
+  border: 2.5px solid #2b2340;
+  border-radius: 999px;
+  background: #e8463e;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: 0 1.5px 0 #2b2340;
+  box-shadow: 0 3px 0 #2b2340;
+  pointer-events: none;
+}
