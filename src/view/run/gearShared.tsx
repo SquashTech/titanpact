@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 import { equipment } from '../../data/equipment';
 import type { HeroDefinition } from '../../engine/content';
-import { MAX_SEAT_ITEMS } from '../../run/equipment';
 import { itemReceiptFor, type ItemReceipt } from '../../run/runProgress';
 import type { RosterEntry, RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
-import { SeatPips } from '../shared/SeatPips';
+import { SeatPlate } from '../shared/SeatPlate';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 
 // What every screen that places an item in a seat shares: the seat's pips, what each seat would do
@@ -29,9 +28,9 @@ export function Preview({ run, preview, onClose }: { run: RunState; preview: Pre
   );
 }
 
-/** A seat's item as a pip, lit when the piece in hand would land there. */
+/** A seat's item fused under its card, lit or crossed when the piece in hand would land there. */
 export function SeatGauge({ entry, open }: { run: RunState; entry: RosterEntry; open: boolean }) {
-  return <SeatPips items={entry.equipment} cap={MAX_SEAT_ITEMS} lit={open} className="item-who-sockets" />;
+  return <SeatPlate items={entry.equipment} offered={open} />;
 }
 
 /** What every seat would do with a piece: take it, or replace what it holds. */

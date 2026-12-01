@@ -3,13 +3,12 @@ import { rosterHeroes } from '../../data/content';
 import { moves } from '../../data/moves';
 import { progressionTable } from '../../data/progression';
 import type { MapNodeType } from '../../run/map';
-import { MAX_SEAT_ITEMS } from '../../run/equipment';
 import { levelOf } from '../../run/growth';
 import { MOVE_CAP, rosterEntryTypes } from '../../run/progression';
 import { tutorMovePool } from '../../run/tutor';
 import type { RosterEntry, RunState } from '../../run/state';
 import { TypeBadge } from '../shared/TypeBadge';
-import { SeatPips } from '../shared/SeatPips';
+import { SeatPlate } from '../shared/SeatPlate';
 
 /** What of the roster a node's decision turns on. Null: nothing on the roster changes the answer. */
 type Lens = 'gear' | 'hp' | 'moves' | 'types' | 'level' | null;
@@ -71,10 +70,8 @@ export function nodeLensMark(type: MapNodeType, entry: RosterEntry, run: RunStat
           ))}
         </span>
       );
-    case 'gear': {
-      const cap = MAX_SEAT_ITEMS;
-      return mark(<SeatPips items={entry.equipment} cap={cap} examinable={false} className="node-lens-gear" />, entry.equipment.length >= cap);
-    }
+    case 'gear':
+      return mark(<SeatPlate items={entry.equipment} compact className="node-lens-gear" />);
     case 'moves':
       return mark(
         <span className="node-lens-lift">

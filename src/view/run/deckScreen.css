@@ -79,53 +79,11 @@
   cursor: pointer;
 }
 
-/* The seat's one item: a socket in its rarity, with its name, hanging off the seat. */
-.deck-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  height: 40px;
-  margin: 0;
-  padding: 0 6px 0 2px;
-  border: 2.5px solid var(--ink);
-  border-radius: 10px;
-  background: #fffaf0;
-  box-shadow: inset 0 0 0 2px var(--rarity, #cbbf9f), 0 3px 0 var(--ink);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-.deck-item.is-empty {
-  border-style: dashed;
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: none;
-  cursor: default;
-}
-.deck-item-icon {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--rarity) 30%, #fff);
-}
-.deck-item-icon .item-piece,
-.deck-item-icon .item-box-icon,
-.deck-item-icon svg,
-.deck-item-icon img { width: 28px !important; height: 28px !important; }
-.deck-item-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 10.5px;
-  font-weight: 800;
-  line-height: 1.1;
-}
+/* An open seat keeps its item on a plate under the dashed card. */
+.deck-seat.is-open { gap: 0; }
+.deck-seat.is-open .deck-open-seat { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.deck-seat.is-open .seat-plate.is-fused { margin-top: 0; }
+.deck-frame .seat-plate.is-empty { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.75); }
 
 /* Use: the hero lifted to the tray, every seat wiggling with a swap mark. */
 .deck-sheet.is-using .deck-seat:not(.is-open) .deck-seat-hero {

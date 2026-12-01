@@ -2,14 +2,14 @@ import { useRef, useState, type CSSProperties } from 'react';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import type { HeroDefinition } from '../../engine/content';
-import type { EquipmentDefinition, EquipmentLoadout } from '../../run/equipment';
+import type { EquipmentDefinition } from '../../run/equipment';
 import { levelOf } from '../../run/growth';
 import { rosterEntryTypes, formIdFor } from '../../run/progression';
 import { dismissFromReserve, seatFromReserve, ROSTER_CAP, type RunState, type RosterEntry } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 import { HeroCard } from '../shared/HeroCard';
-import { ItemPiece, RARITY_COLOR_VARS } from '../shared/EquipmentBox';
+import { SeatPlate } from '../shared/SeatPlate';
 import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { entryHp } from '../shared/WoundBar';
 import { BlessingMark } from '../shared/BlessingMark';
@@ -140,9 +140,9 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
                   relicIds={run.relics}
                   open={menu?.rosterId === entry.rosterId}
                   onTap={() => (lifted ? seat(entry.rosterId) : openMenu(entry.rosterId, 'seat'))}
+                  onReadItem={setReadingItem}
                 />
                 {lifted && <span className="deck-swap-mark" aria-hidden="true">⇄</span>}
-                <SeatItem items={entry.equipment} onRead={setReadingItem} />
                 {menuFor(entry, 'seat')}
               </div>
             ))}
@@ -158,7 +158,7 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
                   }}
                   aria-label={lifted ? `Seat ${rosterHeroes[lifted.heroId].name}` : 'Open seat'}
                 />
-                <SeatItem items={run.openSeats[i] ?? []} onRead={setReadingItem} />
+                <SeatPlate items={run.openSeats[i] ?? []} onRead={setReadingItem} />
               </div>
             ))}
           </section>
@@ -220,7 +220,7 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
 }
 
 /** A seated hero: its card, HP under it. */
-function SeatHero({ entry, index, relicIds, open, onTap }: { entry: RosterEntry; index: number; relicIds: readonly string[]; open: boolean; onTap: () => void }) {
+function SeatHero({ entry, index, relicIds, open, onTap, onReadItem }: { entry: RosterEntry; index: number; relicIds: readonly string[]; open: boolean; onTap: () => void; onReadItem: (item: EquipmentDefinition) => void }) {
   const hero = rosterHeroes[entry.heroId];
   const level = levelOf(entry);
   const { hp, maxHp } = entryHp(hero, entry, relicIds);
@@ -237,6 +237,7 @@ function SeatHero({ entry, index, relicIds, open, onTap }: { entry: RosterEntry;
       size="sm"
       deal={index}
       featured={open}
+      item={<SeatPlate items={entry.equipment} onRead={onReadItem} />}
       className={`deck-seat-hero${entry.newMoveIds.length > 0 ? ' is-new' : ''}`}
       data-sfx="none"
       onClick={(e) => {
@@ -246,30 +247,6 @@ function SeatHero({ entry, index, relicIds, open, onTap }: { entry: RosterEntry;
       aria-label={`${hero.name}, level ${level}`}
       corner={entry.blessed ? <BlessingMark className="roster-deck-blessing" /> : undefined}
     />
-  );
-}
-
-/** The seat's item, hung under the card; a tap reads it. */
-function SeatItem({ items, onRead }: { items: EquipmentLoadout; onRead: (item: EquipmentDefinition) => void }) {
-  const item = items[0] ? equipment[items[0]] : undefined;
-  if (!item) return <span className="deck-item is-empty" aria-label="No item" />;
-  return (
-    <button
-      type="button"
-      className="deck-item"
-      style={{ '--rarity': RARITY_COLOR_VARS[item.rarity] } as CSSProperties}
-      onClick={(e) => {
-        e.stopPropagation();
-        playSfx('ui.pick');
-        onRead(item);
-      }}
-      aria-label={item.name}
-    >
-      <span className="deck-item-icon">
-        <ItemPiece item={item} />
-      </span>
-      <span className="deck-item-name">{item.name}</span>
-    </button>
   );
 }
 

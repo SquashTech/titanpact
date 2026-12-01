@@ -30,6 +30,8 @@ export interface HeroCardProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   corner?: ReactNode;
   /** Under the name, inside the plate. */
   plate?: ReactNode;
+  /** The seat's item, fused under the face (SeatPlate). */
+  item?: ReactNode;
   /** Under the card. */
   below?: ReactNode;
   /** Painted over the face (a stamp, a glow). */
@@ -55,6 +57,7 @@ export function HeroCard({
   deal,
   corner,
   plate,
+  item,
   below,
   overlay,
   seed,
@@ -74,6 +77,7 @@ export function HeroCard({
     disabled ? 'is-disabled' : '',
     down ? 'is-down' : '',
     deal !== undefined ? 'is-dealt' : '',
+    item ? 'has-item' : '',
     className ?? '',
   ]
     .filter(Boolean)
@@ -95,6 +99,7 @@ export function HeroCard({
         </span>
         {overlay}
       </span>
+      {item}
       {fraction !== null && (
         <span className={`hero-card-hp ${hpTier(fraction)}${level !== undefined ? ' has-medal' : ''}`}>
           {level !== undefined && <span className="hero-card-medal">{level}</span>}

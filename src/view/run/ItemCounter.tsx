@@ -233,7 +233,7 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
                 ariaLabel={`${hero.name} — ${cta ?? `${entry.equipment.length} of ${cap} items`}`}
                 ctaClassName={lost ? 'is-armed' : open ? 'is-accent' : undefined}
                 overlay={flare === entry.rosterId ? <LootBurst /> : undefined}
-                detail={<SeatGauge run={run} entry={entry} open={open} />}
+                item={<SeatGauge run={run} entry={entry} open={open} />}
                 cta={cta}
               />
             );

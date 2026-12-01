@@ -1,0 +1,113 @@
+/* The seat's item (SeatPlate.tsx): a rarity band fused under the hero card, or a pill in a row. */
+.seat-plate {
+  --ink: #2b2340;
+  --rarity: #fff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rarity) 38%, #fff), color-mix(in srgb, var(--rarity) 72%, #fff));
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 11px;
+  line-height: 1.05;
+  text-align: left;
+}
+.seat-plate.is-readable { cursor: pointer; }
+.seat-plate-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+.seat-plate-icon .equip-glyph {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1.5px 0 rgba(43, 35, 64, 0.45));
+}
+.seat-plate-name {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+/* Fused: the card's bottom third, the face squared off above it. */
+.seat-plate.is-fused {
+  height: 44px;
+  margin-top: -3px;
+  padding: 0 5px 0 2px;
+  border-radius: 0 0 12px 12px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 4px 0 var(--ink);
+}
+.hero-card.has-item > .hero-card-face {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Compact: a pill beside a name or under a map chip. */
+.seat-plate.is-compact {
+  height: 24px;
+  max-width: 100%;
+  padding: 0 7px 0 1px;
+  border-width: 2px;
+  border-radius: 999px;
+  font-size: 10px;
+}
+.seat-plate.is-compact .seat-plate-icon,
+.seat-plate.is-compact .seat-plate-icon .equip-glyph { width: 22px; height: 22px; }
+.seat-plate.is-compact .seat-plate-name { -webkit-line-clamp: 1; white-space: nowrap; display: block; text-overflow: ellipsis; }
+
+/* An open seat. */
+.seat-plate.is-empty {
+  justify-content: center;
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+  color: rgba(43, 35, 64, 0.55);
+}
+.seat-plate.is-compact.is-empty { padding: 0 8px; }
+
+/* An item in hand: the open seat glows, the full one wobbles under a cross. */
+.seat-plate.is-lit {
+  border-style: solid;
+  border-color: #c27a1a;
+  background: #fff3c4;
+  color: #7a4a16;
+  animation: seat-plate-glow 0.9s ease-in-out infinite alternate;
+}
+@keyframes seat-plate-glow {
+  from { box-shadow: 0 0 0 0 rgba(255, 215, 106, 0.9); }
+  to { box-shadow: 0 0 12px 3px rgba(255, 215, 106, 0.9); }
+}
+.seat-plate.is-replacing .seat-plate-icon { position: relative; animation: seat-plate-wobble 0.5s ease-in-out infinite alternate; }
+.seat-plate.is-replacing .seat-plate-icon::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #e8463e;
+  font-size: 22px;
+  font-weight: 900;
+  text-shadow: -2px 0 #fff, 2px 0 #fff, 0 2px #fff, 0 -2px #fff;
+}
+.seat-plate.is-compact.is-replacing .seat-plate-icon::after { font-size: 16px; }
+@keyframes seat-plate-wobble {
+  from { rotate: -6deg; }
+  to { rotate: 6deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat-plate.is-lit,
+  .seat-plate.is-replacing .seat-plate-icon { animation: none; }
+}
+.seat-plate.is-fused.is-empty { border-top-color: transparent; }

@@ -14,6 +14,8 @@ interface HeroPickCardProps {
   /** The bottom line: what this tap buys ("+20 Max HP", "Equip", "Teach"). */
   cta: ReactNode;
   ctaClassName?: string;
+  /** The seat's item, fused under the face. */
+  item?: ReactNode;
   /** Extra row between the card and the CTA. */
   detail?: ReactNode;
   /** Painted over the card's face. */
@@ -29,7 +31,7 @@ interface HeroPickCardProps {
   ariaLabel?: string;
 }
 
-export function HeroPickCard({ hero, entry, cta, ctaClassName, detail, overlay, className, disabled, selected, hp, onActivate, onPreview, ariaLabel }: HeroPickCardProps) {
+export function HeroPickCard({ hero, entry, cta, ctaClassName, item, detail, overlay, className, disabled, selected, hp, onActivate, onPreview, ariaLabel }: HeroPickCardProps) {
   // Sounded on the activate, not the press: the same pointerdown starts the hold that only inspects.
   const activate = disabled || !onActivate ? undefined : () => { playSfx('ui.pick'); onActivate(); };
   const longPress = useLongPress(onPreview, activate);
@@ -47,6 +49,7 @@ export function HeroPickCard({ hero, entry, cta, ctaClassName, detail, overlay, 
       disabled={disabled}
       className={['pick-hero-card', className ?? ''].filter(Boolean).join(' ')}
       overlay={overlay}
+      item={item}
       role="button"
       tabIndex={disabled ? -1 : 0}
       aria-disabled={disabled}
