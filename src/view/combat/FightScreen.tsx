@@ -123,6 +123,7 @@ import type { LocationDefinition } from '../../data/locations';
 import type { Gem } from '../../run/gems';
 import { PlateButton } from '../shared/PlateButton';
 import { useProfile } from '../shared/ProfileContext';
+import './consoleCrest.css';
 
 /** Every live figure is resolved by the caller (it holds the Combatant and the board); the row only renders. */
 interface MoveRowProps {

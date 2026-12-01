@@ -1,0 +1,43 @@
+/* The acting-heroes band: one pill a hero on the orange shelf, the one giving orders raised and white. */
+.console-crest { gap: 8px; padding: 0 8px; }
+.console-crest .console-slot {
+  flex: 1 1 0;
+  gap: 6px;
+  padding: 3px 12px 3px 3px;
+  border-radius: 22px;
+  background: rgba(255, 250, 240, 0.55);
+  border: 2.5px solid rgba(43, 35, 64, 0.25);
+  transition: background var(--dur-slow) var(--ease-out), border-color var(--dur-slow) var(--ease-out),
+    box-shadow var(--dur-slow) var(--ease-out);
+}
+.console-crest .console-slot:empty { visibility: hidden; }
+.console-crest .console-slot.right { padding: 3px 3px 3px 12px; }
+.console-crest .console-slot:has(.console-socket.acting) {
+  background: #fffaf0;
+  border-color: #2b2340;
+  box-shadow: 0 3px 0 #2b2340;
+}
+.console-crest .console-socket {
+  flex: none;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 2.5px rgb(var(--socket-rgb)) !important;
+  opacity: 0.7;
+}
+.console-crest .console-socket.acting {
+  opacity: 1;
+  filter: none;
+  box-shadow: 0 0 0 3px rgb(var(--socket-rgb)), 0 0 0 5px #2b2340 !important;
+}
+.console-crest .console-commander-text {
+  color: #2b2340 !important;
+  text-shadow: none !important;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-weight: 900;
+}
+.console-crest .console-commander:not(.acting) .console-commander-text { color: rgba(43, 35, 64, 0.55) !important; }
+.console-crest .console-rule { display: none; }
