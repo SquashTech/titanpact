@@ -11,6 +11,7 @@ import { HeroCard } from '../shared/HeroCard';
 import { BlessingMark } from '../shared/BlessingMark';
 import { MatchupRow } from '../shared/MatchupArrows';
 import { useLongPress } from '../shared/MoveTile';
+import './leadPick.css';
 
 export interface LeadPickHero {
   combatantId: string;
@@ -124,5 +125,34 @@ export function LeadSpot({ entry, onToggle }: { entry: LeadPickHero | null; onTo
       <HeroPortrait heroId={entry.hero.id} pathId={entry.combatant.formPathId} className="lead-spot-art" />
       <span className="lead-spot-name">{entry.hero.name}</span>
     </button>
+  );
+}
+
+/** A picked lead set down on its spot as the card it was in the hand; a tap picks it back up. */
+export function LeadPlacedCard({ entry, enemyTypes, onToggle }: { entry: LeadPickHero; enemyTypes: Props['enemyTypes']; onToggle: (combatantId: string) => void }) {
+  const { hero, combatant, level, maxHp } = entry;
+  const types = effectiveTypes(hero, combatant);
+  return (
+    <HeroCard
+      heroId={hero.id}
+      name={hero.name}
+      type={types[0]}
+      pathId={combatant.formPathId}
+      level={level}
+      hp={maxHp > 0 ? Math.max(0, combatant.currentHp) / maxHp : 0}
+      size="sm"
+      className="lead-placed-card"
+      corner={<MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
+      role="button"
+      tabIndex={0}
+      aria-label={`${hero.name}, leading — tap to un-pick`}
+      onClick={() => onToggle(entry.combatantId)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onToggle(entry.combatantId);
+        }
+      }}
+    />
   );
 }

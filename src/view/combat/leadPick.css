@@ -1,0 +1,36 @@
+/* The lead pick's two spots: each holds its half of the row, so a card set on one never stretches. */
+.lead-slot {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* A picked lead is the hand's card set down on its spot: it drops in from above, lands with a small
+   bounce, and the spot's ring flattens into a shadow under it. */
+.lead-placed-card {
+  width: 82px;
+  cursor: pointer;
+  animation: lead-set-down 0.34s cubic-bezier(0.25, 1.4, 0.45, 1) both;
+  filter: drop-shadow(0 6px 0 rgba(43, 35, 64, 0.28));
+}
+
+@keyframes lead-set-down {
+  0% {
+    transform: translateY(-46px) rotate(-6deg) scale(1.18);
+    filter: drop-shadow(0 22px 6px rgba(43, 35, 64, 0.18));
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(2px) rotate(0.5deg) scale(0.97, 1.03);
+  }
+  100% {
+    transform: none;
+    filter: drop-shadow(0 6px 0 rgba(43, 35, 64, 0.28));
+  }
+}

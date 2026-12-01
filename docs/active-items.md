@@ -174,17 +174,15 @@ right. Three things here make the choice real:
      five types had one side only, so one item each changed sprite — the Maelstrom Orb (Water,
      Mythic), Tremor Totem (Stone, Epic), Magnet Core (Iron, Epic) and Blood Moon Idol's Blood Moon
      Rite (Beast, Mythic) hit with Intelligence, the Spellblade (Arcane, Epic) with Attack.
-   - **The fight's fourth key** (where the Bag sat, per user direction): a pill twice a coin's
-     width at the end of the console row. Its coin is the meter, a pie in the item's rarity colour
-     around the item's silhouette; beside it the move's name in its type and, under it, `40/90`
-     and the Speed. Full, the pill turns gold, the coin bobs and the line reads *Ready!*; pressed,
-     it aims like a move; armed, the pill takes the move's type colour and reads *Fires this
-     round*. Short of full, or on a hero with nothing in its seat (*No item*, dark), a press reads
-     the move: the dossier draws a star where the Mana gem was, the item's Speed and its
-     `charge / cost` *Mana to fill*. The strip between the crest and the moves is gone; the ring at
-     each figure's foot stays. Off the field, an item's card (reward, ledger, counter, dossier)
-     draws `ActiveItemFace`: the move, what it does, its Power (or Heal or Shield), Speed and Mana
-     to fill.
+   - **The fight's fourth key** (reshaped 2026-12-01, per user direction): a coin like Back,
+     Switch and Rest, the item's silhouette ringed by its meter, a pie of its rarity; full, gold,
+     bobbing, *Ready*; used this round, *Using*. A press swaps the hero's moves for the item's: its
+     move as a move row (the item's coin where the Mana gem sits, its Speed beside the name, *40/90*
+     while it charges) over a panel of the item itself, its art, a wide meter and its Speed. Full,
+     pressing the row aims it and the moves come back; Back closes it. The dossier is the move's,
+     under the item's name, on a card of its own. Off the field an item reads as that same move row
+     and one line on what fills it (`ItemMoveRow`, `ActiveItemFace`). When it fires, the beat
+     leads with the item's art, the hero a badge on it, *Cinder's Flame Brand* over the move.
    - **Not done:** the Forge and the enchant variants do not reach the new catalog;
      the old family ladder stays in the lookup for old saves and the patrons. Supply is still
      phase 3's. Measured in a browser fight: a Rare (80) Searing Cut on a level-10 Cinder took 148 of

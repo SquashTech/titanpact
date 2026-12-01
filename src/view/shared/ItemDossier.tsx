@@ -15,6 +15,8 @@ import { ResourceGlyph } from './RunGlyph';
 import { getTypeColor } from '../combat/typeColors';
 import { overlayHost } from './overlayHost';
 import { PassiveText } from './PassiveText';
+import { moves } from '../../data/moves';
+import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 
 /** The family noun, or what stands in for one on an item outside the ladder. */
 function familyLabel(item: EquipmentDefinition): string {
@@ -67,6 +69,11 @@ export function ItemDetailCard({ item }: { item: EquipmentDefinition }) {
         </div>
       </div>
 
+      {item.active && moves[item.active.moveId] && (
+        <MoveDetailCard move={moves[item.active.moveId]} item={{ itemId: item.id, chargeCost: item.active.chargeCost, speed: item.active.speed }} />
+      )}
+
+      {grants.length > 0 && (
       <div className="move-detail-stats">
         {grants.map(([stat, amount]) => (
           <span key={stat} className={`move-detail-stat${amount < 0 ? ' is-loss' : ''}`}>
@@ -76,6 +83,7 @@ export function ItemDetailCard({ item }: { item: EquipmentDefinition }) {
           </span>
         ))}
       </div>
+      )}
 
       {(grantedPassives.length > 0 || forces.length > 0) && (
         <div className="move-detail-effects item-detail-effects">

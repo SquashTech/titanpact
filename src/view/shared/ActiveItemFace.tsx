@@ -1,12 +1,7 @@
-import type { CSSProperties } from 'react';
 import type { MoveDefinition } from '../../engine/content';
 import type { EquipmentDefinition } from '../../run/equipment';
 import { moves } from '../../data/moves';
-import { ElementGlyph } from './elementIcons';
-import { StatGlyph } from './StatBars';
-import { TARGET_MODE_LABELS, TargetFigures } from './MoveStrip';
-import { moveEffectSummary } from './MoveTile';
-import { getTypeColorRgb } from '../combat/typeColors';
+import { ItemMoveRow } from './ItemMoveRow';
 import '../combat/activeItems.css';
 
 /** An active item's move as authored, or nothing for a stat or reactive piece. */
@@ -28,48 +23,17 @@ export function activeItemLine(item: EquipmentDefinition): string | null {
   const move = activeMoveOf(item);
   if (!move || !item.active) return null;
   const power = activePowerOf(move);
-  return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), Speed ${item.active.speed}, fills from ${item.active.chargeCost} Mana spent`;
+  return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), Speed ${item.active.speed}, ready after ${item.active.chargeCost} Mana spent`;
 }
 
-/** What an active item does: its move, its power, its Speed and what fills it. */
+/** What an active item does: its move, as the fight draws it, and what fills it. */
 export function ActiveItemFace({ item }: { item: EquipmentDefinition }) {
   const move = activeMoveOf(item);
   if (!move || !item.active) return null;
-  const power = activePowerOf(move);
-  const summary = moveEffectSummary(move);
   return (
-    <span className="active-item-face" style={{ '--move-type-rgb': getTypeColorRgb(move.type) } as CSSProperties}>
-      <span className="active-item-move">
-        <ElementGlyph type={move.type} className="active-item-move-glyph" />
-        <strong>{move.name}</strong>
-        <span className="active-item-target">
-          <TargetFigures target={move.target} small />
-          {TARGET_MODE_LABELS[move.target]}
-        </span>
-      </span>
-      {summary && <span className="active-item-effect">{summary}</span>}
-      <span className="active-item-facts">
-        {power && (
-          <span className="active-item-fact">
-            <strong>{power.value}</strong>
-            <span>{power.word}</span>
-          </span>
-        )}
-        <span className="active-item-fact">
-          <strong>
-            <StatGlyph stat="speed" tone="inherit" className="active-item-fact-glyph" />
-            {item.active.speed}
-          </strong>
-          <span>Speed</span>
-        </span>
-        <span className="active-item-fact">
-          <strong>
-            <StatGlyph stat="manaPool" tone="inherit" className="active-item-fact-glyph" />
-            {item.active.chargeCost}
-          </strong>
-          <span>Mana to fill</span>
-        </span>
-      </span>
+    <span className="active-item-face">
+      <ItemMoveRow item={{ itemId: item.id, chargeCost: item.active.chargeCost, speed: item.active.speed }} move={move} />
+      <span className="active-item-note">Ready after its hero spends {item.active.chargeCost} Mana. Used free, beside the hero's move.</span>
     </span>
   );
 }

@@ -1,11 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { CombatItem } from '../../engine/state';
-import type { MoveDefinition } from '../../engine/content';
 import { equipment } from '../../data/equipment';
-import { EquipmentIcon, RARITY_COLOR_VARS } from '../shared/EquipmentBox';
-import { StatGlyph } from '../shared/StatBars';
-import { ElementGlyph } from '../shared/elementIcons';
-import { getTypeColorRgb } from './typeColors';
+import { EquipmentIcon, RARITY_COLOR_VARS, RARITY_LABELS } from '../shared/EquipmentBox';
+import { StatGlyph } from '../shared/statIcons';
 import './activeItems.css';
 
 const RING_R = 11;
@@ -42,87 +39,76 @@ export function ItemChargeRing({ item, className }: { item: CombatItem; classNam
 }
 
 /**
- * The console's fourth key: the commanding hero's item. Its coin is the meter, filling as the hero
- * spends Mana; full, it lights and is pressed to aim the item this round beside the hero's own
- * action, and pressed again it is put back. Short of full, a press reads the move.
+ * The console's fourth key, a coin like its neighbours: the item's silhouette, ringed by its meter.
+ * A press opens the item's move in place of the hero's own; full, the move there is what aims it.
  */
 export function ItemKey({
   item,
-  move,
   armed,
-  blocked,
+  open,
   unguided,
-  onFire,
-  onInspect,
+  onToggle,
 }: {
   item: CombatItem | undefined;
-  move: MoveDefinition | undefined;
   armed: boolean;
-  /** Full, but nothing it could aim at. */
-  blocked: boolean;
+  /** The item's move is showing in place of the hero's. */
+  open: boolean;
   unguided: boolean;
-  onFire: () => void;
-  onInspect: () => void;
+  onToggle: () => void;
 }) {
-  if (!item || !move) {
-    return (
-      <button className="bottom-action item-key is-empty" disabled aria-label="No item">
-        <span className="item-key-coin" aria-hidden="true" />
-        <span className="item-key-words">
-          <span className="item-key-move">No item</span>
-        </span>
-      </button>
-    );
-  }
+  const def = item ? equipment[item.itemId] : undefined;
+  const fraction = item ? fractionOf(item) : 0;
+  const full = fraction >= 1;
+  return (
+    <button
+      className={['bottom-action', 'bottom-action-primary', 'bottom-action-bag', 'item-key', full ? 'is-full' : 'is-charging', armed ? 'is-armed' : '', open ? 'selected' : '', unguided ? 'is-unguided' : '']
+        .filter(Boolean)
+        .join(' ')}
+      style={{ '--item-fill': fraction, '--rarity-color': def ? RARITY_COLOR_VARS[def.rarity] : 'var(--tier-common)' } as CSSProperties}
+      disabled={!item}
+      onClick={onToggle}
+      aria-pressed={open}
+      aria-label={item ? `${def?.name ?? 'Item'}, ${armed ? 'used this round' : full ? 'ready' : `${item.charge} of ${item.chargeCost} charged`}` : 'No item'}
+    >
+      <span className="item-key-ring" aria-hidden="true">
+        <span className="bottom-action-glyph">{def ? <EquipmentIcon item={def} className="item-key-icon" /> : null}</span>
+      </span>
+      {armed ? 'Using' : full ? 'Ready' : 'Item'}
+    </button>
+  );
+}
+
+/** Under the item's move in the console: the item itself, how full it is, and when it acts. */
+export function ItemPanel({ item, holderName }: { item: CombatItem; holderName: string }) {
   const def = equipment[item.itemId];
   const fraction = fractionOf(item);
   const full = fraction >= 1;
-  const ready = full && !blocked;
   return (
-    <button
-      className={['bottom-action', 'item-key', full ? 'is-full' : 'is-charging', armed ? 'selected' : '', blocked ? 'is-blocked' : '', unguided ? 'is-unguided' : '']
-        .filter(Boolean)
-        .join(' ')}
-      style={
-        {
-          '--item-fill': fraction,
-          '--rarity-color': def ? RARITY_COLOR_VARS[def.rarity] : 'var(--tier-common)',
-          '--move-type-rgb': getTypeColorRgb(move.type),
-        } as CSSProperties
-      }
-      onClick={ready ? onFire : onInspect}
-      data-sfx={ready ? 'ui.select' : undefined}
-      aria-pressed={armed}
-      aria-label={`${def?.name ?? 'Item'}: ${move.name}, Speed ${item.speed}, ${armed ? 'fires this round' : full ? 'ready' : `${item.charge} of ${item.chargeCost} charged`}`}
+    <div
+      className={`item-panel${full ? ' is-full' : ''}`}
+      style={{ '--item-fill': fraction, '--rarity-color': def ? RARITY_COLOR_VARS[def.rarity] : 'var(--tier-common)' } as CSSProperties}
     >
-      <span className="item-key-coin" aria-hidden="true">
-        <span className="item-key-coin-face">
-          <EquipmentIcon item={def ?? null} className="item-key-icon" />
+      <span className="item-panel-art" aria-hidden="true">
+        <span className="item-panel-glow" />
+        {def && <EquipmentIcon item={def} className="item-panel-icon" />}
+      </span>
+      <span className="item-panel-body">
+        <span className="item-panel-title">
+          <span className="item-panel-name">{def?.name ?? 'Item'}</span>
+          {def && <span className="item-panel-rarity">{RARITY_LABELS[def.rarity]}</span>}
+        </span>
+        <span className="item-panel-meter" role="img" aria-label={`${Math.min(item.charge, item.chargeCost)} of ${item.chargeCost} Mana spent`}>
+          <span className="item-panel-meter-fill" />
+          <span className="item-panel-meter-text">{full ? 'Ready to use' : `${item.charge} / ${item.chargeCost} Mana spent`}</span>
+        </span>
+        <span className="item-panel-facts">
+          <span className="item-panel-speed">
+            <StatGlyph stat="speed" tone="inherit" className="item-panel-speed-glyph" />
+            Speed {item.speed}
+          </span>
+          <span className="item-panel-free">{full ? `Free, on top of ${holderName}'s move` : `Fills as ${holderName} spends Mana`}</span>
         </span>
       </span>
-      <span className="item-key-words">
-        <span className="item-key-move">
-          <ElementGlyph type={move.type} className="item-key-move-glyph" />
-          {move.name}
-        </span>
-        <span className="item-key-state">
-          {armed ? (
-            'Fires this round'
-          ) : full ? (
-            'Ready!'
-          ) : (
-            <span className="item-key-count">
-              {item.charge}/{item.chargeCost}
-            </span>
-          )}
-          {!armed && (
-            <span className="item-key-speed">
-              <StatGlyph stat="speed" tone="inherit" className="item-key-speed-glyph" />
-              Speed {item.speed}
-            </span>
-          )}
-        </span>
-      </span>
-    </button>
+    </div>
   );
 }

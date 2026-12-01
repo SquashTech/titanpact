@@ -37,7 +37,9 @@ import { resolveRound } from '../../engine/combat/resolveRound';
 import { DEFAULT_PACT_CLOCK, PACT_WARNING_ROUNDS, pactFractionFor, pactRoundOf } from '../../engine/combat/pactClock';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
 import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
-import { ItemChargeRing, ItemKey } from './ItemCharge';
+import { ItemKey, ItemPanel } from './ItemCharge';
+import { ItemMoveRow } from '../shared/ItemMoveRow';
+import { EquipmentIcon, RARITY_COLOR_VARS } from '../shared/EquipmentBox';
 import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
 import { EnemyPips } from './EnemyPips';
 import { sensedDanger } from './dangerSense';
@@ -57,7 +59,7 @@ import type { RunState, RosterEntry } from '../../run/state';
 import type { MapNodeType } from '../../run/map';
 import { matchFightTip, type FightTipContext } from '../../run/tips';
 import { FIGHT_TIPS, SCREEN_TIPS } from '../../data/tips';
-import { LeadFormation, LeadSpot, LEAD_COUNT, type LeadPickHero } from './LeadPickPanel';
+import { LeadFormation, LeadPlacedCard, LeadSpot, LEAD_COUNT, type LeadPickHero } from './LeadPickPanel';
 import { TipOverlay } from '../run/TipOverlay';
 import { TitanRiseScreen } from '../run/TitanRiseScreen';
 import { overlayHost } from '../shared/overlayHost';
@@ -284,19 +286,21 @@ function ActionStrip({
   itemId?: string;
 }) {
   return (
-    <div className={`combat-banner-declare${enemy ? ' is-enemy' : ' is-ally'}`}>
-      <HeroPortrait heroId={combatant.heroId} pathId={combatant.formPathId} className="combat-banner-declare-portrait" />
+    <div className={`combat-banner-declare${enemy ? ' is-enemy' : ' is-ally'}${itemId ? ' is-item' : ''}`}>
+      {itemId && equipment[itemId] ? (
+        // The item is the source: its art where the hero stands, the hero a badge on it.
+        <span className="combat-banner-declare-item-art" style={{ '--rarity-color': RARITY_COLOR_VARS[equipment[itemId].rarity] } as CSSProperties}>
+          <EquipmentIcon item={equipment[itemId]} className="combat-banner-declare-item-icon" />
+          <HeroPortrait heroId={combatant.heroId} pathId={combatant.formPathId} className="combat-banner-declare-item-holder" />
+        </span>
+      ) : (
+        <HeroPortrait heroId={combatant.heroId} pathId={combatant.formPathId} className="combat-banner-declare-portrait" />
+      )}
       <div className="combat-banner-declare-body">
-        <span className="combat-banner-declare-name">{name}</span>
+        <span className="combat-banner-declare-name">{itemId && equipment[itemId] ? `${name}'s ${equipment[itemId].name}` : name}</span>
         <div className="combat-banner-declare-move">
           {itemId && combatant.item ? (
-            <span className="combat-banner-declare-item" style={{ '--move-type-rgb': getTypeColorRgb(move.type) } as CSSProperties}>
-              <ItemChargeRing item={{ ...combatant.item, itemId, charge: combatant.item.chargeCost }} />
-              <span className="item-strip-body">
-                <span className="item-strip-name">{equipment[itemId]?.name ?? itemId}</span>
-                <span className="item-strip-move">{move.name}</span>
-              </span>
-            </span>
+            <ItemMoveRow item={{ itemId, chargeCost: combatant.item.chargeCost, speed: combatant.item.speed }} move={move} caster={caster} />
           ) : (
             <MoveButtonReplica move={move} caster={caster} chargeHolder={combatant} />
           )}
@@ -699,6 +703,8 @@ export function FightScreen({
   const [selecting, setSelecting] = useState<{ combatantId: string; move: MoveDefinition; forItem?: true } | null>(null);
   /** Each hero whose item fires this round, and where it is aimed (null for a spread). */
   const [pendingItems, setPendingItems] = useState<Record<string, string | null>>({});
+  /** Whose item move is showing in place of its own moves, this round. */
+  const [itemViewKey, setItemViewKey] = useState<string | null>(null);
   /** Second stage of a switchesUserOut declaration: target chosen, now picking who comes in. Commits a move, not a switch. */
   const [pivoting, setPivoting] = useState<{ combatantId: string; move: MoveDefinition; declaredTarget: string | null } | null>(null);
   const [actionStep, setActionStep] = useState(0);
@@ -894,6 +900,8 @@ export function FightScreen({
   const awaitingCinematic = resolving && beat?.cinematic !== undefined;
   const stepIndex = canAct ? Math.min(actionStep, playerActiveAlive.length - 1) : 0;
   const actingId: string | null = canAct ? playerActiveAlive[stepIndex] : null;
+  const itemView = actingId !== null && itemViewKey === `${combat.round}:${actingId}`;
+  const setItemView = (open: boolean) => setItemViewKey(open && actingId !== null ? `${combat.round}:${actingId}` : null);
   const guide = story && actingId ? guidedAction(story, combat, actingId) : null;
   const storyCue = storyCues ? cueFor(storyCues, combat.round) : null;
 
@@ -1162,6 +1170,7 @@ export function FightScreen({
     if (selecting.forItem) {
       setPendingItems({ ...pendingItems, [selecting.combatantId]: targetId });
       setSelecting(null);
+      setItemView(false);
       return;
     }
     declareMove(selecting.combatantId, selecting.move, targetId);
@@ -1725,18 +1734,20 @@ export function FightScreen({
     const bench = combat.bench[side];
     if (side === PLAYER_SIDE && pickingLeads) {
       const picked = effectiveLeadPicks[slot];
-      if (!picked) return <LeadSpot key={`lead-${slot}`} entry={null} onToggle={handleToggleLead} />;
-      // Standing where it will fight, keyed as the placed card is, so Battle! changes nothing on screen.
+      // Set down on its spot as the card it was in the hand; Battle! turns it over into the figure.
       return (
-        <CombatantCard
-          key={picked}
-          hero={allCombatants[combat.combatants[picked].heroId]}
-          combatant={combat.combatants[picked]}
-          level={levelFor(picked)}
-          onInspect={() => handleToggleLead(picked)}
-          statCtx={statCtx}
-          dealIn={0}
-        />
+        <div className="lead-slot" key={`lead-${slot}`}>
+          {picked ? (
+            <LeadPlacedCard
+              key={picked}
+              entry={leadPickHero(picked)}
+              enemyTypes={enemyActiveAlive.map((id) => effectiveTypes(allCombatants[combat.combatants[id].heroId], combat.combatants[id]))}
+              onToggle={handleToggleLead}
+            />
+          ) : (
+            <LeadSpot entry={null} onToggle={handleToggleLead} />
+          )}
+        </div>
       );
     }
     if (side === PLAYER_SIDE && bench.length > 0 && !resolving && openReplacementSlots.length > 0) {
@@ -2170,7 +2181,7 @@ export function FightScreen({
                   isComplete={isPendingComplete}
                   label={hero.name}
                 />
-                {!canAffordAnyMove && (
+                {!itemView && !canAffordAnyMove && (
                   <div className="move-list is-rest-only" key={`${id}-moves`}>
                     <button
                       className={`move-button rest-move${pending[id]?.kind === 'rest' ? ' selected' : ''}`}
@@ -2188,7 +2199,28 @@ export function FightScreen({
                     </button>
                   </div>
                 )}
-                {canAffordAnyMove && (
+                {itemView && combatant.item && (() => {
+                  const item = combatant.item;
+                  const move = moveForHero(moves[item.moveId], hero);
+                  const full = item.charge >= item.chargeCost;
+                  const usable = full && !guide && hasLegalTarget(move, id);
+                  return (
+                    <div className="move-list is-item-view" key={`${id}-item`}>
+                      <ItemMoveRow
+                        item={item}
+                        move={withoutCrit(move, combat.fixedRolls)}
+                        caster={caster}
+                        seats={move.kind === 'damage' ? combat.active[AI_SIDE].map((eid) => (eid && !combat.combatants[eid].fainted ? effectivenessAgainst(move, eid) : null)) : []}
+                        selected={id in pendingItems || (selecting?.combatantId === id && !!selecting.forItem)}
+                        unusable={!usable}
+                        onClick={() => (usable || id in pendingItems ? handleItemClick(id) : setMovePopup({ combatantId: id, move, item }))}
+                        onLongPress={() => setMovePopup({ combatantId: id, move, item })}
+                      />
+                      <ItemPanel item={item} holderName={hero.name} />
+                    </div>
+                  );
+                })()}
+                {!itemView && canAffordAnyMove && (
                 <div className={`move-list${kitOf(id).length < MOVE_CAP ? ' is-short-kit' : ''}`}>
                   {kitOf(id).map((moveId) => {
                     const move = moveForHero(moves[moveId], hero);
@@ -2295,8 +2327,8 @@ export function FightScreen({
           <>
           <button
             className="bottom-action bottom-action-primary bottom-action-back"
-            disabled={!(actingId !== null && (showingTargetPanel || stepIndex > 0))}
-            onClick={() => (showingTargetPanel ? setSelecting(null) : setActionStep(stepIndex - 1))}
+            disabled={!(actingId !== null && (showingTargetPanel || itemView || stepIndex > 0))}
+            onClick={() => (showingTargetPanel ? setSelecting(null) : itemView ? setItemView(false) : setActionStep(stepIndex - 1))}
           >
             <span className="bottom-action-glyph" aria-hidden="true">
               <ConsoleGlyph kind="back" />
@@ -2332,22 +2364,13 @@ export function FightScreen({
                 </span>
                 Rest
               </button>
-              {(() => {
-                const holder = actingId !== null ? combat.combatants[actingId] : undefined;
-                const item = holder?.item;
-                const move = item ? moveForHero(moves[item.moveId], allCombatants[holder!.heroId]) : undefined;
-                return (
-                  <ItemKey
-                    item={item}
-                    move={move}
-                    armed={actingId !== null && actingId in pendingItems}
-                    blocked={!!guide || !move || !hasLegalTarget(move, actingId!)}
-                    unguided={!!guide}
-                    onFire={() => handleItemClick(actingId!)}
-                    onInspect={() => move && setMovePopup({ combatantId: actingId!, move, item })}
-                  />
-                );
-              })()}
+              <ItemKey
+                item={actingId !== null ? combat.combatants[actingId].item : undefined}
+                armed={actingId !== null && actingId in pendingItems}
+                open={itemView}
+                unguided={!!guide}
+                onToggle={() => setItemView(!itemView)}
+              />
             </>
           )}
           </>

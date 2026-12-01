@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import type { MoveDefinition, StatKey } from '../../engine/content';
 import { statusApplicationsOf, STAT_ORDER } from '../../engine/content';
-import type { CombatItem, CombatState } from '../../engine/state';
+import type { CombatState } from '../../engine/state';
 import { effectiveManaCost, effectiveTypes, getEffectiveStat, getMaxMana, effectiveBasePower, hasStatus, resolveManaCost, moveForHero, moveForPrimaryType } from '../../engine/state';
 import { allCombatants } from '../../data/content';
 import { statuses } from '../../data/statuses';
@@ -32,6 +32,8 @@ import { Glyph, MoveName, MoveStrip, MoveStub, SeatArrow, TargetFigures, without
 import { IconText } from '../shared/IconText';
 import { typeChart } from '../../data/typechart';
 import { moveKeywords, type MoveKeywordId } from '../../data/keywords';
+import { ItemChargeRing } from './ItemCharge';
+import type { ItemMoveSource } from '../shared/ItemMoveRow';
 
 /** The live fight a move is inspected inside. Optional: the hero sheet, level-up and recruit preview have no combat to forecast against. */
 export interface MoveDossierContext {
@@ -177,8 +179,8 @@ interface CardProps {
   caster?: HealCaster;
   /** Payload rows keep their one-line claim and drop the rule sentence under it — for a screen that has to fit a decision beneath the card. */
   terse?: boolean;
-  /** The move is this seat's item: it costs no Mana, and its Speed and meter take the cost's place. */
-  item?: CombatItem;
+  /** The move is an item's: it costs no Mana, and its Speed and meter take the cost's place. */
+  item?: ItemMoveSource;
 }
 
 /** The move dossier: a live damage band, the priority bracket, and the mana left after casting. */
@@ -317,7 +319,7 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
       {/* The combat row itself, drawn as a band of the card; everything under it explains it. */}
       <div className="move-button has-stub move-dossier-row">
         <div className="move-row-top">
-          {item ? <span className="move-item-mark" aria-hidden="true">✦</span> : <ManaCost cost={liveCost} />}
+          {item ? <ItemChargeRing item={{ ...item, moveId: move.id, charge: item.charge ?? item.chargeCost }} className="item-cost-coin" /> : <ManaCost cost={liveCost} />}
           <span className="move-type-code" title={move.type}>
             <ElementGlyph type={move.type} />
           </span>
@@ -721,8 +723,8 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
             </span>
             <span className="move-detail-stat move-detail-stat-mana">
               <StatGlyph stat="manaPool" tone="inherit" />
-              <strong>{Math.min(item.charge, item.chargeCost)}</strong>
-              <span className="move-detail-unit">/ {item.chargeCost} Mana to fill</span>
+              <strong>{item.charge === undefined ? item.chargeCost : Math.min(item.charge, item.chargeCost)}</strong>
+              <span className="move-detail-unit">{item.charge === undefined ? 'Mana spent to fill' : `/ ${item.chargeCost} Mana to fill`}</span>
             </span>
           </>
         )}
@@ -760,7 +762,7 @@ export function MoveDetailOverlay({
   onClose,
 }: {
   move: MoveDefinition;
-  item?: CombatItem;
+  item?: ItemMoveSource;
   context?: MoveDossierContext;
   /** Who is casting, for screens that hold a hero but no live fight. Superseded by `context`. */
   caster?: HealCaster;
