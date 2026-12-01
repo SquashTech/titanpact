@@ -485,6 +485,7 @@ export function CombatantCard({
       style={dealIn !== undefined ? ({ ...typeStyle, '--deal-i': dealIn } as CSSProperties) : typeStyle}
       data-types={types.join(' ')}
       data-hero={hero.id}
+      data-combatant={combatant.combatantId}
       onClick={handleCardClick}
       role={canTarget || onInspect ? 'button' : undefined}
       data-sfx={canTarget ? 'ui.target' : undefined}

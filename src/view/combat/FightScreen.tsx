@@ -95,6 +95,7 @@ import { forecastMove, type MoveForecast } from './forecast';
 import { formatEvents, type LogLine } from './formatEvent';
 import { applyEventToState } from './applyEventToState';
 import { buildBeats, beatDwellMs, KO_HOLD_MS, type Beat, type BeatRider } from './buildBeats';
+import { MoveFxLayer } from './MoveFxLayer';
 import { openingBeat } from './openingBeats';
 import { AUTO_PLAY_CAST_MS, AUTO_PLAY_STEP_MS, readAutoPlayMode, writeAutoPlayMode, type AutoPlayMode } from './autoPlay';
 import { playBeatSfx } from '../../audio/beatSfx';
@@ -1937,6 +1938,7 @@ export function FightScreen({
           {renderActiveSlot(PLAYER_SIDE, 0)}
           {renderActiveSlot(PLAYER_SIDE, 1)}
         </div>
+        {resolving && beat && <MoveFxLayer key={`move-fx-${beatSeq}`} beat={beat} />}
         {pickingLeads && (
           <LeadFormation
             candidates={playerBench.map(leadPickHero)}

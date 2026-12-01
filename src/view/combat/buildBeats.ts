@@ -27,6 +27,7 @@ import { statusHeldText } from '../shared/statusFacts';
 import { cinematicEntranceFor, dramaticEntranceFor, type CinematicEntrance } from '../shared/entrances';
 import { WARDEN_ARRIVAL_LINE, isWardenCombatant } from '../../run/wardens';
 import { STAT_LABELS, moveKindGlyph, type MoveKindGlyphKind } from '../shared/moveKind';
+import { deliveryFor, type Delivery } from './moveFx';
 
 /**
  * How long a folded beat holds a knockout back (FightScreen), so the bar is seen to empty before
@@ -95,6 +96,8 @@ export interface BeatMove {
   enemy: boolean;
   /** Who it was aimed at, as declared. */
   targetIds: readonly string[];
+  /** How the move travels and lands (moveFx.ts, MoveFxLayer.tsx). */
+  fx?: { delivery: Delivery; type: string };
 }
 
 export interface BeatFlavor {
@@ -765,6 +768,7 @@ export function buildBeats(
           casterId: e.combatantId,
           enemy: !!actorSide && actorSide !== playerSide,
           targetIds: e.targetCombatantIds,
+          ...(move ? { fx: { delivery: deliveryFor(move), type: move.type } } : {}),
         };
         const itemName = itemId ? equipment[itemId]?.name ?? itemId : undefined;
         push(
