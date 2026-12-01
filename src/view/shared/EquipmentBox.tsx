@@ -15,6 +15,7 @@ import { ElementGlyph } from './elementIcons';
 import { getTypeColor } from '../combat/typeColors';
 import { PassiveText, passivePlainText } from './PassiveText';
 import { statusGrantText } from './statusFacts';
+import { ActiveItemFace, activeItemLine } from './ActiveItemFace';
 
 interface EquipmentIconProps {
   item: EquipmentDefinition | null;
@@ -112,7 +113,8 @@ export function itemSummaryLine(item: EquipmentDefinition): string {
   const forces = (item.grantsStatusIds ?? []).flatMap(({ statusId, magnitude }) =>
     statuses[statusId] ? [`${statuses[statusId].name} +${magnitude}`] : []
   );
-  const parts = [...stats, ...granted, ...forces];
+  const active = activeItemLine(item);
+  const parts = [...(active ? [active] : []), ...stats, ...granted, ...forces];
   return `${item.name} — ${RARITY_LABELS[item.rarity]}${parts.length > 0 ? `, ${parts.join(', ')}` : ''}`;
 }
 
@@ -246,6 +248,7 @@ export function ItemStatTiles({ item }: { item: EquipmentDefinition }) {
   const shown = even ? stats.filter(([stat]) => !EVEN_SPREAD.includes(stat)) : stats;
   const forces = item.grantsStatusIds ?? [];
   const granted = item.grantsPassiveIds ?? [];
+  if (item.active) return <ActiveItemFace item={item} />;
   return (
     <>
       <span className="item-tiles">
@@ -306,6 +309,7 @@ export function ItemEffectChips({ item, labelled }: { item: EquipmentDefinition;
   const stats = (Object.entries(item.statGrants) as [StatKey, number][]).filter(([, amount]) => amount);
   const forces = item.grantsStatusIds ?? [];
   const granted = item.grantsPassiveIds ?? [];
+  if (item.active) return <ActiveItemFace item={item} />;
   if (stats.length === 0 && forces.length === 0 && granted.length === 0) {
     return <span className="item-chip is-neutral">No effect</span>;
   }
@@ -391,9 +395,10 @@ export function EquipmentSlotGrid({ loadout, capacity, equipmentLookup, onInspec
 export function EquipmentEffectList({ item }: { item: EquipmentDefinition | null }) {
   const grantedPassives = item?.grantsPassiveIds ?? [];
   const grantedStatuses = item?.grantsStatusIds ?? [];
-  if (grantedPassives.length === 0 && grantedStatuses.length === 0) return null;
+  if (grantedPassives.length === 0 && grantedStatuses.length === 0 && !item?.active) return null;
   return (
     <div className="equip-spotlight-passives">
+      {item?.active && <ActiveItemFace item={item} />}
       {grantedPassives.map((passiveId) => {
         const def = passives[passiveId];
         if (!def) return null;

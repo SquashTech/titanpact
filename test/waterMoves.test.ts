@@ -7,6 +7,7 @@ import { createFightState } from './fixtures';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { signatureMoves } from '../src/data/signatures';
+import { itemMoves } from '../src/data/itemMoves';
 import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
@@ -64,7 +65,7 @@ function afflict(state: CombatState, combatantId: string, statusId: string, magn
 // --- The pool itself ---
 
 test('water: the authored slate is the fifteen designed moves, Riptide\'s Evolution move, its signature, the two Shield cards, the two 2026-09-15 additions, Nautilus\'s Ink Cloud, Pincer\'s Pinch, Downpour\'s rider and reader and its Mid setter, all Water-typed', () => {
-  const water = Object.values(moves).filter((m) => m.type === 'Water' && !signatureMoves[m.id]);
+  const water = Object.values(moves).filter((m) => m.type === 'Water' && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.deepStrictEqual(
     water.map((m) => m.id).sort(),
     [
@@ -77,7 +78,7 @@ test('water: the authored slate is the fifteen designed moves, Riptide\'s Evolut
 
 test('water: every "Spread" move in the design table targets both enemies, Ink Cloud\'s debuff with them, and no other Water move does', () => {
   const spread = Object.values(moves)
-    .filter((m) => m.type === 'Water' && !signatureMoves[m.id] && m.target === 'bothEnemies')
+    .filter((m) => m.type === 'Water' && !(signatureMoves[m.id] || itemMoves[m.id]) && m.target === 'bothEnemies')
     .map((m) => m.id)
     .sort();
   assert.deepStrictEqual(spread, ['deluge', 'inkCloud', 'maelstrom']);
@@ -85,7 +86,7 @@ test('water: every "Spread" move in the design table targets both enemies, Ink C
 
 test('water: no Water move applies a status the catalog does not define', () => {
   for (const move of Object.values(moves)) {
-    if (move.type !== 'Water' || signatureMoves[move.id]) continue;
+    if (move.type !== 'Water' || (signatureMoves[move.id] || itemMoves[move.id])) continue;
     for (const app of statusApplicationsOf(move)) {
       assert.ok(statuses[app.statusId], `${move.id} applies unknown status ${app.statusId}`);
     }
@@ -94,7 +95,7 @@ test('water: no Water move applies a status the catalog does not define', () => 
 
 test('water: the authored pool resolves entirely in priority bracket 0 — Water has no priority move', () => {
   for (const move of Object.values(moves)) {
-    if (move.type !== 'Water' || signatureMoves[move.id]) continue;
+    if (move.type !== 'Water' || (signatureMoves[move.id] || itemMoves[move.id])) continue;
     assert.strictEqual(move.priority, 0, `${move.id} should be priority 0`);
   }
 });

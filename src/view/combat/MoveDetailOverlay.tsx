@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import type { MoveDefinition, StatKey } from '../../engine/content';
 import { statusApplicationsOf, STAT_ORDER } from '../../engine/content';
-import type { CombatState } from '../../engine/state';
+import type { CombatItem, CombatState } from '../../engine/state';
 import { effectiveManaCost, effectiveTypes, getEffectiveStat, getMaxMana, effectiveBasePower, hasStatus, resolveManaCost, moveForHero, moveForPrimaryType } from '../../engine/state';
 import { allCombatants } from '../../data/content';
 import { statuses } from '../../data/statuses';
@@ -177,10 +177,12 @@ interface CardProps {
   caster?: HealCaster;
   /** Payload rows keep their one-line claim and drop the rule sentence under it — for a screen that has to fit a decision beneath the card. */
   terse?: boolean;
+  /** The move is this seat's item: it costs no Mana, and its Speed and meter take the cost's place. */
+  item?: CombatItem;
 }
 
 /** The move dossier: a live damage band, the priority bracket, and the mana left after casting. */
-export function MoveDetailCard({ move: authored, context, caster, terse }: CardProps) {
+export function MoveDetailCard({ move: authored, context, caster, terse, item }: CardProps) {
   const attacker = context ? context.combat.combatants[context.attackerId] : undefined;
   const attackerHero = attacker ? allCombatants[attacker.heroId] : undefined;
   // A Class move wears its holder's type (state.ts): the live attacker's, else the caster's.
@@ -315,7 +317,7 @@ export function MoveDetailCard({ move: authored, context, caster, terse }: CardP
       {/* The combat row itself, drawn as a band of the card; everything under it explains it. */}
       <div className="move-button has-stub move-dossier-row">
         <div className="move-row-top">
-          <ManaCost cost={liveCost} />
+          {item ? <span className="move-item-mark" aria-hidden="true">✦</span> : <ManaCost cost={liveCost} />}
           <span className="move-type-code" title={move.type}>
             <ElementGlyph type={move.type} />
           </span>
@@ -710,7 +712,21 @@ export function MoveDetailCard({ move: authored, context, caster, terse }: CardP
             <span className="move-detail-unit">{livePriority > 0 ? 'Strikes first' : 'Strikes last'}</span>
           </span>
         )}
-        {manaAfter !== null && manaPool !== null && (
+        {item && (
+          <>
+            <span className="move-detail-stat">
+              <StatGlyph stat="speed" tone="inherit" />
+              <strong>{item.speed}</strong>
+              <span className="move-detail-unit">Speed</span>
+            </span>
+            <span className="move-detail-stat move-detail-stat-mana">
+              <StatGlyph stat="manaPool" tone="inherit" />
+              <strong>{Math.min(item.charge, item.chargeCost)}</strong>
+              <span className="move-detail-unit">/ {item.chargeCost} Mana to fill</span>
+            </span>
+          </>
+        )}
+        {!item && manaAfter !== null && manaPool !== null && (
           <span className="move-detail-stat move-detail-stat-mana">
             <StatGlyph stat="manaPool" tone="inherit" />
             <strong>{Math.max(0, manaAfter)}</strong>
@@ -740,9 +756,11 @@ export function MoveDetailOverlay({
   move,
   context,
   caster,
+  item,
   onClose,
 }: {
   move: MoveDefinition;
+  item?: CombatItem;
   context?: MoveDossierContext;
   /** Who is casting, for screens that hold a hero but no live fight. Superseded by `context`. */
   caster?: HealCaster;
@@ -761,7 +779,7 @@ export function MoveDetailOverlay({
         style={{ borderTopColor: getTypeColor(move.type), '--move-type-rgb': getTypeColorRgb(move.type) } as CSSProperties}
         onClick={closeAndStop}
       >
-        <MoveDetailCard move={move} context={context} caster={caster} />
+        <MoveDetailCard move={move} context={context} caster={caster} item={item} />
         <div className="detail-close-hint">Tap anywhere to close</div>
       </div>
     </div>,

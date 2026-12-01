@@ -1,5 +1,5 @@
-/* Active items (docs/active-items.md): the meter ring on a fielded figure, the commanding hero's
-   item strip, its entry on the order track and its cast beat. */
+/* Active items (docs/active-items.md): the meter ring on a fielded figure, the console's item key,
+   its entry on the order track, its cast beat and the item's face off the field. */
 
 .item-charge-ring {
   position: relative;
@@ -87,39 +87,6 @@
   display: none;
 }
 
-/* The commanding hero's item, between the crest and the moves. */
-.item-strip {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex: none;
-  width: 100%;
-  min-height: 42px;
-  margin: 0 0 5px;
-  padding: 5px 12px 5px 7px;
-  border: 3px solid #2b2340;
-  border-radius: 14px;
-  background: #fbf3df;
-  color: #2b2340;
-  box-shadow: 0 3px 0 #2b2340;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.item-strip.is-full {
-  background: #ffd666;
-}
-
-.item-strip.selected {
-  background: rgb(var(--move-type-rgb));
-  color: #fff;
-}
-
-.item-strip.is-dim {
-  opacity: 0.45;
-}
-
 .item-strip-body {
   display: flex;
   flex-direction: column;
@@ -143,22 +110,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.item-strip.selected .item-strip-move {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.item-strip-state {
-  flex: none;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.item-strip.is-full:not(.selected) .item-strip-state {
-  text-transform: uppercase;
 }
 
 /* The order track: the item stands as its own frame, ringed in gold with a spark at its corner. */
@@ -205,4 +156,283 @@
     transform: scale(1);
     opacity: 1;
   }
+}
+
+/* The console's fourth key. Its coin is the meter: a pie of the item's rarity filling as the hero
+   spends Mana, a gold coin that bobs when full, ringed white once armed. Twice a coin's width, for
+   the move and its Speed. */
+.bottom-bar .bottom-action.item-key {
+  flex: 2.3 1 0;
+  flex-direction: row !important;
+  align-self: center;
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 56px;
+  padding: 4px 8px 4px 4px;
+  border: 3px solid #2b2340 !important;
+  border-radius: 30px !important;
+  background: #fffaf0 !important;
+  box-shadow: 0 3px 0 #2b2340 !important;
+  color: #2b2340 !important;
+  text-transform: none !important;
+  letter-spacing: 0;
+  transition: background 0.25s ease-out;
+}
+
+.bottom-bar .bottom-action.item-key.is-full {
+  background: #ffe07a !important;
+}
+
+.bottom-bar .bottom-action.item-key.selected {
+  background: rgb(var(--move-type-rgb)) !important;
+  color: #fff !important;
+}
+
+.bottom-bar .bottom-action.item-key.is-empty {
+  border-color: rgba(43, 35, 64, 0.3) !important;
+  box-shadow: 0 2px 0 rgba(43, 35, 64, 0.3) !important;
+  background: #efe6d2 !important;
+}
+
+.bottom-bar .bottom-action.item-key:not(:disabled):active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 #2b2340 !important;
+}
+
+.item-key-coin {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid #2b2340;
+  background: conic-gradient(var(--rarity-color) calc(var(--item-fill, 0) * 360deg), #e6dcc5 0);
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+
+.item-key-coin-face {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 0 0 2px #2b2340;
+  display: grid;
+  place-items: center;
+}
+
+.item-key-icon {
+  width: 19px;
+  height: 19px;
+  opacity: 0.6;
+}
+
+.item-key-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.1;
+  gap: 2px;
+}
+
+.item-key-move {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-key-move-glyph {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.item-key-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 900;
+  color: rgba(43, 35, 64, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.item-key-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.item-key-speed-glyph {
+  width: 11px;
+  height: 11px;
+}
+
+.item-key.is-full .item-key-coin {
+  background: #ffd23f;
+  animation: item-key-bob 1.4s ease-in-out infinite;
+}
+
+.item-key.is-full .item-key-icon {
+  opacity: 1;
+}
+
+.item-key.is-full .item-key-state {
+  color: #b5650a;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.item-key.is-full .item-key-speed {
+  text-transform: none;
+  letter-spacing: 0;
+  color: rgba(43, 35, 64, 0.7);
+}
+
+.item-key.selected .item-key-coin {
+  animation: none;
+}
+
+.item-key.selected .item-key-state,
+.item-key.selected .item-key-speed {
+  color: #fff;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.item-key.is-full.is-blocked .item-key-coin {
+  animation: none;
+  filter: saturate(0.4);
+}
+
+.item-key.is-empty .item-key-coin {
+  background: #d8cfbb;
+  border-color: rgba(43, 35, 64, 0.35);
+  box-shadow: 0 2px 0 rgba(43, 35, 64, 0.35);
+}
+
+.item-key.is-empty .item-key-move {
+  color: rgba(43, 35, 64, 0.4);
+  font-weight: 800;
+}
+
+@keyframes item-key-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    box-shadow: 0 0 0 0 rgba(255, 205, 90, 0);
+  }
+  50% {
+    transform: translateY(-2px);
+    box-shadow: 0 0 12px 4px rgba(255, 170, 40, 0.9);
+  }
+}
+
+/* The item's dossier: the star where a move's Mana gem would be. */
+.move-item-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #2b2340;
+  background: #ffd23f;
+  color: #2b2340;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+/* An active item off the field: its move, what it does, and the three numbers that price it. */
+.active-item-face {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+}
+
+.active-item-move {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  color: rgb(var(--move-type-rgb));
+}
+
+.active-item-move strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.active-item-move-glyph {
+  width: 14px;
+  height: 14px;
+}
+
+.active-item-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.active-item-effect {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.active-item-facts {
+  display: flex;
+  gap: 12px;
+}
+
+.active-item-fact {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.active-item-fact strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.active-item-fact > span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.active-item-fact-glyph {
+  width: 12px;
+  height: 12px;
+}
+
+/* With the item key in the row, the three coins keep a coin's width and the key takes the rest. */
+.bottom-bar:has(.item-key) > .bottom-action:not(.item-key) {
+  flex: 0 0 50px;
+}
+
+.bottom-bar .bottom-action.item-key {
+  flex: 1 1 auto;
 }

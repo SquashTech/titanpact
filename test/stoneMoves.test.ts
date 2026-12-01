@@ -8,6 +8,7 @@ import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { classMoves } from '../src/data/classes';
 import { signatureMoves } from '../src/data/signatures';
+import { itemMoves } from '../src/data/itemMoves';
 import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
@@ -371,7 +372,7 @@ test('stone: the target picker narrows to the taunt, so the player never aims wh
 
 test('stone: the slate sets one field — Bedrock, off Dig In — and authors no type-keyed status hook', () => {
   // If a status ever adds 'Stone' to triggerTypes, every number in this slate silently changes.
-  const stone = Object.values(moves).filter((m) => m.type === 'Stone' && !signatureMoves[m.id]);
+  const stone = Object.values(moves).filter((m) => m.type === 'Stone' && !(signatureMoves[m.id] || itemMoves[m.id]));
   // The designed fifteen, the two Evolution moves — Fang's Spire Claw and Crag's Titanic Crush —
   // Rampart, the Late Shield (docs/shield.md §3.5), the two 2026-09-15 additions, and Bedrock's rider
   // and reader (docs/status-ladders-and-fields.md §5).
@@ -385,7 +386,7 @@ test('stone: the slate sets one field — Bedrock, off Dig In — and authors no
 });
 
 test('stone: every retribution move authors no basePower, and every other damage move authors one', () => {
-  for (const move of Object.values(moves).filter((m) => m.type === 'Stone' && !signatureMoves[m.id])) {
+  for (const move of Object.values(moves).filter((m) => m.type === 'Stone' && !(signatureMoves[m.id] || itemMoves[m.id]))) {
     if (move.retributionPercent != null) {
       assert.strictEqual(move.kind, 'damage', `${move.id} deals damage, so it is a damage-kind move`);
       assert.strictEqual(move.basePower, undefined, `${move.id} has no BasePower — the counter IS its body`);
@@ -448,6 +449,7 @@ test('stone: no move is unreachable that was not already known to be', () => {
   // A patron move is reached through its patron's rung alone (src/data/patrons.ts).
   for (const id of Object.keys(patronMoves)) reachable.add(id);
   for (const id of Object.keys(signatureMoves)) reachable.add(id);
+  for (const id of Object.keys(itemMoves)) reachable.add(id);
   // An Evolution path reaches moves two ways: granted outright, or added to the level-up pool.
   for (const nodes of Object.values(progressionTable.evolutions)) {
     for (const node of nodes) {

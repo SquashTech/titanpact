@@ -11,7 +11,7 @@ import { kitForRound } from '../../run/metamorphic';
 import { MOVE_CAP } from '../../run/progression';
 import { fieldEffects } from '../../data/fieldEffects';
 import { relics } from '../../data/relics';
-import type { Combatant, CombatState, Side } from '../../engine/state';
+import type { Combatant, CombatItem, CombatState, Side } from '../../engine/state';
 import {
   activePartnerTypes,
   isLockedIn,
@@ -37,7 +37,7 @@ import { resolveRound } from '../../engine/combat/resolveRound';
 import { DEFAULT_PACT_CLOCK, PACT_WARNING_ROUNDS, pactFractionFor, pactRoundOf } from '../../engine/combat/pactClock';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
 import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
-import { ItemChargeRing, ItemStrip } from './ItemCharge';
+import { ItemChargeRing, ItemKey } from './ItemCharge';
 import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
 import { EnemyPips } from './EnemyPips';
 import { sensedDanger } from './dangerSense';
@@ -724,7 +724,7 @@ export function FightScreen({
   /** Per figure, the element last declared against it. Not cleared per beat: the effect times itself out, so a quick tap never cuts it short. */
   const [figureFx, setFigureFx] = useState<Record<string, FigureFx>>({});
   /** The move dossier, opened by holding a move row. Carries the holder: every number on the card is relative to the commanding hero. */
-  const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition } | null>(null);
+  const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; item?: CombatItem } | null>(null);
   const popupSeq = useRef(0);
   const beatQueue = useRef<Beat[]>([]);
   /** The beat last revealed, for the auto pace (startAutoPlay) — `beat` is a render behind inside a timer. */
@@ -2160,16 +2160,6 @@ export function FightScreen({
                   isComplete={isPendingComplete}
                   label={hero.name}
                 />
-                {combatant.item && (
-                  <ItemStrip
-                    item={combatant.item}
-                    move={moveForHero(moves[combatant.item.moveId], hero)}
-                    armed={id in pendingItems}
-                    dim={!!guide || !hasLegalTarget(moveForHero(moves[combatant.item.moveId], hero), id)}
-                    onFire={() => handleItemClick(id)}
-                    onInspect={() => setMovePopup({ combatantId: id, move: moveForHero(moves[combatant.item!.moveId], hero) })}
-                  />
-                )}
                 {!canAffordAnyMove && (
                   <div className="move-list is-rest-only" key={`${id}-moves`}>
                     <button
@@ -2332,6 +2322,22 @@ export function FightScreen({
                 </span>
                 Rest
               </button>
+              {(() => {
+                const holder = actingId !== null ? combat.combatants[actingId] : undefined;
+                const item = holder?.item;
+                const move = item ? moveForHero(moves[item.moveId], allCombatants[holder!.heroId]) : undefined;
+                return (
+                  <ItemKey
+                    item={item}
+                    move={move}
+                    armed={actingId !== null && actingId in pendingItems}
+                    blocked={!!guide || !move || !hasLegalTarget(move, actingId!)}
+                    unguided={!!guide}
+                    onFire={() => handleItemClick(actingId!)}
+                    onInspect={() => move && setMovePopup({ combatantId: actingId!, move, item })}
+                  />
+                );
+              })()}
             </>
           )}
           </>
@@ -2506,6 +2512,7 @@ export function FightScreen({
         <MoveDetailOverlay
           move={movePopup.move}
           context={{ combat, attackerId: movePopup.combatantId, defenderIds: enemyActiveAlive }}
+          item={movePopup.item}
           onClose={() => setMovePopup(null)}
         />
       )}

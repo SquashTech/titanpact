@@ -9,6 +9,7 @@ import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { passives } from '../src/data/passives';
 import { signatureMoves } from '../src/data/signatures';
+import { itemMoves } from '../src/data/itemMoves';
 import { classMoves } from '../src/data/classes';
 import { kitForRound, metamorphicPool } from '../src/run/metamorphic';
 import { pickAiAction, type AiContext } from '../src/run/ai';
@@ -75,7 +76,7 @@ test("motley's trick: in no event pool, and no face is ever another Trick, a sig
   assert.ok(!pool.has('motleysTrick'));
   for (const id of Object.keys(signatureMoves)) assert.ok(!pool.has(id), `signature ${id} can be a face`);
   for (const id of Object.keys(classMoves)) assert.ok(!pool.has(id), `class move ${id} can be a face`);
-  const owned = Object.keys(moves).filter((id) => signatureMoves[id] || classMoves[id] || patronMoves[id] || moves[id].metamorphic).length;
+  const owned = Object.keys(moves).filter((id) => (signatureMoves[id] || itemMoves[id]) || classMoves[id] || patronMoves[id] || moves[id].metamorphic).length;
   assert.strictEqual(pool.size, Object.keys(moves).length - owned, 'the pool is the catalog less what belongs to somebody, not a list');
 });
 

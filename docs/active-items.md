@@ -1,6 +1,6 @@
 # active-items.md — An item is a move you charge up
 
-> **DECIDED 2026-11-30, per user direction. Phases 1 (the engine) and 2 (the view) are IN.** Supersedes `docs/seats-and-copies.md` §3 (seats
+> **DECIDED 2026-11-30, per user direction. Phases 1 (the engine), 2 (the view) and 4 (the catalog, 2026-12-01) are IN; 3 is IN but for supply.** Supersedes `docs/seats-and-copies.md` §3 (seats
 > and items) and phase 6's catalog wherever they disagree. Until a phase below lands, the rule it
 > replaces stands.
 
@@ -157,6 +157,35 @@ right. Three things here make the choice real:
      offers after Act 1 are a replace.
 4. **The catalog, re-authored.** Actives by rarity on §4's table, every one a `MoveDefinition` on
    the shared vocabulary, plus the reactive exceptions. The stat sticks and charms are deleted.
+   - **IN (2026-12-01).** 60 items (`data/itemCatalog.ts`): 56 actives off one table
+     (`data/itemMoves.ts`, `ACTIVE_ITEM_ROWS`), four a type for the fourteen, a Common, a Rare, an
+     Epic and a Legendary or a Mythic (seven of each), plus the four reactive items, Heart Locket,
+     Moon Locket, Undying Ember and Phoenix Plume, with their stats taken off. No item grants a
+     stat or a Force. Power and charge are §4's table, a spread hit +15 / +20 charge; a support
+     item (heal, Shield, Renew, a field, a stage, Mana) is priced by the move it reuses at its
+     rarity's charge. Speed is the sprite's: a knife 100, boots 110, a maul 35, a shield 30. Ice
+     Shard alone carries priority +1. The moves are in no pool, never a Motley face nor an event's.
+   - **Shipped on precedent, FLAGGED:** **an item's hit swings with whichever of Attack and
+     Intelligence its holder's base line is higher in** (`MoveDefinition.categoryFollowsUser`,
+     resolved by `moveForHero` beside `typeFollowsUser`), so no typed item is a trap on half of its
+     type's heroes. §2 said "by category"; with one category a move, half of every type would hold
+     the wrong one. Say if an item should keep a fixed category instead.
+   - **The fight's fourth key** (where the Bag sat, per user direction): a pill twice a coin's
+     width at the end of the console row. Its coin is the meter, a pie in the item's rarity colour
+     around the item's silhouette; beside it the move's name in its type and, under it, `40/90`
+     and the Speed. Full, the pill turns gold, the coin bobs and the line reads *Ready!*; pressed,
+     it aims like a move; armed, the pill takes the move's type colour and reads *Fires this
+     round*. Short of full, or on a hero with nothing in its seat (*No item*, dark), a press reads
+     the move: the dossier draws a star where the Mana gem was, the item's Speed and its
+     `charge / cost` *Mana to fill*. The strip between the crest and the moves is gone; the ring at
+     each figure's foot stays. Off the field, an item's card (reward, ledger, counter, dossier)
+     draws `ActiveItemFace`: the move, what it does, its Power (or Heal or Shield), Speed and Mana
+     to fill.
+   - **Not done:** enemies now roll actives into `ENEMY_GEAR_BY_ACT`'s Act 4 seat, and the AI
+     never fires one (phase 5). The Forge and the enchant variants do not reach the new catalog;
+     the old family ladder stays in the lookup for old saves and the patrons. Supply is still
+     phase 3's. Measured in a browser fight: a Rare (80) Searing Cut on a level-10 Cinder took 148 of
+     a level-10 Fang's 200, so the table is worth a first look in play.
 5. **Enemies.** The Guardians' and the Herald's items, and the AI rule.
 6. **Measure, then play.** A sim pass for faults (stranded charge, an item never firing, the
    printed charge against the read one), directional only. Then a playtest.

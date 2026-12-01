@@ -7,6 +7,7 @@ import { heroes } from '../src/data/heroes';
 import { enemies } from '../src/data/enemies';
 import { moves, RANDOM_STAT_POOL } from '../src/data/moves';
 import { signatureMoves } from '../src/data/signatures';
+import { itemMoves } from '../src/data/itemMoves';
 import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
@@ -316,7 +317,7 @@ test('mech: the slate cashes the Conduct it plants and plants a Haunt it cannot 
   assert.ok(statuses.Conduct.triggerTypes?.includes('Mech'), 'Mech can no longer detonate Conduct');
   assert.ok(!statuses.Haunt.spreadTriggerTypes?.includes('Mech'), 'Mech can now spread Haunt');
 
-  const mechMoves = Object.values(moves).filter((m) => m.type === 'Mech' && !signatureMoves[m.id]);
+  const mechMoves = Object.values(moves).filter((m) => m.type === 'Mech' && !(signatureMoves[m.id] || itemMoves[m.id]));
   const allRiders = mechMoves.flatMap((m) => [...statusApplicationsOf(m), ...(m.randomStatusApplication ?? [])]);
   assert.strictEqual(allRiders.filter((a) => a.statusId === 'Conduct').length, 6, 'Conduct planters');
   // Its own read of the mark, beside Storm's four and Iron's one: Whirling Blades at half price.
@@ -326,7 +327,7 @@ test('mech: the slate cashes the Conduct it plants and plants a Haunt it cannot 
 });
 
 test("mech: the slate is fifteen rows with the authored shape, plus the four 2026-09-15 additions, Spark Plug, the three Charge kits and Patch's two Wisdom planters", () => {
-  const mechMoves = Object.values(moves).filter((m) => m.type === 'Mech' && !signatureMoves[m.id]);
+  const mechMoves = Object.values(moves).filter((m) => m.type === 'Mech' && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.strictEqual(mechMoves.length, 25, 'the authored slate is fifteen rows, plus four, plus the Early planter, plus Rocket Pod, Repair Kit and Battery Pack (docs/charges.md), plus Jumper Cable and Short Circuit');
 
   // Four magical rows, plus Patch's two planters that swing with Wisdom — pinned so it cannot silently grow.
@@ -408,7 +409,7 @@ test('mech: every authored Mech move has a holder', () => {
   for (const pool of Object.values(progressionTable.moveTiers)) for (const id of pool) held.add(id);
 
   const orphans = Object.values(moves)
-    .filter((m) => m.type === 'Mech' && !signatureMoves[m.id] && !held.has(m.id))
+    .filter((m) => m.type === 'Mech' && !(signatureMoves[m.id] || itemMoves[m.id]) && !held.has(m.id))
     .map((m) => m.id);
   assert.deepStrictEqual(orphans, [], `unreachable Mech moves: ${orphans.join(', ')}`);
 });

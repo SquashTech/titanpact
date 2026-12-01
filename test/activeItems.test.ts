@@ -195,3 +195,13 @@ test('active items: a swap leaves the meter with the seat', () => {
   assert.deepStrictEqual([seated.equipment, seated.itemCharge], [['testBlade'], 30]);
   assert.strictEqual(swapped.reserve.find((e) => e.rosterId === 'cinderKnight')!.itemCharge, 0);
 });
+
+test('active items: an item hit swings with whichever of Attack and Intelligence its holder is higher in', () => {
+  const { moveForHero } = require('../src/engine/state') as typeof import('../src/engine/state');
+  const lance = moves[equipment.harpoon.active!.moveId];
+  const physical = Object.values(heroes).find((h) => h.baseStats.attack > h.baseStats.intelligence)!;
+  const magical = Object.values(heroes).find((h) => h.baseStats.intelligence > h.baseStats.attack)!;
+  assert.strictEqual(moveForHero(lance, physical).category, 'physical');
+  assert.strictEqual(moveForHero(lance, magical).category, 'magical');
+  assert.strictEqual(moveForHero(strike, magical).category, strike.category, 'a hero move keeps its own');
+});

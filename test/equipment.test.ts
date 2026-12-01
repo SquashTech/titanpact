@@ -32,9 +32,11 @@ import {
 } from '../src/run/equipment';
 import { EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT, rollEquipmentDrops } from '../src/data/equipment';
 import { ITEM_CATALOG } from '../src/data/itemCatalog';
-import { fieldEffects } from '../src/data/fieldEffects';
+import { moves } from '../src/data/moves';
+import { ITEM_CHARGE, ITEM_POWER, SPREAD_CHARGE } from '../src/data/itemMoves';
 
-const catalog = Object.values(equipment);
+/** Everything priced by stats: the old ladder, the patrons' capstones. The catalog is priced by its move. */
+const catalog = Object.values(equipment).filter((item) => !ITEM_CATALOG.some((named) => named.id === item.id.split('.')[0]));
 const ACTS = [1, 2, 3, 4, 5];
 const STAT_KEYS = ['hp', 'attack', 'defense', 'intelligence', 'wisdom', 'speed', 'manaPool', 'mpRegen'] as const;
 
@@ -66,9 +68,9 @@ test('equipment: the old family ladder stays in the lookup, every family at ever
 
 // --- The catalog (docs/seats-and-copies.md §10 phase 6) ---
 
-test('equipment: the catalog is ~120 named items, each one name at one rarity, and it is the drop pool', () => {
+test('equipment: the catalog is ~60 named items, each one name at one rarity, and it is the drop pool', () => {
   assert.strictEqual(EQUIPMENT_DROP_POOL, ITEM_CATALOG);
-  assert.ok(ITEM_CATALOG.length >= 100 && ITEM_CATALOG.length <= 150, `${ITEM_CATALOG.length} items`);
+  assert.ok(ITEM_CATALOG.length >= 50 && ITEM_CATALOG.length <= 70, `${ITEM_CATALOG.length} items`);
   assert.strictEqual(new Set(ITEM_CATALOG.map((item) => item.id)).size, ITEM_CATALOG.length, 'two items share an id');
   assert.strictEqual(new Set(ITEM_CATALOG.map((item) => item.name)).size, ITEM_CATALOG.length, 'two items share a name');
   for (const item of ITEM_CATALOG) {
@@ -76,27 +78,36 @@ test('equipment: the catalog is ~120 named items, each one name at one rarity, a
     assert.strictEqual(item.enchantId, undefined, `${item.id} carries a rolled enchant`);
     assert.strictEqual(equipment[item.id], item, `${item.id} is not in the lookup`);
   }
-  for (const rarity of RARITY_ORDER) assert.ok(ITEM_CATALOG.filter((item) => item.rarity === rarity).length >= 10, `too few ${rarity}`);
+  for (const rarity of RARITY_ORDER) assert.ok(ITEM_CATALOG.filter((item) => item.rarity === rarity).length >= 7, `too few ${rarity}`);
 });
 
-test('equipment: an element lives on a typed item as Force, one charm a type, and a field Herald on its own type', () => {
-  const charms = ITEM_CATALOG.filter((item) => item.requiresType && item.grantsStatusIds?.length);
-  assert.strictEqual(charms.length, 14);
-  for (const charm of charms) {
-    assert.deepStrictEqual(charm.grantsStatusIds!.map((g) => g.statusId), [`${charm.requiresType}Force`], charm.id);
-    assert.strictEqual(ENCHANTMENTS[charm.look!], charm.requiresType, `${charm.id} wears another element`);
-  }
-  const heralds = ITEM_CATALOG.filter((item) => item.requiresType && !item.grantsStatusIds);
-  assert.strictEqual(heralds.length, Object.keys(fieldEffects).filter((id) => id !== 'witheringGaze').length);
-  for (const herald of heralds) {
-    const passive = passives[herald.grantsPassiveIds![0]];
-    const effect = passive.reactive?.effect;
-    assert.ok(effect?.kind === 'setFieldEffect', herald.id);
-    if (effect?.kind === 'setFieldEffect') assert.strictEqual(fieldEffects[effect.fieldEffectId].flavorType, herald.requiresType, herald.id);
-  }
-  // No % damage term rides on a type: the element is Force (per user direction).
+test('equipment: an item is a move, a charge and a Speed, with no stats; only the reactive four carry a passive instead', () => {
+  const reactive = ITEM_CATALOG.filter((item) => !item.active);
+  assert.deepStrictEqual(reactive.map((item) => item.id).sort(), ['heartLocket', 'moonLocket', 'phoenixPlume', 'undyingEmber']);
+  for (const item of reactive) assert.strictEqual(item.grantsPassiveIds?.length, 1, item.id);
   for (const item of ITEM_CATALOG) {
-    for (const id of item.grantsPassiveIds ?? []) assert.strictEqual(passives[id].damageModifier?.eventFieldEquals?.moveType, undefined, `${item.id} grants a typed %`);
+    assert.deepStrictEqual(item.statGrants, {}, `${item.id} grants a stat`);
+    assert.strictEqual(item.grantsStatusIds, undefined, `${item.id} grants a Force`);
+    if (!item.active) continue;
+    assert.strictEqual(item.grantsPassiveIds, undefined, `${item.id} is active and reactive`);
+    const move = moves[item.active.moveId];
+    assert.ok(move, `${item.id} fires no move`);
+    assert.strictEqual(move.manaCost, 0, item.id);
+    assert.strictEqual(move.type, item.requiresType, `${item.id} is offered on another type`);
+    assert.strictEqual(ENCHANTMENTS[item.look!], item.requiresType, `${item.id} wears another element`);
+    const spread = move.kind === 'damage' && move.target === 'bothEnemies';
+    assert.strictEqual(item.active.chargeCost, ITEM_CHARGE[item.rarity] + (spread ? SPREAD_CHARGE[item.rarity] : 0), `${item.id} charge`);
+    if (move.kind === 'damage') assert.strictEqual(move.basePower, ITEM_POWER[item.rarity], `${item.id} power`);
+    assert.ok(item.active.speed > 0, item.id);
+  }
+});
+
+test('equipment: every type but Ancient holds a Common, a Rare, an Epic and one of Legendary or Mythic', () => {
+  for (const type of Object.values(ENCHANTMENTS)) {
+    const held = ITEM_CATALOG.filter((item) => item.requiresType === type).map((item) => item.rarity).sort((x, y) => RARITY_ORDER.indexOf(x) - RARITY_ORDER.indexOf(y));
+    assert.strictEqual(held.length, 4, type);
+    assert.deepStrictEqual(held.slice(0, 3), ['common', 'rare', 'epic'], type);
+    assert.ok(held[3] === 'legendary' || held[3] === 'mythic', type);
   }
 });
 
@@ -109,7 +120,7 @@ test('equipment: a typed item is offered only while a held hero fields its type'
       assert.ok(!item.requiresType || item.requiresType === 'Fire', `${item.id} offered to a Fire-only party`);
     }
   }
-  assert.ok(Array.from({ length: 200 }, () => rollEquipmentDrops(3, weights, random, new Set(['Fire']))).flat().some((item) => item.id === 'kindledHeart'));
+  assert.ok(Array.from({ length: 200 }, () => rollEquipmentDrops(3, weights, random, new Set(['Fire']))).flat().some((item) => item.id === 'emberKnife'));
 });
 
 test("equipment: a rarity's odds are shared among its items, however many it holds", () => {

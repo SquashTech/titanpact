@@ -8,6 +8,7 @@ import type { MoveDefinition, PassiveDefinition, PassiveId } from '../engine/con
 import { resolveMetamorphicFaces, type CombatState } from '../engine/state';
 import { signatureMoves } from '../data/signatures';
 import { classMoves } from '../data/classes';
+import { itemMoves } from '../data/itemMoves';
 
 const poolCache = new WeakMap<Record<string, MoveDefinition>, readonly string[]>();
 
@@ -20,7 +21,7 @@ export function metamorphicPool(moves: Record<string, MoveDefinition>): readonly
   const cached = poolCache.get(moves);
   if (cached) return cached;
   const pool = Object.values(moves)
-    .filter((move) => !move.metamorphic && !signatureMoves[move.id] && !classMoves[move.id] && !patronMoves[move.id])
+    .filter((move) => !move.metamorphic && !signatureMoves[move.id] && !classMoves[move.id] && !patronMoves[move.id] && !itemMoves[move.id])
     .map((move) => move.id)
     .sort();
   poolCache.set(moves, pool);

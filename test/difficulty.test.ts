@@ -196,10 +196,10 @@ test('difficulty: a loadout hands every enemy its item and passives', () => {
 
 test('difficulty: an enemy wears gear that FITS it, and a contract keeps that piece (docs/gear-absorption.md §7)', () => {
   // The item suits the offensive stat the hero swings with, and a typed item is a type it fields.
-  assert.ok(itemFitsHero(equipment.ironSword, heroes.cinderKnight.baseStats), 'a physical hero fits a Sword');
-  assert.ok(!itemFitsHero(equipment.oakStaff, heroes.cinderKnight.baseStats), 'and not a Staff');
-  assert.ok(itemFitsHero(equipment.chainShirt, heroes.cinderKnight.baseStats), 'a defensive piece fits anyone');
-  assert.ok(itemFitsHero(equipment.tinBadge, heroes.cinderKnight.baseStats), 'a piece carrying both fits anyone');
+  assert.ok(itemFitsHero(equipment['sword.common'], heroes.cinderKnight.baseStats), 'a physical hero fits a Sword');
+  assert.ok(!itemFitsHero(equipment['staff.common'], heroes.cinderKnight.baseStats), 'and not a Staff');
+  assert.ok(itemFitsHero(equipment['plate.common'], heroes.cinderKnight.baseStats), 'a defensive piece fits anyone');
+  assert.ok(itemFitsHero(equipment['crest.common'], heroes.cinderKnight.baseStats), 'a piece carrying both fits anyone');
 
   const loadout = { gear: { common: 0, rare: 1, epic: 0, legendary: 0, mythic: 0 } } as const;
   for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {

@@ -221,7 +221,10 @@ export function hasAffordableMove(
  * other move, so it is safe to apply blindly.
  */
 export function moveForHero(move: MoveDefinition, hero: HeroDefinition): MoveDefinition {
-  return moveForPrimaryType(move, hero.types[0]);
+  const typed = moveForPrimaryType(move, hero.types[0]);
+  if (!move.categoryFollowsUser || !hero.baseStats) return typed;
+  const category = hero.baseStats.intelligence > hero.baseStats.attack ? 'magical' : 'physical';
+  return category === typed.category ? typed : { ...typed, category };
 }
 
 /** How many times a damaging move strikes for this combatant: its own `hitCount`, plus any held passive's `extraHits` on a tag the move carries. */

@@ -116,7 +116,7 @@ test('runProgress: a lift keeps the family and the enchant, and there is none ab
   assert.strictEqual(lift.targetId, 'spear.epic.blazing');
   assert.strictEqual(lift.targetRarity, 'epic');
   assert.strictEqual(liftTarget(shopRun([]), 'spear.mythic', equipment), null, 'nothing above Mythic');
-  assert.strictEqual(liftTarget(shopRun([]), 'worldbreaker', equipment), null, 'a Unique has no ladder');
+  assert.strictEqual(liftTarget(shopRun([]), 'moonfang', equipment), null, 'a Unique has no ladder');
 });
 
 test('runProgress: the Forge lifts a tier AND binds the picked element, free', () => {
@@ -150,5 +150,5 @@ test("runProgress: the act window caps the lift, not just drops", () => {
 });
 
 test('runProgress: the Forge binds a Unique even though it cannot lift it', () => {
-  assert.deepStrictEqual(forgeItem(shopRun(['worldbreaker']), SOCKET_0, 'feral', equipment).roster[0].equipment, ['worldbreaker.feral']);
+  assert.deepStrictEqual(forgeItem(shopRun(['moonfang']), SOCKET_0, 'feral', equipment).roster[0].equipment, ['moonfang.feral']);
 });

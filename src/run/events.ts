@@ -24,6 +24,7 @@ import { levelAfterEncounters, levelUpEntry } from './growth';
 import { lookupOf } from './deck';
 import { signatureMoves } from '../data/signatures';
 import { classMoves } from '../data/classes';
+import { itemMoves } from '../data/itemMoves';
 
 export class RunEventError extends Error {}
 
@@ -69,7 +70,7 @@ export function movePoolFor(filter: MovePoolFilter | undefined, moves: Record<st
   const needle = filter?.nameIncludes?.toLowerCase();
   return Object.values(moves)
     .filter((move) => {
-      if (signatureMoves[move.id] || classMoves[move.id] || patronMoves[move.id] || move.metamorphic) return false;
+      if (signatureMoves[move.id] || classMoves[move.id] || patronMoves[move.id] || itemMoves[move.id] || move.metamorphic) return false;
       if (needle && !move.name.toLowerCase().includes(needle)) return false;
       if (filter?.types && !filter.types.includes(move.type)) return false;
       if (filter?.kinds && !filter.kinds.includes(move.kind)) return false;

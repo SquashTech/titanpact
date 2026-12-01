@@ -7,6 +7,7 @@ import { heroes } from '../src/data/heroes';
 import { enemies } from '../src/data/enemies';
 import { moves } from '../src/data/moves';
 import { signatureMoves } from '../src/data/signatures';
+import { itemMoves } from '../src/data/itemMoves';
 import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
@@ -274,7 +275,7 @@ test('beast: Rampage bills a quarter of the damage it actually dealt back to its
 // --- The slate's own shape ---
 
 test('beast: the slate is fifteen moves plus the four 2026-09-15 additions, Primal Roar (2026-09-29) and Blood Moon\'s rider and reader, and every status it names exists', () => {
-  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !signatureMoves[m.id]);
+  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.strictEqual(beast.length, 22);
   for (const move of beast) {
     for (const app of statusApplicationsOf(move)) {
@@ -284,7 +285,7 @@ test('beast: the slate is fifteen moves plus the four 2026-09-15 additions, Prim
 });
 
 test('beast: seven rows plant Bleed, two cash it, and one move applies two statuses at once', () => {
-  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !signatureMoves[m.id]);
+  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]));
   const planters = beast.filter((m) => statusApplicationsOf(m).some((a) => a.statusId === 'Bleed'));
   assert.deepStrictEqual(planters.map((m) => m.id).sort(), ['bloodTrail', 'claw', 'gash', 'lacerate', 'primalRoar', 'rendingLeap', 'toxicFangs']);
 
@@ -297,7 +298,7 @@ test('beast: seven rows plant Bleed, two cash it, and one move applies two statu
 });
 
 test('beast: three rows read the partner, and none of them reads anything else', () => {
-  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !signatureMoves[m.id]);
+  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]));
   const pack = beast.filter(
     (m) =>
       m.conditionalPower?.requiresPartnerType != null ||
@@ -322,7 +323,7 @@ test('beast: no damage row carries a free type-keyed rider — Beast triggers no
 });
 
 test('beast: only positive bracket rows, two magical rows, one field (Blood Moon), and no heal, cleanse or debuff', () => {
-  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !signatureMoves[m.id]);
+  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.deepStrictEqual(beast.filter((m) => m.priority !== 0).map((m) => m.id).sort(), ['pounce', 'rendingLeap']);
   for (const move of beast) assert.ok(move.priority >= 0, `${move.id} swings slow — the type buys speed, never trades it`);
   assert.ok(moves.bloodTrail.conditionalPriority && moves.bloodTrail.conditionalPriority.bonus > 0, 'Blood Trail buys speed against a bleeding foe');
@@ -384,7 +385,7 @@ test('beast: every authored Beast move has a holder', () => {
   for (const pool of Object.values(progressionTable.moveTiers)) for (const id of pool) held.add(id);
 
   const orphans = Object.values(moves)
-    .filter((m) => m.type === 'Beast' && !signatureMoves[m.id] && !held.has(m.id))
+    .filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]) && !held.has(m.id))
     .map((m) => m.id);
   assert.deepStrictEqual(orphans, [], `unreachable Beast moves: ${orphans.join(', ')}`);
 });
