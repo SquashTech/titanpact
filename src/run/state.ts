@@ -110,11 +110,6 @@ export interface RosterEntry {
    */
   manaSpent: number;
   /**
-   * Mana spent toward the seat's active item (docs/active-items.md): carried across an act's
-   * fights, emptied at the act's end, moved with the seat's gear on a swap.
-   */
-  itemCharge?: number;
-  /**
    * Knocked out and still down (run/wounds.ts, 2026-09-17): a fight that KO'd the hero wrote it,
    * and until a Rest, the Camp's Mend or the act's end clears it the hero is not
    * fielded. Its own flag rather than `wounds >= max`, so a max that rises mid-act (a growth
@@ -281,8 +276,8 @@ export function seatFromReserve(run: RunState, reserveId: string, seatedId?: str
   }
   const outgoing = run.roster.find((r) => r.rosterId === seatedId);
   if (!outgoing) throw new Error(`${seatedId} is not seated`);
-  const seated = { ...incoming, equipment: outgoing.equipment, itemCharge: outgoing.itemCharge ?? 0 };
-  const benched = { ...outgoing, equipment: [], itemCharge: 0 };
+  const seated = { ...incoming, equipment: outgoing.equipment };
+  const benched = { ...outgoing, equipment: [] };
   return {
     ...run,
     roster: run.roster.map((r) => (r.rosterId === seatedId ? seated : r)),
@@ -296,7 +291,7 @@ export function sendToReserve(run: RunState, rosterId: string): RunState {
   if (!entry) throw new Error(`${rosterId} is not seated`);
   if (run.roster.length <= MIN_SEATED) throw new Error(`At least ${MIN_SEATED} heroes stay seated`);
   const openSeats = entry.equipment.length > 0 ? [...(run.openSeats ?? []), entry.equipment] : (run.openSeats ?? []);
-  return { ...run, roster: run.roster.filter((r) => r.rosterId !== rosterId), reserve: [...run.reserve, { ...entry, equipment: [], itemCharge: 0 }], openSeats };
+  return { ...run, roster: run.roster.filter((r) => r.rosterId !== rosterId), reserve: [...run.reserve, { ...entry, equipment: [] }], openSeats };
 }
 
 /** Dismissed for good. Only from the reserve, which holds no items. */

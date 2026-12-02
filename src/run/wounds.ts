@@ -68,7 +68,7 @@ export function standingRoster(roster: readonly RosterEntry[]): RosterEntry[] {
  * keep what they had.
  */
 export function recordWounds(run: RunState, state: CombatState, side: Side, heroes: HeroLookup): RunState {
-  const after = new Map<string, Pick<RosterEntry, 'wounds' | 'manaSpent' | 'down' | 'blessed' | 'itemCharge'>>();
+  const after = new Map<string, Pick<RosterEntry, 'wounds' | 'manaSpent' | 'down' | 'blessed'>>();
   for (const combatant of Object.values(state.combatants)) {
     if (combatant.side !== side) continue;
     const baseline = { ...combatant, statModifiers: {} };
@@ -80,7 +80,6 @@ export function recordWounds(run: RunState, state: CombatState, side: Side, hero
       manaSpent: Math.max(0, maxMana - combatant.currentMana),
       down,
       blessed: combatant.blessed === true,
-      ...(combatant.item ? { itemCharge: combatant.item.charge } : {}),
     });
   }
   return {

@@ -1,11 +1,11 @@
-// The item catalog (docs/active-items.md phase 4): an item is a move, a charge cost and a Speed
+// The item catalog (docs/active-items.md phase 4): an item is a move, a Spark cost and a Speed
 // (data/itemMoves.ts), typed, and offered only while a held hero fields its type. The reactive
 // exceptions fire on their own and carry a passive instead. No item grants a stat. `kind` is the
 // sprite it draws with; `look` tints it to its element.
 
 import type { EquipmentDefinition, EnchantmentId, EquipmentRarity } from '../run/equipment';
 import { ENCHANTMENTS } from '../run/equipment';
-import { ACTIVE_ITEM_ROWS, chargeCostFor, itemMoveIdFor, speedFor } from './itemMoves';
+import { ACTIVE_ITEM_ROWS, itemMoveIdFor, sparkCostFor, speedFor } from './itemMoves';
 
 const LOOK_FOR_TYPE = Object.fromEntries(Object.entries(ENCHANTMENTS).map(([look, type]) => [type, look])) as Record<string, EnchantmentId>;
 
@@ -19,7 +19,7 @@ const actives: EquipmentDefinition[] = ACTIVE_ITEM_ROWS.map((row) => ({
   requiresType: row.type,
   active: {
     moveId: itemMoveIdFor(row.itemId),
-    chargeCost: chargeCostFor(row),
+    sparkCost: sparkCostFor(row),
     speed: speedFor(row),
     ...(row.extra?.priority ? { priority: row.extra.priority } : {}),
   },

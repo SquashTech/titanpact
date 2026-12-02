@@ -446,13 +446,13 @@ export function pickAiAction(state: CombatState, combatantId: string, ctx: AiCon
 const ITEM_HEAL_BELOW = 0.5;
 
 /**
- * An enemy's item (docs/active-items.md §4): fired the round it is full, a bonus action beside the
+ * An enemy's item (docs/active-items.md §4): fired the round its side holds the Spark (docs/spark.md), a bonus action beside the
  * holder's own, aimed as the holder would aim the move. A heal waits for an ally under half HP, and
  * an item that would do nothing on the board waits too. Null when it holds.
  */
 export function pickAiItemAction(state: CombatState, combatantId: string, ctx: AiContext): ItemAction | null {
   const combatant = state.combatants[combatantId];
-  if (!combatant || combatant.fainted || !itemReady(combatant) || !state.active[combatant.side].includes(combatantId)) return null;
+  if (!combatant || combatant.fainted || !itemReady(state, combatant) || !state.active[combatant.side].includes(combatantId)) return null;
   const authored = ctx.moves[combatant.item!.moveId];
   if (!authored) return null;
   const move = moveForHero(authored, ctx.heroes[combatant.heroId]);

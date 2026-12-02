@@ -295,7 +295,7 @@ const ACTION_EVENTS: ReadonlySet<CombatEvent['type']> = new Set([
   'MoveDeclared',
   'MoveUsed',
   'ItemUsed',
-  'ItemChargeChanged',
+  'SparkChanged',
   'ManaChanged',
   'ManaGranted',
   'DamageDealt',
@@ -752,7 +752,7 @@ export function buildBeats(
           applied.push(events[i++]);
         }
         if (events[i]?.type === 'ManaChanged') applied.push(events[i++]);
-        if (events[i]?.type === 'ItemChargeChanged') applied.push(events[i++]);
+        if (events[i]?.type === 'SparkChanged') applied.push(events[i++]);
 
         const actorHero = heroes[combatants[e.combatantId]?.heroId];
         const move = actorHero ? moveForHero(moves[e.moveId], actorHero) : moves[e.moveId];

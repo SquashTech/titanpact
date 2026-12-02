@@ -132,7 +132,7 @@ export interface FightRecord {
   playerTurns: number;
   playerRests: number;
   playerSwitches: number;
-  itemsFired: { player: number; enemy: number };
+  itemsFired: { player: number; enemy: number; playerSpark: number };
   itemFiresById: Record<string, number>;
   itemHeldById: Record<string, number>;
   lockedIn: boolean;

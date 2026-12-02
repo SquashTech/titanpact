@@ -1,15 +1,15 @@
-// The active items (docs/active-items.md): every one a move, a charge cost and a Speed, and nothing
-// else. Power and charge by rarity are §4's first-pass table; a spread pays its usual uplift in
-// charge. A hit swings with the stat its sprite does: a blade with Attack, a staff with Intelligence.
+// The active items (docs/active-items.md): every one a move, a Spark cost (docs/spark.md) and a
+// Speed, and nothing else. Power and Spark by rarity are first-pass tables; a spread hit pays one
+// Spark more. A hit swings with the stat its sprite does: a blade with Attack, a staff with Intelligence.
 // The moves live in no pool: an item is their only source.
 
 import type { MoveDefinition, TargetMode, TypeId } from '../engine/content';
 import type { EquipmentFamilyId, EquipmentRarity } from '../run/equipment';
 
 export const ITEM_POWER: Record<EquipmentRarity, number> = { common: 60, rare: 80, epic: 100, legendary: 130, mythic: 160 };
-export const ITEM_CHARGE: Record<EquipmentRarity, number> = { common: 60, rare: 90, epic: 120, legendary: 150, mythic: 200 };
-/** What a spread costs over a single target, in charge: +15 below Epic, +20 from it. */
-export const SPREAD_CHARGE: Record<EquipmentRarity, number> = { common: 15, rare: 15, epic: 20, legendary: 20, mythic: 20 };
+export const ITEM_SPARK: Record<EquipmentRarity, number> = { common: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
+/** What a spread hit costs over a single target, in Spark. */
+export const SPREAD_SPARK = 1;
 
 /** Each sprite's Speed: a knife cuts in early, a maul lands last. */
 const SPEED_BY_KIND: Record<EquipmentFamilyId, number> = {
@@ -35,6 +35,8 @@ export interface ActiveItemRow {
   moveName: string;
   target: TargetMode;
   extra?: Extra;
+  /** Its own Spark cost, off the rarity table: a cheap, quick item. */
+  spark?: number;
 }
 
 const C = 'common', R = 'rare', E = 'epic', L = 'legendary', M = 'mythic';
@@ -137,9 +139,11 @@ const SPREAD: readonly TargetMode[] = ['bothEnemies', 'allOthers'];
 
 export const itemMoveIdFor = (itemId: string) => `item${itemId[0].toUpperCase()}${itemId.slice(1)}`;
 
-export function chargeCostFor(row: ActiveItemRow): number {
+/** The row's own Spark if it names one (a cheap, quick item), else its rarity's, a spread hit one more. */
+export function sparkCostFor(row: ActiveItemRow): number {
+  if (row.spark !== undefined) return row.spark;
   const kind = row.extra?.kind ?? 'damage';
-  return ITEM_CHARGE[row.rarity] + (kind === 'damage' && SPREAD.includes(row.target) ? SPREAD_CHARGE[row.rarity] : 0);
+  return ITEM_SPARK[row.rarity] + (kind === 'damage' && SPREAD.includes(row.target) ? SPREAD_SPARK : 0);
 }
 
 export const speedFor = (row: ActiveItemRow) => SPEED_BY_KIND[row.kind];

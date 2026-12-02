@@ -517,12 +517,12 @@ export interface MetamorphicRule {
   anyTier?: true;
 }
 
-/** An item fired as a bonus action once its meter fills from Mana its holder spends (docs/active-items.md). */
+/** An item fired as a bonus action for its Spark, the side's pool (docs/spark.md). */
 export interface ActiveItem {
   /** The move it casts, on the locked formula off the holder's stats. */
   moveId: string;
-  /** Mana the holder must spend to fill the meter. */
-  chargeCost: number;
+  /** Spark it costs to fire. */
+  sparkCost: number;
   /** Its own place in the turn order, in place of the holder's Speed. */
   speed: number;
   /** Its bracket; 0 unless authored. */

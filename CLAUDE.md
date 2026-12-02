@@ -381,6 +381,11 @@ don't silently override it.
 > healing is a Rest or rotation, and the reserve stays wounded. Its §5 lists what it reverses
 > (gold's deletion, the Camp, one node one reward for fights).
 
+> **Items fire on SPARK: `docs/spark.md`** (2026-12-02, per user direction; phase 1 BUILT). One pool a side,
+> 50 Mana spent by anyone = 1 Spark, hold 8, zero at every fight's start; an item costs 1–5 Spark by
+> rarity. It replaces the per-item meter and its carry across the act below. The Pact Clock comes
+> out once its replacement lands (§3).
+
 > **Items go ACTIVE: `docs/active-items.md`** (2026-11-30, per user direction; DECIDED, phases 1–5 IN; supply FRONT-LOADED 2026-12-01: a Treasure in every reward row and an item on the Mend door through Act 2, the Hoard one of three).
 > An item is a move, a charge cost and a Speed — no stats; its meter fills from Mana its holder
 > spends, carries across an act, and fires free as a bonus action on its own place in the turn order.

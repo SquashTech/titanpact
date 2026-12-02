@@ -499,3 +499,115 @@
 .combat-banner-declare.is-item .item-move-row .item-cost-coin {
   animation: none;
 }
+
+/* --- Spark (docs/spark.md): the team's pool, and what each item costs of it. --- */
+
+.spark-mark {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  fill: rgba(43, 35, 64, 0.18);
+  stroke: #2b2340;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.spark-mark.is-lit {
+  fill: #ffc93c;
+}
+
+.spark-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+}
+
+.spark-cost .spark-mark {
+  width: 11px;
+  height: 11px;
+}
+
+/* The pool on the console's top edge: one star a Spark, the next one filling from the bottom. */
+.console-spark {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  z-index: 6;
+  transform: translateX(-50%);
+}
+
+.spark-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border: 2.5px solid #2b2340;
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #2b2340;
+  pointer-events: none;
+}
+
+.spark-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+
+.spark-slot .spark-mark {
+  width: 14px;
+  height: 14px;
+}
+
+.spark-slot.is-lit .spark-mark {
+  animation: spark-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+/* The Spark being earned: lit up from the bottom by the Mana spent toward it. */
+.spark-slot.is-filling::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #ffc93c;
+  clip-path: polygon(50% 5%, 61% 39%, 95% 50%, 61% 61%, 50% 95%, 39% 61%, 5% 50%, 39% 39%);
+  -webkit-mask: linear-gradient(0deg, #000 calc(var(--spark-fill, 0) * 100%), transparent calc(var(--spark-fill, 0) * 100%));
+  mask: linear-gradient(0deg, #000 calc(var(--spark-fill, 0) * 100%), transparent calc(var(--spark-fill, 0) * 100%));
+  opacity: 0.75;
+}
+
+@keyframes spark-pop {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.item-panel-cost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #2b2340;
+}
+
+.item-panel-cost .spark-mark {
+  width: 15px;
+  height: 15px;
+}
+
+.item-move-spark {
+  margin-left: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark-slot.is-lit .spark-mark {
+    animation: none;
+  }
+}

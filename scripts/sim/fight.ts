@@ -118,7 +118,7 @@ export interface FightOutcome {
   playerRests: number;
   playerSwitches: number;
   /** Items that resolved, by side. */
-  itemsFired: { player: number; enemy: number };
+  itemsFired: { player: number; enemy: number; playerSpark: number };
   /** Player side, by item id: firings, and fights a holder was in the squad. */
   itemFiresById: Record<string, number>;
   itemHeldById: Record<string, number>;
@@ -534,7 +534,7 @@ export function simulateFight(input: FightInput): FightOutcome {
   let playerTurns = 0;
   let playerRests = 0;
   let playerSwitches = 0;
-  const itemsFired = { player: 0, enemy: 0 };
+  const itemsFired = { player: 0, enemy: 0, playerSpark: 0 };
   const itemFiresById: Record<string, number> = {};
   const casts = { byTier: {} as Record<string, number>, byManaBand: {} as Record<string, number>, byMove: {} as Record<string, number> };
   const deltas = { count: 0, authored: 0, landed: 0, enemyCount: 0, enemyAuthored: 0, enemyLanded: 0, held: 0, enemyHeld: 0 };
@@ -586,6 +586,7 @@ export function simulateFight(input: FightInput): FightOutcome {
     });
     const result = resolveRound(state, [...actions, ...items], config);
     for (const e of result.events) {
+      if (e.type === 'SparkChanged' && e.side === PLAYER_SIDE && e.newCount > e.previousCount) itemsFired.playerSpark += e.newCount - e.previousCount;
       if (e.type !== 'ItemUsed') continue;
       const mine = state.combatants[e.combatantId]?.side === PLAYER_SIDE;
       itemsFired[mine ? 'player' : 'enemy'] += 1;

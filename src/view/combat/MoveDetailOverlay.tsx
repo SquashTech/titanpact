@@ -32,7 +32,7 @@ import { Glyph, MoveName, MoveStrip, MoveStub, SeatArrow, TargetFigures, without
 import { IconText } from '../shared/IconText';
 import { typeChart } from '../../data/typechart';
 import { moveKeywords, type MoveKeywordId } from '../../data/keywords';
-import { ItemChargeRing } from './ItemCharge';
+import { ItemChargeRing, SparkCost } from './ItemCharge';
 import type { ItemMoveSource } from '../shared/ItemMoveRow';
 
 /** The live fight a move is inspected inside. Optional: the hero sheet, level-up and recruit preview have no combat to forecast against. */
@@ -319,7 +319,7 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
       {/* The combat row itself, drawn as a band of the card; everything under it explains it. */}
       <div className="move-button has-stub move-dossier-row">
         <div className="move-row-top">
-          {item ? <ItemChargeRing item={{ ...item, moveId: move.id, charge: item.charge ?? item.chargeCost }} className="item-cost-coin" /> : <ManaCost cost={liveCost} />}
+          {item ? <ItemChargeRing item={item} className="item-cost-coin" /> : <ManaCost cost={liveCost} />}
           <span className="move-type-code" title={move.type}>
             <ElementGlyph type={move.type} />
           </span>
@@ -722,9 +722,9 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
               <span className="move-detail-unit">Speed</span>
             </span>
             <span className="move-detail-stat move-detail-stat-mana">
-              <StatGlyph stat="manaPool" tone="inherit" />
-              <strong>{item.charge === undefined ? item.chargeCost : Math.min(item.charge, item.chargeCost)}</strong>
-              <span className="move-detail-unit">{item.charge === undefined ? 'Mana spent to fill' : `/ ${item.chargeCost} Mana to fill`}</span>
+              <SparkCost cost={item.sparkCost} />
+              <strong>{item.sparkCost}</strong>
+              <span className="move-detail-unit">Spark</span>
             </span>
           </>
         )}

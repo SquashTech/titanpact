@@ -5,7 +5,7 @@
 import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatDelta, StatKey, StatusDefinition, StatusId } from '../content';
 import { statusApplicationsOf } from '../content';
 import type { CombatState, HeroLookup } from '../state';
-import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta } from '../state';
+import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemReady } from '../state';
 import type { CombatEvent } from '../events';
 import type { Action } from './actions';
 import { orderActions } from './priority';
@@ -47,6 +47,7 @@ import { restoreCharges } from './charges';
 import { shunnedBy, wardOn } from './ward';
 import { nextFloat, nextInt } from '../rng/seededRng';
 import { DEFAULT_PACT_CLOCK, tickPactClock, type PactClockConfig } from './pactClock';
+import { earnSpark, spendSpark } from './spark';
 
 /** The active Field Effect's definition, or undefined with none up. */
 function activeFieldDef(state: CombatState, fieldEffects: Record<string, FieldEffectDefinition>): FieldEffectDefinition | undefined {
@@ -178,7 +179,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     // resets nothing the turn resets (docs/active-items.md §4).
     const isItem = action.kind === 'item';
     const item = actor.item;
-    if (isItem && (!item || item.charge < item.chargeCost || itemsFired.has(action.combatantId) || !working.active[actor.side].includes(action.combatantId))) {
+    if (isItem && (!item || !itemReady(working, actor) || itemsFired.has(action.combatantId) || !working.active[actor.side].includes(action.combatantId))) {
       events.push({ type: 'ActionBlocked', round, combatantId: action.combatantId, reason: 'itemNotReady' });
       continue;
     }
@@ -278,17 +279,15 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
 
     events.push({ type: 'MoveDeclared', round, combatantId: action.combatantId, moveId: move.id, targetCombatantIds: targetIds });
 
+    let sparkSpent: CombatEvent | null = null;
     if (isItem) {
       itemsFired.add(action.combatantId);
-      working = {
-        ...working,
-        combatants: { ...working.combatants, [action.combatantId]: { ...working.combatants[action.combatantId], item: { ...item!, charge: 0 } } },
-      };
+      const spent = spendSpark(working, actor.side, item!.sparkCost, round);
+      working = spent.state;
+      sparkSpent = spent.event;
     }
     const previousMana = actor.currentMana;
     const newMana = previousMana - manaCost;
-    // The meter fills from Mana spent, never past full.
-    const filledItem = !isItem && item && manaCost > 0 ? { ...item, charge: Math.min(item.chargeCost, item.charge + manaCost) } : item;
     const nextDiscounts = move.manaDiscountOnUse
       ? { ...actor.moveManaDiscounts, [move.id]: (actor.moveManaDiscounts[move.id] ?? 0) + move.manaDiscountOnUse }
       : actor.moveManaDiscounts;
@@ -302,7 +301,6 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
         ...working.combatants,
         [action.combatantId]: {
           ...actor,
-          ...(filledItem ? { item: filledItem } : {}),
           currentMana: newMana,
           moveManaDiscounts: nextDiscounts,
           moveBasePowerBonuses: nextBasePowerBonuses,
@@ -327,7 +325,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     };
     events.push(moveUsed);
     if (isItem) {
-      events.push({ type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previousCharge: item!.charge, newCharge: 0, chargeCost: item!.chargeCost });
+      if (sparkSpent) events.push(sparkSpent);
     } else {
       events.push({
         type: 'ManaChanged',
@@ -337,9 +335,9 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
         newMana,
         maxMana: maxManaOf(action.combatantId),
       });
-      if (item && filledItem && filledItem.charge !== item.charge) {
-        events.push({ type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item.itemId, previousCharge: item.charge, newCharge: filledItem.charge, chargeCost: item.chargeCost });
-      }
+      const earned = earnSpark(working, actor.side, manaCost, round);
+      working = earned.state;
+      if (earned.event) events.push(earned.event);
     }
 
     const attackerHero = heroes[actor.heroId];

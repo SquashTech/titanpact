@@ -209,6 +209,7 @@ export interface Aggregate {
   playerSwitches: number;
   /** Items that resolved, by side. */
   playerItems: number;
+  playerSpark: number;
   enemyItems: number;
   /** Fights where the player side reached the 2-KO lock-in threshold. */
   lockInFights: number;
@@ -309,6 +310,7 @@ export function emptyAggregate(): Aggregate {
     playerRests: 0,
     playerSwitches: 0,
     playerItems: 0,
+    playerSpark: 0,
     enemyItems: 0,
     lockInFights: 0,
     statDeltaCountByAct: [],
@@ -437,6 +439,7 @@ export function mergeAggregate(into: Aggregate, from: Aggregate): void {
   into.playerRests += from.playerRests;
   into.playerSwitches += from.playerSwitches;
   into.playerItems += from.playerItems;
+  into.playerSpark += from.playerSpark;
   into.enemyItems += from.enemyItems;
   into.lockInFights += from.lockInFights;
   mergeArray(into.statDeltaCountByAct, from.statDeltaCountByAct);

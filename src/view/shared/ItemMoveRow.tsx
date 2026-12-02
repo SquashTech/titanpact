@@ -5,7 +5,7 @@ import { ElementGlyph } from './elementIcons';
 import { StatGlyph } from './statIcons';
 import { MoveName, MoveStrip, MoveStub } from './MoveStrip';
 import { healReadout, riderMagnitude, useLongPress } from './MoveTile';
-import { ItemChargeRing } from '../combat/ItemCharge';
+import { ItemChargeRing, SparkCost } from '../combat/ItemCharge';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { equipment } from '../../data/equipment';
 import { RARITY_COLOR_VARS } from './EquipmentBox';
@@ -13,10 +13,10 @@ import '../combat/activeItems.css';
 
 export interface ItemMoveSource {
   itemId: string;
-  chargeCost: number;
+  sparkCost: number;
   speed: number;
-  /** The live meter; omitted off the field, where the coin is drawn full. */
-  charge?: number;
+  /** The side's Spark held; omitted off the field, where the coin is drawn ready. */
+  held?: number;
 }
 
 /**
@@ -44,8 +44,7 @@ export function ItemMoveRow({
 }) {
   const longPress = useLongPress(onLongPress, onClick);
   const def = equipment[item.itemId];
-  const charge = item.charge ?? item.chargeCost;
-  const full = charge >= item.chargeCost;
+  const full = item.held === undefined || item.held >= item.sparkCost;
   const heal = healReadout(move, caster);
   const value = move.kind === 'damage' ? move.basePower : heal?.value;
   const className = [
@@ -53,7 +52,7 @@ export function ItemMoveRow({
     'has-stub',
     'item-move-row',
     full ? 'is-full' : 'is-charging',
-    item.charge === undefined ? 'is-off-field' : '',
+    item.held === undefined ? 'is-off-field' : '',
     selected ? 'selected' : '',
     unusable ? 'is-unusable' : '',
   ]
@@ -62,17 +61,12 @@ export function ItemMoveRow({
   const body = (
     <>
       <span className="move-row-top">
-        <ItemChargeRing item={{ itemId: item.itemId, moveId: move.id, chargeCost: item.chargeCost, speed: item.speed, charge }} className="item-cost-coin" />
+        <ItemChargeRing item={item} className="item-cost-coin" />
         <span className="move-type-code" title={move.type}>
           <ElementGlyph type={move.type} />
         </span>
-        <MoveName text={move.name}>{item.charge !== undefined && def && <span className="item-move-tag">{def.name}</span>}</MoveName>
-        {item.charge !== undefined && !full && (
-          <span className="item-move-charge" title={`${item.charge} of ${item.chargeCost} Mana spent`}>
-            <StatGlyph stat="manaPool" tone="inherit" className="item-move-charge-glyph" />
-            {item.charge}/{item.chargeCost}
-          </span>
-        )}
+        <MoveName text={move.name}>{item.held !== undefined && def && <span className="item-move-tag">{def.name}</span>}</MoveName>
+        <SparkCost cost={item.sparkCost} className="item-move-spark" />
         <span className="item-move-speed" title={`Speed ${item.speed}`}>
           <StatGlyph stat="speed" tone="inherit" className="item-move-speed-glyph" />
           {item.speed}
