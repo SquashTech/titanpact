@@ -2608,6 +2608,7 @@ export function FightScreen({
           fieldedIds={new Set([...playerSquad.activeIds, ...playerSquad.benchIds].filter((id): id is string => id !== null))}
           xpGained={xpGained}
           pagesGained={pagesGained}
+          pagesHeld={playerRun.pages}
           levelSeed={levelSeed}
           equipmentReward={equipmentReward}
           gemReward={gemReward}

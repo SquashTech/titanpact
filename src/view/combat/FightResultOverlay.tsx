@@ -20,6 +20,7 @@ import { prefersReducedMotion } from '../shared/reducedMotion';
 import { playXpBar, xpBarSegments, xpBarTickTimes, xpBarTotalMs } from '../shared/xpBar';
 import { getTypeColor } from './typeColors';
 import { gemAmount, type Gem } from '../../run/gems';
+import './fightResult.css';
 import { GemIcon, GEM_STONES } from '../shared/GemIcon';
 
 /** A loss wears the enemy's red; a win, the run's gold — the Location's own tint stays on the field behind. */
@@ -36,10 +37,15 @@ const CTA_LEAD_MS = 180;
 /** One piece of the loot pile after the last: long enough that each twinkle is heard on its own. */
 const LOOT_STAGGER_MS = 190;
 
+/** One Page turned a beat, the count read one at a time. */
+const PAGE_TICK_MS = 260;
+const PAGES_LEAD_MS = 120;
+
 const STAGE_TITLE = 0;
 const STAGE_FILL = 1;
 const STAGE_CAPTION = 2;
-const STAGE_LEDGER = 3;
+const STAGE_PAGES = 3;
+const STAGE_LEDGER = 4;
 
 const NO_GEMS: readonly Gem[] = [];
 
@@ -57,6 +63,8 @@ export interface FightResultProps {
   xpGained: number;
   /** Pages this win pays (run/pages.ts). */
   pagesGained?: number;
+  /** Pages held before this win, where the count starts. */
+  pagesHeld?: number;
   /**
    * The seed the level roll will use (run/growth.ts applySeededEncounterLevels). With it the
    * stat gains are read here, a tap away, and no separate report screen follows the fight.
@@ -94,6 +102,7 @@ export function FightResultOverlay({
   fieldedIds,
   xpGained,
   pagesGained = 0,
+  pagesHeld = 0,
   levelSeed,
   equipmentReward,
   gemReward = NO_GEMS,
@@ -109,7 +118,6 @@ export function FightResultOverlay({
   const xpFor = (entry: RosterEntry) => fightXpFor(xpGained, entry.rosterId, mvp?.rosterId);
   const fillsByHero = roster.map((entry) => levelsCrossed(entry, xpFor(entry)));
   const mostFills = Math.max(0, ...fillsByHero);
-  const fewestFills = Math.min(mostFills, ...fillsByHero.filter((n) => n > 0));
   const barsByHero = roster.map((entry) => xpBarSegments(entry.xp, entry.xp + xpFor(entry)));
   const levelReport = useMemo(
     () => (levelSeed === undefined || mostFills === 0 ? null : roster.map((entry) => previewLevelUp(entry, rosterHeroes[entry.heroId], xpFor(entry), levelSeed))),
@@ -157,6 +165,11 @@ export function FightResultOverlay({
       t += xpBarTotalMs(longestBar) + HERO_STAGGER_MS * (roster.length - 1) + CAPTION_LEAD_MS;
       at(t, () => setStage((s) => Math.max(s, STAGE_CAPTION)));
     }
+    if (won && pagesGained > 0) {
+      t += PAGES_LEAD_MS;
+      at(t, () => setStage((s) => Math.max(s, STAGE_PAGES)));
+      t += PAGE_TICK_MS * pagesGained;
+    }
     t += LEDGER_LEAD_MS;
     ledger.forEach((row, i) => {
       at(t, () => setStage((s) => Math.max(s, STAGE_LEDGER + i + 1)));
@@ -167,6 +180,20 @@ export function FightResultOverlay({
     return () => timers.forEach(window.clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const member = (entry: RosterEntry, i: number, variant: 'riser' | 'mini') => (
+    <PartyMember
+      key={entry.rosterId}
+      entry={entry}
+      index={i}
+      variant={variant}
+      xp={xpFor(entry)}
+      fielded={fieldedIds.has(entry.rosterId)}
+      filling={stage >= STAGE_FILL && !landed && stage < STAGE_CAPTION}
+      landed={landed || stage >= STAGE_CAPTION}
+      hpAfter={hpAfter?.get(entry.rosterId)}
+    />
+  );
 
   return (
     <div
@@ -193,39 +220,23 @@ export function FightResultOverlay({
         </header>
 
         {showParty && (
-          <section className={`fight-result-party${stage >= STAGE_FILL ? ' is-filling' : ''}`}>
-            <div className="fight-result-party-row" style={{ '--party-size': roster.length } as CSSProperties}>
-              {roster.map((entry, i) => (
-                <PartyMember
-                  key={entry.rosterId}
-                  entry={entry}
-                  index={i}
-                  xp={xpFor(entry)}
-                  fielded={fieldedIds.has(entry.rosterId)}
-                  filling={stage >= STAGE_FILL && !landed && stage < STAGE_CAPTION}
-                  landed={landed || stage >= STAGE_CAPTION}
-                  hpAfter={hpAfter?.get(entry.rosterId)}
-                />
-              ))}
-            </div>
+          <section className={`fight-result-party${stage >= STAGE_FILL ? ' is-filling' : ''}${mostFills > 0 ? ' has-risers' : ''}`}>
+            {mostFills > 0 && (
+              <div className="fight-result-risers" style={riserGrid(fillsByHero.filter((n) => n > 0).length)}>
+                {roster.map((entry, i) => fillsByHero[i] > 0 && member(entry, i, 'riser'))}
+              </div>
+            )}
+            {fillsByHero.some((n) => n === 0) && (
+              <div className={`fight-result-party-row${mostFills > 0 ? ' is-strip' : ''}`} style={{ '--party-size': fillsByHero.filter((n) => n === 0).length } as CSSProperties}>
+                {roster.map((entry, i) => fillsByHero[i] === 0 && member(entry, i, 'mini'))}
+              </div>
+            )}
             {roster.some((entry) => (hpAfter?.get(entry.rosterId)?.hp ?? 1) <= 0) && (
               <p className="fight-result-down-note">Knocked-out heroes stay down until a Rest or the next act.</p>
             )}
             <div className="fight-result-captions">
-              {/* The number itself, as the bars start: XP is what a fight pays, and the level is what
-                  the cube makes of it per hero. */}
-              <span className={`fight-result-xp-gain${stage >= STAGE_FILL ? ' is-shown' : ''}`}>+{xpGained} XP</span>
-              {pagesGained > 0 && (
-                <span className={`fight-result-xp-gain is-pages${stage >= STAGE_FILL ? ' is-shown' : ''}`}>
-                  +{pagesGained} {pagesGained === 1 ? 'Page' : 'Pages'}
-                </span>
-              )}
-              <span className={`fight-result-caption${stage >= STAGE_CAPTION ? ' is-shown' : ''}`}>
-                {mostFills === 0
-                  ? roster.every((entry) => levelOf(entry) >= MAX_LEVEL)
-                    ? 'Heroes at max'
-                    : 'No level yet'
-                  : `Heroes +${fewestFills === mostFills ? mostFills : `${fewestFills}–${mostFills}`} ${mostFills === 1 ? 'Level' : 'Levels'}`}
+              <span className={`fight-result-xp-chip${stage >= STAGE_FILL ? ' is-shown' : ''}`}>
+                <i aria-hidden="true">XP</i>+{xpGained}
               </span>
               {levelReport && (
                 <button
@@ -243,6 +254,8 @@ export function FightResultOverlay({
             </div>
           </section>
         )}
+
+        {won && pagesGained > 0 && <PagesCount from={pagesHeld} gain={pagesGained} running={stage >= STAGE_PAGES} landed={landed} />}
 
         {ledger.length > 0 && (
           <LandedContext.Provider value={landed}>
@@ -297,6 +310,8 @@ function StatGainsSheet({ report, roster, onClose }: { report: ReturnType<typeof
 interface MemberProps {
   entry: RosterEntry;
   index: number;
+  /** A riser levelled and comes forward; a mini did not and stands in the strip. */
+  variant: 'riser' | 'mini';
   xp: number;
   fielded: boolean;
   /** The bar is running its fills. */
@@ -304,6 +319,11 @@ interface MemberProps {
   /** Everything this hero gains is on screen, whether it animated there or was tapped there. */
   landed: boolean;
   hpAfter?: { hp: number; maxHp: number };
+}
+
+/** Three risers a row at full size; four sit two by two, and five or six come down a size. */
+function riserGrid(count: number): CSSProperties {
+  return { '--riser-cols': count === 4 ? 2 : Math.min(count, 3), '--riser-size': count <= 4 ? '96px' : '82px' } as CSSProperties;
 }
 
 /** Levels `xp` more would cross for this hero — zero at the cap. */
@@ -317,7 +337,7 @@ function levelsCrossed(entry: RosterEntry, xp: number): number {
  * a level, ticking the badge on exactly the frame it does (shared/xpBar.ts). A grant that lands
  * no level still moves the bar; that partial IS the information.
  */
-function PartyMember({ entry, index, xp, fielded, filling, landed, hpAfter }: MemberProps) {
+function PartyMember({ entry, index, variant, xp, fielded, filling, landed, hpAfter }: MemberProps) {
   const definition = rosterHeroes[entry.heroId];
   const [fills, setFills] = useState(0);
   const fillRef = useRef<HTMLElement>(null);
@@ -347,9 +367,10 @@ function PartyMember({ entry, index, xp, fielded, filling, landed, hpAfter }: Me
   const restingWidth = landed || segments.length === 0 ? xpProgress(toXp) : xpProgress(entry.xp);
   const nextCost = toLevel >= MAX_LEVEL ? null : xpForLevel(toLevel + 1);
 
+  const riser = variant === 'riser';
   return (
     <div
-      className={`fight-result-hero${fielded ? '' : ' is-reserve'}${hpAfter && hpAfter.hp <= 0 ? ' is-down' : ''}${capped ? ' is-capped' : ''}${landed || capped ? ' is-done' : ''}`}
+      className={`fight-result-hero is-${variant}${fielded ? '' : ' is-reserve'}${hpAfter && hpAfter.hp <= 0 ? ' is-down' : ''}${capped ? ' is-capped' : ''}${landed || capped ? ' is-done' : ''}`}
       style={
         {
           '--plate-color': getTypeColor(definition.types[0]),
@@ -358,33 +379,90 @@ function PartyMember({ entry, index, xp, fielded, filling, landed, hpAfter }: Me
       }
       title={`${definition.name} — Level ${fromLevel}${capped ? ' (max)' : ` → ${toLevel}`}${nextCost ? ` · ${toXp} / ${nextCost} XP` : ''}`}
     >
+      {riser && shownFills > 0 && (
+        <span key="ribbon" className="fight-result-riser-ribbon">
+          Level up
+        </span>
+      )}
       <div className="fight-result-figure">
         {shownFills > 0 && !landed && <span key={shownFills} className="fight-result-figure-bloom" aria-hidden="true" />}
         <HeroPortrait heroId={definition.id} pathId={formIdFor(entry)} className="fight-result-portrait" />
+        {/* What the fight left, on the figure: HP carries to the next node (run/wounds.ts). */}
+        {hpAfter && <WoundBar hp={hpAfter.hp} maxHp={hpAfter.maxHp} className="fight-result-hp" />}
       </div>
 
-      <span className="fight-result-lv">
-        {capped ? (
-          <span className="fight-result-lv-max">Max</span>
-        ) : (
-          <>
-            <span className="fight-result-lv-word">Lv</span>
-            <span key={shownFills} className={`fight-result-lv-num${shownFills > 0 ? ' is-struck' : ''}`}>
-              {shownLevel}
-            </span>
-          </>
-        )}
-      </span>
+      {riser && <span className="fight-result-riser-name">{definition.name}</span>}
+
+      {riser ? (
+        <span className="fight-result-riser-lv">
+          {shownFills > 0 ? (
+            <>
+              <span className="fight-result-riser-from">{fromLevel}</span>
+              <span className="fight-result-riser-arrow" aria-hidden="true">›</span>
+              <span key={shownFills} className="fight-result-riser-to">
+                {shownLevel}
+              </span>
+            </>
+          ) : (
+            <span className="fight-result-riser-from">Lv {fromLevel}</span>
+          )}
+        </span>
+      ) : (
+        <span className="fight-result-lv">
+          {capped ? (
+            <span className="fight-result-lv-max">Max</span>
+          ) : (
+            <>
+              <span className="fight-result-lv-word">Lv</span>
+              <span className="fight-result-lv-num">{shownLevel}</span>
+            </>
+          )}
+        </span>
+      )}
 
       <span className="fight-result-xp" aria-hidden="true">
         <i ref={fillRef} className="fight-result-xp-fill" style={{ width: `${restingWidth * 100}%` }} />
       </span>
 
-      {/* What the fight left, under what it paid: HP carries to the next node (run/wounds.ts). */}
-      {hpAfter && <WoundBar hp={hpAfter.hp} maxHp={hpAfter.maxHp} className="fight-result-hp" />}
-
-      {!fielded && <span className="fight-result-reserve-tag">Reserve</span>}
     </div>
+  );
+}
+
+/**
+ * The Pages this win pays, counted onto what was held one Page at a time, a page turned for each
+ * (run/pages.ts). Tapped through, it lands on the total.
+ */
+function PagesCount({ from, gain, running, landed }: { from: number; gain: number; running: boolean; landed: boolean }) {
+  const [turned, setTurned] = useState(0);
+  useEffect(() => {
+    if (!running || landed) return;
+    const timers: number[] = [];
+    for (let i = 1; i <= gain; i++) {
+      timers.push(
+        window.setTimeout(() => {
+          setTurned(i);
+          playSfx('card.flip', { pitch: 1 + i * 0.08 });
+        }, (i - 1) * PAGE_TICK_MS)
+      );
+    }
+    return () => timers.forEach(window.clearTimeout);
+  }, [running, landed, gain]);
+  const shown = landed ? gain : turned;
+  return (
+    <section className={`fight-result-pages${running || landed ? ' is-shown' : ''}`}>
+      <span className="fight-result-pages-stack" aria-hidden="true">
+        <i />
+        <i />
+        <i key={shown} className={shown > 0 && !landed ? 'is-turning' : ''} />
+      </span>
+      <span className="fight-result-pages-count">
+        <span key={shown} className={`fight-result-pages-total${shown > 0 && !landed ? ' is-ticked' : ''}`}>
+          {from + shown}
+        </span>
+        <span className="fight-result-pages-word">Pages</span>
+      </span>
+      <span className={`fight-result-pages-gain${shown > 0 ? ' is-shown' : ''}`}>+{gain}</span>
+    </section>
   );
 }
 
