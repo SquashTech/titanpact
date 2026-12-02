@@ -16,6 +16,7 @@ import { getTypeColor } from '../combat/typeColors';
 import { PassiveText, passivePlainText } from './PassiveText';
 import { statusGrantText } from './statusFacts';
 import { ActiveItemFace, activeItemLine } from './ActiveItemFace';
+import './itemCoin.css';
 
 interface EquipmentIconProps {
   item: EquipmentDefinition | null;
@@ -179,15 +180,16 @@ export function ItemBox({
  * button's own face; splitting it out is what lets the SAME object be drawn under the finger while
  * it is carried, which is the whole of "gear is a game piece rather than a table cell".
  *
- * A filled piece is a cut chit — bevel, facet sheen, tier pips along its foot; an empty one draws
- * nothing at all, because an empty socket is a hole and the socket's own styling is the hole.
+ * A filled piece is a breakout coin (2026-12-02, per user direction): a coin in the rarity's colour
+ * with the sticker bigger than it, tilted over its edge. An empty one draws nothing at all, because
+ * an empty socket is a hole and the socket's own styling is the hole.
  */
 export function ItemPiece({ item }: { item: EquipmentDefinition | null }) {
   const enchantType = enchantTypeOf(item);
   if (!item) return <EquipmentIcon item={null} className="item-box-icon" />;
   return (
     <span
-      className={`item-piece${enchantType ? ' is-enchanted' : ''}`}
+      className={`item-piece is-coin${enchantType ? ' is-enchanted' : ''}`}
       style={
         {
           '--rarity-color': RARITY_COLOR_VARS[item.rarity],
@@ -195,32 +197,11 @@ export function ItemPiece({ item }: { item: EquipmentDefinition | null }) {
         } as CSSProperties
       }
     >
-      <span className="item-piece-facet" aria-hidden="true" />
-      <EquipmentIcon item={item} className="item-box-icon" />
+      <span className="item-coin-disc" aria-hidden="true" />
+      <EquipmentIcon item={item} className="item-box-icon item-coin-sticker" />
       {/* Which element the enchant feeds: the sprite is drawn in it and the rim is lit in its
           colour; a Unique, which keeps its one sprite, wears the enchant's gem as well. */}
       {enchantType && !hasEnchantedArt(item) && <EnchantMark item={item} type={enchantType} />}
-      <TierPips rarity={item.rarity} />
-    </span>
-  );
-}
-
-/**
- * The item's tier as a count of marks, 1 for Common through 5 for Mythic (2026-09-07, per user
- * direction). Rarity colour alone says "these two differ"; it does not say WHICH is better, and
- * since item names dropped their tier adjective two Swords of different tiers are otherwise
- * identical in a bag grid — which reads as a bug when they refuse to merge.
- *
- * Counted rather than coloured because a count is orderable without a legend. Derived from
- * RARITY_ORDER so a sixth tier would need no second table.
- */
-function TierPips({ rarity }: { rarity: EquipmentRarity }) {
-  const filled = RARITY_ORDER.indexOf(rarity) + 1;
-  return (
-    <span className="item-box-pips" aria-hidden="true">
-      {Array.from({ length: filled }, (_, i) => (
-        <i key={i} />
-      ))}
     </span>
   );
 }

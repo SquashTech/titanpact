@@ -135,13 +135,13 @@
 .shop-good-art {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 66px;
+  height: 66px;
 }
 
 .shop-good-art .item-piece {
-  width: 54px;
-  height: 54px;
+  width: 66px;
+  height: 66px;
 }
 
 .shop-good-name {

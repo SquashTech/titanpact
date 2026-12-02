@@ -1,0 +1,50 @@
+/* The breakout coin (ItemPiece): a coin in the rarity's colour, the sticker bigger than it and tilted
+   over its edge. Scoped two classes deep so it wins over the old cut chit in styles.css. */
+
+.item-piece.is-coin {
+  position: relative;
+  overflow: visible;
+  clip-path: none;
+  background: none;
+  filter: none;
+  display: grid;
+  place-items: center;
+}
+
+.item-piece.is-coin::after {
+  content: none;
+}
+
+.item-piece.is-coin .item-coin-disc {
+  position: absolute;
+  left: 8%;
+  top: 22%;
+  width: 72%;
+  height: 72%;
+  box-sizing: border-box;
+  border: 2.5px solid #2b2340;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--rarity-color, #8c96a8) 35%, #fff), var(--rarity-color, #8c96a8) 75%);
+  box-shadow: 0 2px 0 #2b2340;
+}
+
+/* Doubled class: the loot screens outline and shrink .item-box-icon three classes deep, for the old chit. */
+.item-piece.is-coin.is-coin .item-coin-sticker.item-box-icon {
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  width: 98%;
+  height: 98%;
+  font-size: inherit;
+  image-rendering: pixelated;
+  transform: translate(10%, -12%) rotate(-6deg);
+  filter: drop-shadow(0 2px 0 rgba(43, 35, 64, 0.3));
+}
+
+/* An enchanted piece wears its element as a ring round the coin, not the old chit's rim. */
+.item-piece.is-coin.is-enchanted::before {
+  content: none;
+}
+.item-piece.is-coin.is-enchanted .item-coin-disc {
+  box-shadow: 0 0 0 3px var(--enchant-color), 0 2px 0 3px #2b2340;
+}

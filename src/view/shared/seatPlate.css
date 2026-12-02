@@ -22,11 +22,11 @@
   flex: none;
   width: 48px;
   height: 48px;
-  margin: -6px -4px -6px -6px;
+  margin: -6px 0 -6px -6px;
   display: grid;
   place-items: center;
 }
-.seat-plate-icon .equip-glyph {
+.seat-plate-icon .equip-glyph.is-pixel {
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
@@ -66,7 +66,7 @@
 }
 .seat-plate.is-compact .seat-plate-icon { margin: 0; }
 .seat-plate.is-compact .seat-plate-icon,
-.seat-plate.is-compact .seat-plate-icon .equip-glyph { width: 24px; height: 24px; }
+.seat-plate.is-compact .seat-plate-icon .equip-glyph.is-pixel { width: 24px; height: 24px; }
 .seat-plate.is-compact .seat-plate-name { -webkit-line-clamp: 1; white-space: nowrap; display: block; text-overflow: ellipsis; }
 
 /* An open seat. */
@@ -114,3 +114,32 @@
   .seat-plate.is-replacing .seat-plate-icon { animation: none; }
 }
 .seat-plate.is-fused.is-empty { border-top-color: transparent; }
+
+/* The breakout coin behind the sticker, as everywhere an item is drawn (itemCoin.css). */
+.seat-plate-icon {
+  position: relative;
+}
+.seat-plate-icon::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  top: 26%;
+  width: 56%;
+  height: 56%;
+  box-sizing: border-box;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--rarity) 30%, #fff), color-mix(in srgb, var(--rarity) 85%, #2b2340) 80%);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.seat-plate-icon .equip-glyph.is-pixel {
+  position: relative;
+  transform: translate(2px, -4px) rotate(-6deg);
+}
+.seat-plate.is-compact .seat-plate-icon::before {
+  border-width: 1.5px;
+  box-shadow: none;
+}
+.seat-plate.is-empty .seat-plate-icon::before {
+  content: none;
+}
