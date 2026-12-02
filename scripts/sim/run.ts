@@ -25,7 +25,7 @@ import type { CombatEvent } from '../../src/engine/events';
 import { effectiveManaCost, getMaxMana, type CombatState } from '../../src/engine/state';
 import { campBundle, rollCampDoors, rollCampGear, type CampPiece } from '../../src/run/camp';
 import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../src/run/treasure';
-import { anyMasteryEligible } from '../../src/run/mastery';
+import { COPIES_FOR_MASTERY, anyMasteryEligible } from '../../src/run/mastery';
 
 import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
 import { patrons } from '../../src/data/patrons';
@@ -131,6 +131,8 @@ export interface FightRecord {
   playerRests: number;
   playerSwitches: number;
   itemsFired: { player: number; enemy: number };
+  itemFiresById: Record<string, number>;
+  itemHeldById: Record<string, number>;
   lockedIn: boolean;
   playerSquadStats: number;
   enemySquadStats: number;
@@ -224,6 +226,20 @@ function ledger(record: RunRecord, act: number, key: string, amount: number): vo
   record.flow[k] = (record.flow[k] ?? 0) + amount;
 }
 
+/** The roster as an act closes: seated, reserve, seats holding an item, evolved, mastered, copies held. */
+function snapshotAct(record: RunRecord, run: RunState, act: number): void {
+  const held = heldEntries(run);
+  ledger(record, act, 'end:runs', 1);
+  ledger(record, act, 'end:seated', run.roster.length);
+  ledger(record, act, 'end:reserve', run.reserve.length);
+  ledger(record, act, 'end:items', run.roster.filter((r) => r.equipment.length > 0).length);
+  ledger(record, act, 'end:evolvedSeated', run.roster.filter((r) => r.chosenPathIds.length > 0).length);
+  ledger(record, act, 'end:evolvedHeld', held.filter((r) => r.chosenPathIds.length > 0).length);
+  ledger(record, act, 'end:mastered', held.filter((r) => (r.copies ?? 1) >= COPIES_FOR_MASTERY).length);
+  ledger(record, act, 'end:copies', held.reduce((sum, r) => sum + (r.copies ?? 1), 0));
+  ledger(record, act, 'end:level', run.roster.reduce((sum, r) => sum + levelOf(r), 0) / Math.max(1, run.roster.length));
+}
+
 function entryOf(run: RunState, rosterId: string): RosterEntry {
   const entry = run.roster.find((r) => r.rosterId === rosterId);
   if (!entry) throw new Error(`${rosterId} left the roster`);
@@ -256,6 +272,9 @@ function resolveDrop(run: RunState, itemId: string, record: RunRecord, actNumber
     return run;
   }
   record.equipped.push(`${actNumber}:${item.rarity}`);
+  const replaced = run.roster.find((r) => r.rosterId === target.rosterId)?.equipment[0];
+  ledger(record, actNumber, replaced ? 'item:replace' : 'item:fill', 1);
+  if (replaced) ledger(record, actNumber, `item:replaced:${equipment[replaced]?.rarity ?? '?'}>${item.rarity}`, 1);
   return seatItem(run, target.rosterId, itemId, equipment);
 }
 
@@ -366,9 +385,11 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
       // The Guardian's drop lands after the act has advanced; it belongs to the act it was fought in.
       const foughtAct = run.actNumber;
       if (node.type === 'finale') record.finaleRoster = standingRoster(run.roster).length;
+      if (node.type === 'skirmish') tally(record, run.actNumber, 'heroFightPick');
       const outcome = resolveEncounterNode(run, node, location.id, rng, options, record);
       run = outcome.run;
       if (!outcome.won) {
+        snapshotAct(record, run, run.actNumber);
         alive = false;
         record.deathAct = run.actNumber;
         record.deathNodeType = node.type;
@@ -389,6 +410,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
 
       if (node.type === 'boss') {
         record.actsCleared.push(run.actNumber);
+        snapshotAct(record, run, run.actNumber);
         const champion = outcome.defeatedRoster.find((e) => e.rosterId === location.guardianFinalEnemyId);
         if (champion) {
           run = recordBrokenSeal(run, {
@@ -594,6 +616,8 @@ function resolveEncounterNode(
     playerRests: fight.playerRests,
     playerSwitches: fight.playerSwitches,
     itemsFired: fight.itemsFired,
+    itemFiresById: fight.itemFiresById,
+    itemHeldById: fight.itemHeldById,
     lockedIn: fight.lockedIn,
     playerSquadStats: fight.playerSquadStats,
     enemySquadStats: fight.enemySquadStats,
@@ -692,6 +716,8 @@ function takeSimCopy(run: RunState, defeated: readonly RosterEntry[], rng: Rng, 
     .sort((a, b) => b.copies - a.copies);
   const chosen = held[0]?.e ?? policy.byPower(candidates)[0];
   record.recruitsBySource.copy = (record.recruitsBySource.copy ?? 0) + 1;
+  tally(record, run.actNumber, 'copyPick');
+  ledger(record, run.actNumber, held[0] ? 'copy:held' : 'copy:new', 1);
   const landed = takeCopies(run, heroes[chosen.heroId], [...chosen.unlockedMoveIds, ...chosen.spareMoveIds], 1, freshRosterId(run, chosen.heroId), rng).run;
   return payCopies(seatBestFromReserve(landed), rng, record);
 }
@@ -702,6 +728,7 @@ function payCopies(run: RunState, rng: Rng, record: RunRecord): RunState {
   const next = policy.payMastery(run, rng, payout);
   recordPayout(record, payout, next.encountersWon);
   tally(record, next.actNumber, 'evolution', payout.evolutions.length);
+  ledger(record, next.actNumber, 'evolve', payout.evolutions.length);
   return next;
 }
 
@@ -761,6 +788,7 @@ function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: str
     case 'copyReward': {
       const heroId = copyNodeHeroId(run, heroes, rng);
       if (!heroId) return run;
+      ledger(record, run.actNumber, heldEntries(run).some((r) => r.heroId === heroId) ? 'copyNode:held' : 'copyNode:new', 1);
       const landed = takeCopies(run, heroes[heroId], [], COPY_NODE_COPIES, freshRosterId(run, heroId), rng).run;
       return payCopies(seatBestFromReserve(landed), rng, record);
     }
@@ -828,7 +856,7 @@ function resolvePatronStep(run: RunState, patronId: string, step: PatronStep, rn
     const item = equipment[itemId];
     const roster = student ? run.roster.filter((e) => e.rosterId === student) : run.roster;
     const target = policy.bestReceiver(run, roster, item);
-    if (!target) return run;
+    if (!target || target.gain <= 0) return run;
     return claim(seatItem(run, target.rosterId, itemId, equipment), target.rosterId);
   };
   switch (step.kind) {

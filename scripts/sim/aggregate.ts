@@ -122,6 +122,13 @@ export function foldRun(agg: Aggregate, record: RunRecord): void {
     addTimeCounts(agg.timeByAct[act], record.timeByAct[act]);
     if (record.won) addTimeCounts(agg.timeByActWon[act], record.timeByAct[act]);
     addTimeCounts(whole, record.timeByAct[act]);
+    // An act's time over the runs that finished it, so a full run can be projected without full clears.
+    if (record.actsCleared.includes(act) || (record.won && act === TOTAL_ACTS)) {
+      agg.flow[`time:${act}:n`] = (agg.flow[`time:${act}:n`] ?? 0) + 1;
+      for (const profile of PACE_PROFILES) {
+        agg.flow[`time:${act}:${profile.id}`] = (agg.flow[`time:${act}:${profile.id}`] ?? 0) + secondsFor(record.timeByAct[act], profile).total;
+      }
+    }
   }
   PACE_PROFILES.forEach((profile, i) => {
     const minutes = Math.floor(secondsFor(whole, profile).total / 60);
@@ -187,6 +194,8 @@ export function foldRun(agg: Aggregate, record: RunRecord): void {
     agg.playerSwitches += fight.playerSwitches;
     agg.playerItems += fight.itemsFired.player;
     agg.enemyItems += fight.itemsFired.enemy;
+    for (const id of Object.keys(fight.itemFiresById)) agg.flow[`itemFire:${id}`] = (agg.flow[`itemFire:${id}`] ?? 0) + fight.itemFiresById[id];
+    for (const id of Object.keys(fight.itemHeldById)) agg.flow[`itemHeld:${id}`] = (agg.flow[`itemHeld:${id}`] ?? 0) + 1;
     if (fight.lockedIn) agg.lockInFights += 1;
     agg.statDeltaCountByAct[fight.act] = (agg.statDeltaCountByAct[fight.act] ?? 0) + fight.statDeltaCount;
     agg.statDeltaAuthoredByAct[fight.act] = (agg.statDeltaAuthoredByAct[fight.act] ?? 0) + fight.statDeltaAuthored;

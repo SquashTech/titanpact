@@ -34,7 +34,10 @@ export type ScreenKind =
   | 'patronSeat'
   | 'blacksmith'
   | 'event'
-  | 'camp';
+  | 'camp'
+  | 'heroFightPick'
+  | 'copyPick'
+  | 'copyReward';
 
 /**
  * Seconds a player spends on each screen, for a player reading at a normal pace and making the
@@ -84,6 +87,12 @@ export const SCREEN_SECONDS: Record<ScreenKind, number> = {
   event: 15,
   // Three doors, then the door's own screen.
   camp: 15,
+  // Two or three types read against the roster, one tap.
+  heroFightPick: 10,
+  // Up to four beaten heroes compared, one tap, then the deal onto the card (~3s).
+  copyPick: 15,
+  // The two-copy deal, and the Evolution's burst when it lands.
+  copyReward: 8,
 };
 
 export interface PaceProfile {

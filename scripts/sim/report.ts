@@ -11,6 +11,8 @@ import { classes } from '../../src/data/classes';
 import { locations } from '../../src/data/locations';
 import { progressionTable } from '../../src/data/progression';
 import { moves } from '../../src/data/moves';
+import { equipment } from '../../src/data/equipment';
+import { ITEM_CATALOG } from '../../src/data/itemCatalog';
 import { DEFAULT_SCHEDULE, fullMovepool } from '../../src/run/progression';
 import type { MoveAgg } from './types';
 import { TOTAL_ACTS } from '../../src/run/state';
@@ -277,6 +279,20 @@ export function formatReport(
       `  ${pad(String(act), 6)}${padStart(num(t.fights / W, 1), 8)}${padStart(num(t.fights > 0 ? t.rounds / t.fights : 0, 1), 8)}${padStart(num(t.rounds > 0 ? t.beats / t.rounds : 0, 1), 8)}${padStart(num(t.actions / W, 0), 9)}${padStart(num(screens / W, 0), 9)}${padStart(num((split.beats + split.actions) / W / 60, 1), 11)}${padStart(num(split.screens / W / 60, 1), 11)}${padStart(num(split.total / W / 60, 1), 8)}`
     );
   }
+  out.push('');
+  out.push('  a full run PROJECTED, minutes: each act timed over the runs that finished it, summed:');
+  out.push(`  ${pad('act', 6)}${padStart('runs', 7)}${PACE_PROFILES.map((p) => padStart(p.id, 10)).join('')}`);
+  const projected = PACE_PROFILES.map(() => 0);
+  for (let act = 1; act <= TOTAL_ACTS; act++) {
+    const n = agg.flow[`time:${act}:n`] ?? 0;
+    const cells = PACE_PROFILES.map((p, i) => {
+      const minutes = n > 0 ? (agg.flow[`time:${act}:${p.id}`] ?? 0) / n / 60 : 0;
+      projected[i] += minutes;
+      return padStart(n > 0 ? num(minutes, 1) : '-', 10);
+    });
+    out.push(`  ${pad(String(act), 6)}${padStart(String(n), 7)}${cells.join('')}`);
+  }
+  out.push(`  ${pad('total', 13)}${projected.map((m) => padStart(num(m, 1), 10)).join('')}`);
   out.push('');
   out.push('  where the out-of-fight minutes go, completed runs (Reader):');
   const screenRows = (Object.keys(wholeWon.screens) as ScreenKind[])
@@ -752,6 +768,49 @@ export function formatReport(
     const n = agg.castsByManaBand[band] ?? 0;
     out.push(`    ${pad(band, 20)}${padStart(String(n), 11)}${padStart(pct(n, totalCasts), 9)}`);
   }
+
+  // --- Roster, copies and items (docs/seats-and-copies.md) ---
+  out.push(heading('10. ROSTER, COPIES AND ITEMS'));
+  const f = (key: string) => agg.flow[key] ?? 0;
+  out.push('  per run that ENTERED the act: copies taken, Evolutions, items seated (fill = an empty seat, replace = over a held one)');
+  out.push(`  ${pad('act', 6)}${padStart('copy:held', 11)}${padStart('copy:new', 10)}${padStart('node:held', 11)}${padStart('node:new', 10)}${padStart('evolve', 8)}${padStart('fill', 7)}${padStart('replace', 9)}${padStart('left', 7)}`);
+  for (let act = 1; act <= TOTAL_ACTS; act++) {
+    const n = agg.actEntered[act] || 0;
+    if (n === 0) continue;
+    const r = (k: string) => num(f(`${act}:${k}`) / n, 2);
+    out.push(`  ${pad(String(act), 6)}${padStart(r('copy:held'), 11)}${padStart(r('copy:new'), 10)}${padStart(r('copyNode:held'), 11)}${padStart(r('copyNode:new'), 10)}${padStart(r('evolve'), 8)}${padStart(r('item:fill'), 7)}${padStart(r('item:replace'), 9)}${padStart(r('left'), 7)}`);
+  }
+  out.push('');
+  out.push('  the roster as each act CLOSES (cleared it, or died in it), mean per run:');
+  out.push(`  ${pad('act', 6)}${padStart('runs', 7)}${padStart('seated', 8)}${padStart('reserve', 9)}${padStart('w/ item', 9)}${padStart('evolved', 9)}${padStart('evo held', 10)}${padStart('mastered', 10)}${padStart('copies', 8)}${padStart('mean lvl', 10)}`);
+  for (let act = 1; act <= TOTAL_ACTS; act++) {
+    const n = f(`${act}:end:runs`);
+    if (n === 0) continue;
+    const r = (k: string) => num(f(`${act}:end:${k}`) / n, 2);
+    out.push(`  ${pad(String(act), 6)}${padStart(String(n), 7)}${padStart(r('seated'), 8)}${padStart(r('reserve'), 9)}${padStart(r('items'), 9)}${padStart(r('evolvedSeated'), 9)}${padStart(r('evolvedHeld'), 10)}${padStart(r('mastered'), 10)}${padStart(r('copies'), 8)}${padStart(r('level'), 10)}`);
+  }
+  out.push('');
+  const byKind: Record<string, number> = {};
+  for (const k of Object.keys(agg.flow).filter((key) => key.includes(':item:replaced:'))) {
+    const kind = k.split(':item:replaced:')[1];
+    byKind[kind] = (byKind[kind] ?? 0) + agg.flow[k];
+  }
+  out.push('  replacements by rarity (old > new), all acts:');
+  for (const [kind, n] of Object.entries(byKind).sort((a, b) => b[1] - a[1])) out.push(`    ${pad(kind, 22)}${padStart(String(n), 7)}`);
+  out.push('');
+  out.push('  items, player side: fights a holder was in the squad, firings per such fight (n >= 30):');
+  const itemRows = Object.keys(agg.flow)
+    .filter((k) => k.startsWith('itemHeld:'))
+    .map((k) => {
+      const id = k.slice('itemHeld:'.length);
+      return { id, held: agg.flow[k], per: f(`itemFire:${id}`) / agg.flow[k] };
+    })
+    .filter((row) => row.held >= 30)
+    .sort((a, b) => b.per - a.per);
+  out.push(`    ${pad('item', 26)}${pad('rarity', 11)}${padStart('fights', 8)}${padStart('fires/f', 9)}`);
+  for (const row of itemRows) out.push(`    ${pad(row.id, 26)}${pad(equipment[row.id]?.rarity ?? '?', 11)}${padStart(String(row.held), 8)}${padStart(num(row.per, 2), 9)}`);
+  const never = ITEM_CATALOG.filter((item) => !agg.flow[`itemHeld:${item.id}`]).map((item) => item.id);
+  out.push(`  catalog items never held in a fight: ${never.length} of ${ITEM_CATALOG.length}${never.length ? ` — ${never.join(", ")}` : ""}`);
 
   return out.join('\n') + '\n';
 }

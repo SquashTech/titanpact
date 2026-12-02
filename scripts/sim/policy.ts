@@ -165,14 +165,16 @@ export function itemValueFor(entry: RosterEntry, item: EquipmentDefinition | nul
 }
 
 /**
- * Which seat should take `item` (docs/seats-and-copies.md §3): the seat with room whose hero gains
- * most. `gain` ≤ 0 means leaving it is the better verb. Null when every seat is full.
+ * Which seat should take `item` (docs/seats-and-copies.md §3): the seat whose hero gains most, a
+ * full seat gaining only what the item beats its held piece by. `gain` ≤ 0 means leaving it.
  */
 export function bestReceiver(run: RunState, roster: readonly RosterEntry[], item: EquipmentDefinition): { rosterId: string; gain: number } | null {
   let best: { rosterId: string; gain: number } | null = null;
   for (const entry of roster) {
-    if (!heroes[entry.heroId] || itemReceiptFor(run, entry).kind !== 'take') continue;
-    const gain = itemValueFor(entry, item);
+    if (!heroes[entry.heroId]) continue;
+    const receipt = itemReceiptFor(run, entry);
+    const held = receipt.kind === 'replace' ? equipment[receipt.replacedId] ?? null : null;
+    const gain = itemValueFor(entry, item) - itemValueFor(entry, held);
     if (!best || gain > best.gain + 1e-9) best = { rosterId: entry.rosterId, gain };
   }
   return best;

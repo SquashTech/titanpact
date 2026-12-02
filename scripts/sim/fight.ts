@@ -119,6 +119,9 @@ export interface FightOutcome {
   playerSwitches: number;
   /** Items that resolved, by side. */
   itemsFired: { player: number; enemy: number };
+  /** Player side, by item id: firings, and fights a holder was in the squad. */
+  itemFiresById: Record<string, number>;
+  itemHeldById: Record<string, number>;
   /** The player side lost 2+ heroes, so voluntary switching was locked out. */
   lockedIn: boolean;
   /** Player-side casts by the move's authored tier — is the late-tier movepool ever reached? */
@@ -532,6 +535,7 @@ export function simulateFight(input: FightInput): FightOutcome {
   let playerRests = 0;
   let playerSwitches = 0;
   const itemsFired = { player: 0, enemy: 0 };
+  const itemFiresById: Record<string, number> = {};
   const casts = { byTier: {} as Record<string, number>, byManaBand: {} as Record<string, number>, byMove: {} as Record<string, number> };
   const deltas = { count: 0, authored: 0, landed: 0, enemyCount: 0, enemyAuthored: 0, enemyLanded: 0, held: 0, enemyHeld: 0 };
   const shield = { tally: emptyShieldTally(), held: {} as Record<string, number> };
@@ -581,7 +585,12 @@ export function simulateFight(input: FightInput): FightOutcome {
       return item ? [item] : [];
     });
     const result = resolveRound(state, [...actions, ...items], config);
-    for (const e of result.events) if (e.type === 'ItemUsed') itemsFired[state.combatants[e.combatantId]?.side === PLAYER_SIDE ? 'player' : 'enemy'] += 1;
+    for (const e of result.events) {
+      if (e.type !== 'ItemUsed') continue;
+      const mine = state.combatants[e.combatantId]?.side === PLAYER_SIDE;
+      itemsFired[mine ? 'player' : 'enemy'] += 1;
+      if (mine) itemFiresById[e.itemId] = (itemFiresById[e.itemId] ?? 0) + 1;
+    }
     state = result.state;
     if (REGEN_SCALE !== 1) {
       const combatants = { ...state.combatants };
@@ -646,6 +655,8 @@ export function simulateFight(input: FightInput): FightOutcome {
     playerRests,
     playerSwitches,
     itemsFired,
+    itemFiresById,
+    itemHeldById: Object.fromEntries(Object.values(opening.state.combatants).filter((c) => c.side === PLAYER_SIDE && c.item).map((c) => [c.item!.itemId, 1])),
     lockedIn: state.koCount[PLAYER_SIDE] >= 2,
     playerSquadStats: squadStatTotal(opening.state, PLAYER_SIDE),
     enemySquadStats: squadStatTotal(opening.state, AI_SIDE),
