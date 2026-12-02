@@ -20,7 +20,7 @@ const LENS: Record<MapNodeType, Lens> = {
   elite: 'level',
   boss: 'level',
   finale: 'level',
-  camp: 'hp',
+  shop: 'gear',
   restReward: 'hp',
   equipmentReward: 'gear',
   forgeReward: 'gear',

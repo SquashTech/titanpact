@@ -72,23 +72,22 @@ test('resume: a run saved on a contract claim or the Contract node walks on to w
   assert.deepStrictEqual(old({ kind: 'reward', nodeId, nodeType: 'contractReward', seed: 4 }), { kind: 'recruitNode', nodeId, seed: 4 });
 });
 
-test('resume: a run saved in the Guild Hall or at the first Camp opens on the Camp of bundles', () => {
+test('resume: a run saved in the Guild Hall or at the Camp opens on a fresh Shop at its node', () => {
   const run = sampleRun();
   const nodeId = anyNode(run);
   const old = (screen: unknown) => roundTrip({ screen: screen as RunScreen }, run)?.screen;
-  const hall = old({ kind: 'shop', nodeId, offers: {}, gemsBought: [], itemsBought: [] });
-  assert.ok(hall?.kind === 'camp' && hall.doorIds.length === 3);
-  const first = old({ kind: 'camp', nodeId });
-  assert.ok(first?.kind === 'camp' && first.doorIds.length === 3, 'doors rolled for a Camp saved before them');
-  assert.deepStrictEqual(old({ kind: 'campGear', nodeId, seed: 5 }), { kind: 'campDoor', campNodeId: nodeId, bundleId: 'gear', step: 0, seed: 5 });
+  const fresh = { kind: 'shop', nodeId, stock: null };
+  assert.deepStrictEqual(old({ kind: 'shop', nodeId, offers: {}, gemsBought: [], itemsBought: [] }), fresh);
+  assert.deepStrictEqual(old({ kind: 'camp', nodeId, doorIds: ['mendItem', 'gear', 'item'] }), fresh);
+  assert.deepStrictEqual(old({ kind: 'campGear', nodeId, seed: 5 }), fresh);
+  assert.deepStrictEqual(old({ kind: 'campDoor', campNodeId: nodeId, bundleId: 'gear', step: 0, seed: 5 }), fresh);
 });
 
-test('resume: a Camp door piece taken resumes on the next piece, never past the rest of the door', () => {
+test('resume: a Shop shelf naming a hero this build lacks rolls fresh rather than refusing the save', () => {
   const run = sampleRun();
   const nodeId = anyNode(run);
-  const at = resumeTarget({ kind: 'campDoor', campNodeId: nodeId, bundleId: 'itemBlessing', step: 1, seed: 3, settled: true }, run);
-  assert.deepStrictEqual(at.screen, { kind: 'campDoor', campNodeId: nodeId, bundleId: 'itemBlessing', step: 2, seed: 3, taken: undefined, settled: undefined });
-  assert.strictEqual(at.run, run);
+  const back = roundTrip({ screen: { kind: 'shop', nodeId, stock: { wares: [{ kind: 'copy', heroId: 'nobody' }], rerolls: 1 } } }, run)?.screen;
+  assert.deepStrictEqual(back, { kind: 'shop', nodeId, stock: null });
 });
 
 test('resume: every resumable kind round trips, nested chains included', () => {
@@ -114,8 +113,7 @@ test('resume: every resumable kind round trips, nested chains included', () => {
     chain,
     { kind: 'actIntro' },
     { kind: 'herald', next: { kind: 'titanBound', next: { kind: 'champions' } } },
-    { kind: 'camp', nodeId, doorIds: ['mendItem', 'gear', 'item'], chosen: 0 },
-    { kind: 'campDoor', campNodeId: nodeId, bundleId: 'itemBlessing', step: 1, seed: 9 },
+    { kind: 'shop', nodeId, stock: { wares: [{ kind: 'copy', heroId: 'rime' }, null, { kind: 'item', itemId: item }, { kind: 'typePack', type: 'Fire' }, { kind: 'bookmark' }], rerolls: 2 } },
     { kind: 'recruitNode', nodeId, seed: 12, pickedType: 'Fire' },
     { kind: 'reward', nodeId, nodeType: 'equipmentReward', seed: 11, taken: [0] },
     { kind: 'mentorNode', nodeId, seed: 2 },

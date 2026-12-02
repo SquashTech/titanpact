@@ -26,8 +26,7 @@ import { TitleScreen } from '../view/run/TitleScreen';
 import { LaunchScreen } from '../view/run/LaunchScreen';
 import { DraftScreen } from '../view/run/DraftScreen';
 import { MapScreen } from '../view/run/MapScreen';
-import { CampNodeScreen } from '../view/run/CampNodeScreen';
-import { CampGearCounter } from '../view/run/ItemCounter';
+import { ShopScreen } from '../view/run/ShopScreen';
 import { TutorNodeScreen } from '../view/run/TutorNodeScreen';
 import { MentorNodeScreen } from '../view/run/MentorNodeScreen';
 import { PatronCapstoneScreen, PatronNodeScreen } from '../view/run/PatronNodeScreen';
@@ -89,7 +88,7 @@ import {
 } from '../run/recruitment';
 import { recruitNodeEntry, recruitTypeOffers, recruitableOfType, rollRecruitHero } from '../run/recruitNode';
 import { MASTERY_CAP } from '../run/mastery';
-import { campBundle, rollCampDoors } from '../run/camp';
+import { markBought, openShop, packHeroIds, rerollPrice, rerollShop, warePrice, type ShopStock, type ShopWare } from '../run/shop';
 import type { MvpPick } from '../run/mvp';
 import { generateMap, PATRON_ROWS, type MapNodeType, type RewardNodeType } from '../run/map';
 import { firstUnseenTip, type ScreenTipId } from '../run/tips';
@@ -113,7 +112,7 @@ import {
   type Encounter,
 } from '../run/enemyGen';
 import { CHAMPION_LEVEL_BONUS, championLoadoutFor, encounterScaling, enemyLevelFor } from '../run/difficulty';
-import { grantPages, pagesForFight } from '../run/pages';
+import { grantPages, pagesForFight, spendPages } from '../run/pages';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, levelRandomFor, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
 import { learnReserveMoves } from '../run/reserve';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
@@ -824,8 +823,10 @@ export function App() {
       }
       // Leads are picked in the fight, once the enemy's are on the field (FightScreen's lead pick).
       handleEnterFight(openingSquad(playerRun.roster), nodeId, encounterKind, encounter);
-    } else if (node.type === 'camp') {
-      setScreen({ kind: 'camp', nodeId, doorIds: rollCampDoors(playerRun) });
+    } else if (node.type === 'shop') {
+      // Walked on entry, so every purchase's chain can hand back to the shelf and Leave to the map.
+      setPlayerRun((run) => advanceToNode(run, nodeId));
+      setScreen({ kind: 'shop', nodeId, stock: openShop(playerRun, rosterHeroes, seededRandom(randomSeed(), 'shop')) });
     } else if (node.type === 'recruitReward') {
       setScreen({ kind: 'recruitNode', nodeId, seed: randomSeed() });
     } else if (node.type === 'copyReward') {
@@ -1008,36 +1009,20 @@ export function App() {
     else setScreen({ kind: 'map' });
   }
 
-  /** A Camp door's `step`-th piece, or the map once its pieces are spent. */
-  function campStep(campNodeId: string, bundleId: string, step: number, seed: number): Screen {
-    const bundle = campBundle(bundleId);
-    return bundle && step < bundle.pieces.length ? { kind: 'campDoor', campNodeId, bundleId, step, seed } : { kind: 'map' };
+  /** A ware paid for: a copy lands, a pack opens on its pick, an item goes to its who-screen, then back to the shelf. */
+  function handleShopBuy(nodeId: string, stock: ShopStock, slot: number, ware: ShopWare) {
+    const paid = spendPages(playerRun, warePrice(ware));
+    const back: Screen = { kind: 'shop', nodeId, stock: markBought(stock, slot) };
+    setPlayerRun(paid);
+    if (ware.kind === 'item') return setScreen(whoScreensFor(paid, [ware.itemId], back));
+    const heroIds = ware.kind === 'copy' ? [ware.heroId] : packHeroIds(ware, paid, rosterHeroes, seededRandom(randomSeed(), 'pack'));
+    const candidates = heroIds.filter((id) => rosterHeroes[id]).map((id) => ({ heroId: id, moveIds: rosterHeroes[id].moveIds }));
+    setScreen(candidates.length > 0 ? { kind: 'copyPick', candidates, next: back, auto: ware.kind === 'copy' } : back);
   }
 
-  /** The piece in hand at a Camp door, each on the screen its reward already has. */
-  function campDoorPiece(screen: Extract<Screen, { kind: 'campDoor' }>) {
-    const piece = campBundle(screen.bundleId)?.pieces[screen.step];
-    const next = campStep(screen.campNodeId, screen.bundleId, screen.step + 1, screen.seed);
-    const pieceSeed = screen.seed + screen.step;
-    if (!piece || piece.kind === 'mend') return null;
-    if (piece.kind === 'gear') {
-      return (
-        <CampGearCounter
-          key={pieceSeed}
-          run={playerRun}
-          take={piece.take}
-          of={piece.of}
-          seed={pieceSeed}
-          taken={screen.taken ?? []}
-          onTaken={(slot, landed) => {
-            setPlayerRun(landed);
-            setScreen((at) => (at.kind === 'campDoor' ? { ...at, taken: [...(at.taken ?? []), slot] } : at));
-          }}
-          onContinue={() => setScreen(next)}
-        />
-      );
-    }
-    return <BlessingShrineScreen key={pieceSeed} run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => setScreen(next)} />;
+  function handleShopReroll(nodeId: string, stock: ShopStock) {
+    setPlayerRun((run) => spendPages(run, rerollPrice(stock.rerolls)));
+    setScreen({ kind: 'shop', nodeId, stock: rerollShop(stock, playerRun, rosterHeroes, seededRandom(randomSeed(), 'reroll')) });
   }
 
   function handleNodeContinue(nodeId: string) {
@@ -1525,24 +1510,16 @@ export function App() {
         />
       )}
 
-      {screen.kind === 'camp' && (
-        <CampNodeScreen
+      {screen.kind === 'shop' && (
+        <ShopScreen
+          key={screen.stock ? 'open' : 'rolling'}
           run={playerRun}
-          doorIds={screen.doorIds}
-          chosen={screen.chosen}
-          onMended={(door, next) => {
-            setPlayerRun(next);
-            setScreen((at) => (at.kind === 'camp' ? { ...at, chosen: door } : at));
-          }}
-          onEnter={(door, step) => {
-            // The node is walked as a door is entered, so every piece after can hand back to the map.
-            setPlayerRun((run) => advanceToNode(run, screen.nodeId));
-            setScreen(campStep(screen.nodeId, screen.doorIds[door], step, randomSeed()));
-          }}
+          stock={screen.stock ?? openShop(playerRun, rosterHeroes, seededRandom(playerRun.encountersWon, 'shop'))}
+          onBuy={(slot, ware) => handleShopBuy(screen.nodeId, screen.stock ?? openShop(playerRun, rosterHeroes, seededRandom(playerRun.encountersWon, 'shop')), slot, ware)}
+          onReroll={() => handleShopReroll(screen.nodeId, screen.stock ?? openShop(playerRun, rosterHeroes, seededRandom(playerRun.encountersWon, 'shop')))}
+          onLeave={() => setScreen({ kind: 'map' })}
         />
       )}
-
-      {screen.kind === 'campDoor' && campDoorPiece(screen)}
 
       {screen.kind === 'heroFightPick' && (
         <HeroFightPickScreen
@@ -1556,6 +1533,7 @@ export function App() {
         <CopyPickScreen
           run={playerRun}
           candidates={screen.candidates}
+          auto={screen.auto}
           seed={playerRun.encountersWon}
           onRunChange={(next) => {
             setPlayerRun(next);

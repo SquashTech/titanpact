@@ -374,6 +374,13 @@ don't silently override it.
 > rules settle: `shelved` on their constellations (`data/sky.ts`) hides their ribbons and Blip's lines; the
 > code stays, and the Dev menu still opens them.
 
+> **Pages and the Shop are BUILT, phases 1–3: `docs/pages.md`** (2026-12-02, per user direction).
+> An in-run currency returns as **Pages**, paid by won fights (Doodle 1, hero fight 2, Guardian 3),
+> banked, shown counting up on the victory screen (now the Risers). **The Shop replaces the Camp**:
+> three hero copies, an item and a pack, a reroll that climbs within a visit. **The Mend is cut**;
+> healing is a Rest or rotation, and the reserve stays wounded. Its §5 lists what it reverses
+> (gold's deletion, the Camp, one node one reward for fights).
+
 > **Items go ACTIVE: `docs/active-items.md`** (2026-11-30, per user direction; DECIDED, phases 1–5 IN; supply FRONT-LOADED 2026-12-01: a Treasure in every reward row and an item on the Mend door through Act 2, the Hoard one of three).
 > An item is a move, a charge cost and a Speed — no stats; its meter fills from Mana its holder
 > spends, carries across an act, and fires free as a bonus action on its own place in the turn order.

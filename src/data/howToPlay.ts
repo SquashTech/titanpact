@@ -277,13 +277,13 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Choose a Class first, then a hero to learn it.'
   ),
   page(
-    'camp',
-    'The Camp',
+    'shop',
+    'The Shop',
     RUN,
-    ['node:camp'],
-    'The last stop before every *Guardian*. Three doors, and you take one.',
-    '- One door always *Mends*: your whole roster healed, the downed back on their feet, and an *item* to choose.\n- The other two hold *items* you choose, or an item and a *Blessing*.',
-    'Whatever you pass up, you face the Guardian without.'
+    ['node:shop'],
+    'The last stop before every *Guardian*. Fights pay *Pages*, and the Shop is where you spend them.',
+    '- *Hero copies*: three copies of a hero evolve it.\n- An *item*, priced by its rarity.\n- A *pack*: open it and keep one of three heroes.',
+    'A reroll redraws the shelf, and costs one more Page each time.'
   ),
   page(
     'ancient',

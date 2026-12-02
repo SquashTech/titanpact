@@ -24,7 +24,8 @@ import { chooseMvp, mvpLedgersFromEvents } from '../../src/run/mvp';
 import { statuses } from '../../src/data/statuses';
 import type { CombatEvent } from '../../src/engine/events';
 import { effectiveManaCost, getMaxMana, type CombatState } from '../../src/engine/state';
-import { campBundle, rollCampDoors, rollCampGear, type CampPiece } from '../../src/run/camp';
+import { canAfford, markBought, openShop, packHeroIds, rerollPrice, rerollShop, warePrice, COPY_PRICE, type ShopStock, type ShopWare } from '../../src/run/shop';
+import { spendPages } from '../../src/run/pages';
 import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../src/run/treasure';
 import { COPIES_FOR_MASTERY, anyMasteryEligible } from '../../src/run/mastery';
 
@@ -199,7 +200,7 @@ export interface RunRecord {
   signatures: Record<string, { reached: number; taken: number }>;
   /** Every rolled move offer (schedule, Mentor, Tutor, signature) by move id: times on the table, times the kit took it. */
   moveOffers: Record<string, { offered: number; taken: number }>;
-  /** The ledger: items left, `act:left`, and the Camp's door taken, `act:camp:<door id>`. */
+  /** The ledger: items left, `act:left`, and what the Shop sold, `act:shop:<what>`. */
   flow: Record<string, number>;
   /** Heroes joining at the Recruit node: `recruit` below the cap, `recruitReplacing` at it. */
   recruitsBySource: Record<string, number>;
@@ -264,7 +265,7 @@ function resolveAcademy(run: RunState, rng: Rng, choices: ChoiceEvent[], count?:
 }
 
 /** An item into the seat whose hero gains most (docs/seats-and-copies.md §3), left when nobody gains. */
-function resolveDrop(run: RunState, itemId: string, record: RunRecord, actNumber: number, source: 'drop' | 'node' | 'event' | 'camp' | 'hoard'): RunState {
+function resolveDrop(run: RunState, itemId: string, record: RunRecord, actNumber: number, source: 'drop' | 'node' | 'event' | 'shop' | 'hoard'): RunState {
   const item = equipment[itemId];
   if (!item || run.roster.length === 0) return run;
   record.itemsBySource[`${actNumber}:${source}`] = (record.itemsBySource[`${actNumber}:${source}`] ?? 0) + 1;
@@ -771,7 +772,7 @@ function resolveRecruit(run: RunState, locationId: string, rng: Rng, record: Run
 }
 
 /** Of the pieces offered, the `take` worth most to some seat with room, one at a time. */
-function takeBestItem(run: RunState, itemIds: readonly string[], record: RunRecord, source: 'node' | 'hoard' | 'camp', take = 1): RunState {
+function takeBestItem(run: RunState, itemIds: readonly string[], record: RunRecord, source: 'node' | 'hoard' | 'shop', take = 1): RunState {
   let offered = itemIds.filter((id) => equipment[id]);
   for (let i = 0; i < take && offered.length > 0; i++) {
     const current = run;
@@ -820,8 +821,8 @@ function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: str
       return resolveAcademy(run, rng, record.choices);
     case 'event':
       return resolveEvent(run, locationId, rng, record);
-    case 'camp':
-      return resolveCamp(run, locationId, rng, record, options);
+    case 'shop':
+      return resolveShop(run, rng, record);
     default:
       return run;
   }
@@ -1048,32 +1049,56 @@ function resolveEventOutcome(run: RunState, outcome: ResolvableOutcome, cost: Ev
   return next;
 }
 
-/** The Camp: the Mend when the roster is hurt enough, else the Gems while anyone can take one, else the Gear. */
-function resolveCamp(run: RunState, locationId: string, rng: Rng, record: RunRecord, options: RunOptions): RunState {
-  const act = run.actNumber;
-  const doors = rollCampDoors(run, rng);
-  // The Mend door when the roster is hurt enough for it; otherwise one of the other two at random.
-  const hurt = anyWounded(run) && (anyDown(run) || policy.rosterHpFraction(run.roster) < 0.6);
-  const door = hurt || doors.length === 1 ? doors[0] : pick(rng, doors.slice(1));
-  if (door === doors[0] && anyDown(run)) record.knockouts.mendsWhileDown += 1;
-  ledger(record, act, `camp:${door}`, 1);
-  let next = run;
-  for (const piece of campBundle(door)?.pieces ?? []) next = resolveCampPiece(next, piece, locationId, rng, record, options);
-  return next;
-}
+const MAX_SIM_REROLLS = 3;
 
-function resolveCampPiece(run: RunState, piece: CampPiece, locationId: string, rng: Rng, record: RunRecord, options: RunOptions): RunState {
+/**
+ * The Shop: a copy that finishes a triple, then any copy of a held hero, then a Roster Pack, then the
+ * item worth most to somebody; reroll while a copy would still be affordable after it; else leave.
+ */
+function resolveShop(run: RunState, rng: Rng, record: RunRecord): RunState {
   const act = run.actNumber;
-  switch (piece.kind) {
-    case 'mend':
-      return mendRoster(run);
-    case 'gear': {
-      // The pieces worth most to somebody.
-      const gain = (id: string) => policy.bestReceiver(run, run.roster, equipment[id])?.gain ?? 0;
-      const taken = rollCampGear(act, piece.of, rng, heldTypes(run, rosterHeroes)).filter((id) => equipment[id]).sort((a, b) => gain(b) - gain(a)).slice(0, piece.take);
-      return taken.reduce((next, id) => resolveDrop(next, id, record, act, 'camp'), run);
+  let stock: ShopStock = openShop(run, heroes, rng);
+  let next = run;
+  ledger(record, act, 'shop:visits', 1);
+  ledger(record, act, 'shop:pagesIn', run.pages);
+  for (let guard = 0; guard < 20; guard++) {
+    const copiesOf = (heroId: string) => heldEntries(next).find((r) => r.heroId === heroId)?.copies ?? 0;
+    const score = (ware: ShopWare | null): number => {
+      if (!ware || !canAfford(next, warePrice(ware))) return 0;
+      if (ware.kind === 'copy') {
+        const held = copiesOf(ware.heroId);
+        return held === 2 || held === 5 ? 100 : held > 0 ? 60 : 0;
+      }
+      if (ware.kind === 'bookmark') return 50;
+      if (ware.kind === 'item') return (policy.bestReceiver(next, next.roster, equipment[ware.itemId])?.gain ?? 0) > 0 ? 30 : 0;
+      return 0;
+    };
+    const ranked = stock.wares.map((ware, slot) => ({ ware, slot, score: score(ware) })).filter((w) => w.score > 0).sort((x, y) => y.score - x.score);
+    const best = ranked[0];
+    if (best?.ware) {
+      next = spendPages(next, warePrice(best.ware));
+      stock = markBought(stock, best.slot);
+      ledger(record, act, `shop:${best.ware.kind}`, 1);
+      if (best.ware.kind === 'item') next = resolveDrop(next, best.ware.itemId, record, act, 'shop');
+      else {
+        const ids = best.ware.kind === 'copy' ? [best.ware.heroId] : packHeroIds(best.ware, next, heroes, rng);
+        const heroId = [...ids].sort((x, y) => copiesOf(y) - copiesOf(x))[0];
+        if (heroId) {
+          ledger(record, act, copiesOf(heroId) > 0 ? 'copy:held' : 'copy:new', 1);
+          next = payCopies(seatBestFromReserve(takeCopies(next, heroes[heroId], heroes[heroId].moveIds, 1, freshRosterId(next, heroId), rng).run), rng, record);
+        }
+      }
+      continue;
     }
-    case 'blessing':
-      return resolveRewardNode(run, 'blessingReward', locationId, rng, record, options);
+    const reroll = rerollPrice(stock.rerolls);
+    if (stock.rerolls < MAX_SIM_REROLLS && canAfford(next, reroll + COPY_PRICE)) {
+      next = spendPages(next, reroll);
+      stock = rerollShop(stock, next, heroes, rng);
+      ledger(record, act, 'shop:reroll', 1);
+      continue;
+    }
+    break;
   }
+  ledger(record, act, 'shop:pagesOut', next.pages);
+  return next;
 }

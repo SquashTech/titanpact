@@ -25,7 +25,7 @@ test('map: row 0 is a single plain fight, the funnel row is a single Camp, the b
   const funnelRow = rows.length - 2;
   const bossRow = rows.length - 1;
   assert.strictEqual(rows[funnelRow].length, 1);
-  assert.deepStrictEqual(rowTypes(funnelRow), ['camp']);
+  assert.deepStrictEqual(rowTypes(funnelRow), ['shop']);
   assert.strictEqual(rows[bossRow].length, 1);
   assert.deepStrictEqual(rowTypes(bossRow), ['boss']);
 
@@ -69,7 +69,7 @@ test('map: the per-act shape — Doodles, reward, hero fight, patron, hero fight
       assert.deepStrictEqual(rowTypes(6), ['skirmish', 'skirmish', 'skirmish'], `${where}: the third hero fight`);
       for (const r of [1, 2, 5, 6]) for (const id of rows[r]) assert.deepStrictEqual([...map.nodes[id].nextIds].sort(), [...rows[r + 1]].sort(), `${where}: row ${r} reaches every tile after it`);
       assert.deepStrictEqual(rowTypes(7), ['patronSeat', 'patronSeat'], `${where}: the second patron seat`);
-      assert.deepStrictEqual(rowTypes(8), ['camp'], `${where}: the funnel is one forced Camp (docs/guild-hall-overhaul.md §3)`);
+      assert.deepStrictEqual(rowTypes(8), ['shop'], `${where}: the funnel is one forced Shop (docs/pages.md §2)`);
       assert.deepStrictEqual(rowTypes(9), ['boss']);
       assert.ok(!Object.values(map.nodes).some((n) => n.type === 'elite' || n.type === 'battle' || n.type === 'recruitReward'), `${where}: an Elite, Battle or Recruit node`);
       assert.ok(!Object.values(map.nodes).some((n) => n.type === 'scribeReward'), `${where}: a Lapidary node`);
@@ -86,11 +86,11 @@ test('map: the funnel is one Guild Hall in every act, and a Guild Hall is never 
     for (const actNumber of [1, 2, 3, 4]) {
       const map = generateMap(seed, actNumber);
       const funnelRow = map.rows.length - 2;
-      assert.deepStrictEqual(map.rows[funnelRow].map((id) => map.nodes[id].type), ['camp'], `act ${actNumber} seed ${seed}`);
+      assert.deepStrictEqual(map.rows[funnelRow].map((id) => map.nodes[id].type), ['shop'], `act ${actNumber} seed ${seed}`);
       for (let r = 0; r < map.rows.length; r++) {
         if (r === funnelRow) continue;
         for (const nodeId of map.rows[r]) {
-          assert.notStrictEqual(map.nodes[nodeId].type, 'camp', `act ${actNumber} seed ${seed} row ${r}`);
+          assert.notStrictEqual(map.nodes[nodeId].type, 'shop', `act ${actNumber} seed ${seed} row ${r}`);
         }
       }
     }

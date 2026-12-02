@@ -13,7 +13,7 @@ import type { Encounter, EncounterNodeType } from './enemyGen';
 import type { GauntletResult } from './gauntlet';
 import type { HeroLevelUp } from './growth';
 import type { RewardNodeType } from './map';
-import { campBundle, rollCampDoors } from './camp';
+import type { ShopStock, ShopWare } from './shop';
 import type { TypeId } from '../engine/content';
 import type { MvpLedger, MvpTally } from './mvp';
 import type { Squad } from './squad';
@@ -86,14 +86,8 @@ export type RunScreen =
   | { kind: 'gauntletFight'; player: Encounter; ai: Encounter; locationId?: string | null; aiPilot: boolean }
   /** TEMPORARY DEV/TEST — src/run/statusTestFight.ts. Own kind so leaving returns to the title. */
   | { kind: 'statusTestFight'; player: Encounter; ai: Encounter }
-  /** The Camp's three doors (run/camp.ts), rolled once; `chosen` is the Mend door taken on the screen itself. */
-  | { kind: 'camp'; nodeId: string; doorIds: string[]; chosen?: number }
-  /**
-   * A Camp door's pieces played in turn: `step` is the piece in hand, `seed` fixes what each piece
-   * lays out. `campNodeId`, not `nodeId`, so a settled piece resumes on the next one rather than
-   * walking the node (`resumeTarget`).
-   */
-  | { kind: 'campDoor'; campNodeId: string; bundleId: string; step: number; seed: number; taken?: number[]; settled?: boolean }
+  /** The Shop (run/shop.ts): the shelf as it stands, rerolls spent this visit. Null rolls a fresh one on open. */
+  | { kind: 'shop'; nodeId: string; stock: ShopStock | null }
   /** Treasure: `seed` fixes the three pieces, so a reload opens the same chest; `taken` is set once one is seated. */
   | { kind: 'reward'; nodeId: string; nodeType: RewardNodeType; seed: number; taken?: number[]; settled?: boolean }
   /** An item has arrived and asks which seat holds it (docs/seats-and-copies.md §3). `next` is where the run goes once it is seated or left. */
@@ -119,7 +113,8 @@ export type RunScreen =
   /** A hero fight's tile, entered: which enemy type to fight (run/encounters.ts heroFightTypes, fixed by the map). */
   | { kind: 'heroFightPick'; nodeId: string; settled?: boolean }
   /** A won hero fight's pay: one copy of a hero beaten (run/copies.ts). `candidates` are the beaten heroes and what they knew. */
-  | { kind: 'copyPick'; candidates: readonly CopyCandidate[]; next: RunScreen; settled?: boolean }
+  /** `auto`: a Shop copy, one candidate, taken on arrival. */
+  | { kind: 'copyPick'; candidates: readonly CopyCandidate[]; next: RunScreen; settled?: boolean; auto?: boolean }
   /** The copy node: two copies of one hero, `seed` fixing which. */
   | { kind: 'copyNode'; nodeId: string; seed: number; settled?: boolean }
   /** A Recruit (run/recruitNode.ts): `seed` fixes the types on offer and who answers; `pickedType` is set once one is chosen. */
@@ -165,8 +160,7 @@ const RESUMABLE: ReadonlySet<RunScreenKind> = new Set<RunScreenKind>([
   'titanBound',
   'map',
   'fight',
-  'camp',
-  'campDoor',
+  'shop',
   'reward',
   'itemWho',
   'blessingShrine',
@@ -201,8 +195,6 @@ export function resumeTarget(screen: RunScreen, run: RunState): { screen: RunScr
   let cursor = screen;
   let current = run;
   for (let depth = 0; depth < MAX_CHAIN_DEPTH && 'settled' in cursor && cursor.settled; depth++) {
-    // A Camp door's piece taken: the next piece (a step past the last walks the node on screen).
-    if (cursor.kind === 'campDoor') return { screen: { ...cursor, step: cursor.step + 1, taken: undefined, settled: undefined }, run: current };
     if ('nodeId' in cursor && typeof cursor.nodeId === 'string') {
       return { screen: { kind: 'map' }, run: advanceToNode(current, cursor.nodeId) };
     }
@@ -367,10 +359,9 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
   if (raw.kind === 'companion' || raw.kind === 'companionAwakens') return decodeScreen(raw.next, ctx, depth + 1);
   // A run saved on a contract claim or a Tavern hire's swap (deleted 2026-11-11) walks on past it.
   if (raw.kind === 'recruit' || raw.kind === 'rosterReplace') return decodeScreen(raw.next, ctx, depth + 1);
-  // A run saved in the Guild Hall (deleted 2026-11-11) opens on the Camp in its place.
-  if (raw.kind === 'shop') return { kind: 'camp', nodeId: nodeId(raw.nodeId, ctx, 'shop.nodeId'), doorIds: rollCampDoors(ctx.run) };
-  // A run saved at the Camp's first Gear door (2026-11-11) opens on its bundle's twin.
-  if (raw.kind === 'campGear') return { kind: 'campDoor', campNodeId: nodeId(raw.nodeId, ctx, 'campGear.nodeId'), bundleId: 'gear', step: 0, seed: int(raw.seed, 'campGear.seed') };
+  // A run saved at the Camp (replaced by the Shop, 2026-12-02) opens on a fresh Shop at its node.
+  if (raw.kind === 'camp' || raw.kind === 'campGear') return { kind: 'shop', nodeId: nodeId(raw.nodeId, ctx, 'camp.nodeId'), stock: null };
+  if (raw.kind === 'campDoor') return { kind: 'shop', nodeId: nodeId(raw.campNodeId, ctx, 'campDoor.campNodeId'), stock: null };
   if ((CUT_NODE_SCREENS as readonly unknown[]).includes(raw.kind)) return treasureAt(raw, ctx, String(raw.kind));
   // Gems placed off a node open a Treasure in their place; a fight's Gems walk on past.
   if (raw.kind === 'scrolls') return raw.nodeId === null || raw.nodeId === undefined ? decodeScreen(raw.next, ctx, depth + 1) : treasureAt(raw, ctx, 'scrolls');
@@ -429,20 +420,9 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
         levelSeed: int(raw.levelSeed, 'fight.levelSeed'),
       };
     }
-    case 'camp': {
-      // A Camp saved before its doors were bundles rolls them now.
-      const doorIds = Array.isArray(raw.doorIds) ? raw.doorIds : rollCampDoors(ctx.run);
-      if (!doorIds.every((id) => typeof id === 'string' && campBundle(id))) reject('camp.doorIds holds an unknown bundle');
-      if (raw.chosen !== undefined && !(isInt(raw.chosen, 0) && raw.chosen < doorIds.length)) reject('camp.chosen is not a door');
-      return { kind, nodeId: nodeId(raw.nodeId, ctx, 'camp.nodeId'), doorIds: doorIds as string[], ...(raw.chosen !== undefined ? { chosen: raw.chosen as number } : {}) };
-    }
-    case 'campDoor': {
-      const bundle = typeof raw.bundleId === 'string' ? campBundle(raw.bundleId) : undefined;
-      if (!bundle) reject('campDoor.bundleId is unknown');
-      if (!isInt(raw.step, 0) || (raw.step as number) > bundle.pieces.length) reject('campDoor.step is not a piece');
-      const taken = Array.isArray(raw.taken) && raw.taken.every((slot) => isInt(slot, 0)) ? (raw.taken as number[]) : [];
-      return { kind, campNodeId: nodeId(raw.campNodeId, ctx, 'campDoor.campNodeId'), bundleId: bundle.id, step: raw.step as number, seed: int(raw.seed, 'campDoor.seed'), ...(taken.length > 0 ? { taken: [...taken] } : {}), ...settled(raw) };
-    }
+    case 'shop':
+      // The Guild Hall (deleted 2026-11-11) saved as 'shop' with no shelf; it opens a fresh one.
+      return { kind, nodeId: nodeId(raw.nodeId, ctx, 'shop.nodeId'), stock: decodeShopStock(raw.stock, ctx) };
     case 'reward':
       // The Contract node's chest (deleted 2026-11-11) is a Recruit now.
       if (raw.nodeType === 'contractReward') return { kind: 'recruitNode', nodeId: nodeId(raw.nodeId, ctx, 'reward.nodeId'), seed: int(raw.seed, 'reward.seed'), ...settled(raw) };
@@ -586,5 +566,26 @@ export function decodeResume(raw: unknown, index: SaveContentIndex, run: RunStat
   } catch (err) {
     if (err instanceof Rejected) return null;
     throw err;
+  }
+}
+
+function decodeShopWare(value: unknown, ctx: Ctx): ShopWare | null {
+  if (value === null) return null;
+  if (!isObject(value)) reject('shop ware is not an object');
+  if (value.kind === 'copy' && typeof value.heroId === 'string' && ctx.index.heroIds.has(value.heroId)) return { kind: 'copy', heroId: value.heroId };
+  if (value.kind === 'item' && typeof value.itemId === 'string' && ctx.index.equipmentIds.has(value.itemId)) return { kind: 'item', itemId: value.itemId };
+  if (value.kind === 'typePack' && ctx.index.typeIds.has(value.type as TypeId)) return { kind: 'typePack', type: value.type as TypeId };
+  if (value.kind === 'bookmark') return { kind: 'bookmark' };
+  reject('shop ware is unknown');
+}
+
+/** A shelf that no longer reads (a hero or item this build lacks) rolls fresh rather than refusing the save. */
+function decodeShopStock(value: unknown, ctx: Ctx): ShopStock | null {
+  if (!isObject(value) || !Array.isArray(value.wares) || !isInt(value.rerolls, 0)) return null;
+  try {
+    return { wares: value.wares.map((w) => decodeShopWare(w, ctx)), rerolls: value.rerolls };
+  } catch (e) {
+    if (e instanceof Rejected) return null;
+    throw e;
   }
 }

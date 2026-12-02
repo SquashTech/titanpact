@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
@@ -30,7 +30,7 @@ import './copyScreens.css';
 const COPY_RGB = '155, 201, 255';
 
 /** What taking `count` copies would do, said on the card only when it is a merge. */
-function copyCta(run: RunState, heroId: string, count: number): { cta: string | null; merge: boolean } {
+export function copyCta(run: RunState, heroId: string, count: number): { cta: string | null; merge: boolean } {
   const held = heldCopyOf(run, heroId);
   if (!held) return { cta: 'New', merge: false };
   const after = held.copies + count;
@@ -131,21 +131,30 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
 }
 
 /** The entry a candidate card shows: the held hero, or what the copy would arrive as, its copies still to come. */
-function shownEntry(run: RunState, hero: HeroDefinition, moveIds: readonly string[]): RosterEntry {
+export function shownEntry(run: RunState, hero: HeroDefinition, moveIds: readonly string[]): RosterEntry {
   return heldCopyOf(run, hero.id) ?? newCopyEntry(run, hero, hero.id, moveIds, 0, seededRandom(0, `shown:${hero.id}`));
 }
 
 interface CopyPickProps {
   run: RunState;
   candidates: readonly CopyCandidate[];
+  /** One candidate taken on arrival, with no pick: a copy bought at the Shop. */
+  auto?: boolean;
   seed: number;
   onRunChange: (next: RunState) => void;
   onContinue: () => void;
 }
 
 /** After a won hero fight: one copy of one hero beaten (docs/seats-and-copies.md §2.1). */
-export function CopyPickScreen({ run, candidates, seed, onRunChange, onContinue }: CopyPickProps) {
+export function CopyPickScreen({ run, candidates, auto = false, seed, onRunChange, onContinue }: CopyPickProps) {
   const landing = useCopyLanding(run, onRunChange, onContinue);
+  const autoTaken = useRef(false);
+  useEffect(() => {
+    if (!auto || autoTaken.current || candidates.length !== 1) return;
+    autoTaken.current = true;
+    landing.take(candidates[0].heroId, candidates[0].moveIds, 1, seed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [preview, setPreview] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
   const shown = landing.screen();
   if (landing.landed && shown) return shown;

@@ -109,8 +109,8 @@ export const NODE_PATHS: Record<MapNodeType, ReactNode> = {
       <rect x="14.7" y="18.2" width="2.6" height="3.4" rx="0.9" />
     </>
   ),
-  // The Camp: a tent, its flap open.
-  camp: <path fillRule="evenodd" d="M12 2.4 22.6 21.6H1.4ZM12 10.4l-4 11.2h8Z" />,
+  // The Shop: a page, its corner folded.
+  shop: <path fillRule="evenodd" d="M5 2h10l5 5v15H5Zm9 1.6V8h4.4ZM8 11h9v1.8H8Zm0 3.6h9v1.8H8Zm0 3.6h6V20H8Z" />,
   equipmentReward: SECTION_PATHS.equipment,
   // The Gem Cache: three small gems in a heap, against the Lapidary's one large.
   scrollReward: (

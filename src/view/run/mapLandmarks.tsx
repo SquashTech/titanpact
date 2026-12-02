@@ -31,7 +31,7 @@ const KIND: Partial<Record<MapNodeType, LandmarkKind>> = {
   tutorReward: 'npc',
   scribeReward: 'npc',
   academyReward: 'building',
-  camp: 'building',
+  shop: 'building',
   boss: 'tower',
   finale: 'titanGate',
 };

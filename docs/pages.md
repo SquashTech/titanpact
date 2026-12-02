@@ -2,7 +2,7 @@
 
 > **2026-12-02, DRAFT.** The direction is decided per user direction: an in-run currency, **Pages**, and
 > **one Shop an act that replaces the Camp**, selling heroes and items with a reroll. Everything marked
-> *first pass* is a proposal; §7 lists what is open. Phase 1 is built (§6).
+> *first pass* is a proposal; §7 lists what is open. Phases 1–3 are built (§6).
 
 ## 0. Why this exists
 
@@ -113,6 +113,20 @@ stays a map node once the Shop is built is open (§7).
    forward in gold frames, old level to new; the rest stand in a strip; HP sits on each figure and XP
    is the one bar under it, in blue so it never reads as a hurt hero's amber (`fightResult.css`).
 2. **The Shop**: the node in the Camp's seat, wares, prices, reroll, the copy and item landings.
+   **IN (2026-12-02)**: the map's `camp` node is `shop` (`src/run/shop.ts`, `ShopScreen`); a
+   saved Camp, Camp door or Guild Hall reopens on a fresh Shop at its node. Tap a ware to hold it
+   up, then Buy; Leave when nothing is held. A copy lands through the copy pick taken on arrival,
+   a pack opens on it with three, an item goes to its who-screen; each hands back to the shelf. The
+   Camp (`run/camp.ts`, `data/campBundles.ts`, `CampNodeScreen`) is deleted. The packs (phase 3)
+   shipped with it: the Type pack and the Bookmark, shown as the **Roster Pack**.
+   **Measured** (1,000 runs, seed 26, greedy, against pass 26): Evolutions per run reaching each
+   act's close 0.69 / 1.54 / 2.38 / 2.83 (were 0.16 / 0.42 / 0.72 / 0.89); the pilot walks in with
+   7 / 11 / 11 / 11 Pages and leaves ~1, buying ~2 copies, ~0.4 Roster Packs and ~0.5 items a visit.
+   **Act clears fell** to 64 / 29 / 28 / 10% (were 80 / 59 / 46 / 27): the Guardian now ends 28.5%
+   of runs (was ~0.1%), because the Mend went with the Camp and the act's wounds reach it. That
+   makes the Guardian the act's peak, which pass 26 asked for, at a steeper price than the
+   designer may want; it is the next balance call. The pilot never buys a Type pack (a sim blind
+   spot, not a finding).
 3. **Packs**: the Type pack and the Bookmark.
 4. **The sim**: a shop policy for the pilot (buy a copy that completes a triple first, then the
    best item upgrade, then reroll while affordable). Measure copies per held hero, Evolutions per

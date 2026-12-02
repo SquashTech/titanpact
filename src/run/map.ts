@@ -14,7 +14,8 @@ export const MAP_NODE_TYPES = [
   'battle',
   'elite',
   'boss',
-  'camp',
+  // The Shop (run/shop.ts, docs/pages.md): the forced row before the Guardian.
+  'shop',
   'equipmentReward',
   'scrollReward',
   'manaWellReward',
@@ -198,7 +199,7 @@ export function generateMap(seed: number, actNumber: number = 1): RunMap {
     // A hero fight: the player picks the enemy type, and takes a copy of a hero beaten.
     if (HALLWAY_ROWS.includes(row) || row === eliteRow) return 'skirmish';
     if (PATRON_ROWS.includes(row)) return 'patronSeat';
-    if (row === funnelRow) return 'camp';
+    if (row === funnelRow) return 'shop';
     return 'boss';
   }
 

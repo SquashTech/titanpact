@@ -6,7 +6,6 @@
 import { encountersBeforeRow, type MapNodeType } from '../../run/map';
 import type { EquipmentRarity } from '../../run/equipment';
 import { EQUIPMENT_DROP_CHANCE, LOOT_SOURCE, rarityWeightsFor } from '../../run/equipment';
-import { CAMP_DOOR_COUNT } from '../../run/camp';
 import { ENCOUNTER_XP_MULTIPLIER, encounterXpForAct, encounterXpKind } from '../../run/growth';
 import { mentorXpFor } from '../../run/mentor';
 import { HALLWAY_SIZE, championLevel, enemyLevelFor, type EncounterNodeKind } from '../../run/difficulty';
@@ -100,13 +99,10 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
         facts: [{ glyph: 'enemy', label: 'The Herald', value: `Lv ${enemyLevelFor('finale', actNumber)}`, note: `${SEAL_ACTS} Doodles with it` }],
         odds: null,
       };
-    case 'camp':
+    case 'shop':
       return {
-        about: 'The last stop before the Guardian.',
-        facts: [
-          { glyph: 'hp', label: 'Mend', value: 'All', who: 'team' },
-          { glyph: 'hidden', label: 'Doors', value: `${CAMP_DOOR_COUNT - 1} more` },
-        ],
+        about: 'The last stop before the Guardian. Spend your Pages.',
+        facts: [],
         odds: null,
       };
     case 'equipmentReward':

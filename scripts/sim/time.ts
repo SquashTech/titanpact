@@ -34,7 +34,7 @@ export type ScreenKind =
   | 'patronSeat'
   | 'blacksmith'
   | 'event'
-  | 'camp'
+  | 'shop'
   | 'heroFightPick'
   | 'copyPick'
   | 'copyReward';
@@ -86,7 +86,7 @@ export const SCREEN_SECONDS: Record<ScreenKind, number> = {
   blacksmith: 30,
   event: 15,
   // Three doors, then the door's own screen.
-  camp: 15,
+  shop: 25,
   // Two or three types read against the roster, one tap.
   heroFightPick: 10,
   // Up to four beaten heroes compared, one tap, then the deal onto the card (~3s).

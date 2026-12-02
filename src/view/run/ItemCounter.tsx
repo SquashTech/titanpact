@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
-import { rollCampGear } from '../../run/camp';
 import { heldTypes } from '../../run/treasure';
 import { MAX_SEAT_ITEMS } from '../../run/equipment';
 import { anyoneCanReceive, seatItem } from '../../run/runProgress';
@@ -281,10 +280,4 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
       )}
     </CounterFrame>
   );
-}
-
-/** The Camp's Gear door: `of` pieces on the act's curve, `take` of them. */
-export function CampGearCounter({ run, take, of, seed, taken, onTaken, onContinue }: { run: RunState; take: number; of: number; seed: number; taken: readonly number[]; onTaken: (slot: number, next: RunState) => void; onContinue: () => void }) {
-  const [itemIds] = useState(() => rollCampGear(run.actNumber, of, seededRandom(seed, 'campGear'), heldTypes(run, rosterHeroes)));
-  return <ItemCounter run={run} itemIds={itemIds} take={take} title="Gear" eyebrow="The Camp" icon={mapNodeIcon('equipmentReward')} taken={taken} onTaken={onTaken} onContinue={onContinue} />;
 }

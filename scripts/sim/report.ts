@@ -606,7 +606,7 @@ export function formatReport(
   }
   out.push('');
   out.push('  items obtained per run by source and act (all = per run that ENTERED the act; won = completed runs):');
-  const itemSources = ['drop', 'node', 'event', 'camp', 'hoard'];
+  const itemSources = ['drop', 'node', 'event', 'shop', 'hoard'];
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
   out.push(`  ${pad('act', 6)}${itemSources.map((s) => padStart(s, 10)).join('')}${padStart('total', 8)}   ${itemSources.map((s) => padStart(`won:${s}`, 13)).join('')}${padStart('total', 8)}`);
   const itemTotals = { all: 0, won: 0 };
@@ -623,16 +623,16 @@ export function formatReport(
   out.push(`  merge offered (somebody held the family)  ${num(agg.mergeOffers / R, 2)} /run  (completed runs ${agg.wins > 0 ? num(agg.mergeOffersWon / agg.wins, 2) : '-'})`);
   out.push(`  merge taken by the pilot                  ${num(agg.merges / R, 2)} /run  (completed runs ${agg.wins > 0 ? num(agg.mergesWon / agg.wins, 2) : '-'})`);
   out.push('');
-  out.push('  the Camp door taken, share of visits, and items left a run that entered the act:');
-  const doors = [...new Set(Object.keys(agg.flow).filter((k) => k.includes(':camp:')).map((k) => k.split(':camp:')[1]))].sort();
-  out.push(`  ${pad('act', 6)}${doors.map((d) => padStart(d, 13)).join('')}${padStart('left', 8)}`);
+  out.push('  the Shop, per visit: Pages walked in with and out with, what was bought, rerolls; items left a run that entered the act:');
+  const shopKeys = ['copy', 'bookmark', 'typePack', 'item', 'reroll'];
+  out.push(`  ${pad('act', 6)}${padStart('in', 7)}${padStart('out', 7)}${shopKeys.map((k) => padStart(k, 10)).join('')}${padStart('left', 8)}`);
   for (let act = 1; act <= TOTAL_ACTS; act++) {
     const entered = agg.actEntered[act] || 1;
-    const taken = doors.map((d) => agg.flow[`${act}:camp:${d}`] ?? 0);
-    const visits = sum(taken);
+    const visits = agg.flow[`${act}:shop:visits`] ?? 0;
     const left = (agg.flow[`${act}:left`] ?? 0) / entered;
     if (visits === 0 && left === 0) continue;
-    out.push(`  ${pad(String(act), 6)}${taken.map((t) => padStart(visits > 0 ? pct(t, visits) : '-', 13)).join('')}${padStart(num(left, 2), 8)}`);
+    const per = (k: string) => (visits > 0 ? num((agg.flow[`${act}:shop:${k}`] ?? 0) / visits, 2) : '-');
+    out.push(`  ${pad(String(act), 6)}${padStart(per('pagesIn'), 7)}${padStart(per('pagesOut'), 7)}${shopKeys.map((k) => padStart(per(k), 10)).join('')}${padStart(num(left, 2), 8)}`);
   }
   out.push('');
   const totalFights = agg.roundHistogram.reduce((a, b) => a + (b ?? 0), 0);
