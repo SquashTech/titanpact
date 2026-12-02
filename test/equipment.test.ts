@@ -283,7 +283,7 @@ test('equipment: the Hoard is Legendary or Mythic where the act allows them, Epi
   assert.deepStrictEqual(Object.keys(hoardWeights(3)).filter((r) => hoardWeights(3)[r as 'epic'] > 0), ['legendary', 'mythic']);
   const ids = rollHoard(4, () => 0.5);
   assert.strictEqual(ids.length, HOARD_CHOICES);
-  assert.strictEqual(HOARD_TAKE, 2, 'two of four');
+  assert.strictEqual(HOARD_TAKE, 1, 'one of three');
   for (const id of ids) assert.ok(['legendary', 'mythic'].includes(equipment[id].rarity), id);
 });
 

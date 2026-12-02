@@ -95,8 +95,11 @@ const TUTOR_WEIGHT = 25;
 /** The copy node holds the Recruit's seat weight (docs/seats-and-copies.md §2.2). */
 export const RECRUIT_WEIGHT = 75;
 
-/** Every reward row holds a Treasure: items come only from the map, so one is always on offer (docs/seats-and-copies.md §4). */
+/** Every reward row holds a Treasure through ITEM_RICH_ACTS; after it a Treasure is only weighted (docs/active-items.md §4). */
 const GUARANTEED_REWARD: MapNodeType = 'equipmentReward';
+
+/** Acts that fill the six seats: a Treasure in every reward row and an item on the Camp's Mend door. */
+export const ITEM_RICH_ACTS = 2;
 
 /** Act 1's first reward row always holds a copy node: a two-hero draft does not wait on the dice for its third. */
 const GUARANTEED_RECRUIT = { act: 1, row: 1 } as const;
@@ -210,7 +213,7 @@ export function generateMap(seed: number, actNumber: number = 1): RunMap {
     const rewardRow = isRewardRow(row);
     let rewardTypes: MapNodeType[] = [];
     if (rewardRow) {
-      const fixed: MapNodeType[] = [GUARANTEED_REWARD];
+      const fixed: MapNodeType[] = actNumber <= ITEM_RICH_ACTS ? [GUARANTEED_REWARD] : [];
       if (actNumber === GUARANTEED_RECRUIT.act && row === GUARANTEED_RECRUIT.row) fixed.push('copyReward');
       const weights = rewardWeightsFor(actNumber).filter(([type]) => !fixed.includes(type));
       const picked = pickWeightedDistinct(rng, weights, rowWidths[row] - fixed.length);

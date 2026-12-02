@@ -52,6 +52,11 @@ test('camp: a Mend door carries one item of three, and every table bundle pays a
   }
 });
 
+test('camp: from Act 3 the Mend door is a plain Mend, so the Camp item is a choice against the heal', () => {
+  const run = { ...seedRoster(['cinderKnight', 'ironWarden']), actNumber: 3 };
+  for (let seed = 1; seed <= 20; seed++) assert.strictEqual(rollCampDoors(run, seeded(seed))[0], PLAIN_MEND.id);
+});
+
 test('camp: a bundle nobody can take is never rolled — a Blessing with everyone Blessed', () => {
   assert.ok(campBundle('mendBlessing'), 'a Camp saved on the retired Mend door still opens');
   const base = seedRoster(['cinderKnight', 'ironWarden']);

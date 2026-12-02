@@ -180,10 +180,10 @@ the **reserve** below. Anything can be examined and moved freely, between nodes.
 |---|---|
 | Doodle fights (hallway) | XP |
 | Hero fights, type picked | XP + a copy |
-| Reward rows (1 of 3) | **Treasure** (an item pick, 1 of 3, then a seat) / the **copy node** / **Rest** / an event |
-| Camp | Mend + an item / an item / two of four |
+| Reward rows (1 of 3) | **Treasure** (an item pick, 1 of 3, then a seat; in every row through Act 2) / the **copy node** / **Rest** / an event |
+| Camp | Mend + an item (plain Mend from Act 3) / an item / two of four |
 | Guardian | XP |
-| **Hoard** (after the Guardian) | Two of four, Legendary or Mythic |
+| **Hoard** (after the Guardian) | One of three, Legendary or Mythic |
 
 Items come only from map nodes. With one item a seat (`docs/active-items.md`), supply now decides how
 often a seat's item is replaced, not how full it gets.

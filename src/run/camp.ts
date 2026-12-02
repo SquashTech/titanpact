@@ -4,6 +4,7 @@
 import { CAMP_BUNDLES, MEND_BUNDLES, PLAIN_MEND, RETIRED_BUNDLES } from '../data/campBundles';
 import { rollEquipmentDrops } from '../data/equipment';
 import { canBless } from './blessings';
+import { ITEM_RICH_ACTS } from './map';
 import { rarityWeightsFor } from './equipment';
 import type { RunState } from './state';
 
@@ -36,9 +37,9 @@ export function bundleOpen(run: RunState, bundle: CampBundle): boolean {
   });
 }
 
-/** The Camp's three doors: a Mend bundle first, then two distinct others, each one somebody can take. */
+/** The Camp's three doors: a Mend bundle first (a plain Mend after ITEM_RICH_ACTS), then two distinct others, each one somebody can take. */
 export function rollCampDoors(run: RunState, random: () => number = Math.random): string[] {
-  const mends = MEND_BUNDLES.filter((bundle) => bundleOpen(run, bundle));
+  const mends = run.actNumber > ITEM_RICH_ACTS ? [] : MEND_BUNDLES.filter((bundle) => bundleOpen(run, bundle));
   const mend = mends.length > 0 ? mends[Math.floor(random() * mends.length)] : PLAIN_MEND;
   const pool = CAMP_BUNDLES.filter((bundle) => bundleOpen(run, bundle));
   const others: string[] = [];

@@ -590,7 +590,7 @@ export function formatReport(
   }
   out.push('');
   out.push('  items obtained per run by source and act (all = per run that ENTERED the act; won = completed runs):');
-  const itemSources = ['drop', 'node', 'event', 'camp'];
+  const itemSources = ['drop', 'node', 'event', 'camp', 'hoard'];
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
   out.push(`  ${pad('act', 6)}${itemSources.map((s) => padStart(s, 10)).join('')}${padStart('total', 8)}   ${itemSources.map((s) => padStart(`won:${s}`, 13)).join('')}${padStart('total', 8)}`);
   const itemTotals = { all: 0, won: 0 };

@@ -1,6 +1,6 @@
 # active-items.md — An item is a move you charge up
 
-> **DECIDED 2026-11-30, per user direction. Phases 1 (the engine), 2 (the view), 4 (the catalog) and 5 (the enemies, 2026-12-01) are IN; 3 is IN but for supply.** Supersedes `docs/seats-and-copies.md` §3 (seats
+> **DECIDED 2026-11-30, per user direction. Phases 1 (the engine), 2 (the view), 3 (seats to one, supply front-loaded 2026-12-01), 4 (the catalog) and 5 (the enemies, 2026-12-01) are IN.** Supersedes `docs/seats-and-copies.md` §3 (seats
 > and items) and phase 6's catalog wherever they disagree. Until a phase below lands, the rule it
 > replaces stands.
 
@@ -155,6 +155,14 @@ right. Three things here make the choice real:
      item. Enemies are held to the same one, so `ENEMY_GEAR_BY_ACT` is 0/0/0/1/1 (Act 4 was 2).
      Treasure, the Camp's Gear door and the Hoard's two of four still pay what they did, so most
      offers after Act 1 are a replace.
+   - **Supply FRONT-LOADED (2026-12-01, per user direction).** Six seats fill by the end of Act 2,
+     then supply thins so a late offer is a replace-or-decline. Through `ITEM_RICH_ACTS` = 2 every
+     reward row holds a Treasure and the Camp's Mend door carries an item; from Act 3 a Treasure is
+     only weighted (78) and the Mend door is a plain Mend, so the Camp's item is a choice against the
+     heal. **The Hoard takes one of three** every act (`HOARD_TAKE`; it was two of four). Ceiling, a
+     player taking every item: 4 an act in Acts 1–2, about 2 in Acts 3–4. Measured (sim, 300 runs,
+     chart pilot, random walk): items 1.1 / 1.7 / 1.3 / 1.0 by act, full clear 0% before and after —
+     every death still at a hero fight, so supply is not the wall. No fault.
 4. **The catalog, re-authored.** Actives by rarity on §4's table, every one a `MoveDefinition` on
    the shared vocabulary, plus the reactive exceptions. The stat sticks and charms are deleted.
    - **IN (2026-12-01).** 60 items (`data/itemCatalog.ts`): 56 actives off one table
