@@ -42726,7 +42726,7 @@ img.smithy-service-art {
   min-height: 72px;
   max-height: 210px;
   margin-bottom: 4px;
-  overflow: hidden;
+  overflow: clip;
   touch-action: pan-y;
   background:
     radial-gradient(ellipse 62% 70% at 50% 58%, color-mix(in srgb, var(--hero-color) 42%, transparent), transparent 72%),
@@ -43027,6 +43027,79 @@ img.smithy-service-art {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
+}
+
+/* The hero and its three Evolutions, a column of thumbnails down the showcase's right edge; the
+   one drawn is rimmed in its path's tint, and a tap on the stage plays that form's poses. */
+.dossier-forms {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.dossier-form {
+  flex: 0 1 36px;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid #1a1712;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.dossier-form.is-on {
+  border-color: color-mix(in srgb, var(--plate-color, var(--accent)) 80%, #fff);
+  background: color-mix(in srgb, var(--plate-color, var(--accent)) 35%, #0e0c09);
+  box-shadow: 0 0 8px -1px var(--plate-color, var(--accent));
+}
+
+.dossier-form-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.dossier-showcase-form-name {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--plate-color) 70%, #fff);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+/* A path card's own form, at the head beside its name; a tap shows it on the showcase. */
+.evo-path-form {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid #1a1712;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--plate-color) 22%, #0e0c09);
+  cursor: pointer;
+}
+
+.evo-path-form-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 /* The dossier Moves tab: each Evolution path pool folded shut behind a header row, opened on a tap. */

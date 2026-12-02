@@ -92,11 +92,13 @@ function EvolutionPathCard({
   path,
   caster,
   onInspect,
+  onShowForm,
 }: {
   hero: HeroDefinition;
   path: EvolutionPath;
   caster: { wisdom: number; types: readonly TypeId[] };
   onInspect: (id: string) => void;
+  onShowForm: () => void;
 }) {
   const granted = path.unlocksMoveIds ?? [];
   const grantedPassives = (path.grantsPassiveIds ?? []).filter((id) => passives[id]);
@@ -107,6 +109,9 @@ function EvolutionPathCard({
   return (
     <div className="evo-path-card" style={{ '--plate-color': pathTint(hero, path).lead } as CSSProperties}>
       <div className="evo-path-head">
+        <button type="button" className="evo-path-form" aria-label={`See ${path.name}`} onClick={onShowForm}>
+          <HeroPortrait heroId={hero.id} pathId={path.id} className="evo-path-form-sprite" />
+        </button>
         <span className="evo-path-name">{path.name}</span>
         <EvolutionStar path={path} className="evo-path-star" />
       </div>
@@ -174,6 +179,8 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
   const [popupMoveId, setPopupMoveId] = useState<string | null>(null);
   const [heroId, setHeroId] = useState(opened.id);
   const [showMastered, setShowMastered] = useState(false);
+  // Which form the showcase draws: an Evolution path's id, or null for the hero as drafted.
+  const [formId, setFormId] = useState<string | null>(null);
   const [openPools, setOpenPools] = useState<readonly string[]>([]);
   const [stepDir, setStepDir] = useState<'next' | 'prev' | null>(null);
   const swipeRef = useRef<{ pointerId: number; x: number } | null>(null);
@@ -188,6 +195,7 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
     setHeroId(cycle![(index + dir + cycle!.length) % cycle!.length].id);
     setStepDir(dir > 0 ? 'next' : 'prev');
     setShowMastered(false);
+    setFormId(null);
     setOpenPools([]);
     setPopupMoveId(null);
     bodyRef.current?.scrollTo({ top: 0 });
@@ -211,7 +219,7 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
   function playPose() {
     const kind = nextPoseRef.current;
     nextPoseRef.current = kind === 'attack' ? 'hurt' : 'attack';
-    playSfx(kind === 'attack' ? (`cast.${hero.types[0]}` as SfxId) : 'hit.physical');
+    playSfx(kind === 'attack' ? (`cast.${formTypes[0]}` as SfxId) : 'hit.physical');
     setStepDir(null);
     setPose((prev) => ({ kind, beat: (prev?.beat ?? 0) + 1 }));
     clearTimeout(poseTimer.current);
@@ -222,7 +230,14 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
     clearTimeout(poseTimer.current);
     setPose(null);
     nextPoseRef.current = 'attack';
-  }, [heroId]);
+  }, [heroId, formId]);
+
+  function showForm(id: string | null) {
+    if (id === formId) return;
+    playSfx('ui.pick');
+    setStepDir(null);
+    setFormId(id);
+  }
 
   useEffect(() => () => clearTimeout(poseTimer.current), []);
 
@@ -247,6 +262,9 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
   const pool = (progressionTable.moveTiers[hero.id] ?? []).filter((id) => !startingKit.includes(id));
   const byTier = TIER_ORDER.map((tier) => ({ tier, moveIds: pool.filter((id) => tierOf(id) === tier) }));
   const nodes = progressionTable.evolutions[hero.id] ?? [];
+  const forms = nodes.flatMap((node) => node.paths);
+  const form = forms.find((p) => p.id === formId) ?? null;
+  const formTypes = form ? pathTypes(hero, form) : hero.types;
   const evolutionPools = nodes
     .flatMap((node) => node.paths)
     .filter((path) => (path.learnableMoveIds ?? []).length > 0)
@@ -322,7 +340,7 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
               <div
                 key={`showcase-${hero.id}`}
                 className={`dossier-showcase${stepDir ? ` is-from-${stepDir}` : ''}`}
-                style={{ '--hero-color-2': getTypeColor(hero.types[1] ?? hero.types[0]) } as CSSProperties}
+                style={{ '--hero-color-2': getTypeColor(formTypes[1] ?? formTypes[0]) } as CSSProperties}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   onSwipeDown(e);
@@ -341,11 +359,35 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
                 </span>
                 {pose && <span key={`flash-${pose.beat}`} className={`dossier-showcase-flash is-${pose.kind}`} aria-hidden="true" />}
                 <HeroPortrait
-                  key={pose ? `pose-${pose.beat}` : 'idle'}
+                  key={pose ? `pose-${pose.beat}` : `idle-${formId ?? 'base'}`}
                   heroId={hero.id}
+                  pathId={formId}
                   pose={pose?.kind ?? 'idle'}
                   className={`dossier-showcase-portrait${pose ? ` is-${pose.kind}` : ''}`}
                 />
+                {form && (
+                  <span className="dossier-showcase-form-name" style={{ '--plate-color': pathTint(hero, form).lead } as CSSProperties}>
+                    {form.name}
+                  </span>
+                )}
+                {forms.length > 0 && (
+                  <span className="dossier-forms" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+                    {[null, ...forms].map((p) => (
+                      <button
+                        key={p?.id ?? 'base'}
+                        type="button"
+                        className={`dossier-form${(p?.id ?? null) === formId ? ' is-on' : ''}`}
+                        style={p ? ({ '--plate-color': pathTint(hero, p).lead } as CSSProperties) : undefined}
+                        aria-label={p ? p.name : hero.name}
+                        aria-pressed={(p?.id ?? null) === formId}
+                        data-sfx="none"
+                        onClick={() => showForm(p?.id ?? null)}
+                      >
+                        <HeroPortrait heroId={hero.id} pathId={p?.id} className="dossier-form-sprite" />
+                      </button>
+                    ))}
+                  </span>
+                )}
               </div>
 
               {/* The innate is what the hero DOES before it has evolved (docs/innate-passives.md §6);
@@ -425,7 +467,17 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
               <div key={i}>
                 <div className="tab-subhead">{COPIES_FOR_EVOLUTION} copies</div>
                 {node.paths.map((path) => (
-                  <EvolutionPathCard key={path.id} hero={hero} path={path} caster={caster} onInspect={setPopupMoveId} />
+                  <EvolutionPathCard
+                    key={path.id}
+                    hero={hero}
+                    path={path}
+                    caster={caster}
+                    onInspect={setPopupMoveId}
+                    onShowForm={() => {
+                      showForm(path.id);
+                      select('stats');
+                    }}
+                  />
                 ))}
               </div>
             ))}
