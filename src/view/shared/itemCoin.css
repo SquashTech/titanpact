@@ -17,8 +17,8 @@
 
 .item-piece.is-coin .item-coin-disc {
   position: absolute;
-  left: 8%;
-  top: 22%;
+  left: 14%;
+  top: 20%;
   width: 72%;
   height: 72%;
   box-sizing: border-box;
@@ -37,7 +37,7 @@
   height: 98%;
   font-size: inherit;
   image-rendering: pixelated;
-  transform: translate(10%, -12%) rotate(-6deg);
+  transform: translate(4%, -10%) rotate(-6deg);
   filter: drop-shadow(0 2px 0 rgba(43, 35, 64, 0.3));
 }
 
