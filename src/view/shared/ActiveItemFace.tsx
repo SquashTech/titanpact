@@ -23,17 +23,17 @@ export function activeItemLine(item: EquipmentDefinition): string | null {
   const move = activeMoveOf(item);
   if (!move || !item.active) return null;
   const power = activePowerOf(move);
-  return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), Speed ${item.active.speed}, ${item.active.sparkCost} Spark`;
+  return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), Speed ${item.active.speed}, ${item.active.uses} uses an act`;
 }
 
-/** What an active item does: its move, as the fight draws it, and its Spark. */
+/** What an active item does: its move, as the fight draws it, and its uses an act. */
 export function ActiveItemFace({ item }: { item: EquipmentDefinition }) {
   const move = activeMoveOf(item);
   if (!move || !item.active) return null;
   return (
     <span className="active-item-face">
-      <ItemMoveRow item={{ itemId: item.id, sparkCost: item.active.sparkCost, speed: item.active.speed }} move={move} />
-      <span className="active-item-note">Costs {item.active.sparkCost} Spark. Used free, beside the hero's move.</span>
+      <ItemMoveRow item={{ itemId: item.id, uses: item.active.uses, speed: item.active.speed }} move={move} />
+      <span className="active-item-note">{item.active.uses === 1 ? 'Once an act' : `${item.active.uses} times an act`}, free, beside the hero's move.</span>
     </span>
   );
 }

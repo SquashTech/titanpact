@@ -5,7 +5,7 @@
 
 import type { EquipmentDefinition, EnchantmentId, EquipmentRarity } from '../run/equipment';
 import { ENCHANTMENTS } from '../run/equipment';
-import { ACTIVE_ITEM_ROWS, itemMoveIdFor, sparkCostFor, speedFor } from './itemMoves';
+import { ACTIVE_ITEM_ROWS, itemMoveIdFor, speedFor, usesFor } from './itemMoves';
 
 const LOOK_FOR_TYPE = Object.fromEntries(Object.entries(ENCHANTMENTS).map(([look, type]) => [type, look])) as Record<string, EnchantmentId>;
 
@@ -19,7 +19,7 @@ const actives: EquipmentDefinition[] = ACTIVE_ITEM_ROWS.map((row) => ({
   requiresType: row.type,
   active: {
     moveId: itemMoveIdFor(row.itemId),
-    sparkCost: sparkCostFor(row),
+    uses: usesFor(row),
     speed: speedFor(row),
     ...(row.extra?.priority ? { priority: row.extra.priority } : {}),
   },

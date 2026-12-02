@@ -1,54 +1,46 @@
 import type { CSSProperties } from 'react';
 import { equipment } from '../../data/equipment';
-import { MANA_PER_SPARK, SPARK_CAP } from '../../engine/combat/spark';
 import { EquipmentIcon, RARITY_COLOR_VARS, RARITY_LABELS } from '../shared/EquipmentBox';
 import { StatGlyph } from '../shared/statIcons';
 import './activeItems.css';
 
-/** An item as the console draws it: its Spark cost, and the side's Spark when it is on the field. */
-export interface ItemSparkSource {
+/** An item as the console draws it: its uses an act, and those left when it is on the field. */
+export interface ItemUsesSource {
   itemId: string;
-  sparkCost: number;
-  /** The side's Spark held; omitted off the field, where the coin is drawn ready. */
-  held?: number;
+  uses: number;
+  /** Uses left this act; omitted off the field, where the item is drawn full. */
+  left?: number;
 }
 
 const RING_R = 11;
 const RING_C = 2 * Math.PI * RING_R;
 
-const fractionOf = (item: ItemSparkSource) => (item.held === undefined || item.sparkCost <= 0 ? 1 : Math.max(0, Math.min(1, item.held / item.sparkCost)));
+const leftOf = (item: ItemUsesSource) => (item.left === undefined ? item.uses : Math.max(0, Math.min(item.uses, item.left)));
+const fractionOf = (item: ItemUsesSource) => (item.uses <= 0 ? 0 : leftOf(item) / item.uses);
 
-/** One Spark as a mark: the four-point star, lit or hollow. */
-function SparkMark({ lit, className }: { lit: boolean; className?: string }) {
+/** An item's uses this act, a pip each, spent ones hollow. */
+export function UsePips({ item, className }: { item: ItemUsesSource; className?: string }) {
+  const left = leftOf(item);
   return (
-    <svg className={['spark-mark', lit ? 'is-lit' : '', className].filter(Boolean).join(' ')} viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-      <path d="M6 0.6 7.3 4.7 11.4 6 7.3 7.3 6 11.4 4.7 7.3 0.6 6 4.7 4.7Z" />
-    </svg>
-  );
-}
-
-/** What an item costs, as Spark marks. */
-export function SparkCost({ cost, className }: { cost: number; className?: string }) {
-  return (
-    <span className={['spark-cost', className].filter(Boolean).join(' ')} title={`${cost} Spark`}>
-      {Array.from({ length: cost }, (_, i) => (
-        <SparkMark key={i} lit />
+    <span className={['item-uses', className].filter(Boolean).join(' ')} title={`${left} of ${item.uses} uses left`}>
+      {Array.from({ length: item.uses }, (_, i) => (
+        <i key={i} className={`item-use${i < left ? '' : ' is-spent'}`} />
       ))}
     </span>
   );
 }
 
-/** A seat's item ringed by how much of its Spark the side holds; lit when it can fire. */
-export function ItemChargeRing({ item, className }: { item: ItemSparkSource; className?: string }) {
+/** A seat's item ringed by the uses it has left; lit while it has one. */
+export function ItemChargeRing({ item, className }: { item: ItemUsesSource; className?: string }) {
   const def = equipment[item.itemId];
   const fraction = fractionOf(item);
-  const full = fraction >= 1;
+  const full = fraction > 0;
   return (
     <span
       className={['item-charge-ring', full ? 'is-full' : '', className].filter(Boolean).join(' ')}
       style={{ '--rarity-color': def ? RARITY_COLOR_VARS[def.rarity] : 'var(--tier-common)' } as CSSProperties}
       role="img"
-      aria-label={full ? `${def?.name ?? 'Item'} is ready` : `${def?.name ?? 'Item'}, ${item.sparkCost} Spark`}
+      aria-label={full ? `${def?.name ?? 'Item'}, ${leftOf(item)} uses left` : `${def?.name ?? 'Item'}, no uses left`}
     >
       <svg className="item-charge-ring-svg" viewBox="0 0 26 26" aria-hidden="true" focusable="false">
         <circle className="item-charge-ring-track" cx="13" cy="13" r={RING_R} />
@@ -59,23 +51,9 @@ export function ItemChargeRing({ item, className }: { item: ItemSparkSource; cla
   );
 }
 
-/** The side's Spark on the console: a mark a Spark up to the cap, and the next one filling. */
-export function SparkMeter({ count, mana, className }: { count: number; mana: number; className?: string }) {
-  const filling = count < SPARK_CAP ? Math.max(0, Math.min(1, mana / MANA_PER_SPARK)) : 0;
-  return (
-    <span className={['spark-meter', className].filter(Boolean).join(' ')} role="img" aria-label={`${count} Spark`}>
-      {Array.from({ length: SPARK_CAP }, (_, i) => (
-        <span key={i} className={`spark-slot${i < count ? ' is-lit' : i === count ? ' is-filling' : ''}`} style={i === count ? ({ '--spark-fill': filling } as CSSProperties) : undefined}>
-          <SparkMark lit={i < count} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
 /**
- * The console's fourth key, a coin like its neighbours: the item's silhouette, ringed by how much
- * of its Spark the side holds. A press opens the item's move in place of the hero's own.
+ * The console's fourth key, a coin like its neighbours: the item's silhouette, ringed by the uses it
+ * has left. A press opens the item's move in place of the hero's own.
  */
 export function ItemKey({
   item,
@@ -84,7 +62,7 @@ export function ItemKey({
   unguided,
   onToggle,
 }: {
-  item: ItemSparkSource | undefined;
+  item: ItemUsesSource | undefined;
   armed: boolean;
   /** The item's move is showing in place of the hero's. */
   open: boolean;
@@ -93,7 +71,7 @@ export function ItemKey({
 }) {
   const def = item ? equipment[item.itemId] : undefined;
   const fraction = item ? fractionOf(item) : 0;
-  const full = fraction >= 1;
+  const full = fraction > 0;
   return (
     <button
       className={['bottom-action', 'bottom-action-primary', 'bottom-action-bag', 'item-key', full ? 'is-full' : 'is-charging', armed ? 'is-armed' : '', open ? 'selected' : '', unguided ? 'is-unguided' : '']
@@ -103,21 +81,22 @@ export function ItemKey({
       disabled={!item}
       onClick={onToggle}
       aria-pressed={open}
-      aria-label={item ? `${def?.name ?? 'Item'}, ${armed ? 'used this round' : full ? 'ready' : `${item.sparkCost} Spark`}` : 'No item'}
+      aria-label={item ? `${def?.name ?? 'Item'}, ${armed ? 'used this round' : full ? `${leftOf(item)} uses left` : 'no uses left'}` : 'No item'}
     >
       <span className="item-key-ring" aria-hidden="true">
         <span className="bottom-action-glyph">{def ? <EquipmentIcon item={def} className="item-key-icon" /> : null}</span>
       </span>
-      {armed ? 'Using' : full ? 'Ready' : 'Item'}
+      {armed ? 'Using' : full ? 'Ready' : 'Empty'}
     </button>
   );
 }
 
-/** Under the item's move in the console: the item itself, its Spark, and when it acts. */
-export function ItemPanel({ item, speed, holderName }: { item: ItemSparkSource; speed: number; holderName: string }) {
+/** Under the item's move in the console: the item itself, its uses, and when it acts. */
+export function ItemPanel({ item, speed, holderName }: { item: ItemUsesSource; speed: number; holderName: string }) {
   const def = equipment[item.itemId];
   const fraction = fractionOf(item);
-  const full = fraction >= 1;
+  const full = fraction > 0;
+  const left = leftOf(item);
   return (
     <div
       className={`item-panel${full ? ' is-full' : ''}`}
@@ -133,15 +112,15 @@ export function ItemPanel({ item, speed, holderName }: { item: ItemSparkSource; 
           {def && <span className="item-panel-rarity">{RARITY_LABELS[def.rarity]}</span>}
         </span>
         <span className="item-panel-cost">
-          <SparkCost cost={item.sparkCost} />
-          <span className="item-panel-cost-text">{full ? 'Ready to use' : `${item.held ?? 0} of ${item.sparkCost} Spark`}</span>
+          <UsePips item={item} />
+          <span className="item-panel-cost-text">{full ? `${left} of ${item.uses} ${item.uses === 1 ? 'use' : 'uses'} left this act` : 'Used up until the next act'}</span>
         </span>
         <span className="item-panel-facts">
           <span className="item-panel-speed">
             <StatGlyph stat="speed" tone="inherit" className="item-panel-speed-glyph" />
             Speed {speed}
           </span>
-          <span className="item-panel-free">{full ? `Free, on top of ${holderName}'s move` : 'Spark comes as your team spends Mana'}</span>
+          <span className="item-panel-free">{full ? `Free, on top of ${holderName}'s move` : 'Every use comes back when the act ends'}</span>
         </span>
       </span>
     </div>

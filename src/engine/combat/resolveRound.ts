@@ -47,7 +47,6 @@ import { restoreCharges } from './charges';
 import { shunnedBy, wardOn } from './ward';
 import { nextFloat, nextInt } from '../rng/seededRng';
 import { DEFAULT_INKMASTER, tickInkmaster, type InkmasterConfig } from './inkmaster';
-import { earnSpark, spendSpark } from './spark';
 
 /** The active Field Effect's definition, or undefined with none up. */
 function activeFieldDef(state: CombatState, fieldEffects: Record<string, FieldEffectDefinition>): FieldEffectDefinition | undefined {
@@ -179,7 +178,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     // resets nothing the turn resets (docs/active-items.md §4).
     const isItem = action.kind === 'item';
     const item = actor.item;
-    if (isItem && (!item || !itemReady(working, actor) || itemsFired.has(action.combatantId) || !working.active[actor.side].includes(action.combatantId))) {
+    if (isItem && (!item || !itemReady(actor) || itemsFired.has(action.combatantId) || !working.active[actor.side].includes(action.combatantId))) {
       events.push({ type: 'ActionBlocked', round, combatantId: action.combatantId, reason: 'itemNotReady' });
       continue;
     }
@@ -279,12 +278,15 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
 
     events.push({ type: 'MoveDeclared', round, combatantId: action.combatantId, moveId: move.id, targetCombatantIds: targetIds });
 
-    let sparkSpent: CombatEvent | null = null;
+    let useSpent: CombatEvent | null = null;
     if (isItem) {
       itemsFired.add(action.combatantId);
-      const spent = spendSpark(working, actor.side, item!.sparkCost, round);
-      working = spent.state;
-      sparkSpent = spent.event;
+      const usesLeft = item!.usesLeft - 1;
+      working = {
+        ...working,
+        combatants: { ...working.combatants, [action.combatantId]: { ...working.combatants[action.combatantId], item: { ...item!, usesLeft } } },
+      };
+      useSpent = { type: 'ItemUsesChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previousLeft: item!.usesLeft, newLeft: usesLeft, uses: item!.uses };
     }
     const previousMana = actor.currentMana;
     const newMana = previousMana - manaCost;
@@ -325,7 +327,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     };
     events.push(moveUsed);
     if (isItem) {
-      if (sparkSpent) events.push(sparkSpent);
+      if (useSpent) events.push(useSpent);
     } else {
       events.push({
         type: 'ManaChanged',
@@ -335,9 +337,6 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
         newMana,
         maxMana: maxManaOf(action.combatantId),
       });
-      const earned = earnSpark(working, actor.side, manaCost, round);
-      working = earned.state;
-      if (earned.event) events.push(earned.event);
     }
 
     const attackerHero = heroes[actor.heroId];

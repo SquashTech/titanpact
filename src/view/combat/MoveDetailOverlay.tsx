@@ -32,7 +32,7 @@ import { Glyph, MoveName, MoveStrip, MoveStub, SeatArrow, TargetFigures, without
 import { IconText } from '../shared/IconText';
 import { typeChart } from '../../data/typechart';
 import { moveKeywords, type MoveKeywordId } from '../../data/keywords';
-import { ItemChargeRing, SparkCost } from './ItemCharge';
+import { ItemChargeRing, UsePips } from './ItemCharge';
 import type { ItemMoveSource } from '../shared/ItemMoveRow';
 
 /** The live fight a move is inspected inside. Optional: the hero sheet, level-up and recruit preview have no combat to forecast against. */
@@ -722,9 +722,9 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
               <span className="move-detail-unit">Speed</span>
             </span>
             <span className="move-detail-stat move-detail-stat-mana">
-              <SparkCost cost={item.sparkCost} />
-              <strong>{item.sparkCost}</strong>
-              <span className="move-detail-unit">Spark</span>
+              <UsePips item={item} />
+              <strong>{item.uses}</strong>
+              <span className="move-detail-unit">{item.uses === 1 ? 'use an act' : 'uses an act'}</span>
             </span>
           </>
         )}

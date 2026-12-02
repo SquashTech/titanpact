@@ -81,11 +81,11 @@ function placeEntry(
   return { ...withMods, currentHp: woundedHp(getMaxHp(hero, withMods), entry.wounds), currentMana: standingMana(getMaxMana(hero, withMods), entry) };
 }
 
-/** The seat's active item; its Spark is the side's (docs/spark.md). */
+/** The seat's active item, with the uses it has left this act (docs/durability.md). */
 export function combatItemFor(entry: RosterEntry, equipmentLookup: Record<string, EquipmentDefinition>): CombatItem | undefined {
   const held = entry.equipment.map((id) => equipmentLookup[id]).find((def) => def?.active);
   if (!held?.active) return undefined;
-  return { ...held.active, itemId: held.id };
+  return { ...held.active, itemId: held.id, usesLeft: Math.max(0, held.active.uses - (entry.itemUsesSpent ?? 0)) };
 }
 
 /** A kit holding both a physical and a magical attack (Either Hand). */

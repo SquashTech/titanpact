@@ -12,7 +12,6 @@ import { MOVE_CAP } from '../../run/progression';
 import { fieldEffects } from '../../data/fieldEffects';
 import { relics } from '../../data/relics';
 import type { Combatant, CombatItem, CombatState, Side } from '../../engine/state';
-import { sparkOf } from '../../engine/combat/spark';
 import {
   activePartnerTypes,
   isLockedIn,
@@ -39,7 +38,7 @@ import { INK_FROM_ROUND, REINFORCE_EVERY, phaseRoundOf } from '../../engine/comb
 import './inkmaster.css';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
 import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
-import { ItemKey, ItemPanel, SparkMeter } from './ItemCharge';
+import { ItemKey, ItemPanel } from './ItemCharge';
 import { ItemMoveRow } from '../shared/ItemMoveRow';
 import { EquipmentIcon, RARITY_COLOR_VARS } from '../shared/EquipmentBox';
 import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
@@ -304,7 +303,7 @@ function ActionStrip({
         <span className="combat-banner-declare-name">{itemId && equipment[itemId] ? `${name}'s ${equipment[itemId].name}` : name}</span>
         <div className="combat-banner-declare-move">
           {itemId && combatant.item ? (
-            <ItemMoveRow item={{ itemId, sparkCost: combatant.item.sparkCost, speed: combatant.item.speed }} move={move} caster={caster} />
+            <ItemMoveRow item={{ itemId, uses: combatant.item.uses, speed: combatant.item.speed }} move={move} caster={caster} />
           ) : (
             <MoveButtonReplica move={move} caster={caster} chargeHolder={combatant} />
           )}
@@ -738,9 +737,8 @@ export function FightScreen({
   const [popups, setPopups] = useState<Record<string, Popup[]>>({});
   /** Per figure, the element last declared against it. Not cleared per beat: the effect times itself out, so a quick tap never cuts it short. */
   const [figureFx, setFigureFx] = useState<Record<string, FigureFx>>({});
-  const playerHoldsItem = Object.values(combat.combatants).some((c) => c.side === PLAYER_SIDE && !!c.item);
   /** The move dossier, opened by holding a move row. Carries the holder: every number on the card is relative to the commanding hero. */
-  const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; item?: CombatItem & { held: number } } | null>(null);
+  const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; item?: CombatItem & { left: number } } | null>(null);
   const popupSeq = useRef(0);
   const beatQueue = useRef<Beat[]>([]);
   /** The beat last revealed, for the auto pace (startAutoPlay) — `beat` is a render behind inside a timer. */
@@ -1703,7 +1701,6 @@ export function FightScreen({
           key={id}
           hero={hero}
           combatant={combat.combatants[id]}
-          sparkHeld={sparkOf(combat, combat.combatants[id].side).count}
           level={levelFor(id)}
           targetable={targetableIds.includes(id) && targetGuide(id) !== 'dim'}
           guide={targetGuide(id)}
@@ -1976,7 +1973,7 @@ export function FightScreen({
 
       </div>
 
-      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}${playerHoldsItem ? ' has-spark' : ''}`} style={consoleStyle}>
+      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}`} style={consoleStyle}>
         <TurnClock left={clockLeft} total={clockSeconds} className="vs-fight-clock" />
         {resolving && beat && !dealing && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */
@@ -2208,9 +2205,9 @@ export function FightScreen({
                   </div>
                 )}
                 {itemView && combatant.item && (() => {
-                  const item = { ...combatant.item, held: sparkOf(combat, PLAYER_SIDE).count };
+                  const item = { ...combatant.item, left: combatant.item.usesLeft };
                   const move = moveForHero(moves[item.moveId], hero);
-                  const full = item.held >= item.sparkCost;
+                  const full = item.left > 0;
                   const usable = full && !guide && hasLegalTarget(move, id);
                   return (
                     <div className="move-list is-item-view" key={`${id}-item`}>
@@ -2301,8 +2298,6 @@ export function FightScreen({
         className={`bottom-bar${(showingTargetPanel || pickingLeads) && !resolving ? ' bottom-bar-solo' : ''}${resolving ? ' bottom-bar-playback' : ''}`}
         style={consoleStyle}
       >
-        {/* The team's Spark rides the console's top edge, so the row's height never changes (docs/spark.md). */}
-        {playerHoldsItem && <SparkMeter count={sparkOf(combat, PLAYER_SIDE).count} mana={sparkOf(combat, PLAYER_SIDE).mana} className="console-spark" />}
         {/* While the round plays out there is nothing to command, so the row carries the
             playback speed instead: two latching keys, remembered across fights. */}
         {resolving ? (
@@ -2375,7 +2370,7 @@ export function FightScreen({
                 Rest
               </button>
               <ItemKey
-                item={actingId !== null && combat.combatants[actingId].item ? { ...combat.combatants[actingId].item!, held: sparkOf(combat, PLAYER_SIDE).count } : undefined}
+                item={actingId !== null && combat.combatants[actingId].item ? { ...combat.combatants[actingId].item!, left: combat.combatants[actingId].item!.usesLeft } : undefined}
                 armed={actingId !== null && actingId in pendingItems}
                 open={itemView}
                 unguided={!!guide}

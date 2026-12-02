@@ -1,5 +1,8 @@
 # spark.md — Items fire on Spark, one pool a side
 
+> **SUPERSEDED the same day by `docs/durability.md`** (2026-12-02, per user direction: Spark playtested
+> flat). §1–2 no longer hold; **§3, the Inkmaster, stands.**
+>
 > **2026-12-02, DECIDED per user direction; phase 1 BUILT.** Replaces the per-item meter of
 > `docs/active-items.md` (an item filled from Mana its holder spent and carried its charge across an
 > act). Every number here is *first pass*.

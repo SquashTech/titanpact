@@ -193,7 +193,6 @@ export function foldRun(agg: Aggregate, record: RunRecord): void {
     agg.playerRests += fight.playerRests;
     agg.playerSwitches += fight.playerSwitches;
     agg.playerItems += fight.itemsFired.player;
-    agg.playerSpark += fight.itemsFired.playerSpark;
     agg.enemyItems += fight.itemsFired.enemy;
     for (const id of Object.keys(fight.itemFiresById)) agg.flow[`itemFire:${id}`] = (agg.flow[`itemFire:${id}`] ?? 0) + fight.itemFiresById[id];
     for (const id of Object.keys(fight.itemHeldById)) agg.flow[`itemHeld:${id}`] = (agg.flow[`itemHeld:${id}`] ?? 0) + 1;

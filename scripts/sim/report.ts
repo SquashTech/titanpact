@@ -655,7 +655,6 @@ export function formatReport(
   out.push(`    spent Resting            ${pct(agg.playerRests, agg.playerTurns)}`);
   out.push(`    spent cycling out        ${pct(agg.playerSwitches, agg.playerTurns)}`);
   out.push(`    items fired              ${agg.playerItems} player, ${agg.enemyItems} enemy  (${(agg.playerItems / Math.max(1, totalFights)).toFixed(2)} and ${(agg.enemyItems / Math.max(1, totalFights)).toFixed(2)} a fight)`);
-  out.push(`    Spark earned (player)    ${(agg.playerSpark / Math.max(1, totalFights)).toFixed(2)} a fight`);
   out.push(`    fights reaching lock-in  ${pct(agg.lockInFights, totalFights)}  (player side lost 2+ heroes)`);
 
   if (agg.mvp.fights) {

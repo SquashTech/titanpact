@@ -38,15 +38,14 @@ export interface ItemUsedEvent extends BaseEvent {
   damaging: boolean;
 }
 
-/** A side's Spark moved: earned by Mana spent, or spent on an item (combat/spark.ts). */
-export interface SparkChangedEvent extends BaseEvent {
-  type: 'SparkChanged';
-  side: Side;
-  previousCount: number;
-  newCount: number;
-  /** Mana toward the next Spark. */
-  previousMana: number;
-  newMana: number;
+/** An item spent a use (docs/durability.md). */
+export interface ItemUsesChangedEvent extends BaseEvent {
+  type: 'ItemUsesChanged';
+  combatantId: string;
+  itemId: string;
+  previousLeft: number;
+  newLeft: number;
+  uses: number;
 }
 
 export interface TurnStartedEvent extends BaseEvent {
@@ -417,7 +416,7 @@ export type CombatEvent =
   | MoveDeclaredEvent
   | MoveUsedEvent
   | ItemUsedEvent
-  | SparkChangedEvent
+  | ItemUsesChangedEvent
   | DamageDealtEvent
   | HealedEvent
   | HpChangedEvent

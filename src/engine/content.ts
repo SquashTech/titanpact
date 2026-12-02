@@ -517,12 +517,12 @@ export interface MetamorphicRule {
   anyTier?: true;
 }
 
-/** An item fired as a bonus action for its Spark, the side's pool (docs/spark.md). */
+/** An item fired as a bonus action, a few uses an act (docs/durability.md). */
 export interface ActiveItem {
   /** The move it casts, on the locked formula off the holder's stats. */
   moveId: string;
-  /** Spark it costs to fire. */
-  sparkCost: number;
+  /** Times it fires an act; refilled at the act's end. */
+  uses: number;
   /** Its own place in the turn order, in place of the holder's Speed. */
   speed: number;
   /** Its bracket; 0 unless authored. */

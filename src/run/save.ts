@@ -318,6 +318,9 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
   // Absent on a file written before Mana carried; a full pool is the honest default.
   const manaSpent = value.manaSpent ?? 0;
   if (!isInt(manaSpent, 0)) reject(`${label}.manaSpent is not a Mana count`);
+  // Absent on a file written before item uses; a full item is the honest default.
+  const itemUsesSpent = value.itemUsesSpent ?? 0;
+  if (!isInt(itemUsesSpent, 0)) reject(`${label}.itemUsesSpent is not a count`);
   // Absent on a file written before knockouts persisted; standing is the honest default.
   const down = value.down === true;
   // Absent on a file written before Blessings; unblessed is the honest default.
@@ -366,6 +369,7 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
     classPassiveId,
     wounds,
     manaSpent,
+    ...(itemUsesSpent > 0 ? { itemUsesSpent } : {}),
     down,
     blessed,
   };
@@ -459,6 +463,8 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
   // Absent on a file written before seats.
   if (value.openSeats !== undefined && !Array.isArray(value.openSeats)) reject('run.openSeats is not a list');
   const openSeats = ((value.openSeats ?? []) as unknown[]).map((items, at) => decodeLoadout(items, index, `openSeats[${at}]`));
+  const spentList: unknown[] = Array.isArray(value.openSeatUsesSpent) ? value.openSeatUsesSpent : [];
+  const openSeatUsesSpent = openSeats.map((_, at) => (isInt(spentList[at], 0) ? (spentList[at] as number) : 0));
   const seen = new Set<string>();
   for (const entry of [...roster, ...reserve]) {
     if (seen.has(entry.rosterId)) reject(`run.roster repeats rosterId "${entry.rosterId}"`);
@@ -503,6 +509,7 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
     roster,
     reserve,
     openSeats,
+    openSeatUsesSpent,
     relics: requireIds(value.relics, index.relicIds, 'run.relics'),
     ...(departedHeroIds.length > 0 ? { departedHeroIds } : {}),
     map,

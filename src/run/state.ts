@@ -109,6 +109,8 @@ export interface RosterEntry {
    * a wound, cleared by the same three mends. Overflow is never carried.
    */
   manaSpent: number;
+  /** Uses the seat's item has spent this act (docs/durability.md); moves with the seat, cleared at the act's end. */
+  itemUsesSpent?: number;
   /**
    * Knocked out and still down (run/wounds.ts, 2026-09-17): a fight that KO'd the hero wrote it,
    * and until a Rest, the Camp's Mend or the act's end clears it the hero is not
@@ -148,6 +150,8 @@ export interface RunState {
   reserve: RosterEntry[];
   /** The items of seats left open, first filled first: a seat's items stay when its hero leaves (docs/seats-and-copies.md §3). */
   openSeats: EquipmentLoadout[];
+  /** Uses each open seat's item has spent this act, beside openSeats. */
+  openSeatUsesSpent?: number[];
   /** Owned relic ids — duplicates stack. */
   relics: string[];
   /** Heroes dismissed from the roster this run: the Recruit node never rolls them again (run/recruitNode.ts). */
@@ -192,6 +196,7 @@ export function createRunState(cycle = 1): RunState {
     roster: [],
     reserve: [],
     openSeats: [],
+    openSeatUsesSpent: [],
     relics: [],
     map: null,
     currentNodeId: null,
@@ -254,7 +259,9 @@ export const MIN_SEATED = 2;
 /** Into an open seat, taking the items that seat was left holding. */
 function intoOpenSeat(run: RunState, entry: RosterEntry): RunState {
   const [held, ...rest] = run.openSeats ?? [];
-  return { ...run, roster: [...run.roster, held ? { ...entry, equipment: [...held, ...entry.equipment] } : entry], openSeats: rest };
+  const [spent, ...restSpent] = run.openSeatUsesSpent ?? [];
+  const seated = held ? { ...entry, equipment: [...held, ...entry.equipment], itemUsesSpent: spent ?? 0 } : entry;
+  return { ...run, roster: [...run.roster, seated], openSeats: rest, openSeatUsesSpent: restSpent };
 }
 
 /** A hero joins a seat while one is open, else the reserve. */
@@ -276,8 +283,8 @@ export function seatFromReserve(run: RunState, reserveId: string, seatedId?: str
   }
   const outgoing = run.roster.find((r) => r.rosterId === seatedId);
   if (!outgoing) throw new Error(`${seatedId} is not seated`);
-  const seated = { ...incoming, equipment: outgoing.equipment };
-  const benched = { ...outgoing, equipment: [] };
+  const seated = { ...incoming, equipment: outgoing.equipment, itemUsesSpent: outgoing.itemUsesSpent ?? 0 };
+  const benched = { ...outgoing, equipment: [], itemUsesSpent: 0 };
   return {
     ...run,
     roster: run.roster.map((r) => (r.rosterId === seatedId ? seated : r)),
@@ -290,8 +297,10 @@ export function sendToReserve(run: RunState, rosterId: string): RunState {
   const entry = run.roster.find((r) => r.rosterId === rosterId);
   if (!entry) throw new Error(`${rosterId} is not seated`);
   if (run.roster.length <= MIN_SEATED) throw new Error(`At least ${MIN_SEATED} heroes stay seated`);
-  const openSeats = entry.equipment.length > 0 ? [...(run.openSeats ?? []), entry.equipment] : (run.openSeats ?? []);
-  return { ...run, roster: run.roster.filter((r) => r.rosterId !== rosterId), reserve: [...run.reserve, { ...entry, equipment: [] }], openSeats };
+  const holds = entry.equipment.length > 0;
+  const openSeats = holds ? [...(run.openSeats ?? []), entry.equipment] : (run.openSeats ?? []);
+  const openSeatUsesSpent = holds ? [...(run.openSeatUsesSpent ?? []), entry.itemUsesSpent ?? 0] : (run.openSeatUsesSpent ?? []);
+  return { ...run, roster: run.roster.filter((r) => r.rosterId !== rosterId), reserve: [...run.reserve, { ...entry, equipment: [], itemUsesSpent: 0 }], openSeats, openSeatUsesSpent };
 }
 
 /** Dismissed for good. Only from the reserve, which holds no items. */

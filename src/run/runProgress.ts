@@ -73,8 +73,13 @@ export function advanceToNextAct(run: RunState, seed: number): RunState {
   // a seal act seats nothing and opens on the location choice instead (run/locations.ts).
   const locationIds = actNumber > SEAL_ACTS && run.locationIds.length < actNumber ? [...run.locationIds, FINALE_LOCATION_ID] : run.locationIds;
   const mended = mendRoster(run);
+  // The one place an item's uses refill (docs/durability.md).
+  const refilled = (entry: RosterEntry) => (entry.itemUsesSpent ? { ...entry, itemUsesSpent: 0 } : entry);
   return {
     ...mended,
+    roster: mended.roster.map(refilled),
+    reserve: mended.reserve.map(refilled),
+    openSeatUsesSpent: (mended.openSeatUsesSpent ?? []).map(() => 0),
     map: generateMap(seed, actNumber),
     currentNodeId: null,
     visitedNodeIds: [],
@@ -137,7 +142,7 @@ export function seatItem(run: RunState, rosterId: string, itemId: string, equipm
   const entry = run.roster.find((r) => r.rosterId === rosterId);
   if (!entry) throw new RunProgressError(`${rosterId} is not seated`);
   if (!equipmentLookup[itemId]) throw new RunProgressError(`Unknown equipment ${itemId}`);
-  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? { ...r, equipment: [itemId] } : r)) };
+  return { ...run, roster: run.roster.map((r) => (r.rosterId === rosterId ? { ...r, equipment: [itemId], itemUsesSpent: 0 } : r)) };
 }
 
 /** The who-screen's one decline: the item is left behind for nothing. */

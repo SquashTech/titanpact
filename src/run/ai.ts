@@ -452,7 +452,7 @@ const ITEM_HEAL_BELOW = 0.5;
  */
 export function pickAiItemAction(state: CombatState, combatantId: string, ctx: AiContext): ItemAction | null {
   const combatant = state.combatants[combatantId];
-  if (!combatant || combatant.fainted || !itemReady(state, combatant) || !state.active[combatant.side].includes(combatantId)) return null;
+  if (!combatant || combatant.fainted || !itemReady(combatant) || !state.active[combatant.side].includes(combatantId)) return null;
   const authored = ctx.moves[combatant.item!.moveId];
   if (!authored) return null;
   const move = moveForHero(authored, ctx.heroes[combatant.heroId]);

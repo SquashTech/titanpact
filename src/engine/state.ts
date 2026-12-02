@@ -149,8 +149,6 @@ export interface CombatState {
   lastStand?: Partial<Record<Side, number>>;
   /** The side the Inkmaster gave a fight it closed (combat/inkmaster.ts CLOSE_ROUND). */
   closedWinner?: Side;
-  /** Each side's Spark (combat/spark.ts); a side absent holds none. */
-  spark?: Partial<Record<Side, { count: number; mana: number }>>;
 }
 
 /**
@@ -723,11 +721,13 @@ export type HeroLookup = Record<string, HeroDefinition>;
 
 export interface CombatItem extends ActiveItem {
   itemId: string;
+  /** Uses left this act. */
+  usesLeft: number;
 }
 
-/** The item's side holds its Spark: it can be fired this round. */
-export function itemReady(state: Pick<CombatState, 'spark'>, combatant: Combatant): boolean {
-  return !!combatant.item && (state.spark?.[combatant.side]?.count ?? 0) >= combatant.item.sparkCost;
+/** The item has a use left: it can be fired this round. */
+export function itemReady(combatant: Combatant): boolean {
+  return !!combatant.item && combatant.item.usesLeft > 0;
 }
 
 /** Innate types plus type-graft grants (STAB, TypeMult). Never written back to HeroDefinition. */

@@ -44,8 +44,11 @@ export function applyEventToState(state: CombatState, event: CombatEvent): Comba
         combatants: { ...state.combatants, [event.combatantId]: { ...state.combatants[event.combatantId], currentHp: event.newHp } },
       };
 
-    case 'SparkChanged':
-      return { ...state, spark: { ...state.spark, [event.side]: { count: event.newCount, mana: event.newMana } } };
+    case 'ItemUsesChanged': {
+      const holder = state.combatants[event.combatantId];
+      if (!holder?.item) return state;
+      return { ...state, combatants: { ...state.combatants, [event.combatantId]: { ...holder, item: { ...holder.item, usesLeft: event.newLeft } } } };
+    }
 
     case 'ManaChanged':
       return {

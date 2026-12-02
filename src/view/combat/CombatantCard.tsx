@@ -144,8 +144,6 @@ const POPUP_FLASH_CLASS: Record<string, string> = {
 };
 
 interface Props {
-  /** The side's Spark held, for the item ring on the figure (docs/spark.md). */
-  sparkHeld?: number;
   hero: HeroDefinition;
   combatant: Combatant;
   targetable?: boolean;
@@ -347,7 +345,6 @@ function StatModBadge({ stat, mod, stages, tier, held }: { stat: StatKey; mod: n
 export function CombatantCard({
   hero,
   combatant,
-  sparkHeld,
   targetable,
   onSelectTarget,
   onInspect,
@@ -522,7 +519,7 @@ export function CombatantCard({
           className={['combatant-portrait', bossClass, titanspawn[hero.id]?.tier === 'late' && 'is-late-spawn'].filter(Boolean).join(' ')}
           pose={pose}
         />
-        {combatant.item && !combatant.fainted && !compact && <ItemChargeRing item={{ ...combatant.item, held: sparkHeld ?? 0 }} className="on-figure" />}
+        {combatant.item && !combatant.fainted && !compact && <ItemChargeRing item={{ ...combatant.item, left: combatant.item.usesLeft }} className="on-figure" />}
         {fx && <TypeFx key={fx.key} type={fx.type} kind={fx.kind} count={fx.count} />}
         {shown.filter((p) => p.className === 'popup-blessed').map((p) => <BlessingBreak key={p.key} />)}
       </div>

@@ -199,7 +199,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     GEAR,
     ['node:equipmentReward'],
     '- Your party has *six seats*, and each seat holds one item. Swap a hero out and the item *stays in the seat*.\n- An item is a move its hero uses *free*, on top of its own move.',
-    '- Using an item costs *Spark*. Your team earns Spark as its heroes spend Mana, and holds up to *8*.\n- Spark starts at zero every fight, so spend it.'
+    '- Each item can be used *a few times an act*, the rarer ones fewer.\n- Every use comes back when the act ends, so pick the fights to spend them on.'
   ),
   page(
     'levels',
