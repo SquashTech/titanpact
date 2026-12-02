@@ -246,7 +246,30 @@ export function heroFightTypeOf(node: MapNode, ctx: Pick<EncounterContext, 'run'
  * save's Skirmish, a preview) it draws as the fork did. The fork's Skirmish is drawn against its
  * Elite: the generator guarantees the two differ in at least one type, re-rolling until they do.
  */
+/** Levels over the fight's own that each of the Inkmaster's reinforcements arrives at, in the order drawn. */
+export const REINFORCEMENT_LEVEL_STEPS = [3, 6, 9] as const;
+
+/**
+ * The Inkmaster's reinforcements for a normal fight (engine/combat/inkmaster.ts): the Location's
+ * own Doodles, a few levels up each, drawn off the map's seed. A Guardian fight takes none.
+ */
+export function reinforcementsFor(node: MapNode, ctx: EncounterContext): Encounter['squad']['reinforcements'] {
+  const map = ctx.run.map!;
+  const type = node.type as EncounterMapNodeType;
+  const scaling = encounterScaling(type, ctx.run.actNumber, encountersBeforeRow(node.row));
+  return REINFORCEMENT_LEVEL_STEPS.flatMap((step, k) => {
+    const drawn = mobEncounter(ctx.location, ctx.run.actNumber, encounterSeedFor(map, `${node.id}:ink${k}`), { level: scaling.level + step, mastery: scaling.mastery }).run.roster[0];
+    return drawn ? [{ ...drawn, rosterId: `ink${k + 1}-${drawn.heroId}` }] : [];
+  });
+}
+
 export function nodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?: TypeId): Encounter {
+  const encounter = baseNodeEncounter(node, ctx, pickedType);
+  if (node.type === 'boss') return encounter;
+  return { ...encounter, squad: { ...encounter.squad, reinforcements: reinforcementsFor(node, ctx) } };
+}
+
+function baseNodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?: TypeId): Encounter {
   const type = node.type;
   if (!isEncounterNodeType(type)) throw new Error(`${node.id} is a ${type} node, which fields no encounter`);
   const map = ctx.run.map!;

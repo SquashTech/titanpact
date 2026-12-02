@@ -1,6 +1,7 @@
 // Aggregate -> a plain-text balance report. Nothing here decides anything; it
 // only lays the counters out so a designer can read them.
 
+import { INK_FROM_ROUND as INK_START } from '../../src/engine/combat/inkmaster';
 import { heroes } from '../../src/data/heroes';
 import { runEvents } from '../../src/data/events';
 import { allCombatants } from '../../src/data/content';
@@ -336,7 +337,7 @@ export function formatReport(
 
   // --- Guardians ---
   out.push(heading('3. GUARDIANS AND THE FINALE'));
-  out.push(`  ${pad('fight', 30)}${padStart('n', 8)}${padStart('win%', 8)}${padStart('rounds', 8)}${padStart('endHP%', 8)}${padStart('pact%', 8)}`);
+  out.push(`  ${pad('fight', 30)}${padStart('n', 8)}${padStart('win%', 8)}${padStart('rounds', 8)}${padStart('endHP%', 8)}${padStart('ink%', 8)}`);
   const guardianKeys = Object.keys(agg.guardians).sort((a, b) => {
     if (a === 'FINALE') return 1;
     if (b === 'FINALE') return -1;
@@ -348,7 +349,7 @@ export function formatReport(
     const [locId, act] = key.split('@act');
     const name = key === 'FINALE' ? 'The Endbringer (act 6)' : `${locations[locId]?.name ?? locId} (act ${act})`;
     out.push(
-      `  ${pad(name, 30)}${padStart(String(g.n), 8)}${padStart(pct(g.wins, g.n), 8)}${padStart(num(g.roundsSum / g.n, 1), 8)}${padStart(num((100 * g.playerHpFracSum) / g.n, 1), 8)}${padStart(pct(g.pactFights, g.n), 8)}`
+      `  ${pad(name, 30)}${padStart(String(g.n), 8)}${padStart(pct(g.wins, g.n), 8)}${padStart(num(g.roundsSum / g.n, 1), 8)}${padStart(num((100 * g.playerHpFracSum) / g.n, 1), 8)}${padStart(pct(g.inkFights, g.n), 8)}`
     );
   }
 
@@ -636,7 +637,7 @@ export function formatReport(
   }
   out.push('');
   const totalFights = agg.roundHistogram.reduce((a, b) => a + (b ?? 0), 0);
-  const pactFights = agg.roundHistogram.slice(30).reduce((a, b) => a + (b ?? 0), 0);
+  const inkFights = agg.roundHistogram.slice(INK_START).reduce((a, b) => a + (b ?? 0), 0);
   let cumulative = 0;
   let median = 0;
   for (let i = 0; i < agg.roundHistogram.length; i++) {
@@ -645,9 +646,9 @@ export function formatReport(
   }
   out.push(`  fights simulated           ${totalFights}`);
   out.push(`  median fight length        ${median} rounds`);
-  out.push(`  fights reaching round 30   ${pct(pactFights, totalFights)}  (the Pact Clock's start)`);
+  out.push(`  fights reaching round ${INK_START}   ${pct(inkFights, totalFights)}  (the Inkmaster's ink)`);
   const stalemates = Object.values(agg.fightKinds).reduce((sum, k) => sum + k.stalemates, 0);
-  out.push(`  fights hitting the cap     ${stalemates}  (engine stalls the Pact Clock did not close)`);
+  out.push(`  fights hitting the cap     ${stalemates}  (engine stalls the Inkmaster did not close)`);
   out.push('');
   out.push('  the mana economy, player side:');
   out.push(`    turns taken              ${agg.playerTurns}`);

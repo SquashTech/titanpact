@@ -192,15 +192,6 @@ test('shield: a Burn tick goes straight to HP under a full Shield', () => {
   assert.strictEqual(shieldHeld(next.combatants.b1, statuses), 1000);
 });
 
-test('shield: the Pact Clock goes straight to HP under a full Shield', () => {
-  const state = { ...withStatus(fixture(7), 'b1', 'Shield', { magnitude: 1000 }), round: 2 };
-  const hpBefore = state.combatants.b1.currentHp;
-  const { state: next, events } = resolveRound(state, [rest('a1'), rest('a2'), rest('b1'), rest('b2')], { ...config, pactClock: { startRound: 2, baseFraction: 0.1, stepFraction: 0.05 } });
-  assert.ok(events.some((e) => e.type === 'PactTicked'));
-  assert.ok(next.combatants.b1.currentHp < hpBefore);
-  assert.strictEqual(shieldHeld(next.combatants.b1, statuses), 1000);
-});
-
 test("shield: a move's own HP cost goes straight to HP under a full Shield", () => {
   const state = withStatus(fixture(8), 'a1', 'Shield', { magnitude: 1000 });
   const maxHp = fixtureMaxHp('cinderKnight');

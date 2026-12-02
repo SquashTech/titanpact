@@ -84,8 +84,8 @@ export interface FightKindAgg {
   roundsSum: number;
   /** Player squad HP as a fraction of max, summed over won fights. */
   playerHpFracSum: number;
-  /** Fights that reached the Pact Clock's first tick. */
-  pactFights: number;
+  /** Fights the Inkmaster pressed: a reinforcement or the ink. */
+  inkFights: number;
   /** Fights that hit the hard round cap without a winner. */
   stalemates: number;
   /** Fielded stat totals, summed — divide by n for the mean. */
@@ -382,7 +382,7 @@ export function emptyEnemy(): EnemyAgg {
 }
 
 export function emptyFightKind(): FightKindAgg {
-  return { n: 0, wins: 0, roundsSum: 0, playerHpFracSum: 0, pactFights: 0, stalemates: 0, playerStatsSum: 0, enemyStatsSum: 0, manaHeroes: 0, manaFracSum: 0, manaUnderHalf: 0, manaDry: 0, manaActive: 0, manaActiveFracSum: 0, manaActiveDry: 0 };
+  return { n: 0, wins: 0, roundsSum: 0, playerHpFracSum: 0, inkFights: 0, stalemates: 0, playerStatsSum: 0, enemyStatsSum: 0, manaHeroes: 0, manaFracSum: 0, manaUnderHalf: 0, manaDry: 0, manaActive: 0, manaActiveFracSum: 0, manaActiveDry: 0 };
 }
 
 /** Every leaf on these records is a number, so merging is a field-wise add — asserted once here rather than typed per shape. */

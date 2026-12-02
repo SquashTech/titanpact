@@ -383,8 +383,8 @@ don't silently override it.
 
 > **Items fire on SPARK: `docs/spark.md`** (2026-12-02, per user direction; phase 1 BUILT). One pool a side,
 > 50 Mana spent by anyone = 1 Spark, hold 8, zero at every fight's start; an item costs 1–5 Spark by
-> rarity. It replaces the per-item meter and its carry across the act below. The Pact Clock comes
-> out once its replacement lands (§3).
+> rarity. It replaces the per-item meter and its carry across the act below. The Pact Clock is
+> gone: **the Inkmaster** ends stalls instead (§3, built the same day).
 
 > **Items go ACTIVE: `docs/active-items.md`** (2026-11-30, per user direction; DECIDED, phases 1–5 IN; supply FRONT-LOADED 2026-12-01: a Treasure in every reward row and an item on the Mend door through Act 2, the Hoard one of three).
 > An item is a move, a charge cost and a Speed — no stats; its meter fills from Mana its holder
@@ -860,17 +860,15 @@ don't silently override it.
   Recovers all mana, but skips the turn.
 - **Mana tuning invariant:** *mana investment must pay out later than the point at which a weak
   team dies.* Keep this true when tuning any mana node or regen value.
-- **The Pact Clock — the upper bracket on the invariant above** (2026-09-01,
-  `src/engine/combat/pactClock.ts`). From **round 30** every **active** combatant — both
-  sides; **the bench is out of the leak** since 2026-09-13 (Titanspawn overhaul §6, phase 5) —
-  loses **10%** of max HP at the round boundary, rising **+5% per round**, so a full-HP hero
-  dies five rounds in. Rotation spreads it, but every switch-in eats a tick, so stalls end
-  later, not never. Direct HP loss: no Defense, no type
-  chart, no variance, **no Shield** (2026-09-15, `docs/shield.md` §3.2), and **no passive
-  reaction pass** — the terminator is not a trigger source. It closes the stall nothing else bracketed (mana regenerates, rounds were
-  unbounded, stat mods have no ceiling). Escalating chip, not instant death, so the side
-  that is ahead still wins and only the stall loses. Round 30 is a placeholder for a
-  measurement — see `docs/combat.md`.
+- **The Inkmaster — the upper bracket on the invariant above** (2026-12-02, per user direction,
+  `docs/spark.md` §3, `src/engine/combat/inkmaster.ts`; it replaced the Pact Clock, deleted). It
+  presses the AI's side (both sides between two players) at the round's end, with no passive
+  reaction pass: once that side is down to its last hero, a reinforcement — the Location's Doodles,
+  +3/+6/+9 levels, worth nothing — enters every **3** rounds on a countdown that never resets (normal
+  fights; a Guardian takes none); from round **20** of a phase every hero of it on the field is
+  inked ATK▲ INT▲ a round; and at round **40** of a phase the fight is closed on VGC's game-timer
+  rule — more heroes standing, then the higher share of HP, then the side it presses. The 40 and
+  the tiebreak are first-pass, flagged for the designer.
 
 ### Consumables
 - **There are none** (2026-11-30, per user direction, `docs/seats-and-copies.md` §5): active items

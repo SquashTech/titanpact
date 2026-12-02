@@ -19,6 +19,11 @@ export interface Squad {
    * the lead pick. Player squads only.
    */
   downIds?: readonly string[];
+  /**
+   * The Inkmaster's reinforcements (engine/combat/inkmaster.ts), in the order drawn: placed in no
+   * slot and no bench, off the party, so a copy or a spawn record never reads them.
+   */
+  reinforcements?: readonly RosterEntry[];
 }
 
 export class SquadSelectionError extends Error {}

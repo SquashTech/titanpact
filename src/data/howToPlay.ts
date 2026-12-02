@@ -318,12 +318,12 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Only one is up at a time.\n- A different one replaces it.'
   ),
   page(
-    'pactClock',
-    'The Pact Clock',
+    'inkmaster',
+    'The Inkmaster',
     RUN,
     ['glyph:clock'],
-    '- From round *30*, the *Pact Clock* strikes.\n- Everyone on the field loses a growing share of max HP every round.',
-    'The side that is ahead still wins. Only a stall loses.'
+    '- Leave one foe standing and the *Inkmaster* grows impatient: every *3* rounds it sends a stronger one in.\n- From round *20*, its side grows *stronger* every round.',
+    'A fight you are winning is best finished.'
   ),
   page(
     'cycles',

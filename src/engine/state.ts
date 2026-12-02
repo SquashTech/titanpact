@@ -133,7 +133,7 @@ export interface CombatState {
   activeFieldEffect: ActiveFieldEffect | null;
   /**
    * The round the fight's current phase began (switching.ts performSwitch, set when a reserve of
-   * a later phase enters). The Pact Clock counts from here, not from round 1 — each phase of a
+   * a later phase enters). The Inkmaster's ink counts from here, not from round 1 — each phase of a
    * phased fight is bracketed on its own (docs/titan-eyes.md §10). Unset = round 1.
    */
   phaseStartedRound?: number;
@@ -143,6 +143,12 @@ export interface CombatState {
   endsWhen?: readonly FightEndTrigger[];
   /** Every hit lands at the variance's middle and never crits: the tutorial's scripted fight only. */
   fixedRolls?: true;
+  /** Reinforcements the Inkmaster holds for a side, drawn in order (combat/inkmaster.ts); in no slot and no bench until then. */
+  reinforcements?: Partial<Record<Side, Combatant[]>>;
+  /** The round a side first stood down to its last hero, which starts its reinforcement countdown. */
+  lastStand?: Partial<Record<Side, number>>;
+  /** The side the Inkmaster gave a fight it closed (combat/inkmaster.ts CLOSE_ROUND). */
+  closedWinner?: Side;
   /** Each side's Spark (combat/spark.ts); a side absent holds none. */
   spark?: Partial<Record<Side, { count: number; mana: number }>>;
 }
@@ -165,6 +171,7 @@ export function sideDefeated(state: CombatState, side: Side): boolean {
 export function fightWinner(state: CombatState): Side | null {
   if (sideDefeated(state, 'A')) return 'B';
   if (sideDefeated(state, 'B')) return 'A';
+  if (state.closedWinner) return state.closedWinner;
   for (const trigger of state.endsWhen ?? []) {
     if (trigger.kind === 'afterRound' && state.round > trigger.round) return trigger.winner;
     if (trigger.kind === 'hpAtMost' && (state.combatants[trigger.combatantId]?.currentHp ?? Infinity) <= trigger.hp) return trigger.winner;

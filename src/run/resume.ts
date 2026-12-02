@@ -298,10 +298,23 @@ function decodeSquad(value: unknown, label: string): Squad {
   return squad;
 }
 
+/** A fight saved before reinforcements, or one whose reinforcements no longer read, simply has none. */
+function decodeReinforcements(value: unknown, ctx: Ctx, label: string): RosterEntry[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  try {
+    return value.map((entry, at) => decodeRosterEntry(entry, ctx.enemyIndex, `${label}[${at}]`));
+  } catch (e) {
+    if (e instanceof Rejected) return undefined;
+    throw e;
+  }
+}
+
 function decodeEncounter(value: unknown, ctx: Ctx, label: string): Encounter {
   if (!isObject(value) || !isObject(value.run) || !Array.isArray(value.run.roster)) reject(`${label} has no party`);
   const roster = value.run.roster.map((entry, at) => decodeRosterEntry(entry, ctx.enemyIndex, `${label}.roster[${at}]`));
   const squad = decodeSquad(value.squad, `${label}.squad`);
+  const reinforcements = isObject(value.squad) ? decodeReinforcements(value.squad.reinforcements, ctx, `${label}.squad.reinforcements`) : undefined;
+  if (reinforcements?.length) squad.reinforcements = reinforcements;
   const ids = new Set(roster.map((entry) => entry.rosterId));
   const placed = [...squad.activeIds.filter((id): id is string => id !== null), ...squad.benchIds, ...(squad.reserves ?? []).flat()];
   for (const id of placed) if (!ids.has(id)) reject(`${label}.squad names "${id}", not in its party`);

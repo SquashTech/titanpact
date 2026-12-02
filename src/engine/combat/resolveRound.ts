@@ -46,7 +46,7 @@ import { collectPassiveDamageModifiers, resolvePassiveReactions } from './passiv
 import { restoreCharges } from './charges';
 import { shunnedBy, wardOn } from './ward';
 import { nextFloat, nextInt } from '../rng/seededRng';
-import { DEFAULT_PACT_CLOCK, tickPactClock, type PactClockConfig } from './pactClock';
+import { DEFAULT_INKMASTER, tickInkmaster, type InkmasterConfig } from './inkmaster';
 import { earnSpark, spendSpark } from './spark';
 
 /** The active Field Effect's definition, or undefined with none up. */
@@ -63,8 +63,8 @@ export interface RoundConfig {
   fieldEffects: Record<string, FieldEffectDefinition>;
   /** Untuned placeholder — see switching.ts applyBenchHpRegen. */
   benchHpRegenFlat: number;
-  /** A rule, not a per-encounter rate: defaults to DEFAULT_PACT_CLOCK; overridden only by tests/sandboxes. */
-  pactClock?: PactClockConfig;
+  /** The sides the Inkmaster presses (inkmaster.ts); defaults to the AI's. */
+  inkmaster?: InkmasterConfig;
 }
 
 export interface RoundResult {
@@ -1067,12 +1067,12 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
   working = fieldEffectTick.state;
   events.push(...fieldEffectTick.events);
 
-  // Pact Clock last, and with no passive-reaction pass (the terminator is not a trigger source).
-  const pact = tickPactClock(working, round, config.pactClock ?? DEFAULT_PACT_CLOCK, maxHpOf);
-  working = pact.state;
-  events.push(...pact.events);
+  // The Inkmaster last, and with no passive-reaction pass (the terminator is not a trigger source).
+  const ink = tickInkmaster(working, round, config.inkmaster ?? DEFAULT_INKMASTER, maxHpOf);
+  working = ink.state;
+  events.push(...ink.events);
 
-  // The round's end is itself a hook (the Eyes' Withering Gaze returning): the one pass after the Clock.
+  // The round's end is itself a hook (the Eyes' Withering Gaze returning): the one pass after the Inkmaster.
   const ended: CombatEvent = { type: 'RoundEnded', round };
   events.push(ended);
   const roundEndReactions = resolvePassiveReactions(working, round, [ended], heroes, statuses, passives, fieldEffects, moves);

@@ -16,7 +16,6 @@ import { fieldEffects } from '../src/data/fieldEffects';
 import { equipment } from '../src/data/equipment';
 import { resolveRound } from '../src/engine/combat/resolveRound';
 import { applyForcedReplacement } from '../src/engine/combat/switching';
-import { tickPactClock } from '../src/engine/combat/pactClock';
 import { applyHpDelta } from '../src/engine/combat/faintHandling';
 import { canSwitchOut, hasStatus, statusMagnitude } from '../src/engine/state';
 import type { CombatState, PassiveInstance } from '../src/engine/state';
@@ -105,13 +104,7 @@ test('lingering: the first knockout is refused at 1 HP with an Endured event, an
   assert.ok(r.events.some((e) => e.type === 'Fainted'));
 });
 
-test('lingering: a floor, not a trigger — the Pact Clock is refused the same way, and a non-lethal loss never spends it', () => {
-  const state = withField(fixture(3), 'a1', { enduresLeft: 1, currentHp: 3 });
-  const clock = { startRound: 2, baseFraction: 0.5, stepFraction: 0 };
-  const ticked = tickPactClock(state, 2, clock, (id) => fixtureMaxHp(state.combatants[id].heroId));
-  assert.strictEqual(ticked.state.combatants.a1.currentHp, 1);
-  assert.strictEqual(ticked.state.combatants.a1.fainted, false);
-  assert.strictEqual(ticked.state.combatants.a1.enduresLeft, 0);
+test('lingering: a non-lethal loss never spends it', () => {
   const grazed = applyHpDelta(fixture(3), 1, 'a1', -10, fixtureMaxHp('cinderKnight'));
   assert.strictEqual(withField(fixture(3), 'a1', { enduresLeft: 1 }).combatants.a1.enduresLeft, 1);
   assert.strictEqual(grazed.state.combatants.a1.enduresLeft, undefined, 'a hero without it never gains it');

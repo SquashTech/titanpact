@@ -1,0 +1,38 @@
+/* The Inkmaster's mark on the horizon (FightScreen): ink drops for the rounds to the next
+   reinforcement, a blot once the ink spreads. Wordless; the banners say why. */
+.ink-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 2.5px solid #2b2340;
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #2b2340;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ink-drop {
+  width: 10px;
+  height: 13px;
+  border: 2px solid #2b2340;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: transparent;
+  transform: rotate(180deg);
+}
+
+.ink-drop.is-full {
+  background: #2b2340;
+}
+
+.ink-blot {
+  width: 16px;
+  height: 14px;
+  background: #2b2340;
+  clip-path: polygon(50% 0, 64% 22%, 92% 12%, 82% 42%, 100% 62%, 72% 70%, 70% 100%, 48% 80%, 24% 98%, 26% 70%, 0 58%, 20% 40%, 8% 12%, 36% 22%);
+}

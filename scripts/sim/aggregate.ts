@@ -143,7 +143,7 @@ export function foldRun(agg: Aggregate, record: RunRecord): void {
     if (fight.won) kind.wins += 1;
     kind.roundsSum += fight.rounds;
     kind.playerHpFracSum += fight.playerHpFrac;
-    if (fight.pactTicked) kind.pactFights += 1;
+    if (fight.inkPressed) kind.inkFights += 1;
     if (fight.stalemate) kind.stalemates += 1;
     kind.playerStatsSum += fight.playerSquadStats;
     kind.enemyStatsSum += fight.enemySquadStats;
@@ -168,7 +168,7 @@ export function foldRun(agg: Aggregate, record: RunRecord): void {
       if (fight.won) g.wins += 1;
       g.roundsSum += fight.rounds;
       g.playerHpFracSum += fight.playerHpFrac;
-      if (fight.pactTicked) g.pactFights += 1;
+      if (fight.inkPressed) g.inkFights += 1;
       if (fight.stalemate) g.stalemates += 1;
       g.playerStatsSum += fight.playerSquadStats;
       g.enemyStatsSum += fight.enemySquadStats;

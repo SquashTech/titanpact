@@ -1,7 +1,7 @@
 // The event contract (docs/architecture.md): typed, serializable, replayable plain data.
 // One event = one thing that happened (DamageDealt and Fainted are always separate, even on a lethal hit).
 
-import type { Side, DamageCategory } from './state';
+import type { Combatant, Side, DamageCategory } from './state';
 import type { FieldEffectId, PassiveId, SelfHpCost, StatusId, StatusRemovalReason, TypeId } from './content';
 
 interface BaseEvent {
@@ -376,13 +376,34 @@ export interface FieldEffectDrainedEvent extends BaseEvent {
   fraction: number;
 }
 
-/** The Pact Clock coming due (pactClock.ts) — one beat for the whole board, before the HpChanged/Fainted stream it causes. */
-export interface PactTickedEvent extends BaseEvent {
-  type: 'PactTicked';
-  /** Rounds past the clock's start round — 0 on the first tick. */
-  step: number;
-  /** Fraction of max HP every combatant loses on this tick (0.1 = 10%). */
-  fraction: number;
+/** A side stands down to its last hero: the Inkmaster's reinforcement countdown begins (inkmaster.ts). */
+export interface InkCountdownEvent extends BaseEvent {
+  type: 'InkCountdown';
+  side: Side;
+  /** Rounds to the first reinforcement, and between each after. */
+  rounds: number;
+}
+
+/** The Inkmaster draws a reinforcement in for `side`; a SwitchedIn follows when it takes a slot. */
+export interface InkSummonedEvent extends BaseEvent {
+  type: 'InkSummoned';
+  side: Side;
+  combatantId: string;
+  /** The body as it enters, so a view replaying the stream can place it. */
+  combatant: Combatant;
+}
+
+/** The Inkmaster closes a fight nobody could end (inkmaster.ts CLOSE_ROUND), giving it to `winner`. */
+export interface FightClosedEvent extends BaseEvent {
+  type: 'FightClosed';
+  winner: Side;
+}
+
+/** The Inkmaster inks a side's heroes on the field a stage stronger; their StatChanged follow. */
+export interface InkedEvent extends BaseEvent {
+  type: 'Inked';
+  side: Side;
+  combatantIds: string[];
 }
 
 export interface RoundEndedEvent extends BaseEvent {
@@ -425,5 +446,8 @@ export type CombatEvent =
   | FieldEffectTickedEvent
   | FieldEffectExpiredEvent
   | FieldEffectDrainedEvent
-  | PactTickedEvent
+  | InkCountdownEvent
+  | InkSummonedEvent
+  | InkedEvent
+  | FightClosedEvent
   | RoundEndedEvent;

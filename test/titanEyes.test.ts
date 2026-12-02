@@ -21,7 +21,7 @@ import { applyStatus, selectableTargets } from '../src/engine/combat/statusEngin
 import { applyForcedReplacement, replacementCandidates } from '../src/engine/combat/switching';
 import { resolvePassiveReactions } from '../src/engine/combat/passiveEngine';
 import { wardOn } from '../src/engine/combat/ward';
-import { DEFAULT_PACT_CLOCK, pactRoundOf } from '../src/engine/combat/pactClock';
+import { INK_FROM_ROUND, phaseRoundOf } from '../src/engine/combat/inkmaster';
 import { createCombatant, getMaxHp, getMaxMana, hasStatus, type CombatState, type Side } from '../src/engine/state';
 import { createRng } from '../src/engine/rng/seededRng';
 import { pickAiAction } from '../src/run/ai';
@@ -228,10 +228,10 @@ test('titanEyes: phases — the spawn replace freely, the Eyes wait on the compa
   assert.deepStrictEqual(replacementCandidates(state, 'B'), ['w1', 'w2']);
   state = applyForcedReplacement(state, 9, 'B', 0, 'w1', statuses).state;
   assert.strictEqual(state.phaseStartedRound, 9);
-  // The Clock reads from the phase: round 9 is the third phase's round 1.
-  assert.strictEqual(pactRoundOf(state, 9), 1);
-  assert.strictEqual(pactRoundOf(state, 9 + DEFAULT_PACT_CLOCK.startRound - 1), DEFAULT_PACT_CLOCK.startRound);
-  assert.strictEqual(pactRoundOf(eyesFixture(1), 12), 12, 'an unphased fight counts from round 1');
+  // The ink reads from the phase: round 9 is the third phase's round 1.
+  assert.strictEqual(phaseRoundOf(state, 9), 1);
+  assert.strictEqual(phaseRoundOf(state, 9 + INK_FROM_ROUND - 1), INK_FROM_ROUND);
+  assert.strictEqual(phaseRoundOf(eyesFixture(1), 12), 12, 'an unphased fight counts from round 1');
 });
 
 test('titanEyes: the finale encounter fields the Herald and its spawn, then the Eyes as a phase, and buildCombatState numbers it', () => {

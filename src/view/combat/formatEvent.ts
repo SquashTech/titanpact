@@ -265,14 +265,18 @@ export function formatEvents(
         lines.push({ key, text: `${fx?.name ?? e.fieldEffectId} continues (${e.roundsRemaining} rounds left)`, className: 'log-field-effect' });
         break;
       }
-      case 'PactTicked': {
-        lines.push({
-          key,
-          text: `The pact comes due — every combatant loses ${Math.round(e.fraction * 100)}% of their max HP`,
-          className: 'log-field-effect',
-        });
+      case 'InkCountdown':
+        lines.push({ key, text: `The Inkmaster grows impatient: reinforcements in ${e.rounds} rounds`, className: 'log-field-effect' });
         break;
-      }
+      case 'InkSummoned':
+        lines.push({ key, text: `The Inkmaster draws in ${name(e.combatantId)}`, className: 'log-field-effect' });
+        break;
+      case 'FightClosed':
+        lines.push({ key, text: 'The Inkmaster closes the book: most heroes standing wins', className: 'log-field-effect' });
+        break;
+      case 'Inked':
+        lines.push({ key, text: 'The ink spreads: stronger every round', className: 'log-field-effect' });
+        break;
 
       case 'FieldEffectDrained': {
         const fx = fieldEffects[e.fieldEffectId];

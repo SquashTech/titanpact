@@ -87,6 +87,18 @@ export function applyEventToState(state: CombatState, event: CombatEvent): Comba
       };
 
     // Mirrors switching.ts performSwitch, from the event's recorded outcome.
+    // Benched first; the SwitchedIn that follows, when it takes a slot, moves it onto the field.
+    case 'InkSummoned':
+      return {
+        ...state,
+        combatants: { ...state.combatants, [event.combatantId]: event.combatant },
+        bench: { ...state.bench, [event.side]: [...state.bench[event.side], event.combatantId] },
+        reinforcements: { ...state.reinforcements, [event.side]: (state.reinforcements?.[event.side] ?? []).filter((c) => c.combatantId !== event.combatantId) },
+      };
+
+    case 'InkCountdown':
+      return { ...state, lastStand: { ...state.lastStand, [event.side]: event.round } };
+
     case 'SwitchedIn': {
       const nextActive = [...state.active[event.side]] as [string | null, string | null];
       nextActive[event.slot] = event.inCombatantId;

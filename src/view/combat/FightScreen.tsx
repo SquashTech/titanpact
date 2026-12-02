@@ -35,7 +35,8 @@ import {
 } from '../../engine/state';
 import { fieldHealMultiplier, resolveHealForceBonus, type HealCaster } from '../../engine/heal/healPipeline';
 import { resolveRound } from '../../engine/combat/resolveRound';
-import { DEFAULT_PACT_CLOCK, PACT_WARNING_ROUNDS, pactFractionFor, pactRoundOf } from '../../engine/combat/pactClock';
+import { INK_FROM_ROUND, REINFORCE_EVERY, phaseRoundOf } from '../../engine/combat/inkmaster';
+import './inkmaster.css';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
 import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
 import { ItemKey, ItemPanel, SparkMeter } from './ItemCharge';
@@ -631,6 +632,8 @@ export function FightScreen({
   const PLAYER_SIDE: Side = versus?.channel.side ?? 'A';
   const AI_SIDE: Side = otherSide(PLAYER_SIDE);
   // The Threshold's two fights (docs/titan-eyes.md): the Herald walks on the Titan's hide, the Eyes open in it — the arena is the Titan whatever the Location says.
+  // The enemy's entries, the Inkmaster's reinforcements with them: every lookup by combatant reads these.
+  const aiEntries = [...aiRun.roster, ...(aiSquad.reinforcements ?? [])];
   const onTheTitan = !story && aiRun.roster.some((entry) => entry.heroId === ENDBRINGER_ID || EYE_IDS.includes(entry.heroId));
 
   const teamStatModifiers = relicTeamStatModifiers(playerRelicIds, relics);
@@ -829,7 +832,10 @@ export function FightScreen({
   });
   const enemyActiveAlive = aliveActiveIdsOn(combat, AI_SIDE);
   const playerBench = replacementCandidates(combat, PLAYER_SIDE);
-  const pactRound = pactRoundOf(combat, combat.round);
+  const inkRound = phaseRoundOf(combat, combat.round);
+  // Rounds to the next reinforcement once the enemy stood alone; null while none waits.
+  const inkSince = combat.lastStand?.[AI_SIDE];
+  const inkDue = inkSince !== undefined && (combat.reinforcements?.[AI_SIDE]?.length ?? 0) > 0 ? REINFORCE_EVERY - ((combat.round - 1 - inkSince) % REINFORCE_EVERY) : null;
 
   const winner: Side | null = fightWinner(combat);
   // A cinematic win skips the result overlay: the hand-off IS the overlay's continue, fired once
@@ -973,7 +979,7 @@ export function FightScreen({
     typeChart,
     playsEngines: isGathering(playerRun),
     moveIdsFor: (combatantId) => {
-      const entry = entryFor(aiRun.roster, combatantId);
+      const entry = entryFor(aiEntries, combatantId);
       if (entry.unlockedMoveIds.length > 0) return entry.unlockedMoveIds;
       return allCombatants[combat.combatants[combatantId].heroId].moveIds;
     },
@@ -1205,7 +1211,7 @@ export function FightScreen({
 
   /** The nameplate's level, either side — the enemy's roster is the encounter's (src/run/enemyGen.ts). */
   function levelFor(combatantId: string): number {
-    const roster = combat.combatants[combatantId].side === PLAYER_SIDE ? playerRun.roster : aiRun.roster;
+    const roster = combat.combatants[combatantId].side === PLAYER_SIDE ? playerRun.roster : aiEntries;
     return levelOf(entryFor(roster, combatantId));
   }
 
@@ -1293,7 +1299,7 @@ export function FightScreen({
   const pilotContext: AiContext = {
     ...aiContext,
     moveIdsFor: (combatantId) => {
-      const roster = combat.combatants[combatantId].side === AI_SIDE ? aiRun.roster : playerRun.roster;
+      const roster = combat.combatants[combatantId].side === AI_SIDE ? aiEntries : playerRun.roster;
       const entry = entryFor(roster, combatantId);
       return entry.unlockedMoveIds.length > 0 ? entry.unlockedMoveIds : allCombatants[combat.combatants[combatantId].heroId].moveIds;
     },
@@ -1498,7 +1504,8 @@ export function FightScreen({
     if (sentCommands?.round !== combat.round) return;
     const theirs = inbox.find((m) => m.kind === 'commands' && m.round === combat.round);
     if (theirs?.kind !== 'commands') return;
-    const result = resolveRound(combat, versusActions(bySide(sentCommands.actions, theirs.actions)), config);
+    // Between two players the Inkmaster presses both sides alike.
+    const result = resolveRound(combat, versusActions(bySide(sentCommands.actions, theirs.actions)), { ...config, inkmaster: { sides: ['A', 'B'] } });
     const hash = stateHash(result.state);
     hashes.mine.set(combat.round, hash);
     versus.channel.send({ kind: 'hash', round: combat.round, hash });
@@ -1873,20 +1880,12 @@ export function FightScreen({
           </div>
         )}
 
-        {/* Pact Clock face: driven off combat.round (phase-relative, as the engine reads it), not events, so it is right on first render. */}
-        {pactRound >= DEFAULT_PACT_CLOCK.startRound - PACT_WARNING_ROUNDS && (
-          <div
-            className={`pact-warning${pactRound >= DEFAULT_PACT_CLOCK.startRound ? ' is-due' : ''}`}
-            role="status"
-          >
-            <span className="pact-warning-mark" aria-hidden="true" />
-            <span className="pact-warning-text">
-              {pactRound >= DEFAULT_PACT_CLOCK.startRound
-                ? `The pact is due — ${Math.round(pactFractionFor(pactRound, DEFAULT_PACT_CLOCK) * 100)}% HP from everyone on the field this round`
-                : `The pact comes due in ${DEFAULT_PACT_CLOCK.startRound - pactRound} ${
-                    DEFAULT_PACT_CLOCK.startRound - pactRound === 1 ? 'round' : 'rounds'
-                  }`}
-            </span>
+        {/* The Inkmaster, wordless: drops for the rounds to the next reinforcement, a blot once the ink spreads. Its banners said why. */}
+        {!versus && (inkDue !== null || inkRound >= INK_FROM_ROUND) && (
+          <div className="ink-mark" aria-label={inkDue !== null ? `Reinforcements in ${inkDue}` : 'The ink spreads'}>
+            {inkDue !== null &&
+              Array.from({ length: REINFORCE_EVERY }, (_, i) => <span key={i} className={`ink-drop${i < inkDue ? ' is-full' : ''}`} aria-hidden="true" />)}
+            {inkRound >= INK_FROM_ROUND && <span className="ink-blot" aria-hidden="true" />}
           </div>
         )}
 
@@ -2588,7 +2587,7 @@ export function FightScreen({
         (() => {
           const combatant = combat.combatants[inspecting];
           const hero = allCombatants[combatant.heroId];
-          const roster = combatant.side === PLAYER_SIDE ? playerRun.roster : aiRun.roster;
+          const roster = combatant.side === PLAYER_SIDE ? playerRun.roster : aiEntries;
           const rosterEntry = roster.find((r) => r.rosterId === rosterIdOf(inspecting)) ?? null;
           return (
             <HeroDetailOverlay

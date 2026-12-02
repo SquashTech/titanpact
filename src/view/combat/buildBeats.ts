@@ -1545,32 +1545,46 @@ export function buildBeats(
         break;
       }
 
-      // One beat for the whole board; KOs still split off so the bar drains before the card leaves.
-      case 'PactTicked': {
+      // The Inkmaster (engine/combat/inkmaster.ts): said once at the moment each pressure begins.
+      case 'InkCountdown': {
         i++;
-        const applied: CombatEvent[] = [e];
-        const popups: BeatPopup[] = [];
-        const faints: FaintedEvent[] = [];
-        while (events[i]?.type === 'HpChanged' || events[i]?.type === 'Fainted') {
-          const next = events[i++];
-          if (next.type === 'HpChanged') {
-            applied.push(next);
-            const lost = next.previousHp - next.newHp;
-            if (lost > 0) popups.push({ combatantId: next.combatantId, text: `-${lost}`, className: 'popup-damage' });
-          } else if (next.type === 'Fainted') {
-            faints.push(next);
-          }
-        }
-        const pct = Math.round(e.fraction * 100);
-        push(applied, `The pact comes due — every combatant loses ${pct}% of their health!`, popups, {
-          bannerLead: e.step === 0 ? 'The pact comes due' : 'The pact tightens',
-          bannerFocus: `-${pct}% HP, everyone`,
-          bannerFocusKind: 'damage',
-          bannerMeta: 'The Titan is done waiting. This will not stop.',
+        push([e], `The Inkmaster grows impatient: reinforcements in ${e.rounds} rounds.`, [], {
+          bannerLead: 'The Inkmaster grows impatient',
+          bannerFocus: `Reinforcements in ${e.rounds} rounds`,
+          bannerFocusKind: 'debuff',
+          bannerMeta: 'Finish the last one before help arrives.',
         });
-        for (const faint of faints) {
-          push([faint], `${name(faint.combatantId)} is knocked out!`, [], { bannerFocusKind: 'ko' });
-        }
+        break;
+      }
+
+      case 'InkSummoned': {
+        i++;
+        push([e], `The Inkmaster draws in ${name(e.combatantId)}!`, [], {
+          bannerLead: 'The Inkmaster sends help',
+          bannerFocus: `${name(e.combatantId)} joins the fight`,
+          bannerFocusKind: 'debuff',
+        });
+        break;
+      }
+
+      case 'FightClosed': {
+        i++;
+        push([e], 'The Inkmaster closes the book. The side still standing strongest wins.', [], {
+          bannerLead: 'The Inkmaster closes the book',
+          bannerFocus: 'Most heroes standing wins',
+          bannerFocusKind: 'ko',
+        });
+        break;
+      }
+
+      case 'Inked': {
+        i++;
+        push([e], "The Inkmaster's ink spreads: its side grows stronger every round.", [], {
+          bannerLead: 'The ink spreads',
+          bannerFocus: 'Stronger every round',
+          bannerFocusKind: 'debuff',
+          bannerMeta: 'This will not stop.',
+        });
         break;
       }
 

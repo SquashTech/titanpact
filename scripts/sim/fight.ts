@@ -11,7 +11,7 @@ import { fieldEffects } from '../../src/data/fieldEffects';
 import { equipment } from '../../src/data/equipment';
 import { relics } from '../../src/data/relics';
 import type { CombatState, Side } from '../../src/engine/state';
-import { getMaxHp, getMaxMana, getEffectiveStat, sideDefeated } from '../../src/engine/state';
+import { fightWinner, getMaxHp, getMaxMana, getEffectiveStat } from '../../src/engine/state';
 import type { CombatEvent } from '../../src/engine/events';
 import type { StatKey } from '../../src/engine/content';
 import { STAT_CEILING_MULTIPLE } from '../../src/engine/state';
@@ -19,7 +19,6 @@ import type { Action } from '../../src/engine/combat/actions';
 import { resolveRound } from '../../src/engine/combat/resolveRound';
 import { applyForcedReplacement, replacementCandidates } from '../../src/engine/combat/switching';
 import { resolveBattleStartEntries, resolvePassiveReactions } from '../../src/engine/combat/passiveEngine';
-import { DEFAULT_PACT_CLOCK } from '../../src/engine/combat/pactClock';
 import { buildCombatState, rosterIdOfCombatant } from '../../src/run/buildCombatState';
 import { pickAiAction, pickAiItemAction, type AiContext } from '../../src/run/ai';
 import { canSwitchOut, hasAffordableMoveInFight, isLockedIn } from '../../src/engine/state';
@@ -81,9 +80,9 @@ const PLAYER_SIDE: Side = 'A';
 const AI_SIDE: Side = 'B';
 
 /**
- * Hard stop. The Pact Clock starts at round 30 and escalates +5%/round, so a
- * live fight is over by ~round 40; anything past this is an engine stall, and
- * it is counted as one rather than silently ended.
+ * Hard stop. The Inkmaster inks the AI side a stage a round from round 20 and
+ * draws reinforcements in a normal fight; anything past this is an engine stall,
+ * and it is counted as one rather than silently ended.
  */
 const MAX_ROUNDS = 80;
 
@@ -111,8 +110,8 @@ export interface FightOutcome {
   rounds: number;
   /** Taps the fight costs to watch: one per beat in buildBeats.ts' grouping, opening included. */
   beats: number;
-  /** The Pact Clock ticked at least once. */
-  pactTicked: boolean;
+  /** The Inkmaster pressed at least once: a reinforcement or the ink. */
+  inkPressed: boolean;
   /** Player-side turns taken, and how many were spent Resting or cycling out. */
   playerTurns: number;
   playerRests: number;
@@ -199,9 +198,11 @@ function contextFor(playerRoster: readonly RosterEntry[], aiRoster: readonly Ros
     typeChart,
     // Mirrors FightScreen: the entry's unlocked kit, falling back to the hero's authored one.
     moveIdsFor: (combatantId) => {
-      const entry = bySide[state.combatants[combatantId].side].get(combatantId.slice(combatantId.indexOf(':') + 1));
+      // Side and hero off the id and the entry: a reinforcement enters after this context was made.
+      const side = combatantId.slice(0, combatantId.indexOf(':')) as Side;
+      const entry = bySide[side]?.get(combatantId.slice(combatantId.indexOf(':') + 1));
       if (entry && entry.unlockedMoveIds.length > 0) return entry.unlockedMoveIds;
-      return allCombatants[state.combatants[combatantId].heroId].moveIds;
+      return allCombatants[entry?.heroId ?? state.combatants[combatantId].heroId].moveIds;
     },
   };
 }
@@ -386,7 +387,7 @@ function recordEvents(
 
 /**
  * KO credit: the last DamageDealt to land on a combatant before its Fainted in
- * the same round's stream. Statuses and the Pact Clock kill without a
+ * the same round's stream. Statuses kill without a
  * DamageDealt, so those deaths are simply uncredited.
  */
 function creditKos(
@@ -502,7 +503,8 @@ export function simulateFight(input: FightInput): FightOutcome {
   );
 
   const telemetry: Record<string, CombatantTelemetry> = {};
-  for (const combatant of Object.values(start.combatants)) {
+  // The Inkmaster's reinforcements are tracked from the start, though they enter later.
+  for (const combatant of [...Object.values(start.combatants), ...Object.values(start.reinforcements ?? {}).flat()]) {
     telemetry[combatant.combatantId] = {
       heroId: combatant.heroId,
       rosterId: rosterIdOfCombatant(combatant.combatantId),
@@ -526,11 +528,11 @@ export function simulateFight(input: FightInput): FightOutcome {
   const allEvents: CombatEvent[] = [...opening.events];
   let beats = countBeats(opening.events, start.combatants);
 
-  const playerCtx = { ...contextFor(playerRoster, aiRoster, state), random: rng };
-  const aiCtx = { ...contextFor(playerRoster, aiRoster, state), random: rng, playsEngines: input.aiPlaysEngines };
+  const playerCtx = { ...contextFor(playerRoster, [...aiRoster, ...(aiSquad.reinforcements ?? [])], state), random: rng };
+  const aiCtx = { ...contextFor(playerRoster, [...aiRoster, ...(aiSquad.reinforcements ?? [])], state), random: rng, playsEngines: input.aiPlaysEngines };
 
   let rounds = 0;
-  let pactTicked = false;
+  let inkPressed = false;
   let playerTurns = 0;
   let playerRests = 0;
   let playerSwitches = 0;
@@ -547,7 +549,7 @@ export function simulateFight(input: FightInput): FightOutcome {
   let wouldHaveCappedUp = false;
   let wouldHaveCappedDown = false;
 
-  while (rounds < MAX_ROUNDS && !sideDefeated(state, PLAYER_SIDE) && !sideDefeated(state, AI_SIDE)) {
+  while (rounds < MAX_ROUNDS && fightWinner(state) === null) {
     const events: CombatEvent[] = [];
     // The player's forced replacements resolve before declaration, the AI's after
     // resolution — the same order the screen enforces.
@@ -604,7 +606,7 @@ export function simulateFight(input: FightInput): FightOutcome {
     }
     rounds += 1;
     const roundEvents = [...result.events];
-    if (roundEvents.some((e) => e.type === 'PactTicked')) pactTicked = true;
+    if (roundEvents.some((e) => e.type === 'Inked' || e.type === 'InkSummoned')) inkPressed = true;
 
     const replacementEvents: CombatEvent[] = [];
     state = fillOpenSlots(state, AI_SIDE, replacementEvents);
@@ -634,9 +636,10 @@ export function simulateFight(input: FightInput): FightOutcome {
     }
   }
 
-  const playerDown = sideDefeated(state, PLAYER_SIDE);
-  const aiDown = sideDefeated(state, AI_SIDE);
-  const stalemate = !playerDown && !aiDown;
+  const winner = fightWinner(state);
+  const playerDown = winner === AI_SIDE;
+  const aiDown = winner === PLAYER_SIDE;
+  const stalemate = winner === null;
 
   let hp = 0;
   let maxHp = 0;
@@ -651,7 +654,7 @@ export function simulateFight(input: FightInput): FightOutcome {
     stalemate,
     rounds,
     beats,
-    pactTicked,
+    inkPressed,
     playerTurns,
     playerRests,
     playerSwitches,
@@ -691,5 +694,4 @@ export function simulateFight(input: FightInput): FightOutcome {
   };
 }
 
-export const PACT_CLOCK_START = DEFAULT_PACT_CLOCK.startRound;
 export { PLAYER_SIDE, AI_SIDE, MAX_ROUNDS };

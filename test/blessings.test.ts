@@ -12,7 +12,6 @@ import { passives } from '../src/data/passives';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { equipment } from '../src/data/equipment';
 import { resolveRound } from '../src/engine/combat/resolveRound';
-import { tickPactClock } from '../src/engine/combat/pactClock';
 import { applyHpDelta } from '../src/engine/combat/faintHandling';
 import type { CombatState } from '../src/engine/state';
 import type { Action } from '../src/engine/combat/actions';
@@ -69,12 +68,8 @@ test('blessing: a loss that is not lethal never spends it, and a DoT or passive 
   assert.strictEqual(tick.state.combatants.a1.blessed, false);
 });
 
-test('blessing: never the Pact Clock, never a cost — recoil and a self-HP price still knock out', () => {
+test('blessing: never a cost — recoil and a self-HP price still knock out', () => {
   const state = withField(fixture(3), 'a1', { blessed: true, currentHp: 3 });
-  const clock = { startRound: 2, baseFraction: 0.5, stepFraction: 0 };
-  const ticked = tickPactClock(state, 2, clock, (id) => fixtureMaxHp(state.combatants[id].heroId));
-  assert.strictEqual(ticked.state.combatants.a1.fainted, true, 'the Clock ends stalls and nothing answers it');
-  assert.ok(!ticked.events.some((e) => e.type === 'BlessingSpent'));
   const cost = applyHpDelta(state, 1, 'a1', -50, maxHp, { source: 'cost' });
   assert.strictEqual(cost.state.combatants.a1.fainted, true, 'a cost stays a cost');
   assert.strictEqual(cost.state.combatants.a1.blessed, true, 'and it does not spend the Blessing');

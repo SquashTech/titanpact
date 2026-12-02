@@ -122,6 +122,7 @@ export function buildCombatState(
   const combatants: CombatState['combatants'] = {};
   const active: CombatState['active'] = { A: [null, null], B: [null, null] };
   const bench: CombatState['bench'] = { A: [], B: [] };
+  const reinforcements: NonNullable<CombatState['reinforcements']> = {};
 
   for (const { side, squad, roster, teamStatModifiers, teamPassiveGrants, teamStatusGrants } of placements) {
     active[side] = squad.activeIds.map((id) => (id ? combatantIdFor(side, id) : null)) as [string | null, string | null];
@@ -151,6 +152,11 @@ export function buildCombatState(
       if (downIds.has(rosterId)) combatants[combatant.combatantId] = { ...combatant, fainted: true, enteredDown: true, currentHp: 0 };
       else combatants[combatant.combatantId] = reservePhase !== undefined ? { ...combatant, reservePhase } : combatant;
     }
+    if (squad.reinforcements?.length) {
+      reinforcements[side] = squad.reinforcements.map((entry) =>
+        placeEntry(entry, side, heroes, equipmentLookup, passiveDefs, teamStatModifiers ?? {}, teamPassiveGrants ?? {}, teamStatusGrants ?? {})
+      );
+    }
   }
 
   return {
@@ -162,5 +168,6 @@ export function buildCombatState(
     combatants,
     koCount: { A: 0, B: 0 },
     activeFieldEffect: null,
+    ...(Object.keys(reinforcements).length > 0 ? { reinforcements } : {}),
   };
 }

@@ -125,7 +125,7 @@ export interface FightRecord {
   stalemate: boolean;
   rounds: number;
   beats: number;
-  pactTicked: boolean;
+  inkPressed: boolean;
   playerHpFrac: number;
   /** Each standing player hero's mana at the fight's end: a share of the pool, and whether its cheapest held move is out of reach. */
   playerMana: { frac: number; dry: boolean; active: boolean }[];
@@ -612,7 +612,7 @@ function resolveEncounterNode(
     stalemate: fight.stalemate,
     rounds: fight.rounds,
     beats: fight.beats,
-    pactTicked: fight.pactTicked,
+    inkPressed: fight.inkPressed,
     playerHpFrac: fight.playerHpFrac,
     playerMana: manaAtEnd(fight.final, workingRun),
     playerTurns: fight.playerTurns,

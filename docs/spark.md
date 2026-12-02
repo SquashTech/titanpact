@@ -54,17 +54,37 @@ before the Guardian, not by stalling the fight before it.
   item whose effect is the grant, priced by the seat it takes.
 - The engine already reads a side's opening pool (`CombatState.spark`); a source only has to set it.
 
-## 3. What happens to the Pact Clock (decided, not built)
+## 3. The Inkmaster replaces the Pact Clock (BUILT 2026-12-02)
 
-The Pact Clock is a holdover from Titanpact and comes out (per user direction). With Spark reset
-every fight, stalling no longer pays, but **something must still stop a fight that never ends**
-(two tanks healing each other forever, say). The Clock was that limit, so it stays until its
-replacement lands. Proposed, per user direction: once a normal fight's enemy side is down to its
-last hero, bench included, a short countdown starts, and at zero the Inkmaster draws in a strong
-reinforcement, worth nothing, the countdown not resetting. **Open**: whether a fixed round in every
-fight also starts it, so leaving two enemies alive doesn't dodge it; and what limits a Guardian
-fight and the finale (proposed: past a fixed round, the Inkmaster inks the champion a stat stage a
-round).
+The Pact Clock was a holdover from Titanpact and is deleted (per user direction). With Spark reset
+every fight, stalling no longer pays, but something must still end a fight that never would. The
+Inkmaster does, pressing the AI's side (`engine/combat/inkmaster.ts`; both sides between two
+players), at the round's end, with no passive reaction pass:
+
+- **Reinforcements** (per user direction): in a normal fight, the first round the enemy is down to
+  its last hero, bench included, a countdown of **3** rounds starts (`REINFORCE_EVERY`). At zero
+  the Inkmaster draws in a reinforcement: the Location's own Doodles at **+3, +6 and +9** levels
+  over the fight (`REINFORCEMENT_LEVEL_STEPS`), in that order. The countdown **never resets**, so
+  killing one does not buy time. They wait off the party (`Squad.reinforcements`), so they pay
+  no XP, no copy and no Pages, and the last of the original side falling still wins the fight. A
+  Guardian fight takes none.
+- **The ink** (the "inked champion", per user direction, widened to the side): from round **20** of
+  a phase (`INK_FROM_ROUND`), every enemy on the field gains ATK▲ INT▲ each round. This is the
+  fixed-round trigger, so leaving two weak enemies alive does not dodge the pressure either.
+  *Round 20 is the designer's call left open; it is the default, flagged.*
+- **Closing the book** (*added to guarantee an end, flagged*): sims found fights where two sides
+  heal or shield faster than either hurts, every stage maxed. At round **40** of a phase
+  (`CLOSE_ROUND`) the fight is closed on VGC's game-timer rule: more heroes standing wins, then the
+  higher share of max HP, then the AI's side.
+
+Shown wordlessly on the horizon (`inkmaster.css`): ink drops for the rounds to the next
+reinforcement, a blot once the ink spreads. A banner says why at each moment it begins. How to
+Play's Pact Clock page is the Inkmaster's.
+
+**Measured** (600 runs, seed 26, greedy, against the Spark-only run): act clears 58.7 / 27.3 / 32.3
+/ 9.7% (were 65.3 / 28.6 / 30.4 / 11.8) — reinforcements arrive in ordinary fights when the
+pilot is slow to finish the last enemy; 1.5% of fights reach round 20; one fight hit the sim's cap,
+a run entering a fight with its whole roster down (a sim artifact, the game places downed heroes).
 
 ## 4. What it reverses
 
@@ -75,6 +95,7 @@ round).
 | The charge belongs to the seat and moves with a swap | `active-items.md` | Nothing to move; `RosterEntry.itemCharge` is gone |
 | A holder knocked out first keeps the charge | `active-items.md` §4 | It spends no Spark |
 | A charge cost in Mana by rarity (60 to 200) | `data/itemMoves.ts` | A Spark cost by rarity (1 to 5) |
+| The Pact Clock, round 30, both sides lose a growing share of HP | `CLAUDE.md` Mana & tempo | The Inkmaster (§3) |
 
 ## 5. Phases
 
@@ -83,5 +104,5 @@ round).
    `ActiveItem.sparkCost`, the console's `SparkMeter` and the Spark marks on every item face, How to
    Play's Items page. Measured (600 runs, seed 26, greedy, directional): the player earns **3.0
    Spark a fight** and fires **0.72 items a fight** (0.36 under the meter); act clears unmoved.
-2. **The Pact Clock's replacement**, then the Clock's removal (§3).
+2. **The Inkmaster**, and the Pact Clock's removal — BUILT (§3).
 3. **Starting Spark** and its sources (§2).
