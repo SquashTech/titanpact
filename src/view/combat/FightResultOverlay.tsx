@@ -231,9 +231,6 @@ export function FightResultOverlay({
                 {roster.map((entry, i) => fillsByHero[i] === 0 && member(entry, i, 'mini'))}
               </div>
             )}
-            {roster.some((entry) => (hpAfter?.get(entry.rosterId)?.hp ?? 1) <= 0) && (
-              <p className="fight-result-down-note">Knocked-out heroes stay down until a Rest or the next act.</p>
-            )}
             <div className="fight-result-captions">
               <span className={`fight-result-xp-chip${stage >= STAGE_FILL ? ' is-shown' : ''}`}>
                 <i aria-hidden="true">XP</i>+{xpGained}

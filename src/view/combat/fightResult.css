@@ -322,11 +322,6 @@
   }
 }
 
-.fight-result .fight-result-down-note {
-  color: #b23a2e;
-  font-weight: 700;
-}
-
 /* HP sits on the figure, so the one bar under the level is XP. A riser wears it along its frame's
    bottom edge; a strip hero under its feet. */
 .fight-result .fight-result-figure .fight-result-hp {
