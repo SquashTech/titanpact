@@ -114,9 +114,11 @@ stays a map node once the Shop is built is open (§7).
 
 ## 7. Open
 
-1. **The Mend.** The Camp is where a wounded roster stood up before the Guardian. Without it the
-   Guardian is fought wounded unless a Rest was taken. Options: a priced **Mend ware** (a mend was
-   deleted for undercutting Wounds, but now it would cost a copy you didn't buy), or no mend.
+1. **The Mend is CUT** (2026-12-02, per user direction). The Shop sells no heal. A roster stays
+   healthy by taking a **Rest** node or by rotating: seating a reserve hero in a wounded one's place.
+   The act's end still mends everyone. *Still open:* a reserve hero keeps the wounds it was benched
+   with (`mendRoster` is the only heal), so rotation only helps while the reserve holds heroes who
+   haven't fought. Whether the reserve recovers on its own is the designer's call.
 2. **Is one Shop an act enough to triple?** Four visits a run. If the sim shows copies still
    scattering, the lean toward held heroes is the dial before adding a second Shop.
 3. **Do map nodes pay Pages?** An event, or a Treasure's decline ("Leave it" pays Pages)?
