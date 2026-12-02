@@ -2,7 +2,7 @@
 
 > **2026-12-02, DRAFT.** The direction is decided per user direction: an in-run currency, **Pages**, and
 > **one Shop an act that replaces the Camp**, selling heroes and items with a reroll. Everything marked
-> *first pass* is a proposal; §7 lists what is open. Nothing here is built.
+> *first pass* is a proposal; §7 lists what is open. Phase 1's currency is built (§6).
 
 ## 0. Why this exists
 
@@ -106,6 +106,10 @@ stays a map node once the Shop is built is open (§7).
 
 1. **Pages**: `RunState.pages`, income by fight kind, the victory screen rebuilt around level-ups
    with +Pages. Old saves load at 0.
+   **The currency is IN (2026-12-02)**: `src/run/pages.ts` (`PAGES_BY_FIGHT`, `grantPages`,
+   `spendPages`), paid in `handleFightResolved` and by the sim (`end:pages` in §10), shown as
+   +Pages beside +XP on the victory screen. The level-up rebuild waits on a pick from
+   `art/concepts/victory-levels/`.
 2. **The Shop**: the node in the Camp's seat, wares, prices, reroll, the copy and item landings.
 3. **Packs**: the Type pack and the Bookmark.
 4. **The sim**: a shop policy for the pilot (buy a copy that completes a triple first, then the

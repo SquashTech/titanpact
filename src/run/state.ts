@@ -186,6 +186,8 @@ export interface RunState {
   deck: readonly string[] | null;
   /** Last fight's MVP (run/mvp.ts) — the no-repeat rule reads it. Null before the first win. */
   lastMvpRosterId: string | null;
+  /** Pages held (run/pages.ts): paid by fights, spent at the Shop. */
+  pages: number;
   /** Trust, students, the Promise and each seat's offer (run/patrons.ts). Absent on a run that never met one. */
   patrons?: PatronState;
 }
@@ -207,6 +209,7 @@ export function createRunState(cycle = 1): RunState {
     cycle,
     deck: null,
     lastMvpRosterId: null,
+    pages: 0,
     patrons: createPatronState(),
   };
 }

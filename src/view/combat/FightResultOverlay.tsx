@@ -55,6 +55,8 @@ export interface FightResultProps {
   fieldedIds: ReadonlySet<string>;
   /** XP this win pays every roster hero. How many levels that is, is each hero's own (run/growth.ts). */
   xpGained: number;
+  /** Pages this win pays (run/pages.ts). */
+  pagesGained?: number;
   /**
    * The seed the level roll will use (run/growth.ts applySeededEncounterLevels). With it the
    * stat gains are read here, a tap away, and no separate report screen follows the fight.
@@ -91,6 +93,7 @@ export function FightResultOverlay({
   roster,
   fieldedIds,
   xpGained,
+  pagesGained = 0,
   levelSeed,
   equipmentReward,
   gemReward = NO_GEMS,
@@ -206,12 +209,17 @@ export function FightResultOverlay({
               ))}
             </div>
             {roster.some((entry) => (hpAfter?.get(entry.rosterId)?.hp ?? 1) <= 0) && (
-              <p className="fight-result-down-note">Knocked-out heroes stay down until a Rest, the Guild Hall, or the next act.</p>
+              <p className="fight-result-down-note">Knocked-out heroes stay down until a Rest or the next act.</p>
             )}
             <div className="fight-result-captions">
               {/* The number itself, as the bars start: XP is what a fight pays, and the level is what
                   the cube makes of it per hero. */}
               <span className={`fight-result-xp-gain${stage >= STAGE_FILL ? ' is-shown' : ''}`}>+{xpGained} XP</span>
+              {pagesGained > 0 && (
+                <span className={`fight-result-xp-gain is-pages${stage >= STAGE_FILL ? ' is-shown' : ''}`}>
+                  +{pagesGained} {pagesGained === 1 ? 'Page' : 'Pages'}
+                </span>
+              )}
               <span className={`fight-result-caption${stage >= STAGE_CAPTION ? ' is-shown' : ''}`}>
                 {mostFills === 0
                   ? roster.every((entry) => levelOf(entry) >= MAX_LEVEL)

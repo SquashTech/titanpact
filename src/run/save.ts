@@ -520,6 +520,7 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
     cycle,
     deck,
     lastMvpRosterId: typeof value.lastMvpRosterId === 'string' ? value.lastMvpRosterId : null,
+    pages: isInt(value.pages, 0) ? value.pages : 0,
     patrons: decodePatrons(value.patrons),
   };
 }

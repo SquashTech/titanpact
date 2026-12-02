@@ -782,12 +782,12 @@ export function formatReport(
   }
   out.push('');
   out.push('  the roster as each act CLOSES (cleared it, or died in it), mean per run:');
-  out.push(`  ${pad('act', 6)}${padStart('runs', 7)}${padStart('seated', 8)}${padStart('reserve', 9)}${padStart('w/ item', 9)}${padStart('evolved', 9)}${padStart('evo held', 10)}${padStart('mastered', 10)}${padStart('copies', 8)}${padStart('mean lvl', 10)}`);
+  out.push(`  ${pad('act', 6)}${padStart('runs', 7)}${padStart('seated', 8)}${padStart('reserve', 9)}${padStart('w/ item', 9)}${padStart('evolved', 9)}${padStart('evo held', 10)}${padStart('mastered', 10)}${padStart('copies', 8)}${padStart('mean lvl', 10)}${padStart('pages', 7)}`);
   for (let act = 1; act <= TOTAL_ACTS; act++) {
     const n = f(`${act}:end:runs`);
     if (n === 0) continue;
     const r = (k: string) => num(f(`${act}:end:${k}`) / n, 2);
-    out.push(`  ${pad(String(act), 6)}${padStart(String(n), 7)}${padStart(r('seated'), 8)}${padStart(r('reserve'), 9)}${padStart(r('items'), 9)}${padStart(r('evolvedSeated'), 9)}${padStart(r('evolvedHeld'), 10)}${padStart(r('mastered'), 10)}${padStart(r('copies'), 8)}${padStart(r('level'), 10)}`);
+    out.push(`  ${pad(String(act), 6)}${padStart(String(n), 7)}${padStart(r('seated'), 8)}${padStart(r('reserve'), 9)}${padStart(r('items'), 9)}${padStart(r('evolvedSeated'), 9)}${padStart(r('evolvedHeld'), 10)}${padStart(r('mastered'), 10)}${padStart(r('copies'), 8)}${padStart(r('level'), 10)}${padStart(r('pages'), 7)}`);
   }
   out.push('');
   const byKind: Record<string, number> = {};

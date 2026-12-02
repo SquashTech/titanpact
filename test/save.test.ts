@@ -54,6 +54,7 @@ function sampleRun(): RunState {
     visitedNodeIds: [walked],
     fightsStarted: 2,
     encountersWon: 5,
+    pages: 7,
     locationIds: Object.keys(locations).slice(0, 5),
   };
 }
@@ -72,6 +73,14 @@ test('save: a mid-run state survives encode -> JSON -> decode unchanged', () => 
   assert.deepStrictEqual(result.save.run, run);
   assert.strictEqual(result.save.checkpoint, 'map');
   assert.strictEqual(result.save.version, SAVE_VERSION);
+});
+
+test('save: a run saved before Pages loads with none', () => {
+  const saved = JSON.parse(JSON.stringify(encodeSave(sampleRun(), 'map')));
+  delete saved.run.pages;
+  const result = decodeSave(saved, index);
+  assert.ok(result.ok, result.ok ? '' : result.reason);
+  assert.strictEqual(result.save.run.pages, 0);
 });
 
 test('save: the actIntro checkpoint round trips too', () => {

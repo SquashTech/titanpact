@@ -537,6 +537,8 @@ interface Props {
   /** Displayed only — the caller grants it in onResolved. */
   /** XP this win pays the WHOLE roster (run/growth.ts). A report, not a screen — nothing is spent. */
   xpGained: number;
+  /** Pages this win pays (run/pages.ts). Displayed only. */
+  pagesGained?: number;
   /** Seeds the level roll so the result overlay can show the stat gains the resolve will land. */
   levelSeed?: number;
   /** The opener fight's guaranteed drop, rolled up front so the victory screen can show it. Displayed only. */
@@ -600,6 +602,7 @@ export function FightScreen({
   aiSquad,
   playerRelicIds = [],
   xpGained,
+  pagesGained = 0,
   levelSeed,
   equipmentReward,
   gemReward,
@@ -2604,6 +2607,7 @@ export function FightScreen({
           roster={resultRoster}
           fieldedIds={new Set([...playerSquad.activeIds, ...playerSquad.benchIds].filter((id): id is string => id !== null))}
           xpGained={xpGained}
+          pagesGained={pagesGained}
           levelSeed={levelSeed}
           equipmentReward={equipmentReward}
           gemReward={gemReward}

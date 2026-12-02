@@ -73,6 +73,7 @@ import './metamorphic.test';
 import './knownMoves.test';
 import './reserve.test';
 import './copies.test';
+import './pages.test';
 import './werewolf.test';
 import './ai.test';
 import './save.test';

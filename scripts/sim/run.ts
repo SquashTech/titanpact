@@ -16,6 +16,7 @@ import { progressionTable } from '../../src/data/progression';
 import { enemies, finaleEnemies, ENDBRINGER_ID, titanEyes, EYE_PHASES } from '../../src/data/enemies';
 import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter } from '../../src/run/encounters';
 import { TYPES } from '../../src/data/typechart';
+import { grantPages, pagesForFight } from '../../src/run/pages';
 import { COPY_NODE_COPIES, copyNodeHeroId, takeCopies } from '../../src/run/copies';
 import { wardensFromRun, type Warden } from '../../src/run/wardens';
 import { allCombatants } from '../../src/data/content';
@@ -237,6 +238,7 @@ function snapshotAct(record: RunRecord, run: RunState, act: number): void {
   ledger(record, act, 'end:evolvedHeld', held.filter((r) => r.chosenPathIds.length > 0).length);
   ledger(record, act, 'end:mastered', held.filter((r) => (r.copies ?? 1) >= COPIES_FOR_MASTERY).length);
   ledger(record, act, 'end:copies', held.reduce((sum, r) => sum + (r.copies ?? 1), 0));
+  ledger(record, act, 'end:pages', run.pages);
   ledger(record, act, 'end:level', run.roster.reduce((sum, r) => sum + levelOf(r), 0) / Math.max(1, run.roster.length));
 }
 
@@ -400,7 +402,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
         break;
       }
       run = advanceToNode(run, nodeId);
-      run = { ...run, encountersWon: run.encountersWon + 1 };
+      run = grantPages({ ...run, encountersWon: run.encountersWon + 1 }, pagesForFight(node.type));
       // Automatic and roster-wide, benched heroes included (src/run/growth.ts); the payoffs are the
       // schedule (docs/xp-overhaul.md §4). The report itself is on the fight result, not a screen.
       run = learnReserveMoves(grantEncounterLevels(run, rosterHeroes, rng, encounterXpKind(node.type)), rosterHeroes, () => rng);

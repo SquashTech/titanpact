@@ -113,6 +113,7 @@ import {
   type Encounter,
 } from '../run/enemyGen';
 import { CHAMPION_LEVEL_BONUS, championLoadoutFor, encounterScaling, enemyLevelFor } from '../run/difficulty';
+import { grantPages, pagesForFight } from '../run/pages';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, levelRandomFor, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
 import { learnReserveMoves } from '../run/reserve';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
@@ -935,7 +936,7 @@ export function App() {
     if (finalState) next = recordPermanentStatGains(recordWounds(next, finalState, 'A', rosterHeroes), finalState, 'A');
     // Every node kind, unlike `fightsStarted` — this one is the run summary's tally, and since
     // 2026-09-10 it is also what the level curve reads (run/growth.ts).
-    next = { ...next, encountersWon: next.encountersWon + 1 };
+    next = grantPages({ ...next, encountersWon: next.encountersWon + 1 }, pagesForFight(mapNodeType));
     const mvpEntry = mvp ? next.roster.find((entry) => entry.rosterId === mvp.rosterId) : undefined;
     if (mvpEntry) next = { ...next, lastMvpRosterId: mvpEntry.rosterId };
     // Automatic and roster-wide, benched heroes included: no pool and no allocation. The report
@@ -1477,6 +1478,7 @@ export function App() {
           aiSquad={screen.encounter.squad}
           playerRelicIds={playerRun.relics}
           xpGained={screen.xpGained}
+          pagesGained={pagesForFight(playerRun.map!.nodes[screen.nodeId].type)}
           levelSeed={screen.levelSeed}
           equipmentReward={screen.equipmentRewardId ? equipment[screen.equipmentRewardId] ?? null : null}
           initialSnapshot={resumedCombat?.screen === screen ? resumedCombat.snapshot : undefined}
