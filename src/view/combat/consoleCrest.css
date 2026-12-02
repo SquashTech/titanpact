@@ -41,3 +41,24 @@
 }
 .console-crest .console-commander:not(.acting) .console-commander-text { color: rgba(43, 35, 64, 0.55) !important; }
 .console-crest .console-rule { display: none; }
+
+/* The crest sat 3px above the console's top edge, which the console clips: the pills lost their
+   top border. Nudged down inside it. */
+.action-area .console-crest {
+  margin-top: calc((var(--console-beam-h) + 3px) * -1);
+}
+
+/* Four moves share whatever height the console has: a row gives way rather than spilling past the
+   bottom of the list. */
+.action-area .move-list:not(.is-item-view) {
+  grid-auto-rows: minmax(0, 1fr);
+}
+.action-area .move-list:not(.is-item-view) > .move-button {
+  height: auto;
+  min-height: 0;
+}
+
+/* Room under the moves for the Spark meter on the console's top edge (activeItems.css). */
+.action-area.has-spark {
+  padding-bottom: 14px;
+}

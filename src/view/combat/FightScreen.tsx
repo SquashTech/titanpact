@@ -1977,7 +1977,7 @@ export function FightScreen({
 
       </div>
 
-      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}`} style={consoleStyle}>
+      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}${playerHoldsItem ? ' has-spark' : ''}`} style={consoleStyle}>
         <TurnClock left={clockLeft} total={clockSeconds} className="vs-fight-clock" />
         {resolving && beat && !dealing && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */
