@@ -88,6 +88,10 @@ A map node: **two copies of ONE random hero, drawn from types the player fields.
 and an instant triple when it lands on a hero already held once. Two copies of two random heroes out
 of 84 was rejected — it would almost never land on anything the player is building.
 
+**Retargeted 2026-12-02** (per user direction, `docs/pages.md` §4): the two copies go to **a hero
+already held** below the cap, falling back to a fielded type only when every held hero is capped.
+Pass 26 measured the old draw landing on a new hero three or four times in five.
+
 ### 2.3 Copies and the triple
 
 - **Three copies = the Evolution.** The path is picked on the merge screen, raised the moment the

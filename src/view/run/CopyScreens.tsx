@@ -197,7 +197,7 @@ interface CopyNodeProps {
   onContinue: () => void;
 }
 
-/** The copy node (docs/seats-and-copies.md §2.2): two copies of one hero of a type the player fields. */
+/** The copy node (docs/seats-and-copies.md §2.2): two copies of a hero already held. */
 export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeProps) {
   const landing = useCopyLanding(run, onRunChange, onContinue);
   const [heroId] = useState(() => copyNodeHeroId(run, rosterHeroes, seededRandom(seed, 'copyNode')));

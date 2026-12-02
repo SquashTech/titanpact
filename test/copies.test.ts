@@ -58,14 +58,24 @@ test('copies: a full party sends a new copy to the reserve, and a reserve hero m
   assert.strictEqual(run.reserve[0].copies, COPIES_FOR_EVOLUTION);
 });
 
-test('copies: the copy node holds a hero of a type the player fields', () => {
+test('copies: the copy node holds a hero already held', () => {
   const run = party(['valor', 'crimson']);
-  const fielded = new Set([...heroes.valor.types, ...heroes.crimson.types]);
   for (let i = 0; i < 40; i++) {
     let s = i + 1;
     const id = copyNodeHeroId(run, heroes, () => ((s = (s * 9301 + 49297) % 233280) / 233280))!;
-    assert.ok(heroes[id].types.some((t) => fielded.has(t)), `${id} shares no type`);
+    assert.ok(['valor', 'crimson'].includes(id), `${id} is not held`);
   }
+});
+
+test('copies: the copy node skips a hero at the cap, and with none held below it draws a fielded type', () => {
+  let run = party(['valor', 'crimson']);
+  const capped = (r: RunState['roster'][number]) => ({ ...r, copies: MAX_COPIES });
+  run = { ...run, roster: run.roster.map((r) => (r.heroId === 'valor' ? capped(r) : r)) };
+  assert.strictEqual(copyNodeHeroId(run, heroes, half), 'crimson');
+  run = { ...run, roster: run.roster.map(capped) };
+  const fielded = new Set([...heroes.valor.types, ...heroes.crimson.types]);
+  const id = copyNodeHeroId(run, heroes, half)!;
+  assert.ok(heroes[id].types.some((t) => fielded.has(t)), `${id} shares no type`);
 });
 
 test('copies: a hero the player does not build reads its copies off its pips', () => {

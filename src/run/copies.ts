@@ -61,8 +61,10 @@ export function takeCopies(
 /** How many copies the copy node pays. */
 export const COPY_NODE_COPIES = 2;
 
-/** The hero a copy node holds: any of a type the player fields — a held one makes the pair a merge. */
+/** The hero a copy node holds: one already held below the cap, so the pair concentrates; else any of a type the player fields. */
 export function copyNodeHeroId(run: RunState, catalog: Record<string, HeroDefinition>, random: () => number): string | null {
+  const held = heldEntries(run).filter((r) => catalog[r.heroId] && r.copies < MAX_COPIES);
+  if (held.length > 0) return held[Math.floor(random() * held.length)].heroId;
   const fielded = new Set(run.roster.flatMap((r) => catalog[r.heroId]?.types ?? []));
   const barred = new Set(run.departedHeroIds ?? []);
   const pool = Object.values(catalog).filter((h) => h.types.some((t) => fielded.has(t)) && !barred.has(h.id));
