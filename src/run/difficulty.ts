@@ -28,16 +28,16 @@ export const ENCOUNTERS_BEFORE_NODE: Record<EncounterNodeKind, number> = {
 /**
  * Where an enemy's level sits against the player's PAR entering its node — par and not the live
  * roster, so the tile can promise the level before the fight and a player ahead of par earns the
- * easier one. The opener sits under, the Skirmish a step over, the Elite two, the Guardian's
- * escorts one, and the champion `CHAMPION_LEVEL_BONUS` over those. First-pass figures, fitted
- * against the act-step curve they replaced (docs/enemy-levels.md §4).
+ * easier one. A hero fight sits two under, so three of them an act don't wear the roster down
+ * before the Guardian, whose escorts sit one under with the champion `CHAMPION_LEVEL_BONUS` over
+ * them: the act's peak (2026-12-01, per user direction, docs/enemy-levels.md §4).
  */
 export const ENEMY_LEVEL_OFFSET: Record<EncounterNodeKind, number> = {
   fight: -3,
-  skirmish: 0,
+  skirmish: -2,
   battle: -3,
   elite: 1,
-  boss: -3,
+  boss: -1,
   // The Herald's, and the Eyes' behind it (CHAMPION_GRADES — the number is in the line, docs/titan-eyes.md §4).
   finale: 2,
 };
@@ -70,15 +70,12 @@ export function championGradeFor(actNumber: number): GrowthGrade {
 
 /**
  * The act's own term on every enemy level in it, index 0 unused (2026-09-15, per user
- * direction; docs/enemy-levels.md §4). The kind offsets shape a ROW of the map — opener under,
- * Skirmish at par, Elite over — and this shapes the RUN: Act 1 two levels lighter, because its
- * fork measured as the run's wall (Skirmish 68%, Elite 64%) with the third socket already in;
- * Acts 3 and 5 two heavier, because both measured near-clean (98 / 90% cleared) and a run that
- * never loses an act in the middle has no middle. A level is a fine dial — worth ~4 points of
- * act clear at Act 1's par and ~1 at Act 5's — and this is the measured first pass: Act 1
- * 50 → 58%, Act 3 98 → 96, Act 5 90 → 88. Acts past the table hold at its last entry.
+ * direction; docs/enemy-levels.md §4). The kind offsets shape a ROW of the map and this shapes
+ * the RUN: Acts 3 and 4 two heavier, because a run that never loses an act in the middle has no
+ * middle. Act 1's −2 came off when the hero fights went under par themselves (2026-12-01).
+ * Acts past the table hold at its last entry.
  */
-export const ACT_LEVEL_ADJUST: readonly number[] = [0, -2, 0, 2, 2, 0];
+export const ACT_LEVEL_ADJUST: readonly number[] = [0, 0, 0, 2, 2, 0];
 
 export function actLevelAdjust(actNumber: number): number {
   const act = clampAct(actNumber);

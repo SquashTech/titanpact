@@ -38,9 +38,8 @@ function growthTotal(grants: Partial<Record<string, number>>): number {
   return grantBudgetTotal(grants as Partial<Record<StatKey, number>>);
 }
 
-test('difficulty: the act term is small, lightens Act 1 and never lightens a later act (docs/enemy-levels.md §4)', () => {
-  assert.ok(actLevelAdjust(1) < 0, 'Act 1 is the wall and reads a level lighter');
-  for (let act = 2; act <= SEAL_ACTS; act++) assert.ok(actLevelAdjust(act) >= 0, `act ${act} is never lightened`);
+test('difficulty: the act term is small and never lightens an act (docs/enemy-levels.md §4)', () => {
+  for (let act = 1; act <= SEAL_ACTS; act++) assert.ok(actLevelAdjust(act) >= 0, `act ${act} is never lightened`);
   for (const adjust of ACT_LEVEL_ADJUST) assert.ok(Math.abs(adjust) <= 2, 'the act term is a fine dial, never a step');
   assert.strictEqual(actLevelAdjust(9), actLevelAdjust(SEAL_ACTS + 1), 'acts past the table hold at its last entry');
 });
@@ -60,9 +59,10 @@ test('difficulty: an enemy level is the player par entering its node, plus the k
   }
 });
 
-test('difficulty: the offsets order the act — opener under par, Skirmish at it, Elite over it, the champion over its escorts', () => {
-  assert.ok(ENEMY_LEVEL_OFFSET.fight < 0, 'the opener is the act\'s lightest fight');
-  assert.ok(ENEMY_LEVEL_OFFSET.skirmish >= 0, 'a Skirmish contract never trails a hire on level (test/recruitment)');
+test('difficulty: the offsets order the act — opener lightest, hero fights under par, the Guardian its peak', () => {
+  assert.ok(ENEMY_LEVEL_OFFSET.fight < ENEMY_LEVEL_OFFSET.skirmish, 'the opener is the act\'s lightest fight');
+  assert.ok(ENEMY_LEVEL_OFFSET.skirmish < 0, 'three hero fights an act sit under par');
+  assert.ok(ENEMY_LEVEL_OFFSET.boss > ENEMY_LEVEL_OFFSET.skirmish, 'the Guardian\'s escorts sit over the hero fights');
   assert.ok(ENEMY_LEVEL_OFFSET.elite > ENEMY_LEVEL_OFFSET.skirmish, 'the Elite is the fork\'s harder tile');
   // The Guardian is beaten on its BODY — a 550 champion over the act's tier of escorts — so its
   // level sits under par (docs/enemy-levels.md §4); the champion still tops its own escorts.

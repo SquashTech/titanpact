@@ -28,6 +28,18 @@
 > 84.9 → 87.0); chart 22.0 → 17.9% (Act 2 75.0 → 70.9, Act 4 80.6 → 77.2, finale 56.4 → 51.3).
 > The skilled pilot's late gain is likely the contract hero, which is the enemy beaten and so
 > arrives with the better kit too. It reaches every Cycle; Cycle IV's warbands still force theirs.
+> **2026-12-01 (per user direction): the Guardian is the act's peak.** Since the seats overhaul
+> every act holds three hero fights (`skirmish`) where it held Doodle hallway fights, and with HP and
+> Mana carrying they compounded into the wall while the Guardian won 97–100% at a stat ratio of
+> ~2.0 (skilled pilot). `ENEMY_LEVEL_OFFSET.skirmish` 0 → **−2**, `boss` (the escorts) −3 → **−1**,
+> the champion still `CHAMPION_LEVEL_BONUS` = 2 over them; Act 1's −2 act term came off, since the
+> offset now does its job (it would have floored Act 1's hero fights at level 1). Levels by act —
+> hero fights 2-3-4 / 7-8-9 / 15-16-17 / 20-21-22, champion 8 / 13 / 21 / 26. Measured (300 runs,
+> seed 1): greedy act clears 77.5 / 40.6 / 34.9 / 13.6 → **79.0 / 58.2 / 42.0 / 22.4%**, the finale
+> 7.7% (13 entered); chart 42.3 / 8.7 / 0 → 42.3 / 20.5 / 26.9%. Hero fights win 92 / 84 / 78 / 69%
+> (greedy). **The Guardian is still won ~100%** at a stat ratio of ~2.0: two levels on its escorts
+> do not move a fight of three bodies against six. Making it the peak needs a structural lever
+> (bodies, the champion's line), not a level — open, the designer's call.
 
 ---
 

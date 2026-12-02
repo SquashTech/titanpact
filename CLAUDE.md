@@ -993,10 +993,10 @@ what's still unimplemented:
   hero-pool enemy, Titanspawn and champion alike — and **shown** on the scouted chips, the node
   dossier and both sides' fight nameplates. The level is set **per node** off the player's PAR
   entering it plus a kind offset (`ENEMY_LEVEL_OFFSET`, `enemyLevelFor`,
-  `src/run/difficulty.ts`): opener −3, `battle` −2, **Skirmish at par, Elite +1**, the
-  Guardian's escorts −3 with the champion `CHAMPION_LEVEL_BONUS` = 2 over them, so a row of
-  the map reads *Skirmish at your level, Elite a step over, the Guardian beaten on its body*;
-  **plus the act's own term** (`ACT_LEVEL_ADJUST`: Act 1 −2, Acts 3 and 4 +2 since 2026-10-05), the
+  `src/run/difficulty.ts`): opener −3, **a hero fight −2, the Guardian's escorts −1** with the
+  champion `CHAMPION_LEVEL_BONUS` = 2 over them, so **the Guardian is the act's peak** (2026-12-01,
+  per user direction: three hero fights at par an act were the wall and the Guardian won 97–100%);
+  **plus the act's own term** (`ACT_LEVEL_ADJUST`: Acts 3 and 4 +2, Act 1's −2 off 2026-12-01), the
   fine dial that shapes the run where the kind offsets shape a row.
   Mastery still reads off the act. **A champion is FRONT-LOADED**: `CHAMPION_GRADES`, all E,
   because on hero grades the Act 2 Guardian measured 67% cleared. **Per act at Base** (2026-09-30, per user direction — the Act 1 Guardian was the longest
