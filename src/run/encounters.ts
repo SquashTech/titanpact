@@ -72,7 +72,7 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
   const encounterKind = encounterKindOf(type);
   // Act 1's Skirmish is a deliberately lighter 2v2.
   const actOneSkirmish = encounterKind === 'fight' && run.actNumber <= 1;
-  const scaling = encounterScaling(type, run.actNumber);
+  const scaling = encounterScaling(type, run.actNumber, encountersBeforeRow(node.row));
   // A Guardian's escorts are the act's tier of the Location's spawn.
   const pool = type === 'boss' ? guardianEscortPool(location, run.actNumber) : heroes;
   // A hero the player holds stands on the other side only in a hero fight, where its copy is the pay.

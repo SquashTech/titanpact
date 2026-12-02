@@ -9,7 +9,8 @@ import { enemies } from '../src/data/enemies';
 import { allCombatants } from '../src/data/content';
 import { progressionTable } from '../src/data/progression';
 import { titanspawn } from '../src/data/titanspawn';
-import { generateMap } from '../src/run/map';
+import { encountersBeforeRow, generateMap } from '../src/run/map';
+import { levelOf } from '../src/run/growth';
 import { generateItinerary, locationForAct } from '../src/run/locations';
 import { addRosterEntry, createRosterEntry, createRunState, type RunState } from '../src/run/state';
 import { HERO_FIGHT_TYPE_COUNT, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedTypes, type EncounterContext } from '../src/run/encounters';
@@ -172,4 +173,16 @@ test('encounters: a non-encounter node is refused rather than drawn', () => {
   const run = runAt(3, 2);
   const [reward] = Object.values(run.map!.nodes).filter((n) => n.type === 'camp');
   assert.throws(() => nodeEncounter(reward, contextFor(run)));
+});
+
+test('encounters: a hero fight fields the level its tile prints, row by row', () => {
+  for (let seed = 1; seed <= 8; seed++) {
+    const run = runAt(seed, 1 + (seed % 4));
+    const ctx = contextFor(run);
+    for (const node of nodesOfType(run, 'skirmish')) {
+      const printed = encounterScaling('skirmish', run.actNumber, encountersBeforeRow(node.row)).level;
+      const type = heroFightTypeOf(node, ctx, TYPES)!;
+      for (const entry of nodeEncounter(node, ctx, type).run.roster) assert.strictEqual(levelOf(entry), printed, `seed ${seed} ${node.id}`);
+    }
+  }
 });
