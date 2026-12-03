@@ -14,7 +14,7 @@ import { encountersBeforeRow, type MapNode, type MapNodeType, type RunMap } from
 import { heldEntries, type RunState } from './state';
 import type { ProgressionTable } from './progression';
 import { rosterEntryTypes } from './progression';
-import { championGradeFor, encounterScaling, encounterHeroCountOverride, eliteExtraEnemiesFor, championLoadoutFor, guardianEscortCount } from './difficulty';
+import { championGradeFor, encounterScaling, encounterHeroCountOverride, eliteExtraEnemiesFor, championLoadoutFor, guardianEscortCount, HERO_FIGHT_ENEMIES } from './difficulty';
 import { appendFinalEnemy, generateEncounter, type Encounter, type EncounterNodeType } from './enemyGen';
 import { locationBias } from './locations';
 import { guardiansWake, isGathering, isLongWinter, wardensHold, wokenChampion, wokenChampionMark, wokenEscortCount } from './cycles';
@@ -79,7 +79,7 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
   const excludeHeroIds = fieldsHeld ? [] : heldEntries(run).map((r) => r.heroId);
   // From Cycle II the Guardians wake (run/cycles.ts): the escorts climb with the act, the champion wears its Mark.
   const woken = type === 'boss' && guardiansWake(run);
-  const standardCount = encounterKind === 'boss' ? (woken ? wokenEscortCount(run.actNumber) : guardianEscortCount(run.actNumber)) : 4;
+  const standardCount = encounterKind === 'boss' ? (woken ? wokenEscortCount(run.actNumber) : guardianEscortCount(run.actNumber)) : HERO_FIGHT_ENEMIES;
   // The enemy count is capped at the roster.
   const heroCountOverride =
     type === 'fight' || actOneSkirmish ? 2 : encounterHeroCountOverride(type, run.actNumber, run.roster.length, standardCount);

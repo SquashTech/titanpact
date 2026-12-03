@@ -67,6 +67,14 @@ against 36.1). Hallways run 2.2–3.7 rounds and 97–99% won when fresh, but th
 leaves the roster at ~10% HP. Fights entered short-handed went 6.2 → 12.0%. Carried Mana barely
 bites in this pilot: heroes end hallways 66–89% full, the Elite and Guardian 58–78%.
 
+**A hero fight fields three, 2026-12-02 (per user direction, run length).** `HERO_FIGHT_ENEMIES` = 3
+(it was 4), still capped at the player's roster in Act 1, so no hero fight fields more bodies than
+the Guardian's champion and two escorts. Enemy levels are left as they were, to feel the speed
+first. Measured (600 runs, seed 26, greedy, directional): hero-fight rounds Act 2 / 3 / 4 went
+7.5 / 6.3 / 6.1 → 6.0 / 4.9 / 5.0, about 1–2 min an act for the Reader; act clears 62.7 / 30.1 /
+38.1 / 14.0 → 62.7 / 50.8 / 59.7 / 26.3%. Getting the difficulty back through levels gives some of
+the length back; fewer fights an act is the next lever if this is not enough.
+
 What to watch: four hallways in a row compound; the enemy level offset is the dial for how much
 each one bites without changing its length. Act 2 is the act that hurts most (Mid spawn against
 low levels). The item supply is unchanged (only the opener drops); the Gem and potion rolls now

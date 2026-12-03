@@ -58,6 +58,8 @@ export const CHAMPION_LEVEL_BONUS = 2;
  * D in Act 4 and C in Act 5 give it back part of that (+40 and +109 at their levels).
  */
 export const GUARDIAN_ESCORTS_BY_ACT: readonly number[] = [0, 2, 2, 2, 2, 2];
+/** A hero fight's party, the roster cap aside: never more bodies than the Guardian fields (docs/run-loop.md). */
+export const HERO_FIGHT_ENEMIES = 3;
 export const CHAMPION_GRADE_BY_ACT: readonly GrowthGrade[] = ['E', 'E', 'E', 'E', 'C', 'C'];
 
 export function guardianEscortCount(actNumber: number): number {

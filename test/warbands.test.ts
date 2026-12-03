@@ -13,7 +13,7 @@ import { generateMap } from '../src/run/map';
 import { generateItinerary, locationForAct } from '../src/run/locations';
 import { addRosterEntry, createRosterEntry, createRunState, type RunState } from '../src/run/state';
 import { nodeEncounter, type EncounterContext } from '../src/run/encounters';
-import { eliteExtraEnemiesFor } from '../src/run/difficulty';
+import { eliteExtraEnemiesFor, HERO_FIGHT_ENEMIES } from '../src/run/difficulty';
 import { castHeroWarband, learnableIn, learnableMoves } from '../src/run/warbands';
 import { RECRUIT_TYPE_COUNT, recruitTypeOffers } from '../src/run/recruitNode';
 
@@ -60,7 +60,7 @@ test('warbands: a Gathering’s Elite is cast around one from the deck, its move
       // An old save's Elite tile: the map no longer rolls one.
       const elite = { ...Object.values(run.map!.nodes).find((n) => n.type === 'skirmish')!, type: 'elite' as const };
       const gathering = nodeEncounter(elite, contextFor(run));
-      assert.strictEqual(gathering.run.roster.length, 4 + eliteExtraEnemiesFor(act), 'a warband never shrinks the party');
+      assert.strictEqual(gathering.run.roster.length, HERO_FIGHT_ENEMIES + eliteExtraEnemiesFor(act), 'a warband never shrinks the party');
       const withEngine = Object.values(warbands).some((w) =>
         w.slots.every((slot) => gathering.run.roster.some((r) => slot.moveIds.some((id) => r.unlockedMoveIds.includes(id))))
       );
