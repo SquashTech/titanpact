@@ -207,7 +207,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     RUN,
     ['resource:xp'],
     '- Every hero on your roster gains XP from each won fight, *benched heroes too*.',
-    "- Each level can raise a hero's stats.\n- Some levels offer a new move: take it or pass.\n- A hero knows *four* moves at most."
+    "- Each level can raise a hero's stats.\n- A *copy* of a hero you have teaches it the move shown on its card.\n- A hero carries *four* moves; the rest wait on its Moves page."
   ),
   page(
     'wounds',

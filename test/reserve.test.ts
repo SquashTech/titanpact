@@ -98,17 +98,16 @@ test('reserve: dismissed is gone for good, and the Recruit node never rolls that
   assert.throws(() => dismissFromReserve(party(), 'rime'), 'only from the reserve');
 });
 
-test('reserve: it levels with every won fight and learns what its levels reach, silently', () => {
+test('reserve: it levels with every won fight, and its levels teach it no moves but the signature', () => {
   let run = party(['crimson']);
   for (let i = 0; i < 12; i++) {
-    run = learnReserveMoves(grantEncounterLevels(run, heroes, () => 0.5), heroes, () => () => 0.5);
+    run = learnReserveMoves(grantEncounterLevels(run, heroes, () => 0.5), heroes);
     run = { ...run, encountersWon: run.encountersWon + 1 };
   }
   const seated = run.roster.find((r) => r.rosterId === 'rime')!;
   const reserve = run.reserve[0];
   assert.strictEqual(levelOf(reserve), levelOf(seated), 'the reserve does not rot');
-  assert.ok(reserve.scheduleTaken > 0, 'its schedule was walked');
-  assert.ok(reserve.unlockedMoveIds.length + reserve.spareMoveIds.length > heroes.crimson.moveIds.length, 'and paid');
+  assert.strictEqual(reserve.unlockedMoveIds.length + reserve.spareMoveIds.length, heroes.crimson.moveIds.length, 'moves come on copies (docs/packs.md §3)');
 });
 
 test('reserve: moves are edited wherever a hero sits, and a mend reaches the reserve', () => {

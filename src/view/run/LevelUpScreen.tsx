@@ -1,9 +1,8 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { rosterHeroes } from '../../data/content';
-import { moves } from '../../data/moves';
 import { progressionTable } from '../../data/progression';
 import { levelOf, type HeroLevelUp } from '../../run/growth';
-import { availableEvolution, levelMovePool, pendingScheduleEntry, pendingSignature, formIdFor } from '../../run/progression';
+import { availableEvolution, pendingSignature, formIdFor } from '../../run/progression';
 import type { RosterEntry, RunState } from '../../run/state';
 import { NodeSky, NODE_TINT_VITAL } from '../shared/NodeStage';
 import { RosterPeek } from './RosterPeek';
@@ -148,7 +147,5 @@ function owedLabel(run: RunState, rosterId: string): string | null {
   const node = availableEvolution(progressionTable, entry);
   if (node && node.paths.length > 0) return 'Evolution!';
   const hero = rosterHeroes[entry.heroId];
-  if (pendingSignature(hero, entry)) return SIGNATURE_TAG;
-  if (!pendingScheduleEntry(hero, entry)) return null;
-  return levelMovePool(progressionTable, moves, hero, entry).length > 0 ? 'New Move!' : null;
+  return pendingSignature(hero, entry) ? SIGNATURE_TAG : null;
 }

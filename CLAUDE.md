@@ -313,6 +313,9 @@ don't silently override it.
 > each of three heroes, every one taken, a role pack (Fighters, Casters, Supports, Tanks,
 > `data/heroRoles.ts`) beside a type pack; the Shop's packs deal everything too. The patron code stays
 > for an older save's map; Classes and the patron moves have no source in a new run.
+> **Moves come on COPIES** (same doc §3, phase 2): a copy of a held hero teaches one move, shown on its
+> card; a level teaches only the signature; a new hero joins with a kit for its level. This reverses
+> "Moves come from ONE faucet: the level-up SCHEDULE" below for the player's heroes; enemies keep it.
 
 > **The Guild Hall and gold are DECIDED OUT, PHASES 1–4 IN: `docs/guild-hall-overhaul.md`** (2026-11-11,
 > per user direction). **Gold is deleted**; the Guild Hall becomes **the Camp**, one door of three

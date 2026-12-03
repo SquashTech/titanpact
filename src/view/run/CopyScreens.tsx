@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
+import { moves } from '../../data/moves';
 import type { HeroDefinition, TypeId } from '../../engine/content';
-import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, COPY_NODE_COPIES, copyNodeHeroId, heldCopyOf, newCopyEntry, takeCopies } from '../../run/copies';
+import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, COPY_NODE_COPIES, copyNodeHeroId, copyOffer, heldCopyOf, newCopyEntry, takeCopies } from '../../run/copies';
 import { freshRosterId } from '../../run/recruitment';
 import type { CopyCandidate } from '../../run/resume';
 import { heldEntries, type RosterEntry, type RunState } from '../../run/state';
@@ -130,6 +131,23 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
   return { take, landed: !!landedEntry || !!flow.evolving, screen };
 }
 
+/** The moves a copy teaches a held hero, under its card. A new hero's card says New instead. */
+function CopyMoves({ run, heroId, moveIds }: { run: RunState; heroId: string; moveIds: readonly string[] }) {
+  if (!heldCopyOf(run, heroId)) return null;
+  const taught = moveIds.filter((id) => moves[id]);
+  if (taught.length === 0) return null;
+  return (
+    <span className="copy-moves">
+      {taught.map((id) => (
+        <span key={id} className="copy-move" style={{ '--move-color': getTypeColor(moves[id].type) } as CSSProperties}>
+          <ElementGlyph type={moves[id].type} />
+          {moves[id].name}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** The entry a candidate card shows: the held hero, or what the copy would arrive as, its copies still to come. */
 export function shownEntry(run: RunState, hero: HeroDefinition, moveIds: readonly string[]): RosterEntry {
   return heldCopyOf(run, hero.id) ?? newCopyEntry(run, hero, hero.id, moveIds, 0, seededRandom(0, `shown:${hero.id}`));
@@ -178,6 +196,7 @@ export function CopyPickScreen({ run, candidates, auto = false, seed, onRunChang
               entry={entry}
               cta={cta}
               copyGain={1}
+              detail={<CopyMoves run={run} heroId={c.heroId} moveIds={c.moveIds} />}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}
               onActivate={() => landing.take(c.heroId, c.moveIds, 1, seed)}
@@ -209,7 +228,11 @@ interface CopyNodeProps {
 /** The copy node (docs/seats-and-copies.md §2.2): two copies of a hero already held. */
 export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeProps) {
   const landing = useCopyLanding(run, onRunChange, onContinue);
-  const [heroId] = useState(() => copyNodeHeroId(run, rosterHeroes, seededRandom(seed, 'copyNode')));
+  const [offer] = useState(() => {
+    const id = copyNodeHeroId(run, rosterHeroes, seededRandom(seed, 'copyNode'));
+    return id ? copyOffer(run, rosterHeroes[id], COPY_NODE_COPIES, seededRandom(seed, 'copyMoves')) : null;
+  });
+  const heroId = offer?.heroId ?? null;
   const [preview, setPreview] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
   const shown = landing.screen();
   if (landing.landed && shown) return shown;
@@ -231,9 +254,10 @@ export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeP
               entry={entry}
               cta={cta}
               copyGain={COPY_NODE_COPIES}
+              detail={<CopyMoves run={run} heroId={hero.id} moveIds={offer?.moveIds ?? []} />}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}
-              onActivate={() => landing.take(hero.id, [], COPY_NODE_COPIES, seed)}
+              onActivate={() => landing.take(hero.id, offer?.moveIds ?? [], COPY_NODE_COPIES, seed)}
               onPreview={() => setPreview({ hero, entry })}
               ariaLabel={cta ? `${hero.name} — ${cta}` : hero.name}
             />
@@ -306,14 +330,14 @@ export function HeroFightPickScreen({ offers, onPick, onBack }: HeroFightPickPro
 interface PackOpenProps {
   run: RunState;
   name: string;
-  heroIds: readonly string[];
+  candidates: readonly CopyCandidate[];
   onContinue: () => void;
 }
 
 /** A pack opened (docs/packs.md): every hero in it shown, then every copy dealt, one after another. */
-export function PackOpenScreen({ run, name, heroIds, onContinue }: PackOpenProps) {
+export function PackOpenScreen({ run, name, candidates, onContinue }: PackOpenProps) {
   const [preview, setPreview] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
-  const shown = heroIds.filter((id) => rosterHeroes[id]);
+  const shown = candidates.filter((c) => rosterHeroes[c.heroId]);
   return (
     <div className="node-screen rite-screen recruit-node-screen copy-screen pack-screen" style={{ '--rite-color': `rgb(${COPY_RGB})` } as CSSProperties}>
       <span className="node-sky" aria-hidden="true" />
@@ -321,9 +345,9 @@ export function PackOpenScreen({ run, name, heroIds, onContinue }: PackOpenProps
       <RosterPeek run={run} />
       <RecruitPoster text={name} />
       <HeroPickGrid count={shown.length} fill className="copy-grid">
-        {shown.map((id) => {
+        {shown.map(({ heroId: id, moveIds }) => {
           const hero = rosterHeroes[id];
-          const entry = shownEntry(run, hero, hero.moveIds);
+          const entry = shownEntry(run, hero, moveIds);
           const { cta, merge } = copyCta(run, id, 1);
           return (
             <HeroPickCard
@@ -332,6 +356,7 @@ export function PackOpenScreen({ run, name, heroIds, onContinue }: PackOpenProps
               entry={entry}
               cta={cta}
               copyGain={1}
+              detail={<CopyMoves run={run} heroId={id} moveIds={moveIds} />}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}
               onActivate={() => setPreview({ hero, entry })}

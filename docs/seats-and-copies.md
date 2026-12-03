@@ -130,6 +130,10 @@ the **reserve** below. Anything can be examined and moved freely, between nodes.
 
 ### 2.5 Moves: a known list and a loadout
 
+> **2026-12-03, per user direction (`docs/packs.md` §3):** a copy of a held hero teaches ONE move, shown on
+> its card, and a level teaches only the signature. The schedule lines below are superseded for the
+> player's heroes.
+
 - A hero **knows** every move it has learned and **carries four** (`MOVE_CAP` becomes the loadout).
 - **Learning is automatic and the roll stays.** A schedule entry still rolls one move from the band
   the hero is in, so each run a hero learns a different few of its pool — but nothing ever asks to

@@ -26,11 +26,8 @@ import {
   availableEvolution,
   chooseEvolutionPath,
   grantOfferedMove,
-  levelMovePool,
-  pendingScheduleEntry,
   recordMoveOffer,
   rosterEntryTypes,
-  takeScheduleEntry,
   pendingSignature,
   replaceableMoveIds,
 } from '../../src/run/progression';
@@ -434,31 +431,8 @@ export function scrollTarget(roster: readonly RosterEntry[], policy: LevelPolicy
  * declined otherwise — either way the entry is taken, which is the rule the screen enforces too.
  */
 export function takeSchedule(run: RunState, rng: () => number, payout: SchedulePayout = emptyPayout()): RunState {
-  let next = payMastery(run, rng, payout);
-  for (const { rosterId } of run.roster) {
-    const entry = next.roster.find((r) => r.rosterId === rosterId);
-    if (!entry) continue;
-    const hero = heroes[entry.heroId];
-    const owed = pendingScheduleEntry(hero, entry);
-    if (!owed) continue;
-    const pool = levelMovePool(progressionTable, moves, hero, entry);
-    next = takeScheduleEntry(next, rosterId);
-    // A dry band pays nothing; the level's growth was the whole of it.
-    if (pool.length === 0) continue;
-    const moveId = pool[Math.floor(rng() * pool.length)];
-    next = recordMoveOffer(next, rosterId, [moveId]);
-    if (entry.unlockedMoveIds.length < MOVE_CAP) {
-      payout.receipts++;
-      next = grantOfferedMove(next, rosterId, moveId);
-      payout.moveOffers.push({ moveId, taken: true });
-    } else {
-      payout.offers++;
-      const replaceId = replacementTarget(entry, moveId, next.roster);
-      if (replaceId) next = grantOfferedMove(next, rosterId, moveId, replaceId);
-      payout.moveOffers.push({ moveId, taken: replaceId !== null });
-    }
-  }
-  return next;
+  // Moves come on copies (docs/packs.md §3): a level pays only what the pips owe.
+  return payMastery(run, rng, payout);
 }
 
 /** A stat-boost node's recipient: the hero the stat is worth the most to. */

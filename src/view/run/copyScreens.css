@@ -186,3 +186,38 @@
     animation: none !important;
   }
 }
+
+/* The move a copy teaches a held hero: its type's mark and its name, under the card. */
+.copy-moves {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.copy-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  border: 2px solid #2b2340;
+  background: color-mix(in srgb, var(--move-color) 28%, #fffaf0);
+  color: #2b2340;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copy-move svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--move-color);
+  filter: drop-shadow(0 0 0.6px #2b2340) drop-shadow(0 0 0.6px #2b2340);
+}

@@ -115,8 +115,8 @@ export type RunScreen =
   /** A won hero fight's pay: one copy of a hero beaten (run/copies.ts). `candidates` are the beaten heroes and what they knew. */
   /** `auto`: a Shop copy, one candidate, taken on arrival. */
   | { kind: 'copyPick'; candidates: readonly CopyCandidate[]; next: RunScreen; settled?: boolean; auto?: boolean }
-  /** A pack opened (run/packs.ts): its heroes shown, each then taken as an `auto` copyPick. */
-  | { kind: 'packOpen'; name: string; heroIds: readonly string[]; next: RunScreen }
+  /** A pack opened (run/packs.ts): its copies shown, each then taken as an `auto` copyPick. */
+  | { kind: 'packOpen'; name: string; candidates: readonly CopyCandidate[]; next: RunScreen }
   /** The copy node: two copies of one hero, `seed` fixing which. */
   | { kind: 'copyNode'; nodeId: string; seed: number; settled?: boolean }
   /** A Recruit (run/recruitNode.ts): `seed` fixes the types on offer and who answers; `pickedType` is set once one is chosen. */
@@ -264,6 +264,16 @@ function decodeLevelUpQuestion(value: unknown, ctx: Ctx): LevelUpQuestion {
   if (!isStringArray(value.queue) || value.queue.length === 0) reject('levelUp.asking.queue is not a list of moves');
   const queue = value.queue.map((id, at) => moveId(id, ctx, `levelUp.asking.queue[${at}]`));
   return { kind: 'overflow', rosterId, queue, ...(typeof value.eyebrow === 'string' ? { eyebrow: value.eyebrow } : {}) };
+}
+
+function copyCandidateList(value: unknown, ctx: Ctx, label: string): CopyCandidate[] {
+  if (!Array.isArray(value)) reject(`${label}.candidates is not a list`);
+  return (value as unknown[]).map((c, i) => {
+    if (!isObject(c)) reject(`${label}.candidates[${i}] is not an object`);
+    heroId(c.heroId, ctx, `${label}.candidates[${i}].heroId`);
+    if (!isStringArray(c.moveIds) || !c.moveIds.every((id) => ctx.index.moveIds.has(id))) reject(`${label}.candidates[${i}].moveIds names unknown moves`);
+    return { heroId: c.heroId as string, moveIds: [...(c.moveIds as string[])] };
+  });
 }
 
 function itemId(value: unknown, ctx: Ctx, label: string): string {
@@ -456,24 +466,10 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
         ...settled(raw),
       };
     }
-    case 'copyPick': {
-      if (!Array.isArray(raw.candidates)) reject('copyPick.candidates is not a list');
-      const candidates = (raw.candidates as unknown[]).map((c, i) => {
-        if (!isObject(c)) reject(`copyPick.candidates[${i}] is not an object`);
-        heroId(c.heroId, ctx, `copyPick.candidates[${i}].heroId`);
-        if (!isStringArray(c.moveIds) || !c.moveIds.every((id) => ctx.index.moveIds.has(id))) reject(`copyPick.candidates[${i}].moveIds names unknown moves`);
-        return { heroId: c.heroId as string, moveIds: [...(c.moveIds as string[])] };
-      });
-      return { kind, candidates, next: next(), ...(raw.auto === true ? { auto: true } : {}), ...settled(raw) };
-    }
-    case 'packOpen': {
-      if (!Array.isArray(raw.heroIds)) reject('packOpen.heroIds is not a list');
-      const heroIds = (raw.heroIds as unknown[]).map((id, i) => {
-        heroId(id, ctx, `packOpen.heroIds[${i}]`);
-        return id as string;
-      });
-      return { kind, name: str(raw.name, 'packOpen.name'), heroIds, next: next() };
-    }
+    case 'copyPick':
+      return { kind, candidates: copyCandidateList(raw.candidates, ctx, 'copyPick'), next: next(), ...(raw.auto === true ? { auto: true } : {}), ...settled(raw) };
+    case 'packOpen':
+      return { kind, name: str(raw.name, 'packOpen.name'), candidates: copyCandidateList(raw.candidates, ctx, 'packOpen'), next: next() };
     case 'itemWho':
       return { kind, itemId: itemId(raw.itemId, ctx, 'itemWho.itemId'), next: next(), ...settled(raw) };
     case 'event': {

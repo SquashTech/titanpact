@@ -1,6 +1,6 @@
 # packs.md — Packs in the patron seats, and moves on copies
 
-> **2026-12-03, DECIDED per user direction.** Phase 1 BUILT. Every number is *first pass*.
+> **2026-12-03, DECIDED per user direction.** Phases 1 and 2 BUILT. Every number is *first pass*.
 
 ## 0. Why
 
@@ -35,11 +35,23 @@ Off the map: no new map lays a patron seat. Their code, content and art stay so 
 still resolves, as the cut reward nodes do. **Classes, Master Classes and the patron moves have no
 source in a new run now.** Whether they are deleted or re-homed is open.
 
-## 3. Moves come on copies — phase 2
+## 3. Moves come on copies
 
 Option 2 of the three proposed (per user direction): every copy carries **one move**, shown on its
 card before it lands, so a pack reads as heroes and what they would bring. The goal is to take moves
 off the level-up report. Fire Emblem Heroes' skill inheritance is the reference, in its lightest form.
+
+- **A copy of a held hero teaches one move it does not know** (`copyOffer`, `copyTeaches`,
+  `src/run/copies.ts`): from a hero fight, a move the beaten enemy knew that the hero's pool holds;
+  else one off its pool in the band its level has opened. The copy node's two copies teach two. A
+  hero with nothing left to learn still takes the copy.
+- **A level teaches no move** but the signature, which stays on the level-up report at its authored
+  level. The schedule's offers, the report's *New Move!* and the reserve's silent schedule are gone
+  for the player's heroes; enemies still walk the schedule for their kits.
+- **A new hero joins with a kit for its level**: the moves it fought with, or, from a pack, the Shop
+  or the copy node, its starting moves and one off each schedule entry its level passed, to four.
+  A late recruit is not a two-move hero.
+- Drawn as a pill under the card: the move's type mark and name, ink on a tint of its type.
 
 ## 4. Open, for playtest
 
@@ -48,6 +60,13 @@ off the level-up report. Fire Emblem Heroes' skill inheritance is the reference,
 - `PACK_COPIES` 3, `PACK_HELD_LEAN` 0.5, `PACK_PRICE` 7.
 - Three places sell copies now (the copy node, the Shop, the seats). The copy node may not need its
   reward-row seat any more.
+- A seated hero that is never copied learns nothing after it joins. That is the price of focus; watch
+  whether the six a player fields are starved.
+- **The signature on a level** is the one move a level still teaches. It could ride the copies too
+  (the fourth copy, say), or stay as the level's one loud moment.
+- Measured (sim, 600 runs, directional): act clears 84 / 51 / 62 / 16% against 63 / 51 / 60 / 26 the
+  day before, no stalls; Evolutions up about 40% in Acts 1–3; the reserve holds 7.6 heroes as Act 2
+  closes; a run ~56 minutes (Reader) against ~60.
 
 ## 5. What it reverses
 
@@ -55,9 +74,13 @@ off the level-up report. Fire Emblem Heroes' skill inheritance is the reference,
 |---|---|---|
 | Rows 3 and 7 are patron seats, pick 1 of 2 | `patrons.md` 3 | Pack seats, pick 1 of 2, every copy in the pack taken |
 | A pack opens on three heroes and keeps one | `pages.md` §3 | A pack deals all three |
+| A schedule entry rolls a move off the level-up report | `CLAUDE.md` "Moves come from ONE faucet", `seats-and-copies.md` §2.5 | A copy of a held hero teaches one move; a level teaches only the signature |
+| A merged copy teaches every move its enemy knew | `seats-and-copies.md` §2.3 | One move a copy |
+| The reserve learns its schedule silently | `seats-and-copies.md` §2.4 | It learns only the signature |
 
 ## 6. Phases
 
 1. **Packs** — BUILT (2026-12-03): `heroRoles`, `run/packs.ts`, the `packReward` node in the patron
    seats' rows, `PackOpenScreen`, the Shop's packs dealing everything, How to Play's Packs page.
-2. **Moves on copies** (§3).
+2. **Moves on copies** — BUILT (2026-12-03): `copyOffer`, the arrival kit, the pill on every copy
+   card, the level-up report and the reserve paying only the signature, How to Play's Levels page.

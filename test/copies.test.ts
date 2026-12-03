@@ -4,9 +4,9 @@ import * as assert from 'assert';
 import { test } from './harness';
 import { heroes } from '../src/data/heroes';
 import { progressionTable } from '../src/data/progression';
-import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MAX_COPIES, copiesForMastery, copyNodeHeroId, takeCopies } from '../src/run/copies';
+import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MAX_COPIES, copiesForMastery, copyNodeHeroId, copyOffer, takeCopies } from '../src/run/copies';
 import { isInnateMastered, MASTERY_CAP, MASTERY_EVOLUTION } from '../src/run/mastery';
-import { availableEvolution, knownMoveIds } from '../src/run/progression';
+import { MOVE_CAP, availableEvolution, knownMoveIds } from '../src/run/progression';
 import { levelAfterEncounters, levelOf } from '../src/run/growth';
 import { ROSTER_CAP, createRosterEntry, createRunState, heldEntries, joinRun, type RunState } from '../src/run/state';
 
@@ -82,4 +82,26 @@ test('copies: a hero the player does not build reads its copies off its pips', (
   assert.strictEqual(copiesForMastery(0), 1);
   assert.strictEqual(copiesForMastery(MASTERY_EVOLUTION), COPIES_FOR_EVOLUTION);
   assert.strictEqual(copiesForMastery(MASTERY_CAP), COPIES_FOR_MASTERY);
+});
+
+test('copies: a copy of a held hero teaches one move it does not know, a move it was fought with first', () => {
+  const run = party(['crimson']);
+  const crimson = run.roster[0];
+  const fought = copyOffer(run, heroes.crimson, 1, half, ['ember', 'firebrand', 'scorch']);
+  assert.deepStrictEqual(fought.moveIds, ['scorch'], 'ember is known, firebrand is off its pool, scorch it fought with');
+  const rolled = copyOffer(run, heroes.crimson, 2, half);
+  assert.strictEqual(rolled.moveIds.length, 2);
+  assert.strictEqual(new Set(rolled.moveIds).size, 2);
+  assert.ok(rolled.moveIds.every((id) => !knownMoveIds(crimson).includes(id)));
+  const landed = takeCopies(run, heroes.crimson, fought.moveIds, 1, 'x', half).run;
+  assert.strictEqual(knownMoveIds(landed.roster[0]).length, knownMoveIds(crimson).length + 1, 'one copy, one move');
+});
+
+test('copies: a new hero with no fight behind it joins with a kit for its level', () => {
+  const run = { ...party(['valor']), encountersWon: 10 };
+  const offer = copyOffer(run, heroes.crimson, 1, half);
+  assert.deepStrictEqual(offer.moveIds, [], 'nothing to teach a hero not held');
+  const joined = takeCopies(run, heroes.crimson, offer.moveIds, 1, 'crimson', half).run;
+  const crimson = joined.roster.find((r) => r.heroId === 'crimson')!;
+  assert.strictEqual(crimson.unlockedMoveIds.length, MOVE_CAP, 'a full loadout, not its two starting moves');
 });

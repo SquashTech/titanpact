@@ -17,7 +17,7 @@ import { enemies, finaleEnemies, ENDBRINGER_ID, titanEyes, EYE_PHASES } from '..
 import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter } from '../../src/run/encounters';
 import { TYPES } from '../../src/data/typechart';
 import { grantPages, pagesForFight } from '../../src/run/pages';
-import { COPY_NODE_COPIES, copyNodeHeroId, takeCopies } from '../../src/run/copies';
+import { COPY_NODE_COPIES, copyNodeHeroId, copyOffer, takeCopies } from '../../src/run/copies';
 import { wardensFromRun, type Warden } from '../../src/run/wardens';
 import { allCombatants } from '../../src/data/content';
 import { chooseMvp, mvpLedgersFromEvents } from '../../src/run/mvp';
@@ -411,7 +411,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
       run = grantPages({ ...run, encountersWon: run.encountersWon + 1 }, pagesForFight(node.type));
       // Automatic and roster-wide, benched heroes included (src/run/growth.ts); the payoffs are the
       // schedule (docs/xp-overhaul.md §4). The report itself is on the fight result, not a screen.
-      run = learnReserveMoves(grantEncounterLevels(run, rosterHeroes, rng, encounterXpKind(node.type)), rosterHeroes, () => rng);
+      run = learnReserveMoves(grantEncounterLevels(run, rosterHeroes, rng, encounterXpKind(node.type)), rosterHeroes);
       if (node.type === 'skirmish') run = takeSimCopy(run, outcome.defeatedRoster, rng, record);
       run = paySchedule(run, rng, record);
       record.encountersWon = run.encountersWon;
@@ -726,22 +726,24 @@ function takeSimCopy(run: RunState, defeated: readonly RosterEntry[], rng: Rng, 
   record.recruitsBySource.copy = (record.recruitsBySource.copy ?? 0) + 1;
   tally(record, run.actNumber, 'copyPick');
   ledger(record, run.actNumber, held[0] ? 'copy:held' : 'copy:new', 1);
-  const landed = takeCopies(run, heroes[chosen.heroId], [...chosen.unlockedMoveIds, ...chosen.spareMoveIds], 1, freshRosterId(run, chosen.heroId), rng).run;
+  const offer = copyOffer(run, heroes[chosen.heroId], 1, rng, [...chosen.unlockedMoveIds, ...chosen.spareMoveIds]);
+  const landed = takeCopies(run, heroes[chosen.heroId], offer.moveIds, 1, freshRosterId(run, chosen.heroId), rng).run;
   return payCopies(seatBestFromReserve(landed), rng, record);
 }
 
-/** What copies opened — the Evolution at the triple — paid and logged as the Gems' pips were. */
 /** A pack, or a Shop copy: every hero in it takes a copy, one after another. */
 function takeEveryCopy(run: RunState, heroIds: readonly string[], rng: Rng, record: RunRecord, act: number, source = 'copy'): RunState {
   let next = run;
   for (const heroId of heroIds) {
     if (!heroes[heroId]) continue;
     ledger(record, act, heldEntries(next).some((r) => r.heroId === heroId) ? `${source}:held` : `${source}:new`, 1);
-    next = payCopies(seatBestFromReserve(takeCopies(next, heroes[heroId], heroes[heroId].moveIds, 1, freshRosterId(next, heroId), rng).run), rng, record);
+    const offer = copyOffer(next, heroes[heroId], 1, rng);
+    next = payCopies(seatBestFromReserve(takeCopies(next, heroes[heroId], offer.moveIds, 1, freshRosterId(next, heroId), rng).run), rng, record);
   }
   return next;
 }
 
+/** What copies opened — the Evolution at the triple — paid and logged as the Gems' pips were. */
 function payCopies(run: RunState, rng: Rng, record: RunRecord): RunState {
   const payout = policy.emptyPayout();
   const next = policy.payMastery(run, rng, payout);
@@ -808,7 +810,7 @@ function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: str
       const heroId = copyNodeHeroId(run, heroes, rng);
       if (!heroId) return run;
       ledger(record, run.actNumber, heldEntries(run).some((r) => r.heroId === heroId) ? 'copyNode:held' : 'copyNode:new', 1);
-      const landed = takeCopies(run, heroes[heroId], [], COPY_NODE_COPIES, freshRosterId(run, heroId), rng).run;
+      const landed = takeCopies(run, heroes[heroId], copyOffer(run, heroes[heroId], COPY_NODE_COPIES, rng).moveIds, COPY_NODE_COPIES, freshRosterId(run, heroId), rng).run;
       return payCopies(seatBestFromReserve(landed), rng, record);
     }
     case 'restReward':
