@@ -5,11 +5,9 @@ import { relics, guardianBannerRelics } from '../src/data/relics';
 import { heroes } from '../src/data/heroes';
 import { equipment } from '../src/data/equipment';
 import { passives } from '../src/data/passives';
-import { classes } from '../src/data/classes';
 import { createRunState, createRosterEntry, addRosterEntry } from '../src/run/state';
 import { pickSquad } from '../src/run/squad';
 import { buildCombatState } from '../src/run/buildCombatState';
-import { grantClass } from '../src/run/classes';
 import { relicTeamPassiveGrants } from '../src/run/passives';
 import { entryPassiveCounts, entryStatModifiers, relicStatContribution } from '../src/run/entryStats';
 
@@ -82,8 +80,8 @@ test('entryStats: the out-of-combat sheet math equals the combatant a fight actu
   const relicIds = ['bannerOfTheWarcry', 'bannerOfTheBulwark', 'bannerOfTheBulwark'];
   let run = createRunState();
   run = addRosterEntry(run, createRosterEntry('cinderKnight', 'cinderKnight', heroes.cinderKnight.moveIds));
-  // A passive-Class rides the same pipeline as everything else the sheet counts.
-  run = grantClass(run, classes, 'cinderKnight', 'warden');
+  // A granted passive rides the same pipeline as everything else the sheet counts.
+  run = { ...run, roster: run.roster.map((r) => ({ ...r, bonusPassiveGrants: ['warden'] })) };
 
   const teamStatModifiers = relicTeamStatModifiers(relicIds, relics);
   const teamPassiveGrants = relicTeamPassiveGrants(relicIds, relics);

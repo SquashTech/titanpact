@@ -34,7 +34,7 @@ test('map: row 0 is a single plain fight, the funnel row is a single Camp, the b
 });
 
 const REWARD_TYPES = new Set([
-  // The Mentor (acts 1-3) and the Tutor (act 4) joined the reward rows when their seat became a patron's.
+  // The Mentor (acts 1-3) and the Tutor (act 4) roll in the reward rows.
   'mentorReward',
   'tutorReward',
   'equipmentReward',

@@ -8,7 +8,6 @@ import { equipment } from '../src/data/equipment';
 import { moves } from '../src/data/moves';
 import { relics } from '../src/data/relics';
 import { passives } from '../src/data/passives';
-import { classes } from '../src/data/classes';
 import { locations } from '../src/data/locations';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { TYPES } from '../src/data/typechart';
@@ -74,7 +73,7 @@ test('cycles: a profile from before the Cycles reads its Ascension rungs one Cyc
 });
 
 test('cycles: the Cycle survives a save, and a file from before the Cycles reads its rung one up', () => {
-  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, classes, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable });
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable });
   const state: RunState = { ...run(2), map: generateMap(77, 1) };
   const raw = JSON.parse(JSON.stringify(encodeSave(state, 'map')));
   const result = decodeSave(raw, index);

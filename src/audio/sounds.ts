@@ -60,20 +60,11 @@ export type SfxId =
   | 'map.gate'
   | 'map.boon'
   | 'map.threat'
-  | 'patron.huntress'
-  | 'patron.forgemistress'
-  | 'patron.swordsman'
-  | 'patron.archmage'
-  | 'patron.priest'
-  | 'patron.hexwright'
-  | 'patron.headmaster'
   // Blip (docs/the-sky.md §1): a babble a syllable at a time, and its reactions
   | 'blip.chirp'
   | 'blip.giggle'
   | 'blip.win'
   | 'blip.lose'
-  | 'trust.rise'
-  | 'trust.capstone'
   | 'star.rise'
   | 'star.fall'
   | 'star.land'
@@ -634,48 +625,6 @@ export const sounds: Record<SfxId, SoundSpec> = {
     voices: [...felt(130, 0, 0.44, 0.3), ...woodBlock(400, 0, 0.32), ...marimba(220, 0.02, 0.26, 0.2), ...bar(208, 0.14, 0.26, 0.36)],
   },
 
-  /** The Huntress arriving: the bow's twang, the arrow's swish, the thunk of it landing, the swoop, and her boots. */
-  'patron.huntress': {
-    gain: 0.3,
-    jitter: 0.02,
-    voices: [
-      { wave: 'triangle', freq: 233, freqEnd: 208, gain: 0.2, attack: 0.002, decay: 0.2 },
-      ...swish(5200, 1800, 0.02, 0.2, 0.15, 0.02),
-      ...woodBlock(700, 0.298, 0.38),
-      ...swish(800, 3200, 0.42, 0.18, 0.24, 0.09),
-      ...felt(110, 0.98, 0.34, 0.1),
-    ],
-  },
-
-  /** The Forgemistress arriving: heat rising, one toy hammer blow, sparks plinking out. */
-  'patron.forgemistress': {
-    gain: 0.5,
-    jitter: 0.015,
-    voices: [
-      ...swish(380, 1500, 0, 0.12, 0.06, 0.2),
-      ...woodBlock(900, 0.42, 0.44),
-      ...felt(120, 0.42, 0.38, 0.14),
-      ...xylo(1244, 0.427, 0.16, 0.5),
-      ...xylo(2489, 0.507, 0.08, 0.1),
-      ...xylo(2960, 0.595, 0.07, 0.1),
-      ...xylo(2217, 0.717, 0.06, 0.1),
-      ...xylo(2793, 0.875, 0.05, 0.1),
-    ],
-  },
-
-  /** The Swordsman arriving: the rush of his fall, a toy blade's shing, his boots. */
-  'patron.swordsman': {
-    gain: 0.52,
-    jitter: 0.02,
-    voices: [
-      ...swish(2600, 600, 0, 0.2, 0.2, 0.06),
-      ...swish(7200, 3000, 0.438, 0.16, 0.1, 0.002),
-      ...xylo(1760, 0.455, 0.14, 0.5),
-      ...xylo(2637, 0.455, 0.08, 0.4),
-      ...felt(120, 0.507, 0.4, 0.12),
-    ],
-  },
-
   /** Blip setting off: three syllables climbing. */
   'blip.chirp': {
     gain: 0.22,
@@ -717,82 +666,6 @@ export const sounds: Record<SfxId, SoundSpec> = {
     voices: [
       { wave: 'sawtooth', freq: 420, freqEnd: 340, gain: 0.5, attack: 0.02, decay: 0.18, filter: { type: 'bandpass', freq: 900, q: 5 } },
       { wave: 'sawtooth', freq: 330, freqEnd: 250, gain: 0.5, attack: 0.02, decay: 0.32, delay: 0.2, filter: { type: 'bandpass', freq: 800, q: 5 } },
-    ],
-  },
-
-  /** The Archmage arriving: a slide whistle rising as the circle draws, three bars climbing with it, and the pop that puts him there. */
-  'patron.archmage': {
-    gain: 0.37,
-    jitter: 0.02,
-    voices: [
-      ...slide(220, 880, 0, 0.1, 0.12, 0.25),
-      ...xylo(1047, 0.14, 0.12, 0.26),
-      ...xylo(1319, 0.315, 0.12, 0.26),
-      ...xylo(1568, 0.49, 0.12, 0.3),
-      { wave: 'sine', freq: 440, freqEnd: 1320, gain: 0.22, attack: 0.001, decay: 0.06, delay: 0.595 },
-    ],
-  },
-
-  /** The Priest arriving: a soft chord swelling as the light comes down, one bar struck as he stands in it. */
-  'patron.priest': {
-    gain: 0.71,
-    jitter: 0.01,
-    voices: [
-      ...bar(392, 0, 0.07, 0.6, 0.25),
-      ...bar(494, 0, 0.06, 0.6, 0.25),
-      ...bar(587, 0, 0.06, 0.6, 0.25),
-      ...marimba(523, 0.385, 0.24, 1.0),
-      ...xylo(1047, 0.385, 0.1, 0.8),
-    ],
-  },
-
-  /** The Hexwright arriving: a low wobble rising out of the ground with the smoke, two whispers through it, one plink. */
-  'patron.hexwright': {
-    gain: 0.37,
-    jitter: 0.02,
-    voices: [
-      { wave: 'sine', freq: 147, freqEnd: 165, detune: 30, gain: 0.22, attack: 0.18, hold: 0.35, decay: 0.4 },
-      { wave: 'noise', gain: 0.12, attack: 0.12, decay: 0.24, delay: 0.07, filter: { type: 'bandpass', freq: 2600, freqEnd: 1200, q: 6 } },
-      { wave: 'noise', gain: 0.1, attack: 0.1, decay: 0.24, delay: 0.49, filter: { type: 'bandpass', freq: 3300, freqEnd: 1800, q: 6 } },
-      ...xylo(988, 0.77, 0.1, 0.3),
-    ],
-  },
-
-  /** The Headmaster arriving: pages fluttering in, then a book clapped shut. */
-  'patron.headmaster': {
-    gain: 0.28,
-    jitter: 0.02,
-    voices: [
-      ...paper(0, 0.12),
-      ...paper(0.123, 0.11),
-      ...paper(0.245, 0.12),
-      ...paper(0.367, 0.11),
-      ...paper(0.507, 0.1),
-      ...felt(140, 0.735, 0.4, 0.12),
-      ...woodBlock(560, 0.735, 0.3),
-    ],
-  },
-
-  /** A patron's Trust rising: three bars climbing a fifth over a soft bass. TrustRise lifts the pitch a step each rung. */
-  'trust.rise': {
-    gain: 0.54,
-    jitter: 0.01,
-    voices: [...bar(196, 0, 0.18, 0.6, 0.02), ...marimba(659, 0, 0.2, 0.5), ...marimba(988, 0.09, 0.18, 0.6), ...marimba(1319, 0.18, 0.18, 0.8)],
-  },
-
-  /** The fifth Trust pip igniting: a shaker swell breaking into a drum and a held major chord. */
-  'trust.capstone': {
-    gain: 0.58,
-    jitter: 0,
-    voices: [
-      ...shaker(0, 0.12, 0.08, 0.9),
-      ...slide(196, 392, 0, 0.1, 0.06, 0.9),
-      ...felt(98, 0.92, 0.5, 0.6),
-      ...marimba(262, 0.92, 0.2, 1.2),
-      ...bar(330, 0.95, 0.18, 1.2),
-      ...bar(392, 0.98, 0.18, 1.2),
-      ...xylo(1047, 1.02, 0.12, 1.0),
-      ...xylo(1568, 1.1, 0.08, 1.0),
     ],
   },
 

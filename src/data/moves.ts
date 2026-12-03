@@ -24,8 +24,6 @@
 // faster than the pilot's. The Late convention is 55+ now, a spread Late 65+.
 
 import type { MoveDefinition, StatKey } from '../engine/content';
-import { classMoves } from './classes';
-import { patronMoves } from './patrons';
 import { signatureMoves } from './signatures';
 import { itemMoves } from './itemMoves';
 
@@ -4678,10 +4676,6 @@ export const moves: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'singleEnemy',
   },
-  // The Class moves (classes.ts): untiered, in no hero's pool — a Class is their only source.
-  ...classMoves,
-  // The patron moves (patrons.ts): untiered, in no pool — a patron is their only source.
-  ...patronMoves,
   // The signature moves (signatures.ts): untiered, in no pool — the hero's own signatureLevel is their only source.
   ...signatureMoves,
   // The active items' moves (itemMoves.ts): in no pool — an item is their only source.

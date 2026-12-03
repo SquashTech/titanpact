@@ -20,11 +20,9 @@ interface Props {
   upcoming?: readonly string[];
   onRunChange: (next: RunState) => void;
   onDone: () => void;
-  /** Only these heroes' seats may take it — a patron's student (PatronNodeScreen). */
+  /** Only these heroes' seats may take it — a lesson's hero (LessonScreen). */
   onlyRosterIds?: readonly string[];
-  /** Applied to the run as the piece is seated, before it is handed back: a patron records its student. */
-  afterTake?: (run: RunState, rosterId: string) => RunState;
-  /** A patron's piece, or a gift: the title before anything is chosen. */
+  /** A gift: the title before anything is chosen. */
   title?: string;
   /** A lesson's piece is given, never left. */
   noLeave?: boolean;
@@ -35,7 +33,7 @@ interface Props {
  * ledger of what each hero holds in the stats it grants. A tap seats it; on a full seat a second tap
  * replaces what it held, lost for nothing. Leave it is the one decline.
  */
-export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone, onlyRosterIds, afterTake, title: arrivalTitle, noLeave = false }: Props) {
+export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone, onlyRosterIds, title: arrivalTitle, noLeave = false }: Props) {
   const item = equipment[itemId];
   const [outcome, setOutcome] = useState<{ rosterId: string } | { left: string } | null>(null);
   const [inspecting, setInspecting] = useState<string | null>(null);
@@ -69,7 +67,7 @@ export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone,
     }
     setArmed(null);
     const taken = seatItem(run, entry.rosterId, itemId, equipment);
-    onRunChange(afterTake ? afterTake(taken, entry.rosterId) : taken);
+    onRunChange(taken);
     playSfx('equip');
     setOutcome({ rosterId: entry.rosterId });
   }

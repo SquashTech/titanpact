@@ -311,8 +311,9 @@ don't silently override it.
 > replaces — the forced Mentor, Tutor and Academy rows among them.
 > **Off the map 2026-12-03, per user direction (`docs/packs.md`): PACKS take both seats** — a copy
 > each of three heroes, every one taken, a role pack (Fighters, Casters, Supports, Tanks,
-> `data/heroRoles.ts`) beside a type pack; the Shop's packs deal everything too. The patron code stays
-> for an older save's map; Classes and the patron moves have no source in a new run.
+> `data/heroRoles.ts`) beside a type pack; the Shop's packs deal everything too. **The patrons and
+> Classes are DELETED** (same day, §2): the Academy, Trust, the capstone, Master Classes, a Warden's
+> Class; "The Academy grants a CLASS" below no longer holds.
 > **Moves come on COPIES** (same doc §3, phase 2): a copy of a held hero teaches one move, shown on its
 > card; a level teaches only the signature; a new hero joins with a kit for its level. This reverses
 > "Moves come from ONE faucet: the level-up SCHEDULE" below for the player's heroes; enemies keep it.

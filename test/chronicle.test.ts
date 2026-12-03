@@ -39,7 +39,7 @@ test('chronicle: a Cycle whose record has aged out of the history still gets a l
 test('chronicle: the Wardens stand in the first panel, else the first Cycle I win band', () => {
   const history = [win(1, ['b'], 2), win(1, ['a', 'c'], 1)];
   assert.deepStrictEqual(chronicleBand({ runHistory: history, wardens: [] }).map((h) => h.heroId), ['a', 'c']);
-  const warden = { heroId: 'b', sealId: 'wildsEdge', pathId: 'b-x', moveIds: [], classId: null, itemIds: [] };
+  const warden = { heroId: 'b', sealId: 'wildsEdge', pathId: 'b-x', moveIds: [], itemIds: [] };
   assert.deepStrictEqual(chronicleBand({ runHistory: history, wardens: [warden] }), [{ heroId: 'b', pathId: 'b-x' }]);
 });
 

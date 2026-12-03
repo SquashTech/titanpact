@@ -102,7 +102,7 @@ test('runProgress: leaving an item leaves it, and pays nothing', () => {
   assert.throws(() => leaveItem(run, 'nothing', equipment), RunProgressError);
 });
 
-// --- The Forge, which the Forgemistress still works (run/patrons.ts) ---
+// --- The Forge ---
 
 /** A run in `actNumber`, its one hero wearing `worn`. Act matters: the window caps the lift. */
 function shopRun(worn: string[], actNumber = 3): RunState {
@@ -149,6 +149,3 @@ test("runProgress: the act window caps the lift, not just drops", () => {
   assert.ok(liftTarget(shopRun(['spear.epic'], 3), 'spear.epic', equipment));
 });
 
-test('runProgress: the Forge binds a Unique even though it cannot lift it', () => {
-  assert.deepStrictEqual(forgeItem(shopRun(['moonfang']), SOCKET_0, 'feral', equipment).roster[0].equipment, ['moonfang.feral']);
-});

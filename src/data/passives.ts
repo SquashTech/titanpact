@@ -1,9 +1,7 @@
 // Passive catalog, grouped by where a passive comes from. `passives` is the single lookup every
-// screen and resolveRound import, so the Class passives (classes.ts) are merged in here too.
+// screen and resolveRound import.
 
 import type { PassiveDefinition } from '../engine/content';
-import { classPassives } from './classes';
-import { patronPassives } from './patrons';
 import { pathPassives } from './evolutionPassives';
 import { TYPES, type TitanpactType } from './typechart';
 import { fieldEffects } from './fieldEffects';
@@ -3058,8 +3056,6 @@ export const passives: Record<string, PassiveDefinition> = {
   ...fieldHeraldPassives,
   ...evolutionPassives,
   ...pathPassives,
-  ...classPassives,
-  ...patronPassives,
   ...innatePassives,
   ...masteredInnatePassives,
   ...titansMarkPassives,

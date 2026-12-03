@@ -140,21 +140,21 @@ test('charges: Retrieve — an Arrow that knocks a foe out gets its Charge back;
 
 test('charges: Retrieve never gives back a Charge for a move that is not an Arrow', () => {
   let state = squall(12, 'retrieve');
-  state = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, chargesSpent: { feint: 1 } } } };
+  state = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, chargesSpent: { shieldBash: 1 } } } };
   state = setHp(state, 'b2', 1);
-  const kill = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'feint', declaredTarget: 'b2' } as Action], config);
+  const kill = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'shieldBash', declaredTarget: 'b2' } as Action], config);
   assert.ok(kill.state.combatants.b2.fainted);
   assert.ok(!kill.events.some((e) => e.type === 'ChargeRestored'));
-  assert.strictEqual(chargesLeft(kill.state.combatants.a1, moves.feint), 0);
+  assert.strictEqual(chargesLeft(kill.state.combatants.a1, moves.shieldBash), 0);
 });
 
 test('charges: Retrieve+ — Restock refills every Arrow on a Rest', () => {
   let state = squall(13, 'retrievePlus');
-  state = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, chargesSpent: { stormArrow: 3, pinningShot: 2, feint: 1 } } } };
+  state = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, chargesSpent: { stormArrow: 3, pinningShot: 2, blind: 1 } } } };
   const rested = resolveRound(state, [{ kind: 'rest', combatantId: 'a1' } as Action], config);
   assert.strictEqual(chargesLeft(rested.state.combatants.a1, moves.stormArrow), moves.stormArrow.chargesPerFight);
   assert.strictEqual(chargesLeft(rested.state.combatants.a1, moves.pinningShot), moves.pinningShot.chargesPerFight);
-  assert.strictEqual(chargesLeft(rested.state.combatants.a1, moves.feint), 1, 'Feint is not an Arrow');
+  assert.strictEqual(chargesLeft(rested.state.combatants.a1, moves.blind), 1, 'Blind is not an Arrow');
 });
 
 test('charges: no restoreCharge refills on a timer, a switch or the bench (docs/charges.md)', () => {
@@ -199,18 +199,18 @@ test('charges: Riposte does not fire on a Barrier nobody tested', () => {
 });
 
 test('charges: Grim Resolve — the partner knocked out gives every charged move of this hero one back', () => {
-  let state = holding(fixture(23), 'a1', 'grimResolve', { barrier: 2, feint: 1 });
+  let state = holding(fixture(23), 'a1', 'grimResolve', { barrier: 2, blind: 1 });
   state = setHp(state, 'a2', 1);
   const r = resolveRound(state, [fist('b1', 'a2')], config);
   assert.ok(r.state.combatants.a2.fainted);
   assert.strictEqual(r.state.combatants.a1.chargesSpent?.barrier, 1);
-  assert.strictEqual(r.state.combatants.a1.chargesSpent?.feint, 0);
+  assert.strictEqual(r.state.combatants.a1.chargesSpent?.blind, 0);
 });
 
 test('charges: Deep Breath — a Rest gives every charged move one back', () => {
-  const state = holding(fixture(24), 'a1', 'deepBreath', { barrier: 2, feint: 1 });
+  const state = holding(fixture(24), 'a1', 'deepBreath', { barrier: 2, blind: 1 });
   const r = resolveRound(state, [{ kind: 'rest', combatantId: 'a1' } as Action], config);
-  assert.deepStrictEqual(r.state.combatants.a1.chargesSpent, { barrier: 1, feint: 0 });
+  assert.deepStrictEqual(r.state.combatants.a1.chargesSpent, { barrier: 1, blind: 0 });
 });
 
 test('charges: a refill Boon is offered only to a roster that holds something it refills', () => {

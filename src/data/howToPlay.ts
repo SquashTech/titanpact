@@ -269,14 +269,6 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Every Gem is also a *Mastery* pip:\n- at *5*, the hero Evolves\n- at *10*, its passive grows stronger'
   ),
   page(
-    'academy',
-    'The Academy',
-    RUN,
-    ['node:tutorReward'],
-    '- A *Class* teaches a hero a powerful new ability or move within its type.\n- Each hero can learn only one.',
-    'Choose a Class first, then a hero to learn it.'
-  ),
-  page(
     'shop',
     'The Shop',
     RUN,

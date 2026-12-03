@@ -1,7 +1,6 @@
 // Map events (src/data/events.ts, src/run/events.ts) plus the engine hook the first event passive
 // needed: PassiveHook 'SwitchedIn' and the 'activeEnemies' group target (passiveEngine.ts).
 
-import { patronMoves } from '../src/data/patrons';
 import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -17,7 +16,6 @@ import { curses } from '../src/data/curses';
 import { equipment } from '../src/data/equipment';
 import { signatureMoves } from '../src/data/signatures';
 import { itemMoves } from '../src/data/itemMoves';
-import { classMoves } from '../src/data/classes';
 import { locations } from '../src/data/locations';
 import { runEvents, type EventCost, type HeroOutcome, type ResolvableOutcome, type RunEventDefinition } from '../src/data/events';
 import { isValidFlatStatGrant } from '../src/engine/content';
@@ -134,14 +132,13 @@ test("events: Fruit Slicer's pool is exactly the Slice moves, and Wildcard's is 
     'the Slice filter let a non-Slice move through'
   );
   assert.ok(slicePool.length < Object.keys(moves).length);
-  const owned = Object.keys(moves).filter((id) => (signatureMoves[id] || itemMoves[id]) || classMoves[id] || patronMoves[id] || moves[id].metamorphic);
+  const owned = Object.keys(moves).filter((id) => (signatureMoves[id] || itemMoves[id]) || moves[id].metamorphic);
   assert.strictEqual(movePoolFor(undefined, moves).length, Object.keys(moves).length - owned.length);
 });
 
-test("events: no event pool can teach a signature or a Class move — both are somebody's already", () => {
+test("events: no event pool can teach a signature — it is somebody's already", () => {
   const pool = new Set(movePoolFor(undefined, moves));
   for (const id of Object.keys(signatureMoves)) assert.ok(!pool.has(id), `signature ${id} is in the event pool`);
-  for (const id of Object.keys(classMoves)) assert.ok(!pool.has(id), `class move ${id} is in the event pool`);
 });
 
 test('events: a learnMove roll always lands on a move that exists', () => {

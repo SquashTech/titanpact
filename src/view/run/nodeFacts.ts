@@ -129,12 +129,11 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
         facts: [{ glyph: 'xp', label: 'XP', value: `+${mentorXpFor(actNumber).toLocaleString()}`, who: 'one' }],
         odds: null,
       };
+    // An older save's patron seat or Academy opens as a pack (run/packs.ts).
     case 'patronSeat':
-      return { about: null, facts: [], odds: null };
+    case 'academyReward':
     case 'packReward':
       return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: `${PACK_COPIES}` }], odds: null };
-    case 'academyReward':
-      return { about: null, facts: [{ glyph: 'class', label: 'Class', value: '1 of 3', who: 'one' }], odds: null };
     case 'tutorReward':
       return { about: null, facts: [{ glyph: 'move', label: 'Move', value: 'Your pick', who: 'one' }], odds: null };
     case 'event':

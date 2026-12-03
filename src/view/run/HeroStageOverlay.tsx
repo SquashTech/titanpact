@@ -1,10 +1,8 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { classes } from '../../data/classes';
 import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
 import { progressionTable } from '../../data/progression';
 import type { HeroDefinition, MoveDefinition, PassiveDefinition } from '../../engine/content';
-import { chosenClass } from '../../run/classes';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { levelOf } from '../../run/growth';
 import { chosenEvolutionPaths, rosterEntryTypes } from '../../run/progression';
@@ -49,7 +47,6 @@ export function HeroStageOverlay({ hero, entry, relicIds, scale, unowned = false
   const grants = entryStatModifiers(entry, equipment, passives, entryPassiveCounts(entry, equipment));
   const caster = healCasterForEntry(hero, entry);
   const evolutions = chosenEvolutionPaths(progressionTable, entry);
-  const heroClass = chosenClass(classes, entry);
   const worn = entry.equipment.map((id) => equipment[id]).filter((item) => item !== undefined);
 
   return (
@@ -68,14 +65,13 @@ export function HeroStageOverlay({ hero, entry, relicIds, scale, unowned = false
           <div className="draft-ident">
             <h3 className="draft-name">{hero.name}</h3>
             <StageTypes types={types} />
-            {(evolutions.length > 0 || heroClass || worn.length > 0) && (
+            {(evolutions.length > 0 || worn.length > 0) && (
               <div className="recruit-veteran">
                 {evolutions.map((path) => (
                   <span key={path.id} className="recruit-veteran-mark">
                     ✦ {path.name}
                   </span>
                 ))}
-                {heroClass && <span className="recruit-veteran-mark">◆ {heroClass.name}</span>}
                 {worn.map((item) => (
                   <span key={item.id} className="recruit-veteran-mark" style={{ color: RARITY_COLOR_VARS[item.rarity] }}>
                     ▣ {item.name}

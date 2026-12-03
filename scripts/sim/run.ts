@@ -10,7 +10,6 @@ import { anyDown, anyWounded, mendRoster, recordWounds, standingRoster } from '.
 import { moves } from '../../src/data/moves';
 import { equipment } from '../../src/data/equipment';
 import { relics, guardianBannersFor } from '../../src/data/relics';
-import { classes } from '../../src/data/classes';
 import { runEvents } from '../../src/data/events';
 import { progressionTable } from '../../src/data/progression';
 import { enemies, finaleEnemies, ENDBRINGER_ID, titanEyes, EYE_PHASES } from '../../src/data/enemies';
@@ -25,18 +24,15 @@ import { statuses } from '../../src/data/statuses';
 import type { CombatEvent } from '../../src/engine/events';
 import { effectiveManaCost, getMaxMana, type CombatState } from '../../src/engine/state';
 import { canAfford, markBought, openShop, rerollPrice, rerollShop, warePrice, wareTheme, COPY_PRICE, type ShopStock, type ShopWare } from '../../src/run/shop';
-import { packHeroIds, packThemeOf } from '../../src/run/packs';
+import { PACK_NODE_TYPES, packHeroIds, packThemeOf } from '../../src/run/packs';
 import { spendPages } from '../../src/run/pages';
 import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../src/run/treasure';
 import { COPIES_FOR_MASTERY, anyMasteryEligible } from '../../src/run/mastery';
 
 import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
-import { patrons } from '../../src/data/patrons';
 import { rollFittingGear } from '../../src/data/equipment';
 import { RARITY_ORDER, type EquipmentRarity } from '../../src/run/equipment';
 import { rosterEntryTypes } from '../../src/run/progression';
-import { PATRON_ROWS } from '../../src/run/map';
-import { capstoneCandidates, fittedRarity, forgeUnique, heldFamilyIndex, liftHeldItem, meetPatron, patronAtSeat, patronItemId, seatIndexFor, setStudent, studentOf, trustOf, type PatronStep } from '../../src/run/patrons';
 import { blessOpeningPair, canBless, grantBlessing } from '../../src/run/blessings';
 import { generateMap, type MapNode, type MapNodeType } from '../../src/run/map';
 import { generateStarterOptions, STARTER_PICK_COUNT } from '../../src/run/draft';
@@ -69,7 +65,6 @@ export const SIM_NO_BLESSING = process.env.SIM_NO_BLESSING === '1';
 const heroes = allHeroes;
 import { tutorMovePool } from '../../src/run/tutor';
 import { canTrain, mentorXpFor } from '../../src/run/mentor';
-import { grantClass, rollClassOffers } from '../../src/run/classes';
 import { boonMoveCount, pickBoonOffers } from '../../src/run/boons';
 import { applyEventCost, applyHeroOutcome, applyStatShift, eventRecruitEntry, grantEventPassive, heroOutcomeAllowed, joinEventRecruit, eligibleEvents, outcomeForAct, recruitPool, resolveGamble, rollRecruits, rollRunEvent, rollEventMove, statShiftAllowed } from '../../src/run/events';
 import type { EventCost, ResolvableOutcome } from '../../src/data/events';
@@ -110,7 +105,7 @@ const UPGRADE_REWARD_XP = 2;
 // --- Records the aggregator consumes ---
 
 export interface ChoiceEvent {
-  bucket: 'banner' | 'boon' | 'evolution' | 'class' | 'draft' | 'node' | 'event' | 'patron';
+  bucket: 'banner' | 'boon' | 'evolution' | 'draft' | 'node' | 'event';
   offered: string[];
   /** Usually one; the draft takes two of its four. */
   picked: string[];
@@ -250,21 +245,6 @@ function entryOf(run: RunState, rosterId: string): RosterEntry {
   return entry;
 }
 
-/**
- * The Academy: one Class into one hero (docs/academy.md). Three offered, taken at random — the catalog is under test, not the policy — and the target is the strongest
- * hero with no Class yet, since the screen offers only those and an offer nobody can take is
- * wasted. Random across the offer rather than greedy so the lift table lights up for all nine.
- */
-function resolveAcademy(run: RunState, rng: Rng, choices: ChoiceEvent[], count?: number): RunState {
-  const target = policy.passiveTarget(run.roster.filter((entry) => entry.classId === null));
-  const offered = rollClassOffers(classes, rng, count);
-  if (!target || offered.length === 0) return run;
-  const picked = pick(rng, offered);
-  choices.push({ bucket: 'class', offered: offered.map((c) => c.id), picked: [picked.id], encountersWonAtChoice: run.encountersWon });
-  const replaceId = picked.grantsMoveId ? policy.replacementTarget(target, picked.grantsMoveId, run.roster) : undefined;
-  return grantClass(run, classes, target.rosterId, picked.id, replaceId ?? undefined);
-}
-
 /** An item into the seat whose hero gains most (docs/seats-and-copies.md §3), left when nobody gains. */
 function resolveDrop(run: RunState, itemId: string, record: RunRecord, actNumber: number, source: 'drop' | 'node' | 'event' | 'shop' | 'hoard'): RunState {
   const item = equipment[itemId];
@@ -359,7 +339,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
     record.actReached = Math.max(record.actReached, run.actNumber);
     const reachable = reachableNodeIds(run);
     if (reachable.length === 0) break;
-    const nodeId = patronFocus(run, reachable) ?? pick(rng, reachable);
+    const nodeId = pick(rng, reachable);
     const node = run.map!.nodes[nodeId];
     // The walk takes a reachable node UNIFORMLY AT RANDOM, so the row is already the
     // randomized experiment every other lift table reads — recording it costs nothing and
@@ -375,18 +355,9 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
       record.heroLevels[entry.heroId] = Math.max(record.heroLevels[entry.heroId] ?? 0, levelOf(entry));
     }
 
-    if (node.type === 'boss' && run.actNumber === SEAL_ACTS) {
-      const owed = capstoneCandidates(run, patrons);
-      if (owed.length > 0) run = resolvePatronMeeting(run, owed[0], null, rng, record);
-    }
-    if (node.type === 'packReward') {
+    if (PACK_NODE_TYPES.includes(node.type)) {
       const theme = packThemeOf(run, node, heroes);
       if (theme) run = takeEveryCopy(run, packHeroIds(theme, run, heroes, rng), rng, record, run.actNumber, 'pack');
-    }
-    if (node.type === 'patronSeat') {
-      const seat = seatIndexFor(run.actNumber, node.row, PATRON_ROWS);
-      const patronId = seat === null ? null : patronAtSeat(run, seat, node.col);
-      if (patronId) run = resolvePatronMeeting(run, patronId, seat, rng, record);
     }
 
     if (isEncounterNode(node.type)) {
@@ -835,91 +806,12 @@ function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: str
       return resolveMentor(run, rng, record);
     case 'tutorReward':
       return resolveTutor(run, rng, record);
-    case 'academyReward':
-      return resolveAcademy(run, rng, record.choices);
     case 'event':
       return resolveEvent(run, locationId, rng, record);
     case 'shop':
       return resolveShop(run, rng, record);
     default:
       return run;
-  }
-}
-
-/** A focused pilot (docs/patrons.md): at a patron seat it takes the patron it trusts most; anywhere else, no say. */
-function patronFocus(run: RunState, reachable: readonly string[]): string | null {
-  const seats = reachable.filter((id) => run.map!.nodes[id].type === 'patronSeat');
-  if (seats.length === 0) return null;
-  const trustAt = (id: string) => {
-    const node = run.map!.nodes[id];
-    const seat = seatIndexFor(run.actNumber, node.row, PATRON_ROWS);
-    const patronId = seat === null ? null : patronAtSeat(run, seat, node.col);
-    return patronId ? trustOf(run, patronId) : -1;
-  };
-  return [...seats].sort((a, b) => trustAt(b) - trustAt(a))[0];
-}
-
-/** One meeting, every step paid the way the screen pays it: the student first, else the hero the step suits best. */
-function resolvePatronMeeting(run: RunState, patronId: string, seat: number | null, rng: Rng, record: RunRecord): RunState {
-  const met = meetPatron(run, patronId, seat);
-  let next = met.run;
-  const patron = patrons[patronId];
-  record.choices.push({ bucket: 'patron', offered: [patronId], picked: [`${patronId}:${met.rung}`], encountersWonAtChoice: run.encountersWon });
-  for (const step of patron.rungs[met.rung - 1]) next = resolvePatronStep(next, patronId, step, rng, record);
-  return next;
-}
-
-function resolvePatronStep(run: RunState, patronId: string, step: PatronStep, rng: Rng, record: RunRecord): RunState {
-  const patron = patrons[patronId];
-  const student = patron.hasStudent ? studentOf(run, patronId) : null;
-  const claim = (r: RunState, rosterId: string) => (patron.hasStudent && !studentOf(r, patronId) ? setStudent(r, patronId, rosterId) : r);
-  const giveItem = (itemId: string): RunState => {
-    const item = equipment[itemId];
-    const roster = student ? run.roster.filter((e) => e.rosterId === student) : run.roster;
-    const target = policy.bestReceiver(run, roster, item);
-    if (!target || target.gain <= 0) return run;
-    return claim(seatItem(run, target.rosterId, itemId, equipment), target.rosterId);
-  };
-  switch (step.kind) {
-    case 'item':
-      return giveItem(patronItemId(step.familyId, run.actNumber));
-    case 'liftItem':
-      return student && heldFamilyIndex(run, student, step.familyId) >= 0 ? liftHeldItem(run, student, step.familyId, equipment) : giveItem(patronItemId(step.familyId, run.actNumber));
-    case 'unique':
-      return student && heldFamilyIndex(run, student, step.familyId) >= 0 ? forgeUnique(run, student, step.familyId, step.uniqueId) : giveItem(step.uniqueId);
-    case 'move': {
-      const target = student ? run.roster.find((e) => e.rosterId === student)! : policy.passiveTarget(run.roster);
-      if (!target || target.unlockedMoveIds.includes(step.moveId)) return target ? claim(run, target.rosterId) : run;
-      if (target.unlockedMoveIds.length < MOVE_CAP) return claim(grantMove(run, target.rosterId, step.moveId), target.rosterId);
-      const replaceId = policy.replacementTarget(target, step.moveId, run.roster);
-      return claim(replaceId ? grantMove(run, target.rosterId, step.moveId, replaceId) : run, target.rosterId);
-    }
-    case 'passive': {
-      const target = student ? run.roster.find((e) => e.rosterId === student)! : policy.passiveTarget(run.roster);
-      return target ? claim(grantEventPassive(run, target.rosterId, step.passiveId, passives), target.rosterId) : run;
-    }
-    case 'class':
-      return resolveAcademy(run, rng, record.choices, step.count);
-    case 'masterClass': {
-      const target = policy.passiveTarget(run.roster.filter((entry) => entry.classId !== null));
-      if (!target) return run;
-      const picked = classes[pick(rng, step.classIds)];
-      const replaceId = picked.grantsMoveId ? policy.replacementTarget(target, picked.grantsMoveId, run.roster) : undefined;
-      return grantClass(run, classes, target.rosterId, picked.id, replaceId ?? undefined);
-    }
-    case 'forge':
-      return resolveForge(run);
-    case 'fittedItem': {
-      const target = policy.passiveTarget(run.roster);
-      if (!target) return run;
-      const hero = rosterHeroes[target.heroId];
-      const rarity = fittedRarity(run.actNumber, step.tiersAhead);
-      const weights = Object.fromEntries(RARITY_ORDER.map((r) => [r, r === rarity ? 1 : 0])) as Record<EquipmentRarity, number>;
-      const item = rollFittingGear(hero.baseStats, rosterEntryTypes(hero, target), weights, rng);
-      return item ? resolveDrop(run, item.id, record, run.actNumber, 'node') : run;
-    }
-    case 'uniqueChoice':
-      return resolveDrop(run, pick(rng, step.uniqueIds), record, run.actNumber, 'node');
   }
 }
 
@@ -958,30 +850,6 @@ function resolveTutor(run: RunState, _rng: Rng, record: RunRecord): RunState {
   const replaceId = policy.replacementTarget(entry, moveId, run.roster);
   recordMoveOfferMade(record, moveId, replaceId !== null);
   return replaceId ? grantOfferedMove(run, entry.rosterId, moveId, replaceId) : run;
-}
-
-/**
- * The Forge node (2026-09-24): the lift and the binding, free. The piece is the one where the work
- * gains most (`itemValueFor` after minus before), bound to its holder's innate primary — the one
- * read a player makes without a team model — or, for a hero whose primary has no enchant, left as it is bound.
- */
-function resolveForge(run: RunState): RunState {
-  let best: { rosterId: string; index: number; enchantId: EnchantmentId; gain: number } | null = null;
-  for (const entry of policy.byPower(run.roster)) {
-    const primary = heroes[entry.heroId]?.types[0];
-    for (let index = 0; index < entry.equipment.length; index++) {
-      const itemId = entry.equipment[index];
-      const item = equipment[itemId];
-      if (!item) continue;
-      const enchantId = ENCHANTMENT_IDS.find((id) => ENCHANTMENTS[id] === primary) ?? parseEquipmentId(itemId).enchantId;
-      if (!enchantId) continue;
-      const targetId = forgeTarget(run, itemId, enchantId, equipment);
-      if (!targetId) continue;
-      const gain = policy.itemValueFor(entry, equipment[targetId] ?? null) - policy.itemValueFor(entry, item);
-      if (!best || gain > best.gain) best = { rosterId: entry.rosterId, index, enchantId, gain };
-    }
-  }
-  return best ? forgeItem(run, { rosterId: best.rosterId, index: best.index }, best.enchantId, equipment) : run;
 }
 
 

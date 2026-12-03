@@ -1,7 +1,6 @@
 // Run-tier state (docs/architecture.md "State shapes (three tiers)"). Combat
 // state is built FROM this (buildCombatState.ts) and never writes back.
 
-import { createPatronState, type PatronState } from './patrons';
 import type { PassiveId, StatKey, StatusId, TypeId } from '../engine/content';
 import type { EquipmentLoadout } from './equipment';
 import { createEmptyLoadout } from './equipment';
@@ -95,10 +94,6 @@ export interface RosterEntry {
   curseTurned: boolean;
   /** Fights without its innate, a Titanspawn's Mark among them: a lesson's fighters, so nothing fires that it has not taught. */
   innateQuiet?: true;
-  /** One Class per run holds structurally — a single slot, and classes.ts grantClass replaces. */
-  classId: string | null;
-  /** The Class's passive, when it grants one — recorded so entryStats.ts can count it without the Class catalog. Written only by grantClass. */
-  classPassiveId: PassiveId | null;
   /**
    * HP missing going into the next node (run/wounds.ts): a fight writes it, the act's end clears
    * it, and buildCombatState places the hero that far down.
@@ -187,8 +182,6 @@ export interface RunState {
   lastMvpRosterId: string | null;
   /** Pages held (run/pages.ts): paid by fights, spent at the Shop. */
   pages: number;
-  /** Trust, students, the Promise and each seat's offer (run/patrons.ts). Absent on a run that never met one. */
-  patrons?: PatronState;
 }
 
 export function createRunState(cycle = 1): RunState {
@@ -210,7 +203,6 @@ export function createRunState(cycle = 1): RunState {
     deck: null,
     lastMvpRosterId: null,
     pages: 0,
-    patrons: createPatronState(),
   };
 }
 
@@ -239,8 +231,6 @@ export function createRosterEntry(rosterId: string, heroId: string, startingMove
     evolutionTypeGraft: null,
     curseId: null,
     curseTurned: false,
-    classId: null,
-    classPassiveId: null,
     wounds: 0,
     manaSpent: 0,
     down: false,

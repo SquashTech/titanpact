@@ -29,20 +29,16 @@ import { MapScreen } from '../view/run/MapScreen';
 import { ShopScreen } from '../view/run/ShopScreen';
 import { TutorNodeScreen } from '../view/run/TutorNodeScreen';
 import { MentorNodeScreen } from '../view/run/MentorNodeScreen';
-import { PatronCapstoneScreen, PatronNodeScreen } from '../view/run/PatronNodeScreen';
-import { patrons } from '../data/patrons';
-import { capstoneCandidates, meetPatron, patronAtSeat, seatIndexFor } from '../run/patrons';
 import { HoardScreen, NodeRewardScreen } from '../view/run/NodeRewardScreen';
 import { ItemWhoScreen } from '../view/run/ItemWhoScreen';
 import { BlessingShrineScreen } from '../view/run/BlessingShrineScreen';
 import { RestNodeScreen } from '../view/run/RestNodeScreen';
 import { LevelUpScreen } from '../view/run/LevelUpScreen';
 import { levelPayoffOwed } from '../view/run/levelUpFlow';
-import { AcademyNodeScreen } from '../view/run/AcademyNodeScreen';
 import { RecruitNodeScreen, type RecruitOffer } from '../view/run/RecruitNodeScreen';
 import { seededRandom } from '../view/shared/seededRandom';
 import { CopyNodeScreen, CopyPickScreen, HeroFightPickScreen, PackOpenScreen } from '../view/run/CopyScreens';
-import { packHeroIds, packName, packThemeOf } from '../run/packs';
+import { PACK_NODE_TYPES, packHeroIds, packName, packThemeOf } from '../run/packs';
 import { copyOffer } from '../run/copies';
 import { TYPES as TYPE_CHART } from '../data/typechart';
 import { RecruitFanfare } from '../view/run/RecruitFanfare';
@@ -92,7 +88,7 @@ import { recruitNodeEntry, recruitTypeOffers, recruitableOfType, rollRecruitHero
 import { MASTERY_CAP } from '../run/mastery';
 import { markBought, openShop, rerollPrice, rerollShop, warePrice, wareTheme, type ShopStock, type ShopWare } from '../run/shop';
 import type { MvpPick } from '../run/mvp';
-import { generateMap, PATRON_ROWS, type MapNodeType, type RewardNodeType } from '../run/map';
+import { generateMap, type MapNodeType, type RewardNodeType } from '../run/map';
 import { firstUnseenTip, type ScreenTipId } from '../run/tips';
 import { FIGHT_BASICS_TIP_ID, SCREEN_TIPS, WELCOME_TIP } from '../data/tips';
 import { TipOverlay } from '../view/run/TipOverlay';
@@ -835,7 +831,7 @@ export function App() {
       setScreen({ kind: 'recruitNode', nodeId, seed: randomSeed() });
     } else if (node.type === 'copyReward') {
       setScreen({ kind: 'copyNode', nodeId, seed: randomSeed() });
-    } else if (node.type === 'packReward') {
+    } else if (PACK_NODE_TYPES.includes(node.type)) {
       const theme = packThemeOf(playerRun, node, rosterHeroes);
       const advanced = advanceToNode(playerRun, nodeId);
       setPlayerRun(advanced);
@@ -852,18 +848,6 @@ export function App() {
       setScreen({ kind: 'reward', nodeId, nodeType: 'equipmentReward', seed: randomSeed() });
     } else if (node.type === 'tutorReward') {
       setScreen({ kind: 'tutorNode', nodeId, seed: randomSeed() });
-    } else if (node.type === 'academyReward') {
-      setScreen({ kind: 'academyNode', nodeId, seed: randomSeed() });
-    } else if (node.type === 'patronSeat') {
-      const seat = seatIndexFor(playerRun.actNumber, node.row, PATRON_ROWS);
-      const patronId = seat === null ? null : patronAtSeat(playerRun, seat, node.col);
-      if (!patronId) {
-        handleNodeContinue(nodeId);
-        return;
-      }
-      const met = meetPatron(playerRun, patronId, seat);
-      setPlayerRun(met.run);
-      setScreen({ kind: 'patronNode', nodeId, patronId, rung: met.rung, seed: randomSeed(), stepsDone: 0, next: { kind: 'map' } });
     } else if (node.type === 'event') {
       const rolled = rollRunEvent(runEvents, playerRun.actNumber, location.id);
       // Nothing eligible skips the node rather than stranding the player on an empty screen.
@@ -891,19 +875,7 @@ export function App() {
       levelSeed: randomSeed(),
     };
     // The Herald is announced before the fight.
-    if (mapNodeType === 'boss' && playerRun.actNumber === SEAL_ACTS) {
-      // The capstone (docs/patrons.md): a patron at Trust 4 comes as the last seal's gate opens.
-      const owed = capstoneCandidates(playerRun, patrons);
-      if (owed.length > 1) return setScreen({ kind: 'patronCapstone', candidates: owed, next: fight });
-      if (owed.length === 1) return startCapstone(owed[0], fight);
-    }
     setScreen(mapNodeType === 'finale' ? { kind: 'herald', next: fight } : fight);
-  }
-
-  function startCapstone(patronId: string, next: Screen) {
-    const met = meetPatron(playerRun, patronId, null);
-    setPlayerRun(met.run);
-    setScreen({ kind: 'patronNode', nodeId: null, patronId, rung: met.rung, seed: randomSeed(), stepsDone: 0, next });
   }
 
   function handleFightResolved(
@@ -1125,16 +1097,6 @@ export function App() {
     telemetryRunStarted(run.cycle, chosenIds);
   }
 
-  /** TEMPORARY DEV/TEST — the Academy sits behind the act's last hallway fight. */
-  function handleStartAcademyTestRun() {
-    fallback.current = null;
-    const base = createLevel4TestRun();
-    // Stood on the hallway fight, so the Academy right after it is the next step.
-    const run = { ...base, currentNodeId: base.map!.rows[6][0] };
-    setPlayerRun(run);
-    setScreen({ kind: 'academyNode', nodeId: run.map!.rows[7][0], seed: randomSeed() });
-  }
-
   /** TEMPORARY DEV/TEST — see createTitanEyesTestRun. */
   function handleStartTitanEyesTestRun() {
     fallback.current = null;
@@ -1269,7 +1231,6 @@ export function App() {
           onOpenVersus={(local) => setScreen({ kind: 'versus', local })}
           onVisitLocation={handleVisitLocation}
           onStartLevel4TestRun={handleStartLevel4TestRun}
-          onStartAcademyTestRun={handleStartAcademyTestRun}
           onStartStatusTestFight={handleStatusTestFight}
           onStartTitanEyesTestRun={handleStartTitanEyesTestRun}
         />
@@ -1706,27 +1667,6 @@ export function App() {
 
 
 
-      {screen.kind === 'patronNode' && (
-        <PatronNodeScreen
-          key={`${screen.patronId}:${screen.rung}`}
-          run={playerRun}
-          patronId={screen.patronId}
-          rung={screen.rung}
-          stepsDone={screen.stepsDone ?? 0}
-          seed={screen.seed}
-          onStep={(next, stepsDone) => {
-            setPlayerRun(next);
-            setScreen((at) => (at === screen ? { ...screen, stepsDone } : at));
-          }}
-          onContinue={() => (screen.nodeId ? handleNodeContinue(screen.nodeId) : setScreen(screen.next))}
-        />
-      )}
-
-      {screen.kind === 'patronCapstone' && <PatronCapstoneScreen run={playerRun} candidates={screen.candidates} onChoose={(id) => startCapstone(id, screen.next)} />}
-
-      {screen.kind === 'academyNode' && (
-        <AcademyNodeScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => handleNodeContinue(screen.nodeId)} seed={screen.seed} />
-      )}
 
       {screen.kind === 'champions' && <ChampionScreen run={playerRun} stars={championStars} onContinue={() => setScreen({ kind: 'runComplete' })} />}
 

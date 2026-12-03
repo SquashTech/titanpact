@@ -107,7 +107,6 @@ test('constructed: the entry is level 30, mastered, evolved, and holds exactly t
   assert.ok(entry.evolutionPassiveGrants.includes('cinderguard'));
   assert.deepStrictEqual(entry.unlockedMoveIds, ['singe', 'setAlight', 'kindle']);
   assert.deepStrictEqual(entry.equipment, ['sword.mythic', 'plate.mythic']);
-  assert.strictEqual(entry.classId, null);
 });
 
 test('constructed: a rewire trades base and growth', () => {

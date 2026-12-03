@@ -11,8 +11,6 @@
 // player has no way to see that it happened. A refused save says so once and costs
 // one run; a silently broken one poisons every fight after it.
 
-import { patrons } from '../data/patrons';
-import { CAPSTONE_TRUST, SEAT_COUNT, createPatronState, type PatronState } from './patrons';
 import type { GrowthStatKey, PassiveId, StatKey, StatusId, TypeId } from '../engine/content';
 import { STAT_ORDER } from '../engine/content';
 import type { EquipmentLoadout } from './equipment';
@@ -79,13 +77,16 @@ import { spawnPosition } from '../data/titanspawn';
  * v21 (2026-10-03): a save on every screen (docs/save-system.md) — the file carries the screen it
  * was written on (`resume`, run/resume.ts) and the last map or act-intro state to fall back to.
  * RunState did not change, so a v20 file is still read, as its checkpoint (LEGACY_VERSIONS).
+ * v22 (2026-12-03): the patrons and Classes are deleted (docs/packs.md §2) — a run may hold a patron
+ * move, a patron's item or a Class this build no longer ships. A v21 file that holds none still reads,
+ * as its checkpoint; one that does is refused.
  * (2026-11-09, no bump): the companion is deleted — an older file's `companion` is ignored, and a
  * spawn on its roster is dropped.
  */
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 /** Older versions whose run still decodes: read as their checkpoint and nothing more (D4). */
-export const LEGACY_VERSIONS: readonly number[] = [20];
+export const LEGACY_VERSIONS: readonly number[] = [20, 21];
 
 /**
  * Where a restored run resumes. Both are settled points: every reward is banked, the
@@ -120,9 +121,6 @@ export interface SaveContentIndex {
   equipmentIds: ReadonlySet<string>;
   relicIds: ReadonlySet<string>;
   passiveIds: ReadonlySet<PassiveId>;
-  classIds: ReadonlySet<string>;
-  /** classId -> the passive it grants, or null for a move-Class (classes.ts). */
-  classPassiveIds: ReadonlyMap<string, PassiveId | null>;
   locationIds: ReadonlySet<string>;
   championIds: ReadonlySet<string>;
   typeIds: ReadonlySet<TypeId>;
@@ -145,7 +143,6 @@ export interface SaveCatalogs {
   equipment: Record<string, unknown>;
   relics: Record<string, unknown>;
   passives: Record<string, unknown>;
-  classes: Record<string, { grantsPassiveId?: PassiveId }>;
   locations: Record<string, unknown>;
   /** Faction champion ids (enemies.ts CHAMPION_IDS) — a broken seal names one, and it is never a hero. */
   championIds: readonly string[];
@@ -171,9 +168,6 @@ export function buildContentIndex(catalogs: SaveCatalogs): SaveContentIndex {
     equipmentIds: new Set(Object.keys(catalogs.equipment)),
     relicIds: new Set(Object.keys(catalogs.relics)),
     passiveIds: new Set(Object.keys(catalogs.passives)),
-    // Narrow on purpose: `passives` folds the Class passives in, but a classId must name a Class.
-    classIds: new Set(Object.keys(catalogs.classes)),
-    classPassiveIds: new Map(Object.entries(catalogs.classes).map(([id, cls]) => [id, cls.grantsPassiveId ?? null])),
     locationIds: new Set(Object.keys(catalogs.locations)),
     championIds: new Set(catalogs.championIds),
     typeIds: new Set<string>(catalogs.types),
@@ -301,15 +295,6 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
   if (!index.heroIds.has(value.heroId)) reject(`${label} references unknown hero "${value.heroId}"`);
   if (!isInt(value.xp, xpForLevel(1), MAX_XP)) reject(`${label}.xp is not on the curve`);
 
-  const classId = value.classId ?? null;
-  if (classId !== null) {
-    if (typeof classId !== 'string') reject(`${label}.classId is not an id`);
-    if (!index.classIds.has(classId)) reject(`${label} references unknown class "${classId}"`);
-  }
-  // Derived from the Class rather than trusted: a Class's passive is fixed content, and an older
-  // save wrote no such field.
-  const classPassiveId = classId !== null ? (index.classPassiveIds.get(classId) ?? null) : null;
-
   if (!isInt(value.scheduleTaken, 0)) reject(`${label}.scheduleTaken is not a count`);
   if (!isInt(value.mastery, 0, MASTERY_CAP)) reject(`${label}.mastery is not a pip count`);
   // Absent on a file written before wounds persisted; whole is the honest default.
@@ -365,8 +350,6 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
     evolutionTypeGraft: graft as TypeId | null,
     curseId: curseId as string | null,
     curseTurned,
-    classId: classId as string | null,
-    classPassiveId,
     wounds,
     manaSpent,
     ...(itemUsesSpent > 0 ? { itemUsesSpent } : {}),
@@ -524,26 +507,7 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
     deck,
     lastMvpRosterId: typeof value.lastMvpRosterId === 'string' ? value.lastMvpRosterId : null,
     pages: isInt(value.pages, 0) ? value.pages : 0,
-    patrons: decodePatrons(value.patrons),
   };
-}
-
-/** Lenient: a run saved before patrons, or a patron this build no longer ships, just starts from no Trust. */
-function decodePatrons(value: unknown): PatronState {
-  const state = createPatronState();
-  if (!isObject(value)) return state;
-  const known = (id: unknown): id is string => typeof id === 'string' && id in patrons;
-  if (isObject(value.trust)) for (const [id, t] of Object.entries(value.trust)) if (known(id) && isInt(t, 0, CAPSTONE_TRUST)) state.trust[id] = t;
-  if (isObject(value.students)) for (const [id, r] of Object.entries(value.students)) if (known(id) && typeof r === 'string') state.students[id] = r;
-  const promise = value.promise;
-  if (isObject(promise) && known(promise.patronId) && Array.isArray(promise.seats) && promise.seats.every((n) => isInt(n, 0, SEAT_COUNT - 1))) {
-    state.promise = { patronId: promise.patronId, seats: [...(promise.seats as number[])] };
-  }
-  if (isObject(value.offers)) {
-    for (const [seat, ids] of Object.entries(value.offers)) if (Array.isArray(ids) && ids.every(known)) state.offers[Number(seat)] = [...ids];
-  }
-  if (isObject(value.taken)) for (const [seat, id] of Object.entries(value.taken)) if (known(id)) state.taken[Number(seat)] = id;
-  return state;
 }
 
 /**

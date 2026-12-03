@@ -1,5 +1,8 @@
 # The Academy
 
+> **DELETED 2026-12-03, per user direction** (`docs/packs.md` §2): Classes and the Academy are gone.
+> This doc is history.
+
 **Decided and built 2026-10-09, per user direction.** The Class beat leaves the Guardian and goes
 onto the map. It replaces the Crucible of `docs/growth-overhaul.md` §11.
 

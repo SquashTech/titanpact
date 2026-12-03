@@ -207,21 +207,6 @@
 .road-stop.is-previewed .road-disc {
   background: #fff1b8;
 }
-.road-stop.is-patron .road-disc {
-  overflow: visible;
-}
-.road-patron {
-  width: 60px;
-  height: 60px;
-  margin-top: -10px;
-  image-rendering: pixelated;
-}
-.road-trust {
-  position: absolute;
-  bottom: -9px;
-  left: 50%;
-  transform: translateX(-50%);
-}
 
 .road-landmark {
   position: relative;

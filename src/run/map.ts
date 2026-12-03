@@ -31,7 +31,7 @@ export const MAP_NODE_TYPES = [
   'tutorReward',
   'scribeReward',
   'academyReward',
-  // A patron seat (docs/patrons.md): off the map since the packs took its rows; an older save's map still resolves.
+  // The patron seat and the Academy, deleted: an older save's map still resolves, each opening as a pack (run/packs.ts).
   'patronSeat',
   // A pack seat (run/packs.ts, docs/packs.md): one pack a tile, two tiles a seat, every copy in it taken.
   'packReward',
@@ -88,8 +88,6 @@ const LAST_MENTOR_ACT = 3;
 /** The pack seats (docs/packs.md): two tiles each, a pack on each, every tile above linking to both. */
 export const SEAT_ROWS: readonly number[] = [SPLICED_ROW, ACADEMY_ROW];
 
-/** An older save's patron seats sat on the same rows. */
-export const PATRON_ROWS = SEAT_ROWS;
 
 /** The Mentor and the Tutor left their forced seat for the reward rows: the Mentor through LAST_MENTOR_ACT, the Tutor after. */
 const MENTOR_WEIGHT = 25;

@@ -26,8 +26,8 @@ export const NODE_NAMES: Record<MapNodeType, string> = {
   mentorReward: 'Mentor',
   tutorReward: 'Tutor',
   scribeReward: 'The Lapidary',
-  academyReward: 'The Academy',
-  patronSeat: 'Patron',
+  academyReward: 'Pack',
+  patronSeat: 'Pack',
   packReward: 'Pack',
   event: 'Event',
   finale: 'The Titan',
@@ -55,8 +55,8 @@ export const NODE_LABELS: Record<MapNodeType, string> = {
   mentorReward: 'Mentor',
   tutorReward: 'Tutor',
   scribeReward: 'Gems',
-  academyReward: 'Academy',
-  patronSeat: 'Patron',
+  academyReward: 'Pack',
+  patronSeat: 'Pack',
   packReward: 'Pack',
   event: 'Event',
   finale: 'The Titan',
@@ -98,9 +98,9 @@ export const NODE_COLORS: Record<MapNodeType, string> = {
   tutorReward: '#48c9e8',
   // Jewel rose, the only pink on the map, so the Gems' row reads as its own thing.
   scribeReward: '#ff7ab6',
-  // Laurel: the one olive-gold on the map, the wreath a school hands its graduates.
-  academyReward: '#b8c95a',
-  patronSeat: '#d8b46a',
+  // An older save's Academy and patron seat open as packs.
+  academyReward: '#9bc9ff',
+  patronSeat: '#9bc9ff',
   // The copy node's blue: a pack is copies, three at once.
   packReward: '#9bc9ff',
   event: 'var(--tier-common)',

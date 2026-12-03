@@ -7,11 +7,9 @@
 // column — a slate silently losing its tiers would otherwise look exactly like the pre-gate
 // behaviour.
 
-import { patronMoves } from '../src/data/patrons';
 import * as assert from 'assert';
 import { test } from './harness';
 import { moves } from '../src/data/moves';
-import { classMoves } from '../src/data/classes';
 import { signatureMoves } from '../src/data/signatures';
 import { itemMoves } from '../src/data/itemMoves';
 import { progressionTable } from '../src/data/progression';
@@ -91,7 +89,7 @@ test('move tiers: every move of a tiered slate carries a tier, and no other type
     // A class move wears a type for flavour and no tier: it is in no pool (test/classes.test.ts).
     // A signature likewise: its only source is the tenth Mastery pip (test/mastery.test.ts).
     // A metamorphic move (Motley's Trick) is never cast as itself and is in no pool either, nor is a Story creature's own.
-    if (classMoves[move.id] || patronMoves[move.id] || (signatureMoves[move.id] || itemMoves[move.id]) || move.metamorphic) continue;
+    if ((signatureMoves[move.id] || itemMoves[move.id]) || move.metamorphic) continue;
     if (TIERED_TYPES.includes(move.type)) {
       assert.ok(move.tier, `${move.id} (${move.type}) has no tier`);
     } else {
@@ -112,10 +110,10 @@ test('move tiers: each band offers its own tier — Early expires when Mid opens
     'the band you are in is the band you learn from'
   );
 
-  // A Class move is the untiered case now that every slate carries a tier (classes.ts).
-  assert.strictEqual(moves.feint.tier, undefined);
-  assert.ok(isMoveTierOfferable(moves.feint, 1));
-  assert.ok(isMoveTierOfferable(moves.feint, MAX_BAND_RANK), 'and an untiered move never expires either');
+  // A signature-like move is the untiered case now that every slate carries a tier.
+  assert.strictEqual(moves.kata.tier, undefined);
+  assert.ok(isMoveTierOfferable(moves.kata, 1));
+  assert.ok(isMoveTierOfferable(moves.kata, MAX_BAND_RANK), 'and an untiered move never expires either');
   assert.ok(isMoveTierOfferable(undefined, 1), 'a missing move must not gate — it is a content bug, not a lock');
 
   assert.deepStrictEqual(MOVE_TIER_RANK, { early: 1, mid: 2, late: 3 });

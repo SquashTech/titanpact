@@ -35,7 +35,7 @@ import { ITEM_CATALOG } from '../src/data/itemCatalog';
 import { moves } from '../src/data/moves';
 import { ITEM_USES, ITEM_POWER, SPREAD_USES_LESS } from '../src/data/itemMoves';
 
-/** Everything priced by stats: the old ladder, the patrons' capstones. The catalog is priced by its move. */
+/** Everything priced by stats: the old ladder. The catalog is priced by its move. */
 const catalog = Object.values(equipment).filter((item) => !ITEM_CATALOG.some((named) => named.id === item.id.split('.')[0]));
 const ACTS = [1, 2, 3, 4, 5];
 const STAT_KEYS = ['hp', 'attack', 'defense', 'intelligence', 'wisdom', 'speed', 'manaPool', 'mpRegen'] as const;

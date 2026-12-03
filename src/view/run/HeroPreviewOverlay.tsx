@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { moves } from '../../data/moves';
 import { progressionTable } from '../../data/progression';
-import { classes } from '../../data/classes';
 import { passives } from '../../data/passives';
 import { relics } from '../../data/relics';
 import type { HeroDefinition, PassiveId, StatKey } from '../../engine/content';
@@ -15,7 +14,6 @@ import { relicTeamStatModifiers } from '../../run/relics';
 import { relicTeamPassiveGrants } from '../../run/passives';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { chosenEvolutionPaths, rosterEntryTypes, formIdFor } from '../../run/progression';
-import { chosenClass } from '../../run/classes';
 import { innatePassiveIdsFor } from '../../run/innate';
 import { PowerReadout } from '../shared/StatBars';
 import { StatColumns } from '../shared/StatColumns';
@@ -72,7 +70,7 @@ interface PassiveRow {
  * Every passive the hero actually carries, attributed. Deliberately not derived from
  * `entryPassiveCounts`, which merges the sources into a bare count: the grant lists are kept
  * separate on RosterEntry precisely so a sheet can answer "where did this come from", and this is
- * the screen that asks. Order is identity-first — Class, then Evolution, then what the run handed
+ * the screen that asks. Order is identity-first — Evolution, then what the run handed
  * out — so the passives a player chose lead the page.
  */
 function passiveRows(
@@ -92,7 +90,6 @@ function passiveRows(
 
   const mastered = innatePassiveIdsFor(hero, entry) !== hero.passiveIds;
   for (const id of innatePassiveIdsFor(hero, entry) ?? []) add(id, mastered ? 'Innate · Mastered' : 'Innate');
-  if (entry.classId) add(entry.classId, 'Class');
   for (const id of entry.evolutionPassiveGrants) add(id, 'Evolution');
   for (const id of entry.bonusPassiveGrants) add(id, 'Boon');
   for (const itemId of entry.equipment) {
@@ -139,7 +136,6 @@ function ForceSourceRow({ label, grants }: { label: string; grants: RosterEntry[
  * baseline — so this sheet cannot drift from the fight.
  */
 export function HeroPreviewOverlay({ hero, entry, equipmentLookup, relicIds = [], scale, unowned = false, action, onClose }: Props) {
-  const heroClass = chosenClass(classes, entry);
   const teamStatModifiers = relicTeamStatModifiers(relicIds, relics);
   const teamPassiveGrants = relicTeamPassiveGrants(relicIds, relics);
   const passiveCounts = entryPassiveCounts(entry, equipmentLookup, teamPassiveGrants, innatePassiveIdsFor(hero, entry));
@@ -155,7 +151,7 @@ export function HeroPreviewOverlay({ hero, entry, equipmentLookup, relicIds = []
   const capacity = entry.equipment.length;
 
   const [tab, setTab] = useState<TabId>('stats');
-  const [popup, setPopup] = useState<{ kind: 'move' | 'equipment' | 'class'; id: string } | null>(null);
+  const [popup, setPopup] = useState<{ kind: 'move' | 'equipment'; id: string } | null>(null);
 
   const tabs: TabSpec<TabId>[] = [
     { id: 'stats', label: 'Overview', glyph: 'stats' },
@@ -170,12 +166,11 @@ export function HeroPreviewOverlay({ hero, entry, equipmentLookup, relicIds = []
 
   // swallowGhostClick: releasing a hold fires a synthetic click on whatever now covers the target,
   // which would reach an ancestor's onClick (possibly outside this component) and read as a dismiss.
-  function openPopup(next: { kind: 'move' | 'equipment' | 'class'; id: string }) {
+  function openPopup(next: { kind: 'move' | 'equipment'; id: string }) {
     swallowGhostClick();
     setPopup(next);
   }
 
-  const classLongPress = useLongPress(heroClass ? () => openPopup({ kind: 'class', id: heroClass.id }) : undefined);
 
   // Stops propagation on the backdrop too, so a click here never also closes the screen that
   // rendered this overlay (e.g. Manage Roster's own backdrop).
@@ -215,11 +210,6 @@ export function HeroPreviewOverlay({ hero, entry, equipmentLookup, relicIds = []
                   {path.name}
                 </span>
               ))}
-              {heroClass && (
-                <span className="evolution-badge class-badge" {...classLongPress} title="Hold to view details">
-                  <HubGlyph name="hall" /> {heroClass.name}
-                </span>
-              )}
             </>
           }
           stats={<StatColumns baseStats={hero.baseStats} totals={previewStats} grades={entryGradesFor(hero, entry)} scale={scale} withRegen compact />}
@@ -312,20 +302,9 @@ export function HeroPreviewOverlay({ hero, entry, equipmentLookup, relicIds = []
               moves[popup.id] ? (
                 <MoveDetailCard move={moves[popup.id]} caster={healCaster} />
               ) : null
-            ) : popup.kind === 'equipment' ? (
-              equipmentLookup[popup.id] ? <ItemDetailCard item={equipmentLookup[popup.id]} /> : null
-            ) : (
-              // A Class is a verb: its move at this hero's type, or its passive.
-              (() => {
-                const cls = classes[popup.id];
-                const classMove = cls?.grantsMoveId ? moves[cls.grantsMoveId] : null;
-                return classMove ? (
-                  <MoveDetailCard move={classMove} caster={healCaster} />
-                ) : (
-                  cls?.grantsPassiveId && passives[cls.grantsPassiveId] ? <PassiveDetailCard passive={passives[cls.grantsPassiveId]} /> : null
-                );
-              })()
-            )}
+            ) : equipmentLookup[popup.id] ? (
+              <ItemDetailCard item={equipmentLookup[popup.id]} />
+            ) : null}
             <div className="move-popup-hint">Tap anywhere to close</div>
           </div>
         </div>

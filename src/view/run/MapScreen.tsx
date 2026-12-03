@@ -1,5 +1,3 @@
-import { patronColor, patronOfNode } from './patronView';
-import { trustOf } from '../../run/patrons';
 import { packName, packThemeOf } from '../../run/packs';
 import { NODE_COLORS } from './mapNodes';
 import { useState, type CSSProperties } from 'react';
@@ -214,10 +212,6 @@ export function MapScreen({ run, onRunChange, onSelectNode, onSaveAndQuit, onAba
         packFor={(node) => {
           const theme = packThemeOf(run, node, rosterHeroes);
           return theme ? { name: packName(theme), color: theme.kind === 'type' ? getTypeColor(theme.type) : NODE_COLORS.packReward } : null;
-        }}
-        patronFor={(node) => {
-          const patron = patronOfNode(run, node);
-          return patron ? { id: patron.id, title: patron.title, name: patron.name, color: patronColor(patron.id), trust: trustOf(run, patron.id) } : null;
         }}
         onPreviewChange={(node) => setReading(node?.type ?? null)}
       />

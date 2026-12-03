@@ -106,8 +106,7 @@ export function powerScore(entry: RosterEntry): number {
     stats.manaPool * 0.25 +
     stats.mpRegen * 2 +
     entry.evolutionPassiveGrants.length * 8 +
-    entry.bonusPassiveGrants.length * 8 +
-    (entry.classId ? 8 : 0)
+    entry.bonusPassiveGrants.length * 8
   );
 }
 

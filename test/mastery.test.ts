@@ -37,7 +37,6 @@ import { generateMap, MAP_NODE_TYPES, REWARD_WEIGHTS } from '../src/run/map';
 import { xpForLevel } from '../src/run/growth';
 import { decodeSave, encodeSave, buildContentIndex } from '../src/run/save';
 import { equipment } from '../src/data/equipment';
-import { classes } from '../src/data/classes';
 import { relics } from '../src/data/relics';
 import { passives } from '../src/data/passives';
 import { moves } from '../src/data/moves';
@@ -129,7 +128,7 @@ test('mastery: the Lapidary has no row on the map and is never in the reward poo
 });
 
 test('mastery: pips round-trip through a save', () => {
-  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, classes, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable });
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable });
   let run = seed(['cinderKnight']);
   run = { ...run, map: generateMap(3, 1), currentNodeId: null, roster: [{ ...run.roster[0], xp: xpForLevel(4), mastery: 7 }] };
   const decoded = decodeSave(JSON.parse(JSON.stringify(encodeSave(run, 'map', 0))), index);

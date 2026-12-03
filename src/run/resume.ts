@@ -6,8 +6,6 @@
 // screen's own record of having granted died with the page and it would offer the grant again.
 
 import type { OpeningCard } from '../data/opening';
-import { patrons } from '../data/patrons';
-import { CAPSTONE_TRUST } from './patrons';
 import type { CombatState, Side } from '../engine/state';
 import type { Encounter, EncounterNodeType } from './enemyGen';
 import type { GauntletResult } from './gauntlet';
@@ -98,16 +96,6 @@ export type RunScreen =
   | { kind: 'mentorNode'; nodeId: string; seed: number; settled?: boolean }
   /** The Tutor (acts 4-5): pick a hero, and one Late move is rolled for it. */
   | { kind: 'tutorNode'; nodeId: string; seed: number; settled?: boolean }
-  /** The Academy (docs/academy.md): pick a hero, and it learns a Class. `seed` fixes the three offered. */
-  | { kind: 'academyNode'; nodeId: string; seed: number; settled?: boolean }
-  /**
-   * A patron meeting (run/patrons.ts): the Trust it raised is already on the run, so `rung` is what it
-   * pays and `stepsDone` how much of it has landed. `nodeId` is the seat, or null for the capstone,
-   * which goes on to `next` (the last Guardian's fight).
-   */
-  | { kind: 'patronNode'; nodeId: string | null; patronId: string; rung: number; seed: number; stepsDone?: number; next: RunScreen }
-  /** Two patrons owed their capstone: which one comes. */
-  | { kind: 'patronCapstone'; candidates: readonly string[]; next: RunScreen }
   /** Which event this node is gets rolled ONCE at node-select time; `seed` fixes what its options hold. */
   | { kind: 'event'; nodeId: string; eventId: string; seed: number; settled?: boolean }
   /** A hero fight's tile, entered: which enemy type to fight (run/encounters.ts heroFightTypes, fixed by the map). */
@@ -169,9 +157,6 @@ const RESUMABLE: ReadonlySet<RunScreenKind> = new Set<RunScreenKind>([
   'rest',
   'mentorNode',
   'tutorNode',
-  'academyNode',
-  'patronNode',
-  'patronCapstone',
   'event',
   'levelUp',
   'hoard',
@@ -356,7 +341,7 @@ function decodeLevelUps(value: unknown, ctx: Ctx): HeroLevelUp[] {
 
 
 const NODE_SCREENS = ['blessingShrine', 'rest', 'heroFightPick'] as const;
-const SEEDED_NODE_SCREENS = ['mentorNode', 'tutorNode', 'academyNode', 'copyNode'] as const;
+const SEEDED_NODE_SCREENS = ['mentorNode', 'tutorNode', 'copyNode'] as const;
 /** Node screens cut with the seats (docs/seats-and-copies.md §5): a run saved on one opens a Treasure in its place. */
 const CUT_NODE_SCREENS = ['manaWell', 'forge', 'leyLine', 'boonNode'] as const;
 
@@ -410,23 +395,6 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
     case 'herald':
     case 'titanBound':
       return { kind, next: next() };
-    case 'patronNode': {
-      if (typeof raw.patronId !== 'string' || !(raw.patronId in patrons)) reject('patronNode.patronId is unknown');
-      const node = raw.nodeId === null ? null : nodeId(raw.nodeId, ctx, 'patronNode.nodeId');
-      return {
-        kind,
-        nodeId: node,
-        patronId: raw.patronId,
-        rung: Math.min(int(raw.rung, 'patronNode.rung', 1), CAPSTONE_TRUST),
-        seed: int(raw.seed, 'patronNode.seed'),
-        stepsDone: raw.stepsDone === undefined ? 0 : int(raw.stepsDone, 'patronNode.stepsDone', 0),
-        next: node === null ? next() : { kind: 'map' },
-      };
-    }
-    case 'patronCapstone': {
-      if (!Array.isArray(raw.candidates) || !raw.candidates.every((id) => typeof id === 'string' && id in patrons)) reject('patronCapstone.candidates is unknown');
-      return { kind, candidates: [...(raw.candidates as string[])], next: next() };
-    }
     case 'fight': {
       if (raw.nodeType !== 'fight' && raw.nodeType !== 'elite' && raw.nodeType !== 'boss') reject('fight.nodeType is unknown');
       const reward = raw.equipmentRewardId === null || raw.equipmentRewardId === undefined ? null : itemId(raw.equipmentRewardId, ctx, 'fight.equipmentRewardId');

@@ -2,7 +2,6 @@
 // Selection is called once at node-select time, never inside a component
 // (a component-local roll rerolls on every remount — see shop.ts).
 
-import { patronMoves } from '../data/patrons';
 import type { HeroDefinition, MoveDefinition, PassiveId, StatKey } from '../engine/content';
 import {
   DEFAULT_EVENT_WEIGHT,
@@ -23,7 +22,6 @@ import { statGrantCost } from './equipment';
 import { levelAfterEncounters, levelUpEntry } from './growth';
 import { lookupOf } from './deck';
 import { signatureMoves } from '../data/signatures';
-import { classMoves } from '../data/classes';
 import { itemMoves } from '../data/itemMoves';
 
 export class RunEventError extends Error {}
@@ -63,14 +61,14 @@ export function rollRunEvent(
 }
 
 /**
- * An omitted filter means every move in the game (Wildcard) — less the two that belong to somebody:
- * a signature (one hero's identity, docs/mastery.md §5) and a Class move (the Academy's alone).
+ * An omitted filter means every move in the game (Wildcard) — less what belongs to somebody: a
+ * signature (one hero's identity, docs/mastery.md §5) and an item's move.
  */
 export function movePoolFor(filter: MovePoolFilter | undefined, moves: Record<string, MoveDefinition>): string[] {
   const needle = filter?.nameIncludes?.toLowerCase();
   return Object.values(moves)
     .filter((move) => {
-      if (signatureMoves[move.id] || classMoves[move.id] || patronMoves[move.id] || itemMoves[move.id] || move.metamorphic) return false;
+      if (signatureMoves[move.id] || itemMoves[move.id] || move.metamorphic) return false;
       if (needle && !move.name.toLowerCase().includes(needle)) return false;
       if (filter?.types && !filter.types.includes(move.type)) return false;
       if (filter?.kinds && !filter.kinds.includes(move.kind)) return false;

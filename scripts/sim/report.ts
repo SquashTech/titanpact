@@ -8,7 +8,6 @@ import { allCombatants } from '../../src/data/content';
 import { relics } from '../../src/data/relics';
 import { passives } from '../../src/data/passives';
 import { fieldEffects } from '../../src/data/fieldEffects';
-import { classes } from '../../src/data/classes';
 import { locations } from '../../src/data/locations';
 import { progressionTable } from '../../src/data/progression';
 import { moves } from '../../src/data/moves';
@@ -151,9 +150,6 @@ for (const heroId of Object.keys(heroes)) {
     }
   }
   if (hero.signatureMoveId) addRoute(hero.signatureMoveId, 'signature', heroId);
-}
-for (const cls of Object.values(classes)) {
-  if (cls.grantsMoveId) addRoute(cls.grantsMoveId, 'class', '*');
 }
 
 /** The bucket a move is reported under: its authored tier, or the route that makes it tierless. */
@@ -451,10 +447,6 @@ export function formatReport(
   out.push('  BOONS — the type-locked ones are only OFFERED to a roster that fields the type,');
   out.push('  so a low offer count there is the filter working, not a rare roll.');
   out.push(liftTable('', agg.boonChoices, (id) => passives[id]?.name ?? id, 15));
-
-  // --- Classes ---
-  out.push(heading('7. CLASSES'));
-  out.push(liftTable('', agg.classChoices, (id) => classes[id]?.name ?? id, 20));
 
   // --- Evolution paths ---
   out.push(heading('8. EVOLUTION PATHS'));

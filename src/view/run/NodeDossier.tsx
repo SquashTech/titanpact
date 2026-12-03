@@ -1,10 +1,3 @@
-import { nextRungSteps, patronColor, patronOfNode, PatronFigure, stepFact, TrustPips } from './patronView';
-import { moves } from '../../data/moves';
-import { passives } from '../../data/passives';
-import { MoveDetailCard } from '../combat/MoveDetailOverlay';
-import { healCasterForEntry } from '../shared/healCaster';
-import { PassiveReadout } from '../shared/passiveIcons';
-import { CAPSTONE_TRUST, studentOf, trustOf } from '../../run/patrons';
 import { formIdFor } from '../../run/progression';
 import { rosterHeroes } from '../../data/content';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -188,49 +181,15 @@ function EliteRules({ dressing }: { dressing: EliteDressing }) {
 }
 
 export function NodeDossier({ node, run, party, elite, name }: { node: MapNode; run: RunState; party?: readonly (readonly TypeId[])[]; elite?: EliteDressing; name?: string }) {
-  const patron = patronOfNode(run, node);
-  // A move or a passive is shown as the thing itself; every other rung keeps its ledger row.
-  const steps = patron ? nextRungSteps(run, patron) : [];
-  const shownAsCard = steps.filter((step) => step.kind === 'move' || step.kind === 'passive');
-  const dossier = patron
-    ? { about: null, facts: steps.filter((step) => !shownAsCard.includes(step)).map((step) => stepFact(step, run.actNumber)), odds: null }
-    : nodeDossier(node.type, run.actNumber, node.row);
-  const color = patron ? patronColor(patron.id) : NODE_COLORS[node.type];
+  const dossier = nodeDossier(node.type, run.actNumber, node.row);
+  const color = NODE_COLORS[node.type];
   const shown = dossier.facts.filter((fact) => fact.value !== null);
   const threats = shown.filter((fact) => fact.threat);
   const rewards = shown.filter((fact) => !fact.threat);
 
-  const studentId = patron?.hasStudent ? studentOf(run, patron.id) : null;
-  const student = studentId ? run.roster.find((r) => r.rosterId === studentId) : null;
-  const caster = student ? healCasterForEntry(rosterHeroes[student.heroId], student, run.relics) : undefined;
-
   return (
-    <div className={`node-dossier-panel${patron ? ' is-patron' : ''}`} style={{ '--node-color': color } as CSSProperties}>
-      {/* A patron is a person: the figure, the name large enough to remember, what they are and one line about them. */}
-      {patron ? (
-        <div className="patron-dossier-head">
-          <span className="patron-dossier-figure">
-            <span className="patron-dossier-pool" aria-hidden="true" />
-            <PatronFigure patronId={patron.id} />
-          </span>
-          <span className="patron-dossier-words">
-            <span className="patron-dossier-title">{patron.title}</span>
-            <strong className="patron-dossier-name">{patron.name}</strong>
-            <span className="patron-dossier-line">“{patron.lines[Math.min(trustOf(run, patron.id), CAPSTONE_TRUST - 1)]}”</span>
-            <span className="patron-dossier-trust">
-              <TrustPips trust={trustOf(run, patron.id)} />
-              {student && (
-                <span className="patron-dossier-student">
-                  <HeroPortrait heroId={student.heroId} pathId={formIdFor(student)} className="patron-dossier-student-portrait" />
-                  {rosterHeroes[student.heroId].name}
-                </span>
-              )}
-            </span>
-          </span>
-        </div>
-      ) : (
-        name ? <p className="node-dossier-about"><strong>{name}</strong></p> : dossier.about && <p className="node-dossier-about">{dossier.about}</p>
-      )}
+    <div className="node-dossier-panel" style={{ '--node-color': color } as CSSProperties}>
+      {name ? <p className="node-dossier-about"><strong>{name}</strong></p> : dossier.about && <p className="node-dossier-about">{dossier.about}</p>}
 
       {threats.map((fact) => (
         <div key={fact.label} className="node-dossier-threat" style={{ '--reward-color': FACT_COLORS[fact.glyph] } as CSSProperties}>
@@ -243,16 +202,6 @@ export function NodeDossier({ node, run, party, elite, name }: { node: MapNode; 
       {party && party.length > 0 && <PartyMatchups party={party} run={run} />}
 
       {elite && <EliteRules dressing={elite} />}
-
-      {shownAsCard.map((step, i) =>
-        step.kind === 'move' ? (
-          <div key={i} className="node-dossier-move">
-            <MoveDetailCard move={moves[step.moveId]} caster={caster} terse />
-          </div>
-        ) : step.kind === 'passive' ? (
-          <PassiveReadout key={i} passive={passives[step.passiveId]} />
-        ) : null
-      )}
 
       <div className="node-dossier-rewards">
         {rewards.map((fact) => (

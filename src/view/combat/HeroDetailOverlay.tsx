@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from 'react';
 import { moves } from '../../data/moves';
-import { classes } from '../../data/classes';
 import type { HeroDefinition, StatKey } from '../../engine/content';
 import type { Combatant, StatContext } from '../../engine/state';
 import {
@@ -20,7 +19,6 @@ import type { RosterEntry } from '../../run/state';
 import type { StatScale } from '../../run/statScale';
 import type { EquipmentDefinition } from '../../run/equipment';
 import { chosenEvolutionPaths } from '../../run/progression';
-import { chosenClass } from '../../run/classes';
 import { levelOf } from '../../run/growth';
 import { progressionTable } from '../../data/progression';
 import { StatGlyph, STAT_LABELS, STAT_ORDER, PowerReadout, hpTier, ShieldFill, ShieldLabel } from '../shared/StatBars';
@@ -60,7 +58,7 @@ interface Props {
 }
 
 type TabId = 'stats' | 'moves' | 'gear';
-type PopupRef = { kind: 'move' | 'equipment' | 'class'; id: string };
+type PopupRef = { kind: 'move' | 'equipment'; id: string };
 
 function fmtMod(n: number): string {
   if (n === 0) return '—';
@@ -107,7 +105,6 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
     STAT_ORDER.map((stat) => [stat, getEffectiveStat(hero, combatant, stat, statCtx)])
   ) as Record<StatKey, number>;
   const evolved = rosterEntry ? chosenEvolutionPaths(progressionTable, rosterEntry) : [];
-  const heroClass = rosterEntry ? chosenClass(classes, rosterEntry) : null;
   const types = effectiveTypes(hero, combatant);
   // Effective Wisdom (mid-fight buffs and field effect included), not the loadout baseline.
   const healCaster = { wisdom: effectiveTotals.wisdom, types, stats: effectiveTotals };
@@ -146,7 +143,6 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
     setPopup(next);
   }
 
-  const classLongPress = useLongPress(heroClass ? () => openPopup({ kind: 'class', id: heroClass.id }) : undefined);
 
   // A click on the backdrop closes only THIS overlay (never bubbles to the screen beneath); with the popup open it closes just the popup.
   function closeFromBackdrop(e: { stopPropagation: () => void }) {
@@ -181,11 +177,6 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
                   {path.name}
                 </span>
               ))}
-              {heroClass && (
-                <span className="evolution-badge class-badge" {...classLongPress}>
-                  <HubGlyph name="hall" /> {heroClass.name}
-                </span>
-              )}
             </>
           }
           stats={<StatColumns baseStats={hero.baseStats} totals={effectiveTotals} fightDeltas={fightModifiers} scale={scale} withRegen compact />}
@@ -342,20 +333,9 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
                   caster={healCaster}
                 />
               ) : null
-            ) : popup.kind === 'equipment' ? (
-              equipmentLookup[popup.id] ? <ItemDetailCard item={equipmentLookup[popup.id]} /> : null
-            ) : (
-              // A Class is a verb: its move at this hero's type, or its passive.
-              (() => {
-                const cls = classes[popup.id];
-                const classMove = cls?.grantsMoveId ? moves[cls.grantsMoveId] : null;
-                return classMove ? (
-                  <MoveDetailCard move={moveForHero(classMove, hero)} caster={healCaster} />
-                ) : cls?.grantsPassiveId && passives[cls.grantsPassiveId] ? (
-                  <PassiveDetailCard passive={passives[cls.grantsPassiveId]} />
-                ) : null;
-              })()
-            )}
+            ) : equipmentLookup[popup.id] ? (
+              <ItemDetailCard item={equipmentLookup[popup.id]} />
+            ) : null}
             <div className="move-popup-hint">Tap anywhere to close</div>
           </div>
         </div>

@@ -29,11 +29,15 @@ copies.
 - **The Shop's packs give everything too.** The Type pack and the Roster Pack (the Bookmark) deal
   all three copies, at `PACK_PRICE` 7 Pages against 3 a single copy.
 
-## 2. The patrons
+## 2. The patrons and Classes — DELETED
 
-Off the map: no new map lays a patron seat. Their code, content and art stay so an older save's map
-still resolves, as the cut reward nodes do. **Classes, Master Classes and the patron moves have no
-source in a new run now.** Whether they are deleted or re-homed is open.
+**2026-12-03, per user direction: the patrons and Classes are deleted.** Gone: the seven patrons, Trust,
+the Promise and the capstone, their moves, passives and Unique items, the Classes and Master Classes,
+the Academy, `RosterEntry.classId`, a Warden's Class, and the patron entrance sounds. The save went to
+v22; a v21 run that holds none of that still reads, one that does is refused. An older save's patron
+seat or Academy tile opens as a pack (`PACK_NODE_TYPES`). The patron art (`art/npc`) and the Academy
+landmark stay on disk, unused. Orphaned patron rules in `src/app/styles.css` are left for a pass when
+nobody else is editing it.
 
 ## 3. Moves come on copies
 
@@ -74,6 +78,8 @@ off the level-up report. Fire Emblem Heroes' skill inheritance is the reference,
 |---|---|---|
 | Rows 3 and 7 are patron seats, pick 1 of 2 | `patrons.md` 3 | Pack seats, pick 1 of 2, every copy in the pack taken |
 | A pack opens on three heroes and keeps one | `pages.md` §3 | A pack deals all three |
+| The patrons, Trust and the capstone | `patrons.md` | Deleted |
+| The Academy grants a Class | `academy.md`, `CLAUDE.md` "The Academy grants a CLASS" | Deleted; no Classes |
 | A schedule entry rolls a move off the level-up report | `CLAUDE.md` "Moves come from ONE faucet", `seats-and-copies.md` §2.5 | A copy of a held hero teaches one move; a level teaches only the signature |
 | A merged copy teaches every move its enemy knew | `seats-and-copies.md` §2.3 | One move a copy |
 | The reserve learns its schedule silently | `seats-and-copies.md` §2.4 | It learns only the signature |
@@ -84,3 +90,4 @@ off the level-up report. Fire Emblem Heroes' skill inheritance is the reference,
    seats' rows, `PackOpenScreen`, the Shop's packs dealing everything, How to Play's Packs page.
 2. **Moves on copies** — BUILT (2026-12-03): `copyOffer`, the arrival kit, the pill on every copy
    card, the level-up report and the reserve paying only the signature, How to Play's Levels page.
+3. **Patrons and Classes deleted** — BUILT (2026-12-03), §2.

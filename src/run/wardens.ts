@@ -12,7 +12,6 @@ import { copiesForMastery } from './mastery';
 import type { HeroDefinition, TypeId } from '../engine/content';
 import type { HeroLookup } from '../engine/state';
 import { createRng } from '../engine/rng/seededRng';
-import { classes } from '../data/classes';
 import { equipment } from '../data/equipment';
 import { ACT_ONE_LOCATION_ID, ITINERARY_POOL_IDS, locations } from '../data/locations';
 import { moves } from '../data/moves';
@@ -42,7 +41,6 @@ export interface Warden {
   pathId: string | null;
   /** Its kit at the win, in order. */
   moveIds: readonly string[];
-  classId: string | null;
   itemIds: readonly string[];
 }
 
@@ -54,9 +52,6 @@ export const WARDEN_LEVEL_BONUS = 0;
 
 /** The line a Warden takes the field under (docs/cycles.md §2). */
 export const WARDEN_ARRIVAL_LINE = 'The Titan holds them.';
-
-/** The act a Warden first holds its Class at: a Class is the first Guardian's reward. */
-export const WARDEN_CLASS_FROM_ACT = 2;
 
 /** The roster id a Warden fields under, apart from every hero and enemy id. */
 export function wardenRosterId(heroId: string): string {
@@ -117,7 +112,7 @@ export function wardensFromRun(run: RunState, heroes: HeroLookup): Warden[] {
   return band.flatMap((entry) => {
     const sealId = seats.get(entry.heroId);
     if (!sealId) return [];
-    return [{ heroId: entry.heroId, sealId, pathId: currentEvolutionPathId(entry), moveIds: [...entry.unlockedMoveIds], classId: entry.classId, itemIds: [...entry.equipment] }];
+    return [{ heroId: entry.heroId, sealId, pathId: currentEvolutionPathId(entry), moveIds: [...entry.unlockedMoveIds], itemIds: [...entry.equipment] }];
   });
 }
 
@@ -137,7 +132,7 @@ export function wardensFromRecord(record: RunRecord, heroes: HeroLookup, table: 
   return band.flatMap((hero) => {
     const sealId = seats.get(hero.heroId);
     if (!sealId) return [];
-    return [{ heroId: hero.heroId, sealId, pathId: hero.evolutionPathId, moveIds: [...heroes[hero.heroId].moveIds], classId: null, itemIds: [] }];
+    return [{ heroId: hero.heroId, sealId, pathId: hero.evolutionPathId, moveIds: [...heroes[hero.heroId].moveIds], itemIds: [] }];
   });
 }
 
@@ -182,7 +177,7 @@ function wardenKit(hero: HeroDefinition, warden: Warden, built: RosterEntry, lev
   return kit.slice(0, MOVE_CAP);
 }
 
-/** The Warden grown to this fight: its own grades to the level, then its own path, Class, kit and gear as the act allows. */
+/** The Warden grown to this fight: its own grades to the level, then its own path, kit and gear as the act allows. */
 export function buildWarden(warden: Warden, heroes: HeroLookup, table: ProgressionTable, build: WardenBuild): RosterEntry | null {
   const hero = heroes[warden.heroId];
   if (!hero) return null;
@@ -202,11 +197,6 @@ export function buildWarden(warden: Warden, heroes: HeroLookup, table: Progressi
   let entry = entryOf();
   const signature = pendingSignature(hero, entry, level);
   if (signature) entry = { ...entry, unlockedMoveIds: [...entry.unlockedMoveIds, signature] };
-  const cls = warden.classId && build.actNumber >= WARDEN_CLASS_FROM_ACT ? classes[warden.classId] : undefined;
-  if (cls) {
-    entry = { ...entry, classId: cls.id, classPassiveId: cls.grantsPassiveId ?? null };
-    if (cls.grantsMoveId) entry = { ...entry, unlockedMoveIds: [...entry.unlockedMoveIds, cls.grantsMoveId] };
-  }
 
   const kit = wardenKit(hero, warden, entry, level);
   entry = { ...entry, unlockedMoveIds: kit, offeredMoveIds: [...new Set([...entry.offeredMoveIds, ...kit])] };

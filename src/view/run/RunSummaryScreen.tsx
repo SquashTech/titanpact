@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
-import { classes } from '../../data/classes';
-import { chosenClass } from '../../run/classes';
 import { locationForAct } from '../../run/locations';
 import { type Profile } from '../../run/profile';
 import type { HeroDefinition } from '../../engine/content';
@@ -142,7 +140,6 @@ export function RunSummaryScreen({ outcome, run, profileBefore, profileAfter, on
             <HeroPickGrid count={run.roster.length}>
               {run.roster.map((entry) => {
                 const hero = rosterHeroes[entry.heroId];
-                const heroClass = chosenClass(classes, entry);
                 return (
                   <HeroPickCard
                     key={entry.rosterId}
@@ -151,8 +148,8 @@ export function RunSummaryScreen({ outcome, run, profileBefore, profileAfter, on
                     onActivate={() => inspect(entry)}
                     onPreview={() => inspect(entry)}
                     ariaLabel={`${hero.name}, level ${levelOf(entry)} — view sheet`}
-                    /* What this hero became, falling back to its Class; the card badges the level itself. */
-                    cta={evolutionName(entry) ?? (heroClass ? heroClass.name.replace('Class - ', '') : null)}
+                    /* What this hero became; the card badges the level itself. */
+                    cta={evolutionName(entry)}
                   />
                 );
               })}

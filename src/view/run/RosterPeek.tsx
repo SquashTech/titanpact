@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import { relics } from '../../data/relics';
-import { classes } from '../../data/classes';
-import { chosenClass } from '../../run/classes';
 import type { HeroDefinition } from '../../engine/content';
 import type { RosterEntry, RunState } from '../../run/state';
 import type { RelicDefinition } from '../../run/relics';
@@ -79,7 +77,6 @@ export function RosterPeek({ run, className }: Props) {
               <HeroPickGrid count={run.roster.length}>
                 {run.roster.map((entry) => {
                   const hero = rosterHeroes[entry.heroId];
-                  const heroClass = chosenClass(classes, entry);
                   const { hp, maxHp } = entryHp(hero, entry, run.relics);
                   return (
                     <HeroPickCard
@@ -90,7 +87,7 @@ export function RosterPeek({ run, className }: Props) {
                       onPreview={() => setInspecting({ hero, entry })}
                       ariaLabel={`${hero.name}, level ${levelOf(entry)} — view sheet`}
                       hp={maxHp > 0 ? hp / maxHp : 0}
-                      cta={heroClass ? heroClass.name.replace('Class - ', '') : null}
+                      cta={null}
                     />
                   );
                 })}

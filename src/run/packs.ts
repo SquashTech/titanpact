@@ -52,9 +52,12 @@ export function packSeatThemes(run: RunState, row: number, catalog: Record<strin
   return random() < 0.5 ? [role, type] : [type, role];
 }
 
+/** Tiles that open as a pack: the pack seat, and an older save's patron seat or Academy on the same rows. */
+export const PACK_NODE_TYPES: readonly MapNode['type'][] = ['packReward', 'patronSeat', 'academyReward'];
+
 /** The pack a pack-seat tile holds. */
 export function packThemeOf(run: RunState, node: MapNode, catalog: Record<string, HeroDefinition>): PackTheme | null {
-  if (node.type !== 'packReward') return null;
+  if (!PACK_NODE_TYPES.includes(node.type)) return null;
   const themes = packSeatThemes(run, node.row, catalog);
   return themes[node.col % themes.length] ?? null;
 }

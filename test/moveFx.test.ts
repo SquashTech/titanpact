@@ -22,7 +22,7 @@ test('move fx: a move on one target lands on that figure, not across the row', (
 
 test('move fx: a physical single strike is the hero itself unless it is thrown or falls', () => {
   assert.strictEqual(deliveryFor(moves.rend), 'dash');
-  assert.strictEqual(deliveryFor(moves.huntersArrow), 'shot');
+  assert.strictEqual(deliveryFor(moves.stormArrow), 'shot');
   assert.strictEqual(deliveryFor(moves.firestorm), 'wall');
   assert.strictEqual(deliveryFor(moves.rockfall), 'rain');
 });

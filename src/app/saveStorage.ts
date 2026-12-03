@@ -6,7 +6,6 @@
 // `.bak`, then main is written and `.next` removed. A read takes the first of main, `.next`, `.bak`
 // whose checksum and decode both pass, so a write cut off at any step leaves a readable run.
 
-import { classes } from '../data/classes';
 import { CHAMPION_IDS } from '../data/enemies';
 import { equipment } from '../data/equipment';
 import { allCombatants, rosterHeroes } from '../data/content';
@@ -34,7 +33,6 @@ const contentIndex = buildContentIndex({
   equipment,
   relics,
   passives,
-  classes,
   locations,
   championIds: CHAMPION_IDS,
   types: TYPES,

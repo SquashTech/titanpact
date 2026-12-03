@@ -4,7 +4,6 @@
 
 import * as assert from 'assert';
 import { test } from './harness';
-import { classes } from '../src/data/classes';
 import { allCombatants } from '../src/data/content';
 import { CHAMPION_IDS, ENDBRINGER_ID, EYE_PHASES, finaleEnemies, titanEyes } from '../src/data/enemies';
 import { equipment } from '../src/data/equipment';
@@ -39,7 +38,6 @@ const index = buildContentIndex({
   equipment,
   relics,
   passives,
-  classes,
   locations,
   championIds: CHAMPION_IDS,
   types: TYPES,
@@ -118,7 +116,6 @@ test('resume: every resumable kind round trips, nested chains included', () => {
     { kind: 'reward', nodeId, nodeType: 'equipmentReward', seed: 11, taken: [0] },
     { kind: 'mentorNode', nodeId, seed: 2 },
     { kind: 'tutorNode', nodeId, seed: 3, settled: true },
-    { kind: 'academyNode', nodeId, seed: 5 },
     { kind: 'event', nodeId, eventId: Object.keys(runEvents)[0], seed: 4 },
     { kind: 'levelUp', report: [], seed: 8, asking: { kind: 'overflow', rosterId: 'rime-1', queue: [heroes.rime.moveIds[0]], eyebrow: 'e' }, next: map },
     { kind: 'rest', nodeId },

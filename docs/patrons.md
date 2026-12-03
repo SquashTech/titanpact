@@ -1,7 +1,7 @@
 # Patrons
 
-> **Off the map 2026-12-03, per user direction:** pack seats took both rows (`docs/packs.md`). No new
-> map lays a patron seat; this module stays for an older save's map.
+> **DELETED 2026-12-03, per user direction** (`docs/packs.md` §2): pack seats took both rows, and the
+> patrons' code and content are gone. This doc is history.
 
 **Decided 2026-10-13, revised 2026-10-15, per user direction. Phase 1 BUILT 2026-10-15** (see "Built"). The Mentor's seat and the
 Academy's seat stop being forced single tiles and become **patron seats**: two patrons offered, one

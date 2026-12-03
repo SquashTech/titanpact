@@ -7,7 +7,6 @@ import { NODE_COLORS, NODE_LABELS, NODE_NAMES, NODE_TIERS } from './mapNodes';
 import { nodeFactsLine } from './nodeFacts';
 import { mapNodeArt, mapNodeIcon } from './mapNodeArt';
 import { landmarkKind, MapLandmarkFace, TITAN_LIGHT, type LandmarkKind } from './mapLandmarks';
-import { PatronEntrance, PatronFigure, TrustPips, patronEntranceSfx, patronPose } from './patronView';
 import { MapPreview } from './MapPreview';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { getTypeColor } from '../combat/typeColors';
@@ -24,15 +23,6 @@ import './mapRoad.css';
 export interface PackTile {
   name: string;
   color: string;
-}
-
-/** What a patron seat shows. */
-export interface PatronTile {
-  id: string;
-  title: string;
-  name: string;
-  color: string;
-  trust: number;
 }
 
 // The act as one road up the screen (docs/road-map.md): the Guardian at the top on the painting,
@@ -68,14 +58,6 @@ interface Stop {
 
 /** The node the last road was drawn at, so arriving somewhere new walks the view up from it. */
 let lastShownAt: { key: string; scrollTop: number } | null = null;
-
-/** The stop whose patrons last made their entrance, so a trip to the Roster sheet does not replay it. */
-let enteredAt: string | null = null;
-
-// A patron's entrance runs this long (patronView ENTRANCES); two on one row start this far apart, after the road has scrolled.
-const ENTRANCE_MS = 1580;
-const PATRON_STAGGER_MS = 910;
-const ENTRANCE_START_MS = 450;
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -153,7 +135,6 @@ export function MapRoad({
   onSelectNode,
   renderDossier,
   onPreviewChange,
-  patronFor,
   packFor,
   fightTypeFor,
 }: {
@@ -173,7 +154,6 @@ export function MapRoad({
   onSelectNode: (nodeId: string) => void;
   renderDossier: (node: MapNode) => ReactNode;
   onPreviewChange?: (node: MapNode | null) => void;
-  patronFor?: (node: MapNode) => PatronTile | null;
   packFor?: (node: MapNode) => PackTile | null;
   /** A hero fight tile's enemy type: the tile wears it, so the type is picked on the map. */
   fightTypeFor?: (node: MapNode) => TypeId | null;
@@ -259,28 +239,6 @@ export function MapRoad({
   const stopRefs = useRef(new Map<string, HTMLButtonElement>());
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-
-  // Patrons reached on this stop make their entrance once, one after the other, each with its sound.
-  const patronIds = choiceIds.filter((id) => patronFor?.(map.nodes[id]));
-  const [entering, setEntering] = useState(false);
-  useEffect(() => {
-    const key = `${map.seed}:${actNumber}:${currentNodeId ?? 'camp'}`;
-    if (!patronIds.length || enteredAt === key) return;
-    enteredAt = key;
-    if (prefersReducedMotion()) return;
-    setEntering(true);
-    const own: number[] = [];
-    patronIds.forEach((id, i) => {
-      const sfx = patronEntranceSfx(patronFor!(map.nodes[id])!.id);
-      if (sfx) own.push(window.setTimeout(() => playSfx(sfx), ENTRANCE_START_MS + i * PATRON_STAGGER_MS));
-    });
-    own.push(window.setTimeout(() => setEntering(false), ENTRANCE_START_MS + (patronIds.length - 1) * PATRON_STAGGER_MS + ENTRANCE_MS));
-    return () => {
-      own.forEach(clearTimeout);
-      if (enteredAt === key) enteredAt = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [choiceKey]);
 
   // Opened on where you stand; arriving somewhere new walks the view up from the last stop.
   const scroller = useRef<HTMLDivElement>(null);
@@ -381,11 +339,9 @@ export function MapRoad({
               stop={s}
               guardianId={guardianId}
               actNumber={actNumber}
-              patron={s.state === 'next' ? patronFor?.(map.nodes[s.id]) : null}
               pack={packFor?.(map.nodes[s.id]) ?? null}
               fightType={fightTypeFor?.(map.nodes[s.id]) ?? null}
               previewed={previewId === s.id}
-              entering={entering ? ENTRANCE_START_MS + Math.max(0, patronIds.indexOf(s.id)) * PATRON_STAGGER_MS : undefined}
               opening={opening?.id === s.id}
               onTap={() => tap(s.id)}
               hint={actNumber === 1 && !currentNodeId && choiceIds.length === 1 ? 'Tap to begin' : undefined}
@@ -423,8 +379,8 @@ export function MapRoad({
               return el ? [{ id, el }] : [];
             })}
             previewId={previewId}
-            color={patronFor?.(map.nodes[previewId])?.color ?? packFor?.(map.nodes[previewId])?.color ?? tintOf(fightTypeFor?.(map.nodes[previewId])) ?? NODE_COLORS[map.nodes[previewId].type]}
-            label={patronFor?.(map.nodes[previewId])?.name ?? packFor?.(map.nodes[previewId])?.name ?? fightTypeFor?.(map.nodes[previewId]) ?? NODE_LABELS[map.nodes[previewId].type]}
+            color={packFor?.(map.nodes[previewId])?.color ?? tintOf(fightTypeFor?.(map.nodes[previewId])) ?? NODE_COLORS[map.nodes[previewId].type]}
+            label={packFor?.(map.nodes[previewId])?.name ?? fightTypeFor?.(map.nodes[previewId]) ?? NODE_LABELS[map.nodes[previewId].type]}
             onTap={tap}
             onBack={() => setPreviewId(null)}
             onGo={() => go(previewId)}
@@ -442,11 +398,9 @@ function RoadStop({
   stop,
   guardianId,
   actNumber,
-  patron,
   pack,
   fightType,
   previewed,
-  entering,
   opening,
   hint,
   onTap,
@@ -455,12 +409,9 @@ function RoadStop({
   stop: Stop;
   guardianId: string | null;
   actNumber: number;
-  patron?: PatronTile | null;
   pack?: PackTile | null;
   fightType: TypeId | null;
   previewed: boolean;
-  /** Making its patron's entrance, starting this many ms in. */
-  entering?: number;
   opening: boolean;
   hint?: string;
   onTap: () => void;
@@ -471,19 +422,18 @@ function RoadStop({
   const hidden = state === 'ahead' && NODE_TIERS[type] === 'reward';
   const live = state === 'next';
   const icon = mapNodeIcon(type) ?? mapNodeArt(type);
-  const label = patron ? `${patron.name}, ${patron.title}` : nodeFactsLine(NODE_NAMES[type], type, actNumber);
-  const style = { '--node-color': patron?.color ?? pack?.color ?? tintOf(fightType) ?? NODE_COLORS[type], '--land-delay': `${entering ?? 0}ms` } as CSSProperties;
+  const label = nodeFactsLine(NODE_NAMES[type], type, actNumber);
+  const style = { '--node-color': pack?.color ?? tintOf(fightType) ?? NODE_COLORS[type] } as CSSProperties;
   return (
     <button
       type="button"
-      className={`road-stop is-${state} type-${type}${landmark ? ` is-landmark is-${landmark}` : ''}${patron ? ' is-patron' : ''}${fightType ? ' is-typed' : ''}${previewed ? ' is-previewed' : ''}${patron && entering !== undefined ? ' is-entering' : ''}${patron && patronPose(patron.id) ? ' has-pose' : ''}${opening ? ' is-opening' : ''}`}
+      className={`road-stop is-${state} type-${type}${landmark ? ` is-landmark is-${landmark}` : ''}${fightType ? ' is-typed' : ''}${previewed ? ' is-previewed' : ''}${opening ? ' is-opening' : ''}`}
       style={style}
       ref={measureRef}
       aria-label={fightType ? `${fightType} heroes` : pack && live ? `${pack.name} pack` : live ? label : NODE_NAMES[type]}
       aria-disabled={!live}
       tabIndex={live ? 0 : -1}
       data-sfx="none"
-      data-patron={patron?.id}
       onClick={onTap}
     >
       {landmark && !hidden ? (
@@ -494,12 +444,6 @@ function RoadStop({
         <span className="road-disc">
           {hidden ? (
             <span className="road-unknown">?</span>
-          ) : patron ? (
-            <>
-              <PatronEntrance patronId={patron.id} />
-              <PatronFigure patronId={patron.id} className="road-patron" />
-              <TrustPips trust={patron.trust} className="road-trust" />
-            </>
           ) : fightType ? (
             <ElementGlyph type={fightType} className="road-type-glyph" />
           ) : icon ? (
@@ -512,7 +456,7 @@ function RoadStop({
       {state === 'done' && <span className="road-check" aria-hidden="true">✓</span>}
       {(live || type === 'boss') && (
         <span className="road-label" aria-hidden="true">
-          {patron ? patron.name : pack?.name ?? fightType ?? NODE_LABELS[type]}
+          {pack?.name ?? fightType ?? NODE_LABELS[type]}
         </span>
       )}
       {hint && live && !opening && <span className="road-hint" aria-hidden="true">{hint}</span>}

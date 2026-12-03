@@ -2,7 +2,6 @@
 
 import * as assert from 'assert';
 import { test } from './harness';
-import { classes } from '../src/data/classes';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { equipment } from '../src/data/equipment';
 import { heroes } from '../src/data/heroes';
@@ -122,7 +121,7 @@ test('reserve: moves are edited wherever a hero sits, and a mend reaches the res
 });
 
 test('reserve: it survives a save, and a file written before it reads an empty one', () => {
-  const index = buildContentIndex({ heroes, moves, equipment, relics, passives, classes, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable });
+  const index = buildContentIndex({ heroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable });
   const run = { ...party(['crimson']), map: generateMap(9, 1), locationIds: Object.keys(locations).slice(0, 5) };
   const raw = JSON.parse(JSON.stringify(encodeSave(run, 'map')));
   const result = decodeSave(raw, index);

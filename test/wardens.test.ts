@@ -6,7 +6,6 @@ import { test } from './harness';
 import { heroes } from '../src/data/heroes';
 import { enemies } from '../src/data/enemies';
 import { allCombatants } from '../src/data/content';
-import { classes } from '../src/data/classes';
 import { locations } from '../src/data/locations';
 import { moves } from '../src/data/moves';
 import { progressionTable } from '../src/data/progression';
@@ -19,7 +18,6 @@ import { equipItem } from '../src/run/equipment';
 import { MOVE_CAP } from '../src/run/progression';
 import {
   SEAL_IDS,
-  WARDEN_CLASS_FROM_ACT,
   buildWarden,
   isWarden,
   isWardenCombatant,
@@ -34,7 +32,6 @@ import {
 
 const BAND = ['valor', 'packAlpha', 'crimson', 'tidecaller', 'rime', 'cinderKnight'].filter((id) => heroes[id]);
 const valorPath = progressionTable.evolutions.valor[0].paths[0].id;
-const classId = Object.keys(classes)[0];
 
 function wonRun(): RunState {
   let run = createRunState();
@@ -42,7 +39,7 @@ function wonRun(): RunState {
   return {
     ...run,
     roster: run.roster.map((r) =>
-      r.heroId === 'valor' ? { ...r, chosenPathIds: [valorPath], classId, equipment: equipItem(r.equipment, 'dagger.common') } : r
+      r.heroId === 'valor' ? { ...r, chosenPathIds: [valorPath], equipment: equipItem(r.equipment, 'dagger.common') } : r
     ),
   };
 }
@@ -69,12 +66,11 @@ test('wardens: six heroes take the six base seals, one each, the best fit for th
   assert.strictEqual(fire.get('w'), 'stormCoast');
 });
 
-test('wardens: the band is the run as it won — path, kit, Class and gear — and only the first win keeps one', () => {
+test('wardens: the band is the run as it won — path, kit and gear — and only the first win keeps one', () => {
   const band = wardensFromRun(wonRun(), heroes);
   assert.strictEqual(band.length, BAND.length);
   const valor = band.find((w) => w.heroId === 'valor')!;
   assert.strictEqual(valor.pathId, valorPath);
-  assert.strictEqual(valor.classId, classId);
   assert.deepStrictEqual(valor.itemIds, ['dagger.common']);
   assert.deepStrictEqual(valor.moveIds, heroes.valor.moveIds);
 
@@ -110,7 +106,7 @@ test('wardens: they survive the profile, and a win from before them is read off 
   assert.strictEqual(withBackfilledWardens(recordRunEnded(createProfile(), end(2), 1), heroes, progressionTable).wardens.length, 0, 'only a Cycle I win seats a band');
 });
 
-test('wardens: a Warden is grown to the fight — its level, its kit as far as the level has opened, its Class from Act 2, gear as the act allows', () => {
+test('wardens: a Warden is grown to the fight — its level, its kit as far as the level has opened, gear as the act allows', () => {
   const band = wardensFromRun(wonRun(), heroes);
   const valor = band.find((w) => w.heroId === 'valor')!;
   const lateMove = Object.keys(moves).find((id) => moves[id].tier === 'late')!;
@@ -120,7 +116,6 @@ test('wardens: a Warden is grown to the fight — its level, its kit as far as t
   assert.ok(isWarden(early));
   assert.ok(!early.unlockedMoveIds.includes(lateMove), 'a Late move waits for the Late band');
   assert.ok(early.unlockedMoveIds.length > 0 && early.unlockedMoveIds.length <= MOVE_CAP);
-  assert.strictEqual(early.classId, null, 'no Class before the first Guardian has fallen');
   assert.strictEqual(early.chosenPathIds.length, 0, 'no Evolution below the pips');
   assert.deepStrictEqual(early.equipment, [], 'bare where the act’s enemies are');
 
@@ -128,7 +123,6 @@ test('wardens: a Warden is grown to the fight — its level, its kit as far as t
   const late = buildWarden(warden, allCombatants, progressionTable, { level: 24, mastery: 6, actNumber: 4, loadout: gear, seed: 7 })!;
   assert.ok(late.unlockedMoveIds.includes(lateMove), 'its own Late move, once Late has opened');
   assert.ok(late.unlockedMoveIds.length <= MOVE_CAP);
-  assert.strictEqual(late.classId, classId, `its Class from Act ${WARDEN_CLASS_FROM_ACT}`);
   assert.deepStrictEqual(late.chosenPathIds, [valorPath], 'its own path, at the pips');
   assert.deepStrictEqual(late.equipment, ['dagger.common']);
 });

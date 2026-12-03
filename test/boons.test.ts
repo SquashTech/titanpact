@@ -4,7 +4,6 @@ import { TYPES } from '../src/data/typechart';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { passives, boonPassives, fieldHeraldPassiveFor, typeDamagePassiveFor, TYPE_DAMAGE_BONUS, TYPE_DAMAGE_PASSIVE_TYPES } from '../src/data/passives';
-import { classPassives } from '../src/data/classes';
 import { progressionTable } from '../src/data/progression';
 import { BOON_OFFER_COUNT, boonMoveCount, boonMoveType, boonPool, pickBoonOffers, rosterTypes } from '../src/run/boons';
 import { createRunState, createRosterEntry, addRosterEntry } from '../src/run/state';
@@ -45,14 +44,13 @@ test('boons: every type-locked Boon names a type some hero actually fields', () 
   }
 });
 
-test('boons: the generic pool is roster-agnostic — no Evolution passive and no Class in it', () => {
+test('boons: the generic pool is roster-agnostic — no Evolution passive in it', () => {
   const evolutionGranted = new Set<string>();
   for (const nodes of Object.values(progressionTable.evolutions)) {
     for (const node of nodes) for (const path of node.paths) for (const id of path.grantsPassiveIds ?? []) evolutionGranted.add(id);
   }
   for (const id of Object.keys(boonPassives)) {
     assert.ok(!evolutionGranted.has(id), `${id} is an Evolution path's identity and must not be a Boon`);
-    assert.ok(!classPassives[id], `${id} is a Class's verb and belongs to the Academy alone`);
     assert.ok(passives[id], `${id} is missing from the passive catalog`);
   }
 });

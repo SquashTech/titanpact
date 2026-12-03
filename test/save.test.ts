@@ -1,6 +1,5 @@
 import * as assert from 'assert';
 import { test } from './harness';
-import { classes } from '../src/data/classes';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { equipment } from '../src/data/equipment';
 import { heroes } from '../src/data/heroes';
@@ -22,7 +21,6 @@ const index = buildContentIndex({
   equipment,
   relics,
   passives,
-  classes,
   locations,
   championIds: CHAMPION_IDS,
   types: TYPES,
@@ -126,7 +124,6 @@ test('save: content the build no longer ships is refused, never silently dropped
   assert.ok(rejectionOf((raw) => raw.run.relics.push('relicThatWasCut')).includes('relicThatWasCut'));
   assert.ok(rejectionOf((raw) => raw.run.roster[0].bonusPassiveGrants.push('passiveThatWasCut')).includes('passiveThatWasCut'));
   assert.ok(rejectionOf((raw) => raw.run.roster[0].chosenPathIds.push('pathThatWasCut')).includes('pathThatWasCut'));
-  assert.ok(rejectionOf((raw) => (raw.run.roster[0].classId = 'classThatWasCut')).includes('classThatWasCut'));
   assert.ok(rejectionOf((raw) => (raw.run.roster[0].evolutionTypeGraft = 'Plasma')).includes('Plasma'));
   assert.ok(rejectionOf((raw) => raw.run.locationIds.push('placeThatWasCut')).includes('placeThatWasCut'));
 });
@@ -226,23 +223,3 @@ test('save: the run keeps the deck it was sealed with, an old file reads as none
   assert.deepStrictEqual(pruned.ok && pruned.save.run.deck, ['valor']);
 });
 
-test('save: patron Trust, students, the Promise and the seat offers survive a round trip; an old file starts from none', () => {
-  const run: RunState = {
-    ...sampleRun(),
-    patrons: {
-      trust: { swordsman: 2, headmaster: 1 },
-      students: { swordsman: sampleRun().roster[0].rosterId },
-      promise: { patronId: 'swordsman', seats: [2, 4, 7] },
-      offers: { 0: ['swordsman', 'archmage'], 1: ['headmaster', 'swordsman'] },
-      taken: { 0: 'swordsman', 1: 'headmaster' },
-    },
-  };
-  const result = roundTrip(run);
-  assert.ok(result.ok, result.ok ? '' : result.reason);
-  assert.deepStrictEqual(result.save.run.patrons, run.patrons);
-  const old: any = JSON.parse(JSON.stringify(encodeSave(sampleRun(), 'map')));
-  delete old.run.patrons;
-  const decoded = decodeSave(old, index);
-  assert.ok(decoded.ok);
-  assert.deepStrictEqual(decoded.save.run.patrons, { trust: {}, students: {}, promise: null, offers: {}, taken: {} });
-});

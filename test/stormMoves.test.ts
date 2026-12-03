@@ -116,14 +116,14 @@ test('storm: Rising Static gives both allies a Charge back on every spent move a
     ...state,
     combatants: {
       ...state.combatants,
-      a1: { ...state.combatants.a1, chargesSpent: { feint: 2 } },
+      a1: { ...state.combatants.a1, chargesSpent: { blind: 2 } },
       a2: { ...state.combatants.a2, chargesSpent: { stormArrow: 3, pinningShot: 1 } },
     },
   };
   const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'risingStatic', declaredTarget: null }];
   const { state: next, events } = resolveRound(state, actions, config);
 
-  assert.deepStrictEqual(next.combatants.a1.chargesSpent, { feint: 1 });
+  assert.deepStrictEqual(next.combatants.a1.chargesSpent, { blind: 1 });
   assert.deepStrictEqual(next.combatants.a2.chargesSpent, { stormArrow: 2, pinningShot: 0 });
   assert.strictEqual(events.filter((e) => e.type === 'ChargeRestored').length, 3, 'one event a move');
   assert.ok(['a1', 'a2'].every((id) => !next.combatants[id].statModifiers.speed), 'no Speed any more');

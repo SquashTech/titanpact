@@ -24,7 +24,6 @@ import { passives } from '../src/data/passives';
 import { statuses } from '../src/data/statuses';
 import { equipment } from '../src/data/equipment';
 import { relics } from '../src/data/relics';
-import { classes } from '../src/data/classes';
 import { progressionTable } from '../src/data/progression';
 import { TYPES } from '../src/data/typechart';
 import { COMBAT_BUDGET_STATS, statBudgetCost, statBudgetTotal } from '../src/run/statBudget';
@@ -76,7 +75,6 @@ test('titanspawn: no spawn shares a name with any other content, and no id with 
   claim(statuses, 'status');
   claim(equipment, 'equipment');
   claim(relics, 'relic');
-  claim(classes, 'class');
   for (const node of Object.values(progressionTable.evolutions).flat()) {
     for (const path of node.paths) taken.set(path.name.toLowerCase(), 'evolution path');
   }

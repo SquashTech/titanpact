@@ -1,12 +1,11 @@
 // The item lookup. What drops is the named catalog (data/itemCatalog.ts). The older family ladder
 // (16 families × 5 tiers × 14 enchants, docs/equipment.md) stays in the lookup only: an old save's
-// seats, the Trials teambuilder and the patrons still name its ids.
+// seats and the Trials teambuilder still name its ids.
 
 import type { StatKey, StatLine, TypeId } from '../engine/content';
 import { ITEM_CATALOG } from './itemCatalog';
 import { itemMoves } from './itemMoves';
 import type { EquipmentDefinition, EquipmentFamilyId, EnchantmentId } from '../run/equipment';
-import { patronUniques } from './patrons';
 import {
   ENCHANTMENTS,
   ENCHANTMENT_IDS,
@@ -150,7 +149,7 @@ function enchantedVariants(item: EquipmentDefinition): Record<string, EquipmentD
 }
 
 const enchanted: Record<string, EquipmentDefinition> = {};
-for (const item of [...Object.values(baseEquipment), ...Object.values(uniqueEquipment), ...Object.values(patronUniques)]) {
+for (const item of [...Object.values(baseEquipment), ...Object.values(uniqueEquipment)]) {
   Object.assign(enchanted, enchantedVariants(item));
 }
 
@@ -160,8 +159,6 @@ for (const item of [...Object.values(baseEquipment), ...Object.values(uniqueEqui
 export const equipment: Record<string, EquipmentDefinition> = {
   ...baseEquipment,
   ...Object.fromEntries(ITEM_CATALOG.map((item) => [item.id, item])),
-  // A patron's capstone (data/patrons.ts): in the lookup, never in a drop.
-  ...patronUniques,
   ...enchanted,
 };
 

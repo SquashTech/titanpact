@@ -3,7 +3,6 @@
 
 import * as assert from 'assert';
 import { test } from './harness';
-import { classes } from '../src/data/classes';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { equipment } from '../src/data/equipment';
 import { heroes } from '../src/data/heroes';
@@ -106,7 +105,7 @@ test('werewolf: the Turn at a full kit needs a move named or declined; a held La
 });
 
 test('werewolf: the mark and the Turn survive a save round trip, and a save from before curses reads uncursed', () => {
-  const index = buildContentIndex({ heroes, moves, equipment, relics, passives, classes, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable });
+  const index = buildContentIndex({ heroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable });
   let run = applyCurse(seed('cinderKnight', heroes.cinderKnight.moveIds, WOLF.turnAt), 'cinderKnight', 'werewolf');
   run = { ...run, map: generateMap(1, 1), locationIds: Object.keys(locations).slice(0, 1) };
   const raw = JSON.parse(JSON.stringify(encodeSave(run, 'map')));

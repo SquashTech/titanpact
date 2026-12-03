@@ -415,7 +415,6 @@ function decodeWardens(value: unknown, knownHeroIds?: ReadonlySet<string>, known
       sealId: raw.sealId,
       pathId,
       moveIds: stringList(raw.moveIds),
-      classId: typeof raw.classId === 'string' && raw.classId.length > 0 ? raw.classId : null,
       itemIds: stringList(raw.itemIds),
     });
   }

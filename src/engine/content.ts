@@ -684,8 +684,7 @@ export interface MoveDefinition {
   switchesUserOut?: boolean;
   /**
    * The move wears the USER's innate primary type instead of its authored one — STAB guaranteed,
-   * the type chart read against the user's element, the tile coloured to match (Class moves,
-   * data/classes.ts). `type` is then only the fallback with no user in hand. Resolved once, at the
+   * the type chart read against the user's element, the tile coloured to match. `type` is then only the fallback with no user in hand. Resolved once, at the
    * edge, by state.ts moveForHero; engine and view both read the resolved move, never this flag.
    */
   typeFollowsUser?: boolean;

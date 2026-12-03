@@ -5,7 +5,6 @@ import { getTypeColor } from '../combat/typeColors';
 import mentorArt from '../../../art/map-nodes/landmarks/mentor.svg';
 import tutorArt from '../../../art/map-nodes/landmarks/tutor.svg';
 import lapidaryArt from '../../../art/map-nodes/landmarks/lapidary.svg';
-import academyArt from '../../../art/map-nodes/landmarks/academy.svg';
 import campArt from '../../../art/map-nodes/landmarks/camp.svg';
 import towerArt from '../../../art/map-nodes/landmarks/guardianTower.svg';
 import titanStoneArt from '../../../art/map-nodes/landmarks/titanStone.svg';
@@ -30,7 +29,6 @@ const KIND: Partial<Record<MapNodeType, LandmarkKind>> = {
   mentorReward: 'npc',
   tutorReward: 'npc',
   scribeReward: 'npc',
-  academyReward: 'building',
   shop: 'building',
   boss: 'tower',
   finale: 'titanGate',
@@ -44,7 +42,6 @@ const NPC_ART: Partial<Record<MapNodeType, string>> = {
 
 /** A building's own sprite; the Camp's when a type has none. */
 const BUILDING_ART: Partial<Record<MapNodeType, string>> = {
-  academyReward: academyArt,
 };
 
 /**
