@@ -16,7 +16,7 @@ import { enemies, finaleEnemies, ENDBRINGER_ID, titanEyes, EYE_PHASES } from '..
 import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter } from '../../src/run/encounters';
 import { TYPES } from '../../src/data/typechart';
 import { grantPages, pagesForFight } from '../../src/run/pages';
-import { COPY_NODE_COPIES, copyNodeHeroId, copyOffer, takeCopies } from '../../src/run/copies';
+import { COPY_NODE_COPIES, FIGHT_COPIES, SHOP_COPIES, copyNodeHeroId, copyOffer, takeCopies } from '../../src/run/copies';
 import { wardensFromRun, type Warden } from '../../src/run/wardens';
 import { allCombatants } from '../../src/data/content';
 import { chooseMvp, mvpLedgersFromEvents } from '../../src/run/mvp';
@@ -24,7 +24,7 @@ import { statuses } from '../../src/data/statuses';
 import type { CombatEvent } from '../../src/engine/events';
 import { effectiveManaCost, getMaxMana, type CombatState } from '../../src/engine/state';
 import { canAfford, markBought, openShop, rerollPrice, rerollShop, warePrice, wareTheme, COPY_PRICE, type ShopStock, type ShopWare } from '../../src/run/shop';
-import { PACK_NODE_TYPES, packHeroIds, packThemeOf } from '../../src/run/packs';
+import { PACK_NODE_TYPES, PACK_SPLIT, packHeroIds, packThemeOf } from '../../src/run/packs';
 import { spendPages } from '../../src/run/pages';
 import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../src/run/treasure';
 import { COPIES_FOR_MASTERY, anyMasteryEligible } from '../../src/run/mastery';
@@ -40,7 +40,6 @@ import { actOneLocationFor, locationForAct, locationPool, seatNextLocation } fro
 import { locations } from '../../src/data/locations';
 import { championLoadoutFor, encounterScaling } from '../../src/run/difficulty';
 import { MAX_XP, MVP_XP_SHARE, encounterXpKind, grantEncounterLevels, grantXp, levelOf, MAX_LEVEL, xpForEncounter } from '../../src/run/growth';
-import { learnReserveMoves } from '../../src/run/reserve';
 import { libraryRows } from '../../src/run/deck';
 import { generateFinaleEncounter, type Encounter, type EncounterNodeType } from '../../src/run/enemyGen';
 import { pickSquad, requiredSquadSize, STANDARD_SQUAD_SIZE, type Squad } from '../../src/run/squad';
@@ -382,7 +381,7 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
       run = grantPages({ ...run, encountersWon: run.encountersWon + 1 }, pagesForFight(node.type));
       // Automatic and roster-wide, benched heroes included (src/run/growth.ts); the payoffs are the
       // schedule (docs/xp-overhaul.md §4). The report itself is on the fight result, not a screen.
-      run = learnReserveMoves(grantEncounterLevels(run, rosterHeroes, rng, encounterXpKind(node.type)), rosterHeroes);
+      run = grantEncounterLevels(run, rosterHeroes, rng, encounterXpKind(node.type));
       if (node.type === 'skirmish') run = takeSimCopy(run, outcome.defeatedRoster, rng, record);
       run = paySchedule(run, rng, record);
       record.encountersWon = run.encountersWon;
@@ -697,19 +696,20 @@ function takeSimCopy(run: RunState, defeated: readonly RosterEntry[], rng: Rng, 
   record.recruitsBySource.copy = (record.recruitsBySource.copy ?? 0) + 1;
   tally(record, run.actNumber, 'copyPick');
   ledger(record, run.actNumber, held[0] ? 'copy:held' : 'copy:new', 1);
-  const offer = copyOffer(run, heroes[chosen.heroId], 1, rng, [...chosen.unlockedMoveIds, ...chosen.spareMoveIds]);
-  const landed = takeCopies(run, heroes[chosen.heroId], offer.moveIds, 1, freshRosterId(run, chosen.heroId), rng).run;
+  const offer = copyOffer(run, heroes[chosen.heroId], FIGHT_COPIES, rng, [...chosen.unlockedMoveIds, ...chosen.spareMoveIds]);
+  const landed = takeCopies(run, heroes[chosen.heroId], offer.moveIds, FIGHT_COPIES, freshRosterId(run, chosen.heroId), rng).run;
   return payCopies(seatBestFromReserve(landed), rng, record);
 }
 
 /** A pack, or a Shop copy: every hero in it takes a copy, one after another. */
-function takeEveryCopy(run: RunState, heroIds: readonly string[], rng: Rng, record: RunRecord, act: number, source = 'copy'): RunState {
+function takeEveryCopy(run: RunState, heroIds: readonly string[], rng: Rng, record: RunRecord, act: number, source = 'copy', split: readonly number[] = PACK_SPLIT): RunState {
   let next = run;
-  for (const heroId of heroIds) {
+  for (const [i, heroId] of heroIds.entries()) {
+    const count = split[i] ?? 1;
     if (!heroes[heroId]) continue;
     ledger(record, act, heldEntries(next).some((r) => r.heroId === heroId) ? `${source}:held` : `${source}:new`, 1);
-    const offer = copyOffer(next, heroes[heroId], 1, rng);
-    next = payCopies(seatBestFromReserve(takeCopies(next, heroes[heroId], offer.moveIds, 1, freshRosterId(next, heroId), rng).run), rng, record);
+    const offer = copyOffer(next, heroes[heroId], count, rng);
+    next = payCopies(seatBestFromReserve(takeCopies(next, heroes[heroId], offer.moveIds, count, freshRosterId(next, heroId), rng).run), rng, record);
   }
   return next;
 }
@@ -968,7 +968,7 @@ function resolveShop(run: RunState, rng: Rng, record: RunRecord): RunState {
       if (best.ware.kind === 'item') next = resolveDrop(next, best.ware.itemId, record, act, 'shop');
       else {
         const ids = best.ware.kind === 'copy' ? [best.ware.heroId] : packHeroIds(wareTheme(best.ware), next, heroes, rng);
-        next = takeEveryCopy(next, ids, rng, record, act);
+        next = takeEveryCopy(next, ids, rng, record, act, 'copy', best.ware.kind === 'copy' ? [SHOP_COPIES] : PACK_SPLIT);
       }
       continue;
     }

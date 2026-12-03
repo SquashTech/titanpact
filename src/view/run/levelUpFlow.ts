@@ -3,7 +3,7 @@ import { rosterHeroes as heroes } from '../../data/content';
 import { progressionTable } from '../../data/progression';
 import type { RunState } from '../../run/state';
 import type { LevelUpQuestion } from '../../run/resume';
-import { MOVE_CAP, availableEvolution, grantOfferedMove, pendingSignature, swapMove } from '../../run/progression';
+import { availableEvolution, swapMove } from '../../run/progression';
 import { curseTurnOwed } from '../../run/curse';
 import { useMasteryFlow, type MasteryFlow } from './masteryFlow';
 
@@ -49,11 +49,9 @@ export interface LevelUpFlow extends MasteryFlow {
 export function levelPayoffOwed(run: RunState, rosterId: string): boolean {
   const entry = run.roster.find((r) => r.rosterId === rosterId);
   if (!entry) return false;
-  const hero = heroes[entry.heroId];
   if (curseTurnOwed(entry)) return true;
   const node = availableEvolution(progressionTable, entry);
-  if (node && node.paths.length > 0) return true;
-  return pendingSignature(hero, entry) !== null;
+  return !!node && node.paths.length > 0;
 }
 
 /**
@@ -98,26 +96,12 @@ export function useLevelUpFlow(run: RunState, onRunChange: (next: RunState) => v
     setSignatureState(next);
     memory.onAsking(next && !next.learned ? { kind: 'signature', rosterId: next.rosterId, moveId: next.moveId } : null);
   }
-  /** The signature, learned as an offer is. */
-  function raiseSignature(rosterId: string, moveId: string) {
-    const current = run.roster.find((r) => r.rosterId === rosterId)!;
-    const learned = current.unlockedMoveIds.length < MOVE_CAP;
-    onRunChange(grantOfferedMove(run, rosterId, moveId));
-    // No sound here: SignatureBox plays its own fanfare as it mounts.
-    setSignature({ rosterId, moveId, learned });
-  }
-
   function next(rosterIds: readonly string[]): boolean {
     for (const rosterId of rosterIds) {
       const entry = run.roster.find((r) => r.rosterId === rosterId);
       if (!entry) continue;
       if (mastery.raise(rosterId)) return true;
-      // Moves come on copies (docs/packs.md §3); a level teaches only the signature.
-      const signatureId = pendingSignature(heroes[entry.heroId], entry);
-      if (signatureId) {
-        raiseSignature(rosterId, signatureId);
-        return true;
-      }
+      // Moves and the signature come on rank-ups (docs/ranks.md); a level pays stats.
     }
     return false;
   }

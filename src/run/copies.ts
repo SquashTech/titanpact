@@ -1,13 +1,13 @@
-// Copies (docs/seats-and-copies.md §2.3): a hero is got in copies, and copies are what evolve it.
-// Three copies are the Evolution, six — the second triple — master the innate (per user direction,
-// 2026-11-29). A copy pays on arrival: a held hero learns the one move it carries (docs/packs.md §3).
+// Copies (docs/seats-and-copies.md §2.3, docs/ranks.md): a hero is got in copies, and copies fill its
+// rank bar. A rank crossed pays on arrival: a move rank teaches the move the card showed.
 
 import { moves } from '../data/moves';
 import { progressionTable } from '../data/progression';
 import type { HeroDefinition } from '../engine/content';
 import { grantXp, levelAfterEncounters, levelUpEntry, xpForLevel } from './growth';
 import { MAX_COPIES } from './mastery';
-import { MOVE_CAP, fullMovepool, grantMove, knownMoveIds, levelMovePool, pendingScheduleEntry, scheduleEntriesBelow } from './progression';
+import { MOVE_CAP, fullMovepool, grantMove, knownMoveIds, levelMovePool, pendingScheduleEntry, scheduleEntriesBelow, signatureIdFor } from './progression';
+import { rankPay, ranksCrossed } from './ranks';
 import { createRosterEntry, heldEntries, joinRun, type RosterEntry, type RunState } from './state';
 
 export { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MAX_COPIES, copiesForMastery } from './mastery';
@@ -76,15 +76,17 @@ export function takeCopies(
   return { run: { ...next, roster: next.roster.map(merge), reserve: next.reserve.map(merge) }, rosterId: held.rosterId };
 }
 
-/** What one candidate copy carries: a move each copy for a held hero, the kit it joins with for a new one. */
+/** What candidate copies carry: for a held hero the moves its ranks crossed teach; for a new one the kit it joins with. */
 export interface CopyOffer {
   heroId: string;
   moveIds: string[];
+  count: number;
 }
 
 /**
- * The moves `count` copies of a held hero teach, one a copy: a move the hero it was taken from knew
- * first (`fought`), else one off its pool in the band its level has opened, never one it knows.
+ * The moves `count` more copies teach a hero at `entry`: one for each move rank they cross — the
+ * signature at its own rank, else a move the hero it was taken from knew (`fought`), else one off
+ * its pool in the band its level has opened — never one it knows.
  */
 export function copyTeaches(entry: RosterEntry, hero: HeroDefinition, count: number, random: () => number, fought: readonly string[] = []): string[] {
   const known = new Set(knownMoveIds(entry));
@@ -94,23 +96,33 @@ export function copyTeaches(entry: RosterEntry, hero: HeroDefinition, count: num
     const open = pool.filter((id) => !known.has(id) && !out.includes(id));
     return open.length > 0 ? open[Math.floor(random() * open.length)] : null;
   };
-  while (out.length < count) {
+  for (const rank of ranksCrossed(entry.copies, entry.copies + count)) {
+    const pay = rankPay(hero, rank);
+    if (pay === 'signature') {
+      const signature = signatureIdFor(hero, entry);
+      if (signature && !known.has(signature)) out.push(signature);
+      continue;
+    }
+    if (pay !== 'move') continue;
     const moveId = draw(fought.filter((id) => learnable.has(id))) ?? draw(levelMovePool(progressionTable, moves, hero, entry));
-    if (!moveId) break;
-    out.push(moveId);
+    if (moveId) out.push(moveId);
   }
   return out;
 }
 
-/** The offer `count` copies of `hero` make: what a held one would learn, or the kit a new one joins with. */
+/** The offer `count` copies of `hero` make: what a held one would learn, or the kit a new one joins with and what its first ranks teach. */
 export function copyOffer(run: RunState, hero: HeroDefinition, count: number, random: () => number, fought: readonly string[] = []): CopyOffer {
   const held = heldCopyOf(run, hero.id);
-  if (held) return { heroId: hero.id, moveIds: copyTeaches(held, hero, count, random, fought) };
-  return { heroId: hero.id, moveIds: [...fought] };
+  if (held) return { heroId: hero.id, moveIds: copyTeaches(held, hero, count, random, fought), count };
+  const joined = newCopyEntry(run, hero, hero.id, fought, 1, random);
+  const kit = knownMoveIds(joined);
+  return { heroId: hero.id, moveIds: [...kit, ...copyTeaches(joined, hero, count - 1, random)], count };
 }
 
-/** How many copies the copy node pays. */
-export const COPY_NODE_COPIES = 2;
+/** Copies each source pays (docs/ranks.md): a hero fight its pick's, the copy node one hero's, a Shop single. */
+export const FIGHT_COPIES = 3;
+export const COPY_NODE_COPIES = 8;
+export const SHOP_COPIES = 4;
 
 /** The hero a copy node holds: one already held below the cap, so the pair concentrates; else any of a type the player fields. */
 export function copyNodeHeroId(run: RunState, catalog: Record<string, HeroDefinition>, random: () => number): string | null {

@@ -1,5 +1,5 @@
-/* The copy bar (CopyBar.tsx). */
-.copy-bar { position: relative; display: block; width: 100%; }
+/* The copy bar (CopyBar.tsx): the rank on a star, the copies to the next rank in the track. */
+.copy-bar { position: relative; display: block; width: 100%; padding-left: 9px; box-sizing: border-box; }
 .copy-bar-track {
   position: relative;
   display: block;
@@ -14,9 +14,13 @@
   position: absolute;
   inset: 0 auto 0 0;
   background: linear-gradient(180deg, #8fd0ff, #4aa8ff);
-  transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  transition: width 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.copy-bar.is-gold .copy-bar-fill { background: linear-gradient(180deg, #ffe28a, #f5a623); }
+.copy-bar.is-full .copy-bar-fill,
+.copy-bar.is-max .copy-bar-fill { background: linear-gradient(180deg, #ffe28a, #f5a623); }
+.copy-bar.is-full .copy-bar-track { animation: copy-bar-full 0.5s ease-in-out infinite alternate; }
+.copy-bar.is-ready .copy-bar-fill { background: linear-gradient(180deg, #a6ee7a, #4fbf2f); }
 .copy-bar-ghost {
   position: absolute;
   top: 0;
@@ -24,38 +28,56 @@
   background: repeating-linear-gradient(135deg, rgba(74, 168, 255, 0.9) 0 4px, rgba(255, 255, 255, 0.9) 4px 8px);
   animation: copy-bar-ghost 0.9s ease-in-out infinite alternate;
 }
-.copy-bar.is-gold .copy-bar-ghost { background: repeating-linear-gradient(135deg, rgba(245, 166, 35, 0.9) 0 4px, rgba(255, 255, 255, 0.9) 4px 8px); }
+.copy-bar.is-ready .copy-bar-ghost { background: repeating-linear-gradient(135deg, rgba(79, 191, 47, 0.95) 0 4px, rgba(255, 255, 255, 0.9) 4px 8px); }
 @keyframes copy-bar-ghost { from { opacity: 0.45; } to { opacity: 1; } }
-.copy-bar-track > i { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(43, 35, 64, 0.3); }
+@keyframes copy-bar-full { from { box-shadow: 0 0 0 0 rgba(255, 215, 106, 0); } to { box-shadow: 0 0 0 3px rgba(255, 215, 106, 0.95); } }
 .copy-bar-count {
   position: relative;
   z-index: 1;
   display: block;
+  padding-left: 8px;
   text-align: center;
   font: 900 10.5px/11px system-ui, sans-serif;
   color: #fff;
   text-shadow: -1px 0 #2b2340, 1px 0 #2b2340, 0 -1px #2b2340, 0 1px #2b2340;
 }
-.copy-bar-star {
+.copy-bar-rank {
   position: absolute;
   z-index: 2;
-  left: -7px;
+  left: -4px;
   top: 50%;
-  width: 17px;
-  height: 17px;
+  width: 22px;
+  height: 22px;
   translate: 0 -50%;
+  display: grid;
+  place-items: center;
+}
+.copy-bar-rank svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   fill: #ffc93c;
   stroke: #2b2340;
-  stroke-width: 2.4;
+  stroke-width: 2.2;
   stroke-linejoin: round;
+}
+.copy-bar-rank b {
+  position: relative;
+  margin-top: 1px;
+  font: 900 10px/1 system-ui, sans-serif;
+  color: #2b2340;
 }
 .hero-card.is-sm .copy-bar-track { height: 14px; }
 .hero-card.is-sm .copy-bar-count { font-size: 10px; line-height: 10px; letter-spacing: 0.02em; }
-.hero-card.is-sm .copy-bar-star { width: 14px; height: 14px; left: -6px; }
+.hero-card.is-sm .copy-bar-rank { width: 19px; height: 19px; }
+.hero-card.is-sm .copy-bar-rank b { font-size: 9px; }
 .hero-card.is-lg .copy-bar-track { height: 19px; border-width: 2.5px; border-radius: 10px; }
 .hero-card.is-lg .copy-bar-count { font-size: 12.5px; line-height: 14px; }
-.hero-card.is-lg .copy-bar-star { width: 21px; height: 21px; left: -9px; }
+.hero-card.is-lg .copy-bar-rank { width: 27px; height: 27px; left: -7px; }
+.hero-card.is-lg .copy-bar-rank b { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
-  .copy-bar-ghost { animation: none; }
+  .copy-bar-ghost,
+  .copy-bar.is-full .copy-bar-track { animation: none; }
 }
 .sheet-banner-copies { width: 112px; margin-top: 6px; }

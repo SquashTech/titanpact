@@ -3,6 +3,7 @@
 // placed the instant it is paid. Gems come from the Lapidary, the Gem Cache, the Guild Hall shelf
 // and a won fight's drop (docs/gems.md §4).
 
+import { EVOLUTION_RANK, MASTERY_RANK, RANK_COPIES } from './ranks';
 import { FINALE_ACT, type RosterEntry, type RunState } from './state';
 
 export const MASTERY_CAP = 10;
@@ -17,9 +18,9 @@ export const MASTERY_EVOLUTION = 5;
  */
 export const MASTERY_INNATE = MASTERY_CAP;
 
-/** Copies (run/copies.ts): three are the Evolution, six — the second triple — master the innate. */
-export const COPIES_FOR_EVOLUTION = 3;
-export const COPIES_FOR_MASTERY = 6;
+/** Copies (run/copies.ts, run/ranks.ts): the Evolution is rank 4, the mastered innate rank 10. */
+export const COPIES_FOR_EVOLUTION = RANK_COPIES[EVOLUTION_RANK - 1];
+export const COPIES_FOR_MASTERY = RANK_COPIES[MASTERY_RANK - 1];
 export const MAX_COPIES = COPIES_FOR_MASTERY;
 
 /** A hero the player does not build (an enemy, an old save's hero) reads its copies off the pips it holds. */
@@ -63,7 +64,7 @@ export function masteryRoom(entry: Pick<RosterEntry, 'mastery'>, pips: number): 
   return Math.max(0, Math.min(pips, MASTERY_CAP - entry.mastery));
 }
 
-/** Whether this hero's innate has been mastered — its sixth copy landed (run/innate.ts reads it). */
+/** Whether this hero's innate has been mastered — it reached rank 10 (run/innate.ts reads it). */
 export function isInnateMastered(entry: Partial<Pick<RosterEntry, 'copies'>>): boolean {
   return (entry.copies ?? 1) >= COPIES_FOR_MASTERY;
 }

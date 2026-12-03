@@ -35,6 +35,8 @@ export type SfxId =
   | 'fight.whoosh'
   | 'card.slam'
   | 'card.burst'
+  | 'rank.fill'
+  | 'rank.up'
   | 'shrine'
   | 'scroll.spend'
   | 'gem.set'
@@ -337,6 +339,30 @@ export const sounds: Record<SfxId, SoundSpec> = {
       ...xylo(2637, 0.16, 0.1, 0.5),
       ...xylo(3136, 0.22, 0.09, 0.6),
       ...shaker(0.04, 0.16, 0.7, 0.02),
+    ],
+  },
+
+  /** A rank's bar topping out: a glide up into a bright ping, the beat before the stamp. */
+  'rank.fill': {
+    gain: 0.5,
+    jitter: 0,
+    voices: [...slide(392, 1568, 0, 0.16, 0.12, 0.3), ...xylo(2093, 0.15, 0.16, 0.45), ...xylo(3136, 0.19, 0.1, 0.4)],
+  },
+
+  /** A rank stamped on: a chunky drum and knock, then a marimba triad stepping up to a held top note. */
+  'rank.up': {
+    gain: 0.8,
+    jitter: 0,
+    voices: [
+      ...felt(73, 0, 0.85, 0.45),
+      ...woodBlock(262, 0, 0.55),
+      ...swish(600, 5000, 0, 0.2, 0.3),
+      ...marimba(523, 0.05, 0.3, 0.25),
+      ...marimba(659, 0.11, 0.3, 0.25),
+      ...marimba(784, 0.17, 0.32, 0.9),
+      ...bar(1047, 0.17, 0.2, 0.9),
+      ...xylo(2637, 0.22, 0.1, 0.5),
+      ...shaker(0.05, 0.12, 0.5, 0.02),
     ],
   },
 

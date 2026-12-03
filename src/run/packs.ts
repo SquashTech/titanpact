@@ -10,8 +10,9 @@ import { heldEntries, type RunState } from './state';
 
 export type PackTheme = { kind: 'role'; role: HeroRole } | { kind: 'type'; type: TypeId } | { kind: 'held' };
 
-/** Copies in a pack, each of a different hero. */
-export const PACK_COPIES = 3;
+/** A pack's copies, dealt one share a hero, biggest first: three heroes, fifteen copies (docs/ranks.md). */
+export const PACK_SPLIT: readonly number[] = [8, 4, 3];
+export const PACK_COPIES = PACK_SPLIT.length;
 
 /** How often a pack's copy goes to a hero already held below the cap, when the theme has one. */
 export const PACK_HELD_LEAN = 0.5;

@@ -7,6 +7,7 @@ import { progressionTable } from '../src/data/progression';
 import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MAX_COPIES, copiesForMastery, copyNodeHeroId, copyOffer, takeCopies } from '../src/run/copies';
 import { isInnateMastered, MASTERY_CAP, MASTERY_EVOLUTION } from '../src/run/mastery';
 import { MOVE_CAP, availableEvolution, knownMoveIds } from '../src/run/progression';
+import { RANK_COPIES } from '../src/run/ranks';
 import { levelAfterEncounters, levelOf } from '../src/run/growth';
 import { ROSTER_CAP, createRosterEntry, createRunState, heldEntries, joinRun, type RunState } from '../src/run/state';
 
@@ -27,22 +28,22 @@ test('copies: a copy of a hero not held joins at par, with the moves it fought w
   assert.strictEqual(availableEvolution(progressionTable, crimson), null);
 });
 
-test('copies: a copy of a held hero merges — counted, its moves learned — and the third opens the Evolution', () => {
+test('copies: a copy of a held hero merges — counted, its moves learned — and rank 4 opens the Evolution', () => {
   let run = party(['crimson']);
   run = takeCopies(run, heroes.crimson, ['firebrand'], 1, 'crimson-2', half).run;
   assert.strictEqual(heldEntries(run).length, 1, 'no second Crimson');
   assert.strictEqual(run.roster[0].copies, 2);
-  assert.ok(knownMoveIds(run.roster[0]).includes('firebrand'), 'the middle copy pays');
+  assert.ok(knownMoveIds(run.roster[0]).includes('firebrand'), 'what the copy taught is learned');
   assert.strictEqual(availableEvolution(progressionTable, run.roster[0]), null);
-  run = takeCopies(run, heroes.crimson, [], 1, 'crimson-2', half).run;
+  run = takeCopies(run, heroes.crimson, [], COPIES_FOR_EVOLUTION - 2, 'crimson-2', half).run;
   assert.strictEqual(run.roster[0].copies, COPIES_FOR_EVOLUTION);
-  assert.ok(availableEvolution(progressionTable, run.roster[0]), 'the triple evolves');
+  assert.ok(availableEvolution(progressionTable, run.roster[0]), 'rank 4 evolves');
 });
 
-test('copies: the sixth copy masters the innate, and copies stop counting there', () => {
+test('copies: rank 10 masters the innate, and copies stop counting there', () => {
   let run = party(['crimson']);
   run = takeCopies(run, heroes.crimson, [], COPIES_FOR_MASTERY - 2, 'x', half).run;
-  assert.ok(!isInnateMastered(run.roster[0]), 'five is not six');
+  assert.ok(!isInnateMastered(run.roster[0]), 'one short of rank 10');
   run = takeCopies(run, heroes.crimson, [], 4, 'x', half).run;
   assert.strictEqual(run.roster[0].copies, MAX_COPIES);
   assert.ok(isInnateMastered(run.roster[0]));
@@ -54,7 +55,7 @@ test('copies: a full party sends a new copy to the reserve, and a reserve hero m
   assert.strictEqual(run.roster.length, ROSTER_CAP);
   run = takeCopies(run, heroes.crimson, [], 1, 'crimson', half).run;
   assert.deepStrictEqual(run.reserve.map((r) => r.heroId), ['crimson']);
-  run = takeCopies(run, heroes.crimson, [], 2, 'crimson-2', half).run;
+  run = takeCopies(run, heroes.crimson, [], COPIES_FOR_EVOLUTION - 1, 'crimson-2', half).run;
   assert.strictEqual(run.reserve[0].copies, COPIES_FOR_EVOLUTION);
 });
 
@@ -84,23 +85,23 @@ test('copies: a hero the player does not build reads its copies off its pips', (
   assert.strictEqual(copiesForMastery(MASTERY_CAP), COPIES_FOR_MASTERY);
 });
 
-test('copies: a copy of a held hero teaches one move it does not know, a move it was fought with first', () => {
+test('copies: a move rank crossed teaches one move the hero does not know, a move it was fought with first', () => {
   const run = party(['crimson']);
   const crimson = run.roster[0];
-  const fought = copyOffer(run, heroes.crimson, 1, half, ['ember', 'firebrand', 'scorch']);
+  assert.deepStrictEqual(copyOffer(run, heroes.crimson, 1, half).moveIds, [], 'one copy crosses no rank');
+  const fought = copyOffer(run, heroes.crimson, 2, half, ['ember', 'firebrand', 'scorch']);
   assert.deepStrictEqual(fought.moveIds, ['scorch'], 'ember is known, firebrand is off its pool, scorch it fought with');
-  const rolled = copyOffer(run, heroes.crimson, 2, half);
-  assert.strictEqual(rolled.moveIds.length, 2);
+  const rolled = copyOffer(run, heroes.crimson, RANK_COPIES[4] - 1, half);
+  assert.strictEqual(rolled.moveIds.length, 2, 'ranks 2 and 5 teach; 3 is stats and 4 the Evolution');
   assert.strictEqual(new Set(rolled.moveIds).size, 2);
   assert.ok(rolled.moveIds.every((id) => !knownMoveIds(crimson).includes(id)));
-  const landed = takeCopies(run, heroes.crimson, fought.moveIds, 1, 'x', half).run;
-  assert.strictEqual(knownMoveIds(landed.roster[0]).length, knownMoveIds(crimson).length + 1, 'one copy, one move');
+  const landed = takeCopies(run, heroes.crimson, fought.moveIds, 2, 'x', half).run;
+  assert.strictEqual(knownMoveIds(landed.roster[0]).length, knownMoveIds(crimson).length + 1, 'one rank, one move');
 });
 
 test('copies: a new hero with no fight behind it joins with a kit for its level', () => {
   const run = { ...party(['valor']), encountersWon: 10 };
   const offer = copyOffer(run, heroes.crimson, 1, half);
-  assert.deepStrictEqual(offer.moveIds, [], 'nothing to teach a hero not held');
   const joined = takeCopies(run, heroes.crimson, offer.moveIds, 1, 'crimson', half).run;
   const crimson = joined.roster.find((r) => r.heroId === 'crimson')!;
   assert.strictEqual(crimson.unlockedMoveIds.length, MOVE_CAP, 'a full loadout, not its two starting moves');

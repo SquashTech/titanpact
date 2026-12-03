@@ -21,7 +21,7 @@ import type { ProgressionTable } from './progression';
 import type { BrokenSeal, RosterEntry, RunState } from './state';
 import { FINALE_ACT, ROSTER_CAP, TOTAL_ACTS } from './state';
 import { MAX_XP, xpForLevel } from './growth';
-import { MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
+import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
 import { GEM_ORDER, type Gem } from './gems';
 import { curses } from '../data/curses';
 import { spawnPosition } from '../data/titanspawn';
@@ -80,13 +80,15 @@ import { spawnPosition } from '../data/titanspawn';
  * v22 (2026-12-03): the patrons and Classes are deleted (docs/packs.md §2) — a run may hold a patron
  * move, a patron's item or a Class this build no longer ships. A v21 file that holds none still reads,
  * as its checkpoint; one that does is refused.
+ * v23 (2026-12-03): copies fill ranks (docs/ranks.md) — an older file's three copies (its Evolution)
+ * read as rank 4's ten and its six (the mastered innate) as rank 10's eighty-one.
  * (2026-11-09, no bump): the companion is deleted — an older file's `companion` is ignored, and a
  * spawn on its roster is dropped.
  */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 /** Older versions whose run still decodes: read as their checkpoint and nothing more (D4). */
-export const LEGACY_VERSIONS: readonly number[] = [20, 21];
+export const LEGACY_VERSIONS: readonly number[] = [20, 21, 22];
 
 /**
  * Where a restored run resumes. Both are settled points: every reward is banked, the
@@ -515,6 +517,12 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
  * hand-edited file smuggled in reaches the run. A newer half that fails while its fallback
  * passes comes back as the fallback at its checkpoint: a bad screen never costs the run.
  */
+/** A file from before ranks counted three copies to the Evolution and six to the mastered innate. */
+function rankedCopies(run: RunState): RunState {
+  const scale = (r: RosterEntry): RosterEntry => ({ ...r, copies: r.copies >= 6 ? COPIES_FOR_MASTERY : r.copies >= 3 ? Math.max(r.copies, COPIES_FOR_EVOLUTION) : r.copies });
+  return { ...run, roster: run.roster.map(scale), reserve: run.reserve.map(scale) };
+}
+
 export function decodeSave(raw: unknown, index: SaveContentIndex): LoadResult {
   try {
     if (!isObject(raw)) reject('save is not an object');
@@ -525,7 +533,8 @@ export function decodeSave(raw: unknown, index: SaveContentIndex): LoadResult {
     const base = { version: SAVE_VERSION, savedAt, checkpoint: raw.checkpoint as SaveCheckpoint };
     // A screen saved over the Vigil's map names nodes the rebuilt finale map does not have.
     const resume = !legacy && raw.resume !== undefined && !holdsVigil(raw.run) ? { resume: raw.resume } : {};
-    if (legacy || raw.fallbackRun === undefined) return { ok: true, save: { ...base, run: decodeRun(raw.run, index), ...resume } };
+    if (legacy) return { ok: true, save: { ...base, run: rankedCopies(decodeRun(raw.run, index)) } };
+    if (raw.fallbackRun === undefined) return { ok: true, save: { ...base, run: decodeRun(raw.run, index), ...resume } };
     const fallbackRun = decodeRun(raw.fallbackRun, index);
     try {
       return { ok: true, save: { ...base, run: decodeRun(raw.run, index), fallbackRun, ...resume } };

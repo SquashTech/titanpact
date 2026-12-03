@@ -124,6 +124,8 @@ export type RunScreenKind = RunScreen['kind'];
 export interface CopyCandidate {
   heroId: string;
   moveIds: readonly string[];
+  /** Copies it pays; one when absent (a file from before ranks). */
+  count?: number;
 }
 
 /** What a fight needs to carry on from a command phase. Everything else on the board is playback. */
@@ -257,7 +259,8 @@ function copyCandidateList(value: unknown, ctx: Ctx, label: string): CopyCandida
     if (!isObject(c)) reject(`${label}.candidates[${i}] is not an object`);
     heroId(c.heroId, ctx, `${label}.candidates[${i}].heroId`);
     if (!isStringArray(c.moveIds) || !c.moveIds.every((id) => ctx.index.moveIds.has(id))) reject(`${label}.candidates[${i}].moveIds names unknown moves`);
-    return { heroId: c.heroId as string, moveIds: [...(c.moveIds as string[])] };
+    const count = typeof c.count === 'number' && Number.isInteger(c.count) && c.count >= 1 ? c.count : 1;
+    return { heroId: c.heroId as string, moveIds: [...(c.moveIds as string[])], count };
   });
 }
 

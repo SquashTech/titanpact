@@ -38,8 +38,8 @@ import { levelPayoffOwed } from '../view/run/levelUpFlow';
 import { RecruitNodeScreen, type RecruitOffer } from '../view/run/RecruitNodeScreen';
 import { seededRandom } from '../view/shared/seededRandom';
 import { CopyNodeScreen, CopyPickScreen, HeroFightPickScreen, PackOpenScreen } from '../view/run/CopyScreens';
-import { PACK_NODE_TYPES, packHeroIds, packName, packThemeOf } from '../run/packs';
-import { copyOffer } from '../run/copies';
+import { PACK_NODE_TYPES, PACK_SPLIT, packHeroIds, packName, packThemeOf } from '../run/packs';
+import { FIGHT_COPIES, SHOP_COPIES, copyOffer } from '../run/copies';
 import { TYPES as TYPE_CHART } from '../data/typechart';
 import { RecruitFanfare } from '../view/run/RecruitFanfare';
 import { EventNodeScreen } from '../view/run/EventNodeScreen';
@@ -112,7 +112,6 @@ import {
 import { CHAMPION_LEVEL_BONUS, championLoadoutFor, encounterScaling, enemyLevelFor } from '../run/difficulty';
 import { grantPages, pagesForFight, spendPages } from '../run/pages';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
-import { learnReserveMoves } from '../run/reserve';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
 import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedParty } from '../run/encounters';
 import { locations } from '../data/locations';
@@ -756,7 +755,7 @@ export function App() {
     return defeated.flatMap((entry) => {
       if (!rosterHeroes[entry.heroId] || seen.has(entry.heroId)) return [];
       seen.add(entry.heroId);
-      return [copyOffer(run, rosterHeroes[entry.heroId], 1, random, [...entry.unlockedMoveIds, ...entry.spareMoveIds])];
+      return [copyOffer(run, rosterHeroes[entry.heroId], FIGHT_COPIES, random, [...entry.unlockedMoveIds, ...entry.spareMoveIds])];
     });
   }
 
@@ -926,7 +925,7 @@ export function App() {
     // is what the screen after the fight reads — the roll is destructive, so it cannot be
     // recovered from the roster afterwards.
     const levelled = applySeededEncounterLevels(next, rosterHeroes, levelSeed, encounterXpKind(mapNodeType), mvpEntry?.rosterId);
-    next = learnReserveMoves(levelled.run, rosterHeroes);
+    next = levelled.run;
 
     let afterScreen: Screen;
     if (isFinale) {
@@ -997,16 +996,16 @@ export function App() {
     const back: Screen = { kind: 'shop', nodeId, stock: markBought(stock, slot) };
     setPlayerRun(paid);
     if (ware.kind === 'item') return setScreen(whoScreensFor(paid, [ware.itemId], back));
-    if (ware.kind === 'copy') return setScreen(packLanding(packOffers(paid, [ware.heroId]), back));
+    if (ware.kind === 'copy') return setScreen(packLanding(packOffers(paid, [ware.heroId], [SHOP_COPIES]), back));
     const theme = wareTheme(ware);
     const heroIds = packHeroIds(theme, paid, rosterHeroes, seededRandom(randomSeed(), 'pack'));
     setScreen(heroIds.length > 0 ? { kind: 'packOpen', name: packName(theme), candidates: packOffers(paid, heroIds), next: back } : back);
   }
 
-  /** A copy each of `heroIds`, rolled once so the move a card shows is the move it teaches. */
-  function packOffers(run: RunState, heroIds: readonly string[]): CopyCandidate[] {
+  /** Copies of each of `heroIds`, `split` a hero, rolled once so the move a card shows is the move it teaches. */
+  function packOffers(run: RunState, heroIds: readonly string[], split: readonly number[] = PACK_SPLIT): CopyCandidate[] {
     const random = seededRandom(randomSeed(), 'copyMoves');
-    return heroIds.filter((id) => rosterHeroes[id]).map((id) => copyOffer(run, rosterHeroes[id], 1, random));
+    return heroIds.filter((id) => rosterHeroes[id]).map((id, i) => copyOffer(run, rosterHeroes[id], split[i] ?? 1, random));
   }
 
   /** Each of a pack's copies taken in turn, as a Shop copy is, before `next`. */

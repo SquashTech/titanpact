@@ -365,26 +365,7 @@ export function payMastery(run: RunState, rng: () => number, payout: SchedulePay
     const entry = next.roster.find((r) => r.rosterId === rosterId);
     if (!entry) continue;
     const node = availableEvolution(progressionTable, entry);
-    if (!node || node.paths.length === 0) {
-      // The signature at its level (docs/mastery.md §5): the same take-if-it-beats-the-worst rule an
-      // offer gets, and spent by being made either way.
-      const signature = pendingSignature(heroes[entry.heroId], entry);
-      if (!signature) continue;
-      next = recordMoveOffer(next, rosterId, [signature]);
-      if (entry.unlockedMoveIds.length < MOVE_CAP) {
-        payout.receipts++;
-        next = grantOfferedMove(next, rosterId, signature);
-        payout.signatures.push({ heroId: entry.heroId, taken: true });
-        payout.moveOffers.push({ moveId: signature, taken: true });
-      } else {
-        payout.offers++;
-        const replaceId = replacementTarget(entry, signature, next.roster);
-        if (replaceId) next = grantOfferedMove(next, rosterId, signature, replaceId);
-        payout.signatures.push({ heroId: entry.heroId, taken: replaceId !== null });
-        payout.moveOffers.push({ moveId: signature, taken: replaceId !== null });
-      }
-      continue;
-    }
+    if (!node || node.paths.length === 0) continue;
     const path = node.paths[Math.floor(rng() * node.paths.length)];
     const refused = applyEvolutionMoves(entry.unlockedMoveIds, path.unlocksMoveIds).overflow;
     try {

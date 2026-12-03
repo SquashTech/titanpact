@@ -5,6 +5,7 @@ import { equipment } from '../../data/equipment';
 import { moves } from '../../data/moves';
 import type { HeroDefinition, TypeId } from '../../engine/content';
 import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, COPY_NODE_COPIES, copyNodeHeroId, copyOffer, heldCopyOf, newCopyEntry, takeCopies } from '../../run/copies';
+import { rankOf, rankPay, ranksCrossed } from '../../run/ranks';
 import { freshRosterId } from '../../run/recruitment';
 import type { CopyCandidate } from '../../run/resume';
 import { heldEntries, type RosterEntry, type RunState } from '../../run/state';
@@ -37,6 +38,7 @@ export function copyCta(run: RunState, heroId: string, count: number): { cta: st
   const after = held.copies + count;
   if (held.copies < COPIES_FOR_EVOLUTION && after >= COPIES_FOR_EVOLUTION) return { cta: 'Evolves!', merge: true };
   if (held.copies < COPIES_FOR_MASTERY && after >= COPIES_FOR_MASTERY) return { cta: 'Masters!', merge: true };
+  if (rankOf(after) > rankOf(held.copies)) return { cta: 'Rank up!', merge: true };
   return { cta: null, merge: false };
 }
 
@@ -48,7 +50,7 @@ export function copyCta(run: RunState, heroId: string, count: number): { cta: st
 function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, onContinue: () => void) {
   const flow = useMasteryFlow(run, onRunChange);
   const [landedId, setLandedId] = useState<string | null>(null);
-  const [dealing, setDealing] = useState<{ rosterId: string; from: number; count: number; landed: RunState } | null>(null);
+  const [dealing, setDealing] = useState<{ rosterId: string; from: number; count: number; teaches: readonly string[]; landed: RunState } | null>(null);
   const [joined, setJoined] = useState(false);
 
   function take(heroId: string, moveIds: readonly string[], count: number, seed: number) {
@@ -63,7 +65,10 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
       flow.raise(landed.rosterId, landed.run, before);
       return;
     }
-    setDealing({ rosterId: landed.rosterId, from: before, count, landed: landed.run });
+    // A held hero's moves are what its ranks teach; a new one's are its kit, the taught ones last.
+    const teaching = ranksCrossed(Math.max(1, before), before + count).filter((r) => ['move', 'signature'].includes(rankPay(hero, r))).length;
+    const teaches = before > 0 ? moveIds : moveIds.slice(Math.max(0, moveIds.length - teaching));
+    setDealing({ rosterId: landed.rosterId, from: before, count, teaches, landed: landed.run });
   }
 
   function dealt() {
@@ -90,8 +95,8 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
       const hero = rosterHeroes[landedEntry.heroId];
       return (
         <CopyDeal
-          heroId={hero.id}
-          name={hero.name}
+          hero={hero}
+          teaches={dealing.teaches}
           type={rosterEntryTypes(hero, landedEntry)[0]}
           pathId={formIdFor(landedEntry)}
           level={levelOf(landedEntry)}
@@ -170,7 +175,7 @@ export function CopyPickScreen({ run, candidates, auto = false, seed, onRunChang
   useEffect(() => {
     if (!auto || autoTaken.current || candidates.length !== 1) return;
     autoTaken.current = true;
-    landing.take(candidates[0].heroId, candidates[0].moveIds, 1, seed);
+    landing.take(candidates[0].heroId, candidates[0].moveIds, candidates[0].count ?? 1, seed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [preview, setPreview] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
@@ -188,18 +193,18 @@ export function CopyPickScreen({ run, candidates, auto = false, seed, onRunChang
         {offered.map((c) => {
           const hero = rosterHeroes[c.heroId];
           const entry = shownEntry(run, hero, c.moveIds);
-          const { cta, merge } = copyCta(run, c.heroId, 1);
+          const { cta, merge } = copyCta(run, c.heroId, c.count ?? 1);
           return (
             <HeroPickCard
               key={c.heroId}
               hero={hero}
               entry={entry}
               cta={cta}
-              copyGain={1}
+              copyGain={c.count ?? 1}
               detail={<CopyMoves run={run} heroId={c.heroId} moveIds={c.moveIds} />}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}
-              onActivate={() => landing.take(c.heroId, c.moveIds, 1, seed)}
+              onActivate={() => landing.take(c.heroId, c.moveIds, c.count ?? 1, seed)}
               onPreview={() => setPreview({ hero, entry })}
               ariaLabel={cta ? `${hero.name} — ${cta}` : hero.name}
             />
@@ -345,17 +350,17 @@ export function PackOpenScreen({ run, name, candidates, onContinue }: PackOpenPr
       <RosterPeek run={run} />
       <RecruitPoster text={name} />
       <HeroPickGrid count={shown.length} fill className="copy-grid">
-        {shown.map(({ heroId: id, moveIds }) => {
+        {shown.map(({ heroId: id, moveIds, count = 1 }) => {
           const hero = rosterHeroes[id];
           const entry = shownEntry(run, hero, moveIds);
-          const { cta, merge } = copyCta(run, id, 1);
+          const { cta, merge } = copyCta(run, id, count);
           return (
             <HeroPickCard
               key={id}
               hero={hero}
               entry={entry}
               cta={cta}
-              copyGain={1}
+              copyGain={count}
               detail={<CopyMoves run={run} heroId={id} moveIds={moveIds} />}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}

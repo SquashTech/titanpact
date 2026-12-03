@@ -2,14 +2,14 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { rosterHeroes } from '../../data/content';
 import { progressionTable } from '../../data/progression';
 import { levelOf, type HeroLevelUp } from '../../run/growth';
-import { availableEvolution, pendingSignature, formIdFor } from '../../run/progression';
+import { availableEvolution, formIdFor } from '../../run/progression';
 import type { RosterEntry, RunState } from '../../run/state';
 import { NodeSky, NODE_TINT_VITAL } from '../shared/NodeStage';
 import { RosterPeek } from './RosterPeek';
 import { EvolutionScreen } from './EvolutionScreen';
 import { MoveLearnedOverlay, MoveOfferOverlay, SignatureBox } from './MoveOfferOverlay';
 import { useLevelUpFlow, type LevelUpMemory } from './levelUpFlow';
-import { LevelUpList, SIGNATURE_TAG } from './LevelUpList';
+import { LevelUpList } from './LevelUpList';
 import { MasteredInnateOverlay } from './MasteredInnateOverlay';
 
 interface Props {
@@ -136,8 +136,7 @@ function OfferBox({ run, entry, offer, onResolve, onClose }: OfferBoxProps) {
 }
 
 /**
- * What a hero's row is still owed — its pips' catch-all first (a hire that arrived past the pip
- * unevolved), then its schedule — as the tag the row wears. Read off the LIVE run, so a tag comes
+ * What a hero's row is still owed — an Evolution its rank opened and nobody chose — as the tag the row wears. Read off the LIVE run, so a tag comes
  * off the moment its payoff is taken. Null when the entry would pay nothing (a dry band), which
  * the flow takes silently.
  */
@@ -145,7 +144,5 @@ function owedLabel(run: RunState, rosterId: string): string | null {
   const entry = run.roster.find((r) => r.rosterId === rosterId);
   if (!entry) return null;
   const node = availableEvolution(progressionTable, entry);
-  if (node && node.paths.length > 0) return 'Evolution!';
-  const hero = rosterHeroes[entry.heroId];
-  return pendingSignature(hero, entry) ? SIGNATURE_TAG : null;
+  return node && node.paths.length > 0 ? 'Evolution!' : null;
 }

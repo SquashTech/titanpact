@@ -207,7 +207,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     RUN,
     ['resource:xp'],
     '- Every hero on your roster gains XP from each won fight, *benched heroes too*.',
-    "- Each level can raise a hero's stats.\n- A *copy* of a hero you have teaches it the move shown on its card.\n- A hero carries *four* moves; the rest wait on its Moves page."
+    "- Each level can raise a hero's stats.\n- New moves come from *ranks*: collect copies of a hero to rank it up.\n- A hero carries *four* moves; the rest wait on its Moves page."
   ),
   page(
     'wounds',
@@ -224,7 +224,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Packs',
     RUN,
     ['node:packReward'],
-    '- A *pack* holds a copy each of three heroes, and you keep every one.\n- Each pack is one kind of hero: *Fighters*, *Casters*, *Supports*, *Tanks*, or one type.',
+    '- A *pack* holds *15* copies of three heroes, and you keep every one.\n- Each pack is one kind of hero: *Fighters*, *Casters*, *Supports*, *Tanks*, or one type.',
     'Two packs wait twice an act. Choose one.'
   ),
   page(
@@ -232,7 +232,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Hero Fights',
     RUN,
     ['node:skirmish'],
-    '- At a *hero fight*, pick which type of heroes to fight.\n- Win, and take a *copy* of one hero you beat.',
+    '- At a *hero fight*, pick which type of heroes to fight.\n- Win, and take *3 copies* of one hero you beat.',
     'Tap the tile to see the three types on offer.'
   ),
   page(
@@ -261,12 +261,12 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'The first time a Blessed hero would be knocked out, the blow is turned aside and the Blessing is used up.'
   ),
   page(
-    'gems',
-    'Gems and Mastery',
+    'ranks',
+    'Copies and Ranks',
     GEMS,
-    ['resource:scroll'],
-    '- Tap a hero to set the *Gem* in it.\n- Its stat is theirs for the run.',
-    'Every Gem is also a *Mastery* pip:\n- at *5*, the hero Evolves\n- at *10*, its passive grows stronger'
+    ['node:copyReward'],
+    '- Copies of a hero fill its bar. A full bar is a new *rank*.\n- Every rank pays: a *move*, more *HP and MP*, or something bigger.',
+    '- At rank *4*, the hero Evolves.\n- Its *signature* move comes at rank 5, 7 or 9.\n- At rank *10*, its passive grows stronger.'
   ),
   page(
     'shop',
@@ -274,7 +274,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     RUN,
     ['node:shop'],
     'The last stop before every *Guardian*. Fights pay *Pages*, and the Shop is where you spend them.',
-    '- *Hero copies*: three copies of a hero evolve it.\n- An *item*, priced by its rarity.\n- A *pack*: open it and keep one of three heroes.',
+    '- *Hero copies*: four of one hero.\n- An *item*, priced by its rarity.\n- A *pack*: 15 copies of three heroes.',
     'A reroll redraws the shelf, and costs one more Page each time.'
   ),
   page(

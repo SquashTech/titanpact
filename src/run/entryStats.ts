@@ -2,6 +2,7 @@
 // buildCombatState.ts and the out-of-combat hero sheet read this; any new
 // grant source belongs here, not in either caller.
 
+import { rankStatModifiers } from './ranks';
 import type { PassiveDefinition, PassiveId } from '../engine/content';
 import type { StatModifiers } from '../engine/state';
 import type { RosterEntry } from './state';
@@ -50,6 +51,7 @@ export function entryStatModifiers(
     entry.bonusStatGrants,
     entry.growthStatGrants,
     gemStatModifiers(entry),
+    rankStatModifiers(entry),
     teamStatModifiers,
     passiveStatModifiers(passiveCounts, passiveDefs)
   );

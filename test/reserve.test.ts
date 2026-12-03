@@ -15,7 +15,6 @@ import { generateMap } from '../src/run/map';
 import { equipItem } from '../src/run/equipment';
 import { buildContentIndex, decodeSave, encodeSave } from '../src/run/save';
 import { grantEncounterLevels, levelOf } from '../src/run/growth';
-import { learnReserveMoves } from '../src/run/reserve';
 import { recruitableOfType } from '../src/run/recruitNode';
 import { mendRoster } from '../src/run/wounds';
 import { grantMove, swapMove } from '../src/run/progression';
@@ -97,10 +96,10 @@ test('reserve: dismissed is gone for good, and the Recruit node never rolls that
   assert.throws(() => dismissFromReserve(party(), 'rime'), 'only from the reserve');
 });
 
-test('reserve: it levels with every won fight, and its levels teach it no moves but the signature', () => {
+test('reserve: it levels with every won fight, and its levels teach it no moves', () => {
   let run = party(['crimson']);
   for (let i = 0; i < 12; i++) {
-    run = learnReserveMoves(grantEncounterLevels(run, heroes, () => 0.5), heroes);
+    run = grantEncounterLevels(run, heroes, () => 0.5);
     run = { ...run, encountersWon: run.encountersWon + 1 };
   }
   const seated = run.roster.find((r) => r.rosterId === 'rime')!;

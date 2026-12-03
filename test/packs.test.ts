@@ -6,6 +6,7 @@ import { heroes } from '../src/data/heroes';
 import { rosterHeroes } from '../src/data/content';
 import { HERO_ROLES, heroRoles } from '../src/data/heroRoles';
 import { generateMap } from '../src/run/map';
+import { MAX_COPIES } from '../src/run/mastery';
 import { PACK_COPIES, packHeroIds, packSeatThemes, packThemeOf, themeFits } from '../src/run/packs';
 import { createRosterEntry, createRunState, joinRun, type RunState } from '../src/run/state';
 
@@ -52,7 +53,7 @@ test('packs: a pack deals three different heroes, all fitting it, none capped or
       assert.ok(!ids.includes('tinder'));
     }
   }
-  const capped = { ...run, roster: run.roster.map((r) => (r.heroId === 'crimson' ? { ...r, copies: 6 } : r)) };
+  const capped = { ...run, roster: run.roster.map((r) => (r.heroId === 'crimson' ? { ...r, copies: MAX_COPIES } : r)) };
   for (let s = 1; s <= 20; s++) assert.ok(!packHeroIds({ kind: 'type', type: 'Fire' }, capped, rosterHeroes, seeded(s)).includes('crimson'));
 });
 
