@@ -28,6 +28,7 @@ export const NODE_NAMES: Record<MapNodeType, string> = {
   scribeReward: 'The Lapidary',
   academyReward: 'The Academy',
   patronSeat: 'Patron',
+  packReward: 'Pack',
   event: 'Event',
   finale: 'The Titan',
 };
@@ -56,6 +57,7 @@ export const NODE_LABELS: Record<MapNodeType, string> = {
   scribeReward: 'Gems',
   academyReward: 'Academy',
   patronSeat: 'Patron',
+  packReward: 'Pack',
   event: 'Event',
   finale: 'The Titan',
 };
@@ -99,6 +101,8 @@ export const NODE_COLORS: Record<MapNodeType, string> = {
   // Laurel: the one olive-gold on the map, the wreath a school hands its graduates.
   academyReward: '#b8c95a',
   patronSeat: '#d8b46a',
+  // The copy node's blue: a pack is copies, three at once.
+  packReward: '#9bc9ff',
   event: 'var(--tier-common)',
   // The one node in a run that wears the mythic red: the Herald, and what looks down once it falls.
   finale: 'var(--tier-mythic)',
@@ -129,6 +133,7 @@ export const NODE_TIERS: Record<MapNodeType, NodeTier> = {
   scribeReward: 'reward',
   academyReward: 'reward',
   patronSeat: 'reward',
+  packReward: 'reward',
   event: 'reward',
   finale: 'ancient',
 };

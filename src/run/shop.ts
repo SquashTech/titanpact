@@ -6,14 +6,15 @@ import type { HeroDefinition, TypeId } from '../engine/content';
 import { MAX_COPIES } from './copies';
 import { rarityWeightsFor, type EquipmentRarity } from './equipment';
 import { heldTypes } from './treasure';
+import type { PackTheme } from './packs';
 import { heldEntries, type RunState } from './state';
 
 export type ShopWare =
   | { kind: 'copy'; heroId: string }
   | { kind: 'item'; itemId: string }
-  /** Three heroes of one type; keep one copy. */
+  /** A copy each of three heroes of one type (run/packs.ts). */
   | { kind: 'typePack'; type: TypeId }
-  /** Three heroes already held; keep one copy. */
+  /** A copy each of three heroes already held. */
   | { kind: 'bookmark' };
 
 /** The shelf as it stands: a bought slot is null until the next reroll. */
@@ -25,10 +26,10 @@ export interface ShopStock {
 export const SHOP_COPY_SLOTS = 3;
 /** How often a copy slot draws a hero already held, when one is below the cap. */
 export const SHOP_HELD_LEAN = 0.5;
-export const PACK_SIZE = 3;
 
 export const COPY_PRICE = 3;
-export const PACK_PRICE = 4;
+/** Three copies, a little under three bought singly. */
+export const PACK_PRICE = 7;
 export const ITEM_PRICE: Readonly<Record<EquipmentRarity, number>> = { common: 2, rare: 3, epic: 4, legendary: 6, mythic: 8 };
 
 /** The first reroll of a visit costs 1, each after it one more. */
@@ -106,18 +107,7 @@ export function rerollShop(stock: ShopStock, run: RunState, catalog: Record<stri
   return { wares: rollShopWares(run, catalog, random), rerolls: stock.rerolls + 1 };
 }
 
-/** The heroes a pack opens on: up to three, distinct. */
-export function packHeroIds(ware: Extract<ShopWare, { kind: 'typePack' | 'bookmark' }>, run: RunState, catalog: Record<string, HeroDefinition>, random: () => number): string[] {
-  const barred = new Set(run.departedHeroIds ?? []);
-  const capped = new Set(heldEntries(run).filter((r) => r.copies >= MAX_COPIES).map((r) => r.heroId));
-  const pool =
-    ware.kind === 'bookmark'
-      ? heldBelowCap(run, catalog)
-      : Object.values(catalog)
-          .filter((h) => h.types.includes(ware.type) && !barred.has(h.id) && !capped.has(h.id))
-          .map((h) => h.id);
-  const left = [...pool];
-  const out: string[] = [];
-  while (out.length < PACK_SIZE && left.length > 0) out.push(left.splice(Math.floor(random() * left.length), 1)[0]);
-  return out;
+/** What a pack ware deals: run/packs.ts draws its heroes. */
+export function wareTheme(ware: Extract<ShopWare, { kind: 'typePack' | 'bookmark' }>): PackTheme {
+  return ware.kind === 'typePack' ? { kind: 'type', type: ware.type } : { kind: 'held' };
 }

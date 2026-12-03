@@ -20,6 +20,12 @@ import { buildScenery, ROAD_PLACES } from './roadScenery';
 import campArt from '../../../art/map-nodes/landmarks/camp.svg';
 import './mapRoad.css';
 
+/** What a pack tile shows: its name, and the colour of what is inside. */
+export interface PackTile {
+  name: string;
+  color: string;
+}
+
 /** What a patron seat shows. */
 export interface PatronTile {
   id: string;
@@ -148,6 +154,7 @@ export function MapRoad({
   renderDossier,
   onPreviewChange,
   patronFor,
+  packFor,
   fightTypeFor,
 }: {
   map: RunMap;
@@ -167,6 +174,7 @@ export function MapRoad({
   renderDossier: (node: MapNode) => ReactNode;
   onPreviewChange?: (node: MapNode | null) => void;
   patronFor?: (node: MapNode) => PatronTile | null;
+  packFor?: (node: MapNode) => PackTile | null;
   /** A hero fight tile's enemy type: the tile wears it, so the type is picked on the map. */
   fightTypeFor?: (node: MapNode) => TypeId | null;
 }) {
@@ -374,6 +382,7 @@ export function MapRoad({
               guardianId={guardianId}
               actNumber={actNumber}
               patron={s.state === 'next' ? patronFor?.(map.nodes[s.id]) : null}
+              pack={packFor?.(map.nodes[s.id]) ?? null}
               fightType={fightTypeFor?.(map.nodes[s.id]) ?? null}
               previewed={previewId === s.id}
               entering={entering ? ENTRANCE_START_MS + Math.max(0, patronIds.indexOf(s.id)) * PATRON_STAGGER_MS : undefined}
@@ -414,8 +423,8 @@ export function MapRoad({
               return el ? [{ id, el }] : [];
             })}
             previewId={previewId}
-            color={patronFor?.(map.nodes[previewId])?.color ?? tintOf(fightTypeFor?.(map.nodes[previewId])) ?? NODE_COLORS[map.nodes[previewId].type]}
-            label={patronFor?.(map.nodes[previewId])?.name ?? fightTypeFor?.(map.nodes[previewId]) ?? NODE_LABELS[map.nodes[previewId].type]}
+            color={patronFor?.(map.nodes[previewId])?.color ?? packFor?.(map.nodes[previewId])?.color ?? tintOf(fightTypeFor?.(map.nodes[previewId])) ?? NODE_COLORS[map.nodes[previewId].type]}
+            label={patronFor?.(map.nodes[previewId])?.name ?? packFor?.(map.nodes[previewId])?.name ?? fightTypeFor?.(map.nodes[previewId]) ?? NODE_LABELS[map.nodes[previewId].type]}
             onTap={tap}
             onBack={() => setPreviewId(null)}
             onGo={() => go(previewId)}
@@ -434,6 +443,7 @@ function RoadStop({
   guardianId,
   actNumber,
   patron,
+  pack,
   fightType,
   previewed,
   entering,
@@ -446,6 +456,7 @@ function RoadStop({
   guardianId: string | null;
   actNumber: number;
   patron?: PatronTile | null;
+  pack?: PackTile | null;
   fightType: TypeId | null;
   previewed: boolean;
   /** Making its patron's entrance, starting this many ms in. */
@@ -461,14 +472,14 @@ function RoadStop({
   const live = state === 'next';
   const icon = mapNodeIcon(type) ?? mapNodeArt(type);
   const label = patron ? `${patron.name}, ${patron.title}` : nodeFactsLine(NODE_NAMES[type], type, actNumber);
-  const style = { '--node-color': patron?.color ?? tintOf(fightType) ?? NODE_COLORS[type], '--land-delay': `${entering ?? 0}ms` } as CSSProperties;
+  const style = { '--node-color': patron?.color ?? pack?.color ?? tintOf(fightType) ?? NODE_COLORS[type], '--land-delay': `${entering ?? 0}ms` } as CSSProperties;
   return (
     <button
       type="button"
       className={`road-stop is-${state} type-${type}${landmark ? ` is-landmark is-${landmark}` : ''}${patron ? ' is-patron' : ''}${fightType ? ' is-typed' : ''}${previewed ? ' is-previewed' : ''}${patron && entering !== undefined ? ' is-entering' : ''}${patron && patronPose(patron.id) ? ' has-pose' : ''}${opening ? ' is-opening' : ''}`}
       style={style}
       ref={measureRef}
-      aria-label={fightType ? `${fightType} heroes` : live ? label : NODE_NAMES[type]}
+      aria-label={fightType ? `${fightType} heroes` : pack && live ? `${pack.name} pack` : live ? label : NODE_NAMES[type]}
       aria-disabled={!live}
       tabIndex={live ? 0 : -1}
       data-sfx="none"
@@ -501,7 +512,7 @@ function RoadStop({
       {state === 'done' && <span className="road-check" aria-hidden="true">✓</span>}
       {(live || type === 'boss') && (
         <span className="road-label" aria-hidden="true">
-          {patron ? patron.name : fightType ?? NODE_LABELS[type]}
+          {patron ? patron.name : pack?.name ?? fightType ?? NODE_LABELS[type]}
         </span>
       )}
       {hint && live && !opening && <span className="road-hint" aria-hidden="true">{hint}</span>}

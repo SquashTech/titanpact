@@ -24,7 +24,8 @@ import { chooseMvp, mvpLedgersFromEvents } from '../../src/run/mvp';
 import { statuses } from '../../src/data/statuses';
 import type { CombatEvent } from '../../src/engine/events';
 import { effectiveManaCost, getMaxMana, type CombatState } from '../../src/engine/state';
-import { canAfford, markBought, openShop, packHeroIds, rerollPrice, rerollShop, warePrice, COPY_PRICE, type ShopStock, type ShopWare } from '../../src/run/shop';
+import { canAfford, markBought, openShop, rerollPrice, rerollShop, warePrice, wareTheme, COPY_PRICE, type ShopStock, type ShopWare } from '../../src/run/shop';
+import { packHeroIds, packThemeOf } from '../../src/run/packs';
 import { spendPages } from '../../src/run/pages';
 import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../src/run/treasure';
 import { COPIES_FOR_MASTERY, anyMasteryEligible } from '../../src/run/mastery';
@@ -378,6 +379,10 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
       const owed = capstoneCandidates(run, patrons);
       if (owed.length > 0) run = resolvePatronMeeting(run, owed[0], null, rng, record);
     }
+    if (node.type === 'packReward') {
+      const theme = packThemeOf(run, node, heroes);
+      if (theme) run = takeEveryCopy(run, packHeroIds(theme, run, heroes, rng), rng, record, run.actNumber, 'pack');
+    }
     if (node.type === 'patronSeat') {
       const seat = seatIndexFor(run.actNumber, node.row, PATRON_ROWS);
       const patronId = seat === null ? null : patronAtSeat(run, seat, node.col);
@@ -726,6 +731,17 @@ function takeSimCopy(run: RunState, defeated: readonly RosterEntry[], rng: Rng, 
 }
 
 /** What copies opened — the Evolution at the triple — paid and logged as the Gems' pips were. */
+/** A pack, or a Shop copy: every hero in it takes a copy, one after another. */
+function takeEveryCopy(run: RunState, heroIds: readonly string[], rng: Rng, record: RunRecord, act: number, source = 'copy'): RunState {
+  let next = run;
+  for (const heroId of heroIds) {
+    if (!heroes[heroId]) continue;
+    ledger(record, act, heldEntries(next).some((r) => r.heroId === heroId) ? `${source}:held` : `${source}:new`, 1);
+    next = payCopies(seatBestFromReserve(takeCopies(next, heroes[heroId], heroes[heroId].moveIds, 1, freshRosterId(next, heroId), rng).run), rng, record);
+  }
+  return next;
+}
+
 function payCopies(run: RunState, rng: Rng, record: RunRecord): RunState {
   const payout = policy.emptyPayout();
   const next = policy.payMastery(run, rng, payout);
@@ -1081,12 +1097,8 @@ function resolveShop(run: RunState, rng: Rng, record: RunRecord): RunState {
       ledger(record, act, `shop:${best.ware.kind}`, 1);
       if (best.ware.kind === 'item') next = resolveDrop(next, best.ware.itemId, record, act, 'shop');
       else {
-        const ids = best.ware.kind === 'copy' ? [best.ware.heroId] : packHeroIds(best.ware, next, heroes, rng);
-        const heroId = [...ids].sort((x, y) => copiesOf(y) - copiesOf(x))[0];
-        if (heroId) {
-          ledger(record, act, copiesOf(heroId) > 0 ? 'copy:held' : 'copy:new', 1);
-          next = payCopies(seatBestFromReserve(takeCopies(next, heroes[heroId], heroes[heroId].moveIds, 1, freshRosterId(next, heroId), rng).run), rng, record);
-        }
+        const ids = best.ware.kind === 'copy' ? [best.ware.heroId] : packHeroIds(wareTheme(best.ware), next, heroes, rng);
+        next = takeEveryCopy(next, ids, rng, record, act);
       }
       continue;
     }

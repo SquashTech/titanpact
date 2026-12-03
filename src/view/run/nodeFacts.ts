@@ -12,6 +12,7 @@ import { HALLWAY_SIZE, championLevel, enemyLevelFor, type EncounterNodeKind } fr
 import { SEAL_ACTS } from '../../run/state';
 import { HOARD_CHOICES, HOARD_TAKE, TREASURE_CHOICES } from '../../run/treasure';
 import { RECRUIT_TYPE_COUNT } from '../../run/recruitNode';
+import { PACK_COPIES } from '../../run/packs';
 
 /** The mark at the head of a row — resolved to a glyph by the view. */
 export type NodeFactGlyph =
@@ -130,6 +131,8 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
       };
     case 'patronSeat':
       return { about: null, facts: [], odds: null };
+    case 'packReward':
+      return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: `${PACK_COPIES}` }], odds: null };
     case 'academyReward':
       return { about: null, facts: [{ glyph: 'class', label: 'Class', value: '1 of 3', who: 'one' }], odds: null };
     case 'tutorReward':

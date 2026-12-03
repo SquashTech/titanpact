@@ -115,6 +115,8 @@ export type RunScreen =
   /** A won hero fight's pay: one copy of a hero beaten (run/copies.ts). `candidates` are the beaten heroes and what they knew. */
   /** `auto`: a Shop copy, one candidate, taken on arrival. */
   | { kind: 'copyPick'; candidates: readonly CopyCandidate[]; next: RunScreen; settled?: boolean; auto?: boolean }
+  /** A pack opened (run/packs.ts): its heroes shown, each then taken as an `auto` copyPick. */
+  | { kind: 'packOpen'; name: string; heroIds: readonly string[]; next: RunScreen }
   /** The copy node: two copies of one hero, `seed` fixing which. */
   | { kind: 'copyNode'; nodeId: string; seed: number; settled?: boolean }
   /** A Recruit (run/recruitNode.ts): `seed` fixes the types on offer and who answers; `pickedType` is set once one is chosen. */
@@ -176,6 +178,7 @@ const RESUMABLE: ReadonlySet<RunScreenKind> = new Set<RunScreenKind>([
   'recruitNode',
   'heroFightPick',
   'copyPick',
+  'packOpen',
   'copyNode',
   'champions',
 ]);
@@ -461,7 +464,15 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
         if (!isStringArray(c.moveIds) || !c.moveIds.every((id) => ctx.index.moveIds.has(id))) reject(`copyPick.candidates[${i}].moveIds names unknown moves`);
         return { heroId: c.heroId as string, moveIds: [...(c.moveIds as string[])] };
       });
-      return { kind, candidates, next: next(), ...settled(raw) };
+      return { kind, candidates, next: next(), ...(raw.auto === true ? { auto: true } : {}), ...settled(raw) };
+    }
+    case 'packOpen': {
+      if (!Array.isArray(raw.heroIds)) reject('packOpen.heroIds is not a list');
+      const heroIds = (raw.heroIds as unknown[]).map((id, i) => {
+        heroId(id, ctx, `packOpen.heroIds[${i}]`);
+        return id as string;
+      });
+      return { kind, name: str(raw.name, 'packOpen.name'), heroIds, next: next() };
     }
     case 'itemWho':
       return { kind, itemId: itemId(raw.itemId, ctx, 'itemWho.itemId'), next: next(), ...settled(raw) };

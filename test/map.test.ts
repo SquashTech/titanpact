@@ -49,7 +49,7 @@ const REWARD_TYPES = new Set([
   'event',
 ]);
 
-test('map: the per-act shape — Doodles, reward, hero fight, patron, hero fight, reward, hero fight, patron, funnel, Guardian', () => {
+test('map: the per-act shape — Doodles, reward, hero fight, packs, hero fight, reward, hero fight, packs, funnel, Guardian', () => {
   for (const seed of [1, 2, 3, 4, 5]) {
     for (const actNumber of [1, 2, 3, 4]) {
       const map = generateMap(seed, actNumber);
@@ -62,19 +62,19 @@ test('map: the per-act shape — Doodles, reward, hero fight, patron, hero fight
       assert.ok(rowTypes(1).every((t) => REWARD_TYPES.has(t)), `${where} row 1 has a non-reward type: ${rowTypes(1)}`);
       assert.strictEqual(rows[1].length, 3);
       assert.deepStrictEqual(rowTypes(2), ['skirmish', 'skirmish', 'skirmish'], `${where}: the first hero fight, a tile a type`);
-      assert.deepStrictEqual(rowTypes(3), ['patronSeat', 'patronSeat'], `${where}: the first patron seat`);
+      assert.deepStrictEqual(rowTypes(3), ['packReward', 'packReward'], `${where}: the first pack seat`);
       assert.deepStrictEqual(rowTypes(4), ['skirmish', 'skirmish', 'skirmish'], `${where}: the second hero fight, where the fork was`);
       assert.ok(rowTypes(5).every((t) => REWARD_TYPES.has(t)), `${where} row 5 has a non-reward type: ${rowTypes(5)}`);
       assert.strictEqual(rows[5].length, 3);
       assert.deepStrictEqual(rowTypes(6), ['skirmish', 'skirmish', 'skirmish'], `${where}: the third hero fight`);
       for (const r of [1, 2, 5, 6]) for (const id of rows[r]) assert.deepStrictEqual([...map.nodes[id].nextIds].sort(), [...rows[r + 1]].sort(), `${where}: row ${r} reaches every tile after it`);
-      assert.deepStrictEqual(rowTypes(7), ['patronSeat', 'patronSeat'], `${where}: the second patron seat`);
+      assert.deepStrictEqual(rowTypes(7), ['packReward', 'packReward'], `${where}: the second pack seat`);
       assert.deepStrictEqual(rowTypes(8), ['shop'], `${where}: the funnel is one forced Shop (docs/pages.md §2)`);
       assert.deepStrictEqual(rowTypes(9), ['boss']);
       assert.ok(!Object.values(map.nodes).some((n) => n.type === 'elite' || n.type === 'battle' || n.type === 'recruitReward'), `${where}: an Elite, Battle or Recruit node`);
       assert.ok(!Object.values(map.nodes).some((n) => n.type === 'scribeReward'), `${where}: a Lapidary node`);
-      const seats = Object.values(map.nodes).filter((n) => n.type === 'patronSeat');
-      assert.strictEqual(seats.length, 4, `${where}: ${seats.length} patron tiles`);
+      assert.strictEqual(Object.values(map.nodes).filter((n) => n.type === 'packReward').length, 4, `${where}: four pack tiles`);
+      assert.ok(!Object.values(map.nodes).some((n) => n.type === 'patronSeat'), `${where}: a patron seat`);
       assert.ok(!Object.values(map.nodes).some((n) => n.type === 'academyReward'), `${where}: an Academy node`);
       for (const id of rows[4]) assert.deepStrictEqual(map.nodes[id].nextIds, rows[5], `${where}: the hero fight leads to the whole reward row`);
     }
@@ -122,7 +122,7 @@ test('map: the boss node has no outgoing edges; every other node has at least on
 
 
 
-test('map: every tile of the row above leads to both patrons, so no path loses one', () => {
+test('map: every tile of the row above leads to both packs, so no path loses one', () => {
   for (const seed of [1, 2, 3, 4, 5]) {
     const map = generateMap(seed, 1);
     for (const [above, seat] of [[2, 3], [6, 7]]) {
@@ -156,7 +156,7 @@ test('map: every node past row 0 has at least one incoming edge (no orphans)', (
   }
 });
 
-test('map: every patron tile above the middle hero fight leads into it', () => {
+test('map: every pack tile above the middle hero fight leads into it', () => {
   for (const act of [1, 2, 3, 4]) {
     for (const seed of [1, 7, 42, 99, 2024]) {
       const map = generateMap(seed, act);

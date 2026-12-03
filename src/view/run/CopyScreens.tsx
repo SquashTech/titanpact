@@ -302,3 +302,51 @@ export function HeroFightPickScreen({ offers, onPick, onBack }: HeroFightPickPro
     </div>
   );
 }
+
+interface PackOpenProps {
+  run: RunState;
+  name: string;
+  heroIds: readonly string[];
+  onContinue: () => void;
+}
+
+/** A pack opened (docs/packs.md): every hero in it shown, then every copy dealt, one after another. */
+export function PackOpenScreen({ run, name, heroIds, onContinue }: PackOpenProps) {
+  const [preview, setPreview] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
+  const shown = heroIds.filter((id) => rosterHeroes[id]);
+  return (
+    <div className="node-screen rite-screen recruit-node-screen copy-screen pack-screen" style={{ '--rite-color': `rgb(${COPY_RGB})` } as CSSProperties}>
+      <span className="node-sky" aria-hidden="true" />
+      <NodeMotes count={12} />
+      <RosterPeek run={run} />
+      <RecruitPoster text={name} />
+      <HeroPickGrid count={shown.length} fill className="copy-grid">
+        {shown.map((id) => {
+          const hero = rosterHeroes[id];
+          const entry = shownEntry(run, hero, hero.moveIds);
+          const { cta, merge } = copyCta(run, id, 1);
+          return (
+            <HeroPickCard
+              key={id}
+              hero={hero}
+              entry={entry}
+              cta={cta}
+              copyGain={1}
+              ctaClassName={merge ? 'is-merge' : undefined}
+              className={merge ? 'is-merging' : undefined}
+              onActivate={() => setPreview({ hero, entry })}
+              onPreview={() => setPreview({ hero, entry })}
+              ariaLabel={cta ? `${hero.name} — ${cta}` : hero.name}
+            />
+          );
+        })}
+      </HeroPickGrid>
+      <button className="resolve-button" onClick={onContinue}>
+        Take Them
+      </button>
+      {preview && (
+        <HeroPreviewOverlay hero={preview.hero} entry={preview.entry} equipmentLookup={equipment} relicIds={run.relics} scale={statScaleFor(run)} onClose={() => setPreview(null)} />
+      )}
+    </div>
+  );
+}

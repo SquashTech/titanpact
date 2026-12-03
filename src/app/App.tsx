@@ -41,7 +41,8 @@ import { levelPayoffOwed } from '../view/run/levelUpFlow';
 import { AcademyNodeScreen } from '../view/run/AcademyNodeScreen';
 import { RecruitNodeScreen, type RecruitOffer } from '../view/run/RecruitNodeScreen';
 import { seededRandom } from '../view/shared/seededRandom';
-import { CopyNodeScreen, CopyPickScreen, HeroFightPickScreen } from '../view/run/CopyScreens';
+import { CopyNodeScreen, CopyPickScreen, HeroFightPickScreen, PackOpenScreen } from '../view/run/CopyScreens';
+import { packHeroIds, packName, packThemeOf } from '../run/packs';
 import { TYPES as TYPE_CHART } from '../data/typechart';
 import { RecruitFanfare } from '../view/run/RecruitFanfare';
 import { EventNodeScreen } from '../view/run/EventNodeScreen';
@@ -88,7 +89,7 @@ import {
 } from '../run/recruitment';
 import { recruitNodeEntry, recruitTypeOffers, recruitableOfType, rollRecruitHero } from '../run/recruitNode';
 import { MASTERY_CAP } from '../run/mastery';
-import { markBought, openShop, packHeroIds, rerollPrice, rerollShop, warePrice, type ShopStock, type ShopWare } from '../run/shop';
+import { markBought, openShop, rerollPrice, rerollShop, warePrice, wareTheme, type ShopStock, type ShopWare } from '../run/shop';
 import type { MvpPick } from '../run/mvp';
 import { generateMap, PATRON_ROWS, type MapNodeType, type RewardNodeType } from '../run/map';
 import { firstUnseenTip, type ScreenTipId } from '../run/tips';
@@ -831,6 +832,12 @@ export function App() {
       setScreen({ kind: 'recruitNode', nodeId, seed: randomSeed() });
     } else if (node.type === 'copyReward') {
       setScreen({ kind: 'copyNode', nodeId, seed: randomSeed() });
+    } else if (node.type === 'packReward') {
+      const theme = packThemeOf(playerRun, node, rosterHeroes);
+      const advanced = advanceToNode(playerRun, nodeId);
+      setPlayerRun(advanced);
+      const heroIds = theme ? packHeroIds(theme, advanced, rosterHeroes, seededRandom(randomSeed(), 'pack')) : [];
+      setScreen(heroIds.length > 0 && theme ? { kind: 'packOpen', name: packName(theme), heroIds, next: { kind: 'map' } } : { kind: 'map' });
     } else if (node.type === 'blessingReward') {
       setScreen({ kind: 'blessingShrine', nodeId });
     } else if (node.type === 'restReward') {
@@ -1015,9 +1022,17 @@ export function App() {
     const back: Screen = { kind: 'shop', nodeId, stock: markBought(stock, slot) };
     setPlayerRun(paid);
     if (ware.kind === 'item') return setScreen(whoScreensFor(paid, [ware.itemId], back));
-    const heroIds = ware.kind === 'copy' ? [ware.heroId] : packHeroIds(ware, paid, rosterHeroes, seededRandom(randomSeed(), 'pack'));
-    const candidates = heroIds.filter((id) => rosterHeroes[id]).map((id) => ({ heroId: id, moveIds: rosterHeroes[id].moveIds }));
-    setScreen(candidates.length > 0 ? { kind: 'copyPick', candidates, next: back, auto: ware.kind === 'copy' } : back);
+    if (ware.kind === 'copy') return setScreen(packLanding([ware.heroId], back));
+    const theme = wareTheme(ware);
+    const heroIds = packHeroIds(theme, paid, rosterHeroes, seededRandom(randomSeed(), 'pack'));
+    setScreen(heroIds.length > 0 ? { kind: 'packOpen', name: packName(theme), heroIds, next: back } : back);
+  }
+
+  /** Each of a pack's copies taken in turn, as a Shop copy is, before `next`. */
+  function packLanding(heroIds: readonly string[], next: Screen): Screen {
+    return heroIds
+      .filter((id) => rosterHeroes[id])
+      .reduceRight<Screen>((rest, id) => ({ kind: 'copyPick', candidates: [{ heroId: id, moveIds: rosterHeroes[id].moveIds }], next: rest, auto: true }), next);
   }
 
   function handleShopReroll(nodeId: string, stock: ShopStock) {
@@ -1531,6 +1546,7 @@ export function App() {
 
       {screen.kind === 'copyPick' && (
         <CopyPickScreen
+          key={screen.candidates.map((c) => c.heroId).join('+')}
           run={playerRun}
           candidates={screen.candidates}
           auto={screen.auto}
@@ -1540,6 +1556,15 @@ export function App() {
             setScreen((at) => (at.kind === 'copyPick' ? { ...at, settled: true } : at));
           }}
           onContinue={() => setScreen(screen.next)}
+        />
+      )}
+
+      {screen.kind === 'packOpen' && (
+        <PackOpenScreen
+          run={playerRun}
+          name={screen.name}
+          heroIds={screen.heroIds}
+          onContinue={() => setScreen(packLanding(screen.heroIds, screen.next))}
         />
       )}
 

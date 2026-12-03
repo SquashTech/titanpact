@@ -1,5 +1,8 @@
 # Patrons
 
+> **Off the map 2026-12-03, per user direction:** pack seats took both rows (`docs/packs.md`). No new
+> map lays a patron seat; this module stays for an older save's map.
+
 **Decided 2026-10-13, revised 2026-10-15, per user direction. Phase 1 BUILT 2026-10-15** (see "Built"). The Mentor's seat and the
 Academy's seat stop being forced single tiles and become **patron seats**: two patrons offered, one
 taken. Every patron has a **Trust** ladder, and Trust is how its rewards grow over a run. A player who

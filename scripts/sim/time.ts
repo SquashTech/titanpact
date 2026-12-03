@@ -32,6 +32,7 @@ export type ScreenKind =
   | 'scribeReward'
   | 'academyReward'
   | 'patronSeat'
+  | 'packReward'
   | 'blacksmith'
   | 'event'
   | 'shop'
@@ -83,6 +84,8 @@ export const SCREEN_SECONDS: Record<ScreenKind, number> = {
   academyReward: 20,
   // The greeting, then a rung's one or two steps: the Academy's price, a step more.
   patronSeat: 25,
+  // The pack shown, one tap, then a deal a copy (~3s each).
+  packReward: 14,
   blacksmith: 30,
   event: 15,
   // Three doors, then the door's own screen.

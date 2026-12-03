@@ -43,22 +43,6 @@ test('patrons: the seats are rows 3 and 7 of acts 1-4, numbered 0-7 down the run
   assert.strictEqual(seatIndexFor(5, 3, PATRON_ROWS), null, 'the finale has no seat');
 });
 
-test('patrons: a seat offers two different patrons, drawn the moment it comes into reach and kept', () => {
-  let run = mappedRun();
-  const rows = run.map!.rows;
-  run = advanceToNode(run, rows[0][0]);
-  assert.strictEqual(patronAtSeat(run, 0, 0), null, 'row 3 is not in reach from the opener');
-  run = advanceToNode(run, rows[1][0]);
-  assert.strictEqual(patronAtSeat(run, 0, 0), null, 'nor from the reward row');
-  run = advanceToNode(run, rows[2][0]);
-  const offers = [patronAtSeat(run, 0, 0), patronAtSeat(run, 0, 1)];
-  assert.ok(offers.every((id) => id && patrons[id]), `${offers}`);
-  assert.notStrictEqual(offers[0], offers[1]);
-  // Taking a patron changes Trust, but the seat in front of you does not re-roll under it.
-  const met = meetPatron(run, offers[0]!, 0).run;
-  assert.deepStrictEqual([patronAtSeat(met, 0, 0), patronAtSeat(met, 0, 1)], offers);
-});
-
 test('patrons: a meeting raises Trust by one and pays that rung; the first seat is promised three more', () => {
   const run = mappedRun();
   const first = meetPatron(run, 'swordsman', 0);

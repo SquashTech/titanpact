@@ -73,6 +73,7 @@ import './reserve.test';
 import './copies.test';
 import './pages.test';
 import './shop.test';
+import './packs.test';
 import './inkmaster.test';
 import './werewolf.test';
 import './ai.test';

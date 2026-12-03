@@ -9,15 +9,15 @@ import {
   COPY_PRICE,
   ITEM_PRICE,
   PACK_PRICE,
-  PACK_SIZE,
   SHOP_COPY_SLOTS,
   markBought,
   openShop,
-  packHeroIds,
   rerollPrice,
   rerollShop,
   warePrice,
+  wareTheme,
 } from '../src/run/shop';
+import { PACK_COPIES, packHeroIds } from '../src/run/packs';
 import { createRosterEntry, createRunState, heldEntries, joinRun, type RunState } from '../src/run/state';
 
 function party(ids: string[]): RunState {
@@ -77,13 +77,13 @@ test('shop: a bought slot stays empty until the reroll, which counts', () => {
   assert.ok(rolled.wares.every((w) => w !== null));
 });
 
-test('shop: a type pack opens three of its type, a Roster Pack only heroes held', () => {
+test('shop: a type pack deals three of its type, a Roster Pack only heroes held', () => {
   const run = party(['valor', 'crimson', 'aegis', 'zenith']);
-  const fire = packHeroIds({ kind: 'typePack', type: 'Fire' }, run, heroes, seeded(5));
-  assert.strictEqual(fire.length, PACK_SIZE);
+  const fire = packHeroIds(wareTheme({ kind: 'typePack', type: 'Fire' }), run, heroes, seeded(5));
+  assert.strictEqual(fire.length, PACK_COPIES);
   assert.ok(fire.every((id) => heroes[id].types.includes('Fire')));
   const held = new Set(heldEntries(run).map((r) => r.heroId));
-  const roster = packHeroIds({ kind: 'bookmark' }, run, heroes, seeded(6));
-  assert.strictEqual(roster.length, PACK_SIZE);
+  const roster = packHeroIds(wareTheme({ kind: 'bookmark' }), run, heroes, seeded(6));
+  assert.strictEqual(roster.length, PACK_COPIES);
   assert.ok(roster.every((id) => held.has(id)));
 });

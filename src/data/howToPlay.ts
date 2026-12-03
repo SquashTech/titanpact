@@ -220,12 +220,12 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
 
   page('heals', 'Heals', RUN, ['kind:heal'], "- [heal] A *heal* restores an ally's HP.\n- It grows with the healer's *Wisdom*.\n- It can't raise a hero who has been knocked out."),
   page(
-    'patrons',
-    'Patrons',
+    'packs',
+    'Packs',
     RUN,
-    ['node:mentorReward'],
-    '- At a patron seat, choose who to meet.\n- Each patron gives one of your heroes something of their own.',
-    'The more often you choose a patron, the more they *trust* you, and the better their help.'
+    ['node:packReward'],
+    '- A *pack* holds a copy each of three heroes, and you keep every one.\n- Each pack is one kind of hero: *Fighters*, *Casters*, *Supports*, *Tanks*, or one type.',
+    'Two packs wait twice an act. Choose one.'
   ),
   page(
     'fork',

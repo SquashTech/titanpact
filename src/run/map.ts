@@ -31,8 +31,10 @@ export const MAP_NODE_TYPES = [
   'tutorReward',
   'scribeReward',
   'academyReward',
-  // A patron seat (run/patrons.ts, docs/patrons.md): one patron a tile, two tiles a seat.
+  // A patron seat (docs/patrons.md): off the map since the packs took its rows; an older save's map still resolves.
   'patronSeat',
+  // A pack seat (run/packs.ts, docs/packs.md): one pack a tile, two tiles a seat, every copy in it taken.
+  'packReward',
   'event',
   // The finale act only (docs/run-loop.md §4): the Herald and, behind it in the same fight, the
   // Titan's Eyes (docs/titan-eyes.md §10).
@@ -59,7 +61,7 @@ export interface RunMap {
   bossNodeId: string;
 }
 
-// row 0 the Doodle opener, 2/4/6 hero fights (a tile a type, run/encounters.ts heroFightTypeOf), 1/5 pick-1-of-3 rewards, 3 and 7 patron seats, 8 the
+// row 0 the Doodle opener, 2/4/6 hero fights (a tile a type, run/encounters.ts heroFightTypeOf), 1/5 pick-1-of-3 rewards, 3 and 7 pack seats, 8 the
 // funnel, 9 boss (docs/seats-and-copies.md §2.1, per user direction 2026-11-29). `elite`, `battle`,
 // `recruitReward`, `scribeReward` and the cut reward nodes (Gems, Boon, Mana Well, Forge, Ley Line)
 // stay node types so an older save's map still resolves.
@@ -68,12 +70,12 @@ const ROW_WIDTHS = [1, 3, 3, 2, 3, 3, 3, 2, 1, 1] as const;
 /** The act's fights before the Guardian: the Doodle opener, then a hero fight after each reward row and at the old fork. */
 const HALLWAY_ROWS: readonly number[] = [0, 2, 6];
 
-/** The first patron seat, right before the fork. */
+/** The first pack seat, right before the middle hero fight. */
 const SPLICED_ROW = 3;
 
 const ELITE_ROW = 4;
 
-/** The second patron seat, right before the Camp. */
+/** The second pack seat, right before the Shop. */
 const ACADEMY_ROW = 7;
 
 /** Won encounters before a node in `row` inside its act: the fights in the rows above it. */
@@ -83,11 +85,11 @@ export function encountersBeforeRow(row: number): number {
 
 const LAST_MENTOR_ACT = 3;
 
-/**
- * The patron seats (docs/patrons.md, 2026-10-15): the rows the Mentor and the Academy held, two
- * tiles each, a patron on each. Every tile above links to both, so no path loses a patron.
- */
-export const PATRON_ROWS: readonly number[] = [SPLICED_ROW, ACADEMY_ROW];
+/** The pack seats (docs/packs.md): two tiles each, a pack on each, every tile above linking to both. */
+export const SEAT_ROWS: readonly number[] = [SPLICED_ROW, ACADEMY_ROW];
+
+/** An older save's patron seats sat on the same rows. */
+export const PATRON_ROWS = SEAT_ROWS;
 
 /** The Mentor and the Tutor left their forced seat for the reward rows: the Mentor through LAST_MENTOR_ACT, the Tutor after. */
 const MENTOR_WEIGHT = 25;
@@ -191,14 +193,14 @@ export function generateMap(seed: number, actNumber: number = 1): RunMap {
   const eliteRow = ELITE_ROW;
 
   function isRewardRow(row: number): boolean {
-    return !HALLWAY_ROWS.includes(row) && !PATRON_ROWS.includes(row) && row !== eliteRow && row !== funnelRow && row !== bossRow;
+    return !HALLWAY_ROWS.includes(row) && !SEAT_ROWS.includes(row) && row !== eliteRow && row !== funnelRow && row !== bossRow;
   }
 
   function fixedNodeType(row: number, col: number): MapNodeType {
     if (row === 0) return 'fight';
     // A hero fight: the player picks the enemy type, and takes a copy of a hero beaten.
     if (HALLWAY_ROWS.includes(row) || row === eliteRow) return 'skirmish';
-    if (PATRON_ROWS.includes(row)) return 'patronSeat';
+    if (SEAT_ROWS.includes(row)) return 'packReward';
     if (row === funnelRow) return 'shop';
     return 'boss';
   }
@@ -251,7 +253,7 @@ export function generateMap(seed: number, actNumber: number = 1): RunMap {
     // visible, a reward two steps back quietly closing an encounter is a rule the player is asked
     // to hold in their head rather than see. The choice is now simply always there.
     // Both fork options lead to the whole reward row after it, so the fight taken never narrows the reward.
-    if ((row + 1 === funnelRow || HALLWAY_ROWS.includes(row + 1) || HALLWAY_ROWS.includes(row) || row + 1 === eliteRow || row === eliteRow || PATRON_ROWS.includes(row + 1) || PATRON_ROWS.includes(row)) && to.length > 1) {
+    if ((row + 1 === funnelRow || HALLWAY_ROWS.includes(row + 1) || HALLWAY_ROWS.includes(row) || row + 1 === eliteRow || row === eliteRow || SEAT_ROWS.includes(row + 1) || SEAT_ROWS.includes(row)) && to.length > 1) {
       for (const fromId of from) nodes[fromId].nextIds = [...to];
       continue;
     }

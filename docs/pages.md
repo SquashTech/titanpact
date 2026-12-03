@@ -76,6 +76,9 @@ The reroll redraws every unbought slot. The climbing price is what keeps a visit
 
 ## 3. Packs
 
+> **2026-12-03, per user direction (`docs/packs.md`): a pack deals ALL THREE copies**, at 7 Pages.
+> The "Keep" column below is superseded.
+
 A pack is a ware you open on the spot: it shows a few things and you keep one. This is your packs
 idea folded into the Shop, so heroes still come from one place to think about. *First pass:*
 

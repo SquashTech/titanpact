@@ -168,6 +168,14 @@ export const NODE_PATHS: Record<MapNodeType, ReactNode> = {
       <circle cx="12" cy="6" r="2.6" />
     </>
   ),
+  // Three cards fanned: a pack's copies.
+  packReward: (
+    <>
+      <path d="M2.2 7.9 8.6 5.6l4.3 12-6.4 2.3a1.6 1.6 0 0 1-2-1L1.2 9.9a1.6 1.6 0 0 1 1-2Z" opacity="0.6" />
+      <path d="M21.8 7.9 15.4 5.6l-4.3 12 6.4 2.3a1.6 1.6 0 0 0 2-1l3.3-9a1.6 1.6 0 0 0-1-2Z" opacity="0.6" />
+      <path d="M8.6 2.4h6.8a1.6 1.6 0 0 1 1.6 1.6v15.2a1.6 1.6 0 0 1-1.6 1.6H8.6A1.6 1.6 0 0 1 7 19.2V4a1.6 1.6 0 0 1 1.6-1.6Z" />
+    </>
+  ),
   academyReward: (
     <>
       <path d="M12 3.2 23 8.4l-11 5.2L1 8.4Z" />

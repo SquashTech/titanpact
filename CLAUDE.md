@@ -309,6 +309,10 @@ don't silently override it.
 > hidden appearances; Trust tops at 4 on the road, and **one capstone a run** (rung 5) lands right
 > before the Act 4 Guardian. Classes are optional. Its "What it reverses" lists the rules above it
 > replaces — the forced Mentor, Tutor and Academy rows among them.
+> **Off the map 2026-12-03, per user direction (`docs/packs.md`): PACKS take both seats** — a copy
+> each of three heroes, every one taken, a role pack (Fighters, Casters, Supports, Tanks,
+> `data/heroRoles.ts`) beside a type pack; the Shop's packs deal everything too. The patron code stays
+> for an older save's map; Classes and the patron moves have no source in a new run.
 
 > **The Guild Hall and gold are DECIDED OUT, PHASES 1–4 IN: `docs/guild-hall-overhaul.md`** (2026-11-11,
 > per user direction). **Gold is deleted**; the Guild Hall becomes **the Camp**, one door of three
