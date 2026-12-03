@@ -45,6 +45,13 @@ const KEYWORD_PATHS: Record<TriggerKeywordId, ReactNode> = {
     </g>
   ),
   healed: <path d="M9.5 2.5h5v7h7v5h-7v7h-5v-7h-7v-5h7Z" />,
+  fall: (
+    <g {...STROKED}>
+      <path d="M12 2.5v13" />
+      <path d="M6.5 10.5 12 16l5.5-5.5" />
+      <path d="M3.5 21h17" />
+    </g>
+  ),
 };
 
 export function KeywordGlyph({ keyword, className }: { keyword: TriggerKeywordId; className?: string }) {

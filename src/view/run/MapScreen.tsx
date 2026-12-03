@@ -25,7 +25,7 @@ import { getTypeColor } from '../combat/typeColors';
 import { LocationAmbience } from '../shared/LocationSky';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { AudioSettings } from '../shared/AudioSettings';
-import { eliteDressingFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedParty } from '../../run/encounters';
+import { eliteDressingFor, hallwayEncounterOf, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedParty } from '../../run/encounters';
 import { TYPES } from '../../data/typechart';
 import type { EliteDressing } from '../../run/eliteAffixes';
 import { heroes } from '../../data/heroes';
@@ -41,16 +41,23 @@ import partyArt from '../../../art/ui/party.svg';
  * each one fields, from the same deterministic draw the tap will start (run/encounters.ts).
  * Only the hero-pool nodes — the mob layer's tier already says what a Monsters tile is.
  */
-function scoutChoices(run: RunState, choiceIds: readonly string[]): Record<string, { party: (readonly TypeId[])[]; elite?: EliteDressing; type?: TypeId }> {
+function scoutChoices(run: RunState, choiceIds: readonly string[]): Record<string, { party: (readonly TypeId[])[]; elite?: EliteDressing; type?: TypeId; name?: string }> {
   const map = run.map!;
   const location = locationForAct(run.locationIds, run.actNumber);
-  const scouted: Record<string, { party: (readonly TypeId[])[]; elite?: EliteDressing; type?: TypeId }> = {};
+  const scouted: Record<string, { party: (readonly TypeId[])[]; elite?: EliteDressing; type?: TypeId; name?: string }> = {};
   // The same pools App.tsx hands the fight, or the tile would preview a different party.
   const pools = encounterPools(run, heroes, heroes);
   for (const id of choiceIds) {
     const node = map.nodes[id];
-    if (!node || (node.type !== 'skirmish' && node.type !== 'elite')) continue;
+    if (!node) continue;
     const ctx = { run, location, heroes: pools.heroes, strangers: pools.strangers, allCombatants, enemies, progression: progressionTable };
+    // An authored hallway fight is named on its card, with the party it fields.
+    const authored = hallwayEncounterOf(node, run, location);
+    if (authored) {
+      scouted[id] = { party: scoutedParty(nodeEncounter(node, ctx), allCombatants), name: authored.name };
+      continue;
+    }
+    if (node.type !== 'skirmish' && node.type !== 'elite') continue;
     // A hero fight's tile is its type, so it previews that type's party; an older save's lone tile previews the types it offers.
     const tileType = heroFightTypeOf(node, ctx, TYPES);
     if (tileType) {
@@ -200,7 +207,7 @@ export function MapScreen({ run, onRunChange, onSelectNode, onSaveAndQuit, onAba
         locationId={location.id}
         leadHeroId={run.roster[0]?.heroId}
         onSelectNode={onSelectNode}
-        renderDossier={(node) => <NodeDossier node={node} run={run} party={scouted[node.id]?.party} elite={scouted[node.id]?.elite} />}
+        renderDossier={(node) => <NodeDossier node={node} run={run} party={scouted[node.id]?.party} elite={scouted[node.id]?.elite} name={scouted[node.id]?.name} />}
         fightTypeFor={(node) => fightTypeOn(run, node)}
         patronFor={(node) => {
           const patron = patronOfNode(run, node);

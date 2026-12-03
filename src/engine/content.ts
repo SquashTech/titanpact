@@ -179,7 +179,8 @@ export type PassiveId = string;
 /** 'ManaGained' reads every way mana arrives — a grant (move or passive), the round's regen, a Rest; its subject is the receiver and `manaGained` what landed (Zenith). */
 /** 'ManaGranted' hears a grant alone — a move's or a passive's, never regen or a Rest (Surging Intellect). */
 /** 'HpChanged' reads a hero's HP moving; pair it with `crossesHpBelow` (Pack Hunter). */
-export type PassiveHook = 'HpChanged' | 'ManaGranted' | 'DamageDealt' | 'Healed' | 'StatusApplied' | 'StatusTicked' | 'StatusDetonated' | 'SwitchedIn' | 'SwitchedOut' | 'StatChanged' | 'RoundEnded' | 'Rested' | 'MoveUsed' | 'Endured' | 'ManaGained' | 'RoundStarted' | 'FieldEffectSet' | 'MoveGuarded' | 'StatusRemoved';
+/** 'Fainted' is a knockout; its subject is the one knocked out, which alone hears its own fall from where it fell (a Popper's burst, docs/doodles.md §1). */
+export type PassiveHook = 'Fainted' | 'HpChanged' | 'ManaGranted' | 'DamageDealt' | 'Healed' | 'StatusApplied' | 'StatusTicked' | 'StatusDetonated' | 'SwitchedIn' | 'SwitchedOut' | 'StatChanged' | 'RoundEnded' | 'Rested' | 'MoveUsed' | 'Endured' | 'ManaGained' | 'RoundStarted' | 'FieldEffectSet' | 'MoveGuarded' | 'StatusRemoved';
 
 /** 'ally' = the owner's partner, not the owner. */
 export type PassiveRelation = 'self' | 'ally' | 'enemy';
@@ -763,7 +764,11 @@ export interface HeroDefinition {
    * their several (data/enemies.ts, docs/titan-eyes.md §10).
    */
   passiveIds?: readonly PassiveId[];
+  /** A Doodle's job (docs/doodles.md §1): the enemy AI plays its profile (data/doodleRoles.ts). The engine never reads it. */
+  role?: DoodleRole;
 }
+
+export type DoodleRole = 'kindler' | 'bodyguard' | 'mender' | 'popper' | 'swelling' | 'hexer' | 'scribble';
 
 /**
  * The levels that teach. `offerLevels` each roll one move from the band the level has opened;

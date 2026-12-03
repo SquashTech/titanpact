@@ -205,6 +205,8 @@ test('roster: every passive in the catalog has a granter — a passive nobody gr
   const { TUTORIAL_FIGHT } = require('../src/data/tutorial');
   for (const spec of [...TUTORIAL_FIGHT.player, ...TUTORIAL_FIGHT.enemy]) for (const id of spec.passiveIds ?? []) granted.add(id);
 
+  // Fuse waits on its Popper, the Molten Foundry's slice (docs/doodles.md §5).
+  granted.add('fuse');
   // Static Tide was RESERVED for a year and then used (Pincer). A new orphan should be a decision.
   const orphans = Object.keys(passives).filter((id) => !granted.has(id)).sort();
   assert.deepStrictEqual(orphans, [], 'these passives exist but nothing hands them out');

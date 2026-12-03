@@ -589,3 +589,21 @@ export function generateSpawnEncounter(seed: number, options: SpawnEncounterOpti
   const squad = pickSquad(run.roster, rosterIds);
   return { run, squad };
 }
+
+/** An authored encounter (data/doodleEncounters.ts): these bodies, in this order, each grown to the node's level. */
+export function generateFixedEncounter(seed: number, heroIds: readonly string[], pool: HeroLookup, scaling: ActScaling = NO_SCALING): Encounter {
+  let rng = createRng(seed);
+  let run = createRunState();
+  const rosterIds: string[] = [];
+  const seen = new Map<string, number>();
+  for (const heroId of heroIds) {
+    const n = (seen.get(heroId) ?? 0) + 1;
+    seen.set(heroId, n);
+    const rosterId = n === 1 ? heroId : `${heroId}-${n}`;
+    const { entry, nextState } = growTo(createRosterEntry(rosterId, heroId, pool[heroId].moveIds), pool[heroId], scaling.level, rng);
+    rng = nextState;
+    run = addRosterEntry(run, entry);
+    rosterIds.push(rosterId);
+  }
+  return { run, squad: pickSquad(run.roster, rosterIds) };
+}

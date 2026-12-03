@@ -20,7 +20,8 @@ import { locationBias } from './locations';
 import { guardiansWake, isGathering, isLongWinter, wardensHold, wokenChampion, wokenChampionMark, wokenEscortCount } from './cycles';
 import { castEscortWarband, castHeroWarband, forceWarbandMoves, learnableIn } from './warbands';
 import { TITANS_WARD_ID } from '../data/passives';
-import { guardianEscortPool, mobEncounter } from './spawn';
+import { doodleEncounterFor, guardianEscortPool, hallwayEncounter, mobEncounter } from './spawn';
+import type { DoodleEncounterDefinition } from '../data/doodleEncounters';
 import { appendWarden, buildWarden, wardenAt, type Warden } from './wardens';
 import { dressElite, rollEliteDressing, type EliteDressing } from './eliteAffixes';
 
@@ -269,6 +270,12 @@ export function nodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?:
   return { ...encounter, squad: { ...encounter.squad, reinforcements: reinforcementsFor(node, ctx) } };
 }
 
+/** The authored encounter a hallway node fields, for its tap card; null for any other node, or a hallway with none. */
+export function hallwayEncounterOf(node: MapNode, run: RunState, location: LocationDefinition): DoodleEncounterDefinition | null {
+  if (node.type !== 'fight' && node.type !== 'battle') return null;
+  return doodleEncounterFor(location, run.actNumber, encounterSeedFor(run.map!, node.id));
+}
+
 function baseNodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?: TypeId): Encounter {
   const type = node.type;
   if (!isEncounterNodeType(type)) throw new Error(`${node.id} is a ${type} node, which fields no encounter`);
@@ -279,7 +286,7 @@ function baseNodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?: Ty
     return heroPoolEncounter(node, type, typed, encounterSeedFor(map, `${node.id}:${pickedType}`), true);
   }
   if (type === 'fight' || type === 'battle') {
-    return mobEncounter(location, run.actNumber, encounterSeedFor(map, node.id), encounterScaling(type, run.actNumber, encountersBeforeRow(node.row)));
+    return hallwayEncounter(location, run.actNumber, encounterSeedFor(map, node.id), encounterScaling(type, run.actNumber, encountersBeforeRow(node.row)));
   }
   if (type === 'elite') {
     const encounter = heroPoolEncounter(node, type, ctx, encounterSeedFor(map, node.id));

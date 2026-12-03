@@ -1,7 +1,7 @@
-// Trigger keywords: the eight trigger clauses passive text repeats most, each a badge read off
+// Trigger keywords: the nine trigger clauses passive text repeats most, each a badge read off
 // the passive's own hook (src/run/keywords.ts). The meaning is what a tap on the passive shows.
 
-export type TriggerKeywordId = 'enter' | 'leave' | 'hit' | 'struck' | 'takedown' | 'roundEnd' | 'rest' | 'healed';
+export type TriggerKeywordId = 'enter' | 'leave' | 'hit' | 'struck' | 'takedown' | 'roundEnd' | 'rest' | 'healed' | 'fall';
 
 export interface TriggerKeywordDefinition {
   id: TriggerKeywordId;
@@ -18,6 +18,7 @@ export const triggerKeywords: Record<TriggerKeywordId, TriggerKeywordDefinition>
   roundEnd: { id: 'roundEnd', name: 'Round End', meaning: 'At the end of each round.' },
   rest:     { id: 'rest',     name: 'Rest',      meaning: 'When this hero Rests.' },
   healed:   { id: 'healed',   name: 'Healed',    meaning: 'When a move heals this hero.' },
+  fall:     { id: 'fall',     name: 'Knocked Out', meaning: 'When this hero is knocked out.' },
 };
 
 // Move keywords: the properties the move dossier's effect rows repeat most, each a gold word

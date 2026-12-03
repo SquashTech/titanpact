@@ -134,13 +134,29 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
 
 1. **The Ink type. BUILT 2026-12-03** (§4a). Ancient becomes Ink: the row and column of §4, the
    Guardians mono with doubled HP, the finale re-fitted, the Ancient slate halved.
-2. **The verbs.** A passive hook on knockout (the `Fainted` event exists; no passive reads it yet),
-   AI profiles on roles, the encounter table, the encounter's name on the tap card.
+2. **The verbs. BUILT 2026-12-03** (§5a). A passive hook on knockout, AI profiles on roles, the
+   encounter table, the encounter's name on the tap card. Nothing holds them yet, so play is unchanged.
 3. **One Location's slice: the Molten Foundry** (Fire, Mech, Iron). About four new role Doodles, two
    or three Scribbles, about six encounters. A side-by-side page for the Scribble look first.
 4. **Sim for faults.** Stranded states, an AI rule that never fires, an encounter that can't be won
    by some hero lineups. Win rates are directional; balance is settled by playing.
 5. **The other Locations**, one at a time.
+
+### 5a. The verbs (phase 2, built 2026-12-03)
+
+- **`Fainted` is a passive hook.** The one knocked out hears its own fall from the slot it fell in,
+  off a hit or a status tick; it reads as a **Knocked Out** badge. **Fuse** (the Popper's: Burns both
+  foes) is its first card, held by nobody until the Foundry slice.
+- **`HeroDefinition.role`** names a Doodle's job; `data/doodleRoles.ts` holds each role's rules, a
+  move kind preferred under a condition (partner under a share of HP, self under one). A rule that
+  holds multiplies that move's weight by 6, a quad hit's pull over a neutral one, so the plan is
+  usually played and never certain. Popper has no rule: its Fuse is the job.
+- **`data/doodleEncounters.ts`** is the table, empty until phase 3. A hallway node draws one of its
+  Location's encounters for the act off the node's seed (`hallwayEncounter`, `run/spawn.ts`), fields
+  its Doodles in order at the node's level, and falls back to two bare Doodles where there is none.
+  The Inkmaster's reinforcements stay random.
+- **The tap card** of an authored hallway names the encounter and shows its party's matchups.
+- **Measured:** the sim (100 runs, seed 7) matches the commit before run for run.
 
 ### The Molten Foundry slice (proposed)
 

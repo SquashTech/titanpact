@@ -2864,6 +2864,20 @@ const eliteAffixPassives: Record<string, PassiveDefinition> = {
   },
 };
 
+/** A Doodle's role, where the role is a passive (docs/doodles.md §1). */
+const rolePassives: Record<string, PassiveDefinition> = {
+  fuse: {
+    id: 'fuse',
+    name: 'Fuse',
+    description: 'Burns both foes.',
+    reactive: {
+      hook: 'Fainted',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Burn' },
+    },
+  },
+};
+
 /** One a field: the Elite's lead sets it as the fight opens, and never again. */
 const eliteFieldPassives: Record<string, PassiveDefinition> = Object.fromEntries(
   Object.values(fieldEffects)
@@ -3041,6 +3055,7 @@ export const passives: Record<string, PassiveDefinition> = {
   ...titanPassives,
   ...eliteAffixPassives,
   ...eliteFieldPassives,
+  ...rolePassives,
 };
 
 /**

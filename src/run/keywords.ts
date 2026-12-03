@@ -40,6 +40,8 @@ export function reactionKeywordOf(reactive: PassiveReaction): PassiveKeyword | u
         return self ? 'leave' : undefined;
       case 'Rested':
         return self ? 'rest' : undefined;
+      case 'Fainted':
+        return self ? 'fall' : undefined;
       case 'Healed':
         return self && !source ? 'healed' : undefined;
       case 'RoundEnded':

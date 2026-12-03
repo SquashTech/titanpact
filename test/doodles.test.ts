@@ -1,0 +1,137 @@
+// The Doodle verbs (docs/doodles.md §5, phase 2): a passive that hears its holder's own knockout,
+// role profiles the enemy AI plays, and hallway fights drawn from an authored table.
+
+import * as assert from 'assert';
+import { test } from './harness';
+import { createFightState, withFullPools } from './fixtures';
+import { heroes } from '../src/data/heroes';
+import { moves } from '../src/data/moves';
+import { typeChart } from '../src/data/typechart';
+import { statuses } from '../src/data/statuses';
+import { passives } from '../src/data/passives';
+import { fieldEffects } from '../src/data/fieldEffects';
+import { locations } from '../src/data/locations';
+import { titanspawn } from '../src/data/titanspawn';
+import { doodles } from '../src/data/doodles';
+import { doodleEncounters, type DoodleEncounterDefinition } from '../src/data/doodleEncounters';
+import { resolveRound } from '../src/engine/combat/resolveRound';
+import type { Action } from '../src/engine/combat/actions';
+import type { CombatState } from '../src/engine/state';
+import type { CombatEvent } from '../src/engine/events';
+import { getMaxHp } from '../src/engine/state';
+import type { MoveDefinition } from '../src/engine/content';
+import { pickAiAction, type AiContext } from '../src/run/ai';
+import { passiveKeywordOf } from '../src/run/keywords';
+import { doodleEncounterFor, hallwayEncounter, mobEncounter } from '../src/run/spawn';
+import { encounterScaling } from '../src/run/difficulty';
+
+const config = { typeChart, heroes, moves, statuses, passives, fieldEffects, benchHpRegenFlat: 5 };
+
+function fight(): CombatState {
+  const base = createFightState(
+    41,
+    [
+      { combatantId: 'a1', heroId: 'ashwing', side: 'A' },
+      { combatantId: 'a2', heroId: 'aegis', side: 'A' },
+    ],
+    [
+      { combatantId: 'b1', heroId: 'crag', side: 'B' },
+      { combatantId: 'b2', heroId: 'sentinel', side: 'B' },
+    ]
+  );
+  return { ...base, combatants: Object.fromEntries(Object.entries(base.combatants).map(([id, c]) => [id, withFullPools(c)])) } as CombatState;
+}
+
+function withFuse(state: CombatState, id: string, hp: number): CombatState {
+  const c = state.combatants[id];
+  return { ...state, combatants: { ...state.combatants, [id]: { ...c, currentHp: hp, passives: { ...c.passives, fuse: { passiveId: 'fuse', stacks: 1 } } } } };
+}
+
+test('doodles: Fuse Burns both foes when its holder is knocked out, and not before', () => {
+  const hit = [{ kind: 'move', combatantId: 'a1', moveId: 'ember', declaredTarget: 'b1' } as Action];
+  const burned = (events: readonly CombatEvent[]) =>
+    events.flatMap((e) => (e.type === 'StatusApplied' && e.statusId === 'Burn' ? [e.combatantId] : []));
+
+  const knocked = resolveRound(withFuse(fight(), 'b1', 1), hit, config);
+  assert.ok(knocked.state.combatants.b1.fainted, 'the hit knocks the holder out');
+  assert.ok(burned(knocked.events).includes('a1') && burned(knocked.events).includes('a2'), 'both foes Burn');
+
+  const standing = resolveRound(withFuse(fight(), 'b1', 9999), hit, config);
+  assert.ok(!standing.state.combatants.b1.fainted);
+  assert.ok(!burned(standing.events).some((id) => id === 'a1' || id === 'a2'), 'no knockout, no burst');
+});
+
+test("doodles: a knockout passive reads as the Knocked Out badge, and an ally's fall does not set it off", () => {
+  assert.strictEqual(passiveKeywordOf(passives.fuse)?.id, 'fall');
+  const state = withFuse(fight(), 'b2', 9999);
+  const c = state.combatants.b1;
+  const doomed = { ...state, combatants: { ...state.combatants, b1: { ...c, currentHp: 1 } } };
+  const { events } = resolveRound(doomed, [{ kind: 'move', combatantId: 'a1', moveId: 'ember', declaredTarget: 'b1' } as Action], config);
+  assert.ok(!events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Burn' && (e.combatantId === 'a1' || e.combatantId === 'a2')));
+});
+
+const testMoves: Record<string, MoveDefinition> = {
+  bolt: { id: 'bolt', name: 'Bolt', type: 'Fire', category: 'magical', kind: 'damage', basePower: 40, manaCost: 10, priority: 0, target: 'singleEnemy' },
+  mend: { id: 'mend', name: 'Mend', type: 'Light', category: 'magical', kind: 'heal', healPower: 30, manaCost: 10, priority: 0, target: 'singleAlly' },
+};
+
+/** The share of the roll space in which the caster heals. */
+function healShare(partnerHp: number, role?: 'mender'): number {
+  const base = createFightState(
+    7,
+    [
+      { combatantId: 'p1', heroId: 'tempest', side: 'A' },
+      { combatantId: 'p2', heroId: 'stormRanger', side: 'A' },
+    ],
+    [
+      { combatantId: 'm', heroId: 'crimson', side: 'B' },
+      { combatantId: 'w', heroId: 'crimson', side: 'B' },
+    ]
+  );
+  const lookup = { ...heroes, crimson: { ...heroes.crimson, role } };
+  const w = base.combatants.w;
+  const state = { ...base, combatants: { ...base.combatants, w: { ...w, currentHp: Math.round(getMaxHp(heroes.crimson, w) * partnerHp) } } } as CombatState;
+  let heals = 0;
+  for (let i = 0; i < 200; i++) {
+    const ctx: AiContext = { heroes: lookup, moves: testMoves, statuses, typeChart, moveIdsFor: () => ['bolt', 'mend'], random: () => (i + 0.5) / 200 };
+    const action = pickAiAction(state, 'm', ctx);
+    if (action.kind === 'move' && action.moveId === 'mend') heals++;
+  }
+  return heals / 200;
+}
+
+test('doodles: a Mender reaches for its heal once its partner is low, and only a Mender does', () => {
+  const plain = healShare(0.3);
+  const calm = healShare(0.8, 'mender');
+  const urgent = healShare(0.3, 'mender');
+  assert.ok(Math.abs(calm - plain) < 0.05, `above the line the role changes nothing (${calm} vs ${plain})`);
+  assert.ok(urgent > 0.8, `under it the heal is the usual pick (${urgent})`);
+  assert.ok(urgent < 1, 'and never the only one');
+});
+
+const table: Record<string, DoodleEncounterDefinition> = {
+  pair: { id: 'pair', name: 'Hot Pair', locationId: 'moltenFoundry', acts: [1], doodleIds: [Object.keys(titanspawn)[0], Object.keys(titanspawn)[1]] },
+  later: { id: 'later', name: 'Later', locationId: 'moltenFoundry', acts: [3], doodleIds: [Object.keys(titanspawn)[2]] },
+};
+
+test("doodles: a hallway draws its Location's encounter for the act, and two bare Doodles where it has none", () => {
+  const foundry = locations.moltenFoundry;
+  const scaling = encounterScaling('fight', 1);
+  for (let seed = 0; seed < 20; seed++) assert.strictEqual(doodleEncounterFor(foundry, 1, seed, table)?.id, 'pair');
+  assert.strictEqual(doodleEncounterFor(foundry, 2, 3, table), null);
+  assert.strictEqual(doodleEncounterFor(locations.necropolis, 1, 3, table), null);
+
+  const authored = hallwayEncounter(foundry, 1, 5, scaling, table);
+  assert.deepStrictEqual(authored.run.roster.map((r) => r.heroId), table.pair.doodleIds, 'the authored bodies, in order');
+
+  const bare = hallwayEncounter(foundry, 2, 5, scaling, table);
+  assert.deepStrictEqual(bare.run.roster.map((r) => r.heroId), mobEncounter(foundry, 2, 5, scaling).run.roster.map((r) => r.heroId));
+});
+
+test('doodles: every authored encounter names bodies that exist, in a Location that exists', () => {
+  for (const e of Object.values(doodleEncounters)) {
+    assert.ok(locations[e.locationId], `${e.id} is set in ${e.locationId}`);
+    assert.ok(e.doodleIds.length >= 2, `${e.id} fields fewer than two`);
+    for (const id of e.doodleIds) assert.ok(titanspawn[id] ?? doodles[id], `${e.id} names ${id}`);
+  }
+});

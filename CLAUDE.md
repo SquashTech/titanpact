@@ -403,6 +403,9 @@ don't silently override it.
 > doubled (per user direction), the Herald and the Hands mono-Ink with theirs doubled, the Ink slate's
 > bodies halved. Wherever a line below says Ancient, read Ink; where it says a champion is
 > Ancient-second or a wall, it no longer is.
+> **Phase 2 is IN (same day): the verbs** — a `Fainted` passive hook (Fuse), `HeroDefinition.role` with AI
+> profiles (`data/doodleRoles.ts`), the authored encounter table (`data/doodleEncounters.ts`, empty) and its
+> name on the tap card; nothing holds them yet, so play is unchanged.
 
 ---
 

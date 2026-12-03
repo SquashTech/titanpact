@@ -32,6 +32,7 @@ import { kitForRound } from './metamorphic';
 import { passives as passiveCatalog } from '../data/passives';
 import { fieldEffects } from '../data/fieldEffects';
 import { fieldTypeMultFloor } from '../engine/damage/damagePipeline';
+import { ROLE_PROFILES, type RoleMoveTrait, type RoleRule } from '../data/doodleRoles';
 
 export interface AiContext {
   /** Every combatant on the board, both sides. */
@@ -69,6 +70,7 @@ const WEIGHT_GATE_OPEN = WEIGHT_SUPER / WEIGHT_NEUTRAL;
 // An engine's move at its moment (AiContext.playsEngines): the same ratio again, so a warband
 // usually plays its combo and not always.
 const WEIGHT_ENGINE = WEIGHT_SUPER / WEIGHT_NEUTRAL;
+const WEIGHT_ROLE = WEIGHT_QUAD_SUPER / WEIGHT_NEUTRAL;
 
 function aliveActiveIdsOn(state: CombatState, side: Side): string[] {
   return state.active[side].filter((id): id is string => id !== null && !state.combatants[id]?.fainted);
@@ -278,9 +280,51 @@ function engineWeight(state: CombatState, casterId: string, move: MoveDefinition
   return 1;
 }
 
+function hpShare(state: CombatState, ctx: AiContext, combatantId: string): number {
+  const c = state.combatants[combatantId];
+  return c.currentHp / getMaxHp(ctx.heroes[c.heroId], c);
+}
+
+/** Whether a move is the kind a role rule prefers, here and now. */
+function hasTrait(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext, trait: RoleMoveTrait): boolean {
+  const apps = statusApplicationsOf(move);
+  switch (trait) {
+    case 'setsField':
+      return !!move.fieldEffectApplication && state.activeFieldEffect?.fieldEffectId !== move.fieldEffectApplication;
+    case 'redirects':
+      return apps.some((app) => ctx.statuses[app.statusId]?.redirectsSingleTargetEnemyMoves);
+    case 'heals':
+      return move.kind === 'heal';
+    case 'shields':
+      return apps.some((app) => app.statusId === 'Shield');
+    case 'hexes':
+      return isDamaging(move) ? false : apps.some((app) => (app.target === 'moveTarget' || app.target === 'randomEnemy') && !ctx.statuses[app.statusId]?.positive);
+    case 'detonates': {
+      const status = move.conditionalPower?.requiresTargetStatus ?? move.detonatesStatus;
+      const side = state.combatants[casterId].side;
+      return !!status && aliveActiveIdsOn(state, otherSide(side)).some((id) => hasStatus(state.combatants[id], status));
+    }
+    case 'inkHit':
+      return move.type === 'Ink' && isDamaging(move);
+  }
+}
+
+/** A Doodle's role at its moment (data/doodleRoles.ts): a quad hit's pull over a neutral one, so the plan is usually played and readable on the intent track. */
+function roleWeight(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext): number {
+  const caster = state.combatants[casterId];
+  const role = ctx.heroes[caster.heroId]?.role;
+  if (!role) return 1;
+  const partner = aliveActiveIdsOn(state, caster.side).find((id) => id !== casterId);
+  const holds = (rule: RoleRule) =>
+    (rule.partnerHpBelow === undefined || (!!partner && hpShare(state, ctx, partner) < rule.partnerHpBelow)) &&
+    (rule.selfHpBelow === undefined || hpShare(state, ctx, casterId) < rule.selfHpBelow) &&
+    hasTrait(state, casterId, move, ctx, rule.prefer);
+  return ROLE_PROFILES[role].some(holds) ? WEIGHT_ROLE : 1;
+}
+
 function weightFor(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext): number {
   // Only ever reached for a declarable move, so a gated one here has its gate open.
-  const gate = (move.requiresTargetStatus ? WEIGHT_GATE_OPEN : 1) * engineWeight(state, casterId, move, ctx);
+  const gate = (move.requiresTargetStatus ? WEIGHT_GATE_OPEN : 1) * engineWeight(state, casterId, move, ctx) * roleWeight(state, casterId, move, ctx);
   if (!isDamaging(move)) return WEIGHT_NEUTRAL * gate;
   const mult = bestEffectiveness(state, casterId, move, ctx);
   if (mult >= 4) return WEIGHT_QUAD_SUPER * gate;

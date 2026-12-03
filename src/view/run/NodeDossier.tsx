@@ -187,7 +187,7 @@ function EliteRules({ dressing }: { dressing: EliteDressing }) {
   );
 }
 
-export function NodeDossier({ node, run, party, elite }: { node: MapNode; run: RunState; party?: readonly (readonly TypeId[])[]; elite?: EliteDressing }) {
+export function NodeDossier({ node, run, party, elite, name }: { node: MapNode; run: RunState; party?: readonly (readonly TypeId[])[]; elite?: EliteDressing; name?: string }) {
   const patron = patronOfNode(run, node);
   // A move or a passive is shown as the thing itself; every other rung keeps its ledger row.
   const steps = patron ? nextRungSteps(run, patron) : [];
@@ -229,7 +229,7 @@ export function NodeDossier({ node, run, party, elite }: { node: MapNode; run: R
           </span>
         </div>
       ) : (
-        dossier.about && <p className="node-dossier-about">{dossier.about}</p>
+        name ? <p className="node-dossier-about"><strong>{name}</strong></p> : dossier.about && <p className="node-dossier-about">{dossier.about}</p>
       )}
 
       {threats.map((fact) => (

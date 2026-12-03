@@ -541,7 +541,8 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
             const broken = hpResult.events.filter((e) => e.type === 'StatusRemoved' && e.reason === 'broken');
             // The HP move itself is read too (Pack Hunter: a foe dropping below half).
             const hpMoved = hpResult.events.filter((e) => e.type === 'HpChanged');
-            const damageReactions = resolvePassiveReactions(working, round, [damageDealtEvent, ...endured, ...broken, ...hpMoved], heroes, statuses, passives, fieldEffects, moves);
+            const fell = hpResult.events.filter((e) => e.type === 'Fainted');
+            const damageReactions = resolvePassiveReactions(working, round, [damageDealtEvent, ...endured, ...broken, ...hpMoved, ...fell], heroes, statuses, passives, fieldEffects, moves);
             working = damageReactions.state;
             events.push(...damageReactions.events);
 

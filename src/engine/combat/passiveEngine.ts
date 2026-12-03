@@ -108,6 +108,7 @@ function subjectOf(event: CombatEvent, role: 'target' | 'source'): string | unde
     case 'Rested':
     case 'MoveUsed':
     case 'Endured':
+    case 'Fainted':
     case 'ManaRegenTicked':
     case 'MoveGuarded':
     case 'StatusRemoved':
@@ -567,10 +568,12 @@ export function resolvePassiveReactions(
 
     for (const ownerId of Object.keys(working.combatants)) {
       const owner = working.combatants[ownerId];
-      if (!owner || owner.fainted) continue;
+      // The one knocked out still hears its own fall, from the slot it fell in.
+      const ownFall = event.type === 'Fainted' && event.combatantId === ownerId;
+      if (!owner || (owner.fainted && !ownFall)) continue;
       // A passive reacts only from the field: a benched Bloodthirst holder does not drink its side's
       // hits. A `whileBenched` reaction is the one inversion — it fires only from the bench.
-      const onField = working.active[owner.side].includes(ownerId);
+      const onField = ownFall || working.active[owner.side].includes(ownerId);
 
       for (const instance of Object.values(owner.passives)) {
         const def = passiveDefs[instance.passiveId];

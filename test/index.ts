@@ -76,6 +76,7 @@ import './shop.test';
 import './inkmaster.test';
 import './werewolf.test';
 import './ai.test';
+import './doodles.test';
 import './save.test';
 import './resume.test';
 import './wounds.test';
