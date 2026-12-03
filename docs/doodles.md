@@ -162,6 +162,12 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
 
 - **The Scribble look is A2** (2026-12-03, per user direction, from `art/concepts/scribbles/compare.html`):
   black linework with the inside filled paper-cream, no colour. Hatching and indigo were passed over.
+- **A role Doodle is paper too** (2026-12-03, per user direction, look C of
+  `art/concepts/doodle-paper/compare.html`): so a Doodle never reads as a hero, its coloured sprite is
+  mapped onto a paper-to-ink ramp and only its glowing pixels keep their colour (torch flame, fuse, lava).
+  Coloured sources live in `art/sources/doodles/`; `node scripts/art/paper-recolor.mjs` writes the
+  sprites. Passed over: a coloured prop on a redrawn paper body (A), crayon half-colouring (B). A later
+  Location may carry its own themed accent colours.
 - **One sprite a line, three stat lines** (`data/doodles.ts`): an encounter names a line by its Early id
   and the act's tier (`SPAWN_TIER_BY_ACT`) picks the body (`kindler`, `kindlerMid`, `kindlerLate`), on
   the Titanspawn's totals (200 / 400 / 600) and the hero grade budget. A Titanspawn named in an encounter
