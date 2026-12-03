@@ -136,8 +136,8 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
    Guardians mono with doubled HP, the finale re-fitted, the Ancient slate halved.
 2. **The verbs. BUILT 2026-12-03** (§5a). A passive hook on knockout, AI profiles on roles, the
    encounter table, the encounter's name on the tap card. Nothing holds them yet, so play is unchanged.
-3. **One Location's slice: the Molten Foundry** (Fire, Mech, Iron). About four new role Doodles, two
-   or three Scribbles, about six encounters. A side-by-side page for the Scribble look first.
+3. **One Location's slice: the Molten Foundry. BUILT 2026-12-03** (§5b). Five role Doodles, one
+   Scribble, six encounters.
 4. **Sim for faults.** Stranded states, an AI rule that never fires, an encounter that can't be won
    by some hero lineups. Win rates are directional; balance is settled by playing.
 5. **The other Locations**, one at a time.
@@ -158,7 +158,30 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
 - **The tap card** of an authored hallway names the encounter and shows its party's matchups.
 - **Measured:** the sim (100 runs, seed 7) matches the commit before run for run.
 
-### The Molten Foundry slice (proposed)
+### 5b. The Molten Foundry slice (phase 3, built 2026-12-03)
+
+- **The Scribble look is A2** (2026-12-03, per user direction, from `art/concepts/scribbles/compare.html`):
+  black linework with the inside filled paper-cream, no colour. Hatching and indigo were passed over.
+- **One sprite a line, three stat lines** (`data/doodles.ts`): an encounter names a line by its Early id
+  and the act's tier (`SPAWN_TIER_BY_ACT`) picks the body (`kindler`, `kindlerMid`, `kindlerLate`), on
+  the Titanspawn's totals (200 / 400 / 600) and the hero grade budget. A Titanspawn named in an encounter
+  (the Emberling) walks its own line the same way. **This settles §6.2 provisionally** (tiers survive in
+  the numbers, not the art; a Late Doodle is a 48px sprite where a Late spawn is 64) — flagged for the
+  designer. Art: `art/heroes/doodles/<line>[attack|damaged].png`, 85 generations.
+- **The Ingot is the Anvil**: the Iron spawn's Mid is already called Ingot.
+- **Passives:** the Warden holds Rivet, the Tinker Upkeep, the Boilerpop Fuse, the Anvil **Temper** (new:
+  ATK ▲ at every round end). **The Kindler and the Scribble hold none** — their job is a move, and a
+  Herald would set the field for free, the payoff the Kindler is meant to spend a turn on. Flagged: §1 says
+  every role names itself with a passive.
+- **The Scribble's kit:** Squiggle (Ink, 30, 3 Charges), Cross Out (Ink, 20, clears the target's raised
+  stages, 2 Charges), Smudge (SPD ▼, uncharged, so it never runs dry). Squiggle, not Scrawl: a hero has
+  that name.
+- **Margin Notes opens at Act 2** (§6.5, how Ink is introduced): the Scribble is never the first
+  Doodle a run meets. Provisional.
+- **Measured** (sim, 300 runs, seed 7): no stall, no capped fight, no stranded state; the Foundry drawn
+  47 times in acts 2–4; Spreading Blaze, Provoke, Kickstart and the Ink hits all cast by the AI.
+
+The table as first proposed:
 
 | Doodle | Type | Role | Kit sketch |
 |---|---|---|---|

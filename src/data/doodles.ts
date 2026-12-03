@@ -1,6 +1,104 @@
-// The role Doodles (docs/doodles.md §1): a fixed kit and a role, authored one by one, drawn only
-// by the authored encounters (data/doodleEncounters.ts). Empty until a Location's slice lands.
+// The role Doodles (docs/doodles.md §1): a fixed kit and a role, drawn only by the authored
+// encounters (data/doodleEncounters.ts). One sprite a line; the act's tier picks the stat line and
+// the kit, on the Titanspawn's enemy convention (combat total 200 / 400 / 600, mana outside it).
 
-import type { HeroDefinition } from '../engine/content';
+import type { DoodleRole, GrowthStatKey, HeroDefinition, StatLine, TypeId } from '../engine/content';
+import type { GrowthGrade } from '../run/growth';
+import { SPAWN_TIERS, spawnId, spawnPosition, type SpawnTier } from './titanspawn';
 
-export const doodles: Record<string, HeroDefinition> = {};
+export interface DoodleLine {
+  /** The Early's id, and the sprite's name: art/heroes/doodles/<id>.png. */
+  id: string;
+  name: string;
+  type: TypeId;
+  role: DoodleRole;
+  passiveIds: readonly string[];
+  stats: Record<SpawnTier, StatLine>;
+  moveIds: Record<SpawnTier, readonly string[]>;
+  growthGrades: Record<GrowthStatKey, GrowthGrade>;
+}
+
+const st = (hp: number, attack: number, defense: number, intelligence: number, wisdom: number, speed: number, manaPool: number, mpRegen: number): StatLine =>
+  ({ hp, attack, defense, intelligence, wisdom, speed, manaPool, mpRegen });
+
+const tiers = <T>(early: T, mid: T, late: T): Record<SpawnTier, T> => ({ early, mid, late });
+
+export const doodleLines: readonly DoodleLine[] = [
+  // --- The Molten Foundry (Fire, Mech, Iron) ---
+  {
+    id: 'kindler', name: 'Kindler', type: 'Fire', role: 'kindler', passiveIds: [],
+    stats: tiers(st(60, 25, 35, 40, 40, 30, 60, 10), st(140, 40, 70, 90, 80, 50, 90, 12), st(220, 50, 110, 140, 120, 70, 120, 15)),
+    moveIds: tiers(['spreadingBlaze', 'ember', 'ironSkin'], ['spreadingBlaze', 'scorch', 'ironSkin'], ['spreadingBlaze', 'inferno', 'ironSkin']),
+    growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'B', manaPool: 'A' },
+  },
+  {
+    id: 'rivetWarden', name: 'Rivet Warden', type: 'Iron', role: 'bodyguard', passiveIds: ['rivet'],
+    stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
+    moveIds: tiers(['provoke', 'ironSkin', 'ironFist'], ['provoke', 'ironSkin', 'shieldBash', 'heavyBlow'], ['provoke', 'ironSkin', 'shieldBash', 'momentumSwing']),
+    growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
+  },
+  {
+    id: 'boilerpop', name: 'Boilerpop', type: 'Mech', role: 'popper', passiveIds: ['fuse'],
+    stats: tiers(st(50, 38, 25, 42, 25, 45, 50, 10), st(110, 80, 50, 90, 50, 75, 70, 12), st(170, 120, 80, 135, 80, 100, 100, 15)),
+    moveIds: tiers(['backfire', 'cogBop'], ['overheat', 'cogSlam'], ['meltdown', 'cogSlam']),
+    growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
+  },
+  {
+    id: 'tinker', name: 'Tinker', type: 'Mech', role: 'mender', passiveIds: ['upkeep'],
+    stats: tiers(st(44, 28, 24, 30, 58, 38, 60, 12), st(100, 50, 50, 60, 130, 60, 90, 14), st(150, 70, 80, 90, 200, 85, 120, 16)),
+    moveIds: tiers(['kickstart', 'cogBop', 'overclock'], ['kickstart', 'juryRig', 'cogBop'], ['kickstart', 'juryRig', 'cogSlam']),
+    growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
+  },
+  {
+    id: 'anvil', name: 'Anvil', type: 'Iron', role: 'swelling', passiveIds: ['temper'],
+    stats: tiers(st(76, 38, 45, 20, 32, 27, 50, 10), st(170, 85, 95, 20, 65, 50, 70, 12), st(260, 125, 140, 20, 100, 85, 100, 15)),
+    moveIds: tiers(['heavyBlow', 'ironFist', 'ironSkin'], ['rendArmor', 'momentumSwing', 'ironSkin'], ['onslaught', 'momentumSwing', 'ironSkin']),
+    growthGrades: { hp: 'A', attack: 'S', defense: 'S', intelligence: 'F', wisdom: 'B', speed: 'C', manaPool: 'B' },
+  },
+
+  // --- The Inkmaster's sketches, in every Location ---
+  {
+    id: 'scribble', name: 'Scribble', type: 'Ink', role: 'scribble', passiveIds: [],
+    stats: tiers(st(56, 25, 30, 45, 32, 40, 60, 10), st(120, 40, 65, 100, 70, 65, 90, 12), st(180, 55, 100, 150, 110, 95, 120, 15)),
+    moveIds: tiers(['squiggle', 'crossOut', 'smudge'], ['squiggle', 'crossOut', 'smudge'], ['squiggle', 'crossOut', 'smudge']),
+    growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'S', wisdom: 'B', speed: 'A', manaPool: 'B' },
+  },
+];
+
+/** `kindler`, `kindlerMid`, `kindlerLate`. */
+export function doodleId(line: DoodleLine, tier: SpawnTier): string {
+  return tier === 'early' ? line.id : `${line.id}${tier === 'mid' ? 'Mid' : 'Late'}`;
+}
+
+const lineById = new Map<string, DoodleLine>(doodleLines.flatMap((line) => SPAWN_TIERS.map((tier) => [doodleId(line, tier), line] as const)));
+
+export const doodles: Record<string, HeroDefinition> = Object.fromEntries(
+  doodleLines.flatMap((line) =>
+    SPAWN_TIERS.map((tier) => {
+      const id = doodleId(line, tier);
+      const definition: HeroDefinition = {
+        id,
+        name: line.name,
+        types: [line.type],
+        role: line.role,
+        baseStats: line.stats[tier],
+        moveIds: line.moveIds[tier],
+        growthGrades: line.growthGrades,
+        passiveIds: line.passiveIds,
+      };
+      return [id, definition];
+    })
+  )
+);
+
+export function doodleLineOf(id: string): DoodleLine | undefined {
+  return lineById.get(id);
+}
+
+/** An encounter names a line by its Early id; the act's tier picks the body. A Titanspawn resolves along its own line. */
+export function doodleAtTier(id: string, tier: SpawnTier): string {
+  const line = lineById.get(id);
+  if (line) return doodleId(line, tier);
+  const spawn = spawnPosition(id);
+  return spawn ? spawnId(spawn.line, tier) : id;
+}

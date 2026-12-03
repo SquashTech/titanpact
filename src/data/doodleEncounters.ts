@@ -7,8 +7,18 @@ export interface DoodleEncounterDefinition {
   name: string;
   locationId: string;
   acts: readonly number[];
-  /** Fielded in this order, leads first: role Doodles (data/doodles.ts) or Titanspawn. */
+  /** Fielded in this order, leads first, each by its Early id: the act's tier picks the body (doodleAtTier). */
   doodleIds: readonly string[];
 }
 
-export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {};
+const ALL_ACTS = [1, 2, 3, 4] as const;
+
+export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
+  // The Molten Foundry (docs/doodles.md "The Molten Foundry slice").
+  tinderPack:   { id: 'tinderPack',   name: 'Tinder Pack',   locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['kindler', 'emberling'] },
+  rivetedLine:  { id: 'rivetedLine',  name: 'Riveted Line',  locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['rivetWarden', 'boilerpop'] },
+  shortFuse:    { id: 'shortFuse',    name: 'Short Fuse',    locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['boilerpop', 'boilerpop'] },
+  furnaceHeart: { id: 'furnaceHeart', name: 'Furnace Heart', locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['anvil', 'tinker'] },
+  marginNotes:  { id: 'marginNotes',  name: 'Margin Notes',  locationId: 'moltenFoundry', acts: [2, 3, 4], doodleIds: ['scribble', 'kindler'] },
+  forgeWatch:   { id: 'forgeWatch',   name: 'Forge Watch',   locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['rivetWarden', 'anvil'] },
+};

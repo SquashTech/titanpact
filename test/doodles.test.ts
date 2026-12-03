@@ -110,8 +110,8 @@ test('doodles: a Mender reaches for its heal once its partner is low, and only a
 });
 
 const table: Record<string, DoodleEncounterDefinition> = {
-  pair: { id: 'pair', name: 'Hot Pair', locationId: 'moltenFoundry', acts: [1], doodleIds: [Object.keys(titanspawn)[0], Object.keys(titanspawn)[1]] },
-  later: { id: 'later', name: 'Later', locationId: 'moltenFoundry', acts: [3], doodleIds: [Object.keys(titanspawn)[2]] },
+  pair: { id: 'pair', name: 'Hot Pair', locationId: 'moltenFoundry', acts: [1], doodleIds: ['kindler', 'emberling'] },
+  later: { id: 'later', name: 'Later', locationId: 'moltenFoundry', acts: [3], doodleIds: ['boilerpop', 'tinker'] },
 };
 
 test("doodles: a hallway draws its Location's encounter for the act, and two bare Doodles where it has none", () => {
@@ -123,6 +123,8 @@ test("doodles: a hallway draws its Location's encounter for the act, and two bar
 
   const authored = hallwayEncounter(foundry, 1, 5, scaling, table);
   assert.deepStrictEqual(authored.run.roster.map((r) => r.heroId), table.pair.doodleIds, 'the authored bodies, in order');
+  const later = hallwayEncounter(foundry, 3, 5, encounterScaling('fight', 3), table);
+  assert.deepStrictEqual(later.run.roster.map((r) => r.heroId), ['boilerpopMid', 'tinkerMid'], "the act's tier picks each body");
 
   const bare = hallwayEncounter(foundry, 2, 5, scaling, table);
   assert.deepStrictEqual(bare.run.roster.map((r) => r.heroId), mobEncounter(foundry, 2, 5, scaling).run.roster.map((r) => r.heroId));
@@ -134,4 +136,38 @@ test('doodles: every authored encounter names bodies that exist, in a Location t
     assert.ok(e.doodleIds.length >= 2, `${e.id} fields fewer than two`);
     for (const id of e.doodleIds) assert.ok(titanspawn[id] ?? doodles[id], `${e.id} names ${id}`);
   }
+});
+
+test('doodles: every line sits on the spawn totals by tier and the grade budget, with a kit, a role and a sprite', () => {
+  const { doodleLines, doodleId } = require('../src/data/doodles') as typeof import('../src/data/doodles');
+  const { SPAWN_COMBAT_TOTAL, SPAWN_TIERS } = require('../src/data/titanspawn') as typeof import('../src/data/titanspawn');
+  const { COMBAT_BUDGET_STATS, statBudgetTotal } = require('../src/run/statBudget') as typeof import('../src/run/statBudget');
+  const { gradeBudgetOf, GRADE_BUDGET } = require('../src/run/growth') as typeof import('../src/run/growth');
+  const fs = require('fs') as typeof import('fs');
+  const path = require('path') as typeof import('path');
+  for (const line of doodleLines) {
+    assert.strictEqual(gradeBudgetOf(line.growthGrades), GRADE_BUDGET, `${line.id}'s grades`);
+    assert.ok(fs.existsSync(path.join(__dirname, '../../art/heroes/doodles', `${line.id}.png`)), `${line.id} has a sprite`);
+    for (const id of line.passiveIds) assert.ok(passives[id], `${line.id} holds ${id}`);
+    for (const tier of SPAWN_TIERS) {
+      const body = doodles[doodleId(line, tier)];
+      assert.strictEqual(statBudgetTotal(body.baseStats, COMBAT_BUDGET_STATS), SPAWN_COMBAT_TOTAL[tier], `${body.id}'s total`);
+      for (const id of body.moveIds) assert.ok(moves[id], `${body.id} knows ${id}`);
+      assert.ok(body.moveIds.some((id) => moves[id].kind === 'damage'), `${body.id} can hit`);
+    }
+  }
+});
+
+test("doodles: the Foundry's pool covers its three types and at least four roles", () => {
+  const { doodleLineOf } = require('../src/data/doodles') as typeof import('../src/data/doodles');
+  const pool = Object.values(doodleEncounters).filter((e) => e.locationId === 'moltenFoundry');
+  const lines = pool.flatMap((e) => e.doodleIds.map((id) => doodleLineOf(id))).filter((l): l is NonNullable<typeof l> => l !== undefined);
+  assert.ok(new Set(lines.map((l) => l.role)).size >= 4);
+  for (const type of locations.moltenFoundry.spawnTypes ?? []) assert.ok(lines.some((l) => l.type === type), `a ${type} Doodle`);
+});
+
+test('doodles: no Doodle id is taken by any other combatant', () => {
+  const { heroes: h } = require('../src/data/heroes') as typeof import('../src/data/heroes');
+  const { enemies } = require('../src/data/enemies') as typeof import('../src/data/enemies');
+  for (const id of Object.keys(doodles)) assert.ok(!(id in titanspawn) && !(id in h) && !(id in enemies), `${id} is taken`);
 });

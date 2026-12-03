@@ -2876,6 +2876,17 @@ const rolePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Burn' },
     },
   },
+  // The Swelling's: it outgrows whoever stalls.
+  temper: {
+    id: 'temper',
+    name: 'Temper',
+    description: 'Gains ATK ▲.',
+    reactive: {
+      hook: 'RoundEnded',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'statDelta', target: 'self', stat: 'attack', stages: 1 },
+    },
+  },
 };
 
 /** One a field: the Elite's lead sets it as the fight opens, and never again. */

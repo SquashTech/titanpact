@@ -6,7 +6,7 @@
 import type { HeroLookup } from '../engine/state';
 import type { LocationDefinition } from '../data/locations';
 import { spawnPool, titanspawn } from '../data/titanspawn';
-import { doodles } from '../data/doodles';
+import { doodleAtTier, doodles } from '../data/doodles';
 import { doodleEncounters, type DoodleEncounterDefinition } from '../data/doodleEncounters';
 import { createRng, nextInt } from '../engine/rng/seededRng';
 import { generateFixedEncounter, generateSpawnEncounter, type Encounter } from './enemyGen';
@@ -39,7 +39,8 @@ export function hallwayEncounter(
 ): Encounter {
   const authored = doodleEncounterFor(location, actNumber, seed, table);
   if (!authored) return mobEncounter(location, actNumber, seed, scaling);
-  return generateFixedEncounter(seed, authored.doodleIds, { ...titanspawn, ...doodles }, scaling);
+  const tier = spawnTierFor(actNumber);
+  return generateFixedEncounter(seed, authored.doodleIds.map((id) => doodleAtTier(id, tier)), { ...titanspawn, ...doodles }, scaling);
 }
 
 /** The Guardian's two escorts draw from here: the Location's lines at the act's tier. The champion still enters last from the bench. */

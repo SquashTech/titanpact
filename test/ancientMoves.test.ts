@@ -23,7 +23,9 @@ import { resolveTypeMult } from '../src/engine/damage/typeMult';
 const config = { typeChart, heroes: allCombatants, moves, statuses, passives, fieldEffects, benchHpRegenFlat: 5 };
 
 const EYE_MOVES = new Set(['gaze', 'regard', 'lidded']);
-const ancient = () => Object.values(moves).filter((m) => m.type === 'Ink');
+// The Scribbles' own Ink moves (data/doodles.ts) are outside the old Ancient slate.
+const SCRIBBLE_MOVES = new Set(Object.values(require('../src/data/doodles').doodles as Record<string, { moveIds: readonly string[]; types: readonly string[] }>).filter((d) => d.types.includes('Ink')).flatMap((d) => d.moveIds));
+const ancient = () => Object.values(moves).filter((m) => m.type === 'Ink' && !SCRIBBLE_MOVES.has(m.id));
 const slate = () => ancient().filter((m) => !EYE_MOVES.has(m.id));
 
 function fight(seed: number, a: { id: string; heroId: string }[], b: { id: string; heroId: string }[]): CombatState {

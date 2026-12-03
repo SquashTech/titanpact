@@ -406,6 +406,9 @@ don't silently override it.
 > **Phase 2 is IN (same day): the verbs** — a `Fainted` passive hook (Fuse), `HeroDefinition.role` with AI
 > profiles (`data/doodleRoles.ts`), the authored encounter table (`data/doodleEncounters.ts`, empty) and its
 > name on the tap card; nothing holds them yet, so play is unchanged.
+> **Phase 3 is IN (same day): the Molten Foundry** — five role Doodles (Kindler, Rivet Warden, Boilerpop,
+> Tinker, Anvil) and the Scribble (Ink, the A2 look: linework on paper) in `data/doodles.ts`, one sprite a
+> line and a stat line a tier, and six authored encounters in `data/doodleEncounters.ts`.
 
 ---
 
