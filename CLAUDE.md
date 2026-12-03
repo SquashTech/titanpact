@@ -394,6 +394,12 @@ don't silently override it.
 > hold none. It reverses the seats doc's §3 and phase 6's catalog; until its §6 phase lands, the rule
 > it replaces stands.
 
+> **Doodles get jobs: `docs/doodles.md`** (2026-12-02, per user direction; DRAFTED, nothing built).
+> A Doodle is a ROLE with a fixed kit (Kindler, Bodyguard, Mender, Popper, Swelling, Hexer), hallway
+> fights are AUTHORED encounters per Location, and **Ink replaces Ancient on Pokémon XD's Shadow
+> model**: 2× against every mortal type, ½× against Ink, a neutral column, held only by the
+> Inkmaster's pieces. Its §7 lists what it reverses; until its §5 phase lands, every rule below stands.
+
 ---
 
 ## Locked invariants — do not violate without an explicit decision
