@@ -273,7 +273,7 @@ export function nodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?:
 /** The authored encounter a hallway node fields, for its tap card; null for any other node, or a hallway with none. */
 export function hallwayEncounterOf(node: MapNode, run: RunState, location: LocationDefinition): DoodleEncounterDefinition | null {
   if (node.type !== 'fight' && node.type !== 'battle') return null;
-  return doodleEncounterFor(location, run.actNumber, encounterSeedFor(run.map!, node.id));
+  return doodleEncounterFor(location, run.actNumber, encounterSeedFor(run.map!, node.id), encountersBeforeRow(node.row));
 }
 
 function baseNodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?: TypeId): Encounter {
@@ -286,7 +286,7 @@ function baseNodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?: Ty
     return heroPoolEncounter(node, type, typed, encounterSeedFor(map, `${node.id}:${pickedType}`), true);
   }
   if (type === 'fight' || type === 'battle') {
-    return hallwayEncounter(location, run.actNumber, encounterSeedFor(map, node.id), encounterScaling(type, run.actNumber, encountersBeforeRow(node.row)));
+    return hallwayEncounter(location, run.actNumber, encounterSeedFor(map, node.id), encountersBeforeRow(node.row), encounterScaling(type, run.actNumber, encountersBeforeRow(node.row)));
   }
   if (type === 'elite') {
     const encounter = heroPoolEncounter(node, type, ctx, encounterSeedFor(map, node.id));

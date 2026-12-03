@@ -10,37 +10,49 @@ import { doodleAtTier, doodles } from '../data/doodles';
 import { doodleEncounters, type DoodleEncounterDefinition } from '../data/doodleEncounters';
 import { createRng, nextInt } from '../engine/rng/seededRng';
 import { generateFixedEncounter, generateSpawnEncounter, type Encounter } from './enemyGen';
-import { hallwayTiersFor, spawnTierFor, type ActScaling } from './difficulty';
+import { HALLWAY_SIZE, hallwayTiersFor, spawnTierFor, type ActScaling } from './difficulty';
 
 /** Two bare spawn of the act's tier (difficulty.ts hallwayTiersFor): a hallway with nothing authored, and the Inkmaster's reinforcements. */
 export function mobEncounter(location: LocationDefinition, actNumber: number, seed: number, scaling: ActScaling): Encounter {
   return generateSpawnEncounter(seed, { types: location.spawnTypes, escortTiers: hallwayTiersFor(actNumber), scaling });
 }
 
-/** The authored encounter a hallway node at `seed` fields (docs/doodles.md §2), or null where its Location has none for the act. */
+/**
+ * The authored encounter a hallway node at `seed` fields (docs/doodles.md §2), or null where its
+ * Location has none for the act. `fightIndex` counts the act's fights before this one: Act 1's first
+ * fields the opener.
+ */
 export function doodleEncounterFor(
   location: LocationDefinition,
   actNumber: number,
   seed: number,
+  fightIndex: number,
   table: Record<string, DoodleEncounterDefinition> = doodleEncounters
 ): DoodleEncounterDefinition | null {
-  const pool = Object.values(table).filter((e) => e.locationId === location.id && e.acts.includes(actNumber));
+  const opening = actNumber === 1 && fightIndex === 0;
+  const all = Object.values(table).filter((e) => e.acts.includes(actNumber) && (e.locationId === null || e.locationId === location.id));
+  const openers = opening ? all.filter((e) => e.opener) : [];
+  const pool = openers.length > 0 ? openers : all.filter((e) => !e.opener);
   if (pool.length === 0) return null;
   return pool[nextInt(createRng(seed), 0, pool.length).value];
 }
 
-/** A hallway fight: its authored encounter, or two bare Doodles where there is none. */
+/** A hallway fight: its authored encounter, topped up with the Location's bare Doodles, or two bare Doodles where there is none. */
 export function hallwayEncounter(
   location: LocationDefinition,
   actNumber: number,
   seed: number,
+  fightIndex: number,
   scaling: ActScaling,
   table: Record<string, DoodleEncounterDefinition> = doodleEncounters
 ): Encounter {
-  const authored = doodleEncounterFor(location, actNumber, seed, table);
+  const authored = doodleEncounterFor(location, actNumber, seed, fightIndex, table);
   if (!authored) return mobEncounter(location, actNumber, seed, scaling);
   const tier = spawnTierFor(actNumber);
-  return generateFixedEncounter(seed, authored.doodleIds.map((id) => doodleAtTier(id, tier)), { ...titanspawn, ...doodles }, scaling);
+  const named = authored.doodleIds.map((id) => doodleAtTier(id, tier));
+  const fill = mobEncounter(location, actNumber, seed, scaling).run.roster.map((entry) => entry.heroId);
+  const ids = [...named, ...fill].slice(0, Math.max(named.length, HALLWAY_SIZE));
+  return generateFixedEncounter(seed, ids, { ...titanspawn, ...doodles }, scaling);
 }
 
 /** The Guardian's two escorts draw from here: the Location's lines at the act's tier. The champion still enters last from the bench. */

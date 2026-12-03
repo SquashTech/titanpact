@@ -117,23 +117,39 @@ const table: Record<string, DoodleEncounterDefinition> = {
 test("doodles: a hallway draws its Location's encounter for the act, and two bare Doodles where it has none", () => {
   const foundry = locations.moltenFoundry;
   const scaling = encounterScaling('fight', 1);
-  for (let seed = 0; seed < 20; seed++) assert.strictEqual(doodleEncounterFor(foundry, 1, seed, table)?.id, 'pair');
-  assert.strictEqual(doodleEncounterFor(foundry, 2, 3, table), null);
-  assert.strictEqual(doodleEncounterFor(locations.necropolis, 1, 3, table), null);
+  for (let seed = 0; seed < 20; seed++) assert.strictEqual(doodleEncounterFor(foundry, 1, seed, 1, table)?.id, 'pair');
+  assert.strictEqual(doodleEncounterFor(foundry, 2, 3, 1, table), null);
+  assert.strictEqual(doodleEncounterFor(locations.necropolis, 1, 3, 1, table), null);
 
-  const authored = hallwayEncounter(foundry, 1, 5, scaling, table);
+  const authored = hallwayEncounter(foundry, 1, 5, 1, scaling, table);
   assert.deepStrictEqual(authored.run.roster.map((r) => r.heroId), table.pair.doodleIds, 'the authored bodies, in order');
-  const later = hallwayEncounter(foundry, 3, 5, encounterScaling('fight', 3), table);
+  const later = hallwayEncounter(foundry, 3, 5, 1, encounterScaling('fight', 3), table);
   assert.deepStrictEqual(later.run.roster.map((r) => r.heroId), ['boilerpopMid', 'tinkerMid'], "the act's tier picks each body");
 
-  const bare = hallwayEncounter(foundry, 2, 5, scaling, table);
+  const bare = hallwayEncounter(foundry, 2, 5, 1, scaling, table);
   assert.deepStrictEqual(bare.run.roster.map((r) => r.heroId), mobEncounter(foundry, 2, 5, scaling).run.roster.map((r) => r.heroId));
+});
+
+test("doodles: Act 1's first fight is a Scribble beside one of the Location's own Doodles, wherever it is", () => {
+  const { spawnPosition } = require('../src/data/titanspawn') as typeof import('../src/data/titanspawn');
+  for (const location of [locations.wildsEdge, locations.moltenFoundry, locations.necropolis]) {
+    for (let seed = 0; seed < 10; seed++) {
+      assert.strictEqual(doodleEncounterFor(location, 1, seed, 0)?.id, 'firstDraft');
+      assert.notStrictEqual(doodleEncounterFor(location, 1, seed, 1)?.id, 'firstDraft', 'only the first');
+      assert.notStrictEqual(doodleEncounterFor(location, 2, seed, 0)?.id, 'firstDraft', 'only in Act 1');
+      const [lead, partner, ...rest] = hallwayEncounter(location, 1, seed, 0, encounterScaling('fight', 1)).run.roster.map((r) => r.heroId);
+      assert.strictEqual(lead, 'scribble');
+      assert.strictEqual(rest.length, 0);
+      const spawn = spawnPosition(partner);
+      assert.ok(spawn && (location.spawnTypes ?? [titanspawn[partner].types[0]]).includes(titanspawn[partner].types[0]), `${partner} is ${location.id}'s own`);
+    }
+  }
 });
 
 test('doodles: every authored encounter names bodies that exist, in a Location that exists', () => {
   for (const e of Object.values(doodleEncounters)) {
-    assert.ok(locations[e.locationId], `${e.id} is set in ${e.locationId}`);
-    assert.ok(e.doodleIds.length >= 2, `${e.id} fields fewer than two`);
+    assert.ok(e.locationId === null || locations[e.locationId], `${e.id} is set in ${e.locationId}`);
+    assert.ok(e.opener || e.doodleIds.length >= 2, `${e.id} fields fewer than two`);
     for (const id of e.doodleIds) assert.ok(titanspawn[id] ?? doodles[id], `${e.id} names ${id}`);
   }
 });

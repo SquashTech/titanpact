@@ -176,8 +176,10 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
 - **The Scribble's kit:** Squiggle (Ink, 30, 3 Charges), Cross Out (Ink, 20, clears the target's raised
   stages, 2 Charges), Smudge (SPD ▼, uncharged, so it never runs dry). Squiggle, not Scrawl: a hero has
   that name.
-- **Margin Notes opens at Act 2** (§6.5, how Ink is introduced): the Scribble is never the first
-  Doodle a run meets. Provisional.
+- **Ink is met at once** (2026-12-03, per user direction, reversing "Margin Notes opens at Act 2"):
+  Act 1's first fight, in any Location, is **First Draft** — a Scribble beside one bare Doodle of the
+  Location (`opener`, `locationId: null`; an encounter naming fewer than two is topped up with the
+  Location's own). Margin Notes runs every act.
 - **Measured** (sim, 300 runs, seed 7): no stall, no capped fight, no stranded state; the Foundry drawn
   47 times in acts 2–4; Spreading Blaze, Provoke, Kickstart and the Ink hits all cast by the AI.
 
@@ -213,8 +215,8 @@ The table as first proposed:
 4. **Can the player ever use Ink?** XD let you use a Shadow Pokémon's moves until you purified it. A
    curse or an Evolution path could make an Inked hero: hits every type 2×, Ink only half-hurts it.
    A strong run identity; deferred to a second pass.
-5. **How Ink is introduced.** The first Scribble a player meets needs the super-effective beat to read
-   as Ink's rule, not as their own team's weakness.
+5. **How Ink is introduced.** DECIDED 2026-12-03, per user direction: in Act 1's first fight (§5b,
+   First Draft). Open: whether that fight needs a beat that names the 2× as Ink's rule.
 6. **Are the old random hallway fights kept** anywhere, e.g. as a filler when a Location's pool runs
    dry? Proposed: no.
 7. **Should a Guardian hold Ink moves?** Six still do, from the old Ancient slate, at no STAB. The
