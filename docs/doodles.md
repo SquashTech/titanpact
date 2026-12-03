@@ -216,7 +216,7 @@ The table as first proposed:
    curse or an Evolution path could make an Inked hero: hits every type 2×, Ink only half-hurts it.
    A strong run identity; deferred to a second pass.
 5. **How Ink is introduced.** DECIDED 2026-12-03, per user direction: in Act 1's first fight (§5b,
-   First Draft). Open: whether that fight needs a beat that names the 2× as Ink's rule.
+   First Draft), with a one-time tip naming the 2× as Ink's rule (`fight.ink`, `docs/tutorial.md` §3).
 6. **Are the old random hallway fights kept** anywhere, e.g. as a filler when a Location's pool runs
    dry? Proposed: no.
 7. **Should a Guardian hold Ink moves?** Six still do, from the old Ancient slate, at no STAB. The

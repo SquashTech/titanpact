@@ -6,6 +6,7 @@
 // it is, once. Which ones have been shown is PROFILE state (`Profile.seenTipIds`), not run state, so
 // a tip read in a run that was wiped is not read again in the next one.
 
+import type { TypeId } from '../engine/content';
 import type { MapNodeType } from './map';
 import type { Profile } from './profile';
 
@@ -140,6 +141,8 @@ export interface FightTipCondition {
   minRound?: number;
   /** Only at these map nodes. */
   nodeTypes?: readonly MapNodeType[];
+  /** An enemy of one of these types is on the field. */
+  foeTypes?: readonly TypeId[];
 }
 
 export interface FightTip extends Tip {
@@ -150,11 +153,14 @@ export interface FightTip extends Tip {
 export interface FightTipContext {
   round: number;
   nodeType: MapNodeType;
+  /** The types of the enemies on the field. */
+  foeTypes: readonly TypeId[];
 }
 
 function fightTipMatches(when: FightTipCondition, ctx: FightTipContext): boolean {
   if (when.minRound !== undefined && ctx.round < when.minRound) return false;
   if (when.nodeTypes !== undefined && !when.nodeTypes.includes(ctx.nodeType)) return false;
+  if (when.foeTypes !== undefined && !when.foeTypes.some((type) => ctx.foeTypes.includes(type))) return false;
   return true;
 }
 

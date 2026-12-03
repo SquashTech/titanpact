@@ -35,7 +35,7 @@ const allText: Tip[] = [...new Set<Tip>([...allTips, ...MANUAL_PAGES])];
 
 /** A quiet round-1 command phase in an opener — the baseline each case moves one field off. */
 function ctx(overrides: Partial<FightTipContext> = {}): FightTipContext {
-  return { round: 1, nodeType: 'fight', ...overrides };
+  return { round: 1, nodeType: 'fight', foeTypes: ['Fire'], ...overrides };
 }
 
 // --- Content ---
@@ -97,6 +97,14 @@ test('tips: firstUnseenTip walks the candidates in order and skips the seen', ()
 test('tips: the first command phase of the first fight is the basics, and nothing follows it', () => {
   assert.strictEqual(matchFightTip(FIGHT_TIPS, ctx(), [])?.id, 'fight.basics');
   assert.strictEqual(matchFightTip(FIGHT_TIPS, ctx({ round: 40, nodeType: 'boss' }), ['fight.basics']), null);
+});
+
+test('tips: an Ink enemy on the field names Ink once, after the basics', () => {
+  const inked = ctx({ foeTypes: ['Ink', 'Stone'] });
+  assert.strictEqual(matchFightTip(FIGHT_TIPS, inked, [])?.id, 'fight.basics');
+  assert.strictEqual(matchFightTip(FIGHT_TIPS, inked, ['fight.basics'])?.id, 'fight.ink');
+  assert.strictEqual(matchFightTip(FIGHT_TIPS, inked, ['fight.basics', 'fight.ink']), null);
+  assert.strictEqual(matchFightTip(FIGHT_TIPS, ctx(), ['fight.basics']), null, 'no Ink, no tip');
 });
 
 // --- Scenes ---

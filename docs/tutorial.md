@@ -20,7 +20,9 @@ What a first run adds is information, not structure:
 
 - **Three first-time tips**: the first fight, the first fight with a bench, the first item, **once
   per account**. A lesson that taught one retires it (§3), so after First Light none of the three
-  fires.
+  fires. **A fourth, `fight.ink`** (2026-12-03, per user direction): the first time an Ink enemy is on
+  the field, which First Draft makes the first fight of every run (`docs/doodles.md` §5b). No lesson
+  retires it.
 - **Nothing else opens over a run.** How to Play is whole from the start and lives in the Reference.
   No page opens at a choice and no won fight lands a Learned row (2026-11-09, per user direction:
   the filing added taps and taught nothing the lessons don't).
@@ -65,6 +67,7 @@ swallows input until dismissed).
 | `fight.basics` (**Combat**) | the first command phase of the first fight | orders and Speed order; the Mana gem, the MP bar and Rest; the matchup arrows under a move, tap a fighter, hold a move |
 | `bench` (**Your Bench**) | the lead pick of the first fight with three or more heroes (FightScreen) | two leads, the rest benched and regaining Mana; the matchup arrows on the pick; Switch costs that hero's turn; no switching once half the side is down |
 | `item` (**Items**) | the first item who-screen (App.tsx `screenTipIds`) | kept for the run; three sockets; a second of a family merges; sell |
+| `fight.ink` (**Ink**) | the first command phase with an Ink enemy on the field (`foeTypes`), after `fight.basics` | Ink is the Inkmaster's type and hits every hero for double |
 
 `bench` merges the old `squad` and `fight.switching` cards so the bench is explained once, at the
 decision it governs. Its third page draws the command bar's Switch key, which the lead pick does

@@ -929,7 +929,8 @@ export function FightScreen({
     // true again the moment playback ends and a tip would land on top of the victory panel.
     if (winner !== null) return null;
     if (!tips || !canAct || actionStep !== 0 || Object.keys(pending).length > 0) return null;
-    const ctx: FightTipContext = { round: combat.round, nodeType: tips.nodeType };
+    const foeTypes = aliveActiveIdsOn(combat, AI_SIDE).flatMap((id) => effectiveTypes(allCombatants[combat.combatants[id].heroId], combat.combatants[id]));
+    const ctx: FightTipContext = { round: combat.round, nodeType: tips.nodeType, foeTypes };
     return matchFightTip(FIGHT_TIPS, ctx, tips.seenIds);
   })();
   // A lesson cue's control tips land where a fight tip would, the top of the round's command phase, or at its named hero's command.

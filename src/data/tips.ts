@@ -77,6 +77,12 @@ export const FIGHT_TIPS: readonly FightTip[] = [
       "The arrows under a move's number show how it hits each enemy: [super] double, [resist] half. [single] hits one enemy, [spread] hits both. Hold a move to read what it does.",
     ],
   },
+  {
+    id: 'fight.ink',
+    title: 'Ink',
+    when: { foeTypes: ['Ink'] },
+    pages: ["*Ink* is the Inkmaster's own type. Its moves hit every hero for [super] double damage, whatever the hero's type."],
+  },
 ];
 
 /**
