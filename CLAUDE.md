@@ -423,7 +423,8 @@ don't silently override it.
 > line and a stat line a tier, and six authored encounters in `data/doodleEncounters.ts`.
 > **The Forbidden Forest is IN (same day, §5c)**: Seedsower, Brambleback, Burrfox (the first Hexer), Lampkin,
 > Flashbug and seven encounters; every Doodle is drawn on paper (`scripts/art/paper-recolor.mjs`), a line keeping
-> its own accent hue.
+> its own accent hue. **The Storm Coast is IN too (same day, §5d)**: Raincaller, Staticrab, Tidekin, Cairnguard,
+> Sandkeep and seven encounters.
 
 ---
 

@@ -2896,6 +2896,28 @@ const rolePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Bleed' },
     },
   },
+  // The Storm Coast's Hexer: Barbed's shape with the Coast's mark.
+  static: {
+    id: 'static',
+    name: 'Static',
+    description: 'Target gains Conduct.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Conduct' },
+    },
+  },
+  // The Storm Coast's Swelling: its walls rise, and Body Blow swings with them.
+  sediment: {
+    id: 'sediment',
+    name: 'Sediment',
+    description: 'Gains DEF ▲.',
+    reactive: {
+      hook: 'RoundEnded',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'statDelta', target: 'self', stat: 'defense', stages: 1 },
+    },
+  },
   // The Swelling's: it outgrows whoever stalls.
   temper: {
     id: 'temper',

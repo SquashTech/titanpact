@@ -140,7 +140,7 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
    Scribble, six encounters.
 4. **Sim for faults.** Stranded states, an AI rule that never fires, an encounter that can't be won
    by some hero lineups. Win rates are directional; balance is settled by playing.
-5. **The other Locations**, one at a time. **The Forbidden Forest is BUILT 2026-12-03** (§5c).
+5. **The other Locations**, one at a time. **The Forbidden Forest is BUILT 2026-12-03** (§5c), **the Storm Coast the same day** (§5d).
 
 ### 5a. The verbs (phase 2, built 2026-12-03)
 
@@ -245,6 +245,37 @@ The second Location, picked because it brings the one role the Foundry left out,
 - **Measured** (sim, 300 runs, seed 7): no stall, no capped fight, no stranded state; the Forest drawn 60
   times in acts 2–4; Sow, Mend, Vigil, Consecrate, Toxic Spores and Seed Shot all cast by the AI; Flash fired.
   Art: 75 generations.
+
+### 5d. The Storm Coast slice (phase 5, built 2026-12-03)
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Raincaller | Water | Kindler | Rainfall (Downpour), Splash, Siphon → Rainmaker, Drench, Tsunami | — |
+| Staticrab | Storm | Hexer | Rising Static, Jolt, Zap → Rising Static, Ion Cascade, Thunderbolt | **Static**: its hits leave Conduct |
+| Tidekin | Water | Mender | Refresh, Tide Guard, Siphon → High Tide, Oasis, Torrent | Upkeep |
+| Cairnguard | Stone | Bodyguard | Provoke, Dig In, Mud Ball → Bodyguard, Rampart, Body Crush | Rivet |
+| Sandkeep | Stone | Swelling | Mud Ball, Rock Toss, Dig In → Body Crush, Spire Claw, Rampart | **Sediment**: DEF ▲ every round end |
+
+| Encounter | Doodles | Plan |
+|---|---|---|
+| Squall Line | Raincaller, Puddling | Downpour, and Water is never resisted |
+| Crackling Shore | Staticrab, Arcling | Conduct planted; from Mid the Voltail, from Late the Stormfront cash it |
+| Tide Line | Cairnguard, Tidekin | The wall holds while the otter mends it |
+| Sandbar | Sandkeep, Tidekin | Kill the Mender, or the castle's walls (and its Body Blows) outgrow you |
+| Rockpool | Cairnguard, Staticrab | The wall soaks while the crab charges you |
+| Rough Seas | Raincaller, Sandkeep | The field, then the castle |
+| Wet Ink | Scribble, Raincaller | The sketch's Ink hit under a field |
+
+- **The Hexer's passive is the one role passive that changes by Location**: the same shape (its hits leave
+  a mark) with the Location's mark — Barbed's Bleed in the Forest, Static's Conduct here — because the
+  mark is what its partners read. Rivet and Upkeep stay shared.
+- **The Swelling grows the stat it swings with**: Sediment raises DEF and Body Blow hits off DEF, the
+  Anvil's Temper in a wall's shape.
+- **Accents**: the Raincaller's drops, the Tidekin's water, the Cairnguard's starfish, the Sandkeep's
+  pennant; the Staticrab's sparks survive as glow.
+- **Measured** (sim, 300 runs, seed 7): no stall, no capped fight, no stranded state; the Coast drawn 68
+  times in acts 2–4; Rainfall, Rising Static, Electric Burst, Refresh, Tide Guard, Dig In and Body Blow all
+  cast by the AI. Art: 75 generations.
 
 ## 6. Open questions
 

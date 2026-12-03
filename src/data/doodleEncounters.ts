@@ -36,4 +36,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   thicket:      { id: 'thicket',      name: 'Thicket',       locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['brambleback', 'burrfox'] },
   lanternPath:  { id: 'lanternPath',  name: 'Lantern Path',  locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['lampkin', 'flashbug'] },
   pressedLeaves:{ id: 'pressedLeaves',name: 'Pressed Leaves',locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['scribble', 'seedsower'] },
+
+  // The Storm Coast (docs/doodles.md "The Storm Coast slice").
+  squallLine:   { id: 'squallLine',   name: 'Squall Line',   locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['raincaller', 'puddling'] },
+  cracklingShore:{ id: 'cracklingShore', name: 'Crackling Shore', locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['staticrab', 'arcling'] },
+  tideLine:     { id: 'tideLine',     name: 'Tide Line',     locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['cairnguard', 'tidekin'] },
+  sandbar:      { id: 'sandbar',      name: 'Sandbar',       locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['sandkeep', 'tidekin'] },
+  rockpool:     { id: 'rockpool',     name: 'Rockpool',      locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['cairnguard', 'staticrab'] },
+  roughSeas:    { id: 'roughSeas',    name: 'Rough Seas',    locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['raincaller', 'sandkeep'] },
+  wetInk:       { id: 'wetInk',       name: 'Wet Ink',       locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['scribble', 'raincaller'] },
 };

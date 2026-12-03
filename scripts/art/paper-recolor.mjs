@@ -20,6 +20,10 @@ const ACCENTS = {
   seedsower: [40, 75],
   brambleback: [320, 355],
   burrfox: [290, 330],
+  raincaller: [175, 200],
+  tidekin: [170, 200],
+  cairnguard: [15, 35],
+  sandkeep: [350, 12],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;
