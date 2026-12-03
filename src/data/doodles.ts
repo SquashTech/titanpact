@@ -56,6 +56,38 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'A', attack: 'S', defense: 'S', intelligence: 'F', wisdom: 'B', speed: 'C', manaPool: 'B' },
   },
 
+  // --- The Forbidden Forest (Nature, Beast, Light) ---
+  {
+    id: 'seedsower', name: 'Seedsower', type: 'Nature', role: 'kindler', passiveIds: [],
+    stats: tiers(st(64, 22, 32, 42, 42, 30, 60, 10), st(140, 40, 70, 90, 80, 50, 90, 12), st(220, 50, 110, 140, 120, 70, 120, 15)),
+    moveIds: tiers(['sow', 'seedShot', 'ivySpike'], ['magicGrowth', 'seedShot', 'corrode'], ['magicGrowth', 'leech', 'corrode']),
+    growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'B', manaPool: 'A' },
+  },
+  {
+    id: 'brambleback', name: 'Brambleback', type: 'Nature', role: 'bodyguard', passiveIds: ['rivet'],
+    stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
+    moveIds: tiers(['provoke', 'ironSkin', 'vineLash'], ['provoke', 'ironSkin', 'thornWhip', 'leafSlice'], ['provoke', 'ironSkin', 'leafSlice', 'branchSlam']),
+    growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
+  },
+  {
+    id: 'burrfox', name: 'Burrfox', type: 'Beast', role: 'hexer', passiveIds: ['barbed'],
+    stats: tiers(st(50, 40, 25, 20, 30, 60, 50, 10), st(110, 85, 50, 20, 70, 120, 70, 12), st(170, 130, 80, 20, 105, 180, 100, 15)),
+    moveIds: tiers(['toxicSpores', 'claw', 'pounce'], ['toxicSpores', 'lacerate', 'pounce'], ['rootbind', 'rendingLeap', 'lacerate']),
+    growthGrades: { hp: 'C', attack: 'A', defense: 'B', intelligence: 'F', wisdom: 'A', speed: 'S', manaPool: 'A' },
+  },
+  {
+    id: 'lampkin', name: 'Lampkin', type: 'Light', role: 'mender', passiveIds: ['upkeep'],
+    stats: tiers(st(44, 28, 24, 30, 58, 38, 60, 12), st(100, 50, 50, 60, 130, 60, 90, 14), st(150, 70, 80, 90, 200, 85, 120, 16)),
+    moveIds: tiers(['mend', 'vigil', 'glimmer'], ['mend', 'consecrate', 'glimmer'], ['mend', 'divineGrace', 'radiantBeam']),
+    growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
+  },
+  {
+    id: 'flashbug', name: 'Flashbug', type: 'Light', role: 'popper', passiveIds: ['flash'],
+    stats: tiers(st(50, 38, 25, 42, 25, 45, 50, 10), st(110, 80, 50, 90, 50, 75, 70, 12), st(170, 120, 80, 135, 80, 100, 100, 15)),
+    moveIds: tiers(['glimmer', 'radiantBlow'], ['radiantBeam', 'holySlice'], ['radiantBeam', 'sunlance']),
+    growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
+  },
+
   // --- The Inkmaster's sketches, in every Location ---
   {
     id: 'scribble', name: 'Scribble', type: 'Ink', role: 'scribble', passiveIds: [],

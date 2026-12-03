@@ -140,7 +140,7 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
    Scribble, six encounters.
 4. **Sim for faults.** Stranded states, an AI rule that never fires, an encounter that can't be won
    by some hero lineups. Win rates are directional; balance is settled by playing.
-5. **The other Locations**, one at a time.
+5. **The other Locations**, one at a time. **The Forbidden Forest is BUILT 2026-12-03** (§5c).
 
 ### 5a. The verbs (phase 2, built 2026-12-03)
 
@@ -211,6 +211,40 @@ The table as first proposed:
 | Furnace Heart | Ingot, Tinker | Kill the Mender or the Ingot outgrows you |
 | Margin Notes | Scribble, Kindler | The sketch erases your answer to the field |
 | Forge Watch | Rivet Warden, Ingot | Spread, or lose the race |
+
+### 5c. The Forbidden Forest slice (phase 5, built 2026-12-03)
+
+The second Location, picked because it brings the one role the Foundry left out, the Hexer. Wild's Edge
+(Act 1, every type) waits until enough typed Locations exist for it to sample.
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Seedsower | Nature | Kindler | Sow (Verdant Earth, Renew), Seed Shot, Ivy Spike → Magic Growth, Leech, Corrode | — |
+| Brambleback | Nature | Bodyguard | Provoke, Iron Skin, Vine Lash → Leaf Slice, Branch Slam | Rivet |
+| Burrfox | Beast | Hexer | Toxic Spores, Claw, Pounce → Rootbind, Rending Leap, Lacerate | **Barbed**: its hits Bleed |
+| Lampkin | Light | Mender | Mend, Vigil, Glimmer → Mend, Divine Grace, Radiant Beam | Upkeep |
+| Flashbug | Light | Popper | Glimmer, Radiant Blow → Radiant Beam, Sunlance | **Flash**: Dazes both foes when knocked out |
+
+| Encounter | Doodles | Plan |
+|---|---|---|
+| Green Thumb | Seedsower, Sproutling | Verdant Earth and Renew, then the doubled hits |
+| Hedge Wall | Brambleback, Lampkin | The wall holds while the lantern heals it |
+| Burr and Bite | Burrfox, Cubling | The burrs Bleed; from Mid the Ravager's Maul doubles on it |
+| Moth to Flame | Flashbug, Flashbug | Whoever lands a knockout loses the round |
+| Thicket | Brambleback, Burrfox | The wall soaks while the burrs pile Bleed |
+| Lantern Path | Lampkin, Flashbug | Kill the healer, and eat the flash |
+| Pressed Leaves | Scribble, Seedsower | The sketch's Ink hit under a field |
+
+- **A role's passive is shared across Locations** (Rivet on every Bodyguard, Upkeep on every Mender), so a
+  role reads the same wherever it is met. The Kindler still holds none. Flagged for the designer.
+- **A Location's accent colours** (2026-12-03, per user direction): a line names the hue it keeps on paper
+  (`ACCENTS` in `scripts/art/paper-recolor.mjs`): the Seedsower's seeds, the Brambleback's berries, the
+  Burrfox's burrs; the Lampkin's lantern and the Flashbug's glow survive as glow.
+- **Flash is strong on paper**: a knockout early in the round costs both of the player's heroes their turn.
+  To watch in play.
+- **Measured** (sim, 300 runs, seed 7): no stall, no capped fight, no stranded state; the Forest drawn 60
+  times in acts 2–4; Sow, Mend, Vigil, Consecrate, Toxic Spores and Seed Shot all cast by the AI; Flash fired.
+  Art: 75 generations.
 
 ## 6. Open questions
 

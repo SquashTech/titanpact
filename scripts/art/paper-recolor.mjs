@@ -1,5 +1,6 @@
 // The Doodles' paper look (docs/doodles.md §5b): each coloured source in art/sources/<set> is mapped
-// onto a paper-to-ink ramp by brightness, and only its bright, saturated pixels keep their colour.
+// onto a paper-to-ink ramp by brightness, and only its bright, saturated pixels keep their colour, or a
+// line's own accent hue (ACCENTS).
 //
 //   node scripts/art/paper-recolor.mjs
 import { deflateSync, inflateSync } from 'node:zlib';
@@ -14,6 +15,15 @@ const SATURATION_KEPT = 0.45;
 const BRIGHTNESS_KEPT = 0.97;
 const KEPT_SHARE = 0.1;
 const LIFT = 1.35;
+/** A line's themed accent: the hue range, in degrees, its sprites keep wherever it is coloured. */
+const ACCENTS = {
+  seedsower: [40, 75],
+  brambleback: [320, 355],
+  burrfox: [290, 330],
+};
+const ACCENT_SATURATION = 0.35;
+const ACCENT_BRIGHTNESS = 0.45;
+
 const RAMP = [[0x1c, 0x18, 0x20], [0x4a, 0x42, 0x48], [0x9a, 0x90, 0x84], [0xd8, 0xcd, 0xb4], [0xf4, 0xec, 0xd8]];
 
 function decode(file) {
@@ -74,7 +84,18 @@ function encode(file, { w, h, px }) {
   writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
 }
 
-function toPaper(img) {
+function hueOf(r, g, b) {
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
+function inHue(h, [from, to]) {
+  return from <= to ? h >= from && h <= to : h >= from || h <= to;
+}
+
+function toPaper(img, accent) {
   const { px } = img;
   const glow = [];
   let opaque = 0;
@@ -83,6 +104,7 @@ function toPaper(img) {
     opaque++;
     const max = Math.max(px[k], px[k + 1], px[k + 2]) / 255, sat = max === 0 ? 0 : (max - Math.min(px[k], px[k + 1], px[k + 2]) / 255) / max;
     if (max >= BRIGHTNESS_KEPT && sat >= SATURATION_KEPT) glow.push([k, max * sat]);
+    else if (accent && max >= ACCENT_BRIGHTNESS && sat >= ACCENT_SATURATION && inHue(hueOf(px[k], px[k + 1], px[k + 2]), accent)) glow.push([k, max * sat]);
   }
   // A body that is bright colour all over keeps only its brightest share, so it still reads as paper.
   glow.sort((a, b) => b[1] - a[1]);
@@ -101,7 +123,8 @@ for (const set of SETS) {
   const sources = join(ROOT, 'art', 'sources', set);
   const out = join(ROOT, 'art', 'heroes', set);
   for (const name of readdirSync(sources).filter((f) => f.endsWith('.png'))) {
-    encode(join(out, name), toPaper(decode(join(sources, name))));
+    const line = name.replace(/(attack|damaged)?.png$/, '');
+    encode(join(out, name), toPaper(decode(join(sources, name)), ACCENTS[line]));
     console.log(`${set}/${name}`);
   }
 }

@@ -9,6 +9,7 @@ import { enemies } from '../src/data/enemies';
 import { allCombatants } from '../src/data/content';
 import { progressionTable } from '../src/data/progression';
 import { titanspawn } from '../src/data/titanspawn';
+import { doodles } from '../src/data/doodles';
 import { encountersBeforeRow, generateMap } from '../src/run/map';
 import { levelOf } from '../src/run/growth';
 import { generateItinerary, locationForAct } from '../src/run/locations';
@@ -115,7 +116,7 @@ test('encounters: the mob nodes draw spawn and the Guardian draws escorts plus i
   const run = runAt(9, 4);
   const ctx = contextFor(run);
   const [opener] = nodesOfType(run, 'fight');
-  for (const entry of nodeEncounter(opener, ctx).run.roster) assert.ok(entry.heroId in titanspawn, `${entry.heroId} is not a spawn`);
+  for (const entry of nodeEncounter(opener, ctx).run.roster) assert.ok(entry.heroId in titanspawn || entry.heroId in doodles, `${entry.heroId} is not a Doodle`);
   const [boss] = nodesOfType(run, 'boss');
   const guardian = nodeEncounter(boss, ctx);
   assert.strictEqual(guardian.run.roster.length, 3);

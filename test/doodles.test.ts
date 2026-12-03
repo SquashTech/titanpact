@@ -174,12 +174,17 @@ test('doodles: every line sits on the spawn totals by tier and the grade budget,
   }
 });
 
-test("doodles: the Foundry's pool covers its three types and at least four roles", () => {
+test("doodles: every authored Location's pool covers its types, at least four roles and six fights", () => {
   const { doodleLineOf } = require('../src/data/doodles') as typeof import('../src/data/doodles');
-  const pool = Object.values(doodleEncounters).filter((e) => e.locationId === 'moltenFoundry');
-  const lines = pool.flatMap((e) => e.doodleIds.map((id) => doodleLineOf(id))).filter((l): l is NonNullable<typeof l> => l !== undefined);
-  assert.ok(new Set(lines.map((l) => l.role)).size >= 4);
-  for (const type of locations.moltenFoundry.spawnTypes ?? []) assert.ok(lines.some((l) => l.type === type), `a ${type} Doodle`);
+  const authored = new Set(Object.values(doodleEncounters).flatMap((e) => (e.locationId ? [e.locationId] : [])));
+  assert.ok(authored.has('moltenFoundry') && authored.has('forbiddenForest'));
+  for (const id of authored) {
+    const pool = Object.values(doodleEncounters).filter((e) => e.locationId === id);
+    const lines = pool.flatMap((e) => e.doodleIds.map((d) => doodleLineOf(d))).filter((l): l is NonNullable<typeof l> => l !== undefined);
+    assert.ok(pool.length >= 6, `${id} has six fights`);
+    assert.ok(new Set(lines.map((l) => l.role)).size >= 4, `${id} has four roles`);
+    for (const type of locations[id].spawnTypes ?? []) assert.ok(lines.some((l) => l.type === type), `${id} has a ${type} Doodle`);
+  }
 });
 
 test('doodles: no Doodle id is taken by any other combatant', () => {

@@ -27,4 +27,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   furnaceHeart: { id: 'furnaceHeart', name: 'Furnace Heart', locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['anvil', 'tinker'] },
   marginNotes:  { id: 'marginNotes',  name: 'Margin Notes',  locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['scribble', 'kindler'] },
   forgeWatch:   { id: 'forgeWatch',   name: 'Forge Watch',   locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['rivetWarden', 'anvil'] },
+
+  // The Forbidden Forest (docs/doodles.md "The Forbidden Forest slice").
+  greenThumb:   { id: 'greenThumb',   name: 'Green Thumb',   locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['seedsower', 'sproutling'] },
+  hedgeWall:    { id: 'hedgeWall',    name: 'Hedge Wall',    locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['brambleback', 'lampkin'] },
+  burrAndBite:  { id: 'burrAndBite',  name: 'Burr and Bite', locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['burrfox', 'cubling'] },
+  mothToFlame:  { id: 'mothToFlame',  name: 'Moth to Flame', locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['flashbug', 'flashbug'] },
+  thicket:      { id: 'thicket',      name: 'Thicket',       locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['brambleback', 'burrfox'] },
+  lanternPath:  { id: 'lanternPath',  name: 'Lantern Path',  locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['lampkin', 'flashbug'] },
+  pressedLeaves:{ id: 'pressedLeaves',name: 'Pressed Leaves',locationId: 'forbiddenForest', acts: ALL_ACTS, doodleIds: ['scribble', 'seedsower'] },
 };

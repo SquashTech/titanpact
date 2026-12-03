@@ -417,6 +417,9 @@ don't silently override it.
 > **Phase 3 is IN (same day): the Molten Foundry** — five role Doodles (Kindler, Rivet Warden, Boilerpop,
 > Tinker, Anvil) and the Scribble (Ink, the A2 look: linework on paper) in `data/doodles.ts`, one sprite a
 > line and a stat line a tier, and six authored encounters in `data/doodleEncounters.ts`.
+> **The Forbidden Forest is IN (same day, §5c)**: Seedsower, Brambleback, Burrfox (the first Hexer), Lampkin,
+> Flashbug and seven encounters; every Doodle is drawn on paper (`scripts/art/paper-recolor.mjs`), a line keeping
+> its own accent hue.
 
 ---
 

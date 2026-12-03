@@ -2874,6 +2874,28 @@ const rolePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Burn' },
     },
   },
+  // The Forest's Popper: whoever lands the knockout loses the round.
+  flash: {
+    id: 'flash',
+    name: 'Flash',
+    description: 'Dazes both foes.',
+    reactive: {
+      hook: 'Fainted',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Daze' },
+    },
+  },
+  // The Hexer's: every hit leaves a Bleed for its partner to read.
+  barbed: {
+    id: 'barbed',
+    name: 'Barbed',
+    description: 'Target Bleeds.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Bleed' },
+    },
+  },
   // The Swelling's: it outgrows whoever stalls.
   temper: {
     id: 'temper',
