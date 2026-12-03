@@ -53,6 +53,26 @@ reference is Clash Royale's card levels: more copies each level, and every level
 About 50 copies an act. A hero fed every copy it can get evolves in Act 2 and reaches rank 10 late in
 Act 4; a spread roster stops near rank 6.
 
+### 2b. The reserve holds four, and the rest is Pages
+
+**2026-12-03, per user direction.** Copies spread over twenty heroes left nobody past rank 3, so the
+signatures never landed. **The reserve holds four** (`RESERVE_CAP`): ten heroes in all.
+
+- **Full** (`rosterFull`), packs and the Shop deal only heroes the player holds, while the theme has
+  one; the copy node already does.
+- Copies with nowhere to land — a new hero beaten in a hero fight, a pack theme with none of yours,
+  copies past rank 10 — are **Pages**, one for every three, rounded up (`copiesAsPages`). Clash
+  Royale turns a maxed card's copies into gold the same way.
+- The card says so before it is picked (*+N Pages*, its bar drawing no gain), and taking it plays
+  the **Pages burst**: the card spins away and the Pages arc out of it into a *+N* that ticks up a
+  coin at a time.
+- To take a new hero with the roster full, dismiss one from the reserve first.
+
+Measured (sim, 600 runs, directional, against the uncapped day): the reserve holds 4 from Act 2;
+Evolutions seated at Act 4's close 3.3 → 5.2; Pages into the Shop 11 → 14 a visit; act clears
+84 / 52 / 49 / 9% against 84 / 60 / 60 / 8. No hero reaches rank 10 in the sim. The drop in Acts 2–3
+is likely the sim losing a stream of fresh, unwounded recruits to sit in; a player's read decides it.
+
 ## 3. The feel
 
 Clash Royale's card opening is the bar to clear (per user direction: "everything feels tactile and

@@ -8,7 +8,8 @@ import { grantXp, levelAfterEncounters, levelUpEntry, xpForLevel } from './growt
 import { MAX_COPIES } from './mastery';
 import { MOVE_CAP, fullMovepool, grantMove, knownMoveIds, levelMovePool, pendingScheduleEntry, scheduleEntriesBelow, signatureIdFor } from './progression';
 import { rankPay, ranksCrossed } from './ranks';
-import { createRosterEntry, heldEntries, joinRun, type RosterEntry, type RunState } from './state';
+import { createRosterEntry, heldEntries, joinRun, rosterFull, type RosterEntry, type RunState } from './state';
+import { grantPages } from './pages';
 
 export { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MAX_COPIES, copiesForMastery } from './mastery';
 
@@ -47,10 +48,25 @@ export function newCopyEntry(run: RunState, hero: HeroDefinition, rosterId: stri
   };
 }
 
+/** Copies with nowhere to go — a new hero with the roster full, or past rank 10 — are Pages, one a three (docs/ranks.md §2b). */
+export const COPIES_PER_PAGE = 3;
+
+export function pagesForCopies(count: number): number {
+  return count > 0 ? Math.ceil(count / COPIES_PER_PAGE) : 0;
+}
+
+/** What `count` copies of `heroId` would pay as Pages: all of them for a hero with no room to join, the overflow past rank 10 for one held. */
+export function copiesAsPages(run: RunState, heroId: string, count: number): number {
+  const held = heldCopyOf(run, heroId);
+  if (!held) return rosterFull(run) ? pagesForCopies(count) : 0;
+  return pagesForCopies(held.copies + count - MAX_COPIES);
+}
+
 /**
  * `count` copies of `hero` land: merged into the held one — its copies counted, the copy's moves
- * learned, the higher XP kept — or, for a hero not held, joining as a new one (a seat, else the
- * reserve). Returns the run and the roster id the copies landed on.
+ * learned, the higher XP kept, any past rank 10 paid as Pages — or, for a hero not held, joining as
+ * a new one (a seat, else the reserve), or with the roster full paid as Pages. Returns the run, the
+ * roster id the copies landed on (null when they became Pages) and the Pages paid.
  */
 export function takeCopies(
   run: RunState,
@@ -59,11 +75,13 @@ export function takeCopies(
   count: number,
   newRosterId: string,
   random: () => number
-): { run: RunState; rosterId: string } {
+): { run: RunState; rosterId: string | null; pages: number } {
   const held = heldCopyOf(run, hero.id);
+  const pages = copiesAsPages(run, hero.id, count);
+  if (!held && pages > 0) return { run: grantPages(run, pages), rosterId: null, pages };
   if (!held) {
     const entry = newCopyEntry(run, hero, newRosterId, moveIds, Math.min(MAX_COPIES, count), random);
-    return { run: joinRun(run, entry), rosterId: entry.rosterId };
+    return { run: joinRun(run, entry), rosterId: entry.rosterId, pages: 0 };
   }
   let next = run;
   for (const id of moveIds) next = grantMove(next, held.rosterId, id);
@@ -73,7 +91,7 @@ export function takeCopies(
     const caught = r.xp < parXp ? grantXp(r, hero, parXp - r.xp, random).entry : r;
     return { ...caught, copies: Math.min(MAX_COPIES, r.copies + count) };
   };
-  return { run: { ...next, roster: next.roster.map(merge), reserve: next.reserve.map(merge) }, rosterId: held.rosterId };
+  return { run: grantPages({ ...next, roster: next.roster.map(merge), reserve: next.reserve.map(merge) }, pages), rosterId: held.rosterId, pages };
 }
 
 /** What candidate copies carry: for a held hero the moves its ranks crossed teach; for a new one the kit it joins with. */

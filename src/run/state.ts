@@ -10,6 +10,9 @@ import type { Gem } from './gems';
 
 export const ROSTER_CAP = 6;
 
+/** Heroes the reserve holds past the six seated (docs/ranks.md §2b). Full, a new hero's copies are Pages. */
+export const RESERVE_CAP = 4;
+
 /** 4 acts of the run-loop.md §1 shape, then the finale act (docs/xp-overhaul.md §5). */
 export const TOTAL_ACTS = 5;
 
@@ -252,6 +255,11 @@ function intoOpenSeat(run: RunState, entry: RosterEntry): RunState {
   const [spent, ...restSpent] = run.openSeatUsesSpent ?? [];
   const seated = held ? { ...entry, equipment: [...held, ...entry.equipment], itemUsesSpent: spent ?? 0 } : entry;
   return { ...run, roster: [...run.roster, seated], openSeats: rest, openSeatUsesSpent: restSpent };
+}
+
+/** No room for a hero not already held: six seated and the reserve at its cap. */
+export function rosterFull(run: Pick<RunState, 'roster' | 'reserve'>): boolean {
+  return run.roster.length >= ROSTER_CAP && run.reserve.length >= RESERVE_CAP;
 }
 
 /** A hero joins a seat while one is open, else the reserve. */

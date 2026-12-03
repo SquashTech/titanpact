@@ -4,12 +4,12 @@ import * as assert from 'assert';
 import { test } from './harness';
 import { heroes } from '../src/data/heroes';
 import { progressionTable } from '../src/data/progression';
-import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MAX_COPIES, copiesForMastery, copyNodeHeroId, copyOffer, takeCopies } from '../src/run/copies';
+import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MAX_COPIES, copiesForMastery, copyNodeHeroId, copyOffer, pagesForCopies, takeCopies } from '../src/run/copies';
 import { isInnateMastered, MASTERY_CAP, MASTERY_EVOLUTION } from '../src/run/mastery';
 import { MOVE_CAP, availableEvolution, knownMoveIds } from '../src/run/progression';
 import { RANK_COPIES } from '../src/run/ranks';
 import { levelAfterEncounters, levelOf } from '../src/run/growth';
-import { ROSTER_CAP, createRosterEntry, createRunState, heldEntries, joinRun, type RunState } from '../src/run/state';
+import { RESERVE_CAP, ROSTER_CAP, createRosterEntry, createRunState, heldEntries, joinRun, rosterFull, type RunState } from '../src/run/state';
 
 function party(ids: string[]): RunState {
   let run = { ...createRunState(), encountersWon: 6 };
@@ -105,4 +105,23 @@ test('copies: a new hero with no fight behind it joins with a kit for its level'
   const joined = takeCopies(run, heroes.crimson, offer.moveIds, 1, 'crimson', half).run;
   const crimson = joined.roster.find((r) => r.heroId === 'crimson')!;
   assert.strictEqual(crimson.unlockedMoveIds.length, MOVE_CAP, 'a full loadout, not its two starting moves');
+});
+
+test('copies: with six seated and the reserve full, a new hero is Pages, a held one still merges, and copies past rank 10 are Pages', () => {
+  let run = party(['valor', 'rime', 'tidecaller', 'ursa', 'skyshear', 'motley']);
+  for (const id of ['crimson', 'aegis', 'tempest', 'drake']) run = takeCopies(run, heroes[id], [], 1, id, half).run;
+  assert.strictEqual(run.reserve.length, RESERVE_CAP);
+  assert.ok(rosterFull(run));
+  const pagesBefore = run.pages;
+  const converted = takeCopies(run, heroes.crag, [], 8, 'crag', half);
+  assert.strictEqual(converted.rosterId, null);
+  assert.strictEqual(converted.pages, pagesForCopies(8));
+  assert.strictEqual(converted.run.pages, pagesBefore + pagesForCopies(8));
+  assert.ok(!heldEntries(converted.run).some((r) => r.heroId === 'crag'), 'nobody joined');
+  const merged = takeCopies(run, heroes.crimson, [], 2, 'x', half);
+  assert.strictEqual(merged.pages, 0);
+  assert.strictEqual(merged.run.reserve.find((r) => r.heroId === 'crimson')!.copies, 3);
+  const maxed = { ...run, reserve: run.reserve.map((r) => (r.heroId === 'crimson' ? { ...r, copies: MAX_COPIES - 1 } : r)) };
+  const over = takeCopies(maxed, heroes.crimson, [], 7, 'x', half);
+  assert.strictEqual(over.pages, pagesForCopies(6), 'the one that fits lands, the six past rank 10 are Pages');
 });

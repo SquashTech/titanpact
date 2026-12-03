@@ -8,7 +8,7 @@ import { HERO_ROLES, heroRoles } from '../src/data/heroRoles';
 import { generateMap } from '../src/run/map';
 import { MAX_COPIES } from '../src/run/mastery';
 import { PACK_COPIES, packHeroIds, packSeatThemes, packThemeOf, themeFits } from '../src/run/packs';
-import { createRosterEntry, createRunState, joinRun, type RunState } from '../src/run/state';
+import { createRosterEntry, createRunState, heldEntries, joinRun, rosterFull, type RunState } from '../src/run/state';
 
 function party(ids: string[], seed = 1): RunState {
   let run: RunState = { ...createRunState(), encountersWon: 6, map: generateMap(seed, 1) };
@@ -62,4 +62,14 @@ test('packs: a pack leans toward heroes already held', () => {
   let held = 0;
   for (let s = 1; s <= 200; s++) held += packHeroIds({ kind: 'type', type: 'Fire' }, run, rosterHeroes, seeded(s)).filter((id) => ['crimson', 'cinderKnight', 'drake'].includes(id)).length;
   assert.ok(held > 200, `${held} held copies in 600`);
+});
+
+test('packs: a full roster is dealt only heroes it holds, while the theme has one', () => {
+  let run = party(['valor', 'rime', 'tidecaller', 'ursa', 'skyshear', 'motley', 'crimson', 'cinderKnight', 'aegis', 'tempest']);
+  assert.ok(rosterFull(run));
+  const held = new Set(heldEntries(run).map((r) => r.heroId));
+  for (let s = 1; s <= 20; s++) assert.ok(packHeroIds({ kind: 'type', type: 'Fire' }, run, rosterHeroes, seeded(s)).every((id) => held.has(id)));
+  run = { ...run };
+  const none = packHeroIds({ kind: 'type', type: 'Shadow' }, run, rosterHeroes, seeded(3));
+  assert.ok(none.length > 0 && none.every((id) => !held.has(id)), 'a theme with none of yours still deals, and those copies are Pages');
 });

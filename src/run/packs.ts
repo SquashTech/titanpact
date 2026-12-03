@@ -6,7 +6,7 @@ import type { HeroDefinition, TypeId } from '../engine/content';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { MAX_COPIES } from './mastery';
 import type { MapNode, RunMap } from './map';
-import { heldEntries, type RunState } from './state';
+import { heldEntries, rosterFull, type RunState } from './state';
 
 export type PackTheme = { kind: 'role'; role: HeroRole } | { kind: 'type'; type: TypeId } | { kind: 'held' };
 
@@ -70,7 +70,9 @@ export function packHeroIds(theme: PackTheme, run: RunState, catalog: Record<str
   const capped = new Set(heldEntries(run).filter((r) => r.copies >= MAX_COPIES).map((r) => r.heroId));
   const fits = Object.values(catalog).filter((h) => themeFits(theme, h) && !barred.has(h.id) && !capped.has(h.id));
   const held = fits.filter((h) => heldIds.has(h.id)).map((h) => h.id);
-  const fresh = theme.kind === 'held' ? [] : fits.filter((h) => !heldIds.has(h.id)).map((h) => h.id);
+  // A full roster is dealt heroes it holds; a new face only when the theme has none of them (and is Pages).
+  const full = rosterFull(run) && held.length > 0;
+  const fresh = theme.kind === 'held' || full ? [] : fits.filter((h) => !heldIds.has(h.id)).map((h) => h.id);
   const out: string[] = [];
   const take = (pool: string[]) => pool.splice(Math.floor(random() * pool.length), 1)[0];
   while (out.length < PACK_COPIES && held.length + fresh.length > 0) {

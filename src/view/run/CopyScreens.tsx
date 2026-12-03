@@ -4,7 +4,10 @@ import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import { moves } from '../../data/moves';
 import type { HeroDefinition, TypeId } from '../../engine/content';
-import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, COPY_NODE_COPIES, copyNodeHeroId, copyOffer, heldCopyOf, newCopyEntry, takeCopies } from '../../run/copies';
+import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, COPY_NODE_COPIES, copiesAsPages, copyNodeHeroId, copyOffer, heldCopyOf, newCopyEntry, takeCopies } from '../../run/copies';
+import { PageCount } from './ShopScreen';
+import { prefersReducedMotion } from '../shared/reducedMotion';
+import { HeroCard } from '../shared/HeroCard';
 import { rankOf, rankPay, ranksCrossed } from '../../run/ranks';
 import { freshRosterId } from '../../run/recruitment';
 import type { CopyCandidate } from '../../run/resume';
@@ -31,10 +34,19 @@ import './copyScreens.css';
 
 const COPY_RGB = '155, 201, 255';
 
+const pagesLabel = (n: number) => `+${n} Page${n === 1 ? '' : 's'}`;
+
+/** Copies that would land as Pages draw no gain on the bar and wear the Pages tag. */
+function asPages(run: RunState, heroId: string, count: number): boolean {
+  return copiesAsPages(run, heroId, count) > 0 && (!heldCopyOf(run, heroId) || heldCopyOf(run, heroId)!.copies >= COPIES_FOR_MASTERY);
+}
+
 /** What taking `count` copies would do, said on the card only when it is a merge. */
 export function copyCta(run: RunState, heroId: string, count: number): { cta: string | null; merge: boolean } {
   const held = heldCopyOf(run, heroId);
-  if (!held) return { cta: 'New', merge: false };
+  const pages = copiesAsPages(run, heroId, count);
+  if (!held) return { cta: pages > 0 ? pagesLabel(pages) : 'New', merge: false };
+  if (held.copies >= COPIES_FOR_MASTERY) return { cta: pagesLabel(pages), merge: false };
   const after = held.copies + count;
   if (held.copies < COPIES_FOR_EVOLUTION && after >= COPIES_FOR_EVOLUTION) return { cta: 'Evolves!', merge: true };
   if (held.copies < COPIES_FOR_MASTERY && after >= COPIES_FOR_MASTERY) return { cta: 'Masters!', merge: true };
@@ -52,12 +64,17 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
   const [landedId, setLandedId] = useState<string | null>(null);
   const [dealing, setDealing] = useState<{ rosterId: string; from: number; count: number; teaches: readonly string[]; landed: RunState } | null>(null);
   const [joined, setJoined] = useState(false);
+  const [converted, setConverted] = useState<{ heroId: string; pages: number } | null>(null);
 
   function take(heroId: string, moveIds: readonly string[], count: number, seed: number) {
     const hero = rosterHeroes[heroId];
     const before = heldCopyOf(run, heroId)?.copies ?? 0;
     const landed = takeCopies(run, hero, moveIds, count, freshRosterId(run, heroId), seededRandom(seed, `copy:${heroId}`));
     onRunChange(landed.run);
+    if (landed.rosterId === null) {
+      setConverted({ heroId, pages: landed.pages });
+      return;
+    }
     setLandedId(landed.rosterId);
     setJoined(before === 0);
     if (before === 0 && count === 1) {
@@ -91,6 +108,7 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
   }, [done]);
 
   function screen() {
+    if (converted) return <PagesBurst run={run} heroId={converted.heroId} pages={converted.pages} onDone={onContinue} />;
     if (dealing && landedEntry) {
       const hero = rosterHeroes[landedEntry.heroId];
       return (
@@ -133,7 +151,7 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
     );
   }
 
-  return { take, landed: !!landedEntry || !!flow.evolving, screen };
+  return { take, landed: !!landedEntry || !!flow.evolving || !!converted, screen };
 }
 
 /** The moves a copy teaches a held hero, under its card. A new hero's card says New instead. */
@@ -200,9 +218,9 @@ export function CopyPickScreen({ run, candidates, auto = false, seed, onRunChang
               hero={hero}
               entry={entry}
               cta={cta}
-              copyGain={c.count ?? 1}
+              copyGain={asPages(run, c.heroId, c.count ?? 1) ? 0 : (c.count ?? 1)}
               detail={<CopyMoves run={run} heroId={c.heroId} moveIds={c.moveIds} />}
-              ctaClassName={merge ? 'is-merge' : undefined}
+              ctaClassName={merge ? 'is-merge' : asPages(run, c.heroId, c.count ?? 1) ? 'is-pages' : undefined}
               className={merge ? 'is-merging' : undefined}
               onActivate={() => landing.take(c.heroId, c.moveIds, c.count ?? 1, seed)}
               onPreview={() => setPreview({ hero, entry })}
@@ -360,9 +378,9 @@ export function PackOpenScreen({ run, name, candidates, onContinue }: PackOpenPr
               hero={hero}
               entry={entry}
               cta={cta}
-              copyGain={count}
+              copyGain={asPages(run, id, count) ? 0 : count}
               detail={<CopyMoves run={run} heroId={id} moveIds={moveIds} />}
-              ctaClassName={merge ? 'is-merge' : undefined}
+              ctaClassName={merge ? 'is-merge' : asPages(run, id, count) ? 'is-pages' : undefined}
               className={merge ? 'is-merging' : undefined}
               onActivate={() => setPreview({ hero, entry })}
               onPreview={() => setPreview({ hero, entry })}
@@ -376,6 +394,54 @@ export function PackOpenScreen({ run, name, candidates, onContinue }: PackOpenPr
       </button>
       {preview && (
         <HeroPreviewOverlay hero={preview.hero} entry={preview.entry} equipmentLookup={equipment} relicIds={run.relics} scale={statScaleFor(run)} onClose={() => setPreview(null)} />
+      )}
+    </div>
+  );
+}
+
+const BURST_PAGE_MS = 150;
+
+/** Copies with no room to land, turned into Pages: the card spins down and the Pages fountain out, a coin a Page. */
+function PagesBurst({ run, heroId, pages, onDone }: { run: RunState; heroId: string; pages: number; onDone: () => void }) {
+  const hero = rosterHeroes[heroId];
+  const [shown, setShown] = useState(0);
+  const [thrown, setThrown] = useState(0);
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      onDone();
+      return;
+    }
+    const timers: number[] = [];
+    for (let i = 0; i < pages; i++) {
+      timers.push(window.setTimeout(() => setThrown(i + 1), 520 + i * BURST_PAGE_MS));
+      timers.push(
+        window.setTimeout(() => {
+          setShown(i + 1);
+          playSfx('gold.coin', { pitch: 1 + i * 0.15 });
+        }, 520 + i * BURST_PAGE_MS + 560)
+      );
+    }
+    timers.push(window.setTimeout(onDone, 520 + pages * BURST_PAGE_MS + 1500));
+    return () => timers.forEach(window.clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className="node-screen rite-screen copy-screen pages-burst" onClick={onDone} role="presentation" style={{ '--rite-color': `rgb(${COPY_RGB})` } as CSSProperties}>
+      <span className="node-sky" aria-hidden="true" />
+      <RosterPeek run={run} />
+      <div className="pages-burst-stage">
+        {hero && <HeroCard heroId={hero.id} name={hero.name} type={hero.types[0]} size="lg" as="div" className="pages-burst-card" aria-hidden="true" />}
+        {Array.from({ length: thrown }, (_, i) => (
+          <span key={i} className="pages-burst-page" style={{ '--i': i, '--x': `${((i % 5) - 2) * 34}px` } as CSSProperties} aria-hidden="true">
+            <PageCount count={1} />
+          </span>
+        ))}
+      </div>
+      {shown > 0 && (
+        <span key={shown} className="pages-burst-total">
+          <b>+</b>
+          <PageCount count={shown} />
+        </span>
       )}
     </div>
   );

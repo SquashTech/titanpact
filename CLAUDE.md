@@ -320,7 +320,8 @@ don't silently override it.
 > **Copies fill RANKS** (`docs/ranks.md`, 2026-12-03, per user direction): ten ranks, every one paying —
 > a move at 2/5/7/9 (the signature at 5, 7 or 9 by strength, so a level pays stats only), +20 HP +10 MP
 > at 3/6/8, the Evolution at 4 (10 copies), the mastered innate at 10 (81). A hero fight pays 3, the
-> copy node 8, a pack 15 (8/4/3). Supersedes three-to-evolve, six-to-master.
+> copy node 8, a pack 15 (8/4/3). Supersedes three-to-evolve, six-to-master. **The reserve holds FOUR**
+> (§2b): full, packs and the Shop deal held heroes, and copies with nowhere to land are Pages (1 a 3).
 
 > **The Guild Hall and gold are DECIDED OUT, PHASES 1–4 IN: `docs/guild-hall-overhaul.md`** (2026-11-11,
 > per user direction). **Gold is deleted**; the Guild Hall becomes **the Camp**, one door of three

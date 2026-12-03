@@ -18,7 +18,7 @@ import {
   wareTheme,
 } from '../src/run/shop';
 import { PACK_COPIES, packHeroIds } from '../src/run/packs';
-import { createRosterEntry, createRunState, heldEntries, joinRun, type RunState } from '../src/run/state';
+import { createRosterEntry, createRunState, heldEntries, joinRun, rosterFull, type RunState } from '../src/run/state';
 
 function party(ids: string[]): RunState {
   let run = { ...createRunState(), encountersWon: 6, pages: 10 };
@@ -86,4 +86,13 @@ test('shop: a type pack deals three of its type, a Roster Pack only heroes held'
   const roster = packHeroIds(wareTheme({ kind: 'bookmark' }), run, heroes, seeded(6));
   assert.strictEqual(roster.length, PACK_COPIES);
   assert.ok(roster.every((id) => held.has(id)));
+});
+
+test('shop: a full roster is offered copies only of heroes it holds', () => {
+  const run = party(['valor', 'rime', 'tidecaller', 'ursa', 'skyshear', 'motley', 'crimson', 'cinderKnight', 'aegis', 'tempest']);
+  assert.ok(rosterFull(run));
+  const held = new Set(heldEntries(run).map((r) => r.heroId));
+  for (let s = 1; s <= 20; s++) {
+    for (const ware of openShop(run, heroes, seeded(s)).wares) if (ware?.kind === 'copy') assert.ok(held.has(ware.heroId), ware.heroId);
+  }
 });

@@ -7,7 +7,7 @@ import { MAX_COPIES } from './copies';
 import { rarityWeightsFor, type EquipmentRarity } from './equipment';
 import { heldTypes } from './treasure';
 import type { PackTheme } from './packs';
-import { heldEntries, type RunState } from './state';
+import { heldEntries, rosterFull, type RunState } from './state';
 
 export type ShopWare =
   | { kind: 'copy'; heroId: string }
@@ -62,7 +62,8 @@ function newOfFieldedTypes(run: RunState, catalog: Record<string, HeroDefinition
 
 function rollCopySlots(run: RunState, catalog: Record<string, HeroDefinition>, random: () => number): ShopWare[] {
   const held = heldBelowCap(run, catalog);
-  const fresh = newOfFieldedTypes(run, catalog);
+  // A full roster is offered only heroes it holds (docs/ranks.md §2b).
+  const fresh = rosterFull(run) ? [] : newOfFieldedTypes(run, catalog);
   const taken = new Set<string>();
   const wares: ShopWare[] = [];
   for (let i = 0; i < SHOP_COPY_SLOTS; i++) {
