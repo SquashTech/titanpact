@@ -120,6 +120,38 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'A', attack: 'S', defense: 'S', intelligence: 'F', wisdom: 'B', speed: 'C', manaPool: 'B' },
   },
 
+  // --- The Blighted Shrine (Shadow, Arcane, Mind) ---
+  {
+    id: 'candlewick', name: 'Candlewick', type: 'Arcane', role: 'kindler', passiveIds: [],
+    stats: tiers(st(64, 22, 32, 42, 42, 30, 60, 10), st(140, 40, 70, 90, 80, 50, 90, 12), st(220, 50, 110, 140, 120, 70, 120, 15)),
+    moveIds: tiers(['manaFont', 'resonantBolt', 'magicBolt'], ['magicCloak', 'overload', 'resonantBolt'], ['magicCloak', 'overload', 'cataclysm']),
+    growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'B', manaPool: 'A' },
+  },
+  {
+    id: 'gloomcap', name: 'Gloomcap', type: 'Shadow', role: 'hexer', passiveIds: ['taint'],
+    stats: tiers(st(50, 20, 25, 40, 30, 60, 50, 10), st(110, 20, 50, 85, 70, 120, 70, 12), st(170, 20, 80, 130, 105, 180, 100, 15)),
+    moveIds: tiers(['weaken', 'umbraBolt', 'psiBolt'], ['enfeeble', 'umbralBeam', 'mindLeech'], ['enfeeble', 'grimHarvest', 'umbralWave']),
+    growthGrades: { hp: 'C', attack: 'F', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'S', manaPool: 'A' },
+  },
+  {
+    id: 'hushowl', name: 'Hushowl', type: 'Mind', role: 'mender', passiveIds: ['upkeep'],
+    stats: tiers(st(44, 28, 24, 30, 58, 38, 60, 12), st(100, 50, 50, 60, 130, 60, 90, 14), st(150, 70, 80, 90, 200, 85, 120, 16)),
+    moveIds: tiers(['dopamine', 'brainWard', 'psiBolt'], ['dopamine', 'mentalFortress', 'mindLeech'], ['dopamine', 'mentalFortress', 'mindShatter']),
+    growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
+  },
+  {
+    id: 'gargoylet', name: 'Gargoylet', type: 'Arcane', role: 'bodyguard', passiveIds: ['rivet'],
+    stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
+    moveIds: tiers(['provoke', 'barrier', 'runeslash'], ['provoke', 'barrier', 'wardblade'], ['provoke', 'barrier', 'wardblade', 'runeslash']),
+    growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
+  },
+  {
+    id: 'peekaboo', name: 'Peekaboo', type: 'Shadow', role: 'popper', passiveIds: ['haunting'],
+    stats: tiers(st(50, 38, 25, 42, 25, 45, 50, 10), st(110, 80, 50, 90, 50, 75, 70, 12), st(170, 120, 80, 135, 80, 100, 100, 15)),
+    moveIds: tiers(['umbraBolt', 'fadeStrike'], ['umbralBeam', 'shadowstrike'], ['umbralWave', 'duskBlade']),
+    growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
+  },
+
   // --- The Inkmaster's sketches, in every Location ---
   {
     id: 'scribble', name: 'Scribble', type: 'Ink', role: 'scribble', passiveIds: [],

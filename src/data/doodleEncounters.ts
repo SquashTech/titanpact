@@ -45,4 +45,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   rockpool:     { id: 'rockpool',     name: 'Rockpool',      locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['cairnguard', 'staticrab'] },
   roughSeas:    { id: 'roughSeas',    name: 'Rough Seas',    locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['raincaller', 'sandkeep'] },
   wetInk:       { id: 'wetInk',       name: 'Wet Ink',       locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['scribble', 'raincaller'] },
+
+  // The Blighted Shrine (docs/doodles.md "The Blighted Shrine slice").
+  candlelit:    { id: 'candlelit',    name: 'Candlelit',     locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['candlewick', 'runeling'] },
+  rotAndRuin:   { id: 'rotAndRuin',   name: 'Rot and Ruin',  locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['gloomcap', 'candlewick'] },
+  shrineSteps:  { id: 'shrineSteps',  name: 'Shrine Steps',  locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['gargoylet', 'hushowl'] },
+  bumpInTheNight:{ id: 'bumpInTheNight', name: 'Bump in the Night', locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['peekaboo', 'whimling'] },
+  sacredGround: { id: 'sacredGround', name: 'Sacred Ground', locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['gargoylet', 'gloomcap'] },
+  owlLight:     { id: 'owlLight',     name: 'Owl Light',     locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['hushowl', 'peekaboo'] },
+  smudgedPrayer:{ id: 'smudgedPrayer',name: 'Smudged Prayer',locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['scribble', 'gloomcap'] },
 };

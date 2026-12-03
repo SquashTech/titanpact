@@ -2907,6 +2907,28 @@ const rolePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Conduct' },
     },
   },
+  // The Blighted Shrine's Hexer: its mark is Poison, for Grim Harvest to read.
+  taint: {
+    id: 'taint',
+    name: 'Taint',
+    description: 'Target suffers Poison 10.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison', magnitude: 10, duration: 3 },
+    },
+  },
+  // The Blighted Shrine's Popper: its fall leaves both foes open to a Mind partner's spread.
+  haunting: {
+    id: 'haunting',
+    name: 'Haunting',
+    description: 'Haunts both foes.',
+    reactive: {
+      hook: 'Fainted',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Haunt' },
+    },
+  },
   // The Storm Coast's Swelling: its walls rise, and Body Blow swings with them.
   sediment: {
     id: 'sediment',

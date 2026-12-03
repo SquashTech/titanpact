@@ -140,7 +140,7 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
    Scribble, six encounters.
 4. **Sim for faults.** Stranded states, an AI rule that never fires, an encounter that can't be won
    by some hero lineups. Win rates are directional; balance is settled by playing.
-5. **The other Locations**, one at a time. **The Forbidden Forest is BUILT 2026-12-03** (§5c), **the Storm Coast the same day** (§5d).
+5. **The other Locations**, one at a time. **The Forbidden Forest is BUILT 2026-12-03** (§5c), **the Storm Coast the same day** (§5d), **the Blighted Shrine too** (§5e).
 
 ### 5a. The verbs (phase 2, built 2026-12-03)
 
@@ -276,6 +276,38 @@ The second Location, picked because it brings the one role the Foundry left out,
 - **Measured** (sim, 300 runs, seed 7): no stall, no capped fight, no stranded state; the Coast drawn 68
   times in acts 2–4; Rainfall, Rising Static, Electric Burst, Refresh, Tide Guard, Dig In and Body Blow all
   cast by the AI. Art: 75 generations.
+
+### 5e. The Blighted Shrine slice (phase 5, built 2026-12-03)
+
+Drawn spooky-cute, on the dark types' recipe (rich violet and teal, light enough to read).
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Candlewick | Arcane | Kindler | Mana Font (Surging Magic), Resonant Bolt, Magic Bolt → Magic Cloak, Overload, Cataclysm | — |
+| Gloomcap | Shadow | Hexer | Weaken, Umbra Bolt, Psi Bolt → Enfeeble, Grim Harvest, Umbral Wave | **Taint**: its hits Poison 10 |
+| Hushowl | Mind | Mender | Dopamine, Brain Ward, Psi Bolt → Dopamine, Mental Fortress, Mind Shatter | Upkeep |
+| Gargoylet | Arcane | Bodyguard | Provoke, Barrier, Runeslash → Wardblade | Rivet |
+| Peekaboo | Shadow | Popper | Umbra Bolt, Fade Strike → Umbral Wave, Dusk Blade | **Haunting**: Haunts both foes when knocked out |
+
+| Encounter | Doodles | Plan |
+|---|---|---|
+| Candlelit | Candlewick, Runeling | Surging Magic, and the Runeling's Resonant Bolt doubles |
+| Rot and Ruin | Gloomcap, Candlewick | Poison piles while the field rises |
+| Shrine Steps | Gargoylet, Hushowl | The statue holds while the owl mends it |
+| Bump in the Night | Peekaboo, Whimling | Pop the ghost and the Whimling's Mind hits splash to both |
+| Sacred Ground | Gargoylet, Gloomcap | The statue soaks while the spores rot you |
+| Owl Light | Hushowl, Peekaboo | Kill the healer, and eat the haunting |
+| Smudged Prayer | Scribble, Gloomcap | The sketch's Ink hit beside the Poison |
+
+- **The Hexer's mark here is Poison** (Taint), read by its own Late Grim Harvest and by any Poison
+  detonator on the player's bench as well; it is the one Hexer whose partner need not be its type.
+- **Haunting sets up a Mind partner**: Haunt spreads a Spirit or Mind hit to the target's partner, and
+  passes on when its holder falls. Cleared by a switch, which is the answer.
+- **Accents**: the Candlewick's flame, the Gloomcap's spots, the Hushowl's moon, the Gargoylet's rune,
+  the Peekaboo's pumpkin.
+- **Measured** (sim, 300 runs, seed 7): no stall, no capped fight, no stranded state; the Shrine drawn 77
+  times in acts 2–4; Mana Font, Weaken, Enfeeble, Grim Harvest, Dopamine, Brain Ward and Barrier all cast
+  by the AI. Art: 75 generations.
 
 ## 6. Open questions
 

@@ -424,7 +424,7 @@ don't silently override it.
 > **The Forbidden Forest is IN (same day, §5c)**: Seedsower, Brambleback, Burrfox (the first Hexer), Lampkin,
 > Flashbug and seven encounters; every Doodle is drawn on paper (`scripts/art/paper-recolor.mjs`), a line keeping
 > its own accent hue. **The Storm Coast is IN too (same day, §5d)**: Raincaller, Staticrab, Tidekin, Cairnguard,
-> Sandkeep and seven encounters.
+> Sandkeep and seven encounters; **the Blighted Shrine (§5e)**: Candlewick, Gloomcap, Hushowl, Gargoylet, Peekaboo.
 
 ---
 

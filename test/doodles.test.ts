@@ -177,7 +177,7 @@ test('doodles: every line sits on the spawn totals by tier and the grade budget,
 test("doodles: every authored Location's pool covers its types, at least four roles and six fights", () => {
   const { doodleLineOf } = require('../src/data/doodles') as typeof import('../src/data/doodles');
   const authored = new Set(Object.values(doodleEncounters).flatMap((e) => (e.locationId ? [e.locationId] : [])));
-  for (const id of ['moltenFoundry', 'forbiddenForest', 'stormCoast']) assert.ok(authored.has(id), id);
+  for (const id of ['moltenFoundry', 'forbiddenForest', 'stormCoast', 'blightedShrine']) assert.ok(authored.has(id), id);
   for (const id of authored) {
     const pool = Object.values(doodleEncounters).filter((e) => e.locationId === id);
     const lines = pool.flatMap((e) => e.doodleIds.map((d) => doodleLineOf(d))).filter((l): l is NonNullable<typeof l> => l !== undefined);

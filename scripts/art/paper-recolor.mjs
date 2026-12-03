@@ -24,6 +24,11 @@ const ACCENTS = {
   tidekin: [170, 200],
   cairnguard: [15, 35],
   sandkeep: [350, 12],
+  candlewick: [285, 320],
+  gloomcap: [70, 100],
+  hushowl: [315, 345],
+  gargoylet: [175, 200],
+  peekaboo: [15, 40],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;
