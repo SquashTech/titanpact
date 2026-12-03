@@ -18,12 +18,13 @@ import type { HeroDefinition } from '../src/engine/content';
 
 const statTotal = (hero: HeroDefinition) => statBudgetTotal(hero.baseStats, COMBAT_BUDGET_STATS);
 
-test('guardians: every champion is a 550 Ancient-second line at 20 MP Regen with a full kit on both pipelines', () => {
+test('guardians: every champion is a mono 550 line, its doubled HP aside, at 20 MP Regen with a full kit on both pipelines', () => {
   for (const id of CHAMPION_IDS) {
     const champion = enemies[id];
     // The Manticore alone sits at 540 (test/manticore.test.ts): Act 1 is always his, and he was its longest fight.
-    assert.strictEqual(statTotal(champion), id === 'manticore' ? 540 : 550, `${id} is off the champion line`);
-    assert.strictEqual(champion.types[1], 'Ancient', `${id} carries no seal`);
+    // The HP that replaced the Ancient wall (docs/doodles.md §4) sits outside the line: half the HP, at the enemy line's half price.
+    assert.strictEqual(statTotal(champion) - champion.baseStats.hp / 4, id === 'manticore' ? 540 : 550, `${id} is off the champion line`);
+    assert.strictEqual(champion.types.length, 1, `${id} is not mono`);
     assert.strictEqual(champion.baseStats.mpRegen, 20, `${id} moves the regen ceiling`);
     assert.strictEqual(champion.moveIds.length, MOVE_CAP);
     const categories = new Set(champion.moveIds.map((m) => moves[m].category));
@@ -31,14 +32,6 @@ test('guardians: every champion is a 550 Ancient-second line at 20 MP Regen with
     for (const stat of Object.keys(champion.baseStats)) {
       if (stat === 'mpRegen') continue;
       assert.strictEqual(champion.baseStats[stat as keyof typeof champion.baseStats] % 5, 0, `${id}.${stat} is not a multiple of 5`);
-    }
-  }
-});
-
-test('guardians: Ancient is a pure defensive wall — nothing is super-effective on any champion', () => {
-  for (const id of CHAMPION_IDS) {
-    for (const attacker of Object.keys(typeChart) as (keyof typeof typeChart)[]) {
-      assert.ok(resolveTypeMult(typeChart, attacker, enemies[id].types) <= 1, `${attacker} breaks ${id}'s wall`);
     }
   }
 });
@@ -51,8 +44,8 @@ test("guardians: every champion's mortal half sits inside its own Location's spa
     const [mortal] = enemies[location.guardianFinalEnemyId].types;
     assert.ok(location.spawnTypes.includes(mortal), `${location.id}'s champion is ${mortal}, outside ${location.spawnTypes.join('/')}`);
   }
-  // The Foundry's answer runs out at its Guardian: Water is 2x on every Fire spawn and 1x here.
-  assert.strictEqual(resolveTypeMult(typeChart, 'Water', enemies[DRAGON_ID].types), 1);
+  // Water is 2x on the Dragon as on every Fire spawn, but into doubled HP.
+  assert.strictEqual(resolveTypeMult(typeChart, 'Water', enemies[DRAGON_ID].types), 2);
 });
 
 test('guardians: Yugzulach and the Kraken carry their authored kits', () => {

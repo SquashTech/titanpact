@@ -178,7 +178,7 @@ const MAGICAL_SINGLE: Record<string, Delivery> = {
   Iron: 'orb',
   Mech: 'beam',
   Beast: 'orb',
-  Ancient: 'beam',
+  Ink: 'beam',
 };
 
 const SPREAD: Record<string, Delivery> = {
@@ -196,7 +196,7 @@ const SPREAD: Record<string, Delivery> = {
   Iron: 'sweep',
   Mech: 'rain',
   Beast: 'sweep',
-  Ancient: 'pulse',
+  Ink: 'pulse',
 };
 
 /** Moves whose name asks for something other than their type's default. A rewired twin reads its base id's row. */

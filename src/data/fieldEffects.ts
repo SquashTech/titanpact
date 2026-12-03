@@ -74,7 +74,7 @@ export const fieldEffects: Record<string, FieldEffectDefinition> = {
     id: 'witheringGaze',
     name: 'Spilled Ink',
     description: `Everyone on the field but the Inkmaster’s own Hands loses ${Math.round(WITHERING_GAZE_FRACTION * 100)}% of their max HP at the end of each round.`,
-    flavorType: 'Ancient',
-    drainsPercentMaxHp: { fraction: WITHERING_GAZE_FRACTION, exemptTypes: ['Ancient'] },
+    flavorType: 'Ink',
+    drainsPercentMaxHp: { fraction: WITHERING_GAZE_FRACTION, exemptTypes: ['Ink'] },
   },
 };

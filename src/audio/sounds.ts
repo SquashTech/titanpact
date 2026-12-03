@@ -98,7 +98,7 @@ export type SfxId =
   | 'cast.Iron'
   | 'cast.Mech'
   | 'cast.Beast'
-  | 'cast.Ancient'
+  | 'cast.Ink'
   | 'hit.physical'
   | 'hit.magical'
   | 'hit.crit'
@@ -804,7 +804,7 @@ export const sounds: Record<SfxId, SoundSpec> = {
   },
 
   /* The element itself, layered under the beat its payload lands on. Under 0.5s, and the low end left to the hit
-     except where the element is itself a weight (Stone, Ancient, Storm's thunder). */
+     except where the element is itself a weight (Stone, Ink, Storm's thunder). */
 
   /** Fire: a whoosh, and pops crackling on it. */
   'cast.Fire': {
@@ -940,8 +940,8 @@ export const sounds: Record<SfxId, SoundSpec> = {
     ],
   },
 
-  /** Ancient: a low marimba bar under a temple block, the one cast allowed to outlast its beat. */
-  'cast.Ancient': {
+  /** Ink: a low marimba bar under a temple block, the one cast allowed to outlast its beat. */
+  'cast.Ink': {
     gain: 0.5,
     jitter: 0.015,
     voices: [...woodBlock(330, 0, 0.36), ...felt(98, 0, 0.4, 0.5), ...marimba(98, 0.01, 0.36, 1.0), ...bar(147, 0.02, 0.2, 0.9)],

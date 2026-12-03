@@ -399,6 +399,10 @@ don't silently override it.
 > fights are AUTHORED encounters per Location, and **Ink replaces Ancient on Pokémon XD's Shadow
 > model**: 2× against every mortal type, ½× against Ink, a neutral column, held only by the
 > Inkmaster's pieces. Its §7 lists what it reverses; until its §5 phase lands, every rule below stands.
+> **Phase 1 is IN (2026-12-03): Ancient is Ink** — the ten Guardians are mono-element with their HP
+> doubled (per user direction), the Herald and the Hands mono-Ink with theirs doubled, the Ink slate's
+> bodies halved. Wherever a line below says Ancient, read Ink; where it says a champion is
+> Ancient-second or a wall, it no longer is.
 
 ---
 
@@ -512,7 +516,7 @@ don't silently override it.
 
 ### Types
 - **15 types:** Fire, Water, Frost, Storm, Stone, Nature, Light, Shadow, Arcane, Mind,
-  Spirit, Iron, Mech, Beast, Ancient.
+  Spirit, Iron, Mech, Beast, Ink (Ancient until 2026-12-03, `docs/doodles.md` §4).
 - **Type = the domain a hero's power draws from, not what its body is made of.** This reframe
   is the identity filter for the whole roster — apply it everywhere.
 - A hero's **innate primary type is immutable** — **one named exception**, a curse

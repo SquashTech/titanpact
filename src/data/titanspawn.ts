@@ -28,7 +28,7 @@ export const SPAWN_KIT_SIZE: Record<SpawnTier, number> = { early: 3, mid: 4, lat
 /** Widest ratio between any two priced combat stats on an Early — "Early is round". */
 export const EARLY_STAT_SPREAD = 1.3;
 
-/** Every type that spawns. Ancient is the finale's alone. */
+/** Every type that spawns. Ink is the Inkmaster's alone. */
 export const SPAWN_TYPES: readonly TypeId[] = [
   'Fire', 'Water', 'Frost', 'Storm', 'Stone', 'Nature', 'Light',
   'Shadow', 'Arcane', 'Mind', 'Spirit', 'Iron', 'Mech', 'Beast',

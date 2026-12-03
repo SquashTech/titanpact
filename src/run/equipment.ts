@@ -59,7 +59,7 @@ export type EquipmentFamilyId = (typeof EQUIPMENT_FAMILIES)[number];
  */
 
 /**
- * One per type EXCEPT Ancient (per user direction), matching the precedent the retired generated
+ * One per type EXCEPT Ink (per user direction), matching the precedent the retired generated
  * type gear already set. The value is the `${type}Force` status the enchant grants.
  */
 export const ENCHANTMENTS = {

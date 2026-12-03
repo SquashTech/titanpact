@@ -40,7 +40,7 @@ const slateOf = (type: string, tier: string) =>
 test('titanspawn: fourteen lines in chart order, one per mortal type, three tiers each', () => {
   assert.deepStrictEqual(
     titanspawnLines.map((line) => line.type),
-    TYPES.filter((type) => type !== 'Ancient')
+    TYPES.filter((type) => type !== 'Ink')
   );
   assert.deepStrictEqual([...SPAWN_TYPES], titanspawnLines.map((line) => line.type));
   assert.strictEqual(Object.keys(titanspawn).length, 14 * 3);

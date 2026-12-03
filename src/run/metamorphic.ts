@@ -14,7 +14,7 @@ const poolCache = new WeakMap<Record<string, MoveDefinition>, readonly string[]>
 
 /**
  * Every move a face can be: the catalog less what belongs to somebody — a signature, a Class move —
- * and less the metamorphic moves themselves. Ancient stays in: rolling the Herald's own move is the
+ * and less the metamorphic moves themselves. Ink stays in: rolling the Herald's own move is the
  * best story the Trick tells.
  */
 export function metamorphicPool(moves: Record<string, MoveDefinition>): readonly string[] {

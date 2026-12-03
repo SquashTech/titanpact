@@ -133,10 +133,10 @@ const TYPES_CAST = {
 /** Cinder's kit with one of each kind of move. */
 const KINDS_MOVES = ['singe', 'ember', 'kindle', 'weaken'] as const;
 
-/** A Water hero against the Dragon (Fire/Ancient): the strong move breaks even, the rest are halved. */
-const ANCIENT_CAST = {
+/** A Water hero against the Herald (Ink): every move lands at 1x. */
+const INK_CAST = {
   hero: { heroId: 'leviathan' },
-  foes: [{ heroId: 'dragon' }],
+  foes: [{ heroId: 'endbringer' }],
   moves: ['siphon', 'jolt'],
 } as const;
 
@@ -238,7 +238,7 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   'tutorial.heal': [{ fixedRolls: true, hero: { heroId: 'dawnwarden' }, moves: ['mend'], callouts: ['mana', 'type', 'kind', 'power'] }],
   'howto.field': [{ hero: { heroId: 'cinderKnight' }, field: 'scorchedLand', focus: ['field'] }],
   'howto.ancient': [
-    { ...ANCIENT_CAST, moves: [], focus: ['foeTypes'] },
-    { ...ANCIENT_CAST, focus: ['matchups'], expect: { siphon: [1], jolt: [0.5] } },
+    { ...INK_CAST, moves: [], focus: ['foeTypes'] },
+    { ...INK_CAST, focus: ['matchups'], expect: { siphon: [1], jolt: [1] } },
   ],
 };

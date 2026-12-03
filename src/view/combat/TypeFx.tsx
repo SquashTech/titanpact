@@ -33,7 +33,7 @@ const PARTICLES: Record<string, number> = {
   Iron: 2,
   Mech: 4,
   Beast: 3,
-  Ancient: 4,
+  Ink: 4,
 };
 
 const BUFF_PARTICLES = 6;

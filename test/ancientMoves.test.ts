@@ -23,7 +23,7 @@ import { resolveTypeMult } from '../src/engine/damage/typeMult';
 const config = { typeChart, heroes: allCombatants, moves, statuses, passives, fieldEffects, benchHpRegenFlat: 5 };
 
 const EYE_MOVES = new Set(['gaze', 'regard', 'lidded']);
-const ancient = () => Object.values(moves).filter((m) => m.type === 'Ancient');
+const ancient = () => Object.values(moves).filter((m) => m.type === 'Ink');
 const slate = () => ancient().filter((m) => !EYE_MOVES.has(m.id));
 
 function fight(seed: number, a: { id: string; heroId: string }[], b: { id: string; heroId: string }[]): CombatState {
@@ -78,24 +78,25 @@ test('ancient: nothing on the slate is in any hero’s kit or pool, an Evolution
   }
 });
 
-test('ancient: every hit resolves at exactly 1x into every type — a seal is not a weapon', () => {
+test('ink: every hit is 2x into every mortal type and 0.5x into Ink, and every type hits Ink for 1x (docs/doodles.md §4)', () => {
   for (const defender of Object.keys(typeChart) as (keyof typeof typeChart)[]) {
-    assert.strictEqual(resolveTypeMult(typeChart, 'Ancient', [defender]), 1, `Ancient into ${defender}`);
+    assert.strictEqual(resolveTypeMult(typeChart, 'Ink', [defender]), defender === 'Ink' ? 0.5 : 2, `Ink into ${defender}`);
+    if (defender !== 'Ink') assert.strictEqual(resolveTypeMult(typeChart, defender, ['Ink']), 1, `${defender} into Ink`);
   }
 });
 
-test('ancient: the bodies sit under the hero slates’ at each tier, because Ancient STAB is never resisted', () => {
-  assert.strictEqual(moves.runicBlast.basePower, 50);
+test('ink: every body is half what its hit lands as, because Ink is 2x into every hero', () => {
+  assert.strictEqual(moves.runicBlast.basePower, 25);
   assert.strictEqual(moves.runicBlast.manaCost, 20);
-  assert.strictEqual(moves.archonBlast.basePower, 55);
+  assert.strictEqual(moves.archonBlast.basePower, 30);
   assert.strictEqual(moves.archonBlast.manaCost, 40);
   // 90 since the finale became one fight (docs/titan-eyes.md §10.3) — still the slate's one big hit.
-  assert.strictEqual(moves.oblivion.basePower, 90);
+  assert.strictEqual(moves.oblivion.basePower, 45);
   assert.strictEqual(moves.oblivion.manaCost, 70);
-  // Every damaging body on the slate is a spread at 50 or under, or a single at 60 or under, save the Late hit.
+  // Every damaging body on the slate is 30 or under, save the Late hit.
   for (const m of slate()) {
     if (m.kind !== 'damage' || m.id === 'oblivion') continue;
-    assert.ok((m.basePower ?? 0) <= 60, `${m.id} hits like a hero slate's move`);
+    assert.ok((m.basePower ?? 0) <= 30, `${m.id} hits like a hero slate's move`);
   }
 });
 

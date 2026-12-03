@@ -107,7 +107,7 @@ const NOTES: Partial<Record<SfxId, string>> = {
   'cast.Iron': 'a swipe and a clean shing',
   'cast.Mech': 'a ratchet clicking, then a clack',
   'cast.Beast': 'a little cartoon growl and a hop',
-  'cast.Ancient': 'a low marimba bar — the one cast allowed to outlast its beat',
+  'cast.Ink': 'a low marimba bar — the one cast allowed to outlast its beat',
   'hit.physical': 'Attack vs Defense',
   'hit.magical': 'Intelligence vs Wisdom',
   'hit.crit': 'layered on top of the base hit',

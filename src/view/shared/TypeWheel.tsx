@@ -8,7 +8,7 @@ import { getTypeColor } from '../combat/typeColors';
 // ring in chart order, and every 2× cell is a chord from the attacker to the defender in the
 // attacker's colour, fading toward the end it strikes — so the direction is in the line, not
 // in an arrowhead the size would not carry. Resistances are not drawn: forty-one chords is a
-// seal, eighty is a hairball. Ancient is left off: it strikes nothing for 2× and is only ever
+// seal, eighty is a hairball. Ink is left off: it strikes every type for 2× and is only ever
 // resisted, so its glyph would hang off the dial with no line to or from it — and fourteen is
 // even, which lets the wheel start dead-top and straddle the horizontal on both sides.
 //
@@ -34,7 +34,7 @@ const GLYPH = 15;
 /** The tap target under a pickable glyph — a thumb's worth, well past the drawn circle. */
 const HIT_R = 22;
 
-export const WHEEL_TYPES: readonly TypeId[] = TYPES.filter((t) => t !== 'Ancient');
+export const WHEEL_TYPES: readonly TypeId[] = TYPES.filter((t) => t !== 'Ink');
 
 const START_DEG = -90;
 export const WHEEL_STEP_DEG = 360 / WHEEL_TYPES.length;
@@ -59,7 +59,7 @@ const CHORDS = WHEEL_TYPES.flatMap((attacker, a) =>
   ),
 );
 
-/** The dial rotation that puts a type's glyph at the top. Ancient has no seat, so it reads as the rest position. */
+/** The dial rotation that puts a type's glyph at the top. Ink has no seat, so it reads as the rest position. */
 export function wheelRestDeg(type: TypeId | undefined): number {
   const i = type ? WHEEL_TYPES.indexOf(type) : -1;
   return i < 0 ? 0 : -i * WHEEL_STEP_DEG;

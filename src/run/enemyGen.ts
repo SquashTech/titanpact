@@ -110,7 +110,7 @@ export function growTo(entry: RosterEntry, hero: HeroLookup[string], level: numb
   return { entry: grown, nextState: draw.state() };
 }
 
-/** `types` stands in for the holder's own when it fields none an item is made for (the Herald, mono-Ancient). */
+/** `types` stands in for the holder's own when it fields none an item is made for (the Herald, mono-Ink). */
 function applyLoadout(entry: RosterEntry, hero: HeroLookup[string], loadout: EnemyLoadout | undefined, rng: RngState, types?: readonly TypeId[]): { entry: RosterEntry; nextState: RngState } {
   if (!loadout) return { entry, nextState: rng };
   const draw = drawFrom(rng);

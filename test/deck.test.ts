@@ -20,7 +20,7 @@ import { draftableTypes, encounterPools, libraryRows, lookupOf } from '../src/ru
 
 test('deck: the Library is every hero, a row a draftable type', () => {
   const rows = libraryRows(heroes);
-  assert.deepStrictEqual(draftableTypes(heroes).sort(), TYPES.filter((t) => t !== 'Ancient').sort());
+  assert.deepStrictEqual(draftableTypes(heroes).sort(), TYPES.filter((t) => t !== 'Ink').sort());
   assert.strictEqual(rows.length, draftableTypes(heroes).length);
   for (const row of rows) assert.strictEqual(new Set(row.map((id) => heroes[id].types[0])).size, 1, 'a row is one type');
   assert.deepStrictEqual(rows.flat().sort(), Object.keys(heroes).sort(), 'the Library is every hero');

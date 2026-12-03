@@ -19,7 +19,8 @@ test('manticore: the authored stat total is 540 — the one champion under 550 �
   // single choke point — so the champion came down 50 points, almost all of it off Attack.
   // 540 since 2026-09-30 (per user direction): -10 Wisdom taken out outright to shorten the Act 1
   // Guardian, which is always his fight.
-  assert.strictEqual(total, 540);
+  // The seal's HP (docs/doodles.md §4) sits outside the line: half the HP, at the enemy line's half price.
+  assert.strictEqual(total - lord.baseStats.hp / 4, 540);
   // Mean Act 1 Guardian sits at 432, the Goblin Chief at 218.
   assert.ok(total > 432, 'the champion should out-stat the boss he reinforces');
   // Attack is the term Enfeeble multiplies, so it carries the cut: 90 -> 65, then 65 -> 55 on
@@ -86,15 +87,13 @@ test('manticore: every location fields a Guardian champion, and the finale bench
   for (const location of withChampions) assert.ok(location.guardianFinalEnemyId! in enemies);
 });
 
-test('archonBlast: 55 base power for 40 mana, magical, and the +20 Wisdom lands on the CASTER', () => {
+test('archonBlast: 30 base power for 40 mana, magical, and the +20 Wisdom lands on the CASTER', () => {
   const move = moves.archonBlast;
-  assert.strictEqual(move.type, 'Ancient');
+  assert.strictEqual(move.type, 'Ink');
   assert.strictEqual(move.category, 'magical');
   assert.strictEqual(move.kind, 'damage');
-  // Was 75. Ancient is neutral into every hero and nothing resists it, so an Ancient STAB
-  // move is worth more than its Base Power reads — it is priced under the catalog median
-  // for a single-target attack on purpose. Shared with the Kraken and the Endbringer.
-  assert.strictEqual(move.basePower, 55);
+  // Ink is 2x into every hero, so 30 lands as 60. Shared with the Kraken and the Left Hand.
+  assert.strictEqual(move.basePower, 30);
   assert.strictEqual(move.manaCost, 40);
   assert.deepStrictEqual(move.statDeltas, [{ stat: 'wisdom', stages: 1 }]);
   // Without statDeltaTarget the deltas follow the move's targets and hand the ENEMY the Wisdom.
@@ -104,6 +103,6 @@ test('archonBlast: 55 base power for 40 mana, magical, and the +20 Wisdom lands 
 test('archonBlast: Mid on the Ancient slate, and every Ancient move carries a tier now (test/ancientMoves)', () => {
   assert.strictEqual(moves.archonBlast.tier, 'mid');
   for (const move of Object.values(moves)) {
-    if (move.type === 'Ancient') assert.ok(move.tier, `${move.id} carries no tier`);
+    if (move.type === 'Ink') assert.ok(move.tier, `${move.id} carries no tier`);
   }
 });

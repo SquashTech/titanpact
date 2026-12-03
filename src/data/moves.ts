@@ -1,5 +1,5 @@
 // Move catalog. Every type is authored (docs/authoring-moves.md) — fourteen from a designer's table,
-// Ancient (2026-09-17) as the enemy's own vocabulary. A move whose whole payload is its riders is
+// Ink (once Ancient) as the enemy's own vocabulary. A move whose whole payload is its riders is
 // kind 'buff' whatever it does to the enemy — the UI derives the Debuff label
 // from the payload (MoveTile isDebuff).
 //
@@ -4042,24 +4042,18 @@ export const moves: Record<string, MoveDefinition> = {
     target: 'singleEnemy',
   },
 
-  // --- Ancient (docs/authoring-moves.md §10 "Ancient", 2026-09-17) ---
-  // The seal's vocabulary, enemy-only: the six Guardians carry one or two of these as the half of
-  // them that is the binding, the Herald four, the Eyes their own five below. Every Ancient hit
-  // resolves at 1x into everything (typechart.ts — a seal is not a weapon), so an Ancient STAB
-  // move is worth more than its Base Power reads and the bodies are authored 10-20 under the
-  // hero slates' at each tier. The slate's verb is not hitting harder: it is making everything
-  // else softer, slower and shorter — and, for the Herald, standing its company up. Three of the
-  // hits are PHYSICAL (Weight of Ages, Long Drink, Transfix — the seal's weight, its grasp, its
-  // point): an all-magical enemy type would make Defense worthless in every Guardian fight and
-  // the finale, and a Guardian's line is built for both hands. The Eyes, at 40 Attack, hold none.
+  // --- Ink (once Ancient, docs/authoring-moves.md §10, 2026-09-17; re-typed docs/doodles.md §4) ---
+  // The Inkmaster's vocabulary, enemy-only. Every Ink hit is 2x into every mortal type, so each body
+  // is half what its hit lands as. The verb is making everything else softer, slower and shorter.
+  // Three hits are PHYSICAL so Defense is never worthless against a Guardian or the finale.
   runicBlast: {
     id: 'runicBlast',
     name: 'Runic Blast',
     tier: 'early',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'damage',
-    basePower: 50,
+    basePower: 25,
     manaCost: 20,
     priority: 0,
     target: 'singleEnemy',
@@ -4068,7 +4062,7 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'wardingSigil',
     name: 'Warding Sigil',
     tier: 'early',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'buff',
     statusApplication: { statusId: 'Shield', magnitude: 30, target: 'self' },
@@ -4080,10 +4074,10 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'forgottenCurse',
     name: 'Forgotten Curse',
     tier: 'mid',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'damage',
-    basePower: 40,
+    basePower: 20,
     statDeltas: [{ stat: 'wisdom', stages: -1 }],
     manaCost: 35,
     priority: 0,
@@ -4094,10 +4088,10 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'archonBlast',
     name: 'Archon Blast',
     tier: 'mid',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'damage',
-    basePower: 55,
+    basePower: 30,
     statDeltas: [{ stat: 'wisdom', stages: 1 }],
     statDeltaTarget: 'self',
     manaCost: 40,
@@ -4108,10 +4102,10 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'weightOfAges',
     name: 'Weight of Ages',
     tier: 'mid',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'physical',
     kind: 'damage',
-    basePower: 50,
+    basePower: 25,
     statDeltas: [{ stat: 'speed', stages: -1 }],
     manaCost: 50,
     priority: 0,
@@ -4123,10 +4117,10 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'transfix',
     name: 'Transfix',
     tier: 'mid',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'physical',
     kind: 'damage',
-    basePower: 40,
+    basePower: 20,
     statusApplication: { statusId: 'Daze', target: 'moveTarget' },
     manaCost: 40,
     priority: 0,
@@ -4136,10 +4130,10 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'longDrink',
     name: 'Long Drink',
     tier: 'mid',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'physical',
     kind: 'damage',
-    basePower: 60,
+    basePower: 30,
     drainPercent: 0.5,
     manaCost: 45,
     priority: 0,
@@ -4150,7 +4144,7 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'erode',
     name: 'Erode',
     tier: 'mid',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'buff',
     // −15, as the text always said: −20 for the whole Herald phase measured as the finale's
@@ -4168,7 +4162,7 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'raiseTheStandard',
     name: 'Raise the Standard',
     tier: 'late',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'buff',
     statDeltas: [
@@ -4185,10 +4179,10 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'oblivion',
     name: 'Oblivion',
     tier: 'late',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'damage',
-    basePower: 90,
+    basePower: 45,
     manaCost: 70,
     priority: 0,
     target: 'singleEnemy',
@@ -4197,7 +4191,7 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'abide',
     name: 'Abide',
     tier: 'late',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'heal',
     healPower: 60,
@@ -4212,7 +4206,7 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'gaze',
     tier: 'early',
     name: 'Underline',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'buff',
     statusApplication: { statusId: 'Beheld', duration: 2, target: 'moveTarget' },
@@ -4221,16 +4215,15 @@ export const moves: Record<string, MoveDefinition> = {
     target: 'singleEnemy',
   },
   // The strike. Only a Beheld hero can be aimed at; a Provoke pull lands on the taunter instead
-  // (gateYieldsToRedirect — content.ts). Ancient is neutral into everything, so the number is
-  // the whole of it.
+  // (gateYieldsToRedirect — content.ts). Ink is 2x into every hero, so it lands as 160.
   regard: {
     id: 'regard',
     tier: 'late',
     name: 'Strike Through',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'damage',
-    basePower: 160,
+    basePower: 80,
     requiresTargetStatus: 'Beheld',
     gateYieldsToRedirect: true,
     manaCost: 60,
@@ -4243,7 +4236,7 @@ export const moves: Record<string, MoveDefinition> = {
     id: 'lidded',
     tier: 'mid',
     name: 'Blotter',
-    type: 'Ancient',
+    type: 'Ink',
     category: 'magical',
     kind: 'buff',
     statusApplication: { statusId: 'Shield', magnitude: 40, target: 'moveTarget' },

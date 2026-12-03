@@ -41,12 +41,12 @@ export const enemies: Record<string, HeroDefinition> = {
   manticore: {
     id: 'manticore',
     name: 'Manticore',
-    types: ['Beast', 'Ancient'],
+    types: ['Beast'],
     // 540 — the other champions' 550 less the Wisdom taken out 2026-09-30. What still makes this
     // the run's lightest Guardian is the escorts (Act 1 fields Early spawn at 200) and a Beast
     // kit that has to set Bleed up with Claw before Maul pays out, rather than the spread damage
     // that was killing a hero per round (docs/run-loop.md).
-    baseStats: { hp: 390, attack: 70, defense: 60, intelligence: 60, wisdom: 50, speed: 105, manaPool: 105, mpRegen: 20 },
+    baseStats: { hp: 780, attack: 70, defense: 60, intelligence: 60, wisdom: 50, speed: 105, manaPool: 105, mpRegen: 20 },
     moveIds: ['claw', 'maul', 'enfeeble', 'archonBlast'],
     growthGrades: CHAMPION_GRADES,
   },
@@ -62,8 +62,8 @@ export const enemies: Record<string, HeroDefinition> = {
   yugzulach: {
     id: 'yugzulach',
     name: 'Yugzulach',
-    types: ['Shadow', 'Ancient'],
-    baseStats: { hp: 330, attack: 70, defense: 85, intelligence: 85, wisdom: 75, speed: 70, manaPool: 140, mpRegen: 20 },
+    types: ['Shadow'],
+    baseStats: { hp: 660, attack: 70, defense: 85, intelligence: 85, wisdom: 75, speed: 70, manaPool: 140, mpRegen: 20 },
     moveIds: ['longDrink', 'forgottenCurse', 'duskBlade', 'eclipse'],
     growthGrades: CHAMPION_GRADES,
   },
@@ -80,8 +80,8 @@ export const enemies: Record<string, HeroDefinition> = {
   elderBough: {
     id: 'elderBough',
     name: 'Elder Bough',
-    types: ['Nature', 'Ancient'],
-    baseStats: { hp: 410, attack: 85, defense: 90, intelligence: 75, wisdom: 65, speed: 30, manaPool: 150, mpRegen: 20 },
+    types: ['Nature'],
+    baseStats: { hp: 820, attack: 85, defense: 90, intelligence: 75, wisdom: 65, speed: 30, manaPool: 150, mpRegen: 20 },
     moveIds: ['wardingSigil', 'abide', 'branchSlam', 'forceOfNature'],
     growthGrades: CHAMPION_GRADES,
   },
@@ -97,14 +97,13 @@ export const enemies: Record<string, HeroDefinition> = {
   // second cast puts 60 a round on a 210 HP body and the fight becomes "outlast its suicide".
   // Measured at 265 -> 190 in two rounds WITH the decay still on, before the 550 pass.
   //
-  // Ancient is doing double duty: it is the champion silhouette the others share, and it is
-  // why the Foundry is not solved by one type. Water is 2x on every Fire spawn and 1x on this,
-  // so the answer that carried the act runs out at the Guardian.
+  // Every champion's HP is doubled where its old Ancient half halved every hit (docs/doodles.md §4),
+  // so Water's 2x lands here as 1x did, and the answer that carried the act runs out at the Guardian.
   dragon: {
     id: 'dragon',
     name: 'Dragon',
-    types: ['Fire', 'Ancient'],
-    baseStats: { hp: 420, attack: 85, defense: 80, intelligence: 80, wisdom: 60, speed: 35, manaPool: 150, mpRegen: 20 },
+    types: ['Fire'],
+    baseStats: { hp: 840, attack: 85, defense: 80, intelligence: 80, wisdom: 60, speed: 35, manaPool: 150, mpRegen: 20 },
     moveIds: ['weightOfAges', 'spreadingBlaze', 'immolate', 'firebrand'],
     growthGrades: CHAMPION_GRADES,
   },
@@ -123,21 +122,19 @@ export const enemies: Record<string, HeroDefinition> = {
   skeletonKing: {
     id: 'skeletonKing',
     name: 'Skeleton King',
-    types: ['Spirit', 'Ancient'],
-    baseStats: { hp: 310, attack: 85, defense: 90, intelligence: 90, wisdom: 80, speed: 50, manaPool: 150, mpRegen: 20 },
+    types: ['Spirit'],
+    baseStats: { hp: 620, attack: 85, defense: 90, intelligence: 90, wisdom: 80, speed: 50, manaPool: 150, mpRegen: 20 },
     moveIds: ['runicBlast', 'poltergeist', 'wailingFlight', 'vengeance'],
     growthGrades: CHAMPION_GRADES,
   },
 
   // The Storm Coast's Guardian reinforcement (the Leviathan until 2026-09-16, renamed with its
   // figure, so the name says so). 550, matching every other champion.
-  // Archon Blast is the Manticore's move because the Ancient slate is three moves
-  // long and unauthored (CLAUDE.md "Repo map"); it should be revisited when Ancient lands.
   kraken: {
     id: 'kraken',
     name: 'Kraken',
-    types: ['Water', 'Ancient'],
-    baseStats: { hp: 350, attack: 75, defense: 80, intelligence: 95, wisdom: 80, speed: 45, manaPool: 150, mpRegen: 20 },
+    types: ['Water'],
+    baseStats: { hp: 700, attack: 75, defense: 80, intelligence: 95, wisdom: 80, speed: 45, manaPool: 150, mpRegen: 20 },
     moveIds: ['aquaSlice', 'maelstrom', 'archonBlast', 'tsunami'],
     growthGrades: CHAMPION_GRADES,
   },
@@ -152,8 +149,8 @@ export const enemies: Record<string, HeroDefinition> = {
   seraph: {
     id: 'seraph',
     name: 'Seraph',
-    types: ['Light', 'Ancient'],
-    baseStats: { hp: 340, attack: 60, defense: 80, intelligence: 95, wisdom: 90, speed: 55, manaPool: 150, mpRegen: 20 },
+    types: ['Light'],
+    baseStats: { hp: 680, attack: 60, defense: 80, intelligence: 95, wisdom: 90, speed: 55, manaPool: 150, mpRegen: 20 },
     moveIds: ['hallow', 'smite', 'sunlance', 'blindingFlash'],
     growthGrades: CHAMPION_GRADES,
   },
@@ -166,8 +163,8 @@ export const enemies: Record<string, HeroDefinition> = {
   sphinx: {
     id: 'sphinx',
     name: 'Sphinx',
-    types: ['Mind', 'Ancient'],
-    baseStats: { hp: 360, attack: 70, defense: 80, intelligence: 95, wisdom: 90, speed: 35, manaPool: 150, mpRegen: 20 },
+    types: ['Mind'],
+    baseStats: { hp: 720, attack: 70, defense: 80, intelligence: 95, wisdom: 90, speed: 35, manaPool: 150, mpRegen: 20 },
     moveIds: ['distort', 'hindsight', 'psychokinesis', 'disorient'],
     growthGrades: CHAMPION_GRADES,
   },
@@ -180,8 +177,8 @@ export const enemies: Record<string, HeroDefinition> = {
   roc: {
     id: 'roc',
     name: 'Roc',
-    types: ['Storm', 'Ancient'],
-    baseStats: { hp: 320, attack: 90, defense: 65, intelligence: 85, wisdom: 60, speed: 90, manaPool: 150, mpRegen: 20 },
+    types: ['Storm'],
+    baseStats: { hp: 640, attack: 90, defense: 65, intelligence: 85, wisdom: 60, speed: 90, manaPool: 150, mpRegen: 20 },
     moveIds: ['stormLash', 'ionize', 'ionCascade', 'skyfall'],
     growthGrades: CHAMPION_GRADES,
   },
@@ -194,14 +191,14 @@ export const enemies: Record<string, HeroDefinition> = {
   wendigo: {
     id: 'wendigo',
     name: 'Wendigo',
-    types: ['Frost', 'Ancient'],
-    baseStats: { hp: 400, attack: 85, defense: 85, intelligence: 80, wisdom: 60, speed: 40, manaPool: 150, mpRegen: 20 },
+    types: ['Frost'],
+    baseStats: { hp: 800, attack: 85, defense: 85, intelligence: 80, wisdom: 60, speed: 40, manaPool: 150, mpRegen: 20 },
     moveIds: ['deepChill', 'coldSnap', 'absoluteZero', 'permafrost'],
     growthGrades: CHAMPION_GRADES,
   },
 
   // --- The Threshold — the Titan's Herald, what walks out when five seals are broken (docs/lore.md §7) ---
-  // The finale's last combatant, and the only mono-Ancient thing in the game. It enters LAST,
+  // The finale's last combatant, and an Ink body. It enters LAST,
   // after five unsealed champions, so it is authored as the fight's ending rather than its
   // whole — an enormous, slow, magical body for something that does not need to hurry. It is
   // the Titan's HERALD, not the Titan (2026-09-16, per user direction; art/heroes/titan/herald.png).
@@ -213,7 +210,7 @@ export const enemies: Record<string, HeroDefinition> = {
   // it is still a Speed number rather than an exemption and every priority bracket still
   // beats it.
   //
-  // The kit (Ancient slate, 2026-09-17): a Titan does not need to hit harder, it makes
+  // The kit (the Ink slate, once Ancient, 2026-09-17): a Titan does not need to hit harder, it makes
   // everything else softer — Erode on both heroes, Transfix taking a turn off one every round
   // it cares to (Speed 95 lands the Daze first), Oblivion the one hit, and Raise the Standard
   // for the company behind it, since it leads Late spawn now (docs/run-loop.md "The final
@@ -222,8 +219,8 @@ export const enemies: Record<string, HeroDefinition> = {
   endbringer: {
     id: 'endbringer',
     name: 'Endbringer',
-    types: ['Ancient'],
-    baseStats: { hp: 680, attack: 100, defense: 115, intelligence: 135, wisdom: 115, speed: 95, manaPool: 200, mpRegen: 25 },
+    types: ['Ink'],
+    baseStats: { hp: 1360, attack: 100, defense: 115, intelligence: 135, wisdom: 115, speed: 95, manaPool: 200, mpRegen: 25 },
     moveIds: ['raiseTheStandard', 'erode', 'transfix', 'oblivion'],
     passiveIds: [HERALDS_STANDARD_ID],
     growthGrades: CHAMPION_GRADES,
@@ -232,8 +229,8 @@ export const enemies: Record<string, HeroDefinition> = {
 
 /**
  * The true final boss (docs/titan-eyes.md): the Titan's two Eyes, keyed by `EYE_IDS` and held
- * apart from `enemies` so nothing that draws from the champion pool can reach them. Mono-Ancient
- * — the Titan's own pieces are the only things that are (lore.md §8). One pair, one phase, behind
+ * apart from `enemies` so nothing that draws from the champion pool can reach them. Mono-Ink,
+ * as the Inkmaster's own pieces are (docs/doodles.md §4). One pair, one phase, behind
  * the Herald in the same fight (§10; the wide pair of phase 2 came out on 2026-09-18 with the
  * revive that made a third phase survivable). Attack 40 on both is the dump stat — nothing they do
  * is physical.
@@ -249,8 +246,8 @@ export const titanEyes: Record<string, HeroDefinition> = {
   leftEye: {
     id: 'leftEye',
     name: 'Left Hand',
-    types: ['Ancient'],
-    baseStats: { hp: 810, attack: 40, defense: 105, intelligence: 135, wisdom: 105, speed: 92, manaPool: 220, mpRegen: 28 },
+    types: ['Ink'],
+    baseStats: { hp: 1620, attack: 40, defense: 105, intelligence: 135, wisdom: 105, speed: 92, manaPool: 220, mpRegen: 28 },
     moveIds: ['gaze', 'regard', 'archonBlast', 'erode'],
     passiveIds: TITAN_EYE_PASSIVES,
     growthGrades: CHAMPION_GRADES,
@@ -258,8 +255,8 @@ export const titanEyes: Record<string, HeroDefinition> = {
   rightEye: {
     id: 'rightEye',
     name: 'Right Hand',
-    types: ['Ancient'],
-    baseStats: { hp: 945, attack: 40, defense: 125, intelligence: 105, wisdom: 125, speed: 82, manaPool: 220, mpRegen: 28 },
+    types: ['Ink'],
+    baseStats: { hp: 1890, attack: 40, defense: 125, intelligence: 105, wisdom: 125, speed: 82, manaPool: 220, mpRegen: 28 },
     moveIds: ['gaze', 'regard', 'forgottenCurse', 'lidded'],
     passiveIds: TITAN_EYE_PASSIVES,
     growthGrades: CHAMPION_GRADES,
@@ -288,7 +285,7 @@ export const SPHINX_ID = 'sphinx';
 export const ROC_ID = 'roc';
 export const WENDIGO_ID = 'wendigo';
 
-/** The Threshold's, and the only mono-Ancient id in the game (docs/lore.md §7). */
+/** The Threshold's Herald, an Ink body (docs/doodles.md §4). */
 export const ENDBRINGER_ID = 'endbringer';
 
 /** Every Guardian champion, in no particular order — a run breaks five of them; the last four stand only in a run that bought their Location. */
@@ -318,17 +315,9 @@ export function isGuardianId(heroId: string): boolean {
   return CHAMPION_IDS.some((id) => id === heroId || unsealedIdFor(id) === heroId);
 }
 
-/**
- * docs/lore.md §6: a champion's Ancient half IS the seal, so the one that comes back for
- * the finale comes back without it. Derived rather than authored — six duplicated stat
- * lines would drift, and the only difference is the type that was taken off it.
- */
+/** The seal was half a champion's HP (docs/doodles.md §4), so the one that comes back for the finale comes back with the other half. */
 function unseal(champion: HeroDefinition): HeroDefinition {
-  const [primary, secondary] = champion.types;
-  // The Ancient-second convention is a rule, not a habit (docs/lore.md §8): a champion
-  // without a seal to take off it is not part of the binding.
-  if (secondary !== 'Ancient') throw new Error(`${champion.id} is not Ancient-second — it holds no ring of the seal`);
-  return { ...champion, id: unsealedIdFor(champion.id), types: [primary] };
+  return { ...champion, id: unsealedIdFor(champion.id), baseStats: { ...champion.baseStats, hp: champion.baseStats.hp / 2 } };
 }
 
 /** Keyed by `unsealedIdFor(championId)`. Folded into `allCombatants` (data/content.ts). */

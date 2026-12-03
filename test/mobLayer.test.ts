@@ -33,7 +33,7 @@ test('mobLayer: the five run Locations partition the fourteen spawning types, Wi
 test('mobLayer: the screens mark what spawns here, and fall back to the affinity where nothing does', () => {
   assert.strictEqual(locationDomains(locations.wildsEdge), null);
   assert.deepStrictEqual(locationDomains(locations.moltenFoundry), ['Fire', 'Mech', 'Iron']);
-  assert.deepStrictEqual(locationDomains(locations.theThreshold), ['Ancient']);
+  assert.deepStrictEqual(locationDomains(locations.theThreshold), ['Ink']);
 });
 
 test('mobLayer: the tier table — Early in Act 1, Late from Act 4', () => {

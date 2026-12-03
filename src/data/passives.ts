@@ -408,8 +408,8 @@ const eventPassives: Record<string, PassiveDefinition> = {
 // would be fourteen chances to typo a moveType. `passiveIcons.tsx` derives the glyph from
 // `damageModifier.eventFieldEquals.moveType`, so each wears its own element with no table entry.
 //
-// **Ancient deliberately has none**, the same call the Ancient Force relic made: no hero is
-// Ancient-typed and no hero can reach an Ancient move, so it would be a grant nobody can use.
+// **Ink deliberately has none**, the same call the Ink Force relic made: no hero is
+// Ink-typed and no hero can reach an Ink move, so it would be a grant nobody can use.
 export const TYPE_DAMAGE_BONUS = 0.2;
 
 const TYPE_PASSIVE_NAMES: Partial<Record<TitanpactType, { id: string; name: string }>> = {
@@ -2791,13 +2791,13 @@ export function isBurden(passiveId: string): boolean {
 // survive a switch, so the stack climbs for as long as the creature stands — the Titan's clock in
 // miniature, and the reason a Skirmish against spawn is a fight to end rather than to cycle.
 // Active only (RoundEnded fires for owners on the field), the Pact Clock's shape since the bench
-// came off it. Generated like the type Boons; Ancient has none, the Titan does not mark itself.
+// came off it. Generated like the type Boons; Ink has none, the Titan does not mark itself.
 // The spawn alone carry it, never a Guardian: measured (docs/innate-passives.md §8), a Marked
 // champion in a 14-round fight took the Act 1 Guardian 92 -> 76% and the act 68 -> 56%, and
 // leaving the champion bare put both back exactly — the seal is what keeps the Mark off it.
 export const TITANS_MARK_FORCE = 5;
 
-const MARK_TYPES: readonly TitanpactType[] = TYPES.filter((type) => type !== 'Ancient');
+const MARK_TYPES: readonly TitanpactType[] = TYPES.filter((type) => type !== 'Ink');
 
 const titansMarkPassives: Record<string, PassiveDefinition> = Object.fromEntries(
   MARK_TYPES.map((type) => {

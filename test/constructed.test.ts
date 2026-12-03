@@ -159,7 +159,7 @@ test('trials: no Unique on any team', () => {
 
 test('trials: a Trial answers every type that hits it super-effectively', () => {
   for (const trial of TRIAL_LIST) {
-    const threats = Object.keys(typeChart).filter((attacker) => (typeChart[attacker][trial.type] ?? 1) > 1);
+    const threats = Object.keys(typeChart).filter((attacker) => attacker !== 'Ink' && (typeChart[attacker][trial.type] ?? 1) > 1);
     const attackTypes = new Set(
       trial.team.slots.flatMap((s) => s.moveIds).map((id) => moves[id]).filter((m) => m && m.kind === 'damage' && !m.typeFollowsUser).map((m) => m.type)
     );

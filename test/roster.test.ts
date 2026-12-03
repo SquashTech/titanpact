@@ -215,11 +215,11 @@ test('roster: the BASE roster is two a type for the fourteen draftable types, an
   const base = Object.values(heroes).filter((hero) => !hero.unlock);
   assert.strictEqual(base.length, 28);
   for (const type of TYPES) {
-    if (type === 'Ancient') continue;
+    if (type === 'Ink') continue;
     const ofType = base.filter((hero) => hero.types[0] === type);
     assert.strictEqual(ofType.length, 2, `${type} holds ${ofType.length} base heroes, not 2`);
   }
-  assert.strictEqual(base.filter((hero) => hero.types[0] === 'Ancient').length, 0, 'Ancient is near-undraftable and holds no hero');
+  assert.strictEqual(base.filter((hero) => hero.types[0] === 'Ink').length, 0, 'Ancient is near-undraftable and holds no hero');
 });
 
 test('roster: every hero holds exactly ONE innate — a verb, never a bare stat line, in no pool — and every spawn and Guardian its type Mark', () => {
@@ -256,5 +256,5 @@ test('roster: every hero holds exactly ONE innate — a verb, never a bare stat 
     assert.ok(!(enemies[id].passiveIds ?? []).some(isTitansMark), `${id} carries the Titan's Mark`);
     assert.ok(!Object.values(unsealedChampions).some((c) => (c.passiveIds ?? []).some(isTitansMark)), `${id} unsealed carries the Mark`);
   }
-  assert.strictEqual(titansMarkFor.Ancient, undefined, 'the Titan does not mark itself');
+  assert.strictEqual(titansMarkFor.Ink, undefined, 'the Titan does not mark itself');
 });

@@ -1,8 +1,9 @@
 # doodles.md — Doodles with jobs, fights with plans, and the Ink type
 
 > **2026-12-02, DRAFTED per user direction.** Decided: Doodles are defined by a ROLE, hallway fights
-> are AUTHORED per Location, and **Ink replaces Ancient on Pokémon XD's Shadow model** (§4). Everything
-> else here, every name and number included, is a proposal. Nothing is built.
+> are AUTHORED per Location, and **Ink replaces Ancient on Pokémon XD's Shadow model** (§4).
+> **2026-12-03, per user direction: the Guardians go mono-element with HP added. Phase 1 is BUILT**
+> (§4a). Everything else here, every name and number included, is a proposal.
 
 ## 0. Why this exists
 
@@ -105,21 +106,34 @@ ink in a fresh Doodle (the Inkmaster's reinforcements already enter this way, `d
 **Fourteen targets breaks the chart's 2–4 shape on purpose.** It is acceptable only because Ink is
 the villain's type and never draftable at base. Don't "balance" the Ink row.
 
-### What retiring Ancient touches
+### 4a. What retiring Ancient did (phase 1, built 2026-12-03)
 
-- **The ten Guardians are dual element/Ancient** (`src/data/enemies.ts`), and Ancient's
-  resist-everything column is part of their toughness. Under a neutral Ink column they would lose it.
-  Options: (a) they drop the second type and become mono-element, with the toughness bought back in HP;
-  (b) they become element/Ink, neutral column, and gain an Ink move. Open, §6.
-- **The finale's wall:** the Herald and the Hands lose Ancient's resistances. Their toughness moves to
-  HP or a passive; the Herald's ward already carries part of it.
-- **Every read of "non-Ancient"** (Spilled Ink, the finale's field) becomes "non-Ink".
-- **The Ancient slate** becomes the Ink slate, re-authored to the half-BasePower, Charged shape.
+- **The ten Guardians are mono-element, with their HP doubled** (per user direction). Ancient halved
+  every hit on them, so double HP is the same fight: a neutral hit now lands at 1× into 2× the HP, and
+  Water into the Dragon at 2× into 2× the HP, exactly as 1× did before. Percentage effects (Burn, Bleed,
+  Renew) read the same share. A flat heal or Shield pool is now worth half as much of the bar, and the
+  HP figures read large (the Manticore 780, the Dragon 840). The doubled HP sits outside the 550 line:
+  `test/guardians` checks the total less a quarter of the HP (half of it, at the enemy line's half price).
+- **The Herald and the Hands are mono-Ink, with their HP doubled** for the same reason (the Herald
+  1360, the Hands 1620 and 1890). The Herald's ward is unchanged.
+- **An unsealed champion is the same champion at half its HP**: the seal was the HP it lost.
+- **The Ink slate is Ancient's, every damaging body halved** (Oblivion 90 → 45, Regard 160 → 80;
+  Archon Blast 55 → 30, rounding up). Into a hero it lands as it did. No Charges yet.
+- **A Guardian holding an Ink move lost its STAB on it** (it is no longer Ink-typed): Archon Blast on
+  the Manticore and the Kraken, Long Drink and Forgotten Curse on Yugzulach, Weight of Ages on the
+  Dragon, Runic Blast on the Skeleton King, all 20% lighter. Whether a Guardian should hold Ink moves
+  at all is open (§6.7).
+- **Spilled Ink spares Ink** where it spared Ancient, so the Herald and the Hands are spared as before.
+- **The glyph stays the urn, read now as an inkwell**; the colour is indigo, `#4b4f8f`; How to Play's
+  page and its scene (a Water hero against the Herald, every move 1×) say what Ink does.
+- **Measured** (sim, 300 runs, seed 7, against the commit before): no stranded state, no stall; the
+  Act 1 Guardian 91.1 → 90.1% (n 203), its fights 7.3 → 6.8 rounds; every other Guardian sample is under
+  thirty fights and swings both ways.
 
 ## 5. Phases
 
-1. **The Ink type.** Ancient becomes Ink: the row and column of §4, the Guardians' answer to §6.1,
-   the finale re-fitted, the Ancient slate re-authored.
+1. **The Ink type. BUILT 2026-12-03** (§4a). Ancient becomes Ink: the row and column of §4, the
+   Guardians mono with doubled HP, the finale re-fitted, the Ancient slate halved.
 2. **The verbs.** A passive hook on knockout (the `Fainted` event exists; no passive reads it yet),
    AI profiles on roles, the encounter table, the encounter's name on the tap card.
 3. **One Location's slice: the Molten Foundry** (Fire, Mech, Iron). About four new role Doodles, two
@@ -151,7 +165,7 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
 
 ## 6. Open questions
 
-1. **The Guardians** under Ink: mono-element with HP bought back, or element/Ink with an Ink move.
+1. ~~**The Guardians** under Ink~~: decided 2026-12-03, mono-element with HP doubled (§4a).
 2. **Do tiers survive?** Every role at Early, Mid and Late is expensive in art. Alternatively, a role
    Doodle is one sprite scaled by level alone, and the big Late look is kept for Guardian escorts.
 3. **Sprite budget.** Fourteen types × two new roles is about 28 Doodles, roughly 15 generations each
@@ -164,6 +178,8 @@ the villain's type and never draftable at base. Don't "balance" the Ink row.
    as Ink's rule, not as their own team's weakness.
 6. **Are the old random hallway fights kept** anywhere, e.g. as a filler when a Location's pool runs
    dry? Proposed: no.
+7. **Should a Guardian hold Ink moves?** Six still do, from the old Ancient slate, at no STAB. The
+   Guardians are not the Inkmaster's, so the clean answer is to swap them for moves of their own type.
 
 ## 7. What it reverses
 

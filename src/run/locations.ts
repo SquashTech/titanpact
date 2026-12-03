@@ -19,7 +19,7 @@ export function arenaLocationIds(): string[] {
 /**
  * Where a Trial of `type` stands: a Location that LEADS with the type (its first spawn type — the
  * Frozen Reach for Frost, the Holy Sanctum for Light), else the base Location holding it, since the
- * base five partition the fourteen (docs/titanspawn-overhaul.md §3). Null for Ancient.
+ * base five partition the fourteen (docs/titanspawn-overhaul.md §3). Null for Ink.
  */
 export function locationForType(type: TypeId): string | null {
   const all = Object.values(locations);

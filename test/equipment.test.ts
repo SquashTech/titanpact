@@ -256,7 +256,7 @@ test('equipment: an enchant is a bolt-on — it adds Force and never touches the
 
 test('equipment: no enchant binds Ancient, and every other type has exactly one', () => {
   const types = ENCHANTMENT_IDS.map((id) => ENCHANTMENTS[id]);
-  assert.ok(!types.includes('Ancient' as never), 'Ancient must have no enchant (per user direction)');
+  assert.ok(!types.includes('Ink' as never), 'Ancient must have no enchant (per user direction)');
   assert.strictEqual(new Set(types).size, types.length, 'two enchants bind the same type');
   assert.strictEqual(types.length, 14);
 });

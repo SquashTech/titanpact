@@ -112,7 +112,7 @@ export const ELEMENT_PATHS: Record<string, ReactNode> = {
     </>
   ),
   // Funerary urn (the Guardian boss node wears the horned skull).
-  Ancient: (
+  Ink: (
     <>
       <rect x="7.4" y="1.4" width="9.2" height="2.8" rx="1.2" />
       <path d="M9.2 4.2h5.6v.6c0 .9.6 1.4 1.5 1.8 2.8 1.5 4.5 4.3 4.5 7.7 0 5-3.7 8.5-8.8 8.5S3.2 19.3 3.2 14.3c0-3.4 1.7-6.2 4.5-7.7.9-.4 1.5-.9 1.5-1.8Z" />

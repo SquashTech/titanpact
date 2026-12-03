@@ -50,7 +50,7 @@ import type { MoveTier, TypeId } from '../src/engine/content';
 
 /** Every authored slate — all fifteen since the Ancient slate landed (2026-09-17). */
 const TIERED_TYPES: readonly TypeId[] = [
-  'Ancient',
+  'Ink',
   'Fire',
   'Water',
   'Frost',

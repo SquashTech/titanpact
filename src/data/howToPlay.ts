@@ -287,12 +287,11 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
   ),
   page(
     'ancient',
-    'Ancient',
+    'Ink',
     RUN,
-    ['type:Ancient'],
-    '- Every Guardian is *Ancient*.\n- Ancient resists every type: every hit on it is *halved*.',
-    'A move strong against its other type only breaks even (1×). The [super] or [resist] on each move shows which.',
-    'Ancient moves are resisted by nothing: every hit lands at full strength on every type.'
+    ['type:Ink'],
+    '- The *Inkmaster*’s own pieces are *Ink*: his Herald and his Hands.\n- An Ink move hits every other type *super effectively* (2×).',
+    'Every type hits Ink at normal strength (1×), so no matchup protects you from it.'
   ),
   page('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick *two* of *four* of the rarest items, and a seat for each.'),
   page(

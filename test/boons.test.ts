@@ -24,8 +24,8 @@ function heroOfType(type: string): string {
 test('boons: one type-locked Boon per type, Ancient excluded, each a TYPE_DAMAGE_BONUS on its own type', () => {
   // Ancient has none for the same reason the Ancient Force relic had none: no hero is
   // Ancient-typed and no hero can reach an Ancient move, so it would be a grant nobody can use.
-  assert.deepStrictEqual([...TYPE_DAMAGE_PASSIVE_TYPES], TYPES.filter((t) => t !== 'Ancient'));
-  assert.strictEqual(typeDamagePassiveFor.Ancient, undefined);
+  assert.deepStrictEqual([...TYPE_DAMAGE_PASSIVE_TYPES], TYPES.filter((t) => t !== 'Ink'));
+  assert.strictEqual(typeDamagePassiveFor.Ink, undefined);
 
   for (const type of TYPE_DAMAGE_PASSIVE_TYPES) {
     const def = passives[typeDamagePassiveFor[type]!];

@@ -49,20 +49,19 @@ function seal(actNumber: number, championId: string, level = 1, statGrants: Part
 
 // --- The Endbringer ---
 
-test('endbringer: mono-Ancient, and therefore the only thing on the board nothing beats', () => {
+test('endbringer: mono-Ink, so every type hits it for 1x and Ink for 0.5x', () => {
   const titan = enemies[ENDBRINGER_ID];
-  assert.deepStrictEqual([...titan.types], ['Ancient']);
+  assert.deepStrictEqual([...titan.types], ['Ink']);
   for (const attacker of Object.keys(typeChart) as (keyof typeof typeChart)[]) {
-    // Ancient itself reads 1x, because its attacker row is empty by design — a seal is not
-    // a weapon (docs/lore.md §8). Nothing a player can field is in that row.
-    const expected = attacker === 'Ancient' ? 1 : 0.5;
-    assert.strictEqual(resolveTypeMult(typeChart, attacker, titan.types), expected, `${attacker} gets through the wall`);
+    const expected = attacker === 'Ink' ? 0.5 : 1;
+    assert.strictEqual(resolveTypeMult(typeChart, attacker, titan.types), expected, `${attacker} into the Herald`);
   }
 });
 
 test('endbringer: 900 stats — a step above the champions, not a different number class', () => {
   // 860 from 2026-10-02 to 2026-11-02: the four-act re-fit's Attack and Intelligence cut, undone in docs/titan-eyes.md §10.7.
-  assert.strictEqual(statTotal(ENDBRINGER_ID), 900);
+  // The doubled HP that replaced the Ancient wall (docs/doodles.md §4) sits outside the line.
+  assert.strictEqual(statTotal(ENDBRINGER_ID) - enemies[ENDBRINGER_ID].baseStats.hp / 4, 900);
   for (const id of CHAMPION_IDS) {
     assert.ok(statTotal(ENDBRINGER_ID) > statTotal(id), `${id} matches the Titan`);
   }
@@ -74,21 +73,20 @@ test('endbringer: 900 stats — a step above the champions, not a different numb
 test('endbringer: it is the ONE mono-Ancient combatant — a second would read as a second Titan', () => {
   for (const other of Object.values(enemies)) {
     if (other.id === ENDBRINGER_ID) continue;
-    assert.ok(!(other.types.length === 1 && other.types[0] === 'Ancient'), `${other.id} is also a wall`);
+    assert.ok(!(other.types.length === 1 && other.types[0] === 'Ink'), `${other.id} is also a wall`);
   }
 });
 
 // --- Unsealing ---
 
-test('unsealed: a champion comes back without the Ancient half, and identical in every other way', () => {
+test('unsealed: a champion comes back with half its HP, and identical in every other way', () => {
   for (const id of CHAMPION_IDS) {
     const sealed = enemies[id];
     const unsealedForm = unsealedChampions[unsealedIdFor(id)];
     assert.ok(unsealedForm, `${id} has no unsealed form`);
-    assert.deepStrictEqual([...sealed.types], [sealed.types[0], 'Ancient'], `${id} is not Ancient-second`);
-    assert.deepStrictEqual([...unsealedForm.types], [sealed.types[0]]);
+    assert.deepStrictEqual([...unsealedForm.types], [...sealed.types]);
     assert.strictEqual(unsealedForm.name, sealed.name);
-    assert.deepStrictEqual(unsealedForm.baseStats, sealed.baseStats);
+    assert.deepStrictEqual(unsealedForm.baseStats, { ...sealed.baseStats, hp: sealed.baseStats.hp / 2 });
     assert.deepStrictEqual([...unsealedForm.moveIds], [...sealed.moveIds]);
   }
 });

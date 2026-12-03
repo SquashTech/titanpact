@@ -132,7 +132,7 @@ export const locations: Record<string, LocationDefinition> = {
 
   // Act 6 only, and never drawn (docs/run-loop.md §4). No Skirmish, `fight` or `battle`
   // node exists here, so `spawnTypes` is empty and `affinity` never biases anything —
-  // it is Ancient purely so the arrival screen names the one domain standing here rather
+  // it is Ink purely so the arrival screen names the one domain standing here rather
   // than falling through to Wild's Edge's "every domain walks here".
   // `guardianFinalEnemyId` IS read: it is what the finale's bench ends on.
   theThreshold: {
@@ -140,7 +140,7 @@ export const locations: Record<string, LocationDefinition> = {
     name: 'The Threshold',
     omen: 'Nothing leaks here. One thing waits.',
     spawnTypes: [],
-    affinity: ['Ancient'],
+    affinity: ['Ink'],
     exclusiveHeroIds: [],
     guardianFinalEnemyId: ENDBRINGER_ID,
     tintRgb: '222, 196, 132',
@@ -218,7 +218,7 @@ export const ITINERARY_POOL_IDS: readonly string[] = Object.keys(locations).filt
 /**
  * The domains a Location's screens mark: what spawns here, which is the counter-pick the player
  * is choosing against. A Location with no mob layer shows its affinity instead (The Threshold's
- * Ancient), and `null` is Wild's Edge — every domain.
+ * Ink), and `null` is Wild's Edge — every domain.
  */
 export function locationDomains(location: LocationDefinition): readonly TypeId[] | null {
   if (location.spawnTypes === null) return null;

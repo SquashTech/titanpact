@@ -135,7 +135,7 @@ export interface BrokenSeal {
   /** 1-indexed, and also the order the seals return in — Act 1's first, Act 5's last. */
   actNumber: number;
   locationId: string;
-  /** The sealed (Ancient-second) id. The finale fields `unsealedIdFor` it. */
+  /** The champion's id. The finale fields `unsealedIdFor` it. */
   championId: string;
   level: number;
   /** The champion's flat grants, if any, and what its level rolled — the power it was beaten at. */

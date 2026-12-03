@@ -41,7 +41,7 @@ function ReadoutRow({ label, types, onPick }: { label: string; types: readonly T
  * The type chart as the dial (shared/TypeWheel.tsx), tappable. Tap a glyph and the dial lights
  * that type both ways — the chords it strikes along in its own colour, the chords that strike it
  * in theirs — and the readout under it spells the cell out in both directions, every badge a way
- * to the next type. Ancient has no seat on the dial (it strikes nothing for 2×), so it is reached
+ * to the next type. Ink has no seat on the dial (it strikes every type for 2×), so it is reached
  * through the readout, where it sits in every type's ½× row: the wall, found by running into it.
  */
 export function TypeDial() {

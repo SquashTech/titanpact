@@ -119,7 +119,7 @@ test('titanEyes: two mono-Ancient definitions, held apart from the champion pool
   assert.deepStrictEqual([...EYE_IDS], [LEFT_EYE_ID, RIGHT_EYE_ID]);
   for (const id of EYE_IDS) {
     const eye = titanEyes[id];
-    assert.deepStrictEqual([...eye.types], ['Ancient'], `${id} is not mono-Ancient`);
+    assert.deepStrictEqual([...eye.types], ['Ink'], `${id} is not mono-Ancient`);
     assert.ok(!(id in enemies), `${id} leaked into the champion pool`);
     for (const moveId of eye.moveIds) assert.ok(moves[moveId], `${id} points at missing ${moveId}`);
     assert.strictEqual(eye.baseStats.attack, 40, 'Attack is the dump stat');
@@ -316,7 +316,7 @@ test('herald: a reaction from the far side cannot afflict it while warded, and c
 
 test('gaze: the field is set as an Eye opens, drains a tenth of every active non-Ancient body a round, spares the Eyes and the bench', () => {
   assert.strictEqual(fieldEffects.witheringGaze.drainsPercentMaxHp?.fraction, WITHERING_GAZE_FRACTION);
-  assert.deepStrictEqual(fieldEffects.witheringGaze.drainsPercentMaxHp?.exemptTypes, ['Ancient']);
+  assert.deepStrictEqual(fieldEffects.witheringGaze.drainsPercentMaxHp?.exemptTypes, ['Ink']);
   let state = down(down(down(heraldFixture(31), 's1'), 's2'), 'h');
   const entered = applyForcedReplacement(state, 5, 'B', 0, 'e1', statuses);
   const opened = resolvePassiveReactions(entered.state, 5, entered.events, allCombatants, statuses, passives, fieldEffects);

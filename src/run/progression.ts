@@ -101,7 +101,7 @@ export const MOVE_TIER_RANK_EXPIRY: Record<MoveTier, number> = {
   late: Infinity,
 };
 
-/** Whether `rank` has REACHED a tier at all. A move with no authored `tier` is ungated — Ancient has no slate yet. */
+/** Whether `rank` has REACHED a tier at all. A move with no authored `tier` is ungated. */
 export function isMoveTierReached(move: MoveDefinition | undefined, rank: number): boolean {
   return rank >= MOVE_TIER_RANK[move?.tier ?? 'early'];
 }

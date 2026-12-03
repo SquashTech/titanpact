@@ -106,7 +106,7 @@ const scenePages = allPictures.filter((p) => !isRollScene(p.scene) && !isStatusS
 
 test('tips: the type roll shows one hero of every draftable type, in the chart\'s order', () => {
   const rolled = TYPE_ROLL.map((id) => allCombatants[id]?.types[0]);
-  assert.deepStrictEqual(rolled, TYPES.filter((type) => type !== 'Ancient'));
+  assert.deepStrictEqual(rolled, TYPES.filter((type) => type !== 'Ink'));
 });
 
 test('tips: every scene belongs to a tip page that exists', () => {

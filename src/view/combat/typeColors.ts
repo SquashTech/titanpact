@@ -19,7 +19,7 @@ const TYPE_COLORS: Record<string, string> = {
   Iron: '#9aa3ad',
   Mech: '#d97a3c',
   Beast: '#b5772f',
-  Ancient: '#8a9c5e',
+  Ink: '#4b4f8f',
 };
 
 export function getTypeColor(type: string): string {
@@ -45,7 +45,7 @@ const TYPE_ABBR: Record<string, string> = {
   Iron: 'IRN',
   Mech: 'MEC',
   Beast: 'BST',
-  Ancient: 'ANC',
+  Ink: 'INK',
 };
 
 export function getTypeAbbr(type: string): string {
