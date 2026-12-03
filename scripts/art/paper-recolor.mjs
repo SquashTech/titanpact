@@ -1,4 +1,4 @@
-// The Doodles' paper look (docs/doodles.md §5b): each coloured source in art/sources/doodles is mapped
+// The Doodles' paper look (docs/doodles.md §5b): each coloured source in art/sources/<set> is mapped
 // onto a paper-to-ink ramp by brightness, and only its bright, saturated pixels keep their colour.
 //
 //   node scripts/art/paper-recolor.mjs
@@ -8,11 +8,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SOURCES = join(ROOT, 'art', 'sources', 'doodles');
-const OUT = join(ROOT, 'art', 'heroes', 'doodles');
+const SETS = ['doodles', 'titanspawn'];
 
 const SATURATION_KEPT = 0.45;
 const BRIGHTNESS_KEPT = 0.97;
+const KEPT_SHARE = 0.1;
 const LIFT = 1.35;
 const RAMP = [[0x1c, 0x18, 0x20], [0x4a, 0x42, 0x48], [0x9a, 0x90, 0x84], [0xd8, 0xcd, 0xb4], [0xf4, 0xec, 0xd8]];
 
@@ -76,11 +76,20 @@ function encode(file, { w, h, px }) {
 
 function toPaper(img) {
   const { px } = img;
+  const glow = [];
+  let opaque = 0;
   for (let k = 0; k < px.length; k += 4) {
     if (px[k + 3] === 0) continue;
+    opaque++;
+    const max = Math.max(px[k], px[k + 1], px[k + 2]) / 255, sat = max === 0 ? 0 : (max - Math.min(px[k], px[k + 1], px[k + 2]) / 255) / max;
+    if (max >= BRIGHTNESS_KEPT && sat >= SATURATION_KEPT) glow.push([k, max * sat]);
+  }
+  // A body that is bright colour all over keeps only its brightest share, so it still reads as paper.
+  glow.sort((a, b) => b[1] - a[1]);
+  const kept = new Set(glow.slice(0, Math.floor(opaque * KEPT_SHARE)).map(([k]) => k));
+  for (let k = 0; k < px.length; k += 4) {
+    if (px[k + 3] === 0 || kept.has(k)) continue;
     const r = px[k] / 255, g = px[k + 1] / 255, b = px[k + 2] / 255;
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    if (max >= BRIGHTNESS_KEPT && (max - min) / max >= SATURATION_KEPT) continue;
     const t = Math.min(1, (0.3 * r + 0.59 * g + 0.11 * b) * LIFT) * (RAMP.length - 1);
     const i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i;
     for (let c = 0; c < 3; c++) px[k + c] = Math.round(RAMP[i][c] + (RAMP[i + 1][c] - RAMP[i][c]) * f);
@@ -88,7 +97,11 @@ function toPaper(img) {
   return img;
 }
 
-for (const name of readdirSync(SOURCES).filter((f) => f.endsWith('.png'))) {
-  encode(join(OUT, name), toPaper(decode(join(SOURCES, name))));
-  console.log(name);
+for (const set of SETS) {
+  const sources = join(ROOT, 'art', 'sources', set);
+  const out = join(ROOT, 'art', 'heroes', set);
+  for (const name of readdirSync(sources).filter((f) => f.endsWith('.png'))) {
+    encode(join(out, name), toPaper(decode(join(sources, name))));
+    console.log(`${set}/${name}`);
+  }
 }
