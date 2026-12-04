@@ -319,3 +319,5 @@
 .hero-card.is-sm .hero-card-copies { right: 3px; top: 3px; height: 19px; padding: 0 5px 0 4px; border-radius: 7px; }
 .hero-card.is-sm .hero-card-copies b { font-size: 11.5px; }
 .hero-card.is-sm .hero-card-copies i { width: 8px; height: 10px; }
+/* An odd card out in two columns stands centred under the pair above, not alone in the left column. */
+.pick-cols-2 > .pick-hero-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
