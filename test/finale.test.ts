@@ -193,7 +193,7 @@ test('brokenSeals: a re-resolved Guardian node never records the same act twice'
 
 // --- The itinerary ---
 
-test('finale: an itinerary is TOTAL_ACTS long, ends at the Threshold, and leaves two seals unbroken', () => {
+test('finale: an itinerary is TOTAL_ACTS long, ends at the Threshold, and leaves one seal unbroken', () => {
   for (let seed = 1; seed <= 40; seed++) {
     const itinerary = generateItinerary(seed);
     assert.strictEqual(itinerary.length, TOTAL_ACTS);
@@ -201,7 +201,7 @@ test('finale: an itinerary is TOTAL_ACTS long, ends at the Threshold, and leaves
     const visitedPool = ITINERARY_POOL_IDS.filter((id) => itinerary.includes(id));
     assert.strictEqual(visitedPool.length, SEAL_ACTS - 1, `seed ${seed}`);
     const unbroken = unbrokenSealLocationIds(itinerary);
-    assert.strictEqual(unbroken.length, 2, `seed ${seed}`);
+    assert.strictEqual(unbroken.length, 1, `seed ${seed}`);
     for (const id of unbroken) assert.ok(!itinerary.includes(id));
   }
 });

@@ -13,13 +13,13 @@ export const ROSTER_CAP = 6;
 /** Heroes the reserve holds past the six seated (docs/ranks.md §2b). Full, a new hero's copies are Pages. */
 export const RESERVE_CAP = 4;
 
-/** 4 acts of the run-loop.md §1 shape, then the finale act (docs/xp-overhaul.md §5). */
-export const TOTAL_ACTS = 5;
+/** Five chapters of three fights (docs/chapters.md), then the finale act. */
+export const TOTAL_ACTS = 6;
 
 /** Acts that break a seal — the ones with a Guardian, a location draw and a §1 map. */
-export const SEAL_ACTS = 4;
+export const SEAL_ACTS = 5;
 
-/** Act 5: the final battle, the one node of its map (docs/run-loop.md §4). */
+/** The final battle, the one node of its map (docs/run-loop.md §4). */
 export const FINALE_ACT = TOTAL_ACTS;
 
 export interface RosterEntry {

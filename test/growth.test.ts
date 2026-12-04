@@ -184,9 +184,9 @@ test('growth: the curve hits the decided act-end levels', () => {
   // Evolution thresholds are absolute, so the lift lands on the player alone. Par is DERIVED from
   // the authored XP table now (ENCOUNTER_XP_BY_ACT); the act-end figures are what it is sized to.
   assert.deepStrictEqual(
-    [1, 2, 3, 4].map((act) => levelAfterEncounters(act * ENCOUNTERS_PER_ACT)),
-    [8, 14, 19, 24],
-    'the act-end figures are the decided shape'
+    [1, 2, 3, 4, 5].map((act) => levelAfterEncounters(act * ENCOUNTERS_PER_ACT)),
+    [6, 11, 16, 20, 24],
+    'the chapter-end figures are the decided shape (docs/chapters.md)'
   );
   assert.strictEqual(levelAfterEncounters(0), 1, 'a run starts at 1');
   assert.ok(levelAfterEncounters(999) <= MAX_LEVEL, 'and holds past the table');
@@ -293,13 +293,13 @@ test('growth: encounter XP is AUTHORED by act, the Guardian pays double, the Eli
   // 2026-09-13, per user direction: the number a fight pays is the authored object and par is
   // whatever the cube makes of it — the reverse of the phase-1 build, where XP was sized to land
   // a hero at par exactly ON a level, so the bar filled to the top every fight and read as nothing.
-  assert.strictEqual(ENCOUNTER_XP_BY_ACT.length, 5, 'four acts and the finale');
-  assert.strictEqual(ENCOUNTERS_PER_ACT, 5, 'three hallway fights, the fork, the Guardian');
-  assert.strictEqual(TOTAL_ENCOUNTERS, 21);
-  for (let act = 0; act < 4; act++) {
+  assert.strictEqual(ENCOUNTER_XP_BY_ACT.length, 6, 'five chapters and the finale');
+  assert.strictEqual(ENCOUNTERS_PER_ACT, 3, 'the Doodles, the hero fight, the Guardian');
+  assert.strictEqual(TOTAL_ENCOUNTERS, 16);
+  for (let act = 0; act < 5; act++) {
     const first: number = act * ENCOUNTERS_PER_ACT + 1;
-    const fork = first + 2;
-    const guardian = first + 4;
+    const fork = first + 1;
+    const guardian = first + 2;
     for (let n = first; n < guardian; n++) assert.strictEqual(xpForEncounter(n), ENCOUNTER_XP_BY_ACT[act], `encounter ${n} pays act ${act + 1}'s figure`);
     assert.strictEqual(xpForEncounter(guardian), ENCOUNTER_XP_BY_ACT[act] * ENCOUNTER_XP_MULTIPLIER.guardian, `act ${act + 1}'s Guardian pays double`);
     // The fork: par assumes the Skirmish, and the Elite pays above it.
@@ -312,10 +312,10 @@ test('growth: encounter XP is AUTHORED by act, the Guardian pays double, the Eli
   assert.deepStrictEqual(['fight', 'skirmish', 'battle', 'finale'].map((t) => encounterXpKind(t as never)), ['standard', 'standard', 'standard', 'standard']);
   assert.strictEqual(encounterXpKind('elite'), 'elite');
   assert.strictEqual(encounterXpKind('boss'), 'guardian');
-  assert.strictEqual(xpForEncounter(TOTAL_ENCOUNTERS), ENCOUNTER_XP_BY_ACT[4], 'the finale is one fight, not a Guardian');
+  assert.strictEqual(xpForEncounter(TOTAL_ENCOUNTERS), ENCOUNTER_XP_BY_ACT[5], 'the finale is one fight, not a Guardian');
   // An always-Elite run ends ahead of par, but by a fraction of a level, never an act.
-  const eliteRun = Array.from({ length: 4 }, (_, act) => xpForEncounter(act * ENCOUNTERS_PER_ACT + 3, 'elite') - xpForEncounter(act * ENCOUNTERS_PER_ACT + 3)).reduce((a, b) => a + b, 0);
-  assert.ok(levelForXp(xpAfterEncounters(20) + eliteRun) - levelAfterEncounters(20) <= 1, 'four Elites are at most one level over par at the end of act 4');
+  const eliteRun = Array.from({ length: 5 }, (_, act) => xpForEncounter(act * ENCOUNTERS_PER_ACT + 2, 'elite') - xpForEncounter(act * ENCOUNTERS_PER_ACT + 2)).reduce((a, b) => a + b, 0);
+  assert.ok(levelForXp(xpAfterEncounters(15) + eliteRun) - levelAfterEncounters(15) <= 1, 'five Elites are at most one level over par at the end of chapter 5');
   const elited = grantEncounterLevels({ ...soloRun(), encountersWon: 2 }, heroes, NEVER, 'elite');
   assert.strictEqual(elited.roster[0].xp, xpForLevel(1) + xpForEncounter(2, 'elite'), 'the grant pays the kind it was told');
   assert.strictEqual(xpForEncounter(0), 0);

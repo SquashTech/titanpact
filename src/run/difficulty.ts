@@ -57,10 +57,10 @@ export const CHAMPION_LEVEL_BONUS = 2;
  * 2.8 points a level against a hero's 9.1 — so a late champion trails the roster by ~160 points;
  * D in Act 4 and C in Act 5 give it back part of that (+40 and +109 at their levels).
  */
-export const GUARDIAN_ESCORTS_BY_ACT: readonly number[] = [0, 2, 2, 2, 2, 2];
+export const GUARDIAN_ESCORTS_BY_ACT: readonly number[] = [0, 1, 1, 2, 2, 2, 2];
 /** A hero fight's party, the roster cap aside: never more bodies than the Guardian fields (docs/run-loop.md). */
 export const HERO_FIGHT_ENEMIES = 3;
-export const CHAMPION_GRADE_BY_ACT: readonly GrowthGrade[] = ['E', 'E', 'E', 'E', 'C', 'C'];
+export const CHAMPION_GRADE_BY_ACT: readonly GrowthGrade[] = ['E', 'E', 'E', 'E', 'D', 'C', 'C'];
 
 export function guardianEscortCount(actNumber: number): number {
   return GUARDIAN_ESCORTS_BY_ACT[Math.min(clampAct(actNumber), GUARDIAN_ESCORTS_BY_ACT.length - 1)];
@@ -77,7 +77,7 @@ export function championGradeFor(actNumber: number): GrowthGrade {
  * middle. Act 1's −2 came off when the hero fights went under par themselves (2026-12-01).
  * Acts past the table hold at its last entry.
  */
-export const ACT_LEVEL_ADJUST: readonly number[] = [0, 0, 0, 2, 2, 0];
+export const ACT_LEVEL_ADJUST: readonly number[] = [0, 0, 0, 1, 2, 2, 0];
 
 export function actLevelAdjust(actNumber: number): number {
   const act = clampAct(actNumber);
@@ -163,7 +163,7 @@ export function encounterHeroCountOverride(
  * silhouette is the difficulty gauge — an Early is fodder, a Late is not — so this is the one
  * table that says which acts field which body. Acts past the table hold at its last entry.
  */
-export const SPAWN_TIER_BY_ACT: readonly SpawnTier[] = ['early', 'mid', 'mid', 'late', 'late'];
+export const SPAWN_TIER_BY_ACT: readonly SpawnTier[] = ['early', 'early', 'mid', 'mid', 'late', 'late'];
 
 export function spawnTierFor(actNumber: number): SpawnTier {
   const act = clampAct(actNumber);

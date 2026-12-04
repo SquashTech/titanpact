@@ -82,13 +82,15 @@ import { spawnPosition } from '../data/titanspawn';
  * as its checkpoint; one that does is refused.
  * v23 (2026-12-03): copies fill ranks (docs/ranks.md) — an older file's three copies (its Evolution)
  * read as rank 4's ten and its six (the mastered innate) as rank 10's eighty-one.
+ * v24 (2026-12-03): five chapters of three fights (docs/chapters.md) — an older run's itinerary
+ * puts the finale where a chapter now stands, so no older file is read.
  * (2026-11-09, no bump): the companion is deleted — an older file's `companion` is ignored, and a
  * spawn on its roster is dropped.
  */
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 /** Older versions whose run still decodes: read as their checkpoint and nothing more (D4). */
-export const LEGACY_VERSIONS: readonly number[] = [20, 21, 22];
+export const LEGACY_VERSIONS: readonly number[] = [];
 
 /**
  * Where a restored run resumes. Both are settled points: every reward is banked, the

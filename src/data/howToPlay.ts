@@ -249,7 +249,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'The Infinite',
     RUN,
     ['node:boss'],
-    "- Each act ends with a *Guardian*.\n- Defeat all four to lock the four rings of the Titan's Seal, then win one last fight.",
+    "- Each chapter ends with a *Guardian*.\n- Defeat all five to lock the seal, then win one last fight.",
     'If all your heroes fall, the run is over.'
   ),
   page(

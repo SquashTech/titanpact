@@ -44,7 +44,7 @@ export type RunScreen =
   /** A later Cycle's lore cards, ahead of its first draft on an account (docs/cycles.md §7). */
   | { kind: 'lore'; next: RunScreen; title: string; cards: readonly OpeningCard[]; tipId: string }
   | { kind: 'draft'; optionIds: string[] }
-  /** The seal: four rings, one per Guardian — the run's opening frame, and every act's close (docs/run-loop.md §4). */
+  /** The seal: a ring per Guardian — the run's opening frame, and every act's close (docs/run-loop.md §4). */
   | { kind: 'pactSeal' }
   /** Per-act arrival beat; reads its location off the run's itinerary. */
   | { kind: 'blessing' }

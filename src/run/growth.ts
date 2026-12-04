@@ -146,8 +146,8 @@ export function gradeBudgetOf(grades: GrowthGrades): number {
 
 // --- The XP curve ---
 
-/** Every act runs five: three hallway fights, the Elite-or-Skirmish, the Guardian (2026-11-24, per user direction; three from 2026-09-14). */
-export const ENCOUNTERS_PER_ACT = 5;
+/** Every chapter runs three: the Doodles, a hero fight, the Guardian (docs/chapters.md, 2026-12-03, per user direction). */
+export const ENCOUNTERS_PER_ACT = 3;
 
 /**
  * The cumulative XP to BE a level — Pokémon's Medium Fast, `L³`, 27,000 to the cap
@@ -200,14 +200,12 @@ export function xpToNextLevel(xp: number): number {
  * faster and that the next fight is worth more than the last. Par is DERIVED
  * (`levelAfterEncounters`) and no longer authored.
  *
- * Sized so par still reaches the decided act-end levels — 8 / 14 / 19 / 24 — which
- * `enemyLevelFor` and the difficulty re-fit read. Re-sized on 2026-11-24 for five fights an act
- * (four standard and the Guardian's double, six fights' worth): each act's figure is picked so par
- * steps ONE level a fight — 4/5/6/7/8, 9/10/11/12/14, 15/16/17/18/19, 20/21/22/23/24 — because two
- * levels in one fight put most of the roster's move offers on one report. Index is the act,
- * 0-based; the last entry is the finale's one fight. First-pass playtest figures.
+ * Sized so par reaches the chapter-end levels — 6 / 11 / 16 / 20 / 24 — which `enemyLevelFor`
+ * reads (docs/chapters.md): a chapter is four fights' worth, two standard and the Guardian's
+ * double. Index is the chapter, 0-based; the last entry is the finale's one fight. First-pass
+ * playtest figures.
  */
-export const ENCOUNTER_XP_BY_ACT: readonly number[] = [100, 360, 770, 1200, 5000];
+export const ENCOUNTER_XP_BY_ACT: readonly number[] = [54, 279, 691, 976, 1456, 5000];
 
 /**
  * What a fight's KIND pays over the act's base — the one place a node type prices its XP. The

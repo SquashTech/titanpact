@@ -36,8 +36,8 @@ test('mobLayer: the screens mark what spawns here, and fall back to the affinity
   assert.deepStrictEqual(locationDomains(locations.theThreshold), ['Ink']);
 });
 
-test('mobLayer: the tier table — Early in Act 1, Late from Act 4', () => {
-  assert.deepStrictEqual([...SPAWN_TIER_BY_ACT], ['early', 'mid', 'mid', 'late', 'late']);
+test('mobLayer: the tier table — Early in chapters 1-2, Late from chapter 5', () => {
+  assert.deepStrictEqual([...SPAWN_TIER_BY_ACT], ['early', 'early', 'mid', 'mid', 'late', 'late']);
   assert.strictEqual(spawnTierFor(1), 'early');
   assert.strictEqual(spawnTierFor(9), 'late', 'acts past the table hold at its last entry');
 });

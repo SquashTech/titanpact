@@ -146,8 +146,8 @@ test('encounters: from Cycle II the Guardian wakes — it wears its Mark, grows 
   }
 });
 
-test("encounters: a Base champion grows on its act's grade — E to Act 3, C in Act 4, the last seal", () => {
-  assert.deepStrictEqual([1, 2, 3, 4].map(championGradeFor), ['E', 'E', 'E', 'C']);
+test("encounters: a Base champion grows on its chapter's grade — E to chapter 3, D in 4, C in 5, the last seal", () => {
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map(championGradeFor), ['E', 'E', 'E', 'D', 'C']);
   // The same champion, seed and level on E and on C: the draw walks the row in order, so the
   // stronger row never pays less on a draw.
   const championId = 'manticore';

@@ -61,22 +61,17 @@ export interface RunMap {
   bossNodeId: string;
 }
 
-// row 0 the Doodle opener, 2/4/6 hero fights (a tile a type, run/encounters.ts heroFightTypeOf), 1/5 pick-1-of-3 rewards, 3 and 7 pack seats, 8 the
-// funnel, 9 boss (docs/seats-and-copies.md §2.1, per user direction 2026-11-29). `elite`, `battle`,
+// A chapter (docs/chapters.md, 2026-12-03, per user direction): row 0 the Doodles, 1 a pick-1-of-3 reward,
+// 2 the hero fight (a tile a type, run/encounters.ts heroFightTypeOf), 3 the pack seat, 4 the Shop, 5 the Guardian. `elite`, `battle`,
 // `recruitReward`, `scribeReward` and the cut reward nodes (Gems, Boon, Mana Well, Forge, Ley Line)
 // stay node types so an older save's map still resolves.
-const ROW_WIDTHS = [1, 3, 3, 2, 3, 3, 3, 2, 1, 1] as const;
+const ROW_WIDTHS = [1, 3, 3, 2, 1, 1] as const;
 
-/** The act's fights before the Guardian: the Doodle opener, then a hero fight after each reward row and at the old fork. */
-const HALLWAY_ROWS: readonly number[] = [0, 2, 6];
+/** The Doodle opener. */
+const HALLWAY_ROWS: readonly number[] = [0];
 
-/** The first pack seat, right before the middle hero fight. */
-const SPLICED_ROW = 3;
-
-const ELITE_ROW = 4;
-
-/** The second pack seat, right before the Shop. */
-const ACADEMY_ROW = 7;
+/** The hero fight. */
+const ELITE_ROW = 2;
 
 /** Won encounters before a node in `row` inside its act: the fights in the rows above it. */
 export function encountersBeforeRow(row: number): number {
@@ -85,8 +80,8 @@ export function encountersBeforeRow(row: number): number {
 
 const LAST_MENTOR_ACT = 3;
 
-/** The pack seats (docs/packs.md): two tiles each, a pack on each, every tile above linking to both. */
-export const SEAT_ROWS: readonly number[] = [SPLICED_ROW, ACADEMY_ROW];
+/** The pack seat (docs/packs.md): two tiles, a pack on each, every tile above linking to both. */
+export const SEAT_ROWS: readonly number[] = [3];
 
 
 /** The Mentor and the Tutor left their forced seat for the reward rows: the Mentor through LAST_MENTOR_ACT, the Tutor after. */
@@ -100,7 +95,7 @@ export const RECRUIT_WEIGHT = 75;
 const GUARANTEED_REWARD: MapNodeType = 'equipmentReward';
 
 /** Acts that fill the six seats: a Treasure in every reward row and an item on the Camp's Mend door. */
-export const ITEM_RICH_ACTS = 2;
+export const ITEM_RICH_ACTS = 3;
 
 /** Act 1's first reward row always holds a copy node: a two-hero draft does not wait on the dice for its third. */
 const GUARANTEED_RECRUIT = { act: 1, row: 1 } as const;

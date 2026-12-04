@@ -250,14 +250,10 @@ test('save: v21 carries the screen and the checkpoint behind it; a bad run half 
   assert.strictEqual(fallen.save.resume, undefined, 'and nothing of the bad half rides with it');
 });
 
-test('save: a v20 file still loads, as its checkpoint (D4)', () => {
-  const run = sampleRun();
-  const raw = { version: 20, savedAt: 5, checkpoint: 'actIntro', run: JSON.parse(JSON.stringify(run)), resume: { screen: { kind: 'map' } } };
+test('save: a file from before the five chapters is refused, not misread', () => {
+  const raw = { version: 23, savedAt: 5, checkpoint: 'actIntro', run: JSON.parse(JSON.stringify(sampleRun())) };
   const read = decodeSave(raw, index);
-  assert.ok(read.ok, read.ok ? '' : read.reason);
-  assert.strictEqual(read.save.checkpoint, 'actIntro');
-  assert.deepStrictEqual(read.save.run, run);
-  assert.strictEqual(read.save.resume, undefined);
+  assert.ok(!read.ok);
 });
 
 test('save: the index names every fieldable body and every event', () => {

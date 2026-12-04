@@ -46,9 +46,9 @@ test('locations: each act draws one of what is left, never a repeat or the final
       assert.ok(!run.locationIds.slice(0, act - 1).includes(drawn), `seed ${seed} act ${act} repeated ${drawn}`);
       assert.notStrictEqual(drawn, FINALE_LOCATION_ID);
     }
-    // Two seal locations go unvisited under four acts: the seals that held (docs/lore.md §5).
+    // One seal location goes unvisited under five chapters: the seal that held (docs/chapters.md).
     assert.strictEqual(unvisitedLocationIds(run.locationIds).length, ITINERARY_POOL_IDS.length - (SEAL_ACTS - 1), `seed ${seed}`);
-    assert.strictEqual(unvisitedLocationIds(run.locationIds).length, 2, `seed ${seed}`);
+    assert.strictEqual(unvisitedLocationIds(run.locationIds).length, 1, `seed ${seed}`);
     assert.deepStrictEqual(unbrokenSealLocationIds(run.locationIds), unvisitedLocationIds(run.locationIds));
   }
 });
