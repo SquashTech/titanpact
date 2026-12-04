@@ -8,8 +8,11 @@ import type { CombatState, Side } from '../state';
 import type { CombatEvent } from '../events';
 import { applyStageDelta } from '../state';
 
-/** Rounds from the watched side's last hero standing alone to each reinforcement. */
-export const REINFORCE_EVERY = 3;
+/**
+ * Rounds from the watched side's last hero standing alone to each reinforcement. 5 since 2026-12-04
+ * (per user direction: at 3 they came too often, a fight's last enemy rarely falling before help).
+ */
+export const REINFORCE_EVERY = 5;
 /** The round of a phase from which the watched side is inked. */
 export const INK_FROM_ROUND = 20;
 /**

@@ -22,6 +22,8 @@ export interface HeroCardProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   /** A run hero's copies, as the bar under the name; `copyGain` stripes what a pick would add. */
   copies?: number;
   copyGain?: number;
+  /** Copies a reward deals onto this hero, as a "×N" stack on the art — the count a pick, a pack or a Shop ware pays. */
+  copyCount?: number;
   featured?: boolean;
   chosen?: boolean;
   /** Not owned, or not offered: drawn faded. Still tappable unless `disabled`. */
@@ -55,6 +57,7 @@ export function HeroCard({
   down,
   copies,
   copyGain,
+  copyCount,
   featured,
   chosen,
   locked,
@@ -95,6 +98,12 @@ export function HeroCard({
         <span className="hero-card-art">
           <HeroPortrait heroId={heroId} pathId={pathId} seed={seed} className="hero-card-portrait" />
           {level !== undefined && <span className="hero-card-level">{level}</span>}
+          {copyCount !== undefined && copyCount > 0 && (
+            <span className="hero-card-copies" aria-label={`${copyCount} ${copyCount === 1 ? 'copy' : 'copies'}`}>
+              <i aria-hidden="true" />
+              <b>×{copyCount}</b>
+            </span>
+          )}
           {(corner || chosen || down) && (
             <span className="hero-card-corner">{corner ?? (down ? <span className="hero-card-downmark" /> : <span className="hero-card-check" />)}</span>
           )}

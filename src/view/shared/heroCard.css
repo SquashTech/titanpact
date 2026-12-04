@@ -278,3 +278,44 @@
 .coll-hero .coll-card-price { justify-content: center; margin-top: 6px; text-shadow: none; }
 .coll-hero-new { padding: 1px 5px; border: 2px solid var(--hc-ink); border-radius: 999px; background: #ff8a3d; color: #fff; font-size: 9px; font-weight: 900; text-shadow: 0 1px 0 var(--hc-ink); }
 .cx-pick-hero .cx-pick-note { display: block; margin-top: 5px; font-size: 9px; font-weight: 800; white-space: normal; color: #675b78; }
+
+/* Copies a reward deals onto this hero (HeroCard copyCount): a stack of cards and "×N", in the copy
+   bar's blue, on the art's top-right — the number the pick pays, read before the tap. */
+.hero-card-copies {
+  position: absolute;
+  z-index: 2;
+  right: 4px;
+  top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 7px 0 5px;
+  box-sizing: border-box;
+  border: 2px solid var(--hc-ink);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #8fd0ff, #4aa8ff);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 2px 0 var(--hc-ink);
+}
+.hero-card-copies i {
+  position: relative;
+  width: 10px;
+  height: 13px;
+  margin-right: 2px;
+  border: 1.5px solid var(--hc-ink);
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 2.5px -2.5px 0 -1px #fff, 2.5px -2.5px 0 0.5px var(--hc-ink);
+  translate: 0 1px;
+}
+.hero-card-copies b {
+  font: 900 14px/1 system-ui, sans-serif;
+  color: #fff;
+  text-shadow: -1.5px 0 var(--hc-ink), 1.5px 0 var(--hc-ink), 0 -1.5px var(--hc-ink), 0 1.5px var(--hc-ink), 0 2px 0 var(--hc-ink);
+}
+.hero-card.is-lg .hero-card-copies { right: 6px; top: 6px; height: 30px; padding: 0 9px 0 7px; border-radius: 11px; }
+.hero-card.is-lg .hero-card-copies b { font-size: 18px; }
+.hero-card.is-lg .hero-card-copies i { width: 12px; height: 16px; }
+.hero-card.is-sm .hero-card-copies { right: 3px; top: 3px; height: 19px; padding: 0 5px 0 4px; border-radius: 7px; }
+.hero-card.is-sm .hero-card-copies b { font-size: 11.5px; }
+.hero-card.is-sm .hero-card-copies i { width: 8px; height: 10px; }

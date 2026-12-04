@@ -34,10 +34,18 @@ import './copyScreens.css';
 
 const COPY_RGB = '155, 201, 255';
 
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+/** "Take Three Copies": the poster says how many the pick pays. */
+export function copiesTitle(count: number, verb = ''): string {
+  const word = NUMBER_WORDS[count] ?? `${count}`;
+  return `${verb ? `${verb} ` : ''}${count === 1 ? (verb ? 'a' : 'One') : word} ${count === 1 ? 'Copy' : 'Copies'}`;
+}
+
 const pagesLabel = (n: number) => `+${n} Page${n === 1 ? '' : 's'}`;
 
 /** Copies that would land as Pages draw no gain on the bar and wear the Pages tag. */
-function asPages(run: RunState, heroId: string, count: number): boolean {
+export function asPages(run: RunState, heroId: string, count: number): boolean {
   return copiesAsPages(run, heroId, count) > 0 && (!heldCopyOf(run, heroId) || heldCopyOf(run, heroId)!.copies >= COPIES_FOR_MASTERY);
 }
 
@@ -50,7 +58,7 @@ export function copyCta(run: RunState, heroId: string, count: number): { cta: st
   const after = held.copies + count;
   if (held.copies < COPIES_FOR_EVOLUTION && after >= COPIES_FOR_EVOLUTION) return { cta: 'Evolves!', merge: true };
   if (held.copies < COPIES_FOR_MASTERY && after >= COPIES_FOR_MASTERY) return { cta: 'Masters!', merge: true };
-  if (rankOf(after) > rankOf(held.copies)) return { cta: 'Rank up!', merge: true };
+  if (rankOf(after) > rankOf(held.copies)) return { cta: `Rank ${rankOf(after)}!`, merge: true };
   return { cta: null, merge: false };
 }
 
@@ -206,7 +214,7 @@ export function CopyPickScreen({ run, candidates, auto = false, seed, onRunChang
       <span className="node-sky" aria-hidden="true" />
       <NodeMotes count={10} />
       <RosterPeek run={run} />
-      <RecruitPoster text="Take a Copy" />
+      <RecruitPoster text={copiesTitle(offered[0]?.count ?? 1, 'Take')} />
       <HeroPickGrid count={offered.length} fill className="copy-grid">
         {offered.map((c) => {
           const hero = rosterHeroes[c.heroId];
@@ -219,6 +227,7 @@ export function CopyPickScreen({ run, candidates, auto = false, seed, onRunChang
               entry={entry}
               cta={cta}
               copyGain={asPages(run, c.heroId, c.count ?? 1) ? 0 : (c.count ?? 1)}
+              copyCount={c.count ?? 1}
               detail={<CopyMoves run={run} heroId={c.heroId} moveIds={c.moveIds} />}
               ctaClassName={merge ? 'is-merge' : asPages(run, c.heroId, c.count ?? 1) ? 'is-pages' : undefined}
               className={merge ? 'is-merging' : undefined}
@@ -248,7 +257,7 @@ interface CopyNodeProps {
   onContinue: () => void;
 }
 
-/** The copy node (docs/seats-and-copies.md §2.2): two copies of a hero already held. */
+/** The copy node (docs/seats-and-copies.md §2.2): COPY_NODE_COPIES copies of a hero already held. */
 export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeProps) {
   const landing = useCopyLanding(run, onRunChange, onContinue);
   const [offer] = useState(() => {
@@ -268,7 +277,7 @@ export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeP
       <span className="node-sky" aria-hidden="true" />
       <NodeMotes count={10} />
       <RosterPeek run={run} />
-      <RecruitPoster text="Two Copies" />
+      <RecruitPoster text={copiesTitle(COPY_NODE_COPIES)} />
       {hero && entry ? (
         <>
           <HeroPickGrid count={1} fill className="copy-grid copy-node-grid">
@@ -276,7 +285,8 @@ export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeP
               hero={hero}
               entry={entry}
               cta={cta}
-              copyGain={COPY_NODE_COPIES}
+              copyGain={asPages(run, hero.id, COPY_NODE_COPIES) ? 0 : COPY_NODE_COPIES}
+              copyCount={COPY_NODE_COPIES}
               detail={<CopyMoves run={run} heroId={hero.id} moveIds={offer?.moveIds ?? []} />}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}
@@ -379,6 +389,7 @@ export function PackOpenScreen({ run, name, candidates, onContinue }: PackOpenPr
               entry={entry}
               cta={cta}
               copyGain={asPages(run, id, count) ? 0 : count}
+              copyCount={count}
               detail={<CopyMoves run={run} heroId={id} moveIds={moveIds} />}
               ctaClassName={merge ? 'is-merge' : asPages(run, id, count) ? 'is-pages' : undefined}
               className={merge ? 'is-merging' : undefined}

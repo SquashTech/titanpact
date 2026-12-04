@@ -107,7 +107,7 @@ export function RecruitFanfare({ heroId, source, types, pathId, onDone }: Props)
               <HeroPortrait heroId={hero.id} pathId={pathId} className="recruit-scroll-portrait" />
             </span>
             <span className="recruit-scroll-terms">
-              Let it be known that the one who signs below binds its strength to the Pact, until the Titan sleeps.
+              Let it be known that the one who signs below is written into this story, until its last page is turned.
             </span>
             <span className="recruit-scroll-sign">
               {/* The ink is clipped as it is written; the quill rides the clip's edge, outside it. */}
@@ -139,7 +139,7 @@ export function RecruitFanfare({ heroId, source, types, pathId, onDone }: Props)
       <div className="recruit-rite-plate">
         <div className="recruit-rite-kicker">{SOURCE_KICKER[source]}</div>
         <h2 className="recruit-rite-name">{hero.name}</h2>
-        <div className="recruit-rite-oath">joins your pact</div>
+        <div className="recruit-rite-oath">joins your story</div>
         <div className="recruit-rite-types">
           {typing.map((t) => (
             <TypeBadge key={t} type={t} />

@@ -65,7 +65,8 @@ Inkmaster does, pressing the AI's side (`engine/combat/inkmaster.ts`; both sides
 players), at the round's end, with no passive reaction pass:
 
 - **Reinforcements** (per user direction): in a normal fight, the first round the enemy is down to
-  its last hero, bench included, a countdown of **3** rounds starts (`REINFORCE_EVERY`). At zero
+  its last hero, bench included, a countdown of **5** rounds starts (`REINFORCE_EVERY`; it was 3
+  until 2026-12-04, per user direction — reinforcements came too often). At zero
   the Inkmaster draws in a reinforcement: the Location's own Doodles at **+3, +6 and +9** levels
   over the fight (`REINFORCEMENT_LEVEL_STEPS`), in that order. The countdown **never resets**, so
   killing one does not buy time. They wait off the party (`Squad.reinforcements`), so they pay

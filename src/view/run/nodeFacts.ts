@@ -12,7 +12,8 @@ import { HALLWAY_SIZE, championLevel, enemyLevelFor, type EncounterNodeKind } fr
 import { SEAL_ACTS } from '../../run/state';
 import { HOARD_CHOICES, HOARD_TAKE, TREASURE_CHOICES } from '../../run/treasure';
 import { RECRUIT_TYPE_COUNT } from '../../run/recruitNode';
-import { PACK_COPIES } from '../../run/packs';
+import { PACK_SPLIT } from '../../run/packs';
+import { COPY_NODE_COPIES, FIGHT_COPIES } from '../../run/copies';
 
 /** The mark at the head of a row — resolved to a glyph by the view. */
 export type NodeFactGlyph =
@@ -85,7 +86,7 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
     case 'battle':
       return { about: null, facts: spawnFacts('battle', actNumber, row), odds: odds('battle') };
     case 'skirmish':
-      return { about: null, facts: [...encounterFacts('skirmish', actNumber), { glyph: 'hero', label: 'Copy', value: '1', note: 'of a hero beaten' }], odds: odds('skirmish') };
+      return { about: null, facts: [...encounterFacts('skirmish', actNumber), { glyph: 'hero', label: 'Copies', value: `×${FIGHT_COPIES}`, note: 'of a hero beaten' }], odds: odds('skirmish') };
     case 'elite':
       return { about: null, facts: encounterFacts('elite', actNumber), odds: null };
     case 'boss':
@@ -118,7 +119,7 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
     case 'restReward':
       return { about: null, facts: [{ glyph: 'hp', label: 'Heal', value: 'Everyone' }], odds: null };
     case 'copyReward':
-      return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: '2', note: 'one hero' }], odds: null };
+      return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: `×${COPY_NODE_COPIES}`, note: 'one hero' }], odds: null };
     case 'recruitReward':
       return { about: null, facts: [{ glyph: 'hero', label: 'Recruit', value: `1 of ${RECRUIT_TYPE_COUNT}`, note: 'types' }], odds: null };
     case 'blessingReward':
@@ -133,7 +134,7 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
     case 'patronSeat':
     case 'academyReward':
     case 'packReward':
-      return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: `${PACK_COPIES}` }], odds: null };
+      return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: `×${PACK_SPLIT.reduce((a, b) => a + b, 0)}`, note: `${PACK_SPLIT.length} heroes: ${PACK_SPLIT.map((n) => `×${n}`).join(' ')}` }], odds: null };
     case 'tutorReward':
       return { about: null, facts: [{ glyph: 'move', label: 'Move', value: 'Your pick', who: 'one' }], odds: null };
     case 'event':

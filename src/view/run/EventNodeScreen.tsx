@@ -328,7 +328,7 @@ export function EventNodeScreen({ event, run, onRunChange, onGrantEquipment, onR
     if (outcome.kind === 'recruit') {
       if (resolvedTo) {
         const joined = heldEntries(run).find((r) => r.rosterId === resolvedTo);
-        return joined ? `${heroes[joined.heroId].name} joins the pact.` : '';
+        return joined ? `${heroes[joined.heroId].name} joins your story.` : '';
       }
       return rolled && rolled.recruits.length > 0 ? '' : 'Nobody answers.';
     }

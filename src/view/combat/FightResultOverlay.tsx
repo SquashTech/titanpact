@@ -36,6 +36,8 @@ const LEDGER_STAGGER_MS = 150;
 const CTA_LEAD_MS = 180;
 /** One piece of the loot pile after the last: long enough that each twinkle is heard on its own. */
 const LOOT_STAGGER_MS = 190;
+/** The MVP banner unfurls and its burst stamps on before anything under it lands. */
+const MVP_HOLD_MS = 520;
 
 /** One Page turned a beat, the count read one at a time. */
 const PAGE_TICK_MS = 260;
@@ -131,13 +133,15 @@ export function FightResultOverlay({
     const rows: { key: string; render: (shown: boolean) => ReactNode; holdMs?: number }[] = [];
     if (!won) return rows;
     const mvpEntry = mvp ? roster.find((entry) => entry.rosterId === mvp.rosterId) : undefined;
-    if (mvp && mvpEntry) rows.push({ key: 'mvp', render: () => <MvpRow heroId={mvpEntry.heroId} pathId={formIdFor(mvpEntry)} pick={mvp} bonusXp={fightXpFor(xpGained, mvp.rosterId, mvp.rosterId) - xpGained} /> });
+    if (mvp && mvpEntry) rows.push({ key: 'mvp', render: () => <MvpBanner heroId={mvpEntry.heroId} pathId={formIdFor(mvpEntry)} pick={mvp} bonusXp={fightXpFor(xpGained, mvp.rosterId, mvp.rosterId) - xpGained} />, holdMs: MVP_HOLD_MS });
     const loot = lootPieces(equipmentReward, gemReward, () => setInspecting(true));
     if (loot.length > 0) rows.push({ key: 'loot', render: (shown) => <LootPile pieces={loot} shown={shown} />, holdMs: loot.length * LOOT_STAGGER_MS });
     return rows;
   }, [won, equipmentReward, gemReward, mvp, xpGained]);
 
   const stageDone = STAGE_LEDGER + ledger.length;
+  /** The stage the MVP banner lands on, and its crown with it. */
+  const mvpStage = STAGE_LEDGER + ledger.findIndex((row) => row.key === 'mvp') + 1;
   const [stage, setStage] = useState(() => (prefersReducedMotion() ? stageDone : STAGE_TITLE));
   const landed = stage >= stageDone;
   // Held here and drawn at the root: a ledger row is mid-animation on transform, which would
@@ -192,6 +196,7 @@ export function FightResultOverlay({
       filling={stage >= STAGE_FILL && !landed && stage < STAGE_CAPTION}
       landed={landed || stage >= STAGE_CAPTION}
       hpAfter={hpAfter?.get(entry.rosterId)}
+      crowned={mvp?.rosterId === entry.rosterId && (landed || stage >= mvpStage)}
     />
   );
 
@@ -254,10 +259,20 @@ export function FightResultOverlay({
 
         {won && pagesGained > 0 && <PagesCount from={pagesHeld} gain={pagesGained} running={stage >= STAGE_PAGES} landed={landed} />}
 
-        {ledger.length > 0 && (
+        {/* The MVP stands on its own, a banner rather than a line of the ledger: it is a person, not a payout. */}
+        {ledger.map((row, i) =>
+          row.key === 'mvp' ? (
+            <div key={row.key} className={`fight-result-mvp-slot${stage >= STAGE_LEDGER + i + 1 ? ' is-shown' : ''}`}>
+              {row.render(stage >= STAGE_LEDGER + i + 1)}
+            </div>
+          ) : null
+        )}
+
+        {ledger.some((row) => row.key !== 'mvp') && (
           <LandedContext.Provider value={landed}>
           <section className="fight-result-ledger">
             {ledger.map((row, i) => {
+              if (row.key === 'mvp') return null;
               const shown = stage >= STAGE_LEDGER + i + 1;
               return (
                 <div key={row.key} className={`fight-result-ledger-slot is-${row.key}${shown ? ' is-shown' : ''}`}>
@@ -316,6 +331,8 @@ interface MemberProps {
   /** Everything this hero gains is on screen, whether it animated there or was tapped there. */
   landed: boolean;
   hpAfter?: { hp: number; maxHp: number };
+  /** The fight's MVP, its crown landed. */
+  crowned?: boolean;
 }
 
 /** Three risers a row at full size; four sit two by two, and five or six come down a size. */
@@ -334,7 +351,7 @@ function levelsCrossed(entry: RosterEntry, xp: number): number {
  * a level, ticking the badge on exactly the frame it does (shared/xpBar.ts). A grant that lands
  * no level still moves the bar; that partial IS the information.
  */
-function PartyMember({ entry, index, variant, xp, fielded, filling, landed, hpAfter }: MemberProps) {
+function PartyMember({ entry, index, variant, xp, fielded, filling, landed, hpAfter, crowned = false }: MemberProps) {
   const definition = rosterHeroes[entry.heroId];
   const [fills, setFills] = useState(0);
   const fillRef = useRef<HTMLElement>(null);
@@ -367,7 +384,7 @@ function PartyMember({ entry, index, variant, xp, fielded, filling, landed, hpAf
   const riser = variant === 'riser';
   return (
     <div
-      className={`fight-result-hero is-${variant}${fielded ? '' : ' is-reserve'}${hpAfter && hpAfter.hp <= 0 ? ' is-down' : ''}${capped ? ' is-capped' : ''}${landed || capped ? ' is-done' : ''}`}
+      className={`fight-result-hero is-${variant}${crowned ? ' is-mvp' : ''}${fielded ? '' : ' is-reserve'}${hpAfter && hpAfter.hp <= 0 ? ' is-down' : ''}${capped ? ' is-capped' : ''}${landed || capped ? ' is-done' : ''}`}
       style={
         {
           '--plate-color': getTypeColor(definition.types[0]),
@@ -384,6 +401,7 @@ function PartyMember({ entry, index, variant, xp, fielded, filling, landed, hpAf
       <div className="fight-result-figure">
         {shownFills > 0 && !landed && <span key={shownFills} className="fight-result-figure-bloom" aria-hidden="true" />}
         <HeroPortrait heroId={definition.id} pathId={formIdFor(entry)} className="fight-result-portrait" />
+        {crowned && <span className="fight-result-crown" aria-label="MVP" />}
         {/* What the fight left, on the figure: HP carries to the next node (run/wounds.ts). */}
         {hpAfter && <WoundBar hp={hpAfter.hp} maxHp={hpAfter.maxHp} className="fight-result-hp" />}
       </div>
@@ -472,19 +490,33 @@ const MVP_TITLES: Record<MvpColumn, string> = {
   control: 'Tactician',
 };
 
-/** The fight's MVP: who, the column it dominated, and the XP it is paid on top. */
-function MvpRow({ heroId, pathId, pick, bonusXp }: { heroId: string; pathId: string | null; pick: MvpPick; bonusXp: number }) {
-  const name = rosterHeroes[heroId]?.name ?? heroId;
+/**
+ * The fight's MVP, as a moment rather than a ledger line: a rosette with the hero in it, a gold
+ * ribbon unfurling with the title it earned, and the bonus XP stamped on as a burst. The same hero
+ * wears a crown on its card above, so the banner and the party read as one.
+ */
+function MvpBanner({ heroId, pathId, pick, bonusXp }: { heroId: string; pathId: string | null; pick: MvpPick; bonusXp: number }) {
+  const hero = rosterHeroes[heroId];
+  const name = hero?.name ?? heroId;
   return (
-    <div className="fight-result-row is-mvp">
-      <span className="fight-result-row-glyph">
-        <HeroPortrait heroId={heroId} pathId={pathId} className="fight-result-mvp-portrait" />
+    <div className="fight-result-mvp" style={{ '--mvp-type': getTypeColor(hero?.types[0] ?? 'Light') } as CSSProperties}>
+      <span className="fr-mvp-ribbon">
+        <span className="fr-mvp-word">MVP</span>
+        <span className="fr-mvp-who">
+          {name} <span className="fr-mvp-dot" aria-hidden="true">·</span> <b>{MVP_TITLES[pick.column]}</b>
+        </span>
       </span>
-      <span className="fight-result-row-text">
-        <span className="fight-result-row-label">MVP · {name}</span>
-        <span className="fight-result-row-sub">{MVP_TITLES[pick.column]}</span>
+      <span className="fr-mvp-rosette" aria-hidden="true">
+        <i className="fr-mvp-tail" />
+        <i className="fr-mvp-tail is-right" />
+        <span className="fr-mvp-disc">
+          <HeroPortrait heroId={heroId} pathId={pathId} className="fr-mvp-portrait" />
+        </span>
       </span>
-      <span className="fight-result-row-value">+{bonusXp} XP</span>
+      <span className="fr-mvp-burst">
+        <b>+{bonusXp}</b>
+        <small>XP</small>
+      </span>
     </div>
   );
 }

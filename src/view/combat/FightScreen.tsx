@@ -834,6 +834,7 @@ export function FightScreen({
   // Rounds to the next reinforcement once the enemy stood alone; null while none waits.
   const inkSince = combat.lastStand?.[AI_SIDE];
   const inkDue = inkSince !== undefined && (combat.reinforcements?.[AI_SIDE]?.length ?? 0) > 0 ? REINFORCE_EVERY - ((combat.round - 1 - inkSince) % REINFORCE_EVERY) : null;
+  const inkShown = !versus && (inkDue !== null || inkRound >= INK_FROM_ROUND);
 
   const winner: Side | null = fightWinner(combat);
   // A cinematic win skips the result overlay: the hand-off IS the overlay's continue, fired once
@@ -1878,15 +1879,6 @@ export function FightScreen({
           </div>
         )}
 
-        {/* The Inkmaster, wordless: drops for the rounds to the next reinforcement, a blot once the ink spreads. Its banners said why. */}
-        {!versus && (inkDue !== null || inkRound >= INK_FROM_ROUND) && (
-          <div className="ink-mark" aria-label={inkDue !== null ? `Reinforcements in ${inkDue}` : 'The ink spreads'}>
-            {inkDue !== null &&
-              Array.from({ length: REINFORCE_EVERY }, (_, i) => <span key={i} className={`ink-drop${i < inkDue ? ' is-full' : ''}`} aria-hidden="true" />)}
-            {inkRound >= INK_FROM_ROUND && <span className="ink-blot" aria-hidden="true" />}
-          </div>
-        )}
-
         {versus && leadsPending ? (
           // Team preview (docs/versus.md §3.2): the friend's six are in view; only their two leads stay hidden until both are in.
           <div className="team-row enemy vs-their-six">
@@ -1907,7 +1899,7 @@ export function FightScreen({
           </div>
         )}
 
-        <div className="battlefield-divider">
+        <div className={`battlefield-divider${inkShown ? ' has-ink' : ''}`}>
           <span className="battlefield-vs">VS</span>
           {/* The field, on the horizon between the two sides. */}
           {combat.activeFieldEffect && (
@@ -1930,6 +1922,15 @@ export function FightScreen({
                   />
                 ))}
               </span>
+            </span>
+          )}
+          {/* The Inkmaster, wordless: drops for the rounds to the next reinforcement, a blot once the ink spreads. Its banners said why.
+              In the horizon's band beside the field, never over it or over a status row. */}
+          {inkShown && (
+            <span className="ink-mark" aria-label={inkDue !== null ? `Reinforcements in ${inkDue}` : 'The ink spreads'}>
+              {inkDue !== null &&
+                Array.from({ length: REINFORCE_EVERY }, (_, i) => <span key={i} className={`ink-drop${i < inkDue ? ' is-full' : ''}`} aria-hidden="true" />)}
+              {inkRound >= INK_FROM_ROUND && <span className="ink-blot" aria-hidden="true" />}
             </span>
           )}
         </div>

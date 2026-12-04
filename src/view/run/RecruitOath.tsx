@@ -26,7 +26,7 @@ const OATH_SETTLED_MS = 2600;
 const OATH_FLIP_MS = 950;
 
 /**
- * A hero sworn to the pact (docs/guild-hall-overhaul.md §2): a sigil in its type's colour, a beam
+ * A hero written into your story (docs/guild-hall-overhaul.md §2; the Storybook, docs/worlds.md §2.7): a sigil in its type's colour, a beam
  * from above, the hero resolving out of silhouette, its name, and then everything it fights with —
  * the kit as the fight's own move buttons, each a tap away from its full card.
  */
@@ -68,7 +68,7 @@ export function RecruitOath({ run, entry, onContinue }: { run: RunState; entry: 
           <HeroCard heroId={hero.id} name={hero.name} type={types[0]} pathId={formIdFor(entry)} level={levelOf(entry)} copies={entry.copies} size="lg" className="recruit-oath-card is-revealing" />
         </div>
         <h2 className="recruit-oath-name">{hero.name}</h2>
-        <span className="recruit-oath-kicker">Sworn to the Pact</span>
+        <span className="recruit-oath-kicker">Joins Your Story</span>
         <span className="recruit-oath-rule" aria-hidden="true" />
 
         <div className="recruit-oath-sheet">

@@ -898,7 +898,7 @@ don't silently override it.
   `docs/spark.md` §3, `src/engine/combat/inkmaster.ts`; it replaced the Pact Clock, deleted). It
   presses the AI's side (both sides between two players) at the round's end, with no passive
   reaction pass: once that side is down to its last hero, a reinforcement — the Location's Doodles,
-  +3/+6/+9 levels, worth nothing — enters every **3** rounds on a countdown that never resets (normal
+  +3/+6/+9 levels, worth nothing — enters every **5** rounds (3 until 2026-12-04, per user direction) on a countdown that never resets (normal
   fights; a Guardian takes none); from round **20** of a phase every hero of it on the field is
   inked ATK▲ INT▲ a round; and at round **40** of a phase the fight is closed on VGC's game-timer
   rule — more heroes standing, then the higher share of HP, then the side it presses. The 40 and

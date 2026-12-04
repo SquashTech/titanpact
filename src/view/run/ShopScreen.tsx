@@ -3,6 +3,8 @@ import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import { equipment } from '../../data/equipment';
 import type { HeroDefinition } from '../../engine/content';
+import { SHOP_COPIES } from '../../run/copies';
+import { PACK_SPLIT } from '../../run/packs';
 import { canAfford, rerollPrice, warePrice, type ShopStock, type ShopWare } from '../../run/shop';
 import type { RosterEntry, RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
@@ -13,7 +15,7 @@ import { HeroPickCard } from '../shared/HeroPickCard';
 import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { NodeMotes } from '../shared/NodeStage';
 import { PlateButton } from '../shared/PlateButton';
-import { copyCta, shownEntry } from './CopyScreens';
+import { asPages, copyCta, shownEntry } from './CopyScreens';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 import { RosterPeek } from './RosterPeek';
 import './shop.css';
@@ -77,7 +79,7 @@ export function ShopScreen({ run, stock, onBuy, onReroll, onLeave }: Props) {
           const hero = rosterHeroes[ware.heroId];
           if (!hero) return <SoldSlot key={slot} tall />;
           const entry = shownEntry(run, hero, hero.moveIds);
-          const { cta, merge } = copyCta(run, hero.id, 1);
+          const { cta, merge } = copyCta(run, hero.id, SHOP_COPIES);
           const price = warePrice(ware);
           return (
             <div key={slot} className={`shop-ware${canAfford(run, price) ? '' : ' is-dear'}`}>
@@ -85,7 +87,8 @@ export function ShopScreen({ run, stock, onBuy, onReroll, onLeave }: Props) {
                 hero={hero}
                 entry={entry}
                 cta={cta}
-                copyGain={1}
+                copyGain={asPages(run, hero.id, SHOP_COPIES) ? 0 : SHOP_COPIES}
+                copyCount={SHOP_COPIES}
                 ctaClassName={merge ? 'is-merge' : undefined}
                 className={merge ? 'is-merging' : undefined}
                 selected={selected === slot}
@@ -144,6 +147,17 @@ function SoldSlot({ tall }: { tall?: boolean }) {
 
 const PACK_NAMES: Record<'bookmark', string> = { bookmark: 'Roster Pack' };
 
+/** What a pack deals: the copies, hero by hero (run/packs.ts PACK_SPLIT). */
+function PackContents() {
+  return (
+    <span className="shop-good-sub shop-pack-split" aria-label={`${PACK_SPLIT.length} heroes: ${PACK_SPLIT.join(', ')} copies`}>
+      {PACK_SPLIT.map((n, i) => (
+        <b key={i}>×{n}</b>
+      ))}
+    </span>
+  );
+}
+
 function GoodFace({ ware, onInspect }: { ware: ShopWare; onInspect: (itemId: string) => void }) {
   if (ware.kind === 'item') {
     const item = equipment[ware.itemId];
@@ -178,6 +192,7 @@ function GoodFace({ ware, onInspect }: { ware: ShopWare; onInspect: (itemId: str
           <ElementGlyph type={ware.type} className="shop-pack-glyph" />
         </span>
         <span className="shop-good-name">{ware.type} Pack</span>
+        <PackContents />
       </>
     );
   }
@@ -188,6 +203,7 @@ function GoodFace({ ware, onInspect }: { ware: ShopWare; onInspect: (itemId: str
           <i className="shop-pack-ribbon" aria-hidden="true" />
         </span>
         <span className="shop-good-name">{PACK_NAMES.bookmark}</span>
+        <PackContents />
       </>
     );
   }
