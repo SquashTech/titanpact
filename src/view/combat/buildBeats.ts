@@ -467,6 +467,8 @@ export function buildBeats(
   // Events with no beat of their own ride along on the next beat that has one.
   let carry: CombatEvent[] = [];
   let i = 0;
+  // The line already told this round: the other Hand writing it too is no news.
+  let toldLine: string | null = null;
   // Who declared the move currently being narrated, held until an event that
   // can't belong to it comes through (ACTION_EVENTS below).
   let striker: string | undefined;
@@ -1131,7 +1133,7 @@ export function buildBeats(
           group = ++groupSeq;
           replacementGroup = e.outCombatantId ? null : group;
         }
-        if (cinematic) push([], 'The Titan rises', [], { cinematic, bannerFocusKind: 'ko' });
+        if (cinematic) push([], 'The Inkmaster takes up his pen', [], { cinematic, bannerFocusKind: 'ko' });
         if (entrance) {
           push([e], `${inName} takes the field!`, [], {
             bannerLead: entrance.lead,
@@ -1459,6 +1461,25 @@ export function buildBeats(
           [{ combatantId: e.combatantId, text: 'Immune', className: 'popup-status' }],
           { bannerLead: `${label} · ${name(e.holderCombatantId)}`, bannerFocus: `${status} refused`, bannerFocusKind: 'buff' }
         );
+        i++;
+        break;
+      }
+
+      case 'LineWritten': {
+        const told = `${e.round}:${e.line.label}`;
+        if (toldLine === told) {
+          carry.push(e);
+          i++;
+          break;
+        }
+        toldLine = told;
+        push([e], `The Inkmaster writes ${e.line.label}. His attacks are ${e.line.type} now.`, [], {
+          bannerLead: 'The Inkmaster writes',
+          bannerFocus: e.line.label,
+          bannerFocusKind: 'field',
+          bannerAccent: getTypeColor(e.line.type),
+          bannerMeta: `His attacks are ${e.line.type} now.`,
+        });
         i++;
         break;
       }

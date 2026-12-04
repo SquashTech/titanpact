@@ -17,10 +17,10 @@ import titanGateLeafRightArt from '../../../art/map-nodes/landmarks/titanGateLea
 // signpost boulder on the road, the Mentor, the Tutor and the Scribe are met at the
 // roadside (a fire, a practice post, a writing desk), the Camp is pitched by the road, the Academy a building you walk into,
 // the act's Guardian keeps a tower at the top of the road, and the finale is a
-// greater gate sealed with the Titan's own eye.
+// greater gate with the Inkmaster's ink behind it.
 
-/** The Titan's own red: the light behind the finale gate's doors. */
-export const TITAN_LIGHT = '#f247dc';
+/** The Inkmaster's ink: the light behind the finale gate's doors. */
+export const TITAN_LIGHT = '#9a6ae0';
 
 export type LandmarkKind = 'stone' | 'npc' | 'building' | 'tower' | 'titanGate';
 
@@ -134,7 +134,7 @@ export function MapLandmarkFace({
       );
     }
     case 'titanGate':
-      // The Titan's red pressing through the seam of the greater door, and nothing set on its face.
+      // Ink light pressing through the seam of the greater door, and nothing set on its face.
       if (quiet) return <img src={titanGateArt} className="map-landmark-art" alt="" draggable={false} />;
       return (
         <>

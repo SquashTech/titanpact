@@ -9,7 +9,6 @@ import { EQUIPMENT_DROP_CHANCE, LOOT_SOURCE, rarityWeightsFor } from '../../run/
 import { ENCOUNTER_XP_MULTIPLIER, encounterXpForAct, encounterXpKind } from '../../run/growth';
 import { mentorXpFor } from '../../run/mentor';
 import { HALLWAY_SIZE, championLevel, enemyLevelFor, type EncounterNodeKind } from '../../run/difficulty';
-import { SEAL_ACTS } from '../../run/state';
 import { HOARD_CHOICES, HOARD_TAKE, TREASURE_CHOICES } from '../../run/treasure';
 import { RECRUIT_TYPE_COUNT } from '../../run/recruitNode';
 import { PACK_COPIES } from '../../run/packs';
@@ -96,8 +95,8 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
       };
     case 'finale':
       return {
-        about: 'The Titan’s Herald, and what watches from behind it.',
-        facts: [{ glyph: 'enemy', label: 'The Herald', value: `Lv ${enemyLevelFor('finale', actNumber)}`, note: `${SEAL_ACTS} Doodles with it` }],
+        about: 'The Inkmaster’s own two Hands.',
+        facts: [{ glyph: 'enemy', label: 'His Hands', value: `Lv ${enemyLevelFor('finale', actNumber)}`, note: 'your chapters, written back' }],
         odds: null,
       };
     case 'shop':

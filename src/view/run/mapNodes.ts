@@ -30,7 +30,7 @@ export const NODE_NAMES: Record<MapNodeType, string> = {
   patronSeat: 'Pack',
   packReward: 'Pack',
   event: 'Event',
-  finale: 'The Titan',
+  finale: 'The Inkmaster',
 };
 
 // The word under a tile on the map: one short plain name, read at a glance. NODE_NAMES stays the
@@ -59,7 +59,7 @@ export const NODE_LABELS: Record<MapNodeType, string> = {
   patronSeat: 'Pack',
   packReward: 'Pack',
   event: 'Event',
-  finale: 'The Titan',
+  finale: 'The Inkmaster',
 };
 
 // Stat-reward colours match StatBars' STAT_COLORS. `battle` stays `--ally`,

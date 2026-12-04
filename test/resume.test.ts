@@ -5,7 +5,7 @@
 import * as assert from 'assert';
 import { test } from './harness';
 import { allCombatants } from '../src/data/content';
-import { CHAMPION_IDS, ENDBRINGER_ID, EYE_PHASES, finaleEnemies, titanEyes } from '../src/data/enemies';
+import { CHAMPION_IDS, ENDBRINGER_ID, EYE_IDS, titanEyes } from '../src/data/enemies';
 import { equipment } from '../src/data/equipment';
 import { runEvents } from '../src/data/events';
 import { fieldEffects } from '../src/data/fieldEffects';
@@ -140,9 +140,8 @@ test('resume: every resumable kind round trips, nested chains included', () => {
 
 test('resume: the finale party and every act a Guardian brings decode', () => {
   const run = sampleRun();
-  const seals = [1, 2, 3, 4].map((act) => ({ actNumber: act, locationId: 'wildsEdge', championId: 'manticore', level: 20, statGrants: {}, growthStatGrants: {} }));
-  const escorts = { spawnTypesFor: (locationId: string) => locations[locationId]?.spawnTypes ?? null, heraldLeads: true };
-  const parties: Encounter[] = [generateFinaleEncounter(seals, ENDBRINGER_ID, finaleEnemies, 7, { level: 30, mastery: 10 }, escorts, { phases: EYE_PHASES, pool: titanEyes })];
+  const lines = [{ type: 'Fire' as const, fieldEffectId: 'scorchedLand' as const, label: 'Molten Foundry' }];
+  const parties: Encounter[] = [generateFinaleEncounter(lines, titanEyes, EYE_IDS, 7, { level: 30, mastery: 10 })];
   for (let act = 1; act <= 4; act++) parties.push(generateEncounter('boss', act, heroes, { scaling: encounterScaling('boss', act), progression: progressionTable }));
   for (const encounter of parties) {
     const screen: RunScreen = {

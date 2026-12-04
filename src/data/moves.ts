@@ -4197,7 +4197,21 @@ export const moves: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'self',
   },
-  // --- The Inkmaster's Hands (docs/worlds.md §3.8; docs/titan-eyes.md §5; enemies.ts). In no pool. ---
+  // --- The Inkmaster's Hands (docs/the-last-page.md; enemies.ts). In no pool. ---
+  // Never cast as itself: each round it shows Mid and Late attacks of the line he last wrote.
+  inkwork: {
+    id: 'inkwork',
+    tier: 'late',
+    name: 'Inkwork',
+    type: 'Ink',
+    category: 'magical',
+    kind: 'buff',
+    manaCost: 0,
+    priority: 0,
+    target: 'self',
+    metamorphic: { inked: true },
+    permanent: true,
+  },
   // The telegraph. Priority so the mark is on the board before the player's actions resolve,
   // and visible for the whole of the next command phase.
   gaze: {

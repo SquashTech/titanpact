@@ -8,7 +8,7 @@
 
 import type { GrowthStatKey, HeroDefinition } from '../engine/content';
 import type { HeroLookup } from '../engine/state';
-import { HERALDS_STANDARD_ID, LAID_BARE_ID, WITHERING_GAZE_FALLS_ID, WITHERING_GAZE_RETURNS_ID } from './passives';
+import { HERALDS_STANDARD_ID, LAID_BARE_ID, WRITES_AGAIN_ID, WRITES_THE_LINE_ID } from './passives';
 import type { GrowthGrade } from '../run/growth';
 
 /**
@@ -228,27 +228,21 @@ export const enemies: Record<string, HeroDefinition> = {
 };
 
 /**
- * The true final boss (docs/titan-eyes.md): the Titan's two Eyes, keyed by `EYE_IDS` and held
- * apart from `enemies` so nothing that draws from the champion pool can reach them. Mono-Ink,
- * as the Inkmaster's own pieces are (docs/doodles.md §4). One pair, one phase, behind
- * the Herald in the same fight (§10; the wide pair of phase 2 came out on 2026-09-18 with the
- * revive that made a third phase survivable). Attack 40 on both is the dump stat — nothing they do
- * is physical.
- *
- * The Left Eye hurts (Archon Blast, Erode beside the gaze); the Right Eye holds (Forgotten Curse,
- * Lidded). Speed 92/82: the fastest hero is 90. The lines are §4's with HP ×1.5 (§10), so the pair
- * last longer; the Int cut of §10 was undone in §10.7. Every number is a first pass for the sim.
+ * The finale (docs/the-last-page.md): the Inkmaster's two Hands, the whole fight. Keyed by EYE_IDS
+ * (the ids are the Eyes' they replaced) and held apart from the champion pool.
+ * Mono-Ink. Inkwork is their attack: faces of the line he last wrote, so their damage changes
+ * type every few rounds. The Left Hand marks and strikes; the Right Hand shields and chips.
  */
-/** Every Eye lays bare the other side's raised stats as it opens, and sets Withering Gaze then and every third round (docs/titan-eyes.md §10). */
-const TITAN_EYE_PASSIVES: readonly string[] = [LAID_BARE_ID, WITHERING_GAZE_FALLS_ID, WITHERING_GAZE_RETURNS_ID];
+/** Red Pen as they rise, the first line, and the next every third round. */
+const TITAN_EYE_PASSIVES: readonly string[] = [LAID_BARE_ID, WRITES_THE_LINE_ID, WRITES_AGAIN_ID];
 
 export const titanEyes: Record<string, HeroDefinition> = {
   leftEye: {
     id: 'leftEye',
     name: 'Left Hand',
     types: ['Ink'],
-    baseStats: { hp: 1620, attack: 40, defense: 105, intelligence: 135, wisdom: 105, speed: 92, manaPool: 220, mpRegen: 28 },
-    moveIds: ['gaze', 'regard', 'archonBlast', 'erode'],
+    baseStats: { hp: 2430, attack: 270, defense: 105, intelligence: 270, wisdom: 105, speed: 92, manaPool: 220, mpRegen: 28 },
+    moveIds: ['inkwork', 'gaze', 'regard'],
     passiveIds: TITAN_EYE_PASSIVES,
     growthGrades: CHAMPION_GRADES,
   },
@@ -256,8 +250,8 @@ export const titanEyes: Record<string, HeroDefinition> = {
     id: 'rightEye',
     name: 'Right Hand',
     types: ['Ink'],
-    baseStats: { hp: 1890, attack: 40, defense: 125, intelligence: 105, wisdom: 125, speed: 82, manaPool: 220, mpRegen: 28 },
-    moveIds: ['gaze', 'regard', 'forgottenCurse', 'lidded'],
+    baseStats: { hp: 2835, attack: 210, defense: 125, intelligence: 210, wisdom: 125, speed: 82, manaPool: 220, mpRegen: 28 },
+    moveIds: ['inkwork', 'lidded'],
     passiveIds: TITAN_EYE_PASSIVES,
     growthGrades: CHAMPION_GRADES,
   },

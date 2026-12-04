@@ -1,6 +1,6 @@
 // Combat state — the COMBAT tier only (docs/architecture.md "State shapes"). Run and meta state are separate tiers.
 
-import type { ActiveItem, FieldEffectDefinition, FieldEffectId, HeroDefinition, MoveDefinition, MoveTier, PassiveDefinition, PassiveId, StatKey, StatusId, TargetMode, TypeId } from './content';
+import type { ActiveItem, FieldEffectDefinition, FieldEffectId, HeroDefinition, InkLine, MoveDefinition, MoveTier, PassiveDefinition, PassiveId, StatKey, StatusId, TargetMode, TypeId } from './content';
 import { nextRange, type RngState } from './rng/seededRng';
 
 export type Side = 'A' | 'B';
@@ -36,6 +36,10 @@ export type StatModifiers = Partial<Record<StatKey, number>>;
 
 export interface Combatant {
   combatantId: string;
+  /** The lines this combatant writes (PassiveEffect 'writeLine'), stamped at fight build; how many it has written, and the type the last one inked. */
+  inkLines?: readonly InkLine[];
+  linesWritten?: number;
+  inkType?: TypeId;
   heroId: string;
   side: Side;
   currentHp: number;
@@ -447,7 +451,7 @@ export function faceLockFor(combatant: Combatant, move: MoveDefinition, moves: R
   for (const id of kit) {
     const rule = moves[id]?.metamorphic;
     if (typeof rule !== 'object' || !rule.locksOnCast || combatant.lockedFaces?.[id]) continue;
-    if (move.tags?.includes(rule.poolTag)) return id;
+    if (rule.poolTag && move.tags?.includes(rule.poolTag)) return id;
   }
   return null;
 }

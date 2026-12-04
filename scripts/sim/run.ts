@@ -12,7 +12,8 @@ import { equipment } from '../../src/data/equipment';
 import { relics, guardianBannersFor } from '../../src/data/relics';
 import { runEvents } from '../../src/data/events';
 import { progressionTable } from '../../src/data/progression';
-import { enemies, finaleEnemies, ENDBRINGER_ID, titanEyes, EYE_PHASES } from '../../src/data/enemies';
+import { enemies, titanEyes, EYE_IDS } from '../../src/data/enemies';
+import { inkLinesFor } from '../../src/run/lastPage';
 import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter } from '../../src/run/encounters';
 import { TYPES } from '../../src/data/typechart';
 import { grantPages, pagesForFight } from '../../src/run/pages';
@@ -38,7 +39,7 @@ import { generateMap, type MapNode, type MapNodeType } from '../../src/run/map';
 import { generateStarterOptions, STARTER_PICK_COUNT } from '../../src/run/draft';
 import { actOneLocationFor, locationForAct, locationPool, seatNextLocation } from '../../src/run/locations';
 import { locations } from '../../src/data/locations';
-import { championLoadoutFor, encounterScaling } from '../../src/run/difficulty';
+import { encounterScaling } from '../../src/run/difficulty';
 import { MAX_XP, MVP_XP_SHARE, encounterXpKind, grantEncounterLevels, grantXp, levelOf, MAX_LEVEL, xpForEncounter } from '../../src/run/growth';
 import { libraryRows } from '../../src/run/deck';
 import { generateFinaleEncounter, type Encounter, type EncounterNodeType } from '../../src/run/enemyGen';
@@ -506,22 +507,9 @@ function resolveEncounterNode(
   let workingRun = run;
 
   if (mapNodeType === 'finale') {
-    // The shipped finale (App.tsx): the Herald leading Late spawn, the Eyes a phase a pair behind
-    // them (docs/titan-eyes.md §10). SIM_FINALE=guardians replays the unsealed-Guardian shape it
-    // replaced, SIM_FINALE=spawnLast the spawn with the Herald entering last.
-    const finaleEscorts =
-      process.env.SIM_FINALE === 'guardians'
-        ? undefined
-        : { spawnTypesFor: (locationId: string) => locations[locationId]?.spawnTypes ?? null, heraldLeads: process.env.SIM_FINALE !== 'spawnLast', heraldLoadout: championLoadoutFor('finale', TOTAL_ACTS) };
-    encounter = generateFinaleEncounter(
-      run.brokenSeals,
-      location.guardianFinalEnemyId ?? ENDBRINGER_ID,
-      finaleEnemies,
-      encounterSeedFor(run.map!, node.id),
-      encounterScaling('finale', TOTAL_ACTS),
-      finaleEscorts,
-      { phases: EYE_PHASES, pool: titanEyes }
-    );
+    // The shipped finale (App.tsx): the Inkmaster's two Hands, writing the run's chapters back at it.
+    const lines = inkLinesFor(run.brokenSeals, enemies, (id) => locations[id]?.name);
+    encounter = generateFinaleEncounter(lines, titanEyes, EYE_IDS, encounterSeedFor(run.map!, node.id), encounterScaling('finale', TOTAL_ACTS));
     squadSize = ROSTER_CAP;
   } else {
     // The same deterministic draw the game makes (run/encounters.ts): seeded off the map, so the

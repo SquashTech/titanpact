@@ -3,7 +3,7 @@
 // its pips read off the act, its kit walked off its schedule. The level comes from the caller
 // (difficulty.ts ActScaling) — never derived here.
 
-import type { MoveTier, PassiveId, StatKey, TypeId } from '../engine/content';
+import type { InkLine, MoveTier, PassiveId, StatKey, TypeId } from '../engine/content';
 import type { HeroLookup } from '../engine/state';
 import { createRng, nextFloat, type RngState } from '../engine/rng/seededRng';
 import type { BrokenSeal, RunState, RosterEntry } from './state';
@@ -396,121 +396,28 @@ export function appendFinalEnemy(
   return { run, squad: { ...encounter.squad, benchIds: [...encounter.squad.benchIds, enemyId] } };
 }
 
-/**
- * The finale (docs/run-loop.md §4): the five broken seals in the order they were broken,
- * then the Endbringer. Every champion is rebuilt verbatim from the snapshot taken when the
- * player beat it — level and growth alike — so the fight escalates across itself. Only the
- * Endbringer's own growth is rolled, at `seed`.
- *
- * The champions field UNSEALED (`unsealedIdFor`): the Ancient half was the seal, and the
- * player already took it (docs/lore.md §6).
- */
-/**
- * The Herald's company, when it is the seals' mortals rather than their Guardians: one Late spawn
- * per broken seal, drawn from that seal's Location lines, at the finale's level and every pip.
- * `heraldLeads` puts the Herald on the field from the first round beside the first of them;
- * otherwise it enters last from the bench, as a Guardian does.
- */
-export interface FinaleEscortOptions {
-  spawnTypesFor: (locationId: string) => readonly TypeId[] | null;
-  heraldLeads?: boolean;
-  /** What the Herald arrives holding (difficulty.ts championLoadoutFor), an item of a type its company fields; omitted = bare. */
-  heraldLoadout?: EnemyLoadout;
-}
-
-/**
- * The Titan's Eyes behind the Herald (docs/titan-eyes.md §10): `ids` is phase after phase, two an
- * inner list — the half-lidded pair, then the wide pair — each entering only once everything before
- * it is down (Squad.reserves). Grown to the finale's level through their E grades: the level is a
- * formality, the line is the number.
- */
-export interface FinaleEyesOptions {
-  phases: readonly (readonly string[])[];
-  pool: HeroLookup;
-}
-
-/** The roster cap is the player's rule (state.ts addRosterEntry); the finale's side is sized by its phases — ten bodies, one fight. */
+/** The roster cap is the player's rule (state.ts addRosterEntry); the finale's side is the Hands. */
 function addFinaleEntry(run: RunState, entry: RosterEntry): RunState {
   if (run.roster.some((r) => r.rosterId === entry.rosterId)) throw new Error(`rosterId ${entry.rosterId} already exists on the roster`);
   return { ...run, roster: [...run.roster, entry] };
 }
 
-export function generateFinaleEncounter(
-  brokenSeals: readonly BrokenSeal[],
-  endbringerId: string,
-  enemyPool: HeroLookup,
-  seed: number,
-  endbringerScaling: ActScaling = NO_SCALING,
-  escorts?: FinaleEscortOptions,
-  eyes?: FinaleEyesOptions
-): Encounter {
-  const ordered = [...brokenSeals].sort((a, b) => a.actNumber - b.actNumber);
-
+/**
+ * The finale (docs/the-last-page.md): the Inkmaster's two Hands, side by side from the first round,
+ * each carrying `lines` — the run's chapters, which they write back at it. Every pip.
+ */
+export function generateFinaleEncounter(lines: readonly InkLine[], hands: HeroLookup, handIds: readonly string[], seed: number, scaling: ActScaling = NO_SCALING): Encounter {
   let run = createRunState();
-  const orderedIds: string[] = [];
-  const companyTypes = new Set<TypeId>();
   let rng = createRng(seed);
-  if (escorts) {
-    const seen = new Map<string, number>();
-    for (const seal of ordered) {
-      const pool = spawnPool(escorts.spawnTypesFor(seal.locationId), 'late');
-      const { picked, nextState } = drawSpawn(rng, pool, 1);
-      rng = nextState;
-      const heroId = picked[0];
-      if (!heroId) continue;
-      const n = (seen.get(heroId) ?? 0) + 1;
-      seen.set(heroId, n);
-      const rosterId = n === 1 ? heroId : `${heroId}-${n}`;
-      const { entry, nextState: afterGrowth } = growTo(createRosterEntry(rosterId, heroId, pool[heroId].moveIds), pool[heroId], endbringerScaling.level, rng);
-      rng = afterGrowth;
-      for (const type of pool[heroId].types) companyTypes.add(type);
-      run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP, copies: MAX_COPIES });
-      orderedIds.push(rosterId);
-    }
-  } else {
-    for (const seal of ordered) {
-      const unsealedId = unsealedIdFor(seal.championId);
-      const definition = enemyPool[unsealedId];
-      if (!definition || run.roster.some((r) => r.rosterId === unsealedId)) continue;
-      const entry = createRosterEntry(unsealedId, unsealedId, definition.moveIds);
-      run = addFinaleEntry(run, { ...entry, xp: xpForLevel(seal.level), mastery: MASTERY_CAP, copies: MAX_COPIES, evolutionStatGrants: seal.statGrants, growthStatGrants: seal.growthStatGrants });
-      orderedIds.push(unsealedId);
-    }
+  for (const id of handIds) {
+    const definition = hands[id];
+    if (!definition) continue;
+    const { entry, nextState } = growTo(createRosterEntry(id, id, definition.moveIds), definition, scaling.level, rng);
+    rng = nextState;
+    run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP, copies: MAX_COPIES, inkLines: lines });
   }
-
-  const endbringer = enemyPool[endbringerId];
-  if (endbringer) {
-    const { entry: grown, nextState } = growTo(createRosterEntry(endbringerId, endbringerId, endbringer.moveIds), endbringer, endbringerScaling.level, rng);
-    const { entry, nextState: afterLoadout } = applyLoadout(grown, endbringer, escorts?.heraldLoadout, nextState, [...companyTypes]);
-    rng = afterLoadout;
-    run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP, copies: MAX_COPIES });
-    if (escorts?.heraldLeads) orderedIds.unshift(endbringerId);
-    else orderedIds.push(endbringerId);
-  }
-
-  // The Eyes, a phase a pair, behind everything the Herald walks with.
-  const reserves: string[][] = [];
-  for (const phase of eyes?.phases ?? []) {
-    const ids: string[] = [];
-    for (const id of phase) {
-      const definition = eyes!.pool[id];
-      if (!definition || run.roster.some((r) => r.rosterId === id)) continue;
-      const { entry, nextState } = growTo(createRosterEntry(id, id, definition.moveIds), definition, endbringerScaling.level, rng);
-      rng = nextState;
-      run = addFinaleEntry(run, { ...entry, mastery: MASTERY_CAP, copies: MAX_COPIES });
-      ids.push(id);
-    }
-    if (ids.length > 0) reserves.push(ids);
-  }
-
-  // Built by hand rather than through pickSquad: bench ORDER is the design here, and
-  // pickSquad's job is validating a player's pick against a required size.
-  const squad: Squad = {
-    activeIds: [orderedIds[0] ?? null, orderedIds[1] ?? null],
-    benchIds: orderedIds.slice(2),
-    ...(reserves.length > 0 ? { reserves } : {}),
-  };
-  return { run, squad };
+  const ids = run.roster.map((entry) => entry.rosterId);
+  return { run, squad: { activeIds: [ids[0] ?? null, ids[1] ?? null], benchIds: ids.slice(2) } };
 }
 
 export interface SpawnEncounterOptions {

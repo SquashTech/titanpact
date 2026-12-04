@@ -1,7 +1,7 @@
 // Run-tier state (docs/architecture.md "State shapes (three tiers)"). Combat
 // state is built FROM this (buildCombatState.ts) and never writes back.
 
-import type { PassiveId, StatKey, StatusId, TypeId } from '../engine/content';
+import type { InkLine, PassiveId, StatKey, StatusId, TypeId } from '../engine/content';
 import type { EquipmentLoadout } from './equipment';
 import { createEmptyLoadout } from './equipment';
 import type { RunMap } from './map';
@@ -24,6 +24,8 @@ export const FINALE_ACT = TOTAL_ACTS;
 
 export interface RosterEntry {
   rosterId: string;
+  /** The Inkmaster's Hands only (docs/the-last-page.md): the lines they write, one a chapter of the run. */
+  inkLines?: readonly InkLine[];
   heroId: string;
   equipment: EquipmentLoadout;
   /** Starts as a copy of HeroDefinition.moveIds; grows via progression.ts. */

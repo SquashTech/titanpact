@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { playSfx } from '../../audio/sfx';
-import { ENDBRINGER_ID, LEFT_EYE_ID, RIGHT_EYE_ID } from '../../data/enemies';
+import { LEFT_EYE_ID, RIGHT_EYE_ID } from '../../data/enemies';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import bookArt from '../../../art/inkmaster/book.png';
@@ -10,8 +10,8 @@ interface Props {
   onDone: () => void;
 }
 
-/** The Herald, alone in the dark: hit, and going out (ms). */
-const FALL_MS = 2000;
+/** Black, before the book (ms). */
+const FALL_MS = 500;
 /** The Inkmaster's book coming up out of the black, the blot spreading on its page (ms). */
 const STIR_MS = 1100;
 /** His two Hands rising out of the ink (ms). */
@@ -30,10 +30,9 @@ const DONE_AT = FADE_AT + FADE_MS;
 type RisePhase = 'fall' | 'stir' | 'rise' | 'settle' | 'fade';
 
 /**
- * The Herald falls and the Inkmaster takes up his pen (docs/worlds.md §3.8), played over the field
- * by FightScreen on the first Hand's arrival. The Herald goes dark; his book opens out of the black
- * with a blot spreading on the page, and his two Hands rise out of the ink. His face stays hidden
- * until the end (TitanBoundScreen).
+ * The Inkmaster takes up his pen (docs/the-last-page.md), before the finale: his book opens out of
+ * the black with a blot spreading on the page, and his two Hands rise out of the ink. His face stays
+ * hidden until the end (TitanBoundScreen).
  */
 export function TitanRiseScreen({ onDone }: Props) {
   const [phase, setPhase] = useState<RisePhase>('fall');
@@ -69,10 +68,6 @@ export function TitanRiseScreen({ onDone }: Props) {
   return (
     // Tap-anywhere skips, as the cold open does; there is nothing on this screen to label.
     <div className={`titan-rise ink-rise is-${phase}`} onClick={onDone}>
-      <div className="titan-rise-herald" aria-hidden="true">
-        <HeroPortrait heroId={ENDBRINGER_ID} className="titan-rise-herald-figure" pose="hurt" />
-      </div>
-
       <div className="ink-rise-stage" aria-hidden="true">
         <img className="ink-book" src={bookArt} alt="" draggable={false} />
         <div className="ink-rise-hand is-left">
@@ -84,7 +79,7 @@ export function TitanRiseScreen({ onDone }: Props) {
       </div>
 
       <div className="titan-rise-caption">
-        <div className="titan-rise-eyebrow">The Herald has fallen</div>
+        <div className="titan-rise-eyebrow">The last page</div>
         <h2 className="titan-rise-title">The Inkmaster takes up his pen</h2>
       </div>
 

@@ -325,6 +325,11 @@ don't silently override it.
 > **FIVE CHAPTERS of three fights** (`docs/chapters.md`, 2026-12-03, per user direction): Doodles →
 > reward → hero fight → packs → Shop → Guardian, `SEAL_ACTS` = 5, par 6/11/16/20/24, 16 fights a run.
 > Wherever a line below says four acts, five fights an act or par 8/14/19/24, read this.
+> **The finale is THE LAST PAGE** (`docs/the-last-page.md`, 2026-12-04, per user direction): the
+> Inkmaster's two Hands alone, no Herald, no company, no second phase. As they rise and every third
+> round, he writes the next chapter the run crossed: its Guardian's type inks the Hands' attacks
+> (Inkwork, two faces a round) and sets that type's field. Wherever a line below says the Herald,
+> its ward, the Eyes as a phase, Withering Gaze or the Threshold, read this.
 
 > **The Guild Hall and gold are DECIDED OUT, PHASES 1–4 IN: `docs/guild-hall-overhaul.md`** (2026-11-11,
 > per user direction). **Gold is deleted**; the Guild Hall becomes **the Camp**, one door of three

@@ -56,7 +56,7 @@ export const locations: Record<string, LocationDefinition> = {
   wildsEdge: {
     id: 'wildsEdge',
     name: "Wild's Edge",
-    omen: "It's a long road to the Titan. Our journey begins here.",
+    omen: "It's a long way to the last page. Our journey begins here.",
     spawnTypes: null,
     affinity: null,
     exclusiveHeroIds: [],
@@ -137,8 +137,8 @@ export const locations: Record<string, LocationDefinition> = {
   // `guardianFinalEnemyId` IS read: it is what the finale's bench ends on.
   theThreshold: {
     id: 'theThreshold',
-    name: 'The Threshold',
-    omen: 'Nothing leaks here. One thing waits.',
+    name: 'The Last Page',
+    omen: 'The ink is still wet. Someone is still writing.',
     spawnTypes: [],
     affinity: ['Ink'],
     exclusiveHeroIds: [],

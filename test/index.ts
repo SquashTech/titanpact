@@ -52,6 +52,7 @@ import './runProgress.test';
 import './locations.test';
 import './manticore.test';
 import './titanEyes.test';
+import './lastPage.test';
 import './entrances.test';
 import './beats.test';
 import './moveFx.test';

@@ -28,10 +28,10 @@ const DRAMATIC_ENTRANCES: Readonly<Record<string, DramaticEntrance>> = {
   [SPHINX_ID]: { lead: 'The riddle stands up', meta: 'It has been waiting for you to get it wrong.' },
   [ROC_ID]: { lead: 'The sky folds its wings', meta: 'The thunder was never the storm.' },
   [WENDIGO_ID]: { lead: 'Something comes over the ice', meta: 'It is thinner than the cold should allow.' },
-  [ENDBRINGER_ID]: { lead: 'Sent against the seal', meta: 'It was never in a hurry.' },
-  // The Titan's Eyes (docs/titan-eyes.md §2, §10): the pair open, wide, as the Herald falls.
-  [LEFT_EYE_ID]: { lead: 'The Titan looks down', meta: 'One eye fixes on the field.' },
-  [RIGHT_EYE_ID]: { lead: 'The other eye opens', meta: 'Nowhere to look but away.' },
+  [ENDBRINGER_ID]: { lead: 'The last page turns', meta: 'It was never in a hurry.' },
+  // The Inkmaster's Hands, rising off the page as the Herald falls (docs/titan-eyes.md §10).
+  [LEFT_EYE_ID]: { lead: 'A hand reaches out of the page', meta: 'The glove drips ink.' },
+  [RIGHT_EYE_ID]: { lead: 'The other hand opens', meta: 'Nowhere to hide on a blank page.' },
 };
 
 /**
@@ -41,9 +41,7 @@ const DRAMATIC_ENTRANCES: Readonly<Record<string, DramaticEntrance>> = {
  */
 export type CinematicEntrance = 'titanRise';
 
-const CINEMATIC_ENTRANCES: Readonly<Record<string, CinematicEntrance>> = {
-  [LEFT_EYE_ID]: 'titanRise',
-};
+const CINEMATIC_ENTRANCES: Readonly<Record<string, CinematicEntrance>> = {};
 
 export function cinematicEntranceFor(heroId: string | undefined): CinematicEntrance | null {
   return heroId === undefined ? null : CINEMATIC_ENTRANCES[heroId] ?? null;

@@ -22,7 +22,7 @@ import { resolveTypeMult } from '../src/engine/damage/typeMult';
 
 const config = { typeChart, heroes: allCombatants, moves, statuses, passives, fieldEffects, benchHpRegenFlat: 5 };
 
-const EYE_MOVES = new Set(['gaze', 'regard', 'lidded']);
+const EYE_MOVES = new Set(['gaze', 'regard', 'lidded', 'inkwork']);
 // The Scribbles' own Ink moves (data/doodles.ts) are outside the old Ancient slate.
 const SCRIBBLE_MOVES = new Set(Object.values(require('../src/data/doodles').doodles as Record<string, { moveIds: readonly string[]; types: readonly string[] }>).filter((d) => d.types.includes('Ink')).flatMap((d) => d.moveIds));
 const ancient = () => Object.values(moves).filter((m) => m.type === 'Ink' && !SCRIBBLE_MOVES.has(m.id));
@@ -57,7 +57,7 @@ const heraldFixture = (seed: number) =>
 
 test('ancient: the slate is eleven moves plus the Eyes’ three, every one tiered and Ancient-typed, three of the hits physical', () => {
   assert.strictEqual(slate().length, 11);
-  assert.strictEqual(ancient().length, 14);
+  assert.strictEqual(ancient().length, 15);
   for (const m of ancient()) assert.ok(m.tier, `${m.id} carries no tier`);
   // An all-magical enemy type would make Defense worthless in every Guardian fight and the finale.
   const physical = ancient().filter((m) => m.category === 'physical').map((m) => m.id).sort();

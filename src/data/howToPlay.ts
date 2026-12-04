@@ -282,7 +282,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Ink',
     RUN,
     ['type:Ink'],
-    '- The *Inkmaster*’s own pieces are *Ink*: his Herald and his Hands.\n- An Ink move hits every other type *super effectively* (2×).',
+    '- The *Inkmaster*’s own pieces are *Ink*: his Hands.\n- An Ink move hits every other type *super effectively* (2×).',
     'Every type hits Ink at normal strength (1×), so no matchup protects you from it.'
   ),
   page('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick *two* of *four* of the rarest items, and a seat for each.'),

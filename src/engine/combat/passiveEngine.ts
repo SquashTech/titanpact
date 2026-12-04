@@ -184,6 +184,22 @@ function resolveMagnitude(magnitude: number | PassiveAmount | undefined, context
   return resolveAmount(magnitude, context, targetMaxHp);
 }
 
+function writeLine(state: CombatState, round: number, ownerId: string, fieldEffectDefs: Record<string, FieldEffectDefinition>): { state: CombatState; events: CombatEvent[] } {
+  const owner = state.combatants[ownerId];
+  const lines = owner?.inkLines;
+  if (!owner || !lines || lines.length === 0) return { state, events: [] };
+  const written = owner.linesWritten ?? 0;
+  const line = lines[written % lines.length];
+  let next: CombatState = { ...state, combatants: { ...state.combatants, [ownerId]: { ...owner, linesWritten: written + 1, inkType: line.type } } };
+  const events: CombatEvent[] = [{ type: 'LineWritten', round, combatantId: ownerId, line }];
+  if (line.fieldEffectId && fieldEffectDefs[line.fieldEffectId]) {
+    const set = setFieldEffect(next, round, line.fieldEffectId);
+    next = set.state;
+    events.push(...set.events);
+  }
+  return { state: next, events };
+}
+
 function resolveEffect(
   state: CombatState,
   round: number,
@@ -204,6 +220,7 @@ function resolveEffect(
     if (!fieldEffectDefs[effect.fieldEffectId]) return { state, events: [], touched: [] };
     return { ...setFieldEffect(state, round, effect.fieldEffectId), touched: [] };
   }
+  if (effect.kind === 'writeLine') return { ...writeLine(state, round, ownerId, fieldEffectDefs), touched: [] };
 
 
   // A group target resolves once per member in slot order, threading state through.
@@ -304,7 +321,7 @@ function resolveEffectOn(
   ownerId: string,
   targetId: string,
   target: Combatant,
-  effect: Exclude<PassiveEffect, { kind: 'setFieldEffect' }>,
+  effect: Exclude<PassiveEffect, { kind: 'setFieldEffect' } | { kind: 'writeLine' }>,
   context: TriggerContext,
   /** The active field, for a Renew a passive grants (its on-landing heal reads Verdant Earth). */
   fieldEffect?: FieldEffectDefinition,

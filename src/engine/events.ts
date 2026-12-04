@@ -2,7 +2,7 @@
 // One event = one thing that happened (DamageDealt and Fainted are always separate, even on a lethal hit).
 
 import type { Combatant, Side, DamageCategory } from './state';
-import type { FieldEffectId, PassiveId, SelfHpCost, StatusId, StatusRemovalReason, TypeId } from './content';
+import type { FieldEffectId, InkLine, PassiveId, SelfHpCost, StatusId, StatusRemovalReason, TypeId } from './content';
 
 interface BaseEvent {
   round: number;
@@ -353,6 +353,13 @@ export interface FieldEffectSetEvent extends BaseEvent {
   previousFieldEffectId: FieldEffectId | null;
 }
 
+/** The Inkmaster wrote a line (PassiveEffect 'writeLine'): the writer's attacks take its type; a FieldEffectSet follows when the line carries a field. */
+export interface LineWrittenEvent extends BaseEvent {
+  type: 'LineWritten';
+  combatantId: string;
+  line: InkLine;
+}
+
 /** The active Field Effect's countdown ticked but did not reach 0. */
 export interface FieldEffectTickedEvent extends BaseEvent {
   type: 'FieldEffectTicked';
@@ -442,6 +449,7 @@ export type CombatEvent =
   | ManaGrantedEvent
   | ManaRegenTickedEvent
   | FieldEffectSetEvent
+  | LineWrittenEvent
   | FieldEffectTickedEvent
   | FieldEffectExpiredEvent
   | FieldEffectDrainedEvent

@@ -58,8 +58,9 @@ export function kitForRound(
       const open = combatant?.openTiers;
       pool = pool.filter((faceId) => {
         const face = moves[faceId];
+        if (rule.inked) return face?.kind === 'damage' && face.type === combatant?.inkType && (face.tier === 'mid' || face.tier === 'late');
         if (rule.faceIds && !rule.faceIds.includes(faceId)) return false;
-        return !!face?.tags?.includes(rule.poolTag) && (rule.anyTier || !open || open.includes(face.tier ?? 'early'));
+        return !!rule.poolTag && !!face?.tags?.includes(rule.poolTag) && (rule.anyTier || !open || open.includes(face.tier ?? 'early'));
       });
     }
     return resolveMetamorphicFaces(state, combatantId, pool, faceCount);

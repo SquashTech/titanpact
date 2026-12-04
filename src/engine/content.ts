@@ -320,7 +320,16 @@ export type PassiveEffect =
    */
   | { kind: 'restoreCharge'; target: PassiveEffectTarget; amount: number | 'all'; triggeringMove?: true; moveTag?: MoveTag }
   /** Global — no `target`. */
-  | { kind: 'setFieldEffect'; fieldEffectId: FieldEffectId };
+  | { kind: 'setFieldEffect'; fieldEffectId: FieldEffectId }
+  /** The owner's next ink line (Combatant.inkLines, in order, round and round): its type inks the owner's attacks, its field is set. Global — no `target`. */
+  | { kind: 'writeLine' };
+
+/** A line the Inkmaster writes (docs/the-last-page.md): a chapter's type, its field if it has one, and what the banner calls it. */
+export interface InkLine {
+  type: TypeId;
+  fieldEffectId?: FieldEffectId;
+  label: string;
+}
 
 /** Damage-pipeline modifier from the attacker's own passives, evaluated per hit against { moveType }. */
 export interface PassiveDamageModifier {
@@ -510,7 +519,10 @@ export type MoveTag = 'arrow' | 'guard' | 'slice';
  * slot for the rest of the fight (Combatant.lockedFaces). Motley's Trick is the bare `true`.
  */
 export interface MetamorphicRule {
-  poolTag: MoveTag;
+  /** Faces only from moves carrying this tag; omitted with `inked`. */
+  poolTag?: MoveTag;
+  /** Faces only from Mid and Late attacks of the holder's ink type (Combatant.inkType); none before a line is written. */
+  inked?: true;
   locksOnCast?: true;
   /** Faces only from these ids (Kata: the eight elemental Slices), each still carrying `poolTag`. */
   faceIds?: readonly string[];

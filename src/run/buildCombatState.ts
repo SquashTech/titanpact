@@ -73,6 +73,7 @@ function placeEntry(
     ...(entry.blessed ? { blessed: true } : {}),
     ...(entry.permanentPassiveGains ? { permanentStatPrior: entry.permanentPassiveGains } : {}),
     ...(turnedCurse(entry) ? { typeOverride: turnedCurse(entry)!.types } : {}),
+    ...(entry.inkLines ? { inkLines: entry.inkLines } : {}),
     ...(formPathId ? { formPathId } : {}),
     ...quiverStamp(entry, hero),
     ...(holdsMixedKit(entry, hero) ? { mixedKit: true as const } : {}),

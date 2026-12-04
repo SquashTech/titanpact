@@ -48,7 +48,7 @@ function pathName(hero: RunRecordHero): string | null {
 function RunHistoryRow({ record }: { record: RunRecord }) {
   const [open, setOpen] = useState(false);
   const place = record.locationId ? locations[record.locationId] : null;
-  const where = record.actReached > SEAL_ACTS ? "The Titan's Eyes" : place?.name ?? null;
+  const where = record.actReached > SEAL_ACTS ? "The Inkmaster's Hands" : place?.name ?? null;
   const facts = [
     where,
     record.durationMs !== null ? formatPlaytime(record.durationMs) : null,

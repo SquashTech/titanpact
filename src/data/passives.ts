@@ -2977,20 +2977,40 @@ export const eliteOpeningFieldPassiveFor: Record<string, string> = Object.fromEn
 // --- The Titan's pieces (HeroDefinition.passiveIds, docs/titan-eyes.md §10) ---
 //
 // Innate to the Herald and the Eyes, in no pool: a piece of the Titan is the only thing that ever
-// holds one. The Standard is the finale's shape — the company must fall before the Herald can be
-// touched — and the Gaze is the Eyes' clock, set as they open and returning every third round so a
-// field of the player's own buys one to three rounds and never the phase.
+// holds one. The Standard and the Ward hold a Guardian behind its company; the lines are the Hands'.
 export const HERALDS_STANDARD_ID = 'heraldsStandard';
 /** The Herald's ward on every Guardian in a Long Winter (docs/cycles.md §3, run/encounters.ts). */
 export const TITANS_WARD_ID = 'titansWard';
-export const WITHERING_GAZE_FALLS_ID = 'witheringGazeFalls';
-export const WITHERING_GAZE_RETURNS_ID = 'witheringGazeReturns';
 export const LAID_BARE_ID = 'laidBare';
-
-/** Every third round: the Gaze lasts five, so a player's field is overwritten inside it (never refreshed — re-setting the active field is a no-op). */
-export const WITHERING_GAZE_CADENCE = 3;
+/** The Hands' lines (docs/the-last-page.md): the first as they rise, another every `INK_LINE_CADENCE` rounds. */
+export const WRITES_THE_LINE_ID = 'writesTheLine';
+export const WRITES_AGAIN_ID = 'writesAgain';
+export const INK_LINE_CADENCE = 3;
 
 const titanPassives: Record<string, PassiveDefinition> = {
+  [WRITES_THE_LINE_ID]: {
+    id: WRITES_THE_LINE_ID,
+    name: 'Once Upon a Time',
+    description: 'Write the first line: a chapter you crossed. His attacks take its type, and its field is set.',
+    metamorphicFaces: 2,
+    reactive: {
+      hook: 'SwitchedIn',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'writeLine' },
+    },
+  },
+
+  [WRITES_AGAIN_ID]: {
+    id: WRITES_AGAIN_ID,
+    name: 'The Next Line',
+    description: 'Write the next chapter: his attacks take its type, and its field is set.',
+    reactive: {
+      hook: 'RoundEnded',
+      condition: { relativeTo: 'self', everyNRounds: INK_LINE_CADENCE },
+      effect: { kind: 'writeLine' },
+    },
+  },
+
   [TITANS_WARD_ID]: {
     id: TITANS_WARD_ID,
     name: "The Titan's Ward",
@@ -3003,17 +3023,6 @@ const titanPassives: Record<string, PassiveDefinition> = {
     description: 'While any of its company still stands, every move aimed at the Herald turns away and no affliction can touch it.',
     wardedWhileCompanyStands: true,
   },
-  [WITHERING_GAZE_FALLS_ID]: {
-    id: WITHERING_GAZE_FALLS_ID,
-    name: 'The Ink Spills',
-    description: 'Set Spilled Ink.',
-    reactive: {
-      hook: 'SwitchedIn',
-      condition: { relativeTo: 'self' },
-      effect: { kind: 'setFieldEffect', fieldEffectId: 'witheringGaze' },
-    },
-  },
-
   [LAID_BARE_ID]: {
     id: LAID_BARE_ID,
     name: 'Red Pen',
@@ -3022,17 +3031,6 @@ const titanPassives: Record<string, PassiveDefinition> = {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },
       effect: { kind: 'clearRaisedStages', target: 'everyEnemy' },
-    },
-  },
-
-  [WITHERING_GAZE_RETURNS_ID]: {
-    id: WITHERING_GAZE_RETURNS_ID,
-    name: 'The Ink Spills Again',
-    description: 'Set Spilled Ink again.',
-    reactive: {
-      hook: 'RoundEnded',
-      condition: { relativeTo: 'self', everyNRounds: WITHERING_GAZE_CADENCE },
-      effect: { kind: 'setFieldEffect', fieldEffectId: 'witheringGaze' },
     },
   },
 };

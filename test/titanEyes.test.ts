@@ -14,7 +14,7 @@ import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { ENDBRINGER_ID, EYE_IDS, EYE_PHASES, LEFT_EYE_ID, RIGHT_EYE_ID, finaleEnemies, isGuardianId, titanEyes, enemies } from '../src/data/enemies';
-import { HERALDS_STANDARD_ID, LAID_BARE_ID, WITHERING_GAZE_CADENCE, WITHERING_GAZE_FALLS_ID, WITHERING_GAZE_RETURNS_ID, boonPassives } from '../src/data/passives';
+import { HERALDS_STANDARD_ID, LAID_BARE_ID, boonPassives } from '../src/data/passives';
 import { WITHERING_GAZE_FRACTION } from '../src/data/fieldEffects';
 import { resolveRound } from '../src/engine/combat/resolveRound';
 import { applyStatus, selectableTargets } from '../src/engine/combat/statusEngine';
@@ -115,19 +115,18 @@ const down = (s: CombatState, id: string): CombatState => ({
 
 const aiCtx = { heroes: allCombatants, moves, statuses, typeChart, moveIdsFor: (id: string) => allCombatants[eyesFixture(1).combatants[id]?.heroId ?? id]?.moveIds ?? [] };
 
-test('titanEyes: two mono-Ancient definitions, held apart from the champion pool, one phase', () => {
+test('hands: two mono-Ink definitions, held apart from the champion pool, each with Inkwork', () => {
   assert.deepStrictEqual([...EYE_IDS], [LEFT_EYE_ID, RIGHT_EYE_ID]);
   for (const id of EYE_IDS) {
     const eye = titanEyes[id];
     assert.deepStrictEqual([...eye.types], ['Ink'], `${id} is not mono-Ancient`);
     assert.ok(!(id in enemies), `${id} leaked into the champion pool`);
     for (const moveId of eye.moveIds) assert.ok(moves[moveId], `${id} points at missing ${moveId}`);
-    assert.strictEqual(eye.baseStats.attack, 40, 'Attack is the dump stat');
+    assert.ok(eye.moveIds.includes('inkwork'), id);
   }
   const total = (id: string) => statBudgetTotal(titanEyes[id].baseStats, COMBAT_BUDGET_STATS);
   assert.ok(total(RIGHT_EYE_ID) > total(LEFT_EYE_ID), 'the one that holds carries the bigger body');
-  // The pair share the gaze and differ beside it.
-  for (const id of EYE_IDS) assert.ok(titanEyes[id].moveIds.includes('gaze') && titanEyes[id].moveIds.includes('regard'), id);
+  assert.ok(titanEyes[LEFT_EYE_ID].moveIds.includes('gaze') && titanEyes[LEFT_EYE_ID].moveIds.includes('regard'), 'the Left Hand marks and strikes');
   assert.deepStrictEqual(EYE_PHASES, [[LEFT_EYE_ID, RIGHT_EYE_ID]], 'one phase, the pair');
 });
 
@@ -191,8 +190,8 @@ test('titanEyes: a Regard on a Beheld hero lands as a hit, and the AI prefers it
     const action = pickAiAction(marked, 'b1', { ...aiCtx, random });
     if (action.kind === 'move' && action.moveId === 'regard') regards++;
   }
-  // Gaze is filtered as inert (a1 already Beheld); Regard at 3x weight against two neutral moves ≈ 60%.
-  assert.ok(regards > trials * 0.45 && regards < trials * 0.8, `the AI Regarded ${regards}/${trials} times`);
+  // Gaze is filtered as inert (a1 already Beheld) and Inkwork shows no face before a line, so the Regard is the Hand's pick.
+  assert.ok(regards > trials * 0.45, `the AI Regarded ${regards}/${trials} times`);
 });
 
 test('titanEyes: a reserve waits for the field to empty — the first faint brings nobody in, the second brings the next phase', () => {
@@ -233,34 +232,6 @@ test('titanEyes: phases — the spawn replace freely, the Eyes wait on the compa
   assert.strictEqual(phaseRoundOf(state, 9 + INK_FROM_ROUND - 1), INK_FROM_ROUND);
   assert.strictEqual(phaseRoundOf(eyesFixture(1), 12), 12, 'an unphased fight counts from round 1');
 });
-
-test('titanEyes: the finale encounter fields the Herald and its spawn, then the Eyes as a phase, and buildCombatState numbers it', () => {
-  const seals = [1, 2, 3].map((act) => ({ actNumber: act, locationId: 'wildsEdge', championId: 'manticore', level: 20, statGrants: {}, growthStatGrants: {} }));
-  const escorts = { spawnTypesFor: (locationId: string) => locations[locationId]?.spawnTypes ?? null, heraldLeads: true };
-  const encounter = generateFinaleEncounter(seals, ENDBRINGER_ID, finaleEnemies, 7, { level: 30, mastery: 10 }, escorts, { phases: EYE_PHASES, pool: titanEyes });
-  assert.strictEqual(encounter.squad.activeIds[0], ENDBRINGER_ID);
-  assert.strictEqual(encounter.squad.benchIds.length, 2, 'the spawn behind the one beside the Herald');
-  assert.deepStrictEqual(encounter.squad.reserves, [[LEFT_EYE_ID, RIGHT_EYE_ID]]);
-  assert.strictEqual(encounter.run.roster.length, 1 + 3 + 2, 'six bodies, one fight');
-  const state = buildCombatState(1, allCombatants, equipment, [{ side: 'B', squad: encounter.squad, roster: encounter.run.roster }], passives);
-  assert.strictEqual(state.bench.B.length, 2 + 2);
-  const phase = (rosterId: string) => state.combatants[`B:${rosterId}`]?.reservePhase ?? state.combatants[Object.keys(state.combatants).find((k) => k.endsWith(rosterId))!].reservePhase;
-  assert.strictEqual(phase(LEFT_EYE_ID), 1);
-  assert.strictEqual(phase(RIGHT_EYE_ID), 1);
-  assert.strictEqual(phase(ENDBRINGER_ID), undefined);
-  // The innate passives are held at fight build: the Titan's pieces theirs, a spawn its type's Mark (docs/innate-passives.md §3).
-  const held = (rosterId: string) => Object.keys(state.combatants[Object.keys(state.combatants).find((k) => k.endsWith(rosterId))!].passives);
-  assert.deepStrictEqual(held(ENDBRINGER_ID), [HERALDS_STANDARD_ID]);
-  assert.deepStrictEqual(held(LEFT_EYE_ID), [LAID_BARE_ID, WITHERING_GAZE_FALLS_ID, WITHERING_GAZE_RETURNS_ID]);
-  const spawnHeld = held(encounter.squad.benchIds[0]);
-  assert.strictEqual(spawnHeld.length, 1);
-  assert.ok(spawnHeld[0].startsWith('markOf'), `a finale spawn carries its Mark, not ${spawnHeld[0]}`);
-  for (const id of [HERALDS_STANDARD_ID, LAID_BARE_ID, WITHERING_GAZE_FALLS_ID, WITHERING_GAZE_RETURNS_ID]) assert.ok(!(id in boonPassives), `${id} is in the Boon pool`);
-  assert.strictEqual(cinematicEntranceFor(LEFT_EYE_ID), 'titanRise', 'the first Eye in brings the scene');
-  assert.strictEqual(cinematicEntranceFor(RIGHT_EYE_ID), null);
-});
-
-// --- The Herald's Standard (docs/titan-eyes.md §10) ---
 
 test("herald: warded while any of its company stands, bench included — the Eyes behind it are a later phase and do not count", () => {
   let state = heraldFixture(21);
@@ -313,66 +284,6 @@ test('herald: a reaction from the far side cannot afflict it while warded, and c
 });
 
 // --- Withering Gaze (docs/titan-eyes.md §10) ---
-
-test('gaze: the field is set as an Eye opens, drains a tenth of every active non-Ancient body a round, spares the Eyes and the bench', () => {
-  assert.strictEqual(fieldEffects.witheringGaze.drainsPercentMaxHp?.fraction, WITHERING_GAZE_FRACTION);
-  assert.deepStrictEqual(fieldEffects.witheringGaze.drainsPercentMaxHp?.exemptTypes, ['Ink']);
-  let state = down(down(down(heraldFixture(31), 's1'), 's2'), 'h');
-  const entered = applyForcedReplacement(state, 5, 'B', 0, 'e1', statuses);
-  const opened = resolvePassiveReactions(entered.state, 5, entered.events, allCombatants, statuses, passives, fieldEffects);
-  assert.strictEqual(opened.state.activeFieldEffect?.fieldEffectId, 'witheringGaze', 'set on entry');
-  assert.ok(opened.events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === WITHERING_GAZE_FALLS_ID));
-  state = applyForcedReplacement(opened.state, 5, 'B', 1, 'e2', statuses).state;
-  const before = { a1: state.combatants.a1.currentHp, a2: state.combatants.a2.currentHp, a3: state.combatants.a3.currentHp, e1: state.combatants.e1.currentHp };
-  const r = resolveRound(state, [], config);
-  const drained = r.events.find((e) => e.type === 'FieldEffectDrained');
-  assert.ok(drained && drained.type === 'FieldEffectDrained' && drained.fraction === WITHERING_GAZE_FRACTION);
-  const maxA1 = getMaxHp(allCombatants.valor, state.combatants.a1);
-  assert.strictEqual(r.state.combatants.a1.currentHp, before.a1 - Math.ceil(maxA1 * WITHERING_GAZE_FRACTION), 'a tenth, direct');
-  assert.ok(r.state.combatants.a2.currentHp < before.a2);
-  assert.strictEqual(r.state.combatants.a3.currentHp, before.a3, 'the bench is out of it');
-  assert.strictEqual(r.state.combatants.e1.currentHp, before.e1, 'the Eyes are spared');
-  // The drain is the Clock's shape: no reaction pass follows it (the drain's HpChanged is not a DamageDealt).
-  assert.ok(!r.events.some((e) => e.type === 'DamageDealt'));
-});
-
-test('gaze: returns every third round over a field of the player’s own, and never refreshes its own', () => {
-  let state = down(down(down(heraldFixture(32), 's1'), 's2'), 'h');
-  state = applyForcedReplacement(state, 1, 'B', 0, 'e1', statuses).state;
-  state = applyForcedReplacement(state, 1, 'B', 1, 'e2', statuses).state;
-  // The player answers with a field of their own before the round ends.
-  state = { ...state, activeFieldEffect: { fieldEffectId: 'sanctuary', roundsRemaining: 5 } };
-  const r1 = resolveRound({ ...state, round: 1 }, [], config);
-  assert.strictEqual(r1.state.activeFieldEffect?.fieldEffectId, 'sanctuary', 'round 1 is not a third round');
-  assert.ok(!r1.events.some((e) => e.type === 'FieldEffectDrained'), 'Sanctuary does not drain');
-  const r2 = resolveRound(r1.state, [], config);
-  assert.strictEqual(r2.state.activeFieldEffect?.fieldEffectId, 'sanctuary');
-  const r3 = resolveRound(r2.state, [], config);
-  assert.strictEqual(r3.state.round, 4);
-  assert.strictEqual(r3.state.activeFieldEffect?.fieldEffectId, 'witheringGaze', `round ${WITHERING_GAZE_CADENCE} takes the field back`);
-  const set = r3.events.filter((e) => e.type === 'FieldEffectSet');
-  assert.strictEqual(set.length, 1, 'two Eyes, one set — the second is a no-op');
-  assert.ok(r3.events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === WITHERING_GAZE_RETURNS_ID));
-  const roundsAfterSet = r3.state.activeFieldEffect?.roundsRemaining;
-  // Round 6: the Gaze is still up, so the return is a no-op and the clock is NOT refreshed.
-  const r4 = resolveRound(r3.state, [], config);
-  const r5 = resolveRound(r4.state, [], config);
-  const r6 = resolveRound(r5.state, [], config);
-  assert.strictEqual(r6.state.activeFieldEffect?.fieldEffectId, 'witheringGaze');
-  assert.strictEqual(r6.state.activeFieldEffect?.roundsRemaining, roundsAfterSet! - 3, 'never refreshed');
-  assert.ok(!r6.events.some((e) => e.type === 'FieldEffectSet'));
-  // A benched Eye does not fire it (the reaction pass reads the field only).
-  const benched = { ...r6.state, active: { ...r6.state.active, B: [null, null] as [string | null, string | null] }, bench: { ...r6.state.bench, B: ['e1', 'e2', ...r6.state.bench.B] }, activeFieldEffect: null, round: 9 };
-  const r9 = resolveRound(benched, [], config);
-  assert.strictEqual(r9.state.activeFieldEffect, null);
-});
-
-test('gaze: the passive facts read as a cadence, and the round hook fires only for the active owner on the cadence', () => {
-  assert.strictEqual(passives[WITHERING_GAZE_RETURNS_ID].reactive?.hook, 'RoundEnded');
-  assert.strictEqual(passives[WITHERING_GAZE_RETURNS_ID].reactive?.condition.everyNRounds, WITHERING_GAZE_CADENCE);
-  assert.strictEqual(passives[WITHERING_GAZE_FALLS_ID].reactive?.hook, 'SwitchedIn');
-  assert.strictEqual(passives[HERALDS_STANDARD_ID].wardedWhileCompanyStands, true);
-});
 
 test('titanEyes: every Eye is pixel art with all four frames', () => {
   const dir = path.resolve(__dirname, '../../art/heroes/titan');

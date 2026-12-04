@@ -63,10 +63,11 @@ import type { CombatState } from '../engine/state';
 import { koRosterIdsOf } from '../run/buildCombatState';
 import { recordWounds, mendRoster } from '../run/wounds';
 import { entryHp } from '../view/shared/WoundBar';
-import { enemies, finaleEnemies, ENDBRINGER_ID, MANTICORE_ID, titanEyes, EYE_PHASES } from '../data/enemies';
+import { enemies, MANTICORE_ID, titanEyes, EYE_IDS } from '../data/enemies';
+import { inkLinesFor } from '../run/lastPage';
+import { TitanRiseScreen } from '../view/run/TitanRiseScreen';
 import { ActIntroScreen } from '../view/run/ActIntroScreen';
 import { PactSealScreen } from '../view/run/PactSealScreen';
-import { HeraldScreen, type HeraldCompanion } from '../view/run/HeraldScreen';
 import { TitanBoundScreen } from '../view/run/TitanBoundScreen';
 import { PactForging } from '../view/run/PactForging';
 import { equipment, EQUIPMENT_DROP_POOL, rollEquipmentDrops } from '../data/equipment';
@@ -109,7 +110,7 @@ import {
   type EncounterNodeType,
   type Encounter,
 } from '../run/enemyGen';
-import { CHAMPION_LEVEL_BONUS, championLoadoutFor, encounterScaling, enemyLevelFor } from '../run/difficulty';
+import { CHAMPION_LEVEL_BONUS, encounterScaling, enemyLevelFor } from '../run/difficulty';
 import { grantPages, pagesForFight, spendPages } from '../run/pages';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
@@ -315,19 +316,6 @@ function whoScreensBehind(screen: Screen): number {
   let depth = 0;
   for (let cursor = screen; cursor.kind === 'itemWho'; cursor = cursor.next) depth += 1;
   return depth;
-}
-
-/** What walks behind the Herald, in seal order: the finale's spawn ahead of the Herald in its roster, each over its seal's land. */
-function heraldCompany(screen: Screen, brokenSeals: RunState['brokenSeals']): HeraldCompanion[] {
-  let cursor: Screen = screen;
-  while (cursor.kind !== 'fight' && 'next' in cursor) cursor = cursor.next;
-  if (cursor.kind !== 'fight') return [];
-  const roster = cursor.encounter.run.roster;
-  const heraldAt = roster.findIndex((entry) => entry.heroId === ENDBRINGER_ID);
-  const spawn = heraldAt < 0 ? [] : roster.slice(0, heraldAt);
-  const seals = [...brokenSeals].sort((a, b) => a.actNumber - b.actNumber);
-  const aligned = seals.length === spawn.length;
-  return spawn.map((entry, i) => ({ heroId: entry.heroId, placeName: aligned ? (locations[seals[i].locationId]?.name ?? null) : null }));
 }
 
 /** The items still to come in a who-screen chain, in order. */
@@ -780,18 +768,9 @@ export function App() {
       return;
     }
     if (node.type === 'finale') {
-      // The Herald at the front, behind it what the five lands turned — one Late spawn per broken
-      // seal, drawn from that seal's Location, every pip (docs/run-loop.md "The finale") — and
-      // behind THAT, the Titan's Eyes, a phase a pair (docs/titan-eyes.md §10): one fight.
-      const encounter = generateFinaleEncounter(
-        playerRun.brokenSeals,
-        location.guardianFinalEnemyId ?? ENDBRINGER_ID,
-        finaleEnemies,
-        encounterSeedFor(playerRun.map!, nodeId),
-        encounterScaling('finale', FINALE_ACT),
-        { spawnTypesFor: (locationId) => locations[locationId]?.spawnTypes ?? null, heraldLeads: true, heraldLoadout: championLoadoutFor('finale', FINALE_ACT) },
-        { phases: EYE_PHASES, pool: titanEyes }
-      );
+      // The Inkmaster's two Hands, writing the run's chapters back at it (docs/the-last-page.md).
+      const lines = inkLinesFor(playerRun.brokenSeals, enemies, (id) => locations[id]?.name);
+      const encounter = generateFinaleEncounter(lines, titanEyes, EYE_IDS, encounterSeedFor(playerRun.map!, nodeId), encounterScaling('finale', FINALE_ACT));
       handleEnterFight(openingSquad(playerRun.roster), nodeId, 'boss', encounter);
     } else if (
       node.type === 'fight' ||
@@ -1413,7 +1392,7 @@ export function App() {
       {/* A run saved on the old Blessing screen picks up on the forging that replaced it. */}
       {screen.kind === 'blessing' && <PactForging heroIds={playerRun.roster.map((entry) => entry.heroId)} onDone={() => setScreen({ kind: 'pactSeal' })} />}
 
-      {screen.kind === 'herald' && <HeraldScreen company={heraldCompany(screen.next, playerRun.brokenSeals)} onContinue={() => setScreen(screen.next)} />}
+      {screen.kind === 'herald' && <TitanRiseScreen onDone={() => setScreen(screen.next)} />}
 
 
       {screen.kind === 'titanBound' && <TitanBoundScreen run={playerRun} onContinue={() => setScreen(screen.next)} />}
