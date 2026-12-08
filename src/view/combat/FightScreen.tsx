@@ -120,7 +120,8 @@ import { LocationHorizon } from '../shared/locationArt';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { TitanBody } from './TitanBody';
 import { EntranceFlood } from '../shared/EntranceFlood';
-import { ENDBRINGER_ID, EYE_IDS, isTitanEye } from '../../data/enemies';
+import { ENDBRINGER_ID, EYE_IDS, isGuardianId, isTitanEye } from '../../data/enemies';
+import { BossFall } from './BossFall';
 import type { LocationDefinition } from '../../data/locations';
 import type { Gem } from '../../run/gems';
 import { PlateButton } from '../shared/PlateButton';
@@ -303,7 +304,7 @@ function ActionStrip({
         <span className="combat-banner-declare-name">{itemId && equipment[itemId] ? `${name}'s ${equipment[itemId].name}` : name}</span>
         <div className="combat-banner-declare-move">
           {itemId && combatant.item ? (
-            <ItemMoveRow item={{ itemId, uses: combatant.item.uses, speed: combatant.item.speed }} move={move} caster={caster} />
+            <ItemMoveRow item={{ itemId, charge: combatant.item.charge, speed: combatant.item.speed }} move={move} caster={caster} />
           ) : (
             <MoveButtonReplica move={move} caster={caster} chargeHolder={combatant} />
           )}
@@ -413,6 +414,11 @@ function entryFor(roster: readonly RosterEntry[], combatantId: string): RosterEn
 
 function aliveActiveIdsOn(state: CombatState, side: Side): string[] {
   return state.active[side].filter((id): id is string => id !== null && !state.combatants[id].fainted);
+}
+
+/** A heal or a buff reads no matchup: the chart only scales damage. */
+function hitsForDamage(move: MoveDefinition): boolean {
+  return move.kind === 'damage' || move.basePower != null || move.randomBasePower != null;
 }
 
 /** Word readout for the targeting panel's effBadge. Neutral has no label — callers omit the badge for mult === 1. */
@@ -738,7 +744,7 @@ export function FightScreen({
   /** Per figure, the element last declared against it. Not cleared per beat: the effect times itself out, so a quick tap never cuts it short. */
   const [figureFx, setFigureFx] = useState<Record<string, FigureFx>>({});
   /** The move dossier, opened by holding a move row. Carries the holder: every number on the card is relative to the commanding hero. */
-  const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; item?: CombatItem & { left: number } } | null>(null);
+  const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; item?: CombatItem } | null>(null);
   const popupSeq = useRef(0);
   const beatQueue = useRef<Beat[]>([]);
   /** The beat last revealed, for the auto pace (startAutoPlay) — `beat` is a render behind inside a timer. */
@@ -848,6 +854,10 @@ export function FightScreen({
     }, 650);
     return () => window.clearTimeout(t);
   }, [skipResult]);
+  // A Guardian beaten falls on its own beat before the result.
+  const fallenGuardian = winner === PLAYER_SIDE ? (Object.values(combat.combatants).find((c) => c.side === AI_SIDE && isGuardianId(c.heroId)) ?? null) : null;
+  const [bossFallDone, setBossFallDone] = useState(false);
+  const bossFalling = fallenGuardian !== null && !resolving && !skipResult && !bossFallDone;
   const resultRoster = playerRun.roster;
   // Read once the fight is won; a hero the fight took off the roster cannot take the pip.
   const mvp = useMemo(() => {
@@ -1325,7 +1335,11 @@ export function FightScreen({
 
   const sensing = !versus && !resolving && !winner && !pickingLeads;
   const sensed = useMemo(
-    () => (sensing ? sensedDanger(combat, planAiActions(), moves, allCombatants, PLAYER_SIDE, effectivenessAgainst) : new Set<string>()),
+    () => {
+      const out = sensing ? sensedDanger(combat, planAiActions(), moves, allCombatants, PLAYER_SIDE, effectivenessAgainst) : new Set<string>();
+      if (sensing && storyCue?.danger) out.add(combatantIdFor(PLAYER_SIDE, storyCue.danger));
+      return out;
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sensing, combat]
   );
@@ -2152,7 +2166,7 @@ export function FightScreen({
                           guide={spread ? undefined : targetGuide(tid)}
                           onSelectTarget={spread ? undefined : () => handleTargetClick(tid)}
                           popups={popups[tid]}
-                          effBadge={mult === 1 ? null : { text: effLabel(mult), className: multClass(mult) }}
+                          effBadge={mult === 1 || !hitsForDamage(move) ? null : { text: effLabel(mult), className: multClass(mult) }}
                           forecast={forecastMove(move, combat, id, tid)}
                         />
                       );
@@ -2206,9 +2220,9 @@ export function FightScreen({
                   </div>
                 )}
                 {itemView && combatant.item && (() => {
-                  const item = { ...combatant.item, left: combatant.item.usesLeft };
+                  const item = combatant.item;
                   const move = moveForHero(moves[item.moveId], hero);
-                  const full = item.left > 0;
+                  const full = item.filled >= item.charge;
                   const usable = full && !guide && hasLegalTarget(move, id);
                   return (
                     <div className="move-list is-item-view" key={`${id}-item`}>
@@ -2371,7 +2385,7 @@ export function FightScreen({
                 Rest
               </button>
               <ItemKey
-                item={actingId !== null && combat.combatants[actingId].item ? { ...combat.combatants[actingId].item!, left: combat.combatants[actingId].item!.usesLeft } : undefined}
+                item={actingId !== null ? combat.combatants[actingId].item : undefined}
                 armed={actingId !== null && actingId in pendingItems}
                 open={itemView}
                 unguided={!!guide}
@@ -2599,7 +2613,11 @@ export function FightScreen({
           );
         })()}
 
-      {winner && !resolving && !skipResult && (
+      {bossFalling && fallenGuardian && (
+        <BossFall heroId={fallenGuardian.heroId} name={allCombatants[fallenGuardian.heroId]?.name ?? 'The Guardian'} onDone={() => setBossFallDone(true)} />
+      )}
+
+      {winner && !resolving && !skipResult && !bossFalling && (
         <FightResultOverlay
           outcome={winner === PLAYER_SIDE ? 'win' : 'loss'}
           /* resolveRound advances the counter past the round it just played. */

@@ -75,7 +75,7 @@ interface Props {
   held?: boolean;
   /** Forgets every first-time tip seen, and the lore card, so each shows again (docs/tutorial.md). */
   onResetTips: () => void;
-  /** TEMPORARY DEV/TEST — App.tsx handleGrantDevStars: +2,500 Pages to test the Observatory and the stakes. */
+  /** TEMPORARY DEV/TEST — App.tsx handleGrantDevStars: +2,500 Stardust to test the Observatory and the stakes. */
   onGrantDevStars: () => void;
   onQuickBattle: () => void;
   onOpenSandbox: () => void;
@@ -365,7 +365,7 @@ export function TitleScreen({
                     Visit Location
                   </button>
                   <button className="title-dev-item" onClick={() => runDev(onGrantDevStars)}>
-                    ✦ +2,500 Pages
+                    ✦ +2,500 Stardust
                   </button>
                   <button className="title-dev-item" onClick={() => runDev(onResetTips)}>
                     Reset Tips
@@ -431,7 +431,7 @@ export function TitleScreen({
 
       {tour && tour !== 'infinite' && (
         <BlipGuide
-          target={tour === 'home' ? { selector: '.sky-seat', at: 'seat' } : { selector: TOUR_TARGETS[tour] ?? '.sky-call' }}
+          target={tour === 'home' ? { selector: '.sky-seat', at: 'seat' } : { selector: TOUR_TARGETS[tour] ?? '.sky-call', at: tour === 'pulling' ? 'corner' : 'over' }}
           seat={SEAT}
           hidden={tour === 'falling'}
           onArrive={

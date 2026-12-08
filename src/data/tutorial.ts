@@ -19,8 +19,8 @@ export const TUTORIAL_FIGHT: StoryFight = {
   quietSides: [STORY_ENEMY_SIDE],
   player: [
     { rosterId: 'cinder', heroId: 'cinderKnight', level: 5, moveIds: ['singe', 'setAlight'], quiet: true },
-    { rosterId: 'raiju', heroId: 'raiju', level: 5, moveIds: ['thunderclap'], quiet: true },
-    { rosterId: 'cairn', heroId: 'cairn', level: 5, moveIds: ['tremor'] },
+    { rosterId: 'raiju', heroId: 'raiju', level: 5, moveIds: ['thunderclap', 'risingStatic'], quiet: true },
+    { rosterId: 'cairn', heroId: 'cairn', level: 5, moveIds: ['tremor', 'toughenUp'] },
     { rosterId: 'solace', heroId: 'dawnwarden', level: 5, moveIds: ['glimmer', 'mend'], quiet: true },
   ],
   playerLeads: [],
@@ -58,35 +58,36 @@ export const TUTORIAL_FIGHT: StoryFight = {
 const prompt = (id: string, title: string, ...pages: string[]): Tip => ({ id: `tutorial.${id}`, title, pages });
 
 /** Before the leads: every type at a glance, then the arrows they draw. */
-export const TUTORIAL_LEAD_TIP = prompt('leads', 'Types', 'Every hero has a *type*. There are fourteen.', 'An arrow up means your hero hits that foe hard. Lead with the heroes whose arrows point up.');
-/** At the replacement panel, the first time a hero falls. */
-export const TUTORIAL_REPLACEMENT_TIP = prompt('replace', 'Knocked Out', 'A hero who falls is out for the fight. Send in another from the bench.');
+export const TUTORIAL_LEAD_TIP = prompt(
+  'leads',
+  'Types',
+  'These are *Doodles*, the Inkmaster\'s minions. Every hero and Doodle has a *type*.',
+  'An arrow up means your hero hits that foe hard. Lead with the heroes whose arrows point up.'
+);
 
 /** One prompt a round, tapped through; then the hand on every tap until round 8, which is the player's. */
 export const TUTORIAL_CUES: readonly StoryCue[] = [
   { round: 0, at: 'leads', point: true, tips: [TUTORIAL_LEAD_TIP] },
-  { round: 0, at: 'replacement', point: true, tips: [TUTORIAL_REPLACEMENT_TIP] },
+  { round: 0, at: 'replacement', point: true },
   { round: 1, point: true, tips: [prompt('move', 'Moves', 'Pick a move, then who it hits. The fastest hero acts first.')] },
-  { round: 2, point: true, tips: [prompt('switch', 'Switching', 'Switch in a hero who takes the hit better. Stone shrugs off Storm and Fire.')] },
-  { round: 3, point: true, actor: 'cairn', tips: [prompt('spread', 'Spread', 'Some moves hit both foes at once.')] },
-  { round: 4, point: true, tips: [prompt('kinds', 'Physical and Magical', '[physical] *Defense* stops physical hits. [magical] *Wisdom* stops magic. *Mesmerid* has high Wisdom, so magic barely hurts it.')] },
+  {
+    round: 2,
+    point: true,
+    actor: 'raiju',
+    danger: 'raiju',
+    tips: [prompt('switch', 'Switching', '*Raiju* is shaking: both Doodles are about to hit it.', 'Switch Raiju out for *Cairn*. Stone shrugs off Storm and Fire.')],
+  },
+  { round: 3, point: true, actor: 'cairn' },
+  { round: 4, point: true },
   { round: 5, point: true, tips: [prompt('rest', 'Mana', 'Moves cost *Mana*. Out of it, *Rest* fills it back up.')] },
-  { round: 6, point: true, tips: [prompt('burn', 'Burn', '*Set Alight* sets a *Burn* on its target.', 'A *Burn* hurts at the end of each round, and hurts the biggest foes most.')] },
-  { round: 7, point: true, actor: 'solace', tips: [prompt('heal', 'Healing', 'Some moves heal an ally.')] },
+  { round: 6, point: true },
+  { round: 7, point: true, actor: 'solace' },
   { round: 8, tips: [prompt('yours', 'Your Turn', 'Finish it your way.')] },
 ];
 
-/** The victory pays a piece and two Gems, each to the hero the hand names. */
-export const TUTORIAL_ITEM: StoryScreen = { kind: 'item', itemId: 'sword.common.blazing', to: 'cinder' };
-export const TUTORIAL_GEMS: StoryScreen = {
-  kind: 'gems',
-  gems: [
-    { gem: { stat: 'attack', points: 5 }, to: 'raiju' },
-    { gem: { stat: 'intelligence', points: 5 }, to: 'solace' },
-  ],
-};
-export const TUTORIAL_ITEM_TIP = prompt('item', 'Equipment', 'Gear goes to one hero, for good.');
-export const TUTORIAL_GEMS_TIP = prompt('gems', 'Gems', 'A Gem raises a stat and fills a Mastery pip.');
+/** The victory pays an item, to the seat the hand names. */
+export const TUTORIAL_ITEM: StoryScreen = { kind: 'item', itemId: 'flameBrand', to: 'cinder' };
+export const TUTORIAL_ITEM_TIP = prompt('item', 'Items', 'An item is a move its hero uses *free*, on top of its own. It fills as its hero spends *Mana*.');
 export const TUTORIAL_MAP_TIP = prompt('map', 'The Map', 'A run is a road of stops. Tap one to see what waits there, then tap again to go.');
 
 /** The road after the fight, one stop a row. */
@@ -107,6 +108,5 @@ export const TUTORIAL_OPEN_FOE_LEADS = ['cub', 'peb'] as const;
 export const TUTORIAL_TIPS: readonly Tip[] = [
   ...TUTORIAL_CUES.flatMap((cue) => cue.tips ?? []),
   TUTORIAL_ITEM_TIP,
-  TUTORIAL_GEMS_TIP,
   TUTORIAL_MAP_TIP,
 ];

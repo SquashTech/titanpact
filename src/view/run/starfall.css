@@ -578,6 +578,8 @@
   font-size: 20px;
   font-weight: 700;
   color: #fff;
+  -webkit-text-stroke: 1px #2b2340;
+  paint-order: stroke fill;
   text-shadow: -1.5px 0 #2b2340, 1.5px 0 #2b2340, 0 -1.5px #2b2340, 0 1.5px #2b2340, -1px -1px #2b2340, 1px -1px #2b2340, -1px 1px #2b2340, 1px 1px #2b2340, 0 3px 0 #2b2340;
   animation: quill-omen 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }

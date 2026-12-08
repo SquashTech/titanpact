@@ -13,7 +13,7 @@ import { HeroSketch } from './Starfall';
 import './starfall.css';
 import './starfallTen.css';
 
-// Ten Starfalls as one scene (docs/the-sky.md §5): the Pages drain, ten blank pages are sketched in
+// Ten Starfalls as one scene (docs/the-sky.md §5): the Stardust drain, ten blank pages are sketched in
 // turn, and the colour floods each. No wheel: ten spins would be the single draw watched ten
 // times, which is what this exists to spare.
 
@@ -84,7 +84,7 @@ export function StarfallTenScreen({ heroIds, balanceBefore, onClose }: Props) {
       }}
     >
       <span className="quill-sun" aria-hidden="true" />
-      <div className="quill-balance" aria-label={`${balanceBefore - spent} Pages`}>
+      <div className="quill-balance" aria-label={`${balanceBefore - spent} Stardust`}>
         <HubGlyph name="stardust" />
         <span key={spent} className="quill-balance-count">
           {balanceBefore - spent}

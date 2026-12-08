@@ -407,6 +407,9 @@ don't silently override it.
 > Epic and Legendary 2, Mythic 1, a spread one fewer — the uses carried between an act's fights and
 > refilled only at its end. The Pact Clock is gone: **the Inkmaster** ends stalls instead
 > (`docs/spark.md` §3).
+> **Uses are REPLACED by a per-fight Mana charge** (`docs/item-charge.md`, 2026-12-08, per user
+> direction, both modes): an item fills from the Mana its holder pays, Common 30 up to Mythic 200
+> (spread +20), starts empty every fight and empties when used.
 
 > **Items go ACTIVE: `docs/active-items.md`** (2026-11-30, per user direction; DECIDED, phases 1–5 IN; supply FRONT-LOADED 2026-12-01: a Treasure in every reward row and an item on the Mend door through Act 2, the Hoard one of three).
 > An item is a move, a charge cost and a Speed — no stats; its meter fills from Mana its holder

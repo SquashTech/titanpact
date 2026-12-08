@@ -178,7 +178,7 @@ export function StageInnate({
   const passive = innate ?? mark;
   if (!passive) return null;
   const burden = isBurden(passive.id);
-  const kind = mark ? "Titan's Mark" : burden ? (mastered ? 'Burden · Mastered' : 'Burden') : mastered ? 'Innate · Mastered' : 'Innate';
+  const kind = mark ? "Doodle's Mark" : burden ? (mastered ? 'Burden · Mastered' : 'Burden') : mastered ? 'Innate · Mastered' : 'Innate';
   return (
     <button
       type="button"

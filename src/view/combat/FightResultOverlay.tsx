@@ -97,7 +97,6 @@ export interface FightResultProps {
  */
 export function FightResultOverlay({
   outcome,
-  roundsFought,
   roster,
   fieldedIds,
   xpGained,
@@ -214,9 +213,6 @@ export function FightResultOverlay({
             </span>
             {won ? 'Victory!' : 'Defeat'}
           </h2>
-          <span className="fight-result-sub">
-            {won ? 'Won' : 'Fell'} in {roundsFought} {roundsFought === 1 ? 'round' : 'rounds'}
-          </span>
         </header>
 
         {showParty && (

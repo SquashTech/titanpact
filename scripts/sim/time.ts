@@ -21,7 +21,6 @@ export type ScreenKind =
   | 'scrollReward'
   | 'recruitReward'
   | 'manaWellReward'
-  | 'blessingReward'
   | 'restReward'
   | 'equipmentReward'
   | 'passiveReward'
@@ -67,7 +66,6 @@ export const SCREEN_SECONDS: Record<ScreenKind, number> = {
   recruitReward: 12,
   // A pick-a-hero screen, the Forge's price.
   manaWellReward: 10,
-  blessingReward: 8,
   // A receipt with one tap on it.
   restReward: 6,
   equipmentReward: 25,

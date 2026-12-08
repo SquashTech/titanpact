@@ -222,6 +222,23 @@
   filter: drop-shadow(0 0 0.6px #2b2340) drop-shadow(0 0 0.6px #2b2340);
 }
 
+.copy-grid {
+  align-content: safe center;
+}
+
+.copy-info {
+  margin-top: 1px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 2px solid #2b2340;
+  background: #fffaf0;
+  color: #2b2340;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
 /* Copies with no room to land, turned into Pages (PagesBurst). */
 .pages-burst { display: grid; place-items: center; }
 .pages-burst-stage { position: relative; width: 180px; height: 260px; }

@@ -12,7 +12,6 @@ import { HeroCard } from '../shared/HeroCard';
 import { SeatPlate } from '../shared/SeatPlate';
 import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { entryHp } from '../shared/WoundBar';
-import { BlessingMark } from '../shared/BlessingMark';
 import { playSfx } from '../../audio/sfx';
 import { MovesLoadoutOverlay } from './MovesLoadoutOverlay';
 import './deckScreen.css';
@@ -156,7 +155,7 @@ export function RosterManagementScreen({ run, onRunChange, onClose }: Props) {
                     e.stopPropagation();
                     seat();
                   }}
-                  aria-label={lifted ? `Seat ${rosterHeroes[lifted.heroId].name}` : 'Open seat'}
+                  aria-label={lifted ? `Bring in ${rosterHeroes[lifted.heroId].name}` : 'Open place'}
                 />
                 <SeatPlate items={run.openSeats[i] ?? []} onRead={setReadingItem} />
               </div>
@@ -246,7 +245,6 @@ function SeatHero({ entry, index, relicIds, open, onTap, onReadItem }: { entry: 
         onTap();
       }}
       aria-label={`${hero.name}, level ${level}`}
-      corner={entry.blessed ? <BlessingMark className="roster-deck-blessing" /> : undefined}
     />
   );
 }

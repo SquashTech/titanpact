@@ -16,7 +16,6 @@ export const NODE_NAMES: Record<MapNodeType, string> = {
   equipmentReward: 'Equipment Cache',
   scrollReward: 'Gem Cache',
   passiveReward: 'Boon',
-  blessingReward: "Pactwarden's Shrine",
   recruitReward: 'Recruit',
   copyReward: 'Two Copies',
   manaWellReward: 'Mana Well',
@@ -45,7 +44,6 @@ export const NODE_LABELS: Record<MapNodeType, string> = {
   equipmentReward: 'Items',
   scrollReward: 'Gems',
   passiveReward: 'Boon',
-  blessingReward: 'Blessing',
   recruitReward: 'Recruit',
   copyReward: 'Copies',
   manaWellReward: 'Mana Well',
@@ -78,8 +76,6 @@ export const NODE_COLORS: Record<MapNodeType, string> = {
   scrollReward: '#ff7ab6',
   // Arcane violet, the hue the whole passive vocabulary already sits on (passiveIcons' fallback).
   passiveReward: 'var(--magical)',
-  // The Blessing's own gold, the star every Blessed hero wears.
-  blessingReward: 'var(--blessing)',
   // The contract counter's own blue (RunGlyph RESOURCE_COLORS): the tile reads as what it adds to.
   recruitReward: '#9bc9ff',
   copyReward: '#9bc9ff',
@@ -121,7 +117,6 @@ export const NODE_TIERS: Record<MapNodeType, NodeTier> = {
   equipmentReward: 'reward',
   scrollReward: 'reward',
   passiveReward: 'reward',
-  blessingReward: 'reward',
   recruitReward: 'reward',
   copyReward: 'reward',
   manaWellReward: 'reward',

@@ -63,12 +63,11 @@ export function standingRoster(roster: readonly RosterEntry[]): RosterEntry[] {
 /**
  * Read one side's ending HP back onto its roster. The fight's own buffs are not carried — a
  * wound is read against the hero's baseline max, the same figure the next fight will place it
- * against. A KO is written as `down` with the whole max missing, and a Blessing the fight spent
- * is gone (a replayed fight never reaches here, so it refunds one). Heroes the fight did not field
+ * against. A KO is written as `down` with the whole max missing. Heroes the fight did not field
  * keep what they had.
  */
 export function recordWounds(run: RunState, state: CombatState, side: Side, heroes: HeroLookup): RunState {
-  const after = new Map<string, Pick<RosterEntry, 'wounds' | 'manaSpent' | 'down' | 'blessed' | 'itemUsesSpent'>>();
+  const after = new Map<string, Pick<RosterEntry, 'wounds' | 'manaSpent' | 'down'>>();
   for (const combatant of Object.values(state.combatants)) {
     if (combatant.side !== side) continue;
     const baseline = { ...combatant, statModifiers: {} };
@@ -79,8 +78,6 @@ export function recordWounds(run: RunState, state: CombatState, side: Side, hero
       wounds: down ? baselineMax : woundsFrom(baselineMax, combatant.currentHp),
       manaSpent: Math.max(0, maxMana - combatant.currentMana),
       down,
-      blessed: combatant.blessed === true,
-      ...(combatant.item ? { itemUsesSpent: combatant.item.uses - combatant.item.usesLeft } : {}),
     });
   }
   return {

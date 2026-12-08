@@ -13,8 +13,8 @@ type Point = { x: number; y: number };
 
 export interface GuideTarget {
   selector: string;
-  /** `seat`: Blip's own seat on the sky (`BLIP_SEAT` inside it); otherwise it hovers over the element. */
-  at?: 'over' | 'seat';
+  /** `seat`: Blip's own seat on the sky (`BLIP_SEAT` inside it); `corner`: over the element's right end, clear of a centred line above it; otherwise over its middle. */
+  at?: 'over' | 'seat' | 'corner';
 }
 
 interface Props {
@@ -39,7 +39,7 @@ export function BlipGuide({ target, seat, hidden = false, onArrive }: Props) {
     aimed.current = null;
     arrived.current = false;
     const find = () => {
-      const point = target.at === 'seat' ? seatPoint(seat, target.selector) : overPoint(target.selector);
+      const point = target.at === 'seat' ? seatPoint(seat, target.selector) : overPoint(target.selector, target.at === 'corner');
       if (!point) return;
       const last = aimed.current;
       if (last && Math.abs(last.x - point.x) < 2 && Math.abs(last.y - point.y) < 2) return;
@@ -73,9 +73,9 @@ function seatPoint(seat: Point, selector = '.sky-seat'): Point | null {
   return { x: corner.x + seat.x, y: corner.y + seat.y };
 }
 
-function overPoint(selector: string): Point | null {
+function overPoint(selector: string, corner = false): Point | null {
   const rect = document.querySelector(selector)?.getBoundingClientRect();
   if (!rect || rect.width === 0) return null;
-  const top = canvasPoint(rect.left + rect.width / 2, rect.top);
+  const top = canvasPoint(corner ? rect.right - HOVER / 2 : rect.left + rect.width / 2, rect.top);
   return { x: top.x, y: top.y - HOVER };
 }

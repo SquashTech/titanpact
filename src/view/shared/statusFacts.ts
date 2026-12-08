@@ -70,7 +70,7 @@ function effectFacts(def: StatusDefinition): StatusFact[] {
   // The one thing a player has to learn once about a Shield: what goes through it (docs/shield.md §3.2).
   if (def.pipeline === 'shield') {
     rows.push({ label: 'Absorbs', text: 'Hits, before HP' });
-    rows.push({ label: 'Goes through', text: 'Burn, Bleed, Poison and the Pact Clock' });
+    rows.push({ label: 'Goes through', text: 'Burn, Bleed and Poison' });
   }
   if (def.onShieldBroken) rows.push({ label: 'Broken', text: `The hit that breaks this hero's Shield ${def.onShieldBroken.statusId}s the striker — then spent` });
   if (def.redirectsSingleTargetEnemyMoves) rows.push({ label: 'Pull', text: 'Single-target enemy moves at either ally land here instead' });

@@ -68,7 +68,7 @@ export function RecruitOath({ run, entry, onContinue }: { run: RunState; entry: 
           <HeroCard heroId={hero.id} name={hero.name} type={types[0]} pathId={formIdFor(entry)} level={levelOf(entry)} copies={entry.copies} size="lg" className="recruit-oath-card is-revealing" />
         </div>
         <h2 className="recruit-oath-name">{hero.name}</h2>
-        <span className="recruit-oath-kicker">Sworn to the Pact</span>
+        <span className="recruit-oath-kicker">Joins the Tale</span>
         <span className="recruit-oath-rule" aria-hidden="true" />
 
         <div className="recruit-oath-sheet">

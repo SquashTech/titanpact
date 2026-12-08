@@ -73,13 +73,13 @@ export function ItemWhoScreen({ run, itemId, upcoming = [], onRunChange, onDone,
   }
 
   function labelFor(entry: RosterEntry): string {
-    if (takenBy === entry.rosterId) return 'Seated';
+    if (takenBy === entry.rosterId) return 'Equipped';
     if (done) return '';
-    return receipts.get(entry.rosterId)?.kind === 'replace' ? 'Replace' : 'Seat';
+    return receipts.get(entry.rosterId)?.kind === 'replace' ? 'Replace' : 'Give';
   }
 
   // The title is the whole header: no readout, so its height never changes under the roster.
-  const title = !outcome ? (arrivalTitle ?? 'New Gear') : 'left' in outcome ? outcome.left : 'Seated';
+  const title = !outcome ? (arrivalTitle ?? 'New Gear') : 'left' in outcome ? outcome.left : 'Equipped';
 
   return (
     <div className="node-screen item-who-screen" style={{ '--node-rgb': RARITY_RGB_VARS[item.rarity] } as CSSProperties}>

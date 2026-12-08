@@ -98,7 +98,7 @@ export function RestNodeScreen({ run, onRunChange, onContinue }: Props) {
   const back = run.roster.slice(0, run.roster.length - frontCount);
   const front = run.roster.slice(run.roster.length - frontCount);
 
-  const line = rested ? 'Every wound closes. The company is whole again.' : wounded ? 'Rest a while, and every wound the act has left closes.' : 'Nobody is hurt. A rest does no harm all the same.';
+  const line = rested ? 'Every wound closes. The company is whole again.' : wounded ? null : 'Nobody is hurt.';
 
   return (
     <div className={`node-screen rite-screen is-camp rest-screen${rested ? ' is-rested' : ''}`} style={{ '--node-rgb': NODE_TINT_VITAL, '--rite-color': 'var(--hp-high)' } as CSSProperties}>
@@ -113,9 +113,11 @@ export function RestNodeScreen({ run, onRunChange, onContinue }: Props) {
         </span>
         <span className="rite-eyebrow">Catch Your Breath</span>
         <h2 className="rite-name">A Quiet Rest</h2>
-        <p className="camp-line" key={rested ? 'rested' : 'idle'}>
-          {line}
-        </p>
+        {line && (
+          <p className="camp-line" key={rested ? 'rested' : 'idle'}>
+            {line}
+          </p>
+        )}
       </header>
 
       <div className="camp-ranks">

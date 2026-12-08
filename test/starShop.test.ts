@@ -61,7 +61,7 @@ test('star shop: a purchase whose offer was withdrawn costs nothing against the 
 
 test('star shop: purchases survive a round trip and decode deduplicated', () => {
   const profile = buyOffer(withStars(4), catalog, catalog.lantern);
-  assert.deepStrictEqual(decodeProfile(JSON.parse(JSON.stringify(profile))).purchases, ['lantern']);
+  assert.deepStrictEqual(decodeProfile(JSON.parse(JSON.stringify(profile))).purchases.filter((id) => !id.startsWith('grant.')), ['lantern'], 'its wins also freed heroes');
   assert.deepStrictEqual(decodeProfile({ version: PROFILE_VERSION, purchases: ['lantern', 'lantern', 4, ''] }).purchases, ['lantern']);
   assert.deepStrictEqual(decodeProfile({ version: PROFILE_VERSION }).purchases, []);
 });

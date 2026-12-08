@@ -23,9 +23,3 @@ export const SCRIBE_LINES: readonly string[] = [
   'Ruby for the fist, sapphire for the well, diamond for the wall. Mind which goes where.',
   'Careful, the edges are still sharp. These were meant for someone. Perhaps for you.',
 ];
-
-export const PACTWARDEN_LINES: readonly string[] = [
-  'You found my stones again. The light has a little left in it. Who will carry it?',
-  'I cannot walk this road with you. But one of you may take my blessing a little further.',
-  'The Titan stirs, and the pact still holds. Bring me the one who needs it most.',
-];

@@ -54,7 +54,7 @@ export function SeatPlate({ items, offered = false, onRead, compact = false, cla
           <span className="seat-plate-name">{item.name}</span>
         </>
       ) : (
-        <span className="seat-plate-name">{compact ? 'No item' : 'Empty seat'}</span>
+        <span className="seat-plate-name">No item</span>
       )}
     </span>
   );

@@ -3,8 +3,6 @@ import { allCombatants } from '../../data/content';
 import {
   TUTORIAL_CUES,
   TUTORIAL_FIGHT,
-  TUTORIAL_GEMS,
-  TUTORIAL_GEMS_TIP,
   TUTORIAL_ITEM,
   TUTORIAL_ITEM_TIP,
   TUTORIAL_MAP_TIP,
@@ -29,7 +27,7 @@ import { TutorialRecruitScreen } from './TutorialRecruitScreen';
 /** Where the tutorial stands and fights. */
 const TUTORIAL_PLACE = 'wildsEdge';
 
-type Stage = 'fight' | 'item' | 'gems' | 'map' | 'recruitReward' | 'restReward' | 'fight2';
+type Stage = 'fight' | 'item' | 'map' | 'recruitReward' | 'restReward' | 'fight2';
 
 interface Props {
   /** Shown once before the fight: the game's welcome. */
@@ -95,19 +93,11 @@ export function TutorialScreen({ welcome, onFinished, onQuit, onPlace, onFightin
 
   if (!run) return null;
 
-  if (stage === 'item' || stage === 'gems') {
-    const tip = stage === 'item' ? TUTORIAL_ITEM_TIP : TUTORIAL_GEMS_TIP;
+  if (stage === 'item') {
     return (
       <>
-        <LessonScreen
-          key={stage}
-          screen={stage === 'item' ? TUTORIAL_ITEM : TUTORIAL_GEMS}
-          run={run}
-          onRunChange={setRun}
-          onDone={() => setStage(stage === 'item' ? 'gems' : 'map')}
-          guided={!unseen(tip)}
-        />
-        {page(tip)}
+        <LessonScreen screen={TUTORIAL_ITEM} run={run} onRunChange={setRun} onDone={() => setStage('map')} guided={!unseen(TUTORIAL_ITEM_TIP)} />
+        {page(TUTORIAL_ITEM_TIP)}
       </>
     );
   }

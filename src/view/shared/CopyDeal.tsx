@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { HeroDefinition, TypeId } from '../../engine/content';
 import { moves } from '../../data/moves';
@@ -33,34 +33,53 @@ interface Stamp {
   moveId?: string;
 }
 
-/** What a rank paid, as the stamp says it: the consequence, never the mechanism. */
-function StampBody({ stamp }: { stamp: Stamp }) {
+function stampTitle(pay: RankPay): string {
+  return pay === 'evolution' ? 'Evolve!' : pay === 'mastery' ? 'Mastered!' : pay === 'signature' ? 'Signature!' : 'Rank Up!';
+}
+
+function StampDetail({ stamp }: { stamp: Stamp }) {
   const move = stamp.moveId ? moves[stamp.moveId] : undefined;
-  let title = 'Rank Up!';
-  let detail: ReactNode = null;
-  if (stamp.pay === 'evolution') title = 'Evolve!';
-  else if (stamp.pay === 'mastery') title = 'Mastered!';
-  else if (stamp.pay === 'signature') title = 'Signature!';
   if ((stamp.pay === 'move' || stamp.pay === 'signature') && move) {
-    detail = (
+    return (
       <span className="copy-stamp-move" style={{ '--move-color': getTypeColor(move.type) } as CSSProperties}>
         <ElementGlyph type={move.type} />
         {move.name}
       </span>
     );
-  } else if (stamp.pay === 'stats') {
-    detail = (
+  }
+  if (stamp.pay === 'stats') {
+    return (
       <span className="copy-stamp-stats">
         <span className="is-hp">+{RANK_STAT_GRANT.hp} HP</span>
         <span className="is-mp">+{RANK_STAT_GRANT.manaPool} MP</span>
       </span>
     );
   }
+  return null;
+}
+
+/** What a rank paid, as the stamp says it: the consequence, never the mechanism. */
+function StampBody({ stamp }: { stamp: Stamp }) {
   return (
     <>
       <span className="copy-stamp-rank">Rank {stamp.rank}</span>
-      <span className="copy-stamp-title">{title}</span>
-      {detail}
+      <span className="copy-stamp-title">{stampTitle(stamp.pay)}</span>
+      <StampDetail stamp={stamp} />
+    </>
+  );
+}
+
+/** The deal's last word when it crossed a rank: the rank it reached and everything the ranks paid, held until a tap. */
+function SummaryBody({ stamps }: { stamps: readonly Stamp[] }) {
+  const last = stamps[stamps.length - 1];
+  return (
+    <>
+      <span className="copy-stamp-rank">Rank {last.rank}</span>
+      <span className="copy-stamp-title">{stampTitle(last.pay)}</span>
+      {stamps.map((s) => (
+        <StampDetail key={s.rank} stamp={s} />
+      ))}
+      <span className="copy-stamp-tap">Tap to continue</span>
     </>
   );
 }
@@ -110,6 +129,7 @@ export function CopyDeal({
   const [launched, setLaunched] = useState(0);
   const [stamp, setStamp] = useState<Stamp | null>(null);
   const [burst, setBurst] = useState(false);
+  const [summary, setSummary] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const landed = useRef(0);
   const [fast, setFast] = useState(false);
@@ -132,6 +152,11 @@ export function CopyDeal({
         playSfx('card.burst');
       }, 200);
       later(onDone, 200 + BURST_HOLD);
+    } else if (crossed.current.length > 0) {
+      later(() => {
+        setStamp(null);
+        setSummary(true);
+      }, 250);
     } else {
       later(onDone, HOLD);
     }
@@ -189,10 +214,10 @@ export function CopyDeal({
 
   return createPortal(
     <div
-      className={`copy-deal${burst ? ' is-burst' : ''}${stamp ? ' is-ranking' : ''}${fast ? ' is-fast' : ''}`}
+      className={`copy-deal${burst ? ' is-burst' : ''}${stamp || summary ? ' is-ranking' : ''}${fast ? ' is-fast' : ''}`}
       onClick={() => {
         // The first tap hurries the deal, as Clash Royale's does; the second ends it.
-        if (fastRef.current || burst) return onDone();
+        if (fastRef.current || burst || summary) return onDone();
         fastRef.current = true;
         setFast(true);
       }}
@@ -239,6 +264,11 @@ export function CopyDeal({
       {stamp && (
         <span key={stamp.rank} className={`copy-stamp is-${stamp.pay}`} aria-live="polite">
           <StampBody stamp={stamp} />
+        </span>
+      )}
+      {summary && (
+        <span className={`copy-stamp is-summary is-${crossed.current[crossed.current.length - 1].pay}`} aria-live="polite">
+          <SummaryBody stamps={crossed.current} />
         </span>
       )}
       <span className="copy-deal-word">{finale?.pay === 'mastery' ? 'Mastered!' : 'Evolve!'}</span>

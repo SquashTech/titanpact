@@ -34,7 +34,6 @@ import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFro
 import { rollFittingGear } from '../../src/data/equipment';
 import { RARITY_ORDER, type EquipmentRarity } from '../../src/run/equipment';
 import { rosterEntryTypes } from '../../src/run/progression';
-import { blessOpeningPair, canBless, grantBlessing } from '../../src/run/blessings';
 import { generateMap, type MapNode, type MapNodeType } from '../../src/run/map';
 import { generateStarterOptions, STARTER_PICK_COUNT } from '../../src/run/draft';
 import { actOneLocationFor, locationForAct, locationPool, seatNextLocation } from '../../src/run/locations';
@@ -60,8 +59,6 @@ import { freshRosterId } from '../../src/run/recruitment';
 import { recruitNodeEntry, recruitTypeOffers, rollRecruitHero } from '../../src/run/recruitNode';
 
 // The run's pool is the Library: every hero, as the game reads it (docs/worlds.md §2.1).
-// SIM_NO_BLESSING=1 opens the run without the opening pair's Blessings, the A/B for docs/blessings-and-statuses.md.
-export const SIM_NO_BLESSING = process.env.SIM_NO_BLESSING === '1';
 const heroes = allHeroes;
 import { tutorMovePool } from '../../src/run/tutor';
 import { canTrain, mentorXpFor } from '../../src/run/mentor';
@@ -329,7 +326,6 @@ function runInner(options: RunOptions, rng: Rng): RunRecord {
   for (const heroId of drafted) {
     run = addRosterEntry(run, createRosterEntry(heroId, heroId, heroes[heroId].moveIds));
   }
-  if (!SIM_NO_BLESSING) run = blessOpeningPair(run);
   run = { ...run, map: generateMap(randomSeed(rng)), locationIds: [actOneLocationFor(run.cycle)] };
 
   let alive = true;
@@ -775,11 +771,6 @@ function resolveRewardNode(run: RunState, nodeType: MapNodeType, locationId: str
     case 'restReward':
       if (anyDown(run)) record.knockouts.restsWhileDown += 1;
       return mendRoster(run);
-    case 'blessingReward': {
-      // The strongest hero not already Blessed: the carry is the one a turned-aside KO saves most.
-      const target = policy.statBoostTarget(run.roster.filter(canBless), 'hp');
-      return target ? grantBlessing(run, target.rosterId) : run;
-    }
     case 'equipmentReward':
     // Nodes cut with the seats resolve as Treasure, as on an older save's map.
     case 'scribeReward':

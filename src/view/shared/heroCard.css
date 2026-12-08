@@ -268,7 +268,6 @@
 .roster-deck-form { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; font-weight: 800; color: #675b78; }
 .roster-deck-side { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; gap: 6px; padding-bottom: 22px; }
 .roster-deck-side .roster-sheet-moves { position: relative; inset: auto; order: 2; margin-top: auto; padding: 5px 6px; border: 2.5px solid var(--hc-ink) !important; border-radius: 10px !important; background: #fffaf0 !important; color: var(--hc-ink) !important; box-shadow: 0 3px 0 var(--hc-ink) !important; }
-.roster-deck-blessing { width: 16px; height: 16px; }
 .deck-reserve-hero { flex: none; width: 68px; }
 .deck-reserve-hero.is-new::after { content: ''; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border: 2px solid var(--hc-ink); border-radius: 50%; background: #ff8a3d; }
 

@@ -82,7 +82,6 @@ import './save.test';
 import './resume.test';
 import './wounds.test';
 import './leadPick.test';
-import './blessings.test';
 import './profile.test';
 import './starShop.test';
 import './sky.test';

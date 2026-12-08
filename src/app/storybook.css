@@ -248,7 +248,7 @@ body,
 .fight-result-veil {
   background:
     radial-gradient(90% 55% at 50% 22%, rgba(255, 200, 90, 0.35), transparent 70%),
-    rgba(251, 243, 223, 0.94) !important;
+    #fbf3df !important;
 }
 .fight-result-title-glow { display: none !important; }
 .fight-result-title {
@@ -598,7 +598,6 @@ button * { text-shadow: none !important; }
 
 /* Every node's ground: warm paper with the node's own glow overhead. */
 .academy-ground { --sb-glow: 150, 175, 60; }
-.blessing-ground { --sb-glow: 240, 200, 90; }
 .forge-ground { --sb-glow: 255, 130, 50; }
 .ley-ground { --sb-glow: 230, 100, 60; }
 .mentor-ground { --sb-glow: 63, 184, 175; }
@@ -607,7 +606,7 @@ button * { text-shadow: none !important; }
 .tutor-ground { --sb-glow: 72, 190, 232; }
 .well-ground { --sb-glow: 74, 144, 217; }
 .pick-ground { --sb-glow: 255, 170, 70; }
-:is(.academy-ground, .blessing-ground, .forge-ground, .ley-ground, .mentor-ground, .scribe-ground, .shrine-ground, .tutor-ground, .well-ground, .pick-ground) {
+:is(.academy-ground, .forge-ground, .ley-ground, .mentor-ground, .scribe-ground, .shrine-ground, .tutor-ground, .well-ground, .pick-ground) {
   background:
     radial-gradient(ellipse 85% 36% at 50% 14%, rgba(var(--sb-glow), 0.34), transparent 70%),
     radial-gradient(ellipse 100% 45% at 50% 100%, rgba(var(--sb-glow), 0.16), transparent 72%),

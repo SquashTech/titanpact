@@ -21,7 +21,6 @@ interface Props {
   onClose: () => void;
 }
 
-const ACT_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 type RecordsTab = 'records' | 'history' | 'chronicle';
 
@@ -112,11 +111,11 @@ export function RecordsScreen({ profile, onEraseAllData, onSeeTip, onClose }: Pr
                 <Stat label="Runs lost" value={String(profile.runsFailed)} />
                 <Stat label="Clear rate" value={winRate} />
                 <Stat
-                  label="Furthest act"
+                  label="Furthest chapter"
                   value={
                     profile.furthestAct > SEAL_ACTS
-                      ? 'Finale'
-                      : `${ACT_ROMAN[profile.furthestAct - 1] ?? profile.furthestAct} / ${SEAL_ACTS}`
+                      ? 'The last page'
+                      : `${profile.furthestAct} / ${SEAL_ACTS}`
                   }
                 />
               </div>

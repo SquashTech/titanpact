@@ -122,10 +122,11 @@ test('tutorial: rolls are fixed, so the script plays the same on any seed', () =
   assert.ok(played.rounds.flat().every((e) => e.type !== 'DamageDealt' || !e.isCrit));
 });
 
-test('tutorial: one prompt a round, the leads and the replacement included', () => {
+test('tutorial: a cue every round, at most one prompt each, the leads and the replacement included', () => {
   const rounds = TUTORIAL_CUES.filter((c) => !c.at).map((c) => c.round);
   assert.deepStrictEqual(rounds, Array.from({ length: TUTORIAL_FIGHT.guide.length + 1 }, (_, i) => i + 1));
-  for (const cue of TUTORIAL_CUES) assert.strictEqual(cue.tips?.length, 1);
+  for (const cue of TUTORIAL_CUES) assert.ok((cue.tips?.length ?? 0) <= 1);
+  assert.strictEqual(TUTORIAL_CUES.find((c) => c.round === 2 && !c.at)?.danger, 'raiju', 'the switch prompt shakes the hero it names');
   assert.ok(TUTORIAL_CUES.some((c) => c.at === 'leads') && TUTORIAL_CUES.some((c) => c.at === 'replacement'));
 });
 

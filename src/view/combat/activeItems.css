@@ -500,26 +500,21 @@
   animation: none;
 }
 
-/* --- Uses (docs/durability.md): a pip a use this act, spent ones hollow. --- */
+/* --- Charge (docs/item-charge.md): the Mana the holder spends to fill it, each fight. --- */
 
-.item-uses {
+.item-charge-cost {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   flex: none;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #2b2340;
 }
 
-.item-use {
-  width: 5px;
-  height: 11px;
-  border-radius: 2px;
-  background: #ffc93c;
-  box-shadow: 0 0 0 1.5px #2b2340;
-}
-
-.item-use.is-spent {
-  background: rgba(43, 35, 64, 0.12);
-  box-shadow: inset 0 0 0 1.5px rgba(43, 35, 64, 0.45);
+.item-charge-cost-glyph {
+  width: 12px;
+  height: 12px;
 }
 
 .item-panel-cost {
@@ -532,11 +527,11 @@
   color: #2b2340;
 }
 
-.item-panel-cost .item-use {
-  width: 6px;
+.item-panel-cost .item-charge-cost-glyph {
+  width: 14px;
   height: 14px;
 }
 
-.item-move-uses {
+.item-move-charge {
   margin-left: 4px;
 }

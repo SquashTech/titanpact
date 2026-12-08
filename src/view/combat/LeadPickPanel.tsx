@@ -8,7 +8,6 @@ import { effectiveTypes } from '../../engine/state';
 import type { HeroDefinition, TypeId } from '../../engine/content';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { HeroCard } from '../shared/HeroCard';
-import { BlessingMark } from '../shared/BlessingMark';
 import { MatchupRow } from '../shared/MatchupArrows';
 import { useLongPress } from '../shared/MoveTile';
 import './leadPick.css';
@@ -75,7 +74,6 @@ function Stander({
       className={`lead-card${picked ? ' is-picked' : ''}${guide === 'lit' ? ' is-guided' : guide === 'dim' ? ' is-guide-dim' : ''}`}
       style={{ '--deal-i': index } as CSSProperties}
       corner={down ? undefined : <MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
-      plate={combatant.blessed ? <BlessingMark className="squad-slot-blessing" /> : undefined}
       role="button"
       tabIndex={0}
       aria-pressed={down ? undefined : picked}

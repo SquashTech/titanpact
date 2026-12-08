@@ -1,5 +1,5 @@
-// Active items (docs/active-items.md, docs/durability.md): fired free as a bonus action at the item's
-// own Speed, a few uses an act, carried between fights and refilled when the act ends.
+// Active items (docs/active-items.md, docs/item-charge.md): fired free as a bonus action at the item's
+// own Speed once its holder has spent its charge in Mana this fight; every fight starts it empty.
 
 import * as assert from 'assert';
 import { test } from './harness';
@@ -29,7 +29,7 @@ const strike = Object.values(moves).find(
 )!;
 
 function withItem(state: CombatState, id: string, item: Partial<CombatItem>): CombatState {
-  const full: CombatItem = { itemId: 'testBlade', moveId: strike.id, uses: 3, usesLeft: 3, speed: 50, ...item };
+  const full: CombatItem = { itemId: 'testBlade', moveId: strike.id, charge: 30, filled: 30, speed: 50, ...item };
   return { ...state, combatants: { ...state.combatants, [id]: { ...state.combatants[id], item: full } } };
 }
 
@@ -55,8 +55,8 @@ const cast = (combatantId: string, target = 'b1'): Action => ({ kind: 'move', co
 const fire = (combatantId: string, target = 'b1'): Action => ({ kind: 'item', combatantId, declaredTarget: target });
 const ofType = <T extends CombatEvent['type']>(events: CombatEvent[], type: T) => events.filter((e) => e.type === type) as Extract<CombatEvent, { type: T }>[];
 
-test('active items: an item with no uses left is refused and spends nothing', () => {
-  const state = withItem(fixture(3), 'a1', { usesLeft: 0 });
+test('active items: an item not yet full is refused and spends nothing', () => {
+  const state = withItem(fixture(3), 'a1', { filled: 29 });
   assert.ok(!itemReady(state.combatants.a1));
   const after = resolveRound(state, [fire('a1')], config);
   assert.ok(ofType(after.events, 'ActionBlocked').some((e) => e.reason === 'itemNotReady'));
@@ -64,8 +64,8 @@ test('active items: an item with no uses left is refused and spends nothing', ()
   assert.strictEqual(after.state.combatants.b1.currentHp, state.combatants.b1.currentHp);
 });
 
-test('active items: an item fires as a bonus action beside the hero\'s own, costs no Mana and spends one use', () => {
-  const state = withItem(fixture(4), 'a1', { usesLeft: 2 });
+test('active items: a full item fires as a bonus action beside the hero\'s own, costs no Mana and empties', () => {
+  const state = withItem(fixture(4), 'a1', { charge: 500, filled: 500 });
   const after = resolveRound(state, [cast('a1'), fire('a1')], config);
   const ordered = ofType(after.events, 'RoundOrdered')[0];
   assert.deepStrictEqual(ordered.order.filter((o) => o.combatantId === 'a1').map((o) => o.kind).sort(), ['item', 'move']);
@@ -74,15 +74,18 @@ test('active items: an item fires as a bonus action beside the hero\'s own, cost
   assert.strictEqual(ofType(after.events, 'DamageDealt').filter((e) => e.sourceCombatantId === 'a1').length, 2);
   const paid = ofType(after.events, 'ManaChanged').filter((e) => e.combatantId === 'a1' && e.newMana < e.previousMana);
   assert.deepStrictEqual(paid.map((e) => e.previousMana - e.newMana), [strike.manaCost], 'only the move paid');
-  assert.deepStrictEqual(ofType(after.events, 'ItemUsesChanged').map((e) => [e.previousLeft, e.newLeft]), [[2, 1]]);
-  assert.strictEqual(after.state.combatants.a1.item?.usesLeft, 1);
+  const fired = ofType(after.events, 'ItemChargeChanged').find((e) => e.next === 0);
+  assert.deepStrictEqual(fired && [fired.previous, fired.next], [500, 0]);
+  assert.ok((after.state.combatants.a1.item?.filled ?? -1) <= strike.manaCost, 'emptied, and at most what the move cost');
 });
 
-test('active items: Mana spent fills nothing', () => {
-  const state = withItem(fixture(2), 'a1', { usesLeft: 1 });
+test('active items: the Mana its holder pays fills it, never past full; a partner\'s fills nothing', () => {
+  const state = withItem(fixture(2), 'a1', { charge: 200, filled: 0 });
   const after = resolveRound(state, [cast('a1'), cast('a2')], config);
-  assert.strictEqual(after.state.combatants.a1.item?.usesLeft, 1);
-  assert.strictEqual(ofType(after.events, 'ItemUsesChanged').length, 0);
+  assert.strictEqual(after.state.combatants.a1.item?.filled, strike.manaCost);
+  assert.deepStrictEqual(ofType(after.events, 'ItemChargeChanged').map((e) => [e.combatantId, e.previous, e.next]), [['a1', 0, strike.manaCost]]);
+  const nearly = withItem(fixture(2), 'a1', { charge: 200, filled: 199 });
+  assert.strictEqual(resolveRound(nearly, [cast('a1')], config).state.combatants.a1.item?.filled, 200);
 });
 
 test('active items: the item takes its own place in the order, by its own Speed', () => {
@@ -116,13 +119,13 @@ test('active items: one item a hero a round', () => {
   assert.ok(ofType(after.events, 'ActionBlocked').some((e) => e.reason === 'itemNotReady'));
 });
 
-test('active items: a holder knocked out before its item resolves spends no use', () => {
+test('active items: a holder knocked out before its item resolves keeps it full', () => {
   let state = withItem(fixture(9), 'a1', { speed: 0 });
   state = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, currentHp: 1 } } };
   const after = resolveRound(state, [cast('b1', 'a1'), fire('a1')], config);
   assert.ok(after.state.combatants.a1.fainted);
   assert.strictEqual(ofType(after.events, 'ItemUsed').length, 0);
-  assert.strictEqual(after.state.combatants.a1.item?.usesLeft, 3);
+  assert.strictEqual(after.state.combatants.a1.item?.filled, 30);
 });
 
 // --- The run ---
@@ -132,7 +135,7 @@ const testBlade: EquipmentDefinition = {
   name: 'Test Blade',
   rarity: 'common',
   statGrants: {},
-  active: { moveId: strike.id, uses: 3, speed: 50 },
+  active: { moveId: strike.id, charge: 30, speed: 50 },
 };
 const lookup = { ...equipment, testBlade };
 
@@ -150,40 +153,29 @@ function fight(run: RunState): CombatState {
   ]);
 }
 
-test('active items: a fight places the seat\'s item with the uses it has left this act', () => {
+test('active items: every fight places the seat\'s item empty', () => {
   const run = seedRun(['cinderKnight', 'tidecaller']);
-  const armed = { ...run, roster: run.roster.map((e, i) => (i === 0 ? { ...e, equipment: ['testBlade'], itemUsesSpent: 2 } : e)) };
+  const armed = { ...run, roster: run.roster.map((e, i) => (i === 0 ? { ...e, equipment: ['testBlade'] } : e)) };
   const state = fight(armed);
-  assert.deepStrictEqual(state.combatants['A:cinderKnight'].item, { moveId: strike.id, uses: 3, speed: 50, itemId: 'testBlade', usesLeft: 1 });
+  assert.deepStrictEqual(state.combatants['A:cinderKnight'].item, { moveId: strike.id, charge: 30, speed: 50, itemId: 'testBlade', filled: 0 });
   assert.strictEqual(state.combatants['A:tidecaller'].item, undefined);
 });
 
-test('active items: uses spent are written back after a fight, move with the seat, and refill at the act\'s end', () => {
+test('active items: a full item left at a fight\'s end is empty in the next', () => {
   const { recordWounds } = require('../src/run/wounds') as typeof import('../src/run/wounds');
-  const { seatFromReserve, sendToReserve } = require('../src/run/state') as typeof import('../src/run/state');
-  const { advanceToNextAct } = require('../src/run/runProgress') as typeof import('../src/run/runProgress');
-  const run = seedRun(['cinderKnight', 'tidecaller', 'ironWarden']);
+  const run = seedRun(['cinderKnight', 'tidecaller']);
   const armed = { ...run, roster: run.roster.map((e, i) => (i === 0 ? { ...e, equipment: ['testBlade'] } : e)) };
   let state = fight(armed);
-  state = { ...state, combatants: { ...state.combatants, 'A:cinderKnight': { ...state.combatants['A:cinderKnight'], item: { ...state.combatants['A:cinderKnight'].item!, usesLeft: 1 } } } };
+  state = { ...state, combatants: { ...state.combatants, 'A:cinderKnight': { ...state.combatants['A:cinderKnight'], item: { ...state.combatants['A:cinderKnight'].item!, filled: 30 } } } };
   const after = recordWounds(armed, state, 'A', heroes);
-  assert.strictEqual(after.roster[0].itemUsesSpent, 2);
-
-  const withReserve = { ...after, reserve: [createRosterEntry('packAlpha', 'packAlpha', heroes.packAlpha.moveIds)] };
-  const swapped = seatFromReserve(withReserve, 'packAlpha', 'cinderKnight');
-  assert.strictEqual(swapped.roster.find((r) => r.rosterId === 'packAlpha')!.itemUsesSpent, 2, 'the uses stay with the seat');
-  const opened = sendToReserve(after, 'cinderKnight');
-  assert.deepStrictEqual(opened.openSeatUsesSpent, [2], 'an open seat keeps them too');
-
-  const next = advanceToNextAct(after, 7);
-  assert.strictEqual(next.roster[0].itemUsesSpent ?? 0, 0);
+  assert.strictEqual(fight(after).combatants['A:cinderKnight'].item?.filled, 0);
 });
 
-test('active items: every item has at least one use an act, a rarer one no more than a commoner', () => {
-  const { ITEM_USES } = require('../src/data/itemMoves') as typeof import('../src/data/itemMoves');
+test('active items: every item has a charge, a rarer one no cheaper than a commoner', () => {
+  const { ITEM_CHARGE } = require('../src/data/itemMoves') as typeof import('../src/data/itemMoves');
   const order = ['common', 'rare', 'epic', 'legendary', 'mythic'] as const;
-  for (let i = 1; i < order.length; i++) assert.ok(ITEM_USES[order[i]] <= ITEM_USES[order[i - 1]]);
-  for (const item of Object.values(equipment)) if (item.active) assert.ok(item.active.uses >= 1, item.id);
+  for (let i = 1; i < order.length; i++) assert.ok(ITEM_CHARGE[order[i]] >= ITEM_CHARGE[order[i - 1]]);
+  for (const item of Object.values(equipment)) if (item.active) assert.ok(item.active.charge > 0, item.id);
 });
 
 test('active items: an item hits with the stat its sprite does, whoever holds it', () => {
@@ -196,11 +188,11 @@ test('active items: an item hits with the stat its sprite does, whoever holds it
   assert.strictEqual(moveForHero(staff, brawler).category, 'magical');
 });
 
-test('active items: the enemy fires an item with a use left, holds one without, and holds a heal until an ally is under half', () => {
+test('active items: the enemy fires a full item, holds one still filling, and holds a heal until an ally is under half', () => {
   const { pickAiItemAction } = require('../src/run/ai') as typeof import('../src/run/ai');
   const ctx = { heroes, moves, statuses, typeChart, moveIdsFor: () => [strike.id], random: () => 0 };
   const base = fixture(3);
-  assert.strictEqual(pickAiItemAction(withItem(base, 'b1', { usesLeft: 0 }), 'b1', ctx), null, 'used up');
+  assert.strictEqual(pickAiItemAction(withItem(base, 'b1', { filled: 0 }), 'b1', ctx), null, 'still filling');
   const fired = pickAiItemAction(withItem(base, 'b1', {}), 'b1', ctx);
   assert.strictEqual(fired?.kind, 'item');
   assert.ok(['a1', 'a2'].includes(fired!.declaredTarget!));

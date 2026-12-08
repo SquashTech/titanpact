@@ -11,19 +11,22 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { evolutionName } from './evolutionName';
 import type { VictoryStars } from './victoryStars';
+import './victoryCard.css';
 
 interface Props {
   run: RunState;
   profileAfter: Profile;
   stars: VictoryStars;
   onInspect: (entry: RosterEntry) => void;
+  /** Heroes this win added to the Collection. */
+  freedHeroIds?: readonly string[];
   ref?: Ref<HTMLDivElement>;
 }
 
 const DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** A cleared run as one framed picture to keep: the Cycle beaten, the team, where it went, what it paid. */
-export function VictoryCard({ run, profileAfter, stars, onInspect, ref }: Props) {
+export function VictoryCard({ run, profileAfter, stars, onInspect, freedHeroIds = [], ref }: Props) {
   const cycle = cycleOf(run.cycle);
   const record = profileAfter.runHistory[0];
   const route = run.locationIds.slice(0, SEAL_ACTS).map((id) => locations[id]?.name).filter(Boolean);
@@ -33,7 +36,7 @@ export function VictoryCard({ run, profileAfter, stars, onInspect, ref }: Props)
   return (
     <div className={`vcard star-cycle-${run.cycle}`} ref={ref}>
       <span className="vcard-rays" aria-hidden="true" />
-      <div className="vcard-mark">TITANPACT</div>
+      <div className="vcard-mark">TWOFOLD HEROES</div>
 
       <div className="vcard-cycle">
         <span className="vcard-cycle-numeral">{cycle.numeral}</span>
@@ -43,7 +46,7 @@ export function VictoryCard({ run, profileAfter, stars, onInspect, ref }: Props)
         </span>
       </div>
 
-      <h2 className="vcard-title">The Titan is Sealed</h2>
+      <h2 className="vcard-title">Out of the Story</h2>
       <div className="vcard-rule" aria-hidden="true">
         <span />◆<span />
       </div>
@@ -67,6 +70,7 @@ export function VictoryCard({ run, profileAfter, stars, onInspect, ref }: Props)
               <span className="vcard-hero-light" aria-hidden="true" />
               <HeroPortrait heroId={h.id} pathId={formIdFor(entry)} className="vcard-hero-figure" seed={entry.rosterId} />
               {star > 0 && <span className={`vcard-hero-star evo-star is-earned star-cycle-${star}`}>★</span>}
+              {freedHeroIds.includes(h.id) && <span className="vcard-hero-new">New</span>}
               <span className="vcard-hero-name">{h.name}</span>
               {form && <span className="vcard-hero-form">{form}</span>}
               <span className="vcard-hero-types">

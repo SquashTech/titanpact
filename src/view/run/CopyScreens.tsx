@@ -154,19 +154,35 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
   return { take, landed: !!landedEntry || !!flow.evolving || !!converted, screen };
 }
 
-/** The moves a copy teaches a held hero, under its card. A new hero's card says New instead. */
-function CopyMoves({ run, heroId, moveIds }: { run: RunState; heroId: string; moveIds: readonly string[] }) {
-  if (!heldCopyOf(run, heroId)) return null;
-  const taught = moveIds.filter((id) => moves[id]);
-  if (taught.length === 0) return null;
+/** Under a card: the moves a copy teaches a held hero, or a new hero's kit; Info opens the whole sheet. */
+function CopyMoves({ run, heroId, moveIds, onPreview }: { run: RunState; heroId: string; moveIds: readonly string[]; onPreview?: () => void }) {
+  const held = !!heldCopyOf(run, heroId);
+  const hero = rosterHeroes[heroId];
+  const shownIds = (held ? moveIds : shownEntry(run, hero, moveIds).unlockedMoveIds).filter((id) => moves[id]);
+  if (shownIds.length === 0 && !onPreview) return null;
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   return (
     <span className="copy-moves">
-      {taught.map((id) => (
+      {shownIds.map((id) => (
         <span key={id} className="copy-move" style={{ '--move-color': getTypeColor(moves[id].type) } as CSSProperties}>
           <ElementGlyph type={moves[id].type} />
           {moves[id].name}
         </span>
       ))}
+      {onPreview && (
+        <button
+          type="button"
+          className="copy-info"
+          onPointerDown={stop}
+          onPointerUp={stop}
+          onClick={(e) => {
+            e.stopPropagation();
+            onPreview();
+          }}
+        >
+          Info
+        </button>
+      )}
     </span>
   );
 }
@@ -219,7 +235,7 @@ export function CopyPickScreen({ run, candidates, auto = false, seed, onRunChang
               entry={entry}
               cta={cta}
               copyGain={asPages(run, c.heroId, c.count ?? 1) ? 0 : (c.count ?? 1)}
-              detail={<CopyMoves run={run} heroId={c.heroId} moveIds={c.moveIds} />}
+              detail={<CopyMoves run={run} heroId={c.heroId} moveIds={c.moveIds} onPreview={() => setPreview({ hero, entry })} />}
               ctaClassName={merge ? 'is-merge' : asPages(run, c.heroId, c.count ?? 1) ? 'is-pages' : undefined}
               className={merge ? 'is-merging' : undefined}
               onActivate={() => landing.take(c.heroId, c.moveIds, c.count ?? 1, seed)}
@@ -277,7 +293,7 @@ export function CopyNodeScreen({ run, seed, onRunChange, onContinue }: CopyNodeP
               entry={entry}
               cta={cta}
               copyGain={COPY_NODE_COPIES}
-              detail={<CopyMoves run={run} heroId={hero.id} moveIds={offer?.moveIds ?? []} />}
+              detail={<CopyMoves run={run} heroId={hero.id} moveIds={offer?.moveIds ?? []} onPreview={() => setPreview({ hero, entry })} />}
               ctaClassName={merge ? 'is-merge' : undefined}
               className={merge ? 'is-merging' : undefined}
               onActivate={() => landing.take(hero.id, offer?.moveIds ?? [], COPY_NODE_COPIES, seed)}

@@ -254,3 +254,13 @@ test('roster: every hero holds exactly ONE innate — a verb, never a bare stat 
   }
   assert.strictEqual(titansMarkFor.Ink, undefined, 'the Titan does not mark itself');
 });
+
+test('roster: every hero leads its starting kit with an attack (per user direction, 2026-12-08)', () => {
+  for (const hero of Object.values(heroes)) {
+    const first = moves[hero.moveIds[0]];
+    // Kata and Quiver turn into a slice or an arrow every round, so they land as attacks.
+    const attacks = (first?.basePower ?? 0) > 0 || (typeof first?.metamorphic === 'object' && first.metamorphic.poolTag != null);
+    assert.ok(attacks, `${hero.id} leads with ${hero.moveIds[0]}`);
+    assert.ok(hero.moveIds.length >= 2, `${hero.id} starts with ${hero.moveIds.length} move`);
+  }
+});

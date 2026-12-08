@@ -1,19 +1,12 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { allCombatants, rosterHeroes } from '../../data/content';
-import { equipment } from '../../data/equipment';
 import { TUTORIAL_LEVEL } from '../../data/tutorial';
-import type { HeroDefinition } from '../../engine/content';
-import { draftableTypes, deckRowOf } from '../../run/deck';
-import { joinEventRecruit } from '../../run/events';
+import type { HeroDefinition, TypeId } from '../../engine/content';
+import { recruitableOfType, recruitTypeOffers, rollRecruitHero } from '../../run/recruitNode';
 import type { RosterEntry, RunState } from '../../run/state';
-import { statScaleFor } from '../../run/statScale';
 import { storyEntry } from '../../run/story';
-import { HeroPickCard, HeroPickGrid } from '../shared/HeroPickCard';
-import { NodeMotes } from '../shared/NodeStage';
-import { HeroPreviewOverlay } from '../run/HeroPreviewOverlay';
-import { mapNodeIcon } from '../run/mapNodeArt';
-import { RecruitOath } from '../run/RecruitOath';
-import '../run/recruitNode.css';
+import { RecruitNodeScreen, type RecruitOffer } from '../run/RecruitNodeScreen';
+import { seededRandom } from '../shared/seededRandom';
 
 interface Props {
   run: RunState;
@@ -21,80 +14,29 @@ interface Props {
   onContinue: () => void;
 }
 
-const RECRUIT_RGB = '155, 201, 255';
+const SEED = 2026;
 
-/** The tutorial's Recruit (docs/the-tutorial.md §3): the first real choice, any base hero the party does not hold. */
+/** The tutorial's Recruit (docs/the-tutorial.md §3): the run's own three types, its hero joining at the party's level. */
 export function TutorialRecruitScreen({ run, onRunChange, onContinue }: Props) {
-  // The offer is read once, so the joining hero does not reshuffle it.
-  const offer = useMemo<RosterEntry[]>(() => {
-    const order = draftableTypes(rosterHeroes);
-    return Object.values(rosterHeroes)
-      .filter((hero) => !hero.unlock && !run.roster.some((entry) => entry.heroId === hero.id))
-      .sort((a, b) => order.indexOf(deckRowOf(a)) - order.indexOf(deckRowOf(b)))
-      .map((hero) => storyEntry({ rosterId: `recruit-${hero.id}`, heroId: hero.id, level: TUTORIAL_LEVEL }, allCombatants[hero.id]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const [pickedId, setPickedId] = useState<string | null>(null);
-  const [joined, setJoined] = useState<RosterEntry | null>(null);
-  const [preview, setPreview] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
-  const picked = offer.find((entry) => entry.rosterId === pickedId) ?? null;
-
-  if (joined) return <RecruitOath run={run} entry={joined} onContinue={onContinue} />;
-
+  const catalog = useMemo(() => Object.fromEntries(Object.values(rosterHeroes).filter((hero: HeroDefinition) => !hero.unlock).map((hero) => [hero.id, hero])), []);
+  // Read once, so the joining hero does not reshuffle the offer.
+  const [offers] = useState<RecruitOffer[]>(() =>
+    recruitTypeOffers(run, catalog, [], seededRandom(SEED, 'types')).map((type) => ({ type, heroIds: recruitableOfType(run, catalog, type) }))
+  );
+  const [pickedType, setPickedType] = useState<TypeId | null>(null);
+  const entryFor = (type: TypeId): RosterEntry | null => {
+    const heroId = rollRecruitHero(run, catalog, type, seededRandom(SEED, `hero:${type}`));
+    return heroId ? storyEntry({ rosterId: `recruit-${heroId}`, heroId, level: TUTORIAL_LEVEL }, allCombatants[heroId]) : null;
+  };
   return (
-    <div className="node-screen rite-screen recruit-node-screen" style={{ '--rite-color': `rgb(${RECRUIT_RGB})` } as CSSProperties}>
-      <span className="node-sky" aria-hidden="true" />
-      <NodeMotes count={10} />
-      <header className="rite-head">
-        <span className="rite-place">
-          <span className="rite-pool" aria-hidden="true" />
-          <img src={mapNodeIcon('recruitReward')} className="rite-place-art is-icon" alt="" draggable={false} />
-        </span>
-        <h2 className="rite-name">Recruit</h2>
-      </header>
-
-      <HeroPickGrid count={offer.length} fill columns={3}>
-        {offer.map((entry) => {
-          const hero = rosterHeroes[entry.heroId];
-          return (
-            <HeroPickCard
-              key={entry.rosterId}
-              hero={hero}
-              entry={entry}
-              selected={pickedId === entry.rosterId}
-              onActivate={() => setPickedId(entry.rosterId)}
-              onPreview={() => setPreview({ hero, entry })}
-              ariaLabel={`${hero.name} — tap to choose, hold to read`}
-              cta={pickedId === entry.rosterId ? 'Chosen' : 'Choose'}
-            />
-          );
-        })}
-      </HeroPickGrid>
-
-      <div className="reward-panel-actions moveoffer-actions event-leave-actions">
-        <button
-          className="moveoffer-button moveoffer-confirm"
-          disabled={!picked}
-          onClick={() => {
-            if (!picked) return;
-            onRunChange(joinEventRecruit(run, picked));
-            setJoined(picked);
-          }}
-        >
-          <span className="moveoffer-label">{picked ? `${rosterHeroes[picked.heroId].name} joins` : 'Choose a hero'}</span>
-        </button>
-      </div>
-
-      {preview && (
-        <HeroPreviewOverlay
-          hero={preview.hero}
-          entry={preview.entry}
-          equipmentLookup={equipment}
-          relicIds={run.relics}
-          scale={statScaleFor(run)}
-          onClose={() => setPreview(null)}
-        />
-      )}
-    </div>
+    <RecruitNodeScreen
+      run={run}
+      offers={offers}
+      entryFor={entryFor}
+      pickedType={pickedType}
+      onPick={setPickedType}
+      onRunChange={onRunChange}
+      onContinue={onContinue}
+    />
   );
 }

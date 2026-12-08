@@ -1,5 +1,8 @@
 # durability.md — An item has a few uses an act
 
+> **SUPERSEDED 2026-12-08, per user direction, by `docs/item-charge.md`**: an item fills from the
+> Mana its holder spends and starts empty every fight, in the run and in Constructed. Uses are gone.
+
 > **2026-12-02, DECIDED per user direction, FOR TESTING; phase 1 BUILT.** Replaces Spark
 > (`docs/spark.md` §1–2), which playtested flat. The Inkmaster (`docs/spark.md` §3) stands.
 > Every number here is *first pass*.

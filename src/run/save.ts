@@ -307,13 +307,8 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
   // Absent on a file written before Mana carried; a full pool is the honest default.
   const manaSpent = value.manaSpent ?? 0;
   if (!isInt(manaSpent, 0)) reject(`${label}.manaSpent is not a Mana count`);
-  // Absent on a file written before item uses; a full item is the honest default.
-  const itemUsesSpent = value.itemUsesSpent ?? 0;
-  if (!isInt(itemUsesSpent, 0)) reject(`${label}.itemUsesSpent is not a count`);
   // Absent on a file written before knockouts persisted; standing is the honest default.
   const down = value.down === true;
-  // Absent on a file written before Blessings; unblessed is the honest default.
-  const blessed = value.blessed === true;
 
   const graft = value.evolutionTypeGraft ?? null;
   if (graft !== null) {
@@ -356,9 +351,7 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
     curseTurned,
     wounds,
     manaSpent,
-    ...(itemUsesSpent > 0 ? { itemUsesSpent } : {}),
     down,
-    blessed,
   };
 }
 
@@ -371,8 +364,8 @@ function decodeMap(value: unknown): RunMap {
   for (const [id, raw] of Object.entries(value.nodes)) {
     if (!isObject(raw)) reject(`map.nodes.${id} is not an object`);
     if (raw.id !== id) reject(`map.nodes.${id} is keyed under a different id`);
-    // The Contract node stands where a Recruit now does, and the Guild Hall where the Camp does (both 2026-11-11).
-    const type = raw.type === 'contractReward' ? 'recruitReward' : raw.type === 'camp' ? 'shop' : raw.type === 'currencyReward' ? 'equipmentReward' : raw.type;
+    // The Contract node stands where a Recruit now does, the Guild Hall where the Camp does (both 2026-11-11), and a Rest where the Pactwarden's Shrine did (2026-12-08).
+    const type = raw.type === 'contractReward' ? 'recruitReward' : raw.type === 'camp' ? 'shop' : raw.type === 'currencyReward' ? 'equipmentReward' : raw.type === 'blessingReward' ? 'restReward' : raw.type;
     if (typeof type !== 'string' || !NODE_TYPES.has(type)) reject(`map.nodes.${id} has unknown type "${String(raw.type)}"`);
     if (!isInt(raw.row, 0)) reject(`map.nodes.${id}.row is not a row`);
     if (!isInt(raw.col, 0)) reject(`map.nodes.${id}.col is not a column`);
@@ -450,8 +443,6 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
   // Absent on a file written before seats.
   if (value.openSeats !== undefined && !Array.isArray(value.openSeats)) reject('run.openSeats is not a list');
   const openSeats = ((value.openSeats ?? []) as unknown[]).map((items, at) => decodeLoadout(items, index, `openSeats[${at}]`));
-  const spentList: unknown[] = Array.isArray(value.openSeatUsesSpent) ? value.openSeatUsesSpent : [];
-  const openSeatUsesSpent = openSeats.map((_, at) => (isInt(spentList[at], 0) ? (spentList[at] as number) : 0));
   const seen = new Set<string>();
   for (const entry of [...roster, ...reserve]) {
     if (seen.has(entry.rosterId)) reject(`run.roster repeats rosterId "${entry.rosterId}"`);
@@ -496,7 +487,6 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
     roster,
     reserve,
     openSeats,
-    openSeatUsesSpent,
     relics: requireIds(value.relics, index.relicIds, 'run.relics'),
     ...(departedHeroIds.length > 0 ? { departedHeroIds } : {}),
     map,

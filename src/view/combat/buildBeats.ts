@@ -2,7 +2,6 @@
 // FightScreen reveals per tap. Presentation-only grouping.
 
 import type {
-  BlessingSpentEvent,
   FaintedEvent,
   CombatEvent,
   HealedEvent,
@@ -123,8 +122,7 @@ export interface BeatFlavor {
     | 'detonate'
     | 'mana'
     | 'field'
-    | 'shield'
-    | 'blessing';
+    | 'shield';
   /** Type color the headline glows in, overriding the kind's own. */
   bannerAccent?: string;
   /** Stamp under the headline — "Critical hit!", "Super effective!". */
@@ -245,7 +243,7 @@ interface BeatMeta {
   group: number | null;
   /** The declaration that opens an action: its own beat, the move announced before it lands. */
   declares?: true;
-  /** Never folded, whatever surrounds it — a Blessing breaking keeps its tap. */
+  /** Never folded, whatever surrounds it. */
   solo?: true;
   /** The passive the beat narrates, named on its rider chip. */
   source?: string;
@@ -295,7 +293,7 @@ const ACTION_EVENTS: ReadonlySet<CombatEvent['type']> = new Set([
   'MoveDeclared',
   'MoveUsed',
   'ItemUsed',
-  'ItemUsesChanged',
+  'ItemChargeChanged',
   'ManaChanged',
   'ManaGranted',
   'DamageDealt',
@@ -303,7 +301,6 @@ const ACTION_EVENTS: ReadonlySet<CombatEvent['type']> = new Set([
   'Healed',
   'Fainted',
   'Endured',
-  'BlessingSpent',
   'StatChanged',
   'StatusApplied',
   'StatusRemoved',
@@ -356,7 +353,6 @@ const ROUND_END_BOOKKEEPING: ReadonlySet<CombatEvent['type']> = new Set([
   'ManaChanged',
   'ManaSurcharged',
   'Endured',
-  'BlessingSpent',
   'FieldEffectTicked',
   'RoundEnded',
 ]);
@@ -516,23 +512,6 @@ export function buildBeats(
     return all.length > 0 ? all : undefined;
   }
 
-  /** A Blessing spent on anything but a move's hit: its own beat, the guard seen to break. */
-  function blessingBeat(e: BlessingSpentEvent) {
-    const blessedName = name(e.combatantId);
-    push(
-      [e],
-      `${blessedName}'s Blessing breaks — it turns aside ${e.prevented} damage! The Blessing is used up.`,
-      [{ combatantId: e.combatantId, text: `${e.prevented}`, className: 'popup-blessed' }],
-      {
-        bannerLead: `${blessedName}'s Blessing breaks`,
-        bannerFocus: `${e.prevented} damage turned aside`,
-        bannerFocusKind: 'blessing',
-        bannerTag: 'Blessing used up',
-      },
-      { solo: true }
-    );
-  }
-
   /**
    * A heal-over-time that heals as it lands (Renew's first heal, docs/status-ladders-and-fields.md
    * §2), inside the move that put it there: part of that move's outcome, not the round's end.
@@ -576,7 +555,6 @@ export function buildBeats(
   function roundEnd() {
     const applied: CombatEvent[] = [];
     const faints: FaintedEvent[] = [];
-    const blessings: BlessingSpentEvent[] = [];
     const hp = new Map<string, { delta: number; glyph: string; glyphAmount: number; named: boolean }>();
     const mana = new Map<string, number>();
     const shifts = new Map<string, StatChangedEvent[]>();
@@ -642,15 +620,6 @@ export function buildBeats(
         mana.set(next.targetCombatantId, (mana.get(next.targetCombatantId) ?? 0) + next.amount);
       } else if (next.type === 'FieldEffectExpired') {
         faded = fieldEffects[next.fieldEffectId]?.name ?? next.fieldEffectId;
-      } else if (next.type === 'BlessingSpent') {
-        // A tick that would have knocked out was turned aside: its HP never left, and the Blessing
-        // breaks on a beat of its own after the round's summary, never folded silently into it.
-        const cur = hpOf(next.combatantId);
-        cur.delta += next.prevented;
-        hp.set(next.combatantId, cur);
-        blessings.push(next);
-        i++;
-        continue;
       } else if (next.type === 'Fainted') {
         // A KO ends the beat; every KO standing in a row behind it shares one beat of its own.
         while (events[i]?.type === 'Fainted') faints.push(events[i++] as FaintedEvent);
@@ -705,7 +674,6 @@ export function buildBeats(
       bannerMeta: faded ? `${faded} fades` : undefined,
     });
     roundEndBeat = beats[beats.length - 1];
-    for (const spent of blessings) blessingBeat(spent);
     if (faints.length > 0) {
       const who = joinNames(faints.map((f) => name(f.combatantId)));
       push(faints, `${who} ${faints.length > 1 ? 'are' : 'is'} knocked out!`, [], { bannerFocusKind: 'ko' });
@@ -754,7 +722,7 @@ export function buildBeats(
           applied.push(events[i++]);
         }
         if (events[i]?.type === 'ManaChanged') applied.push(events[i++]);
-        if (events[i]?.type === 'ItemUsesChanged') applied.push(events[i++]);
+        if (events[i]?.type === 'ItemChargeChanged') applied.push(events[i++]);
 
         const actorHero = heroes[combatants[e.combatantId]?.heroId];
         const move = actorHero ? moveForHero(moves[e.moveId], actorHero) : moves[e.moveId];
@@ -807,31 +775,11 @@ export function buildBeats(
           shieldBroken = true;
         }
         if (events[i]?.type === 'HpChanged') applied.push(events[i++]);
-        if (events[i]?.type === 'BlessingSpent') applied.push(events[i++]);
         // Fainted gets its OWN beat here, so the bar is seen to hit 0 before the card vanishes;
         // `fold` puts it back on this blow and FightScreen holds it there for KO_HOLD_MS.
         let faintEvent: FaintedEvent | null = null;
         if (events[i]?.type === 'Fainted') faintEvent = events[i++] as FaintedEvent;
         const tagText = e.isCrit ? 'Critical hit!' : e.typeMult >= 2 ? 'Super effective!' : e.typeMult <= 0.5 ? 'Not very effective...' : undefined;
-        // A Blessing turned the killing blow aside (docs/blessings-and-statuses.md §1.6): the number
-        // that would have landed is shown struck through, in the Blessing's own tone.
-        if (e.prevented) {
-          const blessedName = name(e.targetCombatantId);
-          push(
-            applied,
-            `${blessedName}'s Blessing breaks — it turns aside ${e.prevented} damage! The Blessing is used up.`,
-            [{ combatantId: e.targetCombatantId, text: `${e.prevented}`, className: 'popup-blessed' }],
-            {
-              bannerLead: `${blessedName}'s Blessing breaks`,
-              bannerFocus: `${e.prevented} damage turned aside`,
-              bannerFocusKind: 'blessing',
-              bannerTag: tagText ? `${tagText} Blessing used up` : 'Blessing used up',
-              fx: landing(e.targetCombatantId, true),
-            },
-            { solo: true }
-          );
-          break;
-        }
         const tag = e.isCrit
           ? ' — Critical hit!'
           : e.typeMult >= 2
@@ -1628,12 +1576,6 @@ export function buildBeats(
         break;
       }
 
-      // A Blessing spent on anything but a move's hit (a DoT tick, a passive, the Gaze) — the hit's
-      // own case folds it into the strike instead.
-      case 'BlessingSpent':
-        blessingBeat(e);
-        i++;
-        break;
 
       default:
         carry.push(e);

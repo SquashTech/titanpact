@@ -34,7 +34,7 @@ export interface DamageForecast {
   /** Fraction of max HP the defender currently stands on, so the bite is drawn against what is left. */
   hpFraction: number;
   typeMult: number;
-  /** The chance the band knocks it out, 0–1, over every hit's variance roll — crits left out, as from the band, so a KO only a crit could land is not shown; 0 while a Blessing would refuse it. */
+  /** The chance the band knocks it out, 0–1, over every hit's variance roll — crits left out, as from the band, so a KO only a crit could land is not shown. */
   koChance: number;
 }
 
@@ -108,7 +108,7 @@ export function forecastDamage(authored: MoveDefinition, combat: CombatState, at
   const shield = shieldHeld(defender, statuses);
   const hpLossMin = Math.max(0, min - shield);
   const hpLossMax = Math.max(0, max - shield);
-  const koChance = defender.blessed ? 0 : chanceTotalReaches(hit, hits, defender.currentHp + shield, low, high);
+  const koChance = chanceTotalReaches(hit, hits, defender.currentHp + shield, low, high);
   return {
     kind: 'damage',
     min,

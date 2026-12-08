@@ -28,6 +28,8 @@ is about (§2.1).
 
 ## 1. Blessings
 
+> **DELETED 2026-12-08, per user direction.** Blessings are cut whole: the opening pair, the Pactwarden's Shrine, `RosterEntry.blessed`, `Combatant.blessed` and the `BlessingSpent` event. A saved Shrine stop loads as a Rest. The rest of this section is history.
+
 ### 1.1 The rule
 
 **A Blessing is a spent-once shield against death: the first time a Blessed hero would be knocked

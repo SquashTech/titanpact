@@ -224,18 +224,9 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   'howto.status.Conduct': [{ foes: [{ heroId: 'slabback', level: 12 }], hero: { heroId: 'raiju', level: 4 }, moves: ['stormLash'], callouts: ['rider'] }],
   // The tutorial's party; its arrows are the live lead pick's, lit behind the page (tipStaging.ts).
   'howto.leads': [{ roll: ['cinderKnight', 'raiju', 'cairn', 'dawnwarden'] }, null],
-  // The tutorial's lead pick: a hero of every type, then the live pick's arrows lit behind the page.
-  'tutorial.leads': [{ roll: TYPE_ROLL }, null],
   // The tutorial's moves, each drawn as the player meets it with the parts its prompt names labelled.
   'tutorial.move': [{ foes: [{ heroId: 'sproutling', level: 4 }], fixedRolls: true, hero: { heroId: 'cinderKnight' }, moves: ['singe'], callouts: ['mana', 'type', 'kind', 'power', 'matchup'] }],
-  'tutorial.spread': [{ foes: [{ heroId: 'kindlehide' }, { heroId: 'arcling', level: 10 }], fixedRolls: true, hero: { heroId: 'cairn' }, moves: ['tremor'], callouts: ['kind', 'power', 'matchup'] }],
-  'tutorial.kinds': [{ foes: [{ heroId: 'mesmerid' }], fixedRolls: true, hero: { heroId: 'cinderKnight' }, moves: ['singe', 'tremor'], callouts: ['kind'] }],
   'tutorial.rest': [{ fixedRolls: true, hero: { heroId: 'cinderKnight', mana: 0.2 }, moves: ['singe', 'setAlight'], callouts: ['mana'] }],
-  'tutorial.burn': [
-    { fixedRolls: true, hero: { heroId: 'cinderKnight' }, moves: ['setAlight'], callouts: ['mana', 'type', 'rider'] },
-    { status: 'Burn', steps: [{ duration: 3, note: '15%' }, { duration: 2, note: '8%' }, { duration: 1, note: '4%' }] },
-  ],
-  'tutorial.heal': [{ fixedRolls: true, hero: { heroId: 'dawnwarden' }, moves: ['mend'], callouts: ['mana', 'type', 'kind', 'power'] }],
   'howto.field': [{ hero: { heroId: 'cinderKnight' }, field: 'scorchedLand', focus: ['field'] }],
   'howto.ancient': [
     { ...INK_CAST, moves: [], focus: ['foeTypes'] },

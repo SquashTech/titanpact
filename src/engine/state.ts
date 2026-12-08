@@ -85,8 +85,6 @@ export interface Combatant {
   enduresLeft?: number;
   /** Every knockout is refused at 1 HP (PassiveDefinition.cannotBeKnockedOut), set at fight build. */
   unbreakable?: true;
-  /** Holds a Blessing (docs/blessings-and-statuses.md §1): the next knockout's whole loss is prevented and this goes false. Copied from the roster entry at fight build, read back at resolve. */
-  blessed?: boolean;
   /** A Turned curse's typing (run/curse.ts), set at fight build; effectiveTypes returns it whole. */
   typeOverride?: readonly TypeId[];
   /** Never switches out voluntarily (PassiveDefinition.cannotSwitchOut), set at fight build. Read through canSwitchOut. */
@@ -725,13 +723,18 @@ export type HeroLookup = Record<string, HeroDefinition>;
 
 export interface CombatItem extends ActiveItem {
   itemId: string;
-  /** Uses left this act. */
-  usesLeft: number;
+  /** Mana the holder has spent toward it, held at `charge` once full. */
+  filled: number;
 }
 
-/** The item has a use left: it can be fired this round. */
+/** The item is full: it can be fired this round. */
 export function itemReady(combatant: Combatant): boolean {
-  return !!combatant.item && combatant.item.usesLeft > 0;
+  return !!combatant.item && combatant.item.filled >= combatant.item.charge;
+}
+
+/** The item after its holder pays `mana` for a move: full holds, it never overfills. */
+export function chargedItem(item: CombatItem, mana: number): CombatItem {
+  return { ...item, filled: Math.min(item.charge, item.filled + Math.max(0, mana)) };
 }
 
 /** Innate types plus type-graft grants (STAB, TypeMult). Never written back to HeroDefinition. */

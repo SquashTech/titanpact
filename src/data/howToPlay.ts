@@ -198,8 +198,8 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Items',
     GEAR,
     ['node:equipmentReward'],
-    '- Your party has *six seats*, and each seat holds one item. Swap a hero out and the item *stays in the seat*.\n- An item is a move its hero uses *free*, on top of its own move.',
-    '- Each item can be used *a few times an act*, the rarer ones fewer.\n- Every use comes back when the act ends, so pick the fights to spend them on.'
+    '- Each of the *six places* in your party holds one item. Swap a hero out and the item *stays in that place* for whoever comes in.\n- An item is a move its hero uses *free*, on top of its own move.',
+    '- An item fills as its hero *spends Mana*. Once full it can be used, and using it empties it.\n- Every item starts *empty* in every fight. The rarer ones take more Mana to fill.'
   ),
   page(
     'levels',
@@ -214,8 +214,8 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Wounds',
     RUN,
     ['stat:hp'],
-    '- *HP* carries over from fight to fight within an act.\n- *Mana* refills before every fight.',
-    '- A knocked-out hero sits out.\n- It stands again at a *Rest* site, the *Guild Hall*, or the *next act*.'
+    '- *HP* and *Mana* carry over from fight to fight within a chapter.\n- Benched heroes still regain Mana in a fight.',
+    '- A knocked-out hero sits out.\n- It stands again at a *Rest* site or the *next chapter*.'
   ),
 
   page('heals', 'Heals', RUN, ['kind:heal'], "- [heal] A *heal* restores an ally's HP.\n- It grows with the healer's *Wisdom*.\n- It can't raise a hero who has been knocked out."),
@@ -225,7 +225,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     RUN,
     ['node:packReward'],
     '- A *pack* holds *15* copies of three heroes, and you keep every one.\n- Each pack is one kind of hero: *Fighters*, *Casters*, *Supports*, *Tanks*, or one type.',
-    'Two packs wait twice an act. Choose one.'
+    'Two packs wait in every chapter. Choose one.'
   ),
   page(
     'fork',
@@ -253,14 +253,6 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'If all your heroes fall, the run is over.'
   ),
   page(
-    'blessing',
-    'Blessings',
-    RUN,
-    ['node:blessingReward'],
-    '- Your two starting heroes are *Blessed*.\n- A gold star marks a Blessed hero.',
-    'The first time a Blessed hero would be knocked out, the blow is turned aside and the Blessing is used up.'
-  ),
-  page(
     'ranks',
     'Copies and Ranks',
     GEMS,
@@ -285,13 +277,13 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- The *Inkmaster*’s own pieces are *Ink*: his Hands.\n- An Ink move hits every other type *super effectively* (2×).',
     'Every type hits Ink at normal strength (1×), so no matchup protects you from it.'
   ),
-  page('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick *two* of *four* of the rarest items, and a seat for each.'),
+  page('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick *two* of *four* of the rarest items, and a hero for each.'),
   page(
     'nextAct',
-    'The Next Act',
+    'The Next Chapter',
     RUN,
     ['glyph:road'],
-    '- Each act takes you somewhere new, never the same place twice.\n- Each place is home to different types of Doodles and heroes.'
+    '- Each chapter takes you somewhere new, never the same place twice.\n- Each place is home to different types of Doodles and heroes.'
   ),
   page(
     'lockIn',
@@ -321,7 +313,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Cycles',
     RUN,
     ['glyph:cycle'],
-    '- Clearing a run opens the next *Cycle*, each harder than the last.\n- From Cycle II, the heroes who sealed the Titan stand beside its Guardians, and the Guardians wake.'
+    '- Clearing a run opens the next *Cycle*, each harder than the last.\n- From Cycle II, the heroes who first cleared it stand beside its Guardians, and the Guardians wake.'
   ),
   ...STATUS_PAGES.filter((p) => !p.lesson),
 ];

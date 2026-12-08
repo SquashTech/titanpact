@@ -38,14 +38,14 @@ export interface ItemUsedEvent extends BaseEvent {
   damaging: boolean;
 }
 
-/** An item spent a use (docs/durability.md). */
-export interface ItemUsesChangedEvent extends BaseEvent {
-  type: 'ItemUsesChanged';
+/** An item's meter moved: filled by its holder's Mana, or emptied by firing (docs/item-charge.md). */
+export interface ItemChargeChangedEvent extends BaseEvent {
+  type: 'ItemChargeChanged';
   combatantId: string;
   itemId: string;
-  previousLeft: number;
-  newLeft: number;
-  uses: number;
+  previous: number;
+  next: number;
+  charge: number;
 }
 
 export interface TurnStartedEvent extends BaseEvent {
@@ -83,8 +83,6 @@ export interface DamageDealtEvent extends BaseEvent {
   amount: number;
   /** What the target's Shield took first (docs/shield.md §3.3); absent when no Shield was held. A fully absorbed hit is amount 0. */
   absorbed?: number;
-  /** What a Blessing turned aside (docs/blessings-and-statuses.md §1); absent unless one was spent. A prevented hit is amount 0. */
-  prevented?: number;
   category: DamageCategory;
   moveType: TypeId;
   typeMult: number;
@@ -262,14 +260,6 @@ export interface EnduredEvent extends BaseEvent {
   combatantId: string;
 }
 
-/** A knockout prevented by a Blessing (Combatant.blessed, docs/blessings-and-statuses.md §1): the HpChanged before it left HP untouched. */
-export interface BlessingSpentEvent extends BaseEvent {
-  type: 'BlessingSpent';
-  combatantId: string;
-  /** The loss that would have knocked the holder out. */
-  prevented: number;
-}
-
 /** A manaSurcharge passive effect raised every price for this combatant (Deepgrip). `delta` is what landed under the cap, `total` the surcharge now held. */
 export interface ManaSurchargedEvent extends BaseEvent {
   type: 'ManaSurcharged';
@@ -423,7 +413,7 @@ export type CombatEvent =
   | MoveDeclaredEvent
   | MoveUsedEvent
   | ItemUsedEvent
-  | ItemUsesChangedEvent
+  | ItemChargeChangedEvent
   | DamageDealtEvent
   | HealedEvent
   | HpChangedEvent
@@ -439,7 +429,6 @@ export type CombatEvent =
   | StatusRefusedEvent
   | FaintedEvent
   | EnduredEvent
-  | BlessingSpentEvent
   | SwitchedInEvent
   | ManaSurchargedEvent
   | BenchRegenTickedEvent

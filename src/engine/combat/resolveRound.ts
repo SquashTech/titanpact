@@ -5,7 +5,7 @@
 import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatDelta, StatKey, StatusDefinition, StatusId } from '../content';
 import { statusApplicationsOf } from '../content';
 import type { CombatState, HeroLookup } from '../state';
-import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemReady } from '../state';
+import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemReady, chargedItem } from '../state';
 import type { CombatEvent } from '../events';
 import type { Action } from './actions';
 import { orderActions } from './priority';
@@ -278,16 +278,18 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
 
     events.push({ type: 'MoveDeclared', round, combatantId: action.combatantId, moveId: move.id, targetCombatantIds: targetIds });
 
-    let useSpent: CombatEvent | null = null;
+    let chargeMoved: CombatEvent | null = null;
     if (isItem) {
       itemsFired.add(action.combatantId);
-      const usesLeft = item!.usesLeft - 1;
       working = {
         ...working,
-        combatants: { ...working.combatants, [action.combatantId]: { ...working.combatants[action.combatantId], item: { ...item!, usesLeft } } },
+        combatants: { ...working.combatants, [action.combatantId]: { ...working.combatants[action.combatantId], item: { ...item!, filled: 0 } } },
       };
-      useSpent = { type: 'ItemUsesChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previousLeft: item!.usesLeft, newLeft: usesLeft, uses: item!.uses };
+      chargeMoved = { type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previous: item!.filled, next: 0, charge: item!.charge };
     }
+    // The Mana a move costs fills its caster's item, never past full.
+    const charged = !isItem && item && manaCost > 0 && item.filled < item.charge ? chargedItem(item, manaCost) : null;
+    if (charged) chargeMoved = { type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previous: item!.filled, next: charged.filled, charge: item!.charge };
     const previousMana = actor.currentMana;
     const newMana = previousMana - manaCost;
     const nextDiscounts = move.manaDiscountOnUse
@@ -310,6 +312,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
             ? { chargesSpent: { ...actor.chargesSpent, [move.id]: (actor.chargesSpent?.[move.id] ?? 0) + 1 } }
             : {}),
           ...(faceLockFor(actor, move, moves) ? { lockedFaces: { ...actor.lockedFaces, [faceLockFor(actor, move, moves)!]: move.id } } : {}),
+          ...(charged ? { item: charged } : {}),
           damageTakenSinceLastTurn: 0,
         },
       },
@@ -326,9 +329,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
       damaging: move.kind === 'damage',
     };
     events.push(moveUsed);
-    if (isItem) {
-      if (useSpent) events.push(useSpent);
-    } else {
+    if (!isItem) {
       events.push({
         type: 'ManaChanged',
         round,
@@ -338,6 +339,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
         maxMana: maxManaOf(action.combatantId),
       });
     }
+    if (chargeMoved) events.push(chargeMoved);
 
     const attackerHero = heroes[actor.heroId];
     const attackerTypes = effectiveTypes(attackerHero, actor);
@@ -444,7 +446,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
               statusDefs: pierces ? undefined : statuses,
               sourceCombatantId: action.combatantId,
             });
-            const amount = rolledAmount - hpResult.absorbed - hpResult.prevented;
+            const amount = rolledAmount - hpResult.absorbed;
             const finishing = hpResult.events.some((e) => e.type === 'Fainted' && e.combatantId === targetId);
 
             const [, defKey] = statKeysForMove(move);
@@ -457,7 +459,6 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
               ...(finishing ? { finishing: true } : {}),
               amount,
               ...(hpResult.absorbed > 0 ? { absorbed: hpResult.absorbed } : {}),
-              ...(hpResult.prevented > 0 ? { prevented: hpResult.prevented } : {}),
               category: move.category,
               moveType: move.type,
               typeMult: rolled.typeMult,

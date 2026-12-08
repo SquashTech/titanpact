@@ -23,7 +23,6 @@ export const MAP_NODE_TYPES = [
   'leyLineReward',
   'restReward',
   'passiveReward',
-  'blessingReward',
   'recruitReward',
   // Two copies of one hero of a type the player fields (docs/seats-and-copies.md §2.2).
   'copyReward',
@@ -121,9 +120,6 @@ export const REWARD_WEIGHTS: readonly [MapNodeType, number][] = [
   ['event', 30],
   // The Rest: the roster made whole, priced against the two rewards beside it (docs/run-loop.md "Wounds").
   ['restReward', 30],
-  // The Pactwarden's Shrine (2026-10-03, per user direction): a Blessing for one hero not already
-  // holding one. Very rare on purpose — the run's opening pair is the Blessing supply.
-  ['blessingReward', 3],
 ];
 
 /** Weighted sample WITHOUT replacement — a reward row never repeats a type. REWARD_WEIGHTS is wider than any row, so `count` is always satisfiable. */

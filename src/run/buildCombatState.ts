@@ -70,7 +70,6 @@ function placeEntry(
     ...(refusalOf(passiveCounts, passiveDefs, 'refusesStatDrops') ? { refusesStatDrops: refusalOf(passiveCounts, passiveDefs, 'refusesStatDrops') } : {}),
     ...(refusalOf(passiveCounts, passiveDefs, 'refusesAfflictions') ? { refusesAfflictions: refusalOf(passiveCounts, passiveDefs, 'refusesAfflictions') } : {}),
     ...(sideImmunitiesOf(passiveCounts, passiveDefs) ? { sideStatusImmunities: sideImmunitiesOf(passiveCounts, passiveDefs) } : {}),
-    ...(entry.blessed ? { blessed: true } : {}),
     ...(entry.permanentPassiveGains ? { permanentStatPrior: entry.permanentPassiveGains } : {}),
     ...(turnedCurse(entry) ? { typeOverride: turnedCurse(entry)!.types } : {}),
     ...(entry.inkLines ? { inkLines: entry.inkLines } : {}),
@@ -82,11 +81,11 @@ function placeEntry(
   return { ...withMods, currentHp: woundedHp(getMaxHp(hero, withMods), entry.wounds), currentMana: standingMana(getMaxMana(hero, withMods), entry) };
 }
 
-/** The seat's active item, with the uses it has left this act (docs/durability.md). */
+/** The seat's active item, empty: it fills from its holder's Mana each fight (docs/item-charge.md). */
 export function combatItemFor(entry: RosterEntry, equipmentLookup: Record<string, EquipmentDefinition>): CombatItem | undefined {
   const held = entry.equipment.map((id) => equipmentLookup[id]).find((def) => def?.active);
   if (!held?.active) return undefined;
-  return { ...held.active, itemId: held.id, usesLeft: Math.max(0, held.active.uses - (entry.itemUsesSpent ?? 0)) };
+  return { ...held.active, itemId: held.id, filled: 0 };
 }
 
 /** A kit holding both a physical and a magical attack (Either Hand). */

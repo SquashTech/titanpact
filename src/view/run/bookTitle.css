@@ -14,8 +14,8 @@
   position: absolute;
   top: 0;
   left: 50%;
-  /* As tall as the space over the tab bar, cropping a little off the sides on a tall phone. */
-  width: min(106cqw, 520px, calc((100cqh - var(--hub-nav-h, 64px)) * 196 / 344));
+  /* Covers the space over the tab bar, cropping the sides on a tall phone rather than leaving bare desk below. */
+  width: min(520px, max(100cqw, calc((100cqh - var(--hub-nav-h, 64px)) * 196 / 344)));
   aspect-ratio: 196 / 344;
   transform: translateX(-50%);
   container-type: inline-size;

@@ -31,7 +31,6 @@ import { TutorNodeScreen } from '../view/run/TutorNodeScreen';
 import { MentorNodeScreen } from '../view/run/MentorNodeScreen';
 import { HoardScreen, NodeRewardScreen } from '../view/run/NodeRewardScreen';
 import { ItemWhoScreen } from '../view/run/ItemWhoScreen';
-import { BlessingShrineScreen } from '../view/run/BlessingShrineScreen';
 import { RestNodeScreen } from '../view/run/RestNodeScreen';
 import { LevelUpScreen } from '../view/run/LevelUpScreen';
 import { levelPayoffOwed } from '../view/run/levelUpFlow';
@@ -69,7 +68,6 @@ import { TitanRiseScreen } from '../view/run/TitanRiseScreen';
 import { ActIntroScreen } from '../view/run/ActIntroScreen';
 import { PactSealScreen } from '../view/run/PactSealScreen';
 import { TitanBoundScreen } from '../view/run/TitanBoundScreen';
-import { PactForging } from '../view/run/PactForging';
 import { equipment, EQUIPMENT_DROP_POOL, rollEquipmentDrops } from '../data/equipment';
 import {
   equipItem,
@@ -80,7 +78,6 @@ import {
   type EquipmentDefinition,
 } from '../run/equipment';
 import { createRunState, createRosterEntry, addRosterEntry, FINALE_ACT, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS } from '../run/state';
-import { blessOpeningPair } from '../run/blessings';
 import {
   freshRosterId,
   heroPool,
@@ -219,7 +216,7 @@ function addHeroes(run: RunState, heroIds: readonly string[], level?: number): R
  */
 function createStartingRun(heroIds: readonly string[], cycle: number): RunState {
   return {
-    ...blessOpeningPair(addHeroes(createRunState(cycle), heroIds)),
+    ...addHeroes(createRunState(cycle), heroIds),
     map: generateMap(randomSeed()),
     locationIds: [actOneLocationFor(cycle)],
   };
@@ -815,8 +812,6 @@ export function App() {
       setPlayerRun(advanced);
       const heroIds = theme ? packHeroIds(theme, advanced, rosterHeroes, seededRandom(randomSeed(), 'pack')) : [];
       setScreen(heroIds.length > 0 && theme ? { kind: 'packOpen', name: packName(theme), candidates: packOffers(advanced, heroIds), next: { kind: 'map' } } : { kind: 'map' });
-    } else if (node.type === 'blessingReward') {
-      setScreen({ kind: 'blessingShrine', nodeId });
     } else if (node.type === 'restReward') {
       setScreen({ kind: 'rest', nodeId });
     } else if (node.type === 'mentorReward') {
@@ -1065,7 +1060,6 @@ export function App() {
     // No deck: the Library reads every hero (docs/worlds.md §2.1).
     const run = { ...createStartingRun(chosenIds, playerRun.cycle), deck: null };
     setPlayerRun(run);
-    // The Blessing played on the draft's own sky (PactForging); the seal, every ring open, frames the run next.
     setScreen({ kind: 'pactSeal' });
     fallback.current = null;
     persistStorage();
@@ -1389,8 +1383,8 @@ export function App() {
       )}
 
 
-      {/* A run saved on the old Blessing screen picks up on the forging that replaced it. */}
-      {screen.kind === 'blessing' && <PactForging heroIds={playerRun.roster.map((entry) => entry.heroId)} onDone={() => setScreen({ kind: 'pactSeal' })} />}
+      {/* A run saved on the old Blessing screen picks up on the seal. */}
+      {screen.kind === 'blessing' && <PactSealScreen run={playerRun} onContinue={() => enterAct()} />}
 
       {screen.kind === 'herald' && <TitanRiseScreen onDone={() => setScreen(screen.next)} />}
 
@@ -1570,10 +1564,6 @@ export function App() {
             setScreen((at) => (at.kind === 'hoard' ? { ...at, taken: [...(at.taken ?? []), slot] } : at));
           }}
         />
-      )}
-
-      {screen.kind === 'blessingShrine' && (
-        <BlessingShrineScreen run={playerRun} onRunChange={settlingRunChange(screen)} onContinue={() => handleNodeContinue(screen.nodeId)} />
       )}
 
       {screen.kind === 'rest' && (

@@ -47,6 +47,8 @@ export async function promptInstall(): Promise<boolean> {
 
 /** This device's install card, read off the live browser. */
 export function currentInstallPlatform(): InstallPlatform | null {
+  // A store build runs in a native shell: there is nothing to install.
+  if ((window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) return null;
   const standalone =
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||

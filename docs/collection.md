@@ -1,5 +1,9 @@
 # collection.md — The Collection: a deck of heroes, and the stars that grow it
 
+> **2026-12-08, per user direction: the Collection is for CONSTRUCTED (§11).** Runs break heroes out
+> of the story; Constructed is where the player takes on the Inkmaster for good. A won run frees its
+> six, the Starfall stays random over unowned heroes, and Stardust also buys skins.
+
 > **STATUS: DIRECTION DECIDED 2026-09-26 (per user direction), NUMBERS OPEN. BUILT except phase 4
 > (the Constellation re-price), which is held — §10.**
 > The designer stops assigning heroes to the draft or the recruit pool; the player does, on a
@@ -301,3 +305,30 @@ snapshotted at the seal.
 6. **The Starfall; bundles only — BUILT 2026-09-26** (§4). A ledger entry this build no longer
    ships — a single bought earlier, the Free Company — is **refunded**: its stars come back; a
    legacy single still owns its hero, a legacy Free Company does not.
+
+## 11. Collecting for Constructed (2026-12-08, per user direction)
+
+The fiction: a run breaks heroes out of the story. The separate goal is to defeat the Inkmaster once
+and for all, and that is the Constructed mode, where a player tunes a team the way a VGC player does.
+
+**Two ways to own a hero:**
+
+1. **Win a run with it in the main six.** Every hero on the roster at the win joins the Collection
+   at once, evolved or not; the reserve does not (`recordRunEnded`, a `grant.<heroId>` ledger entry).
+   The victory card marks each new one **New** and is titled *Out of the Story*.
+2. **The Starfall**, still random over unowned heroes. It finishes a collection without leaning
+   on which heroes the runs happened to offer.
+
+**An owned hero is whole in Constructed.** The player picks any of its Evolutions, any item and
+any of its moves. Nothing about a hero is farmed after it is owned.
+
+**Stardust's other sink is cosmetics**: skins for each hero, at several rarities
+(`docs/cosmetics.md`).
+
+**The Constructed mode** is a team built from the Collection against the Trials' authored teams:
+mono-type opponents, teams with a designed theme and strategy, and a final showdown against the
+Inkmaster, made especially hard. The same teambuilder will serve PvP, to be discussed later.
+
+**Built (2026-12-08):** the run-win grant and the victory card. Not built: the Constructed mode
+itself (the Trials are still shelved), skins, and items for Constructed (`docs/durability.md` does
+not suit a single fight; a per-fight Mana charge is being designed).

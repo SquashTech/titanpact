@@ -1942,6 +1942,7 @@ textarea,
   text-indent: 0.32em;
   text-transform: uppercase;
   color: #ffe39a;
+  text-shadow: -1.5px 0 #2b2340, 1.5px 0 #2b2340, 0 -1.5px #2b2340, 0 1.5px #2b2340, -1px -1px #2b2340, 1px -1px #2b2340, -1px 1px #2b2340, 1px 1px #2b2340, 0 2px 0 #2b2340;
   animation: banner-stamp 0.22s cubic-bezier(0.2, 1.4, 0.45, 1) 1.12s both;
 }
 
@@ -25783,6 +25784,10 @@ button.evo-gift-card {
 }
 
 /* A rules sentence with the row's icons beside their words (IconText). */
+.icon-text-glue {
+  white-space: nowrap;
+}
+
 .icon-text-term {
   display: inline-flex;
   align-items: baseline;
@@ -25823,10 +25828,6 @@ button.evo-gift-card {
 .tip-inline-figure {
   display: inline-flex;
   vertical-align: middle;
-.icon-text-glue {
-  white-space: nowrap;
-}
-
   margin: 0 1px;
 }
 
@@ -35328,7 +35329,7 @@ button.evo-gift-card {
 }
 
 .is-rested .camp-line {
-  color: var(--rite-title);
+  color: color-mix(in srgb, var(--hp-high) 40%, #2a1a0c);
   font-weight: 700;
 }
 
@@ -38922,7 +38923,7 @@ img.smithy-service-art {
   justify-content: center;
   align-items: stretch;
   flex: none;
-  height: 88px;
+  height: 128px;
 }
 
 .counter-focus .equip-cache-card {
@@ -44095,6 +44096,15 @@ img.smithy-service-art {
   color: var(--text-dim);
 }
 
+/* No bundle sells it: the Constellation's Starfall is the way, named in the Constellation's gold. */
+.swap-row-locked.is-constellation,
+.coll-card-price.is-constellation,
+.coll-tray-note.is-constellation {
+  color: #f2c66c;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
 .swap-row.is-locked .swap-row-name {
   color: var(--text-dim);
 }
@@ -44135,15 +44145,6 @@ img.smithy-service-art {
 }
 
 .sky-nebula.is-b {
-/* No bundle sells it: the Constellation's Starfall is the way, named in the Constellation's gold. */
-.swap-row-locked.is-constellation,
-.coll-card-price.is-constellation,
-.coll-tray-note.is-constellation {
-  color: #f2c66c;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
   right: -34%;
   top: 30%;
   width: 95%;

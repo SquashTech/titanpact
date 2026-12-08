@@ -15,6 +15,7 @@ import { VictoryCard } from './VictoryCard';
 import { victoryStars } from './victoryStars';
 import { renderCardImage, saveCardImage } from './saveCardImage';
 import { cycleOf } from '../../run/cycles';
+import { ownsHero } from '../../run/recruitment';
 
 interface Props {
   outcome: 'win' | 'loss';
@@ -25,12 +26,6 @@ interface Props {
   profileAfter: Profile;
   onNewRun: () => void;
   onReturnToTitle: () => void;
-}
-
-const ACT_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
-
-function actLabel(actNumber: number): string {
-  return ACT_ROMAN[actNumber - 1] ?? String(actNumber);
 }
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'failed';
@@ -79,6 +74,7 @@ export function RunSummaryScreen({ outcome, run, profileBefore, profileAfter, on
   const [inspecting, setInspecting] = useState<{ hero: HeroDefinition; entry: RosterEntry } | null>(null);
   const inspect = (entry: RosterEntry) => setInspecting({ hero: rosterHeroes[entry.heroId], entry });
   const card = useCardImage(outcome === 'win');
+  const freed = run.roster.map((e) => e.heroId).filter((id) => ownsHero(id, rosterHeroes[id] ?? {}, profileAfter.purchases) && !ownsHero(id, rosterHeroes[id] ?? {}, profileBefore.purchases));
 
   const preview = inspecting && (
     <HeroPreviewOverlay
@@ -96,7 +92,7 @@ export function RunSummaryScreen({ outcome, run, profileBefore, profileAfter, on
       <div className="result-overlay run-summary-overlay result-win">
         <span className="champion-rays run-summary-rays" aria-hidden="true" />
         <div className="run-summary-victory">
-          <VictoryCard ref={card.ref} run={run} profileAfter={profileAfter} stars={victoryStars(run, profileBefore, profileAfter)} onInspect={inspect} />
+          <VictoryCard ref={card.ref} run={run} profileAfter={profileAfter} stars={victoryStars(run, profileBefore, profileAfter)} onInspect={inspect} freedHeroIds={freed} />
           <div className="run-summary-victory-buttons">
             <PlateButton onClick={onNewRun}>Start a New Run</PlateButton>
             <div className="run-summary-victory-row">
@@ -104,7 +100,7 @@ export function RunSummaryScreen({ outcome, run, profileBefore, profileAfter, on
                 type="button"
                 className="secondary-button"
                 disabled={card.state === 'saving'}
-                onClick={() => card.save(`titanpact-cycle-${cycleOf(run.cycle).numeral}-${new Date().toISOString().slice(0, 10)}.png`)}
+                onClick={() => card.save(`twofold-heroes-cycle-${cycleOf(run.cycle).numeral}-${new Date().toISOString().slice(0, 10)}.png`)}
               >
                 {SAVE_LABELS[card.state]}
               </button>
@@ -130,8 +126,8 @@ export function RunSummaryScreen({ outcome, run, profileBefore, profileAfter, on
         <h2>Run Failed</h2>
         <p className="run-summary-where">
           {run.actNumber > SEAL_ACTS
-            ? `Your squad fell at the last pact${place ? ` · ${place.name}` : ''}.`
-            : `Your squad fell in Act ${actLabel(run.actNumber)} of ${actLabel(SEAL_ACTS)}${place ? ` · ${place.name}` : ''}.`}
+            ? `Your squad fell on the last page${place ? ` · ${place.name}` : ''}.`
+            : `Your squad fell in Chapter ${run.actNumber} of ${SEAL_ACTS}${place ? ` · ${place.name}` : ''}.`}
         </p>
 
         {run.roster.length > 0 && (
@@ -162,7 +158,7 @@ export function RunSummaryScreen({ outcome, run, profileBefore, profileAfter, on
             <div className="run-summary-section-title">Records</div>
             <div className="run-summary-records">
               <span className="run-summary-record-chip">
-                Furthest act — {profileAfter.furthestAct > SEAL_ACTS ? 'Finale' : actLabel(profileAfter.furthestAct)}
+                Furthest chapter — {profileAfter.furthestAct > SEAL_ACTS ? 'The last page' : profileAfter.furthestAct}
               </span>
             </div>
           </>

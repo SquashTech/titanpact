@@ -8,7 +8,6 @@ import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
 import { PlateButton } from '../shared/PlateButton';
-import { PactForging } from './PactForging';
 import { PassiveDetailOverlay } from '../shared/PassiveDossier';
 import {
   StageCandidate,
@@ -42,7 +41,6 @@ export function DraftScreen({ optionIds, onConfirm }: Props) {
   /** Keyed by a rising counter so remounting replays the mount-once flare; `final` marks the pact-completing bind. */
   const [bindFlare, setBindFlare] = useState<{ tick: number; final: boolean } | null>(null);
   /** Sealed: the pair forges the pact under this same sky, and the run begins when that is done. */
-  const [forging, setForging] = useState(false);
 
   const featured = rosterHeroes[featuredId];
   const featuredRgb = getTypeColorRgb(featured.types[0]);
@@ -75,7 +73,7 @@ export function DraftScreen({ optionIds, onConfirm }: Props) {
   }
 
   return (
-    <div className={`draft-screen${forging ? ' is-forging' : ''}`} style={{ '--pact-rgb': featuredRgb } as CSSProperties}>
+    <div className="draft-screen" style={{ '--pact-rgb': featuredRgb } as CSSProperties}>
       <StageSky starry />
 
       <header className="draft-header">
@@ -141,11 +139,9 @@ export function DraftScreen({ optionIds, onConfirm }: Props) {
         })}
       </StageRail>
 
-      <PlateButton disabled={!complete || forging} data-sfx="ui.commit" onClick={() => setForging(true)}>
+      <PlateButton disabled={!complete} data-sfx="ui.commit" onClick={() => onConfirm(pickedIds)}>
         {complete ? 'Begin' : `Choose ${STARTER_PICK_COUNT - pickedIds.length} more`}
       </PlateButton>
-
-      {forging && <PactForging heroIds={pickedIds} onDone={() => onConfirm(pickedIds)} />}
 
       {popupMove && (
         <StageMovePopup move={popupMove} caster={caster} onClose={() => setPopupMove(null)} />

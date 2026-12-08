@@ -219,7 +219,7 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
             const receipt = item ? receipts.get(entry.rosterId) : undefined;
             const open = !!receipt;
             const lost = armed === entry.rosterId && receipt?.kind === 'replace' ? equipment[receipt.replacedId] : undefined;
-            const cta = !receipt ? null : lost ? `Lose ${lost.name}?` : receipt.kind === 'replace' ? 'Replace' : 'Seat';
+            const cta = !receipt ? null : lost ? `Lose ${lost.name}?` : receipt.kind === 'replace' ? 'Replace' : 'Give';
             return (
               <HeroPickCard
                 key={entry.rosterId}

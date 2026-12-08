@@ -120,8 +120,6 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
       return { about: null, facts: [{ glyph: 'hero', label: 'Copies', value: '2', note: 'one hero' }], odds: null };
     case 'recruitReward':
       return { about: null, facts: [{ glyph: 'hero', label: 'Recruit', value: `1 of ${RECRUIT_TYPE_COUNT}`, note: 'types' }], odds: null };
-    case 'blessingReward':
-      return { about: 'The Pactwarden shields a hero from a fatal blow.', facts: [{ glyph: 'hero', label: 'Blessing', value: '1', who: 'one' }], odds: null };
     case 'mentorReward':
       return {
         about: null,
@@ -136,7 +134,7 @@ export function nodeDossier(type: MapNodeType, actNumber: number, row?: number):
     case 'tutorReward':
       return { about: null, facts: [{ glyph: 'move', label: 'Move', value: 'Your pick', who: 'one' }], odds: null };
     case 'event':
-      return { about: null, facts: [{ glyph: 'hidden', label: 'What', value: 'Unknown' }], odds: null };
+      return { about: 'Something waits down this road.', facts: [], odds: null };
   }
 }
 

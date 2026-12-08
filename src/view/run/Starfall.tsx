@@ -13,7 +13,7 @@ import { overlayHost } from '../shared/overlayHost';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import './starfall.css';
 
-// The Starfall as writing a hero (docs/worlds.md §3.7, per user direction 2026-11-25): the Pages
+// The Starfall as writing a hero (docs/worlds.md §3.7, per user direction 2026-11-25): the Stardust
 // fly into a blank page; the type wheel spins and locks on the hero's type, the first thing the
 // player learns, and stamps it on the page; a quill sketches the hero in ink, a drop of the type's
 // colour lands, and the colour floods the sketch.
@@ -21,7 +21,7 @@ import './starfall.css';
 /** The draw's name, in one place: the Observatory, the scene, the Collection's note. */
 export const STARFALL_NAME = 'Starfall';
 
-/** Motes of Pages that fly in at the start, each carrying its share of the price. */
+/** Motes of Stardust that fly in at the start, each carrying its share of the price. */
 const TOKENS = 2;
 
 /** The burst at the reveal: up off the page, then fluttering down. Fixed, so every draw throws the same. */
@@ -84,7 +84,7 @@ export function HeroSketch({ heroId, className }: { heroId: string; className: s
 
 interface ScreenProps {
   heroId: string;
-  /** The balance the Pages were spent from, before the draw. */
+  /** The balance the Stardust were spent from, before the draw. */
   balanceBefore: number;
   onClose: () => void;
 }
@@ -196,7 +196,7 @@ export function StarfallScreen({ heroId, balanceBefore, onClose }: ScreenProps) 
     >
       <span className="quill-sun" aria-hidden="true" />
 
-      <div className="quill-balance" aria-label={`${balance} Pages`}>
+      <div className="quill-balance" aria-label={`${balance} Stardust`}>
         <HubGlyph name="stardust" />
         <span key={launched} className="quill-balance-count">
           {balance}

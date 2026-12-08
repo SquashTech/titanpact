@@ -110,7 +110,7 @@ export const statuses: Record<string, StatusDefinition> = {
     positive: true,
     pipeline: 'shield',
     description:
-      "Bonus health, taken from before HP by a move's hit. Burn, Bleed, the Pact Clock, recoil and a move's own cost go straight through it. Lasts until a hit empties it, and can't hold more than this hero's max HP.",
+      "Bonus health, taken from before HP by a move's hit. Burn, Bleed, recoil and a move's own cost go straight through it. Lasts until a hit empties it, and can't hold more than this hero's max HP.",
   },
   // Ice Shell's marker beside the Shield it lands with: the striker whose hit breaks the
   // holder's Shield is Frozen, and the shell is spent. Inert without a Shield.

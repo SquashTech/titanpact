@@ -29,7 +29,6 @@ const LENS: Record<MapNodeType, Lens> = {
   manaWellReward: 'gear',
   leyLineReward: 'gear',
   passiveReward: 'gear',
-  blessingReward: 'hp',
   mentorReward: 'level',
   tutorReward: 'moves',
   academyReward: null,

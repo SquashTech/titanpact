@@ -32,22 +32,16 @@ export function applyEventToState(state: CombatState, event: CombatEvent): Comba
     case 'StatusDetonated':
       return absorbShield(state, event.combatantId, event.absorbed);
 
-    case 'BlessingSpent':
-      return {
-        ...state,
-        combatants: { ...state.combatants, [event.combatantId]: { ...state.combatants[event.combatantId], blessed: false } },
-      };
-
     case 'HpChanged':
       return {
         ...state,
         combatants: { ...state.combatants, [event.combatantId]: { ...state.combatants[event.combatantId], currentHp: event.newHp } },
       };
 
-    case 'ItemUsesChanged': {
+    case 'ItemChargeChanged': {
       const holder = state.combatants[event.combatantId];
       if (!holder?.item) return state;
-      return { ...state, combatants: { ...state.combatants, [event.combatantId]: { ...holder, item: { ...holder.item, usesLeft: event.newLeft } } } };
+      return { ...state, combatants: { ...state.combatants, [event.combatantId]: { ...holder, item: { ...holder.item, filled: event.next } } } };
     }
 
     case 'ManaChanged':

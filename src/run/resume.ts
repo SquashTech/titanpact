@@ -90,7 +90,6 @@ export type RunScreen =
   | { kind: 'reward'; nodeId: string; nodeType: RewardNodeType; seed: number; taken?: number[]; settled?: boolean }
   /** An item has arrived and asks which seat holds it (docs/seats-and-copies.md §3). `next` is where the run goes once it is seated or left. */
   | { kind: 'itemWho'; itemId: string; next: RunScreen; settled?: boolean }
-  | { kind: 'blessingShrine'; nodeId: string; settled?: boolean }
   | { kind: 'rest'; nodeId: string; settled?: boolean }
   /** The Mentor (acts 1-3): pick a hero, and one Mid move is rolled for it. */
   | { kind: 'mentorNode'; nodeId: string; seed: number; settled?: boolean }
@@ -155,7 +154,6 @@ const RESUMABLE: ReadonlySet<RunScreenKind> = new Set<RunScreenKind>([
   'shop',
   'reward',
   'itemWho',
-  'blessingShrine',
   'rest',
   'mentorNode',
   'tutorNode',
@@ -343,7 +341,7 @@ function decodeLevelUps(value: unknown, ctx: Ctx): HeroLevelUp[] {
 }
 
 
-const NODE_SCREENS = ['blessingShrine', 'rest', 'heroFightPick'] as const;
+const NODE_SCREENS = ['rest', 'heroFightPick'] as const;
 const SEEDED_NODE_SCREENS = ['mentorNode', 'tutorNode', 'copyNode'] as const;
 /** Node screens cut with the seats (docs/seats-and-copies.md §5): a run saved on one opens a Treasure in its place. */
 const CUT_NODE_SCREENS = ['manaWell', 'forge', 'leyLine', 'boonNode'] as const;
@@ -363,6 +361,8 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
   const raw = value;
   // A run saved on the old cold open (deleted 2026-10-06, its eyes now on the lore cards) picks up on the screen it led to.
   if (raw.kind === 'titanWake') return { kind: 'blessing' };
+  // A run saved at the Pactwarden's Shrine (deleted 2026-12-08) stands at a Rest in its place.
+  if (raw.kind === 'blessingShrine') return decodeScreen({ ...raw, kind: 'rest' }, ctx, depth);
   // A run saved in the Guardian's Crucible (moved onto the map as the Academy, 2026-10-09) walks on past it.
   if (raw.kind === 'crucible') return decodeScreen(raw.next, ctx, depth + 1);
   // A run saved on Permadeath's Fallen beat (deleted 2026-10-15) walks on past it, its heroes still down.

@@ -7,7 +7,6 @@ import type { Action } from '../engine/combat/actions';
 import type { CombatState, FightEndTrigger, Side } from '../engine/state';
 import { combatantIdFor } from './combatantIds';
 import type { Encounter } from './enemyGen';
-import type { Gem } from './gems';
 import { expectedGrowthAt, xpForLevel } from './growth';
 import { createRosterEntry, createRunState, type RosterEntry } from './state';
 import type { Tip } from './tips';
@@ -158,6 +157,8 @@ export interface StoryCue {
   tips?: readonly Tip[];
   /** A hand points at each guided tap this round: the move, then its target. */
   point?: true;
+  /** This hero (a roster id) shudders as though it sensed a super effective hit, whatever is aimed at it. */
+  danger?: string;
   /** Said once the tips are done, by the heroes on the field: the round's plan, and why its guided taps are the ones (docs/the-sky.md §1). */
   lines?: readonly CueLine[];
 }
@@ -168,18 +169,10 @@ export interface CueLine {
   text: string;
 }
 
-/** A Gem a lesson hands over, and the roster id of the hero it goes to. */
-export interface StoryGem {
-  gem: Gem;
-  to: string;
-}
-
 /** One of a run's own screens, played with no fight: only the hero each tap names is open. */
 export type StoryScreen =
-  /** The item screen: the piece goes to `to`, into a socket or merged into what it holds. */
-  | { kind: 'item'; itemId: string; to: string }
-  /** The Gem screen: each Gem in turn, to the hero it names. */
-  | { kind: 'gems'; gems: readonly StoryGem[] };
+  /** The item screen: the piece goes to `to`'s seat. */
+  { kind: 'item'; itemId: string; to: string };
 
 /** The cue for the round the board stands on, if the beat has one. */
 export function cueFor(cues: readonly StoryCue[] | undefined, round: number): StoryCue | null {

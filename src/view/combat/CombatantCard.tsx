@@ -20,7 +20,6 @@ import { useLongPress } from '../shared/MoveTile';
 import { StatusDetailOverlay } from './StatusDetailOverlay';
 import { getTypeColor, getTypeColorRgb } from './typeColors';
 import { TypeFx } from './TypeFx';
-import { BlessingMark } from '../shared/BlessingMark';
 import { statusHeldText } from '../shared/statusFacts';
 import { MAX_POPUPS_PER_FIGURE, POPUP_STAGGER_MS } from './buildBeats';
 import { koLabel, type MoveForecast } from './forecast';
@@ -140,7 +139,6 @@ const POPUP_FLASH_CLASS: Record<string, string> = {
   // Gaining a Shield is a grant, not a hit (2026-09-25): a shimmer, never the hurt frame or the recoil.
   // 'popup-shield' — a hit a Shield soaked — stays in POPUP_HIT_CLASS above.
   'popup-shield-gain': 'shield-gain-hit',
-  'popup-blessed': 'blessing-hit',
 };
 
 interface Props {
@@ -181,23 +179,6 @@ interface Props {
   guide?: 'lit' | 'dim';
   /** Arriving as a card dealt onto the field, this place in the deal: it lands face down and turns into the figure. */
   dealIn?: number;
-}
-
-const BLESSING_STAR = 'M6 0 L7.3 4.7 L12 6 L7.3 7.3 L6 12 L4.7 7.3 L0 6 L4.7 4.7 Z';
-
-/** A Blessing spent: the nameplate's star swells over the figure, rings out and shatters, so the guard is seen to go. */
-function BlessingBreak() {
-  return (
-    <span className="blessing-break" aria-hidden="true">
-      <span className="blessing-break-ring" />
-      <svg className="blessing-break-star" viewBox="0 0 12 12">
-        <path d={BLESSING_STAR} fill="currentColor" />
-      </svg>
-      {Array.from({ length: 8 }, (_, index) => (
-        <span key={index} className="blessing-break-shard" style={{ '--shard-angle': `${index * 45 + 22}deg` } as CSSProperties} />
-      ))}
-    </span>
-  );
 }
 
 /** The forecast drawn into the HP track: a damage bite (ForecastBite), or a heal's gain laid past the fill. */
@@ -445,7 +426,6 @@ export function CombatantCard({
   if (titanspawn[hero.id]?.tier === 'late') classes.push('is-late-spawn');
   if (compact) classes.push('compact');
   if (combatant.fainted) classes.push('fainted');
-  if (combatant.blessed && !combatant.fainted) classes.push('is-blessed');
   if (isWardenCombatant(combatant.combatantId)) classes.push('is-held');
   if (pose === 'closed') classes.push('is-closed-eye');
   if (targetable && !combatant.fainted) classes.push('targetable');
@@ -519,9 +499,8 @@ export function CombatantCard({
           className={['combatant-portrait', bossClass, titanspawn[hero.id]?.tier === 'late' && 'is-late-spawn'].filter(Boolean).join(' ')}
           pose={pose}
         />
-        {combatant.item && !combatant.fainted && !compact && <ItemChargeRing item={{ ...combatant.item, left: combatant.item.usesLeft }} className="on-figure" />}
+        {combatant.item && !combatant.fainted && !compact && <ItemChargeRing item={combatant.item} className="on-figure" />}
         {fx && <TypeFx key={fx.key} type={fx.type} kind={fx.kind} count={fx.count} />}
-        {shown.filter((p) => p.className === 'popup-blessed').map((p) => <BlessingBreak key={p.key} />)}
       </div>
       {/* Always rendered so the row reserves its height whether or not this card has a badge. */}
       <div className="eff-badge-row">
@@ -538,7 +517,6 @@ export function CombatantCard({
               {level}
             </span>
           )}
-          {combatant.blessed && !combatant.fainted && <BlessingMark className="combatant-blessing" />}
           <span className="hero-name-text">{hero.name}</span>
           {compact && typeChips}
         </div>

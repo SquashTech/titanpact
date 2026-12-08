@@ -128,9 +128,9 @@ export function formatEvents(
           key: `${key}-math`,
           text:
             `${bpText} × (${e.offStat} ${offStatLabel} ÷ ${e.defStat} ${defLabel} = ${fmt(e.ratio)}) ` +
-            `× Same type ${fmt(e.stab)}× × Type ${fmt(e.typeMult)}× × Roll ${fmt(e.variance)}× × Crit ${fmt(e.critMultiplier)}×${modsText} = ${e.amount + (e.absorbed ?? 0) + (e.prevented ?? 0)} dmg` +
-            (e.absorbed || e.prevented
-              ? ` (${[e.absorbed ? `${e.absorbed} to the Shield` : '', e.prevented ? `${e.prevented} turned aside` : '', `${e.amount} to HP`].filter(Boolean).join(', ')})`
+            `× Same type ${fmt(e.stab)}× × Type ${fmt(e.typeMult)}× × Roll ${fmt(e.variance)}× × Crit ${fmt(e.critMultiplier)}×${modsText} = ${e.amount + (e.absorbed ?? 0)} dmg` +
+            (e.absorbed
+              ? ` (${e.absorbed} to the Shield, ${e.amount} to HP)`
               : ''),
           className: 'log-math',
         });
@@ -141,9 +141,6 @@ export function formatEvents(
         break;
       case 'Endured':
         lines.push({ key, text: `${name(e.combatantId)} lingers at 1 HP!`, className: 'log-heal' });
-        break;
-      case 'BlessingSpent':
-        lines.push({ key, text: `${name(e.combatantId)}'s Blessing turns aside ${e.prevented} damage!`, className: 'log-heal' });
         break;
       case 'BenchRegenTicked':
         lines.push({ key, text: `${name(e.combatantId)} regens ${e.hpRegen} HP on the bench`, className: 'log-mana' });

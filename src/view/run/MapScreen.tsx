@@ -162,13 +162,13 @@ export function MapScreen({ run, onRunChange, onSelectNode, onSaveAndQuit, onAba
         <div className="map-act-group">
           {run.actNumber > SEAL_ACTS ? (
             // The finale is the corridor past the fifth seal, not a sixth act, so it counts nothing.
-            <span className="map-act" aria-label="The final pact">
-              <span className="map-act-label">Final</span>
-              <span className="map-act-count">Pact</span>
+            <span className="map-act" aria-label="The last page">
+              <span className="map-act-label">Last</span>
+              <span className="map-act-count">Page</span>
             </span>
           ) : (
-            <span className="map-act" aria-label={`Act ${run.actNumber} of ${SEAL_ACTS}`}>
-              <span className="map-act-label">Act</span>
+            <span className="map-act" aria-label={`Chapter ${run.actNumber} of ${SEAL_ACTS}`}>
+              <span className="map-act-label">Chapter</span>
               <span className="map-act-count">
                 {run.actNumber}
                 <span className="map-act-total">/{SEAL_ACTS}</span>

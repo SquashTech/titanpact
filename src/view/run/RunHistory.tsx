@@ -6,12 +6,11 @@ import { curseStarId, formatPlaytime, type RunRecord, type RunRecordHero } from 
 import { SEAL_ACTS } from '../../run/state';
 import { HeroPortrait } from '../shared/HeroPortrait';
 
-const ACT_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 /** "Cleared" or how far a wipe got — the finale is past the fifth seal, so it is named, not counted. */
 function headline(record: RunRecord): string {
   if (record.outcome === 'win') return 'Cleared';
-  return record.actReached > SEAL_ACTS ? 'Fell at the last pact' : `Fell in Act ${ACT_ROMAN[record.actReached - 1] ?? record.actReached}`;
+  return record.actReached > SEAL_ACTS ? 'Fell on the last page' : `Fell in Chapter ${record.actReached}`;
 }
 
 /** "16 Sep", with the year once it is not this one — a keepsake date, not a timestamp. */

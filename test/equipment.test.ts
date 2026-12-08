@@ -33,7 +33,7 @@ import {
 import { EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT, rollEquipmentDrops } from '../src/data/equipment';
 import { ITEM_CATALOG } from '../src/data/itemCatalog';
 import { moves } from '../src/data/moves';
-import { ITEM_USES, ITEM_POWER, SPREAD_USES_LESS } from '../src/data/itemMoves';
+import { ITEM_CHARGE, ITEM_POWER, SPREAD_CHARGE_MORE } from '../src/data/itemMoves';
 
 /** Everything priced by stats: the old ladder. The catalog is priced by its move. */
 const catalog = Object.values(equipment).filter((item) => !ITEM_CATALOG.some((named) => named.id === item.id.split('.')[0]));
@@ -96,7 +96,7 @@ test('equipment: an item is a move, a charge and a Speed, with no stats; only th
     assert.strictEqual(move.type, item.requiresType, `${item.id} is offered on another type`);
     assert.strictEqual(ENCHANTMENTS[item.look!], item.requiresType, `${item.id} wears another element`);
     const spread = move.kind === 'damage' && move.target === 'bothEnemies';
-    assert.strictEqual(item.active.uses, Math.max(1, ITEM_USES[item.rarity] - (spread ? SPREAD_USES_LESS : 0)), `${item.id} uses`);
+    assert.strictEqual(item.active.charge, ITEM_CHARGE[item.rarity] + (spread ? SPREAD_CHARGE_MORE : 0), `${item.id} charge`);
     if (move.kind === 'damage') assert.strictEqual(move.basePower, ITEM_POWER[item.rarity], `${item.id} power`);
     assert.ok(item.active.speed > 0, item.id);
   }

@@ -3,6 +3,7 @@ import { test } from './harness';
 import { heroes } from '../src/data/heroes';
 import { progressionTable } from '../src/data/progression';
 import { spawnPosition } from '../src/data/titanspawn';
+import { ownsHero } from '../src/run/recruitment';
 import {
   addPlaytime,
   createProfile,
@@ -322,4 +323,14 @@ test('profile: a clear with a Turned werewolf on the final roster stars the curs
   assert.deepStrictEqual(decoded.runHistory[1].starsEarned, [curseStarId('werewolf')], 'a curse star survives the path filter');
   assert.strictEqual(decoded.runHistory[1].roster[0].curseId, 'werewolf');
   assert.deepStrictEqual(decodeProfile({ ...JSON.parse(JSON.stringify(profile)), curseStars: undefined }, knownHeroIds, knownPathIds).curseStars, [], 'a profile from before curses');
+});
+
+test('profile: a won run adds its six to the Collection, once, and a lost run adds nobody (2026-12-08)', () => {
+  const won = recordRunEnded(createProfile(), cleared([finished('cinderKnight', 'explosive'), { heroId: 'rime', level: 12, evolutionPathId: null }]), 1_000);
+  assert.ok(ownsHero('cinderKnight', heroes.cinderKnight, won.purchases));
+  assert.ok(ownsHero('rime', heroes.rime, won.purchases), 'an unevolved hero is freed too');
+  const again = recordRunEnded(won, cleared([finished('cinderKnight', 'ironclad')]), 2_000);
+  assert.strictEqual(again.purchases.length, won.purchases.length, 'an owned hero is not granted twice');
+  const lost = recordRunEnded(createProfile(), { ...cleared([finished('valor', 'paladin')]), outcome: 'loss' }, 1_000);
+  assert.ok(!ownsHero('valor', heroes.valor, lost.purchases));
 });

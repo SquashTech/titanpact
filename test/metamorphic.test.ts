@@ -92,7 +92,7 @@ test("motley's trick: the face is derived — the same round always shows the sa
 
 test("motley's trick: it changes with the round — twenty rounds show more than a handful of faces", () => {
   const faces = new Set<string>();
-  for (let round = 1; round <= 20; round++) faces.add(kitForRound({ ...fight(), round }, 'm', KIT, moves, passives)[0]);
+  for (let round = 1; round <= 20; round++) faces.add(kitForRound({ ...fight(), round }, 'm', KIT, moves, passives)[KIT.indexOf('motleysTrick')]);
   assert.ok(faces.size >= 15, `only ${faces.size} distinct faces in 20 rounds`);
 });
 

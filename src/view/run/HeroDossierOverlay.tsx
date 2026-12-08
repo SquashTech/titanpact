@@ -411,7 +411,7 @@ export function HeroDossierOverlay({ hero: opened, cycle, onClose }: Props) {
                   }
                 />
               )}
-              {mark && <PassiveReadout passive={mark} source="Titan's Mark" />}
+              {mark && <PassiveReadout passive={mark} source="Doodle's Mark" />}
 
               <StatColumns baseStats={hero.baseStats} grades={gradesFor(hero)} />
               <TypeMatchups types={hero.types} />

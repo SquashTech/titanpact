@@ -16,11 +16,11 @@ interface Props {
   onEnter: () => void;
 }
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const NUMBER_WORDS = ['One', 'Two', 'Three', 'Four', 'Five'];
 
 /** Falls back to a bare number past the authored numerals. */
 function actLabel(actNumber: number): string {
-  return `Act ${ROMAN[actNumber - 1] ?? actNumber}`;
+  return `Chapter ${NUMBER_WORDS[actNumber - 1] ?? actNumber}`;
 }
 
 // Per-act arrival beat (docs/locations.md §4), shown at the top of every act.
@@ -45,12 +45,12 @@ export function ActIntroScreen({ run, location, onEnter }: Props) {
         <TypeWheel className="act-intro-wheel" size={340} focus={domains ?? undefined} />
         {!isFinale && (
           <div className="act-intro-numeral" aria-hidden="true">
-            {ROMAN[run.actNumber - 1] ?? run.actNumber}
+            {run.actNumber}
           </div>
         )}
 
         <NodeHeader
-          eyebrow={isFinale ? `All ${SEAL_ACTS} rings locked` : `${actLabel(run.actNumber)} of ${ROMAN[SEAL_ACTS - 1]}`}
+          eyebrow={isFinale ? 'The last page' : `${actLabel(run.actNumber)} of ${NUMBER_WORDS[SEAL_ACTS - 1]}`}
           title={location.name}
         />
 

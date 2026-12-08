@@ -181,3 +181,15 @@
 }
 .copy-deal-card.is-flyer.is-quick { animation-duration: 0.3s; }
 .copy-deal.is-fast .copy-deal-card.is-flyer { animation-duration: 0.16s; }
+
+/* The deal's last word when it crossed a rank: under the card, everything paid, held for a tap. */
+.copy-stamp.is-summary {
+  top: auto;
+  bottom: 7%;
+}
+.copy-stamp-tap {
+  margin-top: 6px;
+  color: #2b2340;
+  font: 800 13px/1 system-ui, sans-serif;
+  opacity: 0.7;
+}

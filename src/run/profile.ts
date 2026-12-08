@@ -17,6 +17,8 @@ import { MASTERY_CAP } from './mastery';
 import type { GrowthStatKey } from '../engine/content';
 import type { Warden } from './wardens';
 import type { GauntletRun } from './gauntlet';
+import { grantLedgerId, ownsHero } from './recruitment';
+import { heroes } from '../data/heroes';
 
 export const PROFILE_VERSION = 4;
 
@@ -259,6 +261,8 @@ export function recordRunEnded(profile: Profile, end: RunEnd, now: number): Prof
       starsEarned.push(evolutionPathId);
     }
   }
+  // A won run's six join the Collection for Constructed (docs/collection.md §11).
+  const freed = end.outcome === 'win' ? [...new Set(end.roster.map((hero) => hero.heroId))].filter((id) => !ownsHero(id, heroes[id] ?? {}, profile.purchases)) : [];
   const record: RunRecord = {
     ...end,
     roster: end.roster.map((hero) => ({ ...hero })),
@@ -276,6 +280,7 @@ export function recordRunEnded(profile: Profile, end: RunEnd, now: number): Prof
     curseStars,
     starCycles,
     bonusStardust: profile.bonusStardust + record.clearBonus,
+    purchases: freed.length > 0 ? [...profile.purchases, ...freed.map(grantLedgerId)] : profile.purchases,
     runHistory: [record, ...profile.runHistory].slice(0, RUN_HISTORY_CAP),
     // The run is over; a dev test run started without a pact must not inherit this one's clock.
     runStartedAtPlaytimeMs: null,
