@@ -288,14 +288,8 @@ function passiveLine(ids: readonly string[] | undefined): string {
 function pathRow(p: EvolutionPath, hero: HeroDefinition): string {
   const graft = p.typeGraft ? (hero.types.length === 2 ? `${p.typeGraft} (trades ${hero.types[1]})` : p.typeGraft) : '—';
   const move = p.unlocksMoveIds.length ? p.unlocksMoveIds.map((id) => moveBrief(id, hero)).join('; ') : '—';
-  const passive = (p.grantsPassiveIds ?? [])
-    .map((id) => {
-      const d = passives[id];
-      return d ? `**${d.name}** — ${d.description}` : id;
-    })
-    .join('; ') || '—';
   const learn = (p.learnableMoveIds ?? []).map((id) => moveTag(id, hero)).join(', ') || '—';
-  return `| **${p.name}** | ${p.swapsOffense ? 'Atk ⇄ Int' : '—'} | ${graft} | ${cell(move)} | ${cell(passive)} | ${cell(learn)} |`;
+  return `| **${p.name}** | ${p.evolutionClass} | ${graft} | ${cell(move)} | ${cell(learn)} |`;
 }
 
 function heroSection(hero: HeroDefinition): string[] {
@@ -329,8 +323,8 @@ function heroSection(hero: HeroDefinition): string[] {
     lines.push(`- **Signature (L${sched.signatureLevel ?? '?'}):** ${m.name} — ${m.category === 'physical' ? 'Phy' : 'Mag'} ${m.kind}, Pow ${m.basePower ?? '—'}, ${m.manaCost} mana, prio ${signed(m.priority)}, ${TARGET_LABEL[m.target]}; ${effect(m)}`);
   }
   lines.push('');
-  lines.push('| Path | Rewire | Graft | Grants move | Passive | Joins pool |');
-  lines.push('|---|---|---|---|---|---|');
+  lines.push('| Path | Class | Graft | Grants move | Joins pool |');
+  lines.push('|---|---|---|---|---|');
   for (const node of progressionTable.evolutions[hero.id] ?? []) for (const p of node.paths) lines.push(pathRow(p, hero));
   lines.push('');
   return lines;

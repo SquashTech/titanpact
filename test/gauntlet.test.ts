@@ -96,8 +96,7 @@ test('gauntlet: every rolled hero is evolved, legal, castable, holds its signatu
       assert.deepStrictEqual(slotProblems(content, slot), [], `${slot.heroId}: ${slotProblems(content, slot).join('; ')}`);
       assert.strictEqual(slot.moveIds.length, 4, `${slot.heroId} holds ${slot.moveIds.length}`);
       assert.deepStrictEqual(slot.itemIds, []);
-      const path = content.table.evolutions[slot.heroId].flatMap((n) => n.paths).find((p) => p.id === slot.pathId)!;
-      const signature = signatureIdFor(heroes[slot.heroId], { offenseSwapped: !!path.swapsOffense });
+      const signature = signatureIdFor(heroes[slot.heroId], { offenseSwapped: false });
       if (signature) assert.ok(slot.moveIds.includes(signature), `${slot.heroId} lacks its signature`);
       assert.ok(slot.moveIds.filter((id) => moves[id].kind === 'damage').length >= 2, `${slot.heroId} swings ${slot.moveIds.join(', ')}`);
     }

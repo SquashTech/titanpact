@@ -487,8 +487,8 @@ export const fieldHeraldPassiveFor: Partial<Record<TitanpactType, string>> = Obj
   Object.entries(FIELD_HERALD_NAMES).map(([fieldEffectId, { id }]) => [fieldEffects[fieldEffectId].flavorType, id])
 );
 
-// --- Evolution-granted (progression.ts grantsPassiveIds) ---
-const evolutionPassives: Record<string, PassiveDefinition> = {
+// --- Retired from Evolution paths (docs/evolution-classes.md), kept for a later granter ---
+export const evolutionPassives: Record<string, PassiveDefinition> = {
   firestarter: {
     id: 'firestarter',
     name: 'Firestarter',

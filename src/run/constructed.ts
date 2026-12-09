@@ -101,7 +101,7 @@ export function constructedMovePool(content: ConstructedContent, slot: Pick<Team
       ...(content.table.moveTiers[hero.id] ?? []),
       ...(path?.unlocksMoveIds ?? []),
       ...(path?.learnableMoveIds ?? []),
-      ...[signatureIdFor(hero, { offenseSwapped: !!path?.swapsOffense })].filter((id): id is string => !!id),
+      ...[signatureIdFor(hero, { offenseSwapped: false })].filter((id): id is string => !!id),
     ]),
   ];
 }
@@ -255,8 +255,8 @@ export function withPath(content: ConstructedContent, slot: TeamSlot, pathId: st
   const pool = new Set(constructedMovePool(content, next));
   // A held signature changes hands with the stats, into or out of a rewire.
   const hero = content.heroes[slot.heroId];
-  const signature = signatureIdFor(hero, { offenseSwapped: !!constructedPath(content.table, slot.heroId, pathId)?.swapsOffense });
-  const before = signatureIdFor(hero, { offenseSwapped: !!constructedPath(content.table, slot.heroId, slot.pathId)?.swapsOffense });
+  const signature = signatureIdFor(hero, { offenseSwapped: false });
+  const before = signatureIdFor(hero, { offenseSwapped: false });
   const moveIds = slot.moveIds.map((id) => (id === before && signature ? signature : id));
   return { ...next, moveIds: moveIds.filter((id) => pool.has(id)) };
 }

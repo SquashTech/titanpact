@@ -1,25 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import type { HeroDefinition, StatKey, TypeId } from '../../engine/content';
+import type { HeroDefinition, TypeId } from '../../engine/content';
 import type { RosterEntry, RunState } from '../../run/state';
-import { formIdFor, offenseSwapDelta, pathTypes, type EvolutionNode, type EvolutionPath } from '../../run/progression';
-import { pathTint, pathTintStyle } from '../shared/pathTint';
-import { passives } from '../../data/passives';
-import { PassiveGlyph, PassiveReadout, passiveColor } from '../shared/passiveIcons';
-import { PassiveDetailOverlay } from '../shared/PassiveDossier';
+import { formIdFor, knownMoveIds, pathTypes, type EvolutionNode, type EvolutionPath } from '../../run/progression';
+import { EVOLUTION_CLASSES, evolutionMoveFor } from '../../run/evolutionClasses';
+import { pathTintStyle } from '../shared/pathTint';
 import { moves } from '../../data/moves';
 import { MoveDetailOverlay } from '../combat/MoveDetailOverlay';
-import { StatGlyph, STAT_LABELS } from '../shared/StatBars';
 import { TypeBadge } from '../shared/TypeBadge';
-import { TypeMatchups } from '../shared/TypeMatchups';
-import { ElementGlyph } from '../shared/elementIcons';
-import { getTypeColor } from '../combat/typeColors';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeWheel } from '../shared/TypeWheel';
 import { MoveButtonReplica, useLongPress } from '../shared/MoveTile';
 import type { HealCaster } from '../../engine/heal/healPipeline';
 import { healCasterForEntry } from '../shared/healCaster';
-import { entryStatTotals } from '../shared/entryStatTotals';
 import { NodeHeader, NodeSky } from '../shared/NodeStage';
 import { overlayHost } from '../shared/overlayHost';
 import { prefersReducedMotion } from '../shared/reducedMotion';
@@ -28,7 +21,9 @@ import { RosterPeek } from './RosterPeek';
 import { CardMerge } from '../shared/CardMerge';
 import { EvolutionStar } from '../shared/EvolutionStar';
 import { useHasEvolutionStar } from '../shared/ProfileContext';
-import { PassiveText } from '../shared/PassiveText';
+import { ClassBadge } from '../shared/ClassBadge';
+import { getTypeColor } from '../combat/typeColors';
+import './evolutionClasses.css';
 
 interface Props {
   hero: HeroDefinition;
@@ -47,20 +42,24 @@ function tradedType(hero: HeroDefinition, path: EvolutionPath): TypeId | null {
 }
 
 /**
- * Full-screen Evolution choice: the three forms side by side, and a tap opens one in the showcase.
- * The choice is permanent for the run, so the confirm lives there, on the screen that explains it,
- * rather than under three cards that only headline it.
+ * The Evolution choice (docs/evolution-classes.md, 2026-12-09, per user direction): three forms
+ * side by side, each its look, its typing and its Class — nothing else to read. A tap picks a form,
+ * a hold shows the move its Class teaches, and the button spends the choice. What it paid is
+ * stamped on at the end of the transformation.
  */
 export function EvolutionScreen({ hero, entry, node, run, onChoose, merged = false }: Props) {
   /** The awakening has played (or was skipped): the choice is on screen. Reduced motion skips it. */
   const [awakened, setAwakened] = useState(() => merged || prefersReducedMotion());
-  const [inspectedIndex, setInspectedIndex] = useState<number | null>(null);
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null);
+  /** The form held down: its Class move on screen. */
+  const [reading, setReading] = useState<{ path: EvolutionPath; moveId: string } | null>(null);
   /** Set once the choice is spent: the cinematic runs over the screen and calls `onChoose` at the end. */
   const [sealingPathId, setSealingPathId] = useState<string | null>(null);
   const sealingPath = node.paths.find((p) => p.id === sealingPathId) ?? null;
-  const slots = grantSlots(node.paths);
-  const rowCount = slots?.length ?? Math.max(...node.paths.map((path) => grantsOf(path).length));
-  const dense = rowCount > 2;
+  const picked = pickedIndex === null ? null : node.paths[pickedIndex];
+  const known = knownMoveIds(entry);
+  const moveOf = (path: EvolutionPath) => evolutionMoveFor(path, hero, known);
+  const casterFor = (path: EvolutionPath): HealCaster => ({ ...healCasterForEntry(hero, entry, run.relics), types: pathTypes(hero, path) });
 
   return (
     <div
@@ -85,31 +84,43 @@ export function EvolutionScreen({ hero, entry, node, run, onChoose, merged = fal
       />
 
       <div className="evo-forms">
-        <div className={`evo-form-row${dense ? ' is-dense' : ''}${rowCount > 3 ? ' is-packed' : ''}`}>
+        <div className="evo-form-row">
           {node.paths.map((path, i) => (
-            <FormCard key={path.id} hero={hero} path={path} slots={slots} onInspect={() => setInspectedIndex(i)} />
+            <FormCard
+              key={path.id}
+              hero={hero}
+              path={path}
+              picked={pickedIndex === i}
+              onPick={() => setPickedIndex(i)}
+              onHold={() => {
+                const moveId = moveOf(path);
+                if (moveId) setReading({ path, moveId });
+              }}
+            />
           ))}
         </div>
-        <p className="evolution-inspect-hint">Tap a form to see it in full.</p>
+        <div className="evo-forms-commit">
+          {picked && (
+            <button key={picked.id} className="evolve-button" data-sfx="none" onClick={() => setSealingPathId(picked.id)}>
+              <span className="evolve-button-sheen" aria-hidden="true" />
+              <span className="evolve-button-rays" aria-hidden="true" />
+              <span className="evolve-button-label">
+                <span className="evolve-button-kicker">Evolve into</span>
+                <span className="evolve-button-name">{picked.name}</span>
+              </span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {inspectedIndex !== null && (
-        <PathShowcase
-          hero={hero}
-          entry={entry}
-          run={run}
-          paths={node.paths}
-          index={inspectedIndex}
-          onIndex={setInspectedIndex}
-          onChoose={() => setSealingPathId(node.paths[inspectedIndex].id)}
-          onClose={() => setInspectedIndex(null)}
-        />
-      )}
+      {reading && <MoveDetailOverlay move={moves[reading.moveId]} caster={casterFor(reading.path)} onClose={() => setReading(null)} />}
 
       {sealingPath && (
         <EvolutionCinematic
           hero={hero}
           path={sealingPath}
+          moveId={moveOf(sealingPath)}
+          caster={casterFor(sealingPath)}
           onDone={() => onChoose(sealingPath.id)}
         />
       )}
@@ -122,62 +133,20 @@ export function EvolutionScreen({ hero, entry, node, run, onChoose, merged = fal
 /** The dial behind the stage, px: past the outer ring, and clear of the pips and the plate under it. */
 const EVOLVE_WHEEL = 300;
 
-/** One thing a path hands over — two on most paths, three on a few named ones — as the card and the showcase both draw it. */
-type Grant = { kind: 'type'; type: TypeId } | { kind: 'move'; id: string } | { kind: 'passive'; id: string };
-
-const GRANT_KIND_LABEL = { type: 'New type', move: 'New move', passive: 'New passive' } as const;
-
-function grantsOf(path: EvolutionPath): Grant[] {
-  const out: Grant[] = [];
-  if (path.typeGraft) out.push({ kind: 'type', type: path.typeGraft });
-  for (const id of path.unlocksMoveIds) if (moves[id]) out.push({ kind: 'move', id });
-  for (const id of path.grantsPassiveIds ?? []) if (passives[id]) out.push({ kind: 'passive', id });
-  return out;
-}
-
-/**
- * The rows every card in the node draws, by kind — a type, then each move, then each passive, as
- * many of each as the richest path pays — so a medal sits level with its kind on the other cards.
- * Null when every path pays the same count (the regular three pairs): the cards then draw their
- * grants as they come, row for row, with no empty socket on every card.
- */
-function grantSlots(paths: readonly EvolutionPath[]): Grant['kind'][] | null {
-  if (new Set(paths.map((path) => grantsOf(path).length)).size <= 1) return null;
-  const most = (kind: Grant['kind']) => Math.max(0, ...paths.map((path) => grantsOf(path).filter((g) => g.kind === kind).length));
-  return (['type', 'move', 'passive'] as const).flatMap((kind) => Array<Grant['kind']>(most(kind)).fill(kind));
-}
-
-function grantColor(grant: Grant): string {
-  if (grant.kind === 'type') return getTypeColor(grant.type);
-  if (grant.kind === 'move') return getTypeColor(moves[grant.id].type);
-  return passiveColor(grant.id);
-}
-
-function grantName(grant: Grant): string {
-  if (grant.kind === 'type') return grant.type;
-  if (grant.kind === 'move') return moves[grant.id].name;
-  return passives[grant.id].name;
-}
-
-function GrantGlyph({ grant }: { grant: Grant }) {
-  if (grant.kind === 'type') return <ElementGlyph type={grant.type} />;
-  if (grant.kind === 'move') return <ElementGlyph type={moves[grant.id].type} />;
-  return <PassiveGlyph passiveId={grant.id} />;
-}
-
-/**
- * One of the three forms, side by side with the other two (2026-09-29, per user direction): the
- * hero lit in the colours the path lands it on, the typing it ends with, and the path's grants
- * as medallions. A headline to compare at a glance; the tap opens the showcase, where the
- * choice is read in full and spent.
- */
-function FormCard({ hero, path, slots, onInspect }: { hero: HeroDefinition; path: EvolutionPath; slots: Grant['kind'][] | null; onInspect: () => void }) {
-  const grants = grantsOf(path);
-  const rows = slots ?? grants.map((g) => g.kind);
+/** One of the three forms: the hero lit in the path's colours, the typing it ends with, and its Class. */
+function FormCard({ hero, path, picked, onPick, onHold }: { hero: HeroDefinition; path: EvolutionPath; picked: boolean; onPick: () => void; onHold: () => void }) {
   const traded = tradedType(hero, path);
   const starred = useHasEvolutionStar(hero.id, path.id);
+  const press = useLongPress(onHold, onPick);
   return (
-    <button className={`evo-form-card${starred ? ' is-starred' : ''}`} style={pathTintStyle(hero, path)} data-sfx="ui.select" onClick={onInspect}>
+    <button
+      type="button"
+      className={`evo-form-card${starred ? ' is-starred' : ''}${picked ? ' is-picked' : ''}`}
+      style={pathTintStyle(hero, path)}
+      data-sfx="ui.select"
+      aria-pressed={picked}
+      {...press}
+    >
       <span className="evo-form-name">
         {path.name}
         {starred && <EvolutionStar path={path} className="evolution-path-star" />}
@@ -192,323 +161,8 @@ function FormCard({ hero, path, slots, onInspect }: { hero: HeroDefinition; path
         ))}
       </span>
       {traded && <span className="evo-form-traded">loses {traded}</span>}
-      {path.swapsOffense && <span className="evo-form-rewire">Atk ⇄ Int</span>}
-      <span className="evo-form-grants">
-        {rows.map((kind, i) => {
-          // The nth slot of a kind takes this path's nth grant of it; a path that pays none leaves the row empty.
-          const nth = rows.slice(0, i).filter((k) => k === kind).length;
-          const grant = grants.filter((g) => g.kind === kind)[nth];
-          if (!grant) {
-            return (
-              <span key={i} className="evo-form-grant is-empty">
-                <span className="evo-form-medal" />
-                <span className="evo-form-kind">{GRANT_KIND_LABEL[kind]}</span>
-                <span className="evo-form-grant-name">None</span>
-              </span>
-            );
-          }
-          return (
-            <span key={i} className="evo-form-grant" style={{ '--grant': grantColor(grant) } as CSSProperties}>
-              <span className="evo-form-medal">
-                <GrantGlyph grant={grant} />
-              </span>
-              <span className="evo-form-kind">{GRANT_KIND_LABEL[kind]}</span>
-              <span className="evo-form-grant-name">{grantName(grant)}</span>
-            </span>
-          );
-        })}
-      </span>
+      <ClassBadge classId={path.evolutionClass} named className="evo-form-class" />
     </button>
-  );
-}
-
-/** A pool move as a chip that opens its own dossier. Tap or hold — nothing else here wants the tap. */
-function PoolMoveChip({ moveId, onRead }: { moveId: string; onRead: () => void }) {
-  const press = useLongPress(onRead, onRead);
-  const move = moves[moveId];
-  return (
-    <button
-      type="button"
-      className="evo-pool-chip"
-      style={{ '--move-color': getTypeColor(move.type) } as CSSProperties}
-      data-sfx="none"
-      {...press}
-    >
-      <ElementGlyph type={move.type} /> {move.name}
-    </button>
-  );
-}
-
-/** A granted passive as one row: the glyph, the name and the rule, clamped. The tap opens it whole. */
-export function PassiveGrantRow({ passiveId, onRead }: { passiveId: string; onRead: () => void }) {
-  const passive = passives[passiveId];
-  return (
-    <button
-      type="button"
-      className="evo-passive-row"
-      style={{ '--passive-color': passiveColor(passiveId) } as CSSProperties}
-      data-sfx="ui.select"
-      onClick={onRead}
-    >
-      <span className="evo-passive-icon">
-        <PassiveGlyph passiveId={passiveId} />
-      </span>
-      <span className="evo-passive-text">
-        <span className="evo-passive-name">{passive.name}</span>
-        <span className="evo-passive-desc"><PassiveText passive={passive} /></span>
-      </span>
-    </button>
-  );
-}
-
-/** A horizontal drag this long anywhere on the showcase steps to the neighbouring form. */
-const SHOWCASE_SWIPE_PX = 44;
-/** Past this the drag is a swipe, not a tap: the finger takes the page and the press under it is dropped. */
-const SHOWCASE_SLOP_PX = 10;
-
-/**
- * One form at full size, and where the choice is spent (2026-09-29, per user direction, replacing
- * the dossier sheet). The hero stands on rays in the path's colours with its typing beside it.
- * Under it, the path's gifts strung down one thread, unboxed (2026-10-08, per user direction — a
- * stone panel of bordered rows was boxes inside boxes): in the card's order — a rewire, the new type,
- * the move, each passive — each a medal and a line, every tap opening the full card; a pair or a named path's
- * three draw the same way. Everything the choice is made with sits together at the foot: the
- * dots, the arrows either side of the commit, and the way back. Nothing scrolls (2026-10-02, per
- * user direction): on a short screen the stage and the medals give up height first.
- */
-function PathShowcase({
-  hero,
-  entry,
-  run,
-  paths,
-  index,
-  onIndex,
-  onChoose,
-  onClose,
-}: {
-  hero: HeroDefinition;
-  entry: RosterEntry;
-  run: RunState;
-  paths: readonly EvolutionPath[];
-  index: number;
-  onIndex: (index: number) => void;
-  onChoose: () => void;
-  onClose: () => void;
-}) {
-  const [readingMoveId, setReadingMoveId] = useState<string | null>(null);
-  const [readingPassiveId, setReadingPassiveId] = useState<string | null>(null);
-  const showRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ id: number; x: number; y: number; swiping: boolean } | null>(null);
-  const [enterFrom, setEnterFrom] = useState<-1 | 0 | 1>(0);
-  const path = paths[index];
-  const tint = pathTint(hero, path);
-  const types = pathTypes(hero, path);
-  // Post-graft types, not the entry's current ones: the granted move is usually the graft's own type.
-  const caster = { ...healCasterForEntry(hero, entry, run.relics), types };
-  const current = entryStatTotals(hero, entry, run.relics);
-  // A rewire's rows are read off this hero's own Attack and Intelligence — what it would trade now.
-  const swapEntries = path.swapsOffense ? (Object.entries(offenseSwapDelta(hero, entry)) as [StatKey, number][]) : [];
-  const poolMoves = (path.learnableMoveIds ?? []).filter((id) => moves[id]);
-  const traded = tradedType(hero, path);
-  const step = (delta: 1 | -1) => {
-    setEnterFrom(delta);
-    onIndex((index + delta + paths.length) % paths.length);
-  };
-  const setDragX = (dx: number) => showRef.current?.style.setProperty('--swipe-dx', `${dx}px`);
-  const endDrag = (commitX?: number) => {
-    const d = drag.current;
-    drag.current = null;
-    setDragX(0);
-    showRef.current?.classList.remove('is-swiping');
-    if (d?.swiping && commitX !== undefined && Math.abs(commitX - d.x) >= SHOWCASE_SWIPE_PX) step(commitX < d.x ? 1 : -1);
-  };
-
-  return (
-    <div
-      ref={showRef}
-      className="evo-show is-floating"
-      style={pathTintStyle(hero, path)}
-      onPointerDown={(e) => {
-        if (e.button === 0 && !readingMoveId && !readingPassiveId) drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, swiping: false };
-      }}
-      onPointerMove={(e) => {
-        const d = drag.current;
-        if (!d || d.id !== e.pointerId) return;
-        const dx = e.clientX - d.x;
-        if (!d.swiping) {
-          if (Math.abs(dx) < SHOWCASE_SLOP_PX || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
-          d.swiping = true;
-          // Captured, the release lands on the showcase, so the card the finger started on is never clicked.
-          e.currentTarget.setPointerCapture(e.pointerId);
-          e.currentTarget.classList.add('is-swiping');
-        }
-        setDragX(dx * 0.55);
-      }}
-      onPointerUp={(e) => endDrag(e.clientX)}
-      onPointerCancel={() => endDrag()}
-    >
-      <div className="evo-show-hero" key={`hero-${path.id}`} data-enter={enterFrom}>
-        <span className="evo-show-stage">
-          <span className="evo-show-rays" aria-hidden="true" />
-          <span className="evo-show-aura" aria-hidden="true" />
-          <HeroPortrait key={path.id} heroId={hero.id} pathId={path.id} className="evo-show-portrait" />
-        </span>
-        <div className="evo-show-info">
-          <div className="evo-show-name" style={{ color: tint.lead }}>
-            {path.name}
-          </div>
-          <div className="evo-show-types">
-            {types.map((t) => (
-              <TypeBadge key={t} type={t} />
-            ))}
-          </div>
-          <TypeMatchups types={types} />
-        </div>
-      </div>
-
-      {/* Keyed on the path so paging replays the gifts' entrance. */}
-      <div className="evo-show-body" key={`body-${path.id}`} data-enter={enterFrom}>
-        <ol className="evo-gifts">
-          {swapEntries.length > 0 && (
-            <li className="evo-gift is-rewire" style={{ '--i': 0 } as CSSProperties}>
-              <span className="evo-gift-medal">⇄</span>
-              <span className="evo-gift-body">
-                <span className="evo-gift-kind">Rewired</span>
-                <span className="evo-gift-name">Attack ⇄ Intelligence</span>
-                <span className="evo-show-swap">
-                  {swapEntries.map(([stat, amount]) => (
-                    <span key={stat} className={`evo-show-swap-stat${amount < 0 ? ' is-loss' : ''}`}>
-                      <StatGlyph stat={stat} /> {STAT_LABELS[stat]} {current[stat]} → <strong>{current[stat] + amount}</strong>
-                    </span>
-                  ))}
-                </span>
-              </span>
-            </li>
-          )}
-          {grantsOf(path).map((grant, i) => (
-            <GiftLine
-              key={i}
-              grant={grant}
-              order={swapEntries.length > 0 ? i + 1 : i}
-              traded={traded}
-              caster={caster}
-              onRead={grant.kind === 'move' ? () => setReadingMoveId(grant.id) : grant.kind === 'passive' ? () => setReadingPassiveId(grant.id) : undefined}
-            />
-          ))}
-        </ol>
-
-        {poolMoves.length > 0 && (
-          <div className="evo-show-pool">
-            <div className="evo-show-pool-kind">Copies can teach</div>
-            <div className="evolution-pool-chips">
-              {poolMoves.map((id) => (
-                <PoolMoveChip key={id} moveId={id} onRead={() => setReadingMoveId(id)} />
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* The choice in one place: which form (dots, arrows), take it, or back out. Not
-          `.resolve-button`: this is the one press in the run that spends something permanent, and
-          it should not look like Continue. The way back sits under it rather than only in a
-          corner: backing out of a decision should not be the hardest press here. */}
-      <div className="evolution-dossier-actions">
-        <div className="evo-show-dots" aria-hidden="true">
-          {paths.map((p, i) => (
-            <span key={p.id} className={`evo-show-dot${i === index ? ' is-on' : ''}`} />
-          ))}
-        </div>
-        <div className="evo-show-commit">
-          <button className="evo-show-arrow" aria-label="Previous form" data-sfx="ui.select" onClick={() => step(-1)}>
-            <ShowcaseChevron flip />
-          </button>
-          <button className="evolve-button" data-sfx="none" onClick={onChoose}>
-            <span className="evolve-button-sheen" aria-hidden="true" />
-            <span className="evolve-button-rays" aria-hidden="true" />
-            <span className="evolve-button-label">
-              <span className="evolve-button-kicker">Evolve into</span>
-              <span className="evolve-button-name">{path.name}</span>
-            </span>
-          </button>
-          <button className="evo-show-arrow" aria-label="Next form" data-sfx="ui.select" onClick={() => step(1)}>
-            <ShowcaseChevron />
-          </button>
-        </div>
-        <button className="evolution-dossier-back" data-sfx="ui.back" onClick={onClose}>
-          Back to paths
-        </button>
-      </div>
-
-      {readingMoveId && (
-        <MoveDetailOverlay move={moves[readingMoveId]} caster={caster} onClose={() => setReadingMoveId(null)} />
-      )}
-      <PassiveDetailOverlay passive={readingPassiveId ? passives[readingPassiveId] : null} onClose={() => setReadingPassiveId(null)} />
-    </div>
-  );
-}
-
-/** The arrows beside the commit, drawn so they sit dead centre in the ring (a text chevron rides its baseline). */
-function ShowcaseChevron({ flip }: { flip?: boolean }) {
-  return (
-    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
-      <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/**
- * One gift on the showcase's thread. A new type is a medal (the form card's, so the two screens
- * read as one thing at two sizes) and a line; a move and a passive are drawn exactly as the fight
- * draws them (2026-10-08, per user direction) — the move button and the hero sheet's passive
- * readout, full width, the thread running into the card and out of it — so what the player reads
- * here is what they will read every turn, glyphs and all, with no medal repeating the card's icon.
- */
-function GiftLine({
-  grant,
-  order,
-  traded,
-  caster,
-  onRead,
-}: {
-  grant: Grant;
-  order: number;
-  traded: TypeId | null;
-  caster: HealCaster;
-  onRead?: () => void;
-}) {
-  const style = { '--grant': grantColor(grant), '--i': order } as CSSProperties;
-  if (grant.kind === 'move') {
-    return (
-      <li className="evo-gift is-card" style={style}>
-        <span className="evo-gift-card">
-          <MoveButtonReplica move={moves[grant.id]} caster={caster} onClick={onRead} onLongPress={onRead} />
-        </span>
-      </li>
-    );
-  }
-  if (grant.kind === 'passive') {
-    return (
-      <li className="evo-gift is-card" style={style}>
-        <button type="button" className="evo-gift-card" data-sfx="ui.select" onClick={onRead}>
-          <PassiveReadout passive={passives[grant.id]} />
-        </button>
-      </li>
-    );
-  }
-  return (
-    <li className="evo-gift is-type" style={style}>
-      <span className="evo-gift-press">
-        <span className="evo-gift-medal">
-          <GrantGlyph grant={grant} />
-        </span>
-        <span className="evo-gift-body">
-          <span className="evo-gift-kind">{GRANT_KIND_LABEL.type}</span>
-          <span className="evo-gift-name">{grant.type}</span>
-          <span className="evo-gift-text">{traded ? `Trades ${traded} for ${grant.type}` : `Joins its typing as a second type`}</span>
-        </span>
-      </span>
-    </li>
   );
 }
 
@@ -542,7 +196,7 @@ const EVOLVE_SPARKS = Array.from({ length: 22 }, (_, i) => {
  * white-out and the new form is REVEALED in colour, throwing sparks, under the path's name and
  * the typing it lands on. The first tap jumps to the reveal, the second (or the timer) moves on.
  */
-function EvolutionCinematic({ hero, path, onDone }: { hero: HeroDefinition; path: EvolutionPath; onDone: () => void }) {
+function EvolutionCinematic({ hero, path, moveId, caster, onDone }: { hero: HeroDefinition; path: EvolutionPath; moveId: string | null; caster: HealCaster; onDone: () => void }) {
   const [beat, setBeat] = useState<EvolveBeat>('intro');
   /** How many swaps the morph has made: odd shows the new form. */
   const [swaps, setSwaps] = useState(0);
@@ -661,6 +315,18 @@ function EvolutionCinematic({ hero, path, onDone }: { hero: HeroDefinition; path
             {types.map((t) => (
               <TypeBadge key={t} type={t} />
             ))}
+          </span>
+        )}
+        {revealed && (
+          <span className="evo-rite-class">
+            <ClassBadge classId={path.evolutionClass} named />
+            <span className="evo-rite-class-blurb">{EVOLUTION_CLASSES[path.evolutionClass].blurb}</span>
+          </span>
+        )}
+        {revealed && moveId && (
+          <span className="evo-rite-move" onClick={(e) => e.stopPropagation()}>
+            <span className="evo-rite-gift-kind">New move</span>
+            <MoveButtonReplica move={moves[moveId]} caster={caster} />
           </span>
         )}
         {revealed && <span className="evo-rite-more" aria-hidden="true" />}

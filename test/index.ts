@@ -92,7 +92,7 @@ import './deck.test';
 import './tips.test';
 import './installHint.test';
 import './innate.test';
-import './evolutionSimplification.test';
+import './evolutionClasses.test';
 import './evolutionPassives.test';
 import './mvp.test';
 import './constructed.test';

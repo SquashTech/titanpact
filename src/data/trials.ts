@@ -151,7 +151,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'rimehold',
           pathId: 'rimehold-snowfort',
-          moveIds: ['provoke', 'whiteout', 'frostWall', 'rimeCoat'],
+          moveIds: ['provoke', 'whiteout', 'iceShell', 'rimeCoat'],
           itemIds: ['shield.mythic', 'plate.mythic', 'crest.mythic'],
         },
         {
@@ -202,19 +202,19 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'raiju',
           pathId: 'raiju-kamaitachi',
-          moveIds: ['prowl', 'skyfall', 'rendingLeap', 'heavyBlow'],
+          moveIds: ['prowl', 'skyfall', 'lacerate', 'heavyBlow'],
           itemIds: ['sword.mythic', 'dagger.mythic', 'crest.mythic'],
         },
         {
           heroId: 'tempest',
           pathId: 'tempest-lightningRod',
-          moveIds: ['twinbolt', 'ionicZap', 'metallicBlade', 'overcharge'],
+          moveIds: ['twinbolt', 'ionicZap', 'serratedSlice', 'overcharge'],
           itemIds: ['wand.mythic', 'sword.mythic', 'crest.mythic'],
         },
         {
           heroId: 'nimbus',
           pathId: 'nimbus-anvilhead',
-          moveIds: ['cloudburst', 'ionicZap', 'tsunami', 'tideGuard'],
+          moveIds: ['cloudburst', 'rideTheLightning', 'tsunami', 'tideGuard'],
           itemIds: ['boots.mythic', 'wand.mythic', 'robe.mythic'],
         },
       ],
@@ -247,7 +247,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'sentinel',
           pathId: 'sentinel-talonguard',
-          moveIds: ['roostGuard', 'provoke', 'bodyCrush', 'iceShard'],
+          moveIds: ['roostGuard', 'provoke', 'bastion', 'iceShard'],
           itemIds: ['shield.mythic', 'crest.mythic', 'plate.mythic'],
         },
         {
@@ -265,7 +265,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'cairn',
           pathId: 'cairn-menhir',
-          moveIds: ['raiseTheCairn', 'tectonicSlam', 'provoke', 'rampart'],
+          moveIds: ['raiseTheCairn', 'faultLine', 'provoke', 'rampart'],
           itemIds: ['tome.mythic', 'robe.mythic', 'shield.mythic'],
         },
       ],
@@ -286,7 +286,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'morel',
           pathId: 'morel-fairyRing',
-          moveIds: ['sporestorm', 'blight', 'overload', 'rootbind'],
+          moveIds: ['sporestorm', 'blight', 'arcaneBlast', 'rootbind'],
           itemIds: ['staff.mythic', 'robe.mythic', 'tome.mythic'],
         },
         {
@@ -388,7 +388,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'rook',
           pathId: 'rook-coven',
-          moveIds: ['evilEye', 'enfeeble', 'wickedFear', 'mindLeech'],
+          moveIds: ['evilEye', 'shadowSlice', 'wickedFear', 'mindLeech'],
           itemIds: ['wand.mythic', 'robe.mythic', 'ring.mythic'],
         },
         {
@@ -406,7 +406,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'marrow',
           pathId: 'marrow-carrion',
-          moveIds: ['deathdrink', 'eclipse', 'umbralWave', 'weaken'],
+          moveIds: ['deathdrink', 'cutthroat', 'umbralWave', 'weaken'],
           itemIds: ['staff.mythic', 'orb.mythic', 'tome.mythic'],
         },
         {
@@ -439,25 +439,25 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'zenith',
           pathId: 'zenith-apex',
-          moveIds: ['singularity', 'culmination', 'cataclysm', 'manaFont'],
+          moveIds: ['wardblade', 'culmination', 'cataclysm', 'manaFont'],
           itemIds: ['staff.mythic', 'orb.mythic', 'robe.mythic'],
         },
         {
           heroId: 'pixie',
           pathId: 'pixie-stardust',
-          moveIds: ['fairyRing', 'empower', 'infuse', 'exalt'],
+          moveIds: ['fairyRing', 'empower', 'infuse', 'arcaneBlast'],
           itemIds: ['ring.mythic', 'tome.mythic', 'boots.mythic'],
         },
         {
           heroId: 'runescribe',
           pathId: 'runescribe-thaumaturge',
-          moveIds: ['fontOfPower', 'erasure', 'jolt', 'barrier'],
+          moveIds: ['arcPulse', 'erasure', 'jolt', 'barrier'],
           itemIds: ['staff.mythic', 'orb.mythic', 'robe.mythic'],
         },
         {
           heroId: 'folio',
           pathId: 'folio-magnumOpus',
-          moveIds: ['runeVolley', 'twinCast', 'arcPulse', 'resonantBolt'],
+          moveIds: ['runeVolley', 'wardblade', 'arcPulse', 'resonantBolt'],
           itemIds: ['staff.mythic', 'wand.mythic', 'tome.mythic'],
         },
         {
@@ -469,7 +469,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'trove',
           pathId: 'trove-bottomlessChest',
-          moveIds: ['provoke', 'mimicsMaw', 'fontOfPower', 'bodyBlow'],
+          moveIds: ['provoke', 'mimicsMaw', 'arcPulse', 'bodyBlow'],
           itemIds: ['plate.mythic', 'shield.mythic', 'crest.mythic'],
         },
       ],
@@ -496,13 +496,13 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'mindweaver',
           pathId: 'mindweaver-construct',
-          moveIds: ['mindShatter', 'mindlinkRewired', 'cogSlam', 'enervate'],
+          moveIds: ['mindShatter', 'psiBolt', 'cogSlam', 'enervate'],
           itemIds: ['crest.mythic', 'tome.mythic', 'robe.mythic'],
         },
         {
           heroId: 'lucius',
           pathId: 'lucius-sanguine',
-          moveIds: ['hollowing', 'brainFlay', 'soulRend', 'mindLeech'],
+          moveIds: ['hollowing', 'brainFlay', 'wisp', 'mindLeech'],
           itemIds: ['staff.mythic', 'orb.mythic', 'tome.mythic'],
         },
         {
@@ -592,13 +592,13 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'ferra',
           pathId: 'ferra-magnetar',
-          moveIds: ['ferrousCrush', 'arcaneBlast', 'conjuredSword', 'stunningBolt'],
+          moveIds: ['ferrousCrush', 'arcaneBlast', 'rendArmor', 'stunningBolt'],
           itemIds: ['staff.mythic', 'orb.mythic', 'wand.mythic'],
         },
         {
           heroId: 'ronin',
           pathId: 'ronin-kensei',
-          moveIds: ['drawCut', 'kata', 'onslaught', 'sharpen'],
+          moveIds: ['drawCut', 'kata', 'shieldBash', 'sharpen'],
           itemIds: ['sword.mythic', 'boots.mythic', 'dagger.mythic'],
         },
         {
@@ -610,13 +610,13 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'valor',
           pathId: 'valor-shieldwall',
-          moveIds: ['oathstrike', 'stoneheart', 'metallicBlade', 'reinforce'],
+          moveIds: ['oathstrike', 'livingWall', 'metallicBlade', 'reinforce'],
           itemIds: ['sword.mythic', 'crest.mythic', 'plate.mythic'],
         },
         {
           heroId: 'gallant',
           pathId: 'gallant-charger',
-          moveIds: ['fullTilt', 'rideTheLightning', 'metallicBlade', 'onslaught'],
+          moveIds: ['fullTilt', 'shieldBash', 'metallicBlade', 'onslaught'],
           itemIds: ['sword.mythic', 'dagger.mythic', 'greataxe.mythic'],
           // Onslaught is 80 against a pool of 79: one Mana Gem is the breakpoint.
           gems: ['manaPool'],
@@ -653,7 +653,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'patch',
           pathId: 'patch-triage',
-          moveIds: ['overhaul', 'divineGrace', 'mend', 'jumperCable'],
+          moveIds: ['overhaul', 'shockCoil', 'mend', 'jumperCable'],
           itemIds: ['robe.mythic', 'tome.mythic', 'ring.mythic'],
         },
         {
@@ -671,7 +671,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'forgewright',
           pathId: 'forgewright-runaway',
-          moveIds: ['overwind', 'steamVent', 'volcanicSurge', 'cogSlam'],
+          moveIds: ['overwind', 'steamVent', 'overheat', 'cogSlam'],
           itemIds: ['sword.mythic', 'greataxe.mythic', 'plate.mythic'],
           // Volcanic Surge is 65 against a pool of 62.
           gems: ['manaPool'],
@@ -679,7 +679,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'whirr',
           pathId: 'whirr-gyre',
-          moveIds: ['wingbeatBarrage', 'thunderclap', 'overdrive', 'cogSlam'],
+          moveIds: ['wingbeatBarrage', 'thunderclap', 'malfunction', 'cogSlam'],
           itemIds: ['dagger.mythic', 'sword.mythic', 'boots.mythic'],
         },
       ],
@@ -700,7 +700,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'packAlpha',
           pathId: 'packAlpha-bloodhunt',
-          moveIds: ['rend', 'lacerate', 'maul', 'packHunt'],
+          moveIds: ['rampage', 'lacerate', 'maul', 'packHunt'],
           itemIds: ['sword.mythic', 'dagger.mythic', 'boots.mythic'],
         },
         {
@@ -712,7 +712,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'ursa',
           pathId: 'ursa-grizzly',
-          moveIds: ['overbear', 'heavyBlow', 'titanicCrush', 'maul'],
+          moveIds: ['overbear', 'heavyBlow', 'animalSpirit', 'maul'],
           itemIds: ['greataxe.mythic', 'plate.mythic', 'sword.mythic'],
         },
         {

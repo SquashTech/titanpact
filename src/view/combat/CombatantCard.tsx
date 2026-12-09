@@ -4,6 +4,7 @@ import type { Combatant, StatContext, StatusInstance } from '../../engine/state'
 import { effectiveTypes, getCombatStatDelta, getMaxHp, getMaxMana, statModifierCeiling, statModifierFloor, STAGE_LIMIT } from '../../engine/state';
 import { fieldEffects } from '../../data/fieldEffects';
 import { TypeBadge } from '../shared/TypeBadge';
+import { PathClassGlyph } from '../shared/ClassBadge';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { ElementGlyph } from '../shared/elementIcons';
 import { isWardenCombatant } from '../../run/wardens';
@@ -452,6 +453,7 @@ export function CombatantCard({
       {types.map((t) => (
         <TypeBadge key={t} type={t} iconOnly />
       ))}
+      <PathClassGlyph pathId={combatant.formPathId} className="combatant-class" />
     </span>
   );
 

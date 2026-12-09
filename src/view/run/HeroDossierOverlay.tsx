@@ -26,6 +26,7 @@ import { isTitanspawn } from '../../data/titanspawn';
 import { innatePassiveOf, masteredInnateOf, titansMarkOf } from '../../run/innate';
 import { TypeMatchups } from '../shared/TypeMatchups';
 import { EvolutionStar } from '../shared/EvolutionStar';
+import { ClassBadge } from '../shared/ClassBadge';
 
 interface Props {
   hero: HeroDefinition;
@@ -101,7 +102,6 @@ function EvolutionPathCard({
   onShowForm: () => void;
 }) {
   const granted = path.unlocksMoveIds ?? [];
-  const grantedPassives = (path.grantsPassiveIds ?? []).filter((id) => passives[id]);
   const types = pathTypes(hero, path);
   // A graft path's own types, so its moves read with the STAB the path would actually give them.
   const pathCaster = path.typeGraft ? { wisdom: caster.wisdom, types } : caster;
@@ -116,14 +116,6 @@ function EvolutionPathCard({
         <EvolutionStar path={path} className="evo-path-star" />
       </div>
 
-      {path.swapsOffense && (
-        <div className="detail-modifier-list">
-          <span className="detail-modifier-chip">
-            <StatGlyph stat="attack" tone="inherit" /> Attack ⇄ <StatGlyph stat="intelligence" tone="inherit" /> Intelligence
-          </span>
-        </div>
-      )}
-
       {path.typeGraft && (
         <>
           <div className="evo-path-label">Becomes</div>
@@ -136,16 +128,8 @@ function EvolutionPathCard({
         </>
       )}
 
-      {grantedPassives.length > 0 && (
-        <>
-          <div className="evo-path-label">Passive</div>
-          <div className="tab-readout-list">
-            {grantedPassives.map((id) => (
-              <PassiveReadout key={id} passive={passives[id]} />
-            ))}
-          </div>
-        </>
-      )}
+      <div className="evo-path-label">Class</div>
+      <ClassBadge classId={path.evolutionClass} named />
 
       {granted.length > 0 && (
         <>

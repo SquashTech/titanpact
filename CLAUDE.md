@@ -248,6 +248,10 @@ don't silently override it.
 > move of its secondary type. The power the stat lines carried is NOT paid back. No path carries
 > a stat line (`EvolutionPath.statGrants` is deleted); `test/evolutionSimplification` binds every
 > hero, and 123 new path passives live in `src/data/evolutionPassives/`, one file a type.
+> **Replaced 2026-12-09 by Classes** (`docs/evolution-classes.md`, per user direction): a path is a
+> Class (Striker, Blaster, Burner, Hexer, Bulwark, Mender, Trickster, Berserker) and pays ONE move of
+> that Class's kind, pinned per path; no passive, no rewire. The screen is three forms, each its look,
+> typing and Class; a hold shows the move. `test/evolutionClasses` binds every hero.
 
 > **An eleventh is PARTLY BUILT: `docs/wild-innates-and-events.md`** (2026-10-02, decided 2026-10-03
 > per user direction). **Events** gain `choice` (options + an implicit Leave), `gamble`, `recruit`

@@ -135,10 +135,10 @@ export function rollGauntletSlot(content: GauntletContent, heroId: string, pathI
   const path = constructedPath(content.table, heroId, pathId);
   const mana = slotManaPool(content, { heroId, pathId, moveIds: [], itemIds: [] });
   const pool = constructedMovePool(content, { heroId, pathId }).filter((id) => content.moves[id] && content.moves[id].manaCost <= mana);
-  const signature = signatureIdFor(hero, { offenseSwapped: !!path?.swapsOffense });
+  const signature = signatureIdFor(hero, { offenseSwapped: false });
   const held = [...new Set([signature, ...(path?.unlocksMoveIds ?? [])])].filter((id): id is string => !!id && pool.includes(id)).slice(0, MOVE_CAP);
 
-  const lead = leadCategory(hero, !!path?.swapsOffense);
+  const lead = leadCategory(hero, false);
   const isDamage = (id: string) => content.moves[id].kind === 'damage';
   const weight = (id: string) => {
     const move = content.moves[id];

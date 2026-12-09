@@ -12,6 +12,7 @@ import { moves } from '../src/data/moves';
 import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
+import { pathPassives } from '../src/data/evolutionPassives';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { progressionTable } from '../src/data/progression';
 import { resolveRound } from '../src/engine/combat/resolveRound';
@@ -69,25 +70,18 @@ test('evolution passives: every passive id is defined exactly once across the ca
 });
 
 test('evolution passives: no path passive loads Ambush or Poised on its own hit — the move that landed it spends it', () => {
-  const dead: string[] = [];
-  for (const nodes of Object.values(progressionTable.evolutions)) {
-    for (const p of nodes.flatMap((node) => node.paths)) {
-      for (const id of p.grantsPassiveIds ?? []) {
-        const reactive = passives[id].reactive;
-        const effect = reactive?.effect;
-        if (
-          reactive?.hook === 'DamageDealt' &&
-          reactive.condition.relativeTo === 'self' &&
-          reactive.condition.subjectRole === 'source' &&
-          effect?.kind === 'applyStatus' &&
-          effect.target === 'self' &&
-          statuses[effect.statusId]?.consumedOnDamage
-        ) {
-          dead.push(`${p.id}:${id}`);
-        }
-      }
-    }
-  }
+  const dead = Object.keys(pathPassives).filter((id) => {
+    const reactive = passives[id].reactive;
+    const effect = reactive?.effect;
+    return (
+      reactive?.hook === 'DamageDealt' &&
+      reactive.condition.relativeTo === 'self' &&
+      reactive.condition.subjectRole === 'source' &&
+      effect?.kind === 'applyStatus' &&
+      effect.target === 'self' &&
+      !!statuses[effect.statusId]?.consumedOnDamage
+    );
+  });
   assert.deepStrictEqual(dead, []);
 });
 

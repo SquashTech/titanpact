@@ -1,0 +1,69 @@
+/* The Evolution choice by Class (docs/evolution-classes.md): three forms, a tap picks, a hold reads. */
+
+.evo-form-card .evo-form-class {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.evo-form-card.is-picked {
+  transform: translateY(-6px);
+  border-color: var(--ink, #2a2118) !important;
+  border-width: 3px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--path-lead) 60%, transparent), 0 12px 22px rgba(60, 40, 10, 0.35) !important;
+}
+
+.evo-form-row:has(.is-picked) .evo-form-card:not(.is-picked) {
+  opacity: 0.72;
+}
+
+.evo-forms-commit {
+  min-height: 64px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.evo-forms-commit .evolve-button {
+  animation: evolve-plate-in 0.35s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+/* The reveal's stamps: the Class, then the move, a beat each after the new form lands. */
+.evo-rite-class,
+.evo-rite-move {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  animation: evolve-plate-in 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.evo-rite-class {
+  animation-delay: 0.7s;
+}
+
+.evo-rite-move {
+  animation-delay: 1.4s;
+}
+
+.evo-rite-class-blurb,
+.evo-rite-gift-kind {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.evo-rite-gift-kind {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+}
+
+.evo-rite-move .move-tile {
+  width: 100%;
+}
+
+.evo-rite-line strong {
+  color: color-mix(in srgb, var(--path-lead) 45%, #2a2118) !important;
+  text-shadow: none !important;
+}

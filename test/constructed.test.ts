@@ -104,16 +104,9 @@ test('constructed: the entry is level 30, mastered, evolved, and holds exactly t
   assert.deepStrictEqual(innatePassiveIdsFor(heroes.cinderKnight, entry), heroes.cinderKnight.masteredPassiveIds);
   assert.deepStrictEqual(entry.chosenPathIds, ['cinderKnight-ironclad']);
   assert.strictEqual(entry.evolutionTypeGraft, 'Iron');
-  assert.ok(entry.evolutionPassiveGrants.includes('cinderguard'));
+  assert.deepStrictEqual(entry.evolutionPassiveGrants, []);
   assert.deepStrictEqual(entry.unlockedMoveIds, ['singe', 'setAlight', 'kindle']);
   assert.deepStrictEqual(entry.equipment, ['sword.mythic', 'plate.mythic']);
-});
-
-test('constructed: a rewire trades base and growth', () => {
-  const entry = constructedEntry(content, cinder({ pathId: 'cinderKnight-explosive', moveIds: ['immolate'] }));
-  const own = (stat: 'attack' | 'intelligence') => heroes.cinderKnight.baseStats[stat] + (entry.growthStatGrants[stat] ?? 0);
-  assert.strictEqual(entry.evolutionStatGrants.attack, own('intelligence') - own('attack'));
-  assert.ok(entry.offenseSwapped);
 });
 
 test('constructed: two teams build a fight — authored leads on one side, picked in the fight on the other', () => {

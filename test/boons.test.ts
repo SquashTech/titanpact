@@ -45,10 +45,7 @@ test('boons: every type-locked Boon names a type some hero actually fields', () 
 });
 
 test('boons: the generic pool is roster-agnostic — no Evolution passive in it', () => {
-  const evolutionGranted = new Set<string>();
-  for (const nodes of Object.values(progressionTable.evolutions)) {
-    for (const node of nodes) for (const path of node.paths) for (const id of path.grantsPassiveIds ?? []) evolutionGranted.add(id);
-  }
+  const evolutionGranted = new Set(Object.keys(require('../src/data/evolutionPassives').pathPassives));
   for (const id of Object.keys(boonPassives)) {
     assert.ok(!evolutionGranted.has(id), `${id} is an Evolution path's identity and must not be a Boon`);
     assert.ok(passives[id], `${id} is missing from the passive catalog`);

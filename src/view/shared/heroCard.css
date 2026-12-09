@@ -277,3 +277,15 @@
 .coll-hero .coll-card-price { justify-content: center; margin-top: 6px; text-shadow: none; }
 .coll-hero-new { padding: 1px 5px; border: 2px solid var(--hc-ink); border-radius: 999px; background: #ff8a3d; color: #fff; font-size: 9px; font-weight: 900; text-shadow: 0 1px 0 var(--hc-ink); }
 .cx-pick-hero .cx-pick-note { display: block; margin-top: 5px; font-size: 9px; font-weight: 800; white-space: normal; color: #675b78; }
+
+/* An evolved hero's Class, the quiet mark at the art's foot (docs/evolution-classes.md). */
+.hero-card-class {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  --class-size: 18px;
+}
+
+.hero-card.is-sm .hero-card-class {
+  --class-size: 14px;
+}

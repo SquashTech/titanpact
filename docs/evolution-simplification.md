@@ -1,5 +1,8 @@
 # Evolution Simplification
 
+> **Superseded 2026-12-09 by `docs/evolution-classes.md`** (per user direction): a path is a Class and
+> pays that Class's move, no passive and no rewire.
+
 **Status: BUILT for all 84 heroes (2026-09-29, per user direction).** `EvolutionPath.statGrants`
 is deleted and `test/evolutionSimplification.test.ts` binds every hero. The five-clause framework
 (`docs/leveling-and-ranks.md`) is history, and CLAUDE.md carries the rule. The Evolution screen is

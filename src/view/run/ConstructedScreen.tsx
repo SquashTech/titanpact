@@ -44,7 +44,6 @@ import { ElementGlyph } from '../shared/elementIcons';
 import { MoveButtonReplica } from '../shared/MoveTile';
 import { ItemBox } from '../shared/EquipmentBox';
 import { EquipChoiceCard, EquipInspectOverlay } from './EquipChoiceCard';
-import { PassiveGrantRow } from './EvolutionScreen';
 import { MoveDetailOverlay } from '../combat/MoveDetailOverlay';
 import { PassiveDetailOverlay } from '../shared/PassiveDossier';
 import { pathTint, pathTintStyle } from '../shared/pathTint';
@@ -263,7 +262,6 @@ function PathTab({ hero, slot, caster, onPick }: { hero: HeroDefinition; slot: T
                     <TypeBadge key={t} type={t} />
                   ))}
                   {traded && <span className="evo-show-kind-note">trades {traded}</span>}
-                  {path.swapsOffense && <span className="cx-path-rewire">Atk ⇄ Int</span>}
                 </span>
               </span>
               <span className="cx-path-pick">{path.id === slot.pathId ? 'Chosen' : 'Choose'}</span>
@@ -274,14 +272,6 @@ function PathTab({ hero, slot, caster, onPick }: { hero: HeroDefinition; slot: T
                 <div key={id} className="cx-path-grant">
                   <div className="evo-show-kind">New move</div>
                   <MoveButtonReplica move={moves[id]} caster={pathCaster} onClick={() => setReadingMoveId(id)} onLongPress={() => setReadingMoveId(id)} />
-                </div>
-              ))}
-            {(path.grantsPassiveIds ?? [])
-              .filter((id) => passives[id])
-              .map((id) => (
-                <div key={id} className="cx-path-grant">
-                  <div className="evo-show-kind">New passive</div>
-                  <PassiveGrantRow passiveId={id} onRead={() => setReadingPassiveId(id)} />
                 </div>
               ))}
           </div>
@@ -300,7 +290,7 @@ function MovesTab({ slot, caster, mana, onToggle }: { slot: TeamSlot; caster: Re
   const [inspect, setInspect] = useState<MoveDefinition | null>(null);
   const hero = heroes[slot.heroId];
   const path = constructedPath(constructedContent.table, slot.heroId, slot.pathId);
-  const signature = signatureIdFor(hero, { offenseSwapped: !!path?.swapsOffense });
+  const signature = signatureIdFor(hero, { offenseSwapped: false });
   const rank =(id: string) => (id === signature ? 0 : TIER_RANK[moves[id].tier ?? 'early']);
   const pool = constructedMovePool(constructedContent, slot)
     .filter((id) => moves[id])

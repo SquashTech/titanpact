@@ -1,7 +1,9 @@
 # evolution-classes.md — An Evolution is a Class
 
-**Status: DRAFTED 2026-12-09, per user direction. Nothing built.** Comparison page:
-`art/concepts/evo-classes/index.html` (served by the dev server).
+**Status: BUILT 2026-12-09, per user direction.** Every path carries a Class (`EvolutionPath.evolutionClass`,
+the table in `src/data/progression.ts`), the move is pinned per path and checked against the Class by
+`test/evolutionClasses.test.ts`, the screen is variant B, and the Class glyph sits on hero cards and
+fight nameplates (`ClassBadge.tsx`). Comparison page: `art/concepts/evo-classes/index.html`.
 
 ## 0. Why
 
@@ -74,7 +76,7 @@ that every path's Class has a move to give.
 - **The choice:** three forms, each its sprite, its type chips and its Class (icon and name). Nothing
   else. Press and hold a form for the move it will learn. No reward rows, no stat swap, no pool.
 - **The reveal, after the pick:** the transformation, then the Class stamped on, then the move — one
-  beat each, in the copy deal's grammar (`CopyDeal.tsx`). Information arrives while celebrating.
+  beat each, on the transformation's closing box. Information arrives while celebrating.
 - **The mark:** the Class glyph beside the type icons everywhere the hero is drawn.
 
 ## 4. Authoring
@@ -83,15 +85,17 @@ A path becomes: a Class, a graft or none, and a look. The move is derived (§2) 
 (84 heroes × 3) need a Class; a first pass is drafted from each path's current move and passive, the
 classifier test flags any whose type cannot reach it, and the designer adjusts.
 
-## 5. Open (per user direction before building)
+## 5. Decided at build (2026-12-09, per user direction) and still open
 
-- **The rewire** (Atk ⇄ Int, 9 paths): tie it to a Class, or drop it.
-- **The 123 path passives** in `src/data/evolutionPassives/`: retired. Some may return as mastered
-  innates or item passives.
-- **The name.** "Class" belonged to the system deleted 2026-12-03 (`docs/academy.md`, `docs/patrons.md`);
-  old docs that say Class mean a verb grant.
-- **The base roles** (`data/heroRoles.ts`: Fighter, Caster, Support, Tank) could be drawn in the same
-  vocabulary, so packs, the Collection and the Evolution share one.
+- **The rewire** (Atk ⇄ Int) is DROPPED. `RosterEntry.offenseSwapped` stays readable on old saves.
+- **The path passives** are RETIRED: `src/data/evolutionPassives/` and the older block in
+  `data/passives.ts` stay in the catalog with no granter, for a later use.
+- **Berserker** stays, the rare Class (11 paths).
+- **The name** stays "Class". Old docs that say Class mean the deleted verb grant.
+- **A pinned move a hero's own ranks could teach** is taken out of that hero's pool (11 paths, e.g.
+  Valor's Living Wall), so the Evolution is the way to it and never pays a move already held. A move
+  ranks taught anyway gives way to the next of its Class and type (`evolutionMoveFor`).
+- **The base roles** (`data/heroRoles.ts`) in the same vocabulary: later.
 - **Power.** A path loses its passive. Today's rank changes (`docs/ranks.md`, a move at every rank,
   +15 MP a rank) may cover it; it is judged in play.
 

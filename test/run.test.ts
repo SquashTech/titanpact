@@ -296,9 +296,7 @@ test('progression: an Evolution opens at MASTERY_EVOLUTION pips and at no level;
   assert.strictEqual(node!.paths.length, 3, 'CLAUDE.md: a choice of three options');
 
   const next = chooseEvolutionPath(run, progressionTable, heroes, 'cinderKnight', 'cinderKnight-explosive');
-  // Explosive is the REWIRE: Attack and Intelligence trade places (85 / 25 on a fresh Cinder).
-  assert.strictEqual(next.roster[0].evolutionStatGrants.attack, -60);
-  assert.strictEqual(next.roster[0].evolutionStatGrants.intelligence, 60);
+  assert.deepStrictEqual(next.roster[0].evolutionStatGrants, {}, 'a path pays no stat line');
   assert.ok(next.roster[0].chosenPathIds.includes('cinderKnight-explosive'));
 
   assert.strictEqual(next.roster[0].scheduleTaken, run.roster[0].scheduleTaken, 'no schedule entry is spent — the pips paid');
@@ -318,15 +316,16 @@ test('progression: a graft path adds its learnableMoveIds to the level-up pool w
   const next = chooseEvolutionPath(run, progressionTable, heroes, 'crimson', 'crimson-cinderveil');
   const after = poolAtTop(next.roster[0]);
 
-  for (const id of ['soulOffering', 'poltergeist', 'banish', 'ascendant']) {
+  const cinderveil = progressionTable.evolutions.crimson[0].paths.find((p) => p.id === 'crimson-cinderveil')!;
+  for (const id of cinderveil.learnableMoveIds!) {
     assert.ok(after.includes(id), `${id} should be learnable after Cinderveil`);
     assert.ok(!next.roster[0].unlockedMoveIds.includes(id), `${id} should be LEARNABLE, not granted`);
   }
   // The Fire pool is widened, not replaced.
   assert.ok(after.includes('inferno'));
-  // Cinderveil grants Soul Rend outright, beside the line and Ember Veil.
-  assert.deepStrictEqual(next.roster[0].unlockedMoveIds, [...heroes.crimson.moveIds, 'soulRend']);
-  assert.deepStrictEqual(next.roster[0].evolutionPassiveGrants, ['emberVeil']);
+  // Cinderveil grants its Striker move outright, beside the line, and no passive.
+  assert.deepStrictEqual(next.roster[0].unlockedMoveIds, [...heroes.crimson.moveIds, ...cinderveil.unlocksMoveIds]);
+  assert.deepStrictEqual(next.roster[0].evolutionPassiveGrants, []);
 });
 
 test('progression: an untaken path\'s learnableMoveIds stay out of the pool, and tier gating still applies', () => {
@@ -338,42 +337,7 @@ test('progression: an untaken path\'s learnableMoveIds stay out of the pool, and
 
   assert.ok(poolAtTop(next.roster[0]).includes('arcaneBlast')); // the line is there once its tier is reached
   assert.ok(!atEvolutionLevel.includes('singularity')); // Late — still gated until lateLevel
-  assert.ok(!atEvolutionLevel.includes('soulRend')); // Cinderveil's, and Cinderveil was not taken
-});
-
-test('progression: a path that grants a Passive records it on the entry (Crimson\'s Pyroclasm)', () => {
-  let run = seedRoster(['crimson']);
-  run = atEvolutionRung(run, 'crimson');
-
-  const next = chooseEvolutionPath(run, progressionTable, heroes, 'crimson', 'crimson-pyroclasm');
-  assert.deepStrictEqual(next.roster[0].evolutionPassiveGrants, ['firestarter', 'flameproof']);
-  assert.ok(!next.roster[0].evolutionTypeGraft); // the mono path stays mono
-  assert.deepStrictEqual(next.roster[0].unlockedMoveIds, [...heroes.crimson.moveIds]); // two passives, no move
-});
-
-test('progression: Warhowl rewires Fang — a NEGATIVE Evolution grant is legal and lands, and the Spirit line is magical', () => {
-  let run = seedRoster(['packAlpha']);
-  run = atEvolutionRung(run, 'packAlpha');
-
-  const next = chooseEvolutionPath(run, progressionTable, heroes, 'packAlpha', 'packAlpha-warhowl');
-  const entry = next.roster[0];
-  const grants = entry.evolutionStatGrants;
-  assert.ok(entry.offenseSwapped);
-  assert.ok(grants.attack! < 0, 'the Attack Fang lived on is given away');
-  assert.strictEqual(grants.intelligence, -grants.attack!);
-  assert.ok(entry.unlockedMoveIds.includes('poltergeist'), 'Warhowl hands Fang a Spirit attack to use the new Intelligence on');
-
-  const base = heroes.packAlpha.baseStats;
-  const atk = base.attack + (entry.growthStatGrants.attack ?? 0) + grants.attack!;
-  const int = base.intelligence + (entry.growthStatGrants.intelligence ?? 0) + grants.intelligence!;
-  assert.ok(base.attack > base.intelligence, 'base Fang attacks with Attack');
-  assert.ok(int > atk, 'Warhowl Fang attacks with Intelligence');
-
-  // The graft's line is Spirit's magical column, which base Fang (Int 20) never drew from.
-  const pool = poolAtTop(entry);
-  const spiritMagical = pool.filter((id) => moves[id].type === 'Spirit' && moves[id].kind === 'damage');
-  assert.ok(spiritMagical.length > 0);
-  assert.ok(spiritMagical.every((id) => moves[id].category === 'magical'));
+  assert.ok(!atEvolutionLevel.includes('soulRend')); // Cinderveil's line, and Cinderveil was not taken
 });
 
 // --- unlocksMoveIds: an Evolution grants its move outright, under the same MOVE_CAP as a level-up ---
@@ -449,6 +413,7 @@ test('progression: a graft on an already-dual-typed hero TRADES the innate secon
               heroId: 'ironWarden',
               name: 'Retype',
               statGrants: {},
+              evolutionClass: 'striker' as const,
               unlocksMoveIds: [],
               typeGraft: 'Nature',
             },
@@ -457,6 +422,7 @@ test('progression: a graft on an already-dual-typed hero TRADES the innate secon
               heroId: 'ironWarden',
               name: 'Redundant',
               statGrants: {},
+              evolutionClass: 'striker' as const,
               unlocksMoveIds: [],
               typeGraft: 'Stone',
             },
@@ -501,6 +467,7 @@ test('progression: a later type-graft path shifts (replaces) the secondary type 
               heroId: 'tidecaller',
               name: 'Shifted Graft',
               statGrants: {},
+              evolutionClass: 'striker' as const,
               unlocksMoveIds: [],
               typeGraft: 'Spirit',
             },

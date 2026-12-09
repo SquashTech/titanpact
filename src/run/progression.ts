@@ -7,6 +7,7 @@
 // (run/mastery.ts, docs/mastery.md) — but the tree and the choice live here.
 
 import type { HeroDefinition, LevelSchedule, MoveDefinition, MoveTier, PassiveId, StatKey, TypeId } from '../engine/content';
+import { evolutionMoveFor, type EvolutionClassId } from './evolutionClasses';
 import type { HeroLookup } from '../engine/state';
 import { COPIES_FOR_EVOLUTION } from './mastery';
 import { turnedCurse } from './curse';
@@ -147,19 +148,14 @@ export interface EvolutionPath {
   id: string;
   heroId: string;
   name: string;
+  /** What the path plays as, and the kind of move it pays (docs/evolution-classes.md). */
+  evolutionClass: EvolutionClassId;
   /** Granted outright the moment the path is chosen, up to MOVE_CAP — see applyEvolutionMoves for the overflow. */
   unlocksMoveIds: string[];
   /** Join the hero's level-up pool (still tier-gated) rather than being granted. Derived, never authored: data/progression.ts evolutionLine. */
   learnableMoveIds?: readonly string[];
   /** The secondary type. A graft owns the slot: a mono hero gains a type, a dual one trades the one it was born with. */
   typeGraft?: TypeId;
-  grantsPassiveIds?: readonly PassiveId[];
-  /**
-   * The rewire: Attack and Intelligence trade places — base and growth as a derived grant
-   * (`offenseSwapDelta`), and the two grades for every later level. Gear is the player's and is
-   * not traded. docs/evolution-simplification.md §4.
-   */
-  swapsOffense?: boolean;
 }
 
 /** What a rewire moves: the difference between the hero's own Intelligence and Attack, base and growth and any earlier Evolution. Derived, so it lands unrounded. */
@@ -483,18 +479,6 @@ export function chooseEvolutionPath(
   const path = node.paths.find((p) => p.id === pathId);
   if (!path) throw new ProgressionError(`${pathId} is not one of the offered paths`);
 
-  let swapGrant: Partial<Record<StatKey, number>> = {};
-  // A signature already learned (or offered) changes hands with the stats.
-  let rewire = (id: string) => id;
-  if (path.swapsOffense) {
-    const hero = heroes[entry.heroId];
-    if (!hero) throw new ProgressionError(`Unknown hero ${entry.heroId}`);
-    if (entry.offenseSwapped) throw new ProgressionError(`${rosterId} has already traded Attack and Intelligence`);
-    swapGrant = offenseSwapDelta(hero, entry);
-    const signature = hero.signatureMoveId;
-    if (signature) rewire = (id) => (id === signature ? rewiredSignatureId(signature) : id);
-  }
-
   let evolutionTypeGraft = entry.evolutionTypeGraft;
   if (path.typeGraft) {
     const hero = heroes[entry.heroId];
@@ -508,8 +492,11 @@ export function chooseEvolutionPath(
     evolutionTypeGraft = path.typeGraft;
   }
 
-  const placed = applyEvolutionMoves(entry.unlockedMoveIds.map(rewire), path.unlocksMoveIds);
-  const spares = entry.spareMoveIds.map(rewire);
+  const hero = heroes[entry.heroId];
+  const classMove = hero ? evolutionMoveFor(path, hero, knownMoveIds(entry)) : null;
+  const granted = classMove ? [classMove] : [];
+  const placed = applyEvolutionMoves(entry.unlockedMoveIds, granted);
+  const spares = entry.spareMoveIds;
   const overflow = placed.overflow.filter((id) => !spares.includes(id));
   const nextEntry: RosterEntry = {
     ...entry,
@@ -518,10 +505,7 @@ export function chooseEvolutionPath(
     // What the cap refused is learned all the same, and the caller offers to swap it in.
     spareMoveIds: [...spares.filter((id) => !placed.unlockedMoveIds.includes(id)), ...overflow],
     newMoveIds: [...entry.newMoveIds, ...overflow],
-    offeredMoveIds: withOffers(entry, path.unlocksMoveIds).map(rewire),
-    evolutionStatGrants: mergeStatMods(entry.evolutionStatGrants, swapGrant),
-    evolutionPassiveGrants: [...new Set([...entry.evolutionPassiveGrants, ...(path.grantsPassiveIds ?? [])])],
-    offenseSwapped: entry.offenseSwapped || !!path.swapsOffense,
+    offeredMoveIds: withOffers(entry, granted),
     evolutionTypeGraft,
   };
   return replaceEntry(run, rosterId, nextEntry);

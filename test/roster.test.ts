@@ -107,8 +107,7 @@ test('roster: no Evolution path is bare stats — each pays a type, a move, or a
       for (const path of node.paths) {
         const pays =
           path.typeGraft !== undefined ||
-          path.unlocksMoveIds.length > 0 ||
-          (path.grantsPassiveIds ?? []).length > 0;
+          path.unlocksMoveIds.length > 0;
         assert.ok(pays, `${path.id} is a stat line and nothing else`);
       }
     }
@@ -134,16 +133,6 @@ test('roster: an Evolution never hands over a move the hero could already be off
 });
 
 test('roster: every passive an Evolution grants exists, and every status a passive names exists', () => {
-  for (const [heroId, nodes] of Object.entries(progressionTable.evolutions)) {
-    for (const node of nodes) {
-      for (const path of node.paths) {
-        for (const id of path.grantsPassiveIds ?? []) {
-          assert.ok(passives[id], `${heroId}'s ${path.id} grants unknown passive ${id}`);
-        }
-      }
-    }
-  }
-
   for (const passive of Object.values(passives)) {
     const effect = passive.reactive?.effect;
     if (effect && 'statusId' in effect) {
@@ -173,9 +162,9 @@ test('roster: every passive in the catalog has a granter — a passive nobody gr
   // The Charge refills join the Boon pool per roster (run/boons.ts chargeBoonFits).
   for (const id of Object.keys(chargeBoonPassives)) granted.add(id);
   for (const id of Object.keys(familyBoonPassives)) granted.add(id);
-  for (const nodes of Object.values(progressionTable.evolutions)) {
-    for (const node of nodes) for (const path of node.paths) for (const id of path.grantsPassiveIds ?? []) granted.add(id);
-  }
+  // Retired with the path passives (docs/evolution-classes.md), kept for a later granter.
+  for (const id of Object.keys(require('../src/data/evolutionPassives').pathPassives)) granted.add(id);
+  for (const id of Object.keys(require('../src/data/passives').evolutionPassives)) granted.add(id);
   for (const item of Object.values(equipment)) for (const id of item.grantsPassiveIds ?? []) granted.add(id);
   for (const relic of Object.values(relics)) for (const id of relic.grantsPassiveIds ?? []) granted.add(id);
   // Every outcome an event can resolve to: a choice's options, a gamble's two branches, a curse's Turn.

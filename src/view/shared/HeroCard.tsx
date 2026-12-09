@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
 import type { TypeId } from '../../engine/content';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { HeroPortrait } from './HeroPortrait';
+import { PathClassGlyph } from './ClassBadge';
 import { hpTier } from './StatBars';
 import { CopyBar } from './CopyBar';
 import './heroCard.css';
@@ -95,6 +96,7 @@ export function HeroCard({
         <span className="hero-card-art">
           <HeroPortrait heroId={heroId} pathId={pathId} seed={seed} className="hero-card-portrait" />
           {level !== undefined && <span className="hero-card-level">{level}</span>}
+          <PathClassGlyph pathId={pathId} className="hero-card-class" />
           {(corner || chosen || down) && (
             <span className="hero-card-corner">{corner ?? (down ? <span className="hero-card-downmark" /> : <span className="hero-card-check" />)}</span>
           )}
