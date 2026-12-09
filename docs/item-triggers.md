@@ -106,10 +106,10 @@ target.
 
 ## 6. Questions this raises
 
-- **Typed or not.** Today every item has an element and is offered only while a held hero fields that
-  type. With a trigger and a stat to fit already, a third gate may be too many. **Open:** should some
-  or all items be untyped?
-- **How many items.** **Open.** Today there are 56 actives, four a type, plus four lockets.
+- **Typed** (per user direction). Every item has an element, is offered only while a held hero fields
+  it, and triggers off its type's own verbs.
+- **A payoff never fills a meter**, its own or another item's, so items cannot chain.
+- **The first draft is `docs/item-catalog.md`:** 56 items, four a type.
 - **Enemies.** Most hold none. The Herald's one item would now fire on its own, which is simpler for
   the AI too.
 - **The catalog starts over** (per user direction). The current items are not re-fitted with
