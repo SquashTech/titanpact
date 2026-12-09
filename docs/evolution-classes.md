@@ -69,6 +69,8 @@ that every path's Class has a move to give.
 
 ## 3. The screen
 
+**Picked 2026-12-09, per user direction: variant B** of the comparison page (three forms side by side, a Class each), over today's cards and a one-at-a-time spotlight.
+
 - **The choice:** three forms, each its sprite, its type chips and its Class (icon and name). Nothing
   else. Press and hold a form for the move it will learn. No reward rows, no stat swap, no pool.
 - **The reveal, after the pick:** the transformation, then the Class stamped on, then the move — one
