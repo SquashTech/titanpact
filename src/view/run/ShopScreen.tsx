@@ -48,7 +48,7 @@ export function ShopScreen({ run, stock, onBuy, onReroll, onLeave }: Props) {
 
   function select(slot: number) {
     playSfx('ui.pick');
-    setSelected((at) => (at === slot ? null : slot));
+    setSelected(slot);
   }
 
   function buy() {
@@ -115,19 +115,16 @@ export function ShopScreen({ run, stock, onBuy, onReroll, onLeave }: Props) {
       </div>
 
       <div className="shop-actions">
+        <button type="button" className="shop-reroll" onClick={onLeave}>
+          Leave
+        </button>
         <button type="button" className={`shop-reroll${canAfford(run, reroll) ? '' : ' is-dear'}`} disabled={!canAfford(run, reroll)} onClick={onReroll}>
           Reroll
           <PageCount count={reroll} />
         </button>
-        {chosen ? (
-          <PlateButton className="shop-cta is-buy" disabled={!canAfford(run, warePrice(chosen))} onClick={buy}>
-            Buy
-          </PlateButton>
-        ) : (
-          <PlateButton className="shop-cta" onClick={onLeave}>
-            Leave
-          </PlateButton>
-        )}
+        <PlateButton className="shop-cta is-buy" disabled={!chosen || !canAfford(run, warePrice(chosen))} onClick={buy}>
+          Buy
+        </PlateButton>
       </div>
 
       {preview && (

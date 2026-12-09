@@ -53,8 +53,8 @@ export const SCREEN_TIPS: Readonly<Record<ScreenTipId, Tip>> = {
     'item',
     'Items',
     'Choose which hero gets this item.',
-    'Each hero holds three. Giving a hero a second item of the same kind merges them into a stronger one.',
-    'A hero holding three can replace one, and the old item is lost.'
+    'Each hero holds one. It fills as that hero spends Mana, and once full it can be used in the fight.',
+    'Giving an item to a hero who already holds one replaces it, and the old item is lost.'
   ),
 };
 
