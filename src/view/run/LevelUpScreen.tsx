@@ -105,7 +105,7 @@ export function LevelUpScreen({ run, onRunChange, report, onContinue, memory }: 
           run={run}
           entry={overflowEntry}
           moveId={flow.overflow.queue[0]}
-          eyebrow={flow.overflow.eyebrow ?? 'The path grants a move — your kit is full'}
+          eyebrow={flow.overflow.eyebrow ?? 'A new move: swap it in, or keep it spare'}
           onResolve={flow.resolveOverflow}
         />
       )}

@@ -87,7 +87,6 @@ export function TutorNodeScreen({ run, onRunChange, onContinue }: Props) {
         {anyTeachable ? (
           <span className="keeper-offer">
             <span className="keeper-line">Teaches one hero any move it can learn.</span>
-            <span className="keeper-terms">Your pick · Late moves first</span>
           </span>
         ) : (
           <span className="keeper-offer">There is nothing left here the Tutor can teach.</span>
@@ -125,7 +124,6 @@ export function TutorNodeScreen({ run, onRunChange, onContinue }: Props) {
             const pool = poolOf(entry);
             const late = pool.filter((id) => moves[id].tier === 'late').length;
             const teachable = pool.length > 0;
-            const full = entry.unlockedMoveIds.length >= MOVE_CAP;
             return (
               <HeroPickCard
                 key={entry.rosterId}
@@ -135,13 +133,6 @@ export function TutorNodeScreen({ run, onRunChange, onContinue }: Props) {
                 onActivate={() => setStudentId(entry.rosterId)}
                 onPreview={() => setPreviewEntry({ hero, entry })}
                 ariaLabel={`${hero.name}, level ${levelOf(entry)} — ${teachable ? `${pool.length} moves to choose from, ${late} Late` : 'nothing left to teach'}`}
-                detail={
-                  teachable ? (
-                    <span className="tutor-fit">
-                      {late} Late · {pool.length} in all · {full ? 'kit full' : 'has room'}
-                    </span>
-                  ) : undefined
-                }
                 ctaClassName="is-accent"
                 cta={teachable ? 'Choose' : 'Nothing left'}
               />
@@ -165,7 +156,7 @@ export function TutorNodeScreen({ run, onRunChange, onContinue }: Props) {
       {lesson && lessonEntry && (lesson.learned ? (
         <MoveLearnedOverlay run={run} entry={lessonEntry} moveId={lesson.moveId} eyebrow="The Tutor teaches" onClose={onContinue} />
       ) : (
-        <MoveOfferOverlay run={run} entry={lessonEntry} moveId={lesson.moveId} eyebrow="The Tutor teaches — your kit is full" onResolve={resolve} />
+        <MoveOfferOverlay run={run} entry={lessonEntry} moveId={lesson.moveId} eyebrow="A new move: swap it in, or keep it spare" onResolve={resolve} />
       ))}
 
       {previewEntry && (

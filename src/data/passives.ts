@@ -2804,7 +2804,7 @@ const titansMarkPassives: Record<string, PassiveDefinition> = Object.fromEntries
       id,
       {
         id,
-        name: `Mark of the Titan (${type})`,
+        name: `Ink Mark (${type})`,
         description: `Gains ${type} Force ${TITANS_MARK_FORCE}.`,
         reactive: {
           hook: 'RoundEnded',

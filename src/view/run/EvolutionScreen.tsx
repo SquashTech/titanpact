@@ -399,7 +399,7 @@ function PathShowcase({
 
         {poolMoves.length > 0 && (
           <div className="evo-show-pool">
-            <div className="evo-show-pool-kind">Level-ups can teach</div>
+            <div className="evo-show-pool-kind">Copies can teach</div>
             <div className="evolution-pool-chips">
               {poolMoves.map((id) => (
                 <PoolMoveChip key={id} moveId={id} onRead={() => setReadingMoveId(id)} />

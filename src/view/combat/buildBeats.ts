@@ -341,7 +341,7 @@ function joinNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-/** A passive's name without its parenthetical — "Mark of the Titan (Fire)" and "(Water)" are one family. */
+/** A passive's name without its parenthetical — "Ink Mark (Fire)" and "(Water)" are one family. */
 function passiveFamily(label: string): string {
   return label.replace(/\s*\([^)]*\)$/, '');
 }
@@ -905,7 +905,7 @@ export function buildBeats(
         } else if (effectKind === 'applyStatus' && events[i]?.type === 'StatusApplied') {
           // EVERY consecutive trigger of the same passive, as one beat: three spawn's Marks at a
           // round's end are one thing happening, not three taps. "Same" reads the name without its
-          // parenthetical, so each type's Mark of the Titan folds with the others.
+          // parenthetical, so each type's Ink Mark folds with the others.
           const landed: StatusAppliedEvent[] = [events[i++] as StatusAppliedEvent];
           applied.push(landed[0]);
           // One trigger aimed at a group (Barbs at both foes) lands once per member.

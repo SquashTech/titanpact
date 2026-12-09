@@ -3,7 +3,7 @@
 export const MENTOR_LINES: readonly string[] = [
   'Hold a moment, travellers. The road ahead is cruel to the untaught. Let me show one of you something.',
   'You carry the pact-mark. I felt it three valleys off. Sit by my fire, and send me your most willing student.',
-  'I have walked this road since before your Titan slept. One lesson, then go. Who will learn it?',
+  'I have walked this road since before the first page was written. One lesson, then go. Who will learn it?',
   'Ah. Another company chasing the dark. Good. The last ones did not stop to listen. Will you?',
   'Every blade I ever taught is buried somewhere on this road. Choose well who carries the next one.',
 ];
@@ -11,14 +11,14 @@ export const MENTOR_LINES: readonly string[] = [
 export const TUTOR_LINES: readonly string[] = [
   'You made it this far. Most do not. Show me your strongest, and I will show them what strength is for.',
   'I do not teach twice, and I do not teach the timid. Send me one who is ready.',
-  'The Titan grows restless, and so do I. One of you. One lesson. Make it count.',
+  'The ink runs faster every chapter, and so do I. One of you. One lesson. Make it count.',
   'Steel remembers every hand that held it. Let one of yours hold something worth remembering.',
   'I have buried better students than yours. Prove me wrong about them.',
 ];
 
 export const SCRIBE_LINES: readonly string[] = [
   'Oh! Travellers. Hold still, the light is good. These stones were cut for hands like yours.',
-  'Every Titan seal leaves a little of itself in the rock. I dig it out and cut it clean.',
+  'Every closed chapter leaves a little of itself in the rock. I dig it out and cut it clean.',
   'A stone set in the right hero remembers what it was for. It does not come out again.',
   'Ruby for the fist, sapphire for the well, diamond for the wall. Mind which goes where.',
   'Careful, the edges are still sharp. These were meant for someone. Perhaps for you.',

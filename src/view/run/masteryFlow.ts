@@ -133,7 +133,7 @@ export function useMasteryFlow(run: RunState, onRunChange: (next: RunState) => v
   function closeMastered() {
     if (!mastered) return;
     setMastered(null);
-    if (mastered.pendingMoveId) setOverflow({ rosterId: mastered.rosterId, queue: [mastered.pendingMoveId], eyebrow: 'The Turn teaches a move — your kit is full' });
+    if (mastered.pendingMoveId) setOverflow({ rosterId: mastered.rosterId, queue: [mastered.pendingMoveId], eyebrow: 'A new move: swap it in, or keep it spare' });
     else if (mastered.turn) raise(mastered.rosterId);
   }
 

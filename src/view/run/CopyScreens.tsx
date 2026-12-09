@@ -136,7 +136,7 @@ function useCopyLanding(run: RunState, onRunChange: (next: RunState) => void, on
             run={run}
             entry={overflowEntry}
             moveId={flow.overflow.queue[0]}
-            eyebrow={flow.overflow.eyebrow ?? 'The Evolution grants a move, and the kit is full'}
+            eyebrow={flow.overflow.eyebrow ?? 'A new move: swap it in, or keep it spare'}
             onResolve={flow.resolveOverflow}
           />
         )}
