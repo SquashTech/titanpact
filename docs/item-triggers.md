@@ -63,6 +63,12 @@ every hero whose kit can fill it and dims the rest, without words (the quiet-mar
 derived from the kit: does any move the hero knows match the trigger? Example: an "applies Burn" item
 dims every hero with no Burn move.
 
+**The object decides the stat, and fit is the player's job** (per user direction): a sword hits with
+Attack and a staff with Intelligence, whoever holds it. A sword firing off Intelligence makes no sense,
+and pairing the right object with the right hero is where careful roster building comes in. So the
+fit mark reads the stat as well as the trigger: a sword lights for a hero who swings with Attack, and
+dims for one who doesn't.
+
 **Open:** a hero swapped into a seat inherits the seat's item. If the newcomer can't fill it, the seat
 shows the same dim mark.
 
@@ -100,16 +106,16 @@ target.
 
 ## 6. Questions this raises
 
-- **Which stat a payoff swings with.** Today the sprite decides: a sword hits with Attack, a staff with
-  Intelligence. That is why Flame Brand on Mellow did 14–22. **Recommendation:** a damaging payoff swings
-  with its holder's better offensive stat. This is the same rule proposed for Class moves, so the two
-  should be decided together.
-- **Typed items stay typed.** A payoff keeps its element and is offered only while a held hero fields
-  that type, as today.
+- **Typed or not.** Today every item has an element and is offered only while a held hero fields that
+  type. With a trigger and a stat to fit already, a third gate may be too many. **Open:** should some
+  or all items be untyped?
+- **How many items.** **Open.** Today there are 56 actives, four a type, plus four lockets.
 - **Enemies.** Most hold none. The Herald's one item would now fire on its own, which is simpler for
   the AI too.
-- **Payoffs stay as they are.** The 56 active items keep their current move as the payoff and each gain
-  a trigger. That re-authors a column, not the catalog.
+- **The catalog starts over** (per user direction). The current items are not re-fitted with
+  triggers. A new catalog is authored to these rules from the trigger list outward: each item is an
+  object (which fixes its stat), a trigger, a count, a tier and a payoff priced under repeated use. Old
+  names and sprites may be reused where they fit, as art, not as a starting point.
 
 ## 7. Phases
 
@@ -118,7 +124,7 @@ target.
    once-a-round rule. Delete the Item key, Speed and the bonus action.
 2. **The view:** the pop beat on `ItemFired`, the meter drawn in steps, fit lit on the hand-over
    screens.
-3. **The catalog:** a trigger for each of the 56 items, and the four lockets folded in.
-4. **Rarity out, tiers in:** the catalog tiered, the faucets paying the chapter's tier, the plates
-   redrawn.
+3. **A new catalog, authored from scratch:** a table to review before any of it goes in, with the
+   four lockets folded in as count-1 items.
+4. **Rarity out, tiers in:** the faucets paying the chapter's tier, the plates redrawn.
 5. **Measured by playing.** Use a sim only to find items that never fire or fire every action.
