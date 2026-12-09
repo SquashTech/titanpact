@@ -1421,12 +1421,12 @@ export function buildBeats(
           break;
         }
         toldLine = told;
-        push([e], `The Inkmaster writes ${e.line.label}. His attacks are ${e.line.type} now.`, [], {
+        push([e], `The Inkmaster writes ${e.line.label}. He is ${e.line.type} now.`, [], {
           bannerLead: 'The Inkmaster writes',
           bannerFocus: e.line.label,
           bannerFocusKind: 'field',
           bannerAccent: getTypeColor(e.line.type),
-          bannerMeta: `His attacks are ${e.line.type} now.`,
+          bannerMeta: `He is ${e.line.type} now.`,
         });
         i++;
         break;

@@ -290,6 +290,30 @@ export function sendToReserve(run: RunState, rosterId: string): RunState {
   return { ...run, roster: run.roster.filter((r) => r.rosterId !== rosterId), reserve: [...run.reserve, { ...entry, equipment: [] }], openSeats };
 }
 
+/** Two seated heroes trade seats; each seat keeps its items, so the heroes trade gear. */
+export function swapSeats(run: RunState, aId: string, bId: string): RunState {
+  const i = run.roster.findIndex((r) => r.rosterId === aId);
+  const j = run.roster.findIndex((r) => r.rosterId === bId);
+  if (i < 0 || j < 0) throw new Error(`${i < 0 ? aId : bId} is not seated`);
+  if (i === j) return run;
+  const roster = [...run.roster];
+  roster[i] = { ...run.roster[j], equipment: run.roster[i].equipment };
+  roster[j] = { ...run.roster[i], equipment: run.roster[j].equipment };
+  return { ...run, roster };
+}
+
+/** A seated hero moves into an open seat, taking its items; the seat it left stays open with its own. */
+export function moveToOpenSeat(run: RunState, rosterId: string, openIndex: number): RunState {
+  const entry = run.roster.find((r) => r.rosterId === rosterId);
+  if (!entry) throw new Error(`${rosterId} is not seated`);
+  if (openIndex < 0 || openIndex >= ROSTER_CAP - run.roster.length) throw new Error(`No open seat ${openIndex}`);
+  const openSeats = [...(run.openSeats ?? [])];
+  while (openSeats.length <= openIndex) openSeats.push([]);
+  const taken = openSeats[openIndex];
+  openSeats[openIndex] = entry.equipment;
+  return { ...run, roster: [...run.roster.filter((r) => r.rosterId !== rosterId), { ...entry, equipment: taken }], openSeats };
+}
+
 /** Dismissed for good. Only from the reserve, which holds no items. */
 export function dismissFromReserve(run: RunState, reserveId: string): RunState {
   const entry = run.reserve.find((r) => r.rosterId === reserveId);

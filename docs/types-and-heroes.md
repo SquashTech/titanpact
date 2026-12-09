@@ -56,7 +56,8 @@ offensive cells to that row.
   (`combat.md`).
 - **Dual-type effectiveness stacks multiplicatively.** A move that is 2× against each
   of a target's two types resolves to **4×**; 0.5× against each resolves to the
-  floor.
+  floor. Ink is the one exception: it is read once per hero, so it never reaches 4×
+  (2026-12-08, per user direction, `doodles.md` §4).
 - **Range (LOCKED — 2026-08-15 designer sign-off): up to 4×, down to a 0.25× floor,
   no hard immunities.** No type-chart cell should ever be authored as a true 0× —
   every matchup stays chippable by something. `typeMult.ts TYPE_MULT_FLOOR` enforces

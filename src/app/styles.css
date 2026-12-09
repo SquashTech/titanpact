@@ -38319,24 +38319,24 @@ button.evo-gift-card {
   }
 }
 
-/* The Cache on the road: the map tile's own chest (32px, at 5x) drops onto the road and bounces,
+/* The Cache on the road: the map tile's own chest (48px, at 3x) drops onto the road and bounces,
    rattles as something inside wants out, blinks white as the lock gives, and is the same chest open
    on the burst (art/cache/chest-open.png) — rays behind it, coins thrown off the gold. */
 .road-cache {
   position: absolute;
   left: 50%;
   bottom: 118px;
-  width: 160px;
-  height: 160px;
-  margin-left: -80px;
+  width: 144px;
+  height: 144px;
+  margin-left: -72px;
   pointer-events: none;
 }
 
 .road-cache-art {
   position: absolute;
   inset: 0;
-  width: 160px;
-  height: 160px;
+  width: 144px;
+  height: 144px;
   image-rendering: pixelated;
   filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 18px rgba(255, 200, 90, 0.25));
 }

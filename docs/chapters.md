@@ -26,9 +26,17 @@ against twenty-one. Wild's Edge and four of the five seal Locations are drawn, s
 - **XP** is four fights' worth a chapter (the Guardian pays double): `ENCOUNTER_XP_BY_ACT`
   54 / 279 / 691 / 976 / 1456, par **6 / 11 / 16 / 20 / 24** at the chapters' ends, the finale
   still at 24.
+- **XP by fight kind** (2026-12-08, per user direction): the Doodles pay ×0.75, the hero fight ×1.25,
+  the Guardian ×2 (`ENCOUNTER_XP_MULTIPLIER`). A chapter still sums to four fights, so its end is
+  unmoved; par after the Doodles is a level lower in chapters 4–5. The fight you choose pays more.
 - **The Guardian** fields one escort in chapters 1–2 and two after (`GUARDIAN_ESCORTS_BY_ACT`),
   grows on E to chapter 3, D in 4, C in 5 (`CHAMPION_GRADE_BY_ACT`); the chapter's own level term
   is +1 / +2 / +2 in chapters 3–5 (`ACT_LEVEL_ADJUST`); Doodles are Early in 1–2, Mid in 3–4, Late in 5.
+- **A spawn's body is scaled by chapter** (2026-12-08, per user direction, `SPAWN_BODY_BY_ACT`
+  ×1.15 / 1.4 / 0.8 / 0.85 / 0.65 on its grown combat stats, Mana and regen untouched; hallway
+  Doodles, escorts and the Inkmaster's reinforcements alike). The tier is the look and the kit; the
+  scale holds a Doodle near 55 / 65 / 75 / 80 / 85% of a hero at par, where the tier jumped 47 →
+  46 → 92 → 94 → 128%: Chapters 1–2 were taps and Chapter 3 one-round KOs.
 - **Enemy pips** stay `2N − 2`: an enemy evolves from chapter 4.
 - **The reward row** holds a Treasure through chapter 3 (`ITEM_RICH_ACTS`).
 - **Every chapter refills** wounds, Mana and item uses, as an act did.

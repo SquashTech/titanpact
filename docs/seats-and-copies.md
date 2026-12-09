@@ -127,6 +127,10 @@ the **reserve** below. Anything can be examined and moved freely, between nodes.
   card opens Info / Moves (and Use / Dismiss on a reserve hero); Use lifts it to a tray, the seats
   wiggle, a tapped seat swaps. **Each seat shows one item, hung under its card**, built ahead of a
   coming change to one item a seat; until it lands, a seat holding more shows its first and a +N.
+- **Hold and carry** (2026-12-08, per user direction): any card, seated or in the reserve, is held
+  and carried to another seat (the two trade places), an open seat, or the reserve. The items never
+  move, so carrying a hero between seats is how gear is moved between heroes (`swapSeats`,
+  `moveToOpenSeat`).
 
 ### 2.5 Moves: a known list and a loadout
 

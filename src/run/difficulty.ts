@@ -165,6 +165,18 @@ export function encounterHeroCountOverride(
  */
 export const SPAWN_TIER_BY_ACT: readonly SpawnTier[] = ['early', 'early', 'mid', 'mid', 'late', 'late'];
 
+/**
+ * A spawn's grown combat line, scaled by chapter so a Doodle sits at a steady share of a hero at
+ * par (about 55 / 65 / 75 / 80 / 85%) instead of jumping where the tier does. Mana and regen are
+ * not scaled. Acts past the table hold at its last entry (2026-12-08, per user direction).
+ */
+export const SPAWN_BODY_BY_ACT: readonly number[] = [1.15, 1.4, 0.8, 0.85, 0.65];
+
+export function spawnBodyFor(actNumber: number): number {
+  const act = clampAct(actNumber);
+  return SPAWN_BODY_BY_ACT[Math.min(act, SPAWN_BODY_BY_ACT.length) - 1];
+}
+
 export function spawnTierFor(actNumber: number): SpawnTier {
   const act = clampAct(actNumber);
   return SPAWN_TIER_BY_ACT[Math.min(act, SPAWN_TIER_BY_ACT.length) - 1];

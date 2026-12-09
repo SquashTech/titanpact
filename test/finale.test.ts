@@ -52,7 +52,7 @@ function seal(actNumber: number, championId: string, level = 1, statGrants: Part
 test('endbringer: mono-Ink, so every type hits it for 1x and Ink for 0.5x', () => {
   const titan = enemies[ENDBRINGER_ID];
   assert.deepStrictEqual([...titan.types], ['Ink']);
-  for (const attacker of Object.keys(typeChart) as (keyof typeof typeChart)[]) {
+  for (const attacker of Object.keys(typeChart) as string[]) {
     const expected = attacker === 'Ink' ? 0.5 : 1;
     assert.strictEqual(resolveTypeMult(typeChart, attacker, titan.types), expected, `${attacker} into the Herald`);
   }
@@ -96,7 +96,7 @@ test('unsealed: taking the seal off puts every champion back on the type chart',
   // is a fight with no answers, and a fight with no answers ends on the Pact Clock.
   for (const id of CHAMPION_IDS) {
     const unsealedForm = unsealedChampions[unsealedIdFor(id)];
-    const beatable = (Object.keys(typeChart) as (keyof typeof typeChart)[]).some(
+    const beatable = (Object.keys(typeChart) as string[]).some(
       (attacker) => resolveTypeMult(typeChart, attacker, unsealedForm.types) > 1
     );
     assert.ok(beatable, `${id} is still a wall after unsealing`);

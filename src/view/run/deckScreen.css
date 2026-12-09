@@ -241,3 +241,22 @@
 
 .deck-sheet.is-using .deck-scroll { padding-bottom: 150px; }
 .deck-scroll.has-menu { padding-bottom: 170px; }
+
+/* Hold and carry: the card follows the finger, the place under it lights. */
+.deck-ghost {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  rotate: -4deg;
+  scale: 1.08;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+}
+.deck-sheet.is-carrying .is-dragging { opacity: 0.3; }
+.deck-sheet.is-carrying .deck-seat.is-drop-over > .deck-seat-hero,
+.deck-sheet.is-carrying .deck-seat.is-drop-over > .deck-open-seat {
+  outline: 4px solid #fff;
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+.deck-sheet.is-carrying .deck-reserve { border-radius: 16px; transition: background 0.12s; }
+.deck-sheet.is-carrying .deck-reserve.is-drop-over { background: rgba(255, 255, 255, 0.16); }

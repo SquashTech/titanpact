@@ -87,6 +87,10 @@ Pokémon XD's Shadow moves were super effective against every Pokémon that wasn
 resisted by those that were, and a Shadow Pokémon kept its own typing when hit. Ink works the same way:
 
 - **The Ink row:** 2× against all fourteen mortal types, ½× against Ink.
+- **Once per hero, never per type** (2026-12-08, per user direction, after a playtest saw dual-typed
+  heroes take 4× from the Hands): a dual-typed hero takes 2× from Ink, as XD's Shadow moves never
+  doubled twice. Every other type still stacks per type. The chart marks Ink with
+  `ONCE_PER_DEFENDER`, and the defender's lowest Ink cell stands for the whole hero.
 - **The Ink column:** neutral. Every type hits an Ink piece for normal damage. No type is Ink's
   counter, so no type becomes the must-draft in a run where Ink is in every Location.
 - **Who holds Ink:** the Inkmaster's own pieces, never a draftable hero. These are the Scribbles, the

@@ -190,7 +190,7 @@ function writeLine(state: CombatState, round: number, ownerId: string, fieldEffe
   if (!owner || !lines || lines.length === 0) return { state, events: [] };
   const written = owner.linesWritten ?? 0;
   const line = lines[written % lines.length];
-  let next: CombatState = { ...state, combatants: { ...state.combatants, [ownerId]: { ...owner, linesWritten: written + 1, inkType: line.type } } };
+  let next: CombatState = { ...state, combatants: { ...state.combatants, [ownerId]: { ...owner, linesWritten: written + 1, inkType: line.type, grantedTypes: [line.type] } } };
   const events: CombatEvent[] = [{ type: 'LineWritten', round, combatantId: ownerId, line }];
   if (line.fieldEffectId && fieldEffectDefs[line.fieldEffectId]) {
     const set = setFieldEffect(next, round, line.fieldEffectId);

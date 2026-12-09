@@ -13,8 +13,9 @@
   item a hero a round, the holder on the field. Using it empties it.
 - **It never fills past full.** Mana paid into a full item is lost, and the overflow does not
   carry into the next filling. That includes Mana spent earlier in the round an item is used in.
-- **Charge by rarity** (`ITEM_CHARGE`, `src/data/itemMoves.ts`): Common 30, Rare 60, Epic 100,
-  Legendary 140, Mythic 200. A spread hit costs 20 more (`SPREAD_CHARGE_MORE`). A row may name its
+- **Charge by rarity** (`ITEM_CHARGE`, `src/data/itemMoves.ts`): Common 30, Rare 60, Epic 80,
+  Legendary 100, Mythic 130 (lowered 2026-12-08, per user direction, from 100 / 140 / 200: the big
+  items never fired). A spread hit costs 20 more (`SPREAD_CHARGE_MORE`). A row may name its
   own (`ActiveItemRow.charge`); none does yet.
 - The fill is drawn as a ring on the card and as `filled/charge` with the Mana glyph on the item's
   key. Reactive items (the lockets) have no charge and are unchanged.

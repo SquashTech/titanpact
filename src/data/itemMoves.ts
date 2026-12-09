@@ -8,7 +8,7 @@ import type { EquipmentFamilyId, EquipmentRarity } from '../run/equipment';
 
 export const ITEM_POWER: Record<EquipmentRarity, number> = { common: 60, rare: 80, epic: 100, legendary: 130, mythic: 160 };
 /** Mana the holder spends to fill the item, from empty at every fight's start. */
-export const ITEM_CHARGE: Record<EquipmentRarity, number> = { common: 30, rare: 60, epic: 100, legendary: 140, mythic: 200 };
+export const ITEM_CHARGE: Record<EquipmentRarity, number> = { common: 30, rare: 60, epic: 80, legendary: 100, mythic: 130 };
 /** What a spread hit adds to its rarity's charge. */
 export const SPREAD_CHARGE_MORE = 20;
 

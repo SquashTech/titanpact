@@ -215,8 +215,9 @@ export const ENCOUNTER_XP_BY_ACT: readonly number[] = [54, 279, 691, 976, 1456, 
  * every Elite runs ~2,800 XP ahead over a run, a level by the end of act 5 and a fuller bar
  * throughout, never a whole act.
  */
-export type EncounterXpKind = 'standard' | 'elite' | 'guardian';
-export const ENCOUNTER_XP_MULTIPLIER: Record<EncounterXpKind, number> = { standard: 1, elite: 1.5, guardian: 2 };
+export type EncounterXpKind = 'standard' | 'doodle' | 'heroFight' | 'elite' | 'guardian';
+/** The Doodles pay less and the hero fight more (2026-12-08, per user direction): a chapter still sums to four standard fights, so par is unmoved at its ends. */
+export const ENCOUNTER_XP_MULTIPLIER: Record<EncounterXpKind, number> = { standard: 1, doodle: 0.75, heroFight: 1.25, elite: 1.5, guardian: 2 };
 
 /** The act's base fight, 1-based; the finale act reads its own entry. What the node dossier prices against. */
 export function encounterXpForAct(actNumber: number): number {
@@ -226,6 +227,8 @@ export function encounterXpForAct(actNumber: number): number {
 /** The kind a map node pays as. The finale is its own base figure, not a Guardian. */
 export function encounterXpKind(nodeType: MapNodeType): EncounterXpKind {
   // The Titan's Eyes pay nothing anyone can spend — the run ends on them — so the kind is moot.
+  if (nodeType === 'fight' || nodeType === 'battle') return 'doodle';
+  if (nodeType === 'skirmish') return 'heroFight';
   return nodeType === 'boss' ? 'guardian' : nodeType === 'elite' ? 'elite' : 'standard';
 }
 
@@ -239,8 +242,9 @@ export const TOTAL_ENCOUNTERS = ENCOUNTERS_PER_ACT * (ENCOUNTER_XP_BY_ACT.length
  */
 export function encounterXpKindAtPar(encountersWon: number): EncounterXpKind {
   const act = Math.floor((encountersWon - 1) / ENCOUNTERS_PER_ACT);
-  const guardian = act < ENCOUNTER_XP_BY_ACT.length - 1 && encountersWon % ENCOUNTERS_PER_ACT === 0;
-  return guardian ? 'guardian' : 'standard';
+  if (act >= ENCOUNTER_XP_BY_ACT.length - 1) return 'standard';
+  const slot = encountersWon % ENCOUNTERS_PER_ACT;
+  return slot === 0 ? 'guardian' : slot === 1 ? 'doodle' : 'heroFight';
 }
 
 /**

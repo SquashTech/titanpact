@@ -31,12 +31,16 @@ doubles board, with Inscryption's Leshy for a game master who changes the rules 
     the Mid and Late attacks of that type. You see the type coming and can switch in what resists it.
   - **Its field is set**, when the type has one (`LINE_FIELDS`, `src/run/lastPage.ts`). For example,
     Wild's Edge gives Blood Moon, the Foundry Scorched Land, and the Storm Coast Downpour.
-  - The banner says it: *The Inkmaster writes / Wild's Edge / His attacks are Beast now.*
+  - **He takes its type** (2026-12-08, per user direction): the line is each Hand's second type
+    until the next is written (`grantedTypes`), so its weaknesses are his and a matchup pays
+    again. It also gives his inked attacks STAB.
+  - The banner says it: *The Inkmaster writes / Wild's Edge / He is Beast now.*
 - **The Left Hand marks and strikes**: Inkwork, Underline and Strike Through (Ink, aimed only at an
   underlined hero). **The Right Hand shields**: Inkwork and Blotter. Red Pen lays bare raised stats
   as they rise. Forgotten Curse is off the Right Hand: an Ink spread hits everything double, so
   resisting it was impossible and it was the Hands' most-cast move.
-- **Lines**: Left HP 2430, Attack and Int 270; Right HP 2835, Attack and Int 210. Attack now matches
+- **Lines**: Left HP 2430, Attack and Int 215; Right HP 2835, Attack and Int 170 (×0.8 on 2026-12-08, per
+  user direction, paying back the STAB the retype gives). Attack now matches
   Int, since a face can be physical. Mana 220, regen 28.
 
 ## 2. The engine
@@ -60,6 +64,9 @@ The full sim (600 runs, directional): the finale **67% (68 of 101)**, 10.5 round
 
 ## 4. Open, for playtest
 
+- **STAB on the inked attacks.** The retype makes every Inkwork face ×1.25. Sim, 120 runs,
+  directional: the finale 50% (6 of 12) → 19% (4 of 21) with every 2026-12-08 change in. If it
+  plays too hard, the Hands' Attack and Int ×0.8 pays it back. Taken the same day, per user direction. With it: 7 of 21 (33%).
 - **The cadence.** Three rounds is a breath between lines; two keeps the player moving more.
 - **Downpour** makes Water and Frost attacks unresistable, so the Storm Coast's line is the one you
   cannot hide from. That is either a set piece or a fix.

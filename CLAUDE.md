@@ -325,10 +325,12 @@ don't silently override it.
 > **FIVE CHAPTERS of three fights** (`docs/chapters.md`, 2026-12-03, per user direction): Doodles →
 > reward → hero fight → packs → Shop → Guardian, `SEAL_ACTS` = 5, par 6/11/16/20/24, 16 fights a run.
 > Wherever a line below says four acts, five fights an act or par 8/14/19/24, read this.
+> **2026-12-08, per user direction:** the Doodles pay ×0.75 XP and the hero fight ×1.25, and a spawn's
+> body is scaled by chapter (`SPAWN_BODY_BY_ACT`) to hold near 55→85% of a hero at par (`docs/chapters.md`).
 > **The finale is THE LAST PAGE** (`docs/the-last-page.md`, 2026-12-04, per user direction): the
 > Inkmaster's two Hands alone, no Herald, no company, no second phase. As they rise and every third
 > round, he writes the next chapter the run crossed: its Guardian's type inks the Hands' attacks
-> (Inkwork, two faces a round) and sets that type's field. Wherever a line below says the Herald,
+> (Inkwork, two faces a round), becomes their second type (2026-12-08, per user direction) and sets that type's field. Wherever a line below says the Herald,
 > its ward, the Eyes as a phase, Withering Gaze or the Threshold, read this.
 
 > **The Guild Hall and gold are DECIDED OUT, PHASES 1–4 IN: `docs/guild-hall-overhaul.md`** (2026-11-11,
@@ -448,7 +450,9 @@ don't silently override it.
   - Physical pair: `offStat = Attack`, `defStat = Defense`.
   - Magical pair: `offStat = Intelligence`, `defStat = Wisdom`.
   - `STAB = 1.25` when the move's type is one of the user's types.
-  - `TypeMult` = product over each defender type (dual types stack **multiplicatively**).
+  - `TypeMult` = product over each defender type (dual types stack **multiplicatively**). **One named
+    exception** (2026-12-08, per user direction, `docs/doodles.md` §4): Ink is read once per defender,
+    so a dual-typed hero takes 2× from it, never 4× (`ONCE_PER_DEFENDER`).
   - `Variance` = uniform `0.85–1.0`, rolled per hit. **Load-bearing — never remove.** **One named
     exception** (2026-11-13, per user direction): the tutorial's scripted fight lands every hit at the
     middle, 0.925, and never crits (`fixedRolls`, `docs/the-tutorial.md`).

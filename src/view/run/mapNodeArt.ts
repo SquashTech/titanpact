@@ -1,4 +1,5 @@
 import type { MapNodeType } from '../../run/map';
+import chestClosed from '../../../art/cache/chest-closed.png';
 
 // A node's ICON is flat drawn art (art/map-nodes/flat, docs/road-map.md), worn on the road and on the
 // node's own screen; a node with none falls back to its 48x48 pixel medallion (art/map-nodes).
@@ -12,9 +13,10 @@ function byName(files: Record<string, string>): Record<string, string> {
 const MEDALLIONS = byName(
   import.meta.glob<string>('../../../art/map-nodes/*.png', { eager: true, query: '?url', import: 'default' })
 );
-const ICONS = byName(
-  import.meta.glob<string>('../../../art/map-nodes/flat/*.svg', { eager: true, query: '?url', import: 'default' })
-);
+const ICONS: Record<string, string> = {
+  ...byName(import.meta.glob<string>('../../../art/map-nodes/flat/*.svg', { eager: true, query: '?url', import: 'default' })),
+  equipmentReward: chestClosed,
+};
 
 export function mapNodeIcon(type: MapNodeType): string | undefined {
   return ICONS[type];

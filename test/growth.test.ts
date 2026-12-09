@@ -300,16 +300,17 @@ test('growth: encounter XP is AUTHORED by act, the Guardian pays double, the Eli
     const first: number = act * ENCOUNTERS_PER_ACT + 1;
     const fork = first + 1;
     const guardian = first + 2;
-    for (let n = first; n < guardian; n++) assert.strictEqual(xpForEncounter(n), ENCOUNTER_XP_BY_ACT[act], `encounter ${n} pays act ${act + 1}'s figure`);
+    assert.strictEqual(xpForEncounter(first), Math.round(ENCOUNTER_XP_BY_ACT[act] * 0.75), `act ${act + 1}'s Doodles pay three quarters`);
+    assert.strictEqual(xpForEncounter(fork), Math.round(ENCOUNTER_XP_BY_ACT[act] * 1.25), `act ${act + 1}'s hero fight pays a quarter more`);
     assert.strictEqual(xpForEncounter(guardian), ENCOUNTER_XP_BY_ACT[act] * ENCOUNTER_XP_MULTIPLIER.guardian, `act ${act + 1}'s Guardian pays double`);
-    // The fork: par assumes the Skirmish, and the Elite pays above it.
-    assert.strictEqual(encounterXpKindAtPar(fork), 'standard');
+    assert.strictEqual(encounterXpKindAtPar(first), 'doodle');
+    assert.strictEqual(encounterXpKindAtPar(fork), 'heroFight');
     assert.strictEqual(xpForEncounter(fork, 'elite'), Math.round(ENCOUNTER_XP_BY_ACT[act] * ENCOUNTER_XP_MULTIPLIER.elite));
     assert.ok(xpForEncounter(fork, 'elite') > xpForEncounter(fork, 'standard'), 'the Elite pays more than the Skirmish beside it');
     assert.ok(xpForEncounter(fork, 'elite') < xpForEncounter(guardian), 'and less than the Guardian');
   }
   assert.strictEqual(ENCOUNTER_XP_MULTIPLIER.standard, 1);
-  assert.deepStrictEqual(['fight', 'skirmish', 'battle', 'finale'].map((t) => encounterXpKind(t as never)), ['standard', 'standard', 'standard', 'standard']);
+  assert.deepStrictEqual(['fight', 'skirmish', 'battle', 'finale'].map((t) => encounterXpKind(t as never)), ['doodle', 'heroFight', 'doodle', 'standard']);
   assert.strictEqual(encounterXpKind('elite'), 'elite');
   assert.strictEqual(encounterXpKind('boss'), 'guardian');
   assert.strictEqual(xpForEncounter(TOTAL_ENCOUNTERS), ENCOUNTER_XP_BY_ACT[5], 'the finale is one fight, not a Guardian');

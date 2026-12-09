@@ -20,7 +20,7 @@ import { locationBias } from './locations';
 import { guardiansWake, isGathering, isLongWinter, wardensHold, wokenChampion, wokenChampionMark, wokenEscortCount } from './cycles';
 import { castEscortWarband, castHeroWarband, forceWarbandMoves, learnableIn } from './warbands';
 import { TITANS_WARD_ID } from '../data/passives';
-import { doodleEncounterFor, guardianEscortPool, hallwayEncounter, mobEncounter } from './spawn';
+import { doodleEncounterFor, guardianEscortPool, hallwayEncounter, mobEncounter, withSpawnBodies } from './spawn';
 import type { DoodleEncounterDefinition } from '../data/doodleEncounters';
 import { appendWarden, buildWarden, wardenAt, type Warden } from './wardens';
 import { dressElite, rollEliteDressing, type EliteDressing } from './eliteAffixes';
@@ -100,6 +100,7 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
     progression: pool === heroes ? progression : undefined,
     strangers: pool === heroes ? strangers : undefined,
   });
+  if (type === 'boss') encounter = withSpawnBodies(encounter, run.actNumber);
   // The Location's held-back champion arrives benched, so the first enemy KO brings him in.
   const finalEnemyId = type === 'boss' ? location.guardianFinalEnemyId : null;
   if (finalEnemyId && enemies[finalEnemyId]) {

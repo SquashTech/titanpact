@@ -110,26 +110,6 @@ const ICONS = {
     '......adda......',
     '.......aa.......',
   ],
-  // The Equipment Cache, opened: the pack's chest (equipmentReward.png) with its lid thrown back and
-  // the gold showing. Rows 9-15 are the closed chest's own, so the two swap in place.
-  'cache/chest-open': [
-    '................',
-    '..aaaaaaaaaaaa..',
-    '..aieeieeieeia..',
-    '.aaieeieeieeiaa.',
-    'aaaYkYOYYOYkYaaa',
-    'aiYOYWYOOYWYOYia',
-    'aYOWYOOYkYOYYOYa',
-    'aOYOOYOYYOYOOYOa',
-    'aggfffgaagfffgha',
-    'ahhggghiihggghha',
-    'ajideajjjjadeija',
-    'ahjcdeecdeecdjha',
-    'ahjcdeecdeecdjha',
-    'aijjjjjjjjjjjjia',
-    'aiiiiiiiiiiiiiia',
-    '.aaaaaaaaaaaaaa.',
-  ],
   // The events the pack has no picture for (the rest are copied from it into art/events).
   // Wildcard: a fan of three cards, the front one a red heart.
   'events/wildcard': [

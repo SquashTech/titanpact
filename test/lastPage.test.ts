@@ -16,7 +16,7 @@ import { buildCombatState } from '../src/run/buildCombatState';
 import { createRunState, createRosterEntry, addRosterEntry, type BrokenSeal } from '../src/run/state';
 import { resolvePassiveReactions } from '../src/engine/combat/passiveEngine';
 import { kitForRound } from '../src/run/metamorphic';
-import type { CombatState } from '../src/engine/state';
+import { effectiveTypes, type CombatState } from '../src/engine/state';
 
 const seal = (actNumber: number, locationId: string, championId: string): BrokenSeal => ({ actNumber, locationId, championId, level: 20, statGrants: {}, growthStatGrants: {} });
 
@@ -69,6 +69,7 @@ test('lastPage: rising, each Hand writes the first line — its type inks Inkwor
   const written = entered.events.filter((e) => e.type === 'LineWritten');
   assert.strictEqual(written.length, 1);
   assert.strictEqual(entered.state.combatants[left].inkType, 'Beast');
+  assert.deepStrictEqual(effectiveTypes(titanEyes[LEFT_EYE_ID], entered.state.combatants[left]), ['Ink', 'Beast'], 'the line is his second type, so its weaknesses are his');
   assert.strictEqual(entered.state.activeFieldEffect?.fieldEffectId, 'bloodMoon');
   const kit = kitForRound(entered.state, left, titanEyes[LEFT_EYE_ID].moveIds, moves, passives);
   const faces = kit.filter((id) => !titanEyes[LEFT_EYE_ID].moveIds.includes(id));
@@ -89,6 +90,7 @@ test('lastPage: the next line comes every third round, round and round the chapt
   for (const [round, type] of [[1, 'Beast'], [2, 'Fire'], [3, 'Spirit'], [4, 'Beast']] as const) {
     state = write(state, round);
     assert.strictEqual(state.combatants[right].inkType, type);
+    assert.deepStrictEqual(state.combatants[right].grantedTypes, [type], "each line replaces the last, never stacks");
   }
   assert.ok(titanEyes[RIGHT_EYE_ID].passiveIds?.includes('writesAgain'));
 });

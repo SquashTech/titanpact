@@ -321,7 +321,7 @@ export type PassiveEffect =
   | { kind: 'restoreCharge'; target: PassiveEffectTarget; amount: number | 'all'; triggeringMove?: true; moveTag?: MoveTag }
   /** Global — no `target`. */
   | { kind: 'setFieldEffect'; fieldEffectId: FieldEffectId }
-  /** The owner's next ink line (Combatant.inkLines, in order, round and round): its type inks the owner's attacks, its field is set. Global — no `target`. */
+  /** The owner's next ink line (Combatant.inkLines, in order, round and round): its type inks the owner's attacks and becomes its second type, its field is set. Global — no `target`. */
   | { kind: 'writeLine' };
 
 /** A line the Inkmaster writes (docs/the-last-page.md): a chapter's type, its field if it has one, and what the banner calls it. */

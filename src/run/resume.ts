@@ -19,6 +19,7 @@ import type { RosterEntry, RunState } from './state';
 import { createRunState } from './state';
 import { advanceToNode } from './runProgress';
 import { combatantIdFor } from './combatantIds';
+import { equipment } from '../data/equipment';
 import {
   Rejected,
   decodeRosterEntry,
@@ -503,8 +504,16 @@ function decodeCombat(value: unknown, ctx: Ctx, fight: Extract<RunScreen, { kind
     const placed = [...fight.squad.activeIds, ...fight.squad.benchIds, ...(fight.squad.downIds ?? [])].includes(entry.rosterId);
     if (placed && !playerIds.has(combatantIdFor('A', entry.rosterId))) reject(`combat.state has no combatant for "${entry.rosterId}"`);
   }
+  const board = JSON.parse(JSON.stringify(state)) as CombatState;
+  // A fight saved while items had uses resumes with them empty, on the charge rule (docs/item-charge.md).
+  for (const c of Object.values(board.combatants)) {
+    if (!c.item || typeof c.item.charge === 'number') continue;
+    const active = equipment[c.item.itemId]?.active;
+    const { uses: _uses, usesLeft: _left, ...rest } = c.item as typeof c.item & { uses?: number; usesLeft?: number };
+    c.item = active ? { ...rest, charge: active.charge, filled: 0 } : undefined;
+  }
   return {
-    state: JSON.parse(JSON.stringify(state)) as CombatState,
+    state: board,
     leadsPending: bool(value.leadsPending),
     mvpTally: decodeTally(value.mvpTally),
   };

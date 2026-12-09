@@ -81,10 +81,17 @@ test('ancient: nothing on the slate is in any hero’s kit or pool, an Evolution
 });
 
 test('ink: every hit is 2x into every mortal type and 0.5x into Ink, and every type hits Ink for 1x (docs/doodles.md §4)', () => {
-  for (const defender of Object.keys(typeChart) as (keyof typeof typeChart)[]) {
+  for (const defender of Object.keys(typeChart) as string[]) {
     assert.strictEqual(resolveTypeMult(typeChart, 'Ink', [defender]), defender === 'Ink' ? 0.5 : 2, `Ink into ${defender}`);
     if (defender !== 'Ink') assert.strictEqual(resolveTypeMult(typeChart, defender, ['Ink']), 1, `${defender} into Ink`);
   }
+});
+
+test('ink: a dual-typed hero takes 2x once, never 4x, and the rule touches no other type', () => {
+  assert.strictEqual(resolveTypeMult(typeChart, 'Ink', ['Frost', 'Mind']), 2);
+  assert.strictEqual(resolveTypeMult(typeChart, 'Ink', ['Spirit', 'Stone']), 2);
+  assert.strictEqual(resolveTypeMult(typeChart, 'Ink', ['Fire', 'Ink']), 0.5);
+  assert.strictEqual(resolveTypeMult(typeChart, 'Fire', ['Nature', 'Frost']), 4);
 });
 
 test('ink: every body is half what its hit lands as, because Ink is 2x into every hero', () => {
