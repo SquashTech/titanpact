@@ -183,7 +183,13 @@ A grant emits its own **`ManaGranted`** event rather than a bare `ManaChanged`
 without its own event would be both invisible in the log and unattributable in the
 beat stream.
 
-## Carried between fights (2026-11-24, per user direction)
+## Carried between fights (2026-11-24, per user direction) — REVERTED 2026-12-09
+
+**Reverted 2026-12-09, per user direction:** every fight opens on a full pool again.
+`RosterEntry.manaSpent`, `standingMana` and the out-of-combat Mana bars are deleted; a save that
+holds `manaSpent` drops it. Carried Mana sent heroes into Guardians unable to cast what they had
+learned. What follows is the rule as it stood.
+
 
 Mana persists across an act's nodes the way HP does (`docs/run-loop.md` "Wounds"): a fight writes
 each fielded hero's spent Mana onto `RosterEntry.manaSpent` beside its wounds (`recordWounds`),

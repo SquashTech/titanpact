@@ -54,6 +54,8 @@ export type RunScreen =
   | { kind: 'herald'; next: RunScreen }
   /** The Eyes have closed: the collapse and the re-binding, ahead of everything the fight pays. */
   | { kind: 'titanBound'; next: RunScreen }
+  /** A chapter's close: each hero holding a move it does not carry picks its four (docs/ranks.md). */
+  | { kind: 'newMoves'; next: RunScreen }
   | { kind: 'map' }
   | {
       kind: 'fight';
@@ -150,6 +152,7 @@ const RESUMABLE: ReadonlySet<RunScreenKind> = new Set<RunScreenKind>([
   'actIntro',
   'herald',
   'titanBound',
+  'newMoves',
   'map',
   'fight',
   'shop',
@@ -398,6 +401,7 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
   switch (kind) {
     case 'herald':
     case 'titanBound':
+    case 'newMoves':
       return { kind, next: next() };
     case 'fight': {
       if (raw.nodeType !== 'fight' && raw.nodeType !== 'elite' && raw.nodeType !== 'boss') reject('fight.nodeType is unknown');

@@ -47,15 +47,17 @@ function StampDetail({ stamp }: { stamp: Stamp }) {
       </span>
     );
   }
-  if (stamp.pay === 'stats') {
-    return (
-      <span className="copy-stamp-stats">
-        <span className="is-hp">+{RANK_STAT_GRANT.hp} HP</span>
-        <span className="is-mp">+{RANK_STAT_GRANT.manaPool} MP</span>
-      </span>
-    );
-  }
   return null;
+}
+
+/** The HP and Mana every rank adds, times the ranks reached. */
+function RankStats({ ranks }: { ranks: number }) {
+  return (
+    <span className="copy-stamp-stats">
+      <span className="is-hp">+{(RANK_STAT_GRANT.hp ?? 0) * ranks} HP</span>
+      <span className="is-mp">+{(RANK_STAT_GRANT.manaPool ?? 0) * ranks} MP</span>
+    </span>
+  );
 }
 
 /** What a rank paid, as the stamp says it: the consequence, never the mechanism. */
@@ -65,6 +67,7 @@ function StampBody({ stamp }: { stamp: Stamp }) {
       <span className="copy-stamp-rank">Rank {stamp.rank}</span>
       <span className="copy-stamp-title">{stampTitle(stamp.pay)}</span>
       <StampDetail stamp={stamp} />
+      <RankStats ranks={1} />
     </>
   );
 }
@@ -79,6 +82,7 @@ function SummaryBody({ stamps }: { stamps: readonly Stamp[] }) {
       {stamps.map((s) => (
         <StampDetail key={s.rank} stamp={s} />
       ))}
+      <RankStats ranks={stamps.length} />
       <span className="copy-stamp-tap">Tap to continue</span>
     </>
   );

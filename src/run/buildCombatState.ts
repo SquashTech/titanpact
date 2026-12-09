@@ -5,7 +5,7 @@
 import type { HeroLookup, CombatState, Side, Combatant, CombatItem, StatModifiers } from '../engine/state';
 import { createCombatant, getMaxHp, getMaxMana } from '../engine/state';
 import { combatantIdFor, koRosterIdsOf, rosterIdOfCombatant } from './combatantIds';
-import { standingMana, woundedHp } from './wounds';
+import { woundedHp } from './wounds';
 
 export { koRosterIdsOf, rosterIdOfCombatant };
 import { createRng } from '../engine/rng/seededRng';
@@ -78,7 +78,7 @@ function placeEntry(
     ...(holdsMixedKit(entry, hero) ? { mixedKit: true as const } : {}),
     ...(combatItemFor(entry, equipmentLookup) ? { item: combatItemFor(entry, equipmentLookup) } : {}),
   };
-  return { ...withMods, currentHp: woundedHp(getMaxHp(hero, withMods), entry.wounds), currentMana: standingMana(getMaxMana(hero, withMods), entry) };
+  return { ...withMods, currentHp: woundedHp(getMaxHp(hero, withMods), entry.wounds), currentMana: getMaxMana(hero, withMods) };
 }
 
 /** The seat's active item, empty: it fills from its holder's Mana each fight (docs/item-charge.md). */

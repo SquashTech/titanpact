@@ -8,6 +8,7 @@ import { grantXp, levelAfterEncounters, levelUpEntry, xpForLevel } from './growt
 import { MAX_COPIES } from './mastery';
 import { MOVE_CAP, fullMovepool, grantMove, knownMoveIds, levelMovePool, pendingScheduleEntry, scheduleEntriesBelow, signatureIdFor } from './progression';
 import { rankPay, ranksCrossed } from './ranks';
+import { castableWith, entryMaxMana } from './castable';
 import { createRosterEntry, heldEntries, joinRun, rosterFull, type RosterEntry, type RunState } from './state';
 import { grantPages } from './pages';
 
@@ -104,14 +105,15 @@ export interface CopyOffer {
 /**
  * The moves `count` more copies teach a hero at `entry`: one for each move rank they cross — the
  * signature at its own rank, else a move the hero it was taken from knew (`fought`), else one off
- * its pool in the band its level has opened — never one it knows.
+ * its pool in the band its level has opened — never one it knows, nor one its pool after these copies can't pay for.
  */
 export function copyTeaches(entry: RosterEntry, hero: HeroDefinition, count: number, random: () => number, fought: readonly string[] = []): string[] {
   const known = new Set(knownMoveIds(entry));
   const learnable = new Set(fullMovepool(progressionTable, hero));
+  const castable = castableWith(entryMaxMana(hero, { ...entry, copies: entry.copies + count }));
   const out: string[] = [];
   const draw = (pool: readonly string[]) => {
-    const open = pool.filter((id) => !known.has(id) && !out.includes(id));
+    const open = pool.filter((id) => !known.has(id) && !out.includes(id) && castable(id));
     return open.length > 0 ? open[Math.floor(random() * open.length)] : null;
   };
   for (const rank of ranksCrossed(entry.copies, entry.copies + count)) {

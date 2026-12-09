@@ -11,7 +11,7 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { formIdFor } from '../../run/progression';
 import { useLongPress } from '../shared/MoveTile';
 import { NodeMotes, NODE_TINT_VITAL } from '../shared/NodeStage';
-import { ManaBar, WoundBar, entryHp, entryMana } from '../shared/WoundBar';
+import { WoundBar, entryHp } from '../shared/WoundBar';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 import heartArt from '../../../art/map-nodes/icons/restReward.png';
 import { PlateButton } from '../shared/PlateButton';
@@ -60,7 +60,6 @@ export function CampFigure({
       ) : null}
       <span className="camp-name">{hero.name}</span>
       {entry.down ? <span className="camp-down">Down</span> : <WoundBar hp={hp} maxHp={maxHp} figure className="camp-hp" />}
-      {!entry.down && <ManaBar {...entryMana(hero, entry, relicIds)} figure className="camp-hp" />}
     </div>
   );
 }

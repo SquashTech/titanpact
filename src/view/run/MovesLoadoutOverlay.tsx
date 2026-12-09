@@ -17,6 +17,9 @@ interface Props {
   rosterId: string;
   onRunChange: (next: RunState) => void;
   onClose: () => void;
+  /** Over the hero's name, when the game raised the panel rather than the player. */
+  eyebrow?: string;
+  closeLabel?: string;
 }
 
 type Pick = { side: 'carried' | 'spare'; id: string };
@@ -25,7 +28,7 @@ type Pick = { side: 'carried' | 'spare'; id: string };
  * One hero's moves (docs/seats-and-copies.md §2.5): the four it carries over everything else it
  * knows. Tap one of each side to swap them; tap a spare while a slot is open to carry it. Free.
  */
-export function MovesLoadoutOverlay({ run, rosterId, onRunChange, onClose }: Props) {
+export function MovesLoadoutOverlay({ run, rosterId, onRunChange, onClose, eyebrow, closeLabel = 'Close' }: Props) {
   const entry = heldEntries(run).find((r) => r.rosterId === rosterId)!;
   const hero = rosterHeroes[entry.heroId];
   const caster = healCasterForEntry(hero, entry, run.relics);
@@ -61,11 +64,14 @@ export function MovesLoadoutOverlay({ run, rosterId, onRunChange, onClose }: Pro
   }
 
   return createPortal(
-    <div className="log-overlay moves-loadout-overlay" onClick={onClose}>
+    <div className="log-overlay moves-loadout-overlay" onClick={eyebrow ? undefined : onClose}>
       <div className="log-panel moves-loadout" onClick={(e) => { e.stopPropagation(); setPicked(null); }}>
         <div className="moves-loadout-head">
           <HeroPortrait heroId={hero.id} pathId={formIdFor(entry)} className="moves-loadout-portrait" />
-          <h3>{hero.name}</h3>
+          <span className="moves-loadout-name">
+            {eyebrow && <span className="moves-loadout-eyebrow">{eyebrow}</span>}
+            <h3>{hero.name}</h3>
+          </span>
         </div>
 
         <h4 className="moves-loadout-title">Carried</h4>
@@ -102,7 +108,7 @@ export function MovesLoadoutOverlay({ run, rosterId, onRunChange, onClose }: Pro
         </div>
 
         <button className="resolve-button moves-loadout-close" onClick={onClose}>
-          Close
+          {closeLabel}
         </button>
       </div>
 

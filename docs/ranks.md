@@ -17,24 +17,41 @@ reference is Clash Royale's card levels: more copies each level, and every level
 |---|---|---|---|
 | 1 | — | 1 | The hero joins |
 | 2 | 2 | 3 | A move |
-| 3 | 3 | 6 | +20 HP, +10 MP |
-| 4 | 4 | 10 | **The Evolution** |
+| 3 | 3 | 6 | A move |
+| 4 | 4 | 10 | **The Evolution** (and its move) |
 | 5 | 6 | 16 | A move, or a lighter signature |
-| 6 | 8 | 24 | +20 HP, +10 MP |
+| 6 | 8 | 24 | A move |
 | 7 | 10 | 34 | A move, or a standard signature |
-| 8 | 12 | 46 | +20 HP, +10 MP |
+| 8 | 12 | 46 | A move |
 | 9 | 15 | 61 | A move, or the heaviest signature |
 | 10 | 20 | 81 | **The innate mastered** |
 
-`RANK_COPIES`, `rankPay`, `src/run/ranks.ts`. No rank is empty (pinned by `test/ranks.test.ts`).
+Every rank past the first also adds **+5 HP and +15 MP**. `RANK_COPIES`, `rankPay`, `src/run/ranks.ts`.
+Seven ranks teach (pinned by `test/ranks.test.ts`).
+
+**Every rank teaches, and the pool grows with the kit** (2026-12-09, per user direction, after a
+playtest left Thane on his two starting moves in Chapter 2): the stat ranks 3 / 6 / 8 became move
+ranks, and their +20 HP +10 MP was spread across every rank as +5 HP +15 MP, so a hero that learns
+bigger moves can pay for them. A run ought to end with ~7 moves known on a seated hero — more than
+the four it carries, which is what makes choosing the four a craft.
+
+**Castable** (same day, per user direction): a move rank, a copy and the Tutor never teach a move
+that costs more than the hero's whole pool would after the copies land (`src/run/castable.ts`).
+Measured before it: 54 of 369 Late moves cost more than their hero's pool at level 20.
+
+**New moves** (same day, per user direction): a move learned past the four carried goes to the
+spares with no prompt — the Evolution's included — and is marked new. At a chapter's close, after
+the Hoard and before the Contents page, each hero holding new moves gets its moves panel raised,
+one hero at a time, to pick its four (`NewMovesScreen`). Five beats a run at most, raised by the
+game where the choice is, never a panel the player must remember to open.
 
 - **The signature is a rank, not a level** (per user direction): rank 5, 7 or 9 by how hard it hits,
   read off its old `signatureLevel` band (≤16, ≤20, else). **A level now pays stats only.**
 - **A move rank** teaches a move the hero does not know: from a hero fight, one the beaten enemy knew
   that its pool holds; else one off its pool in the band its level has opened. A move rank with
   nothing left to teach pays nothing.
-- **A stat rank** adds flat HP and Mana (`RANK_STAT_GRANT`), summed in `entryStats.ts` beside the
-  other grants. Three named tensions, all accepted for playtest: it is a bare number (allowed for the
+- **Every rank** adds flat HP and Mana (`RANK_STAT_GRANT`), summed in `entryStats.ts` beside the
+  other grants (stat ranks until 2026-12-09). Three named tensions, all accepted for playtest: it is a bare number (allowed for the
   reason Gems were: it rides a rank, never a screen of its own; Mana is the standing exception
   anyway); copies become a per-hero stat currency for HP and Mana alone; and it pays back a little of
   what the Evolution's deleted stat lines carried. **Enemies hold ranks too**, read off their pips

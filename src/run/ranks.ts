@@ -1,5 +1,5 @@
 // Ranks (docs/ranks.md): copies fill a hero's bar, and a full bar is a rank. Ten ranks, every one
-// paying something — a move, a stat rank, the Evolution, the signature, the mastered innate.
+// paying a move (or the Evolution, the signature, the mastered innate) and a little HP and Mana.
 
 import type { HeroDefinition } from '../engine/content';
 import type { StatModifiers } from '../engine/state';
@@ -11,13 +11,10 @@ export const MAX_RANK = RANK_COPIES.length;
 export const EVOLUTION_RANK = 4;
 export const MASTERY_RANK = MAX_RANK;
 
-/** What a stat rank adds, on top of the hero's line. */
-export const RANK_STAT_GRANT: StatModifiers = { hp: 20, manaPool: 10 };
+/** What every rank past the first adds, on top of the hero's line: the pool grows with the kit. */
+export const RANK_STAT_GRANT: StatModifiers = { hp: 5, manaPool: 15 };
 
-const STAT_RANKS: readonly number[] = [3, 6, 8];
-const MOVE_RANKS: readonly number[] = [2, 5, 7, 9];
-
-export type RankPay = 'join' | 'move' | 'signature' | 'stats' | 'evolution' | 'mastery';
+export type RankPay = 'join' | 'move' | 'signature' | 'evolution' | 'mastery';
 
 export function rankOf(copies: number): number {
   let rank = 1;
@@ -36,8 +33,7 @@ export function rankPay(hero: HeroDefinition | undefined, rank: number): RankPay
   if (rank <= 1) return 'join';
   if (rank === EVOLUTION_RANK) return 'evolution';
   if (rank === MASTERY_RANK) return 'mastery';
-  if (STAT_RANKS.includes(rank)) return 'stats';
-  if (MOVE_RANKS.includes(rank) && hero?.signatureMoveId && signatureRankFor(hero) === rank) return 'signature';
+  if (hero?.signatureMoveId && signatureRankFor(hero) === rank) return 'signature';
   return 'move';
 }
 
@@ -55,9 +51,9 @@ export function rankProgress(copies: number): { rank: number; into: number; need
   return { rank, into: copies - RANK_COPIES[rank - 1], need: RANK_COPIES[rank] - RANK_COPIES[rank - 1] };
 }
 
-/** The flat HP and Mana a hero's stat ranks have added. */
+/** The flat HP and Mana a hero's ranks have added. */
 export function rankStatModifiers(entry: { copies?: number }): StatModifiers {
-  const ranks = STAT_RANKS.filter((r) => rankOf(entry.copies ?? 1) >= r).length;
+  const ranks = rankOf(entry.copies ?? 1) - 1;
   if (ranks === 0) return {};
   const out: StatModifiers = {};
   for (const [stat, amount] of Object.entries(RANK_STAT_GRANT)) out[stat as keyof StatModifiers] = (amount ?? 0) * ranks;

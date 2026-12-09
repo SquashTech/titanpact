@@ -24,14 +24,13 @@ test('ranks: ten, each costing more than the last, the Evolution at 4 and the in
   assert.deepStrictEqual(rankProgress(8), { rank: 3, into: 2, need: 4 });
 });
 
-test('ranks: every rank pays — no empty rank between 1 and 10', () => {
+test("ranks: every rank pays a move, but the Evolution's and the innate's", () => {
   for (const hero of Object.values(heroes)) {
     const pays = Array.from({ length: MAX_RANK }, (_, i) => rankPay(hero, i + 1));
     assert.strictEqual(pays[0], 'join');
     assert.strictEqual(pays[EVOLUTION_RANK - 1], 'evolution');
     assert.strictEqual(pays[MAX_RANK - 1], 'mastery');
-    assert.strictEqual(pays.filter((p) => p === 'stats').length, 3, hero.id);
-    assert.strictEqual(pays.filter((p) => p === 'move' || p === 'signature').length, 4, hero.id);
+    assert.strictEqual(pays.filter((p) => p === 'move' || p === 'signature').length, 7, hero.id);
     if (hero.signatureMoveId) assert.strictEqual(pays.filter((p) => p === 'signature').length, 1, `${hero.id} learns its signature at a rank`);
   }
 });
@@ -42,12 +41,12 @@ test('ranks: a signature teaches at 5, 7 or 9 by how hard it hits', () => {
   assert.ok(ranks.size >= 2, 'the bands are used');
 });
 
-test('ranks: a stat rank adds its HP and Mana to the sheet a fight reads', () => {
+test('ranks: every rank adds its HP and Mana to the sheet a fight reads', () => {
   const base = createRosterEntry('crag', 'crag', heroes.crag.moveIds);
   const at = (copies: number) => entryStatModifiers({ ...base, copies }, equipment, passives, entryPassiveCounts({ ...base, copies }, equipment, {}));
   const before = at(RANK_COPIES[1]);
   const after = at(RANK_COPIES[2]);
   assert.strictEqual((after.hp ?? 0) - (before.hp ?? 0), RANK_STAT_GRANT.hp);
   assert.strictEqual((after.manaPool ?? 0) - (before.manaPool ?? 0), RANK_STAT_GRANT.manaPool);
-  assert.strictEqual((at(COPIES_FOR_MASTERY).hp ?? 0) - (before.hp ?? 0), 3 * RANK_STAT_GRANT.hp!);
+  assert.strictEqual((at(COPIES_FOR_MASTERY).hp ?? 0) - (before.hp ?? 0), (MAX_RANK - 2) * RANK_STAT_GRANT.hp!);
 });

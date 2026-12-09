@@ -7,6 +7,7 @@ import type { MoveDefinition, MoveTier } from '../engine/content';
 import { chosenEvolutionPaths, type ProgressionTable } from './progression';
 import type { RosterEntry } from './state';
 import { rosterHeroes } from '../data/content';
+import { castableWith, entryMaxMana } from './castable';
 
 const TIER_ORDER: Record<MoveTier, number> = { late: 0, mid: 1, early: 2 };
 
@@ -26,5 +27,7 @@ export function tutorMovePool(table: ProgressionTable, moves: Record<string, Mov
     ]),
   ];
   const rank = (id: string) => TIER_ORDER[moves[id].tier ?? 'early'];
-  return pool.filter((id) => moves[id] && !entry.unlockedMoveIds.includes(id)).sort((a, b) => rank(a) - rank(b));
+  const hero = rosterHeroes[entry.heroId];
+  const castable = hero ? castableWith(entryMaxMana(hero, entry)) : () => true;
+  return pool.filter((id) => moves[id] && !entry.unlockedMoveIds.includes(id) && castable(id)).sort((a, b) => rank(a) - rank(b));
 }

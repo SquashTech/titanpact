@@ -92,8 +92,8 @@ test('copies: a move rank crossed teaches one move the hero does not know, a mov
   const fought = copyOffer(run, heroes.crimson, 2, half, ['ember', 'firebrand', 'scorch']);
   assert.deepStrictEqual(fought.moveIds, ['scorch'], 'ember is known, firebrand is off its pool, scorch it fought with');
   const rolled = copyOffer(run, heroes.crimson, RANK_COPIES[4] - 1, half);
-  assert.strictEqual(rolled.moveIds.length, 2, 'ranks 2 and 5 teach; 3 is stats and 4 the Evolution');
-  assert.strictEqual(new Set(rolled.moveIds).size, 2);
+  assert.strictEqual(rolled.moveIds.length, 3, 'ranks 2, 3 and 5 teach; 4 is the Evolution');
+  assert.strictEqual(new Set(rolled.moveIds).size, 3);
   assert.ok(rolled.moveIds.every((id) => !knownMoveIds(crimson).includes(id)));
   const landed = takeCopies(run, heroes.crimson, fought.moveIds, 2, 'x', half).run;
   assert.strictEqual(knownMoveIds(landed.roster[0]).length, knownMoveIds(crimson).length + 1, 'one rank, one move');

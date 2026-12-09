@@ -67,6 +67,7 @@ import { inkLinesFor } from '../run/lastPage';
 import { TitanRiseScreen } from '../view/run/TitanRiseScreen';
 import { ActIntroScreen } from '../view/run/ActIntroScreen';
 import { PactSealScreen } from '../view/run/PactSealScreen';
+import { NewMovesScreen } from '../view/run/NewMovesScreen';
 import { TitanBoundScreen } from '../view/run/TitanBoundScreen';
 import { equipment, EQUIPMENT_DROP_POOL, rollEquipmentDrops } from '../data/equipment';
 import {
@@ -923,9 +924,9 @@ export function App() {
       if (next.actNumber < TOTAL_ACTS) {
         next = advanceToNextAct(next, randomSeed());
         setActBreak(true);
-        // The seal grants nothing, so it goes last in the chain — the Hoard is placed, then
-        // you arrive somewhere new.
-        afterScreen = { kind: 'pactSeal' };
+        // The seal grants nothing, so it goes last in the chain — the Hoard is placed, the chapter's
+        // new moves are carried or kept spare, then you arrive somewhere new.
+        afterScreen = { kind: 'newMoves', next: { kind: 'pactSeal' } };
       } else {
         afterScreen = { kind: 'runComplete' };
       }
@@ -1377,6 +1378,8 @@ export function App() {
       )}
 
       {screen.kind === 'draft' && <DraftScreen optionIds={screen.optionIds} onConfirm={handleDraftConfirm} />}
+
+      {screen.kind === 'newMoves' && <NewMovesScreen run={playerRun} onRunChange={setPlayerRun} onDone={() => setScreen(screen.next)} />}
 
       {screen.kind === 'pactSeal' && (
         <PactSealScreen run={playerRun} onContinue={() => enterAct()} />

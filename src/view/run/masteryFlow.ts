@@ -111,12 +111,12 @@ export function useMasteryFlow(run: RunState, onRunChange: (next: RunState) => v
     const entry = heldEntries(run).find((r) => r.rosterId === evolving.rosterId);
     const path = evolving.node.paths.find((p) => p.id === pathId);
     if (!entry || !path) return;
-    // Read BEFORE the choice lands: the path's moves the loadout had no room for, each offered as a swap.
+    // Read BEFORE the choice lands: the path's moves the loadout had no room for go to the spares, chosen at the chapter's end.
     const refused = applyEvolutionMoves(entry.unlockedMoveIds, path.unlocksMoveIds).overflow;
-    const next = chooseEvolutionPath(run, progressionTable, heroes, entry.rosterId, pathId);
+    let next = chooseEvolutionPath(run, progressionTable, heroes, entry.rosterId, pathId);
+    for (const moveId of refused) next = grantOfferedMove(next, entry.rosterId, moveId);
     setEvolving(null);
     onRunChange(next);
-    if (refused.length > 0) setOverflow({ rosterId: entry.rosterId, queue: refused });
   }
 
   function resolveOverflow(replaceMoveId: string | null, learn: boolean) {
@@ -133,8 +133,9 @@ export function useMasteryFlow(run: RunState, onRunChange: (next: RunState) => v
   function closeMastered() {
     if (!mastered) return;
     setMastered(null);
-    if (mastered.pendingMoveId) setOverflow({ rosterId: mastered.rosterId, queue: [mastered.pendingMoveId], eyebrow: 'A new move: swap it in, or keep it spare' });
-    else if (mastered.turn) raise(mastered.rosterId);
+    const next = mastered.pendingMoveId ? grantOfferedMove(run, mastered.rosterId, mastered.pendingMoveId) : run;
+    if (next !== run) onRunChange(next);
+    if (mastered.turn) raise(mastered.rosterId, next);
   }
 
   return {

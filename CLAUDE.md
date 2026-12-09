@@ -318,8 +318,10 @@ don't silently override it.
 > card; a level teaches only the signature; a new hero joins with a kit for its level. This reverses
 > "Moves come from ONE faucet: the level-up SCHEDULE" below for the player's heroes; enemies keep it.
 > **Copies fill RANKS** (`docs/ranks.md`, 2026-12-03, per user direction): ten ranks, every one paying —
-> a move at 2/5/7/9 (the signature at 5, 7 or 9 by strength, so a level pays stats only), +20 HP +10 MP
-> at 3/6/8, the Evolution at 4 (10 copies), the mastered innate at 10 (81). A hero fight pays 3, the
+> a move at every rank but 4 and 10 (the signature at 5, 7 or 9 by strength, so a level pays stats only),
+> +5 HP +15 MP every rank, the Evolution at 4 (10 copies), the mastered innate at 10 (81) — since 2026-12-09,
+> per user direction: no move taught costs more than the pool, a learn past four goes spare unprompted, a
+> chapter's close raises a New moves panel, and **Mana refills after every fight** again. A hero fight pays 3, the
 > copy node 8, a pack 15 (8/4/3). Supersedes three-to-evolve, six-to-master. **The reserve holds FOUR**
 > (§2b): full, packs and the Shop deal held heroes, and copies with nowhere to land are Pages (1 a 3).
 > **FIVE CHAPTERS of three fights** (`docs/chapters.md`, 2026-12-03, per user direction): Doodles →
@@ -1074,7 +1076,7 @@ what's still unimplemented:
   Evolution move — it used to stop at four Early moves. With the gear and Act 4 term beside it,
   measured: full-clear 90.8 → 88.7% skilled / 49.3 → 45.3% chart, Acts 3–4 fights ending 5–9
   points of HP lower; the finale untouched. **HP persists across an act's
-  nodes — Wounds — and so does mana since 2026-11-24** (`RosterEntry.manaSpent`, per user direction, `docs/mana.md` "Carried between fights") (2026-09-15, per user direction, FOR PLAYTEST;
+  nodes — Wounds — and so did mana from 2026-11-24 until 2026-12-09** (`RosterEntry.manaSpent`, per user direction, `docs/mana.md` "Carried between fights") (2026-09-15, per user direction, FOR PLAYTEST;
   `src/run/wounds.ts`, `docs/run-loop.md` "Wounds"). A fight writes the fielded heroes'
   missing HP onto `RosterEntry.wounds`, and **a knockout PERSISTS** (2026-09-17, per user
   direction — the counterweight to every fight fielding the whole roster): a KO'd hero is

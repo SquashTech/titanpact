@@ -20,6 +20,19 @@
   font-size: 18px;
 }
 
+.moves-loadout-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.moves-loadout-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b5541c;
+}
+
 .moves-loadout-portrait {
   width: 48px;
   height: 48px;
