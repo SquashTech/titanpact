@@ -19,8 +19,8 @@ import './bookTitle.css';
 // Library on the top page, Your Story on the bottom, the Gauntlet and the Trials as ribbon bookmarks,
 // and Blip the bookworm in the gutter between the pages.
 
-/** Where Blip rests inside its seat, in the seat's own pixels (BlipGuide flies home to it). */
-export const SEAT = { x: 26, y: 28 };
+/** Where Blip rests inside its seat, in the seat's own pixels. */
+const SEAT = { x: 26, y: 28 };
 
 /** What a press on the book plays. */
 export type SkyPlay = 'infinite' | 'trials' | 'gauntlet';
@@ -53,10 +53,6 @@ interface Props {
   infiniteRequest?: number;
   /** A new account before the tutorial: the book offers the tutorial and nothing else. */
   onlyFirstLight?: boolean;
-  /** Something else has the screen (the tour after the tutorial): Blip's firsts wait. */
-  quiet?: boolean;
-  /** The tutorial has just been won: the tour that follows is the title's. */
-  onFirstLightDone?: () => void;
   onPlay: (play: SkyPlay, cycle?: number) => void;
   onPlayLesson?: (scenarioId: string) => void;
 }
@@ -74,16 +70,12 @@ export function BookTitle({
   openCycle = 1,
   infiniteRequest = 0,
   onlyFirstLight = false,
-  quiet = false,
-  onFirstLightDone,
   onPlay,
   onPlayLesson,
 }: Props) {
   const firstLight = sky.constellations.firstLight;
   const firstLightDone = isConstellationLit(profile, firstLight);
   const [paysNow] = useState(() => isDrawInUnshown(profile, firstLight));
-  const quietRef = useRef(quiet);
-  quietRef.current = quiet;
   const [calling, setCalling] = useState<string | null>(null);
   const [cycleOpen, setCycleOpen] = useState(false);
   const blip = useRef<BlipHandle>(null);
@@ -129,7 +121,7 @@ export function BookTitle({
     return { x: corner.x + SEAT.x, y: corner.y + SEAT.y };
   };
 
-  // On arriving: the tutorial just won hands over to the tour; otherwise one beat — a run's end, the
+  // On arriving: the tutorial just won is cheered; otherwise one beat — a run's end, the
   // first visit, a mode seen open for the first time.
   useEffect(() => {
     if (!active) return;
@@ -140,10 +132,8 @@ export function BookTitle({
         blip.current?.react('win');
         onReturnedSeen?.();
         onSeeLighting?.(skyLightingTipId(firstLight.id));
-        at(900, () => onFirstLightDone?.());
         return;
       }
-      if (quietRef.current) return;
       if (returned) {
         blip.current?.react(returned === 'win' ? 'win' : 'lose');
         onReturnedSeen?.();

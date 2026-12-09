@@ -181,7 +181,7 @@
   }
 }
 
-/* Blip's seat, in the gutter between the pages on the right. BlipGuide flies home to it. */
+/* Blip's seat, in the gutter between the pages on the right. */
 .book-seat {
   position: absolute;
   z-index: 3;

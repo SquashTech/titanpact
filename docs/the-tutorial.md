@@ -33,8 +33,9 @@ to find).
 - **The Ascent is deleted, and the First Light name with it.** The tutorial is *How to Play* on the
   sky: one star in the clasp at the ring's foot. The Reference's book was renamed **Rules** so the two
   never share a name. Tapping the clasp plays the tutorial again.
-- **It pays 100 Stardust, then forces one Starfall** (the existing tour: Observatory, Call to the
-  Stars), then the player is on the title to start their first run.
+- **It pays 100 Stardust**, then the player is on the title to start their first run. The forced
+  Starfall after it is cut (2026-12-09, per user direction): too early; if it returns, it follows the
+  first won run.
 - **Nothing teaches after it.** Winning retires the three first-time tips. A run's screens, and a map
   tile's tap preview, carry the rest.
 - **A Recruit stop before the open fight**, where the player picks any base hero: the first real
@@ -55,8 +56,7 @@ to find).
 6. **Rest:** the run's own Rest screen; wounds mend and Cairn stands up.
 7. **The open fight:** five heroes against Cubling, Pebbling, Gleamling and Whimling at level 4 on
    their own kits and the enemy AI. Real rules, variance back. A loss replays it.
-8. **Win:** the title. The Stardust flies to the Observatory, the ring closes, and the tour pulls one
-   Starfall.
+8. **Win:** the title. The Stardust flies to the Observatory and the ring closes.
 
 A tutorial left partway starts over from the top; the title's press says *Begin*.
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { CollectionScreen } from './CollectionScreen';
 import { LocationSelectOverlay } from './LocationSelectOverlay';
 import { ReferenceOverlay } from '../shared/ReferenceOverlay';
@@ -6,10 +6,9 @@ import { RecordsScreen } from './RecordsScreen';
 import { StarShopScreen } from './StarShopScreen';
 import { HUB_TABS, HubNav, type HubTab } from './HubNav';
 import { starShopCatalog } from '../../data/starShop';
-import { canCallStarfall, stardustBalance, type StarShopOffer } from '../../run/starShop';
-import { isConstellationLit, isDrawnInByPlay, skyLightingTipId } from '../../run/sky';
+import { stardustBalance, type StarShopOffer } from '../../run/starShop';
+import { isConstellationLit } from '../../run/sky';
 import { sky } from '../../data/sky';
-import { GuideHand } from '../story/GuideHand';
 import { HubGlyph } from '../shared/nodeIcons';
 import { FIRST_CYCLE } from '../../run/cycles';
 import { pendingWeave } from '../../run/chronicle';
@@ -18,28 +17,9 @@ import { OfflineStatus } from '../shared/OfflineStatus';
 import type { SaveSummary } from '../../run/save';
 import type { Profile } from '../../run/profile';
 import recordsArt from '../../../art/ui/records.png';
-import { BookTitle, SEAT, type SkyPlay } from './BookTitle';
-import { BlipGuide } from './BlipGuide';
+import { BookTitle, type SkyPlay } from './BookTitle';
 import type { ThoughtDefinition } from '../../run/thoughts';
 
-/** First Light's tour (docs/the-sky.md §2e), each step remembered once an account. */
-const TOUR_STARFALL = 'tour.firstLight.starfall';
-const TOUR_DONE = 'tour.firstLight.done';
-/** To the Observatory's tab, its Call, the Starfall playing, back to Play, Blip home to its seat; `infinite` closes it. */
-type TourStep = 'toObservatory' | 'pulling' | 'falling' | 'fallen' | 'home' | 'infinite';
-/** Where Blip and the hand point at each step that waits on a tap. */
-const TOUR_TARGETS: Partial<Record<TourStep, string>> = {
-  toObservatory: '.hub-nav-tab.is-sky',
-  pulling: '.sky-call',
-  fallen: '.hub-nav-play',
-};
-
-/** Owed once First Light is drawn in by play and its finale has played; the Starfall is skipped when it cannot be afforded. */
-function owedTour(profile: Profile): TourStep | null {
-  const firstLight = sky.constellations.firstLight;
-  if (!isDrawnInByPlay(profile, firstLight) || !profile.seenTipIds.includes(skyLightingTipId(firstLight.id)) || profile.seenTipIds.includes(TOUR_DONE)) return null;
-  return profile.seenTipIds.includes(TOUR_STARFALL) ? 'infinite' : 'toObservatory';
-}
 
 interface Props {
   /** Lifetime figures and hero stars. Re-read by App whenever this screen is entered. */
@@ -131,20 +111,8 @@ export function TitleScreen({
 }: Props) {
   const [showRecords, setShowRecords] = useState(false);
   const [tab, setTab] = useState<HubTab>('play');
-  // A new account sees First Light and nothing else until it is won; then the tour shows it the Observatory and the Infinite.
+  // A new account sees First Light and nothing else until it is won.
   const inFirstLight = !isConstellationLit(profile, sky.constellations.firstLight);
-  const [tour, setTour] = useState<TourStep | null>(() => owedTour(profile));
-  // Wordless and forced: Blip flies to each thing to tap, the hand on it, and nothing else answers.
-  useEffect(() => {
-    if (tour === 'toObservatory' && !canCallStarfall(profile, starShopCatalog)) {
-      onSeeTip(TOUR_STARFALL);
-      setTour('infinite');
-    } else if (tour === 'infinite') {
-      onSeeTip(TOUR_DONE);
-      setTour(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tour]);
   /** Which way the page slid in: +1 from the left, -1 from the right. */
   const [slide, setSlide] = useState(0);
   /** Play has just come back from another page: its layers fade in as the other pages do. */
@@ -207,8 +175,6 @@ export function TitleScreen({
     if (next === 'constellation') onRefreshProfile();
     if (next === 'collection') setCollectionSeen(true);
     setBackToPlay(next === 'play' && tab !== 'play');
-    if (tour === 'toObservatory' && next === 'constellation') setTour('pulling');
-    if (tour === 'fallen' && next === 'play') setTour('home');
   }
 
   function closeMenu() {
@@ -235,14 +201,14 @@ export function TitleScreen({
 
   return (
     <div
-      className={`title-screen is-${tone}${pressRow ? ' has-parked-run' : ''}${launching ? ' is-launching' : ''}${tab !== 'play' ? ' is-away' : ''}${skyZoomed ? ' is-sky-zoomed' : ''}${inFirstLight ? ' is-first-light' : ''}${tour ? ' is-touring' : ''}${backToPlay ? ' is-back' : ''}`}
+      className={`title-screen is-${tone}${pressRow ? ' has-parked-run' : ''}${launching ? ' is-launching' : ''}${tab !== 'play' ? ' is-away' : ''}${skyZoomed ? ' is-sky-zoomed' : ''}${inFirstLight ? ' is-first-light' : ''}${backToPlay ? ' is-back' : ''}`}
     >
       {/* The Play page is the title itself; its layers stay mounted under the other pages so coming
           back is instant, and display: contents keeps them in the screen's own flex and stacking. */}
       <div className="title-play">
       <BookTitle
         profile={profile}
-        disabled={launching || tour !== null}
+        disabled={launching}
         active={tab === 'play' && !launching && !held}
         parked={parkedRun ? { onContinue: () => launch(onContinueRun), onNewRun: handleNewRun } : null}
         returned={skyReturn}
@@ -251,8 +217,6 @@ export function TitleScreen({
         onSeeLighting={onSeeTip}
         onZoomChange={setSkyZoomed}
         onlyFirstLight={inFirstLight}
-        quiet={tour !== null}
-        onFirstLightDone={() => setTour(owedTour(profile) ?? 'toObservatory')}
         openCycle={openCycle}
         infiniteRequest={infiniteRequest}
         onPlay={handleSkyPlay}
@@ -402,17 +366,9 @@ export function TitleScreen({
           <StarShopScreen
             profile={profile}
             onBuy={onBuyOffer}
-            onStarfall={(count) => {
-              if (tour === 'pulling') setTour('falling');
-              return onStarfall(count);
-            }}
+            onStarfall={onStarfall}
             freshHeroId={freshHeroIds[freshHeroIds.length - 1] ?? null}
-            guided={tour === 'pulling' || tour === 'falling' || tour === 'fallen'}
             onHeroFallen={(heroId) => {
-              if (tour === 'falling') {
-                onSeeTip(TOUR_STARFALL);
-                setTour('fallen');
-              }
               setFreshHeroIds((ids) => [...ids.filter((id) => id !== heroId), heroId]);
               setCollectionSeen(false);
             }}
@@ -425,27 +381,9 @@ export function TitleScreen({
         onSelect={selectTab}
         balance={balance}
         collectionFresh={!collectionSeen}
-        disabled={launching || tour !== null}
-        only={tour === 'toObservatory' ? 'constellation' : tour === 'fallen' ? 'play' : undefined}
+        disabled={launching}
       />
 
-      {tour && tour !== 'infinite' && (
-        <BlipGuide
-          target={tour === 'home' ? { selector: '.sky-seat', at: 'seat' } : { selector: TOUR_TARGETS[tour] ?? '.sky-call', at: tour === 'pulling' ? 'corner' : 'over' }}
-          seat={SEAT}
-          hidden={tour === 'falling'}
-          onArrive={
-            tour === 'home'
-              ? () => {
-                  onSeeTip(TOUR_DONE);
-                  setTour(null);
-                }
-              : undefined
-          }
-        />
-      )}
-      {tour && TOUR_TARGETS[tour] && <GuideHand key={tour} selector={TOUR_TARGETS[tour]!} />}
-      {tour === 'falling' && <GuideHand selector=".quill.is-settled .quill-cheer" raised />}
 
       {/* Starting over with a run parked deletes it, so it asks — a sheet, not a
           re-labelled button, because a button that changes what it says under

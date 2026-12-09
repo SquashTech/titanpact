@@ -175,6 +175,9 @@ Picked from a side-by-side page (`art/concepts/celestial-title/`, "C · Galaxy" 
   each thing to tap (`BlipGuide.tsx`) with the hand on it — the Observatory's tab, *Call to the
   Stars*, the reveal's *Awesome!*, then Play — and nothing else answers (`HubNav`'s `only`, the
   sky's press held). Once back on Play it flies home to its seat and the tour is done.
+- **The tour is CUT** (2026-12-09, per user direction): a forced Observatory beat right after the
+  tutorial came too early. The tutorial ends on the title with its 100 Stardust banked and the Library
+  open; nothing pulls a Starfall. If a first Starfall beat returns, it goes after the first won run.
 
 ## 2c. The manual (2026-10-26, per user direction)
 
