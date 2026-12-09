@@ -418,6 +418,11 @@ don't silently override it.
 > **Uses are REPLACED by a per-fight Mana charge** (`docs/item-charge.md`, 2026-12-08, per user
 > direction, both modes): an item fills from the Mana its holder pays, Common 30 up to Mythic 200
 > (spread +20), starts empty every fight and empties when used.
+> **Items will FIRE ON THEIR OWN** (`docs/item-triggers.md`, 2026-12-09, per user direction; DECIDED in
+> shape, nothing built): a trigger (a Class verb, Mana spent, a hit taken…), a count and a payoff that
+> fires after the action filling it, a beat of its own; no tap, no Speed, no bonus action. **Rarity is
+> cut** for Early/Mid/Late tiers by chapter, and no Guardian pays ahead of its chapter. Until its §7
+> phase lands, the rules above stand.
 
 > **Items go ACTIVE: `docs/active-items.md`** (2026-11-30, per user direction; DECIDED, phases 1–5 IN; supply FRONT-LOADED 2026-12-01: a Treasure in every reward row and an item on the Mend door through Act 2, the Hoard one of three).
 > An item is a move, a charge cost and a Speed — no stats; its meter fills from Mana its holder
