@@ -368,13 +368,38 @@ const RECALL_MS = 440;
  * The act's place, standing behind the fight (docs/locations.md §5.5). Memoised because the
  * arena re-renders on every beat and the particle field has nothing to say about any of them.
  */
+/** The painting's ground, read just above its bottom edge: what the lead pick's taller field is filled with below it. */
+function groundRgbOf(img: HTMLImageElement): string | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalWidth;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !img.naturalHeight) return null;
+  ctx.drawImage(img, 0, -(img.naturalHeight - 20));
+  const data = ctx.getImageData(0, 0, canvas.width, 1).data;
+  const sum = [0, 0, 0];
+  for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+  return sum.map((s) => Math.round(s / canvas.width)).join(', ');
+}
+
 const ArenaLocation = memo(function ArenaLocation({ location }: { location: LocationDefinition }) {
   // A painted arena carries its own far skyline and near ground, so it stands in for both bands.
   const backdrop = locationBackdrop(location.id, 'battle');
+  const [ground, setGround] = useState<string | null>(null);
   if (backdrop) {
     return (
-      <div className="battlefield-location has-backdrop" style={{ '--node-rgb': location.tintRgb } as CSSProperties} aria-hidden="true">
-        <img className="location-backdrop" src={backdrop} alt="" draggable={false} />
+      <div
+        className="battlefield-location has-backdrop"
+        style={{ '--node-rgb': location.tintRgb, ...(ground ? { '--arena-ground': ground } : null) } as CSSProperties}
+        aria-hidden="true"
+      >
+        <img
+          className="location-backdrop"
+          src={backdrop}
+          alt=""
+          draggable={false}
+          onLoad={(e) => setGround(groundRgbOf(e.currentTarget))}
+        />
         <LocationMotes kind={location.ambience} density={ARENA_MOTE_DENSITY} />
       </div>
     );
@@ -2476,6 +2501,7 @@ export function FightScreen({
 
       {/* A knockout's replacement: the switch panel, with no way to put it off. */}
       {!resolving &&
+        winner === null &&
         openReplacementSlots.length > 0 &&
         (() => {
           const slot = openReplacementSlots[0];

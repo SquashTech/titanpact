@@ -8,7 +8,7 @@
 
 .copy-screen .copy-grid.pick-grid {
   flex: 1;
-  align-content: center !important;
+  align-content: safe center !important;
   padding-bottom: 40px;
 }
 
