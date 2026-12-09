@@ -1,0 +1,102 @@
+# evolution-classes.md — An Evolution is a Class
+
+**Status: DRAFTED 2026-12-09, per user direction. Nothing built.** Comparison page:
+`art/concepts/evo-classes/index.html` (served by the dev server).
+
+## 0. Why
+
+The Evolution is the run's biggest moment and its hardest screen. Three form cards each carry a name,
+a star, a sprite, type chips, a "loses X" tag, an Atk ⇄ Int tag and two reward rows; a tap opens a
+showcase with the whole move tile, the passive's rules text, the stat swap and a "Copies can teach"
+pool. Comparing three paths fairly means reading all three showcases. The player should be able to
+pick what looks most fun in a few seconds.
+
+One-sentence path pitches were tried on paper and rejected (per user direction): they read as
+marketing copy. A **Class** says the same thing in one learned word.
+
+Reference: **Fire Emblem promotions.** A Cavalier picks Paladin or Great Knight, and the class name
+alone says what it becomes; a promotion grants the same things to every unit that takes it.
+
+## 1. The rule
+
+**An Evolution path is a Class.** It pays three things, and only three:
+
+1. **The look** — the path's sprite, as now.
+2. **The type graft**, on two of a hero's three paths, as now.
+3. **The Class's move**, always the same KIND of move (§2).
+
+**No path passive.** The deep passive moment is the mastered innate at rank 10 (`docs/ranks.md`).
+
+The Class stays on the hero for the run as a small wordless glyph beside its type icons
+(the quiet-mark rule), so a team's shape reads at a glance. Enemies evolve by the same rule, so a
+scouted Blaster says *expect spread damage*.
+
+## 2. The Classes (first pass)
+
+| Class | Its move | Classifier (test) |
+|---|---|---|
+| Striker | One heavy single-target hit | damage, single enemy, no self-cost |
+| Blaster | Hits both enemies | damage, both enemies |
+| Burner | Damage over time | lands Burn, Poison, Bleed or Haunt on a foe |
+| Hexer | Weakens or locks a foe | a stat drop on a foe, or Daze, Freeze, Conduct |
+| Bulwark | Shields or taunts | Shield, Provoke, Barrier or Ice Shell |
+| Mender | Heals | a heal, or Renew |
+| Trickster | Moves first or gets out | priority, or switches the user out |
+| Berserker | Pays for power | recoil, an HP cost, or a self-Burn |
+
+Eight, each with its own icon and colour, learned once. **A hero's three paths are three different
+Classes.**
+
+### Which move: the best of that kind in the path's type (option B)
+
+The Class's move is **the strongest move of its kind in the path's type** — the graft's type on a
+graft path, the hero's own on the third — that the hero does not already know. Mid tier first, then
+Late, then Early. Picked once per path at authoring time and pinned, so the card and the dossier can
+show it and it never re-rolls.
+
+Option A — one generic move per Class that wears the hero's type (the old `typeFollowsUser`
+precedent) — is fewer things to learn and is the fallback if B reads as noise in play.
+
+### A type cannot reach every Class — and that is the point
+
+Counted 2026-12-09 off the current slates: no type has a move of every kind. Fire, Storm, Nature,
+Shadow and Mech have no Shield move; Frost, Iron, Stone, Shadow, Arcane and Mind no heal; Berserker
+exists in five types. So **a path's Class must be one its type supports**, and the graft is how a hero
+reaches a Class its own type does not: Pincer (Water) becomes a Bulwark by turning Iron. A test pins
+that every path's Class has a move to give.
+
+**Open:** Berserker is thin (five types). Keep it as a rare Class, or fold it into Striker.
+
+## 3. The screen
+
+- **The choice:** three forms, each its sprite, its type chips and its Class (icon and name). Nothing
+  else. Press and hold a form for the move it will learn. No reward rows, no stat swap, no pool.
+- **The reveal, after the pick:** the transformation, then the Class stamped on, then the move — one
+  beat each, in the copy deal's grammar (`CopyDeal.tsx`). Information arrives while celebrating.
+- **The mark:** the Class glyph beside the type icons everywhere the hero is drawn.
+
+## 4. Authoring
+
+A path becomes: a Class, a graft or none, and a look. The move is derived (§2) and pinned. 252 paths
+(84 heroes × 3) need a Class; a first pass is drafted from each path's current move and passive, the
+classifier test flags any whose type cannot reach it, and the designer adjusts.
+
+## 5. Open (per user direction before building)
+
+- **The rewire** (Atk ⇄ Int, 9 paths): tie it to a Class, or drop it.
+- **The 123 path passives** in `src/data/evolutionPassives/`: retired. Some may return as mastered
+  innates or item passives.
+- **The name.** "Class" belonged to the system deleted 2026-12-03 (`docs/academy.md`, `docs/patrons.md`);
+  old docs that say Class mean a verb grant.
+- **The base roles** (`data/heroRoles.ts`: Fighter, Caster, Support, Tank) could be drawn in the same
+  vocabulary, so packs, the Collection and the Evolution share one.
+- **Power.** A path loses its passive. Today's rank changes (`docs/ranks.md`, a move at every rank,
+  +15 MP a rank) may cover it; it is judged in play.
+
+## 6. What it reverses
+
+| Rule | Where | Now |
+|---|---|---|
+| Every path pays a move and a passive | `docs/evolution-simplification.md` §10, `CLAUDE.md` | A Class's move; no passive |
+| A path's move is authored per path | `EvolutionPath.unlocksMoveIds` | Derived from the Class and the type |
+| A path is known by its name alone | `CLAUDE.md` (2026-09-16) | By its Class, its name beside it |
