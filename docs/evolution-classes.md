@@ -29,6 +29,16 @@ alone says what it becomes; a promotion grants the same things to every unit tha
 
 **No path passive.** The deep passive moment is the mastered innate at rank 10 (`docs/ranks.md`).
 
+**An off-stat Class move raises its hand** (2026-12-09, per user direction). The 12-09 playtest found
+57 of 252 paths pinning a damaging move on the hero's weaker offensive stat by 20 or more. Grizzly's
+Animal Spirit on Ursa (Intelligence 15) previewed 19–23 against Claw's 155+. Re-picking an on-stat move
+of the same Class cost too much: Widow's 100-power hit became a 25, 14 paths changed Class, 11 had
+nothing, and some off-stat moves are the path itself (Spellsword, Ursa Major). So the move stays, and
+the path **raises the weaker of Attack and Intelligence to the stronger**, base and growth, derived
+live so growth cannot reopen the gap (`EvolutionPath.matchesOffense`, `matchedOffenseDelta`,
+`OFF_STAT_GAP` = 20). The form card says so: *INT matches ATK*. It is the one stat a path grants,
+and the old rewire's successor. A swap would have stranded the rest of the kit.
+
 The Class stays on the hero for the run as a small wordless glyph beside its type icons
 (the quiet-mark rule), so a team's shape reads at a glance. Enemies evolve by the same rule, so a
 scouted Blaster says *expect spread damage*.

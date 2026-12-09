@@ -13,6 +13,10 @@ import { mergeStatMods } from './statMods';
 import { curseStatDelta } from './curse';
 import { gemStatModifiers } from './gems';
 import { rosterHeroes } from '../data/content';
+import { progressionTable } from '../data/progression';
+import { matchedOffenseDelta } from './progression';
+
+const pathsOf = (heroId: string) => (progressionTable.evolutions[heroId] ?? []).flatMap((node) => node.paths);
 
 /** id -> stack count across equipment, Evolution, events, Class, team relics and the definition's own (HeroDefinition.passiveIds). */
 export function entryPassiveCounts(
@@ -48,6 +52,7 @@ export function entryStatModifiers(
     equipmentStatModifiers(entry.equipment, equipmentLookup),
     curseStatDelta(rosterHeroes[entry.heroId], entry),
     entry.evolutionStatGrants,
+    matchedOffenseDelta(rosterHeroes[entry.heroId], entry, pathsOf(entry.heroId)),
     entry.bonusStatGrants,
     entry.growthStatGrants,
     gemStatModifiers(entry),

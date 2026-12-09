@@ -1263,6 +1263,19 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
 
 const camel = (name: string) => name.split(/\s+/).map((w, i) => (i === 0 ? w[0].toLowerCase() + w.slice(1) : w[0].toUpperCase() + w.slice(1))).join('');
 
+/** How far apart Attack and Intelligence must be for a Class move on the weaker one to count as off-stat. */
+export const OFF_STAT_GAP = 20;
+
+/** A damaging Class move on the hero's weaker offensive stat by OFF_STAT_GAP or more. */
+function offStat(heroId: string, moveId: string): boolean {
+  const move = moves[moveId];
+  const stats = heroes[heroId]?.baseStats;
+  if (!move || move.kind !== 'damage' || !stats) return false;
+  const swing = move.category === 'physical' ? stats.attack : stats.intelligence;
+  const other = move.category === 'physical' ? stats.intelligence : stats.attack;
+  return swing + OFF_STAT_GAP <= other;
+}
+
 function pathsFor(heroId: string, rows: readonly PathRow[]): EvolutionNode[] {
   return [
     {
@@ -1272,6 +1285,7 @@ function pathsFor(heroId: string, rows: readonly PathRow[]): EvolutionNode[] {
         name,
         evolutionClass,
         unlocksMoveIds: [moveId],
+        ...(offStat(heroId, moveId) ? { matchesOffense: true as const } : {}),
         ...(graft ? { typeGraft: graft, learnableMoveIds: evolutionLine(heroId, graft, { granted: [moveId] }) } : {}),
       })),
     },

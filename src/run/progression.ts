@@ -156,14 +156,17 @@ export interface EvolutionPath {
   learnableMoveIds?: readonly string[];
   /** The secondary type. A graft owns the slot: a mono hero gains a type, a dual one trades the one it was born with. */
   typeGraft?: TypeId;
+  /** The Class move swings with the hero's weaker hand, so the path raises that hand to the stronger one. Derived, never authored. */
+  matchesOffense?: true;
 }
 
-/** What a rewire moves: the difference between the hero's own Intelligence and Attack, base and growth and any earlier Evolution. Derived, so it lands unrounded. */
-export function offenseSwapDelta(hero: HeroDefinition, entry: RosterEntry): Partial<Record<StatKey, number>> {
-  const own = (stat: 'attack' | 'intelligence') =>
-    hero.baseStats[stat] + (entry.growthStatGrants[stat] ?? 0) + (entry.evolutionStatGrants[stat] ?? 0);
-  const diff = own('intelligence') - own('attack');
-  return diff === 0 ? {} : { attack: diff, intelligence: -diff };
+/** A matching path's raise: the weaker of Attack and Intelligence lifted to the stronger, base and growth. Derived, so it tracks growth and lands unrounded. */
+export function matchedOffenseDelta(hero: HeroDefinition | undefined, entry: RosterEntry, paths: readonly EvolutionPath[]): Partial<Record<StatKey, number>> {
+  if (!hero || !paths.some((p) => p.matchesOffense && entry.chosenPathIds.includes(p.id))) return {};
+  const own = (stat: 'attack' | 'intelligence') => hero.baseStats[stat] + (entry.growthStatGrants[stat] ?? 0);
+  const diff = own('attack') - own('intelligence');
+  if (diff === 0) return {};
+  return diff > 0 ? { intelligence: diff } : { attack: -diff };
 }
 
 export interface EvolutionNode {

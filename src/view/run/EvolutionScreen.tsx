@@ -161,6 +161,13 @@ function FormCard({ hero, path, picked, onPick, onHold }: { hero: HeroDefinition
         ))}
       </span>
       {traded && <span className="evo-form-traded">loses {traded}</span>}
+      {path.matchesOffense && (
+        hero.baseStats.attack > hero.baseStats.intelligence ? (
+          <span className="evo-form-rewire">INT matches ATK</span>
+        ) : (
+          <span className="evo-form-rewire is-attack">ATK matches INT</span>
+        )
+      )}
       <ClassBadge classId={path.evolutionClass} named className="evo-form-class" />
     </button>
   );

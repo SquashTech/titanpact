@@ -1,5 +1,5 @@
 // Evolution Classes (docs/evolution-classes.md): a path is a Class, and a Class always pays one kind of
-// move. Two of a hero's three paths graft a type; none pays a passive or a stat line.
+// move. Two of a hero's three paths graft a type; none pays a passive, and only an off-stat one a stat raise.
 
 import * as assert from 'assert';
 import { test } from './harness';
@@ -10,6 +10,10 @@ import { spawnSlate } from '../src/data/titanspawn';
 import { atEvolution, chooseEvolutionPath, levelMovePool, type EvolutionPath } from '../src/run/progression';
 import { CLASS_MOVE_KIND, EVOLUTION_CLASS_IDS, evolutionMoveFor } from '../src/run/evolutionClasses';
 import { addRosterEntry, createRosterEntry, createRunState, type RunState } from '../src/run/state';
+import { equipment } from '../src/data/equipment';
+import { passives } from '../src/data/passives';
+import { entryPassiveCounts, entryStatModifiers } from '../src/run/entryStats';
+import { OFF_STAT_GAP } from '../src/data/progression';
 
 function pathsOf(heroId: string): EvolutionPath[] {
   return (progressionTable.evolutions[heroId] ?? []).flatMap((node) => node.paths);
@@ -63,6 +67,29 @@ test('evolution classes: a move ranks already taught gives way to the next of it
       assert.ok(CLASS_MOVE_KIND[path.evolutionClass](moves[fallback]), `${path.id}: the fallback ${fallback} is off its Class`);
     }
   }
+});
+
+test('evolution classes: a Class move on the weaker hand raises that hand, and only then', () => {
+  for (const heroId of heroIds) {
+    const { attack, intelligence } = heroes[heroId].baseStats;
+    for (const path of pathsOf(heroId)) {
+      const move = moves[path.unlocksMoveIds[0]];
+      const swing = move.category === 'physical' ? attack : intelligence;
+      const other = move.category === 'physical' ? intelligence : attack;
+      const offStat = move.kind === 'damage' && swing + OFF_STAT_GAP <= other;
+      assert.strictEqual(path.matchesOffense === true, offStat, `${path.id}: matchesOffense should be ${offStat}`);
+    }
+  }
+  const grizzly = pathsOf('ursa').find((p) => p.matchesOffense)!;
+  const run = chooseEvolutionPath(seed('ursa'), progressionTable, heroes, 'ursa', grizzly.id);
+  const entry = run.roster[0];
+  const intMod = (e: typeof entry) => entryStatModifiers(e, equipment, passives, entryPassiveCounts(e, equipment)).intelligence ?? 0;
+  const raise = intMod(entry) - intMod({ ...entry, chosenPathIds: [] });
+  const own = (stat: 'attack' | 'intelligence') => heroes.ursa.baseStats[stat] + (entry.growthStatGrants[stat] ?? 0);
+  assert.strictEqual(own('intelligence') + raise, own('attack'), 'Intelligence rises to Attack');
+  const other = pathsOf('ursa').find((p) => !p.matchesOffense)!;
+  const plain = chooseEvolutionPath(seed('ursa'), progressionTable, heroes, 'ursa', other.id).roster[0];
+  assert.strictEqual(intMod(plain), intMod({ ...plain, chosenPathIds: [] }), 'an on-stat path raises nothing');
 });
 
 test('evolution classes: choosing a path teaches its Class move and nothing else', () => {

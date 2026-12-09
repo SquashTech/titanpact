@@ -250,7 +250,9 @@ don't silently override it.
 > hero, and 123 new path passives live in `src/data/evolutionPassives/`, one file a type.
 > **Replaced 2026-12-09 by Classes** (`docs/evolution-classes.md`, per user direction): a path is a
 > Class (Striker, Blaster, Burner, Hexer, Bulwark, Mender, Trickster, Berserker) and pays ONE move of
-> that Class's kind, pinned per path; no passive, no rewire. The screen is three forms, each its look,
+> that Class's kind, pinned per path; no passive. **A Class move on the hero's weaker hand (20+ under the other)
+> raises that hand to match the stronger** (2026-12-09, per user direction, `matchesOffense`, 57 of 252
+> paths, derived): the one stat a path grants. The screen is three forms, each its look,
 > typing and Class; a hold shows the move. `test/evolutionClasses` binds every hero.
 
 > **An eleventh is PARTLY BUILT: `docs/wild-innates-and-events.md`** (2026-10-02, decided 2026-10-03
