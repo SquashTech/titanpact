@@ -53,7 +53,7 @@ export const SCREEN_TIPS: Readonly<Record<ScreenTipId, Tip>> = {
     'item',
     'Items',
     'Choose which hero gets this item.',
-    'Each hero holds one. It fills as that hero spends Mana, and once full it can be used in the fight.',
+    'Each hero holds one. It goes off on its own, free, once that hero does what the card asks. A hero greyed out has no move that does it.',
     'Giving an item to a hero who already holds one replaces it, and the old item is lost.'
   ),
 };

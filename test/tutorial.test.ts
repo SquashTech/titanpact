@@ -9,7 +9,8 @@ import { equipment } from '../src/data/equipment';
 import { allCombatants } from '../src/data/content';
 import { heroes } from '../src/data/heroes';
 import { sky, TUTORIAL_STAR } from '../src/data/sky';
-import { TUTORIAL_CUES, TUTORIAL_FIGHT, TUTORIAL_OPEN_FOES, TUTORIAL_ROAD } from '../src/data/tutorial';
+import { TUTORIAL_CUES, TUTORIAL_FIGHT, TUTORIAL_ITEM, TUTORIAL_OPEN_FOES, TUTORIAL_ROAD } from '../src/data/tutorial';
+import { activeItemFits } from '../src/run/itemFit';
 import { buildCombatState } from '../src/run/buildCombatState';
 import { decodeProfile } from '../src/run/profile';
 import { isConstellationLit } from '../src/run/sky';
@@ -159,4 +160,12 @@ test('tutorial: a file that won First Light has the tutorial lit and keeps the S
   const partway = decodeProfile({ version: 3, litStars: ['firstLight.move', 'firstLight.mana'] });
   assert.deepStrictEqual(partway.litStars, []);
   assert.strictEqual(partway.bonusStardust, 0);
+});
+
+test('tutorial: the victory item exists and its hero kit fills it', () => {
+  const item = equipment[TUTORIAL_ITEM.itemId];
+  assert.ok(item, `${TUTORIAL_ITEM.itemId} is not in the catalog`);
+  const spec = TUTORIAL_FIGHT.player.find((p) => p.rosterId === TUTORIAL_ITEM.to);
+  assert.ok(spec?.moveIds, 'the item goes to a hero in the party');
+  assert.ok(activeItemFits(item, spec.moveIds.map((id) => moves[id]), moves), `${spec.heroId} cannot fill ${item.name}`);
 });

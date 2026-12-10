@@ -86,8 +86,8 @@ export const TUTORIAL_CUES: readonly StoryCue[] = [
 ];
 
 /** The victory pays an item, to the seat the hand names. */
-export const TUTORIAL_ITEM: StoryScreen = { kind: 'item', itemId: 'flameBrand', to: 'cinder' };
-export const TUTORIAL_ITEM_TIP = prompt('item', 'Items', 'An item is a move its hero uses *free*, on top of its own. It fills as its hero spends *Mana*.');
+export const TUTORIAL_ITEM: StoryScreen = { kind: 'item', itemId: 'emberKnife', to: 'cinder' };
+export const TUTORIAL_ITEM_TIP = prompt('item', 'Items', 'An item goes off on its own, *free*, once its hero does what the card asks. Two hits from Cinder, and the Knife strikes.');
 export const TUTORIAL_MAP_TIP = prompt('map', 'The Map', 'A run is a road of stops. Tap one to see what waits there, then tap again to go.');
 
 /** The road after the fight, one stop a row. */

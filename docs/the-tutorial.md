@@ -50,7 +50,10 @@ to find).
 2. **The scripted fight** (§4), 4v6.
 3. **Victory:** the item who-screen (*Gear goes to one hero, for good.*), then the Gem screen (*A Gem
    raises a stat and fills a Mastery pip.*). Both guided, Cinder takes a Blazing Sword, Raiju an
-   Attack Gem and Solace an Intelligence Gem.
+   Attack Gem and Solace an Intelligence Gem. **Since 2026-12-10** (items fire on their own,
+   `docs/item-triggers.md`): one guided item, Cinder's **Ember Knife**, which fires Cinder Slash (a Burn) after two
+   physical hits. Singe meets it in the open fight. The prompt names the trigger, not a charge.
+   `test/tutorial` pins that the item exists and its hero's kit fills it.
 4. **The map**, one prompt. The road has three stops: **Recruit → Rest → Fight** (`roadMap`).
 5. **Recruit:** any base hero the party does not hold, at level 5 (`TutorialRecruitScreen`).
 6. **Rest:** the run's own Rest screen; wounds mend and Cairn stands up.
