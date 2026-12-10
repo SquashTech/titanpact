@@ -13,6 +13,8 @@ import { statusApplicationsOf } from '../../src/engine/content';
 import { rosterHeroes as heroes } from '../../src/data/content';
 import { moves } from '../../src/data/moves';
 import { equipment, itemFitsHero } from '../../src/data/equipment';
+import { activeItemFits } from '../../src/run/itemFit';
+import { moveForHero } from '../../src/engine/state';
 import { passives } from '../../src/data/passives';
 import { statuses } from '../../src/data/statuses';
 import type { EquipmentDefinition } from '../../src/run/equipment';
@@ -148,7 +150,10 @@ export function itemValueFor(entry: RosterEntry, item: EquipmentDefinition | nul
   if (item.active) {
     // An active item is its move: worth more on a hero it fits and whose type it shares.
     const move = moves[item.active.moveId];
-    const fits = itemFitsHero(item, heroes[entry.heroId].baseStats) ? 1 : 0.4;
+    // The pilot reads the who-screen's fit mark, as a player does.
+    const hero = heroes[entry.heroId];
+    const kit = entry.unlockedMoveIds.filter((id) => moves[id]).map((id) => moveForHero(moves[id], hero));
+    const fits = activeItemFits(item, kit, moves) ? 1 : itemFitsHero(item, hero.baseStats) ? 0.1 : 0.05;
     const stab = move && types.includes(move.type) ? 1.25 : 1;
     value += moveValue(item.active.moveId) * fits * stab * 0.25;
   }

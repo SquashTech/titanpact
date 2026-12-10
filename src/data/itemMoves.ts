@@ -68,9 +68,9 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
     kind: 'buff',
     statusApplication: [{ statusId: 'Shield', magnitude: 50, target: 'moveTarget' }, rider('IceShell')],
   }),
-  row('Frost', L, 'wintersCrown', "Winter's Crown", 'crest', inflicts('Freeze', 2), 'Absolute', 'singleEnemy'),
+  row('Frost', L, 'wintersCrown', "Winter's Crown", 'crest', inflicts('Freeze', 1), 'Absolute', 'singleEnemy'),
   // --- Storm ---
-  row('Storm', E, 'sparkWand', 'Spark Wand', 'wand', inflicts('Conduct', 2), 'Static Snap', 'singleEnemy'),
+  row('Storm', E, 'sparkWand', 'Spark Wand', 'wand', inflicts('Conduct', 1), 'Static Snap', 'singleEnemy'),
   row('Storm', E, 'galeBoots', 'Gale Boots', 'boots', switchesIn(1), 'Tailwind', 'singleAlly', raise('speed')),
   row('Storm', M, 'thunderSpear', 'Thunder Spear', 'spear', landsHit('physical', 2), 'Bolt Thrust', 'singleEnemy', conduct),
   row('Storm', L, 'skyHammer', 'Sky Hammer', 'greataxe', landsHit('physical', 3), 'Skybreaker', 'singleEnemy', power(120)),
@@ -89,7 +89,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Light', M, 'haloStaff', 'Halo Staff', 'staff', inflicts('Daze', 1), 'Sunlance', 'singleEnemy'),
   row('Light', L, 'sunfireCrown', 'Sunfire Crown', 'crest', heals(3), 'Solar Flare', 'bothEnemies', power(75)),
   // --- Shadow ---
-  row('Shadow', E, 'nightKnife', 'Night Knife', 'dagger', inflicts('Bleed', 2), 'Cutthroat', 'singleEnemy'),
+  row('Shadow', E, 'nightKnife', 'Night Knife', 'dagger', inflicts('Bleed', 1), 'Cutthroat', 'singleEnemy'),
   row('Shadow', E, 'hexDoll', 'Hex Doll', 'ring', lowersFoe(2), 'Hex', 'singleEnemy', hex('defense', 2)),
   row('Shadow', M, 'umbralOrb', 'Umbral Orb', 'orb', landsHit('magical', 2), 'Umbral Beam', 'singleEnemy', poison),
   row('Shadow', L, 'eclipseBlade', 'Eclipse Blade', 'sword', finishingBlow(1), 'Eclipse', 'singleEnemy'),
@@ -115,12 +115,12 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   // --- Mech ---
   row('Mech', E, 'cogWrench', 'Cog Wrench', 'sword', hitsBothFoes(1), 'Cog Spin', 'bothEnemies', power(40)),
   row('Mech', E, 'coolantFlask', 'Coolant Flask', 'ring', burnsItself(1), 'Coolant', 'self', { ...heal(30), cleanses: true }),
-  row('Mech', M, 'teslaCoil', 'Tesla Coil', 'orb', inflicts('Conduct', 2), 'Overload', 'singleEnemy'),
+  row('Mech', M, 'teslaCoil', 'Tesla Coil', 'orb', inflicts('Conduct', 1), 'Overload', 'singleEnemy'),
   row('Mech', L, 'railCannon', 'Rail Cannon', 'bow', spendsMana(80), 'Railgun', 'singleEnemy', power(120)),
   // --- Beast ---
   row('Beast', E, 'wolfFang', 'Wolf Fang', 'dagger', landsHit('physical', 2), 'Fang', 'singleEnemy', bleed),
   row('Beast', E, 'warDrum', 'War Drum', 'crest', raisesOwn('attack', 1), 'War Beat', 'singleAlly', raise('attack')),
-  row('Beast', M, 'huntersBow', "Hunter's Bow", 'bow', inflicts('Bleed', 2), 'Piercing Shot', 'singleEnemy'),
+  row('Beast', M, 'huntersBow', "Hunter's Bow", 'bow', inflicts('Bleed', 1), 'Piercing Shot', 'singleEnemy'),
   row('Beast', L, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', finishingBlow(1), 'Blood Moon Rite', 'self', { ...heal(50), fieldEffectApplication: 'bloodMoon' }),
 ];
 

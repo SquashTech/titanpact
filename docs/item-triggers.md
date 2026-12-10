@@ -160,6 +160,10 @@ target.
    - **Not every type has a hit for both hands** as drafted: Arcane and Spirit have no Attack hit,
      Iron, Beast and Stone no Intelligence hit. Every type keeps a charm. A test pins the gaps.
    - **Enemies take only an item their kit can fill**, else go bare (`rollFittingGear` reads the kit).
+   - **A status that cannot land twice on one foe fills in one** (Bleed, Conduct, Freeze, Daze,
+     Haunt): a second application on a foe still holding it emits nothing, so the drafted "×2" on Night
+     Knife, Hunter's Bow, Spark Wand, Tesla Coil and Winter's Crown almost never filled (sim: 0.01–0.05
+     firings a fight). A test pins the rule.
    - Item stickers borrow an old item's sprite where one fits (`equipmentArt.ts BORROWED_ART`), else
      their object's sprite in their element.
 4. **Rarity out, tiers in — IN (same day).** `EquipmentDefinition.tier`; every faucet rolls

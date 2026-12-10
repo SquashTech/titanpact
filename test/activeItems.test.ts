@@ -260,3 +260,13 @@ test('item triggers: each trigger reads as what the holder does', () => {
   assert.strictEqual(triggerPhrase(finishingBlow(1)), 'knocks out 1 foe');
   assert.strictEqual(triggerPhrase(switchesIn(1)), 'switches in once');
 });
+
+test('item triggers: a status that cannot land twice on one foe fills in one', () => {
+  const { ITEM_CATALOG } = require('../src/data/itemCatalog') as typeof import('../src/data/itemCatalog');
+  for (const item of ITEM_CATALOG) {
+    const trigger = item.active?.trigger;
+    const statusId = trigger?.hook === 'StatusApplied' ? trigger.condition.eventFieldEquals?.statusId : undefined;
+    const def = statusId ? statuses[statusId] : undefined;
+    if (def && def.stacking === 'none' && !def.timed) assert.strictEqual(trigger!.count, 1, `${item.id} waits for a second ${statusId} that never lands`);
+  }
+});
