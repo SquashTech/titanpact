@@ -10,6 +10,7 @@ import { statScaleFor } from '../../run/statScale';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
 import { HeroCard } from '../shared/HeroCard';
 import { SeatPlate } from '../shared/SeatPlate';
+import { holderFits } from '../shared/holderFits';
 import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { entryHp } from '../shared/WoundBar';
 import { playSfx } from '../../audio/sfx';
@@ -384,7 +385,7 @@ function SeatHero({ entry, index, relicIds, open, onTap, onReadItem }: { entry: 
       size="sm"
       deal={index}
       featured={open}
-      item={<SeatPlate items={entry.equipment} onRead={onReadItem} />}
+      item={<SeatPlate items={entry.equipment} onRead={onReadItem} unfit={!holderFits(hero, entry, equipment[entry.equipment[0]])} />}
       className={`deck-seat-hero${entry.newMoveIds.length > 0 ? ' is-new' : ''}`}
       data-sfx="none"
       onClick={(e) => {

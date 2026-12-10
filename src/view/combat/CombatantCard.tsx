@@ -160,6 +160,8 @@ interface Props {
   compact?: boolean;
   /** This figure is the one mid-move — it holds its action frame until the console moves on (buildBeats' `strikeCombatantId`). */
   striking?: boolean;
+  /** Its item is firing: the sticker pops off the figure for the beat (docs/item-triggers.md §4). */
+  itemPopping?: boolean;
   /** The element of the move just declared against this figure, played over its stage. */
   fx?: FigureFx | null;
   /** Field Effect plus the board a conditional passive reads (state.ts StatContext). Omitted, neither hook applies. */
@@ -337,6 +339,7 @@ export function CombatantCard({
   compact,
   statCtx,
   striking,
+  itemPopping = false,
   fx,
   level,
   recalling,
@@ -501,7 +504,7 @@ export function CombatantCard({
           className={['combatant-portrait', bossClass, titanspawn[hero.id]?.tier === 'late' && 'is-late-spawn'].filter(Boolean).join(' ')}
           pose={pose}
         />
-        {combatant.item && !combatant.fainted && !compact && <ItemChargeRing item={meterOf(combatant.item)} className="on-figure" />}
+        {combatant.item && !combatant.fainted && !compact && <ItemChargeRing item={meterOf(combatant.item)} className="on-figure" popping={itemPopping} />}
         {fx && <TypeFx key={fx.key} type={fx.type} kind={fx.kind} count={fx.count} />}
       </div>
       {/* Always rendered so the row reserves its height whether or not this card has a badge. */}

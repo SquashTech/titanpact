@@ -39,6 +39,7 @@ import './inkmaster.css';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
 import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
 import { ItemMoveRow } from '../shared/ItemMoveRow';
+import { itemSourceOf } from './ItemCharge';
 import { EquipmentIcon, RARITY_COLOR_VARS } from '../shared/EquipmentBox';
 import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
 import { EnemyPips } from './EnemyPips';
@@ -97,7 +98,7 @@ import { applyEventToState } from './applyEventToState';
 import { buildBeats, beatDwellMs, KO_HOLD_MS, type Beat, type BeatRider } from './buildBeats';
 import { MoveFxLayer } from './MoveFxLayer';
 import { openingBeat } from './openingBeats';
-import { AUTO_PLAY_CAST_MS, AUTO_PLAY_STEP_MS, readAutoPlayMode, writeAutoPlayMode, type AutoPlayMode } from './autoPlay';
+import { AUTO_PLAY_CAST_MS, AUTO_PLAY_STEP_MS, ITEM_POP_MS, readAutoPlayMode, writeAutoPlayMode, type AutoPlayMode } from './autoPlay';
 import { playBeatSfx } from '../../audio/beatSfx';
 import { setMusicRate } from '../../audio/music';
 import { getTypeColorRgb } from './typeColors';
@@ -303,7 +304,7 @@ function ActionStrip({
         <span className="combat-banner-declare-name">{itemId && equipment[itemId] ? `${name}'s ${equipment[itemId].name}` : name}</span>
         <div className="combat-banner-declare-move">
           {itemId && combatant.item ? (
-            <ItemMoveRow item={{ itemId, charge: combatant.item.trigger.count }} move={move} caster={caster} />
+            <ItemMoveRow item={itemSourceOf(equipment[itemId])} move={move} caster={caster} />
           ) : (
             <MoveButtonReplica move={move} caster={caster} chargeHolder={combatant} />
           )}
@@ -1636,7 +1637,9 @@ export function FightScreen({
     if (autoPlayTimer.current !== null) clearTimeout(autoPlayTimer.current);
     const shown = shownBeat.current;
     const cast = shown?.events.some((e) => e.type === 'MoveUsed' || e.type === 'ItemFired') ? AUTO_PLAY_CAST_MS[mode] : 0;
-    const wait = AUTO_PLAY_STEP_MS[mode] + cast + (shown ? beatDwellMs(shown, mode === 'fast' ? 0.35 : 1) : 0);
+    const paced = AUTO_PLAY_STEP_MS[mode] + cast + (shown ? beatDwellMs(shown, mode === 'fast' ? 0.35 : 1) : 0);
+    // An item firing is the beat the change was for: its pop plays out at any speed.
+    const wait = shown?.events.some((e) => e.type === 'ItemFired') ? Math.max(paced, ITEM_POP_MS) : paced;
     const timer = window.setTimeout(() => {
       if (!handleAdvance()) {
         stopAutoAdvance();
@@ -1701,6 +1704,7 @@ export function FightScreen({
           popups={popups[id]}
           statCtx={statCtx}
           striking={beat?.strikeCombatantId === id}
+          itemPopping={!!bannerAction?.itemId && bannerAction.casterId === id}
           recalling={resolving && beat?.recallCombatantId === id}
           summoning={(resolving && !!beat?.summonCombatantIds?.includes(id)) || summonedIds.includes(id)}
           fx={figureFx[id]}

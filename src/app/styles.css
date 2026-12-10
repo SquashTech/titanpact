@@ -39106,6 +39106,15 @@ img.smithy-service-art {
   cursor: default;
 }
 
+/* A hero whose kit can't fill the item: its face greys and the row sinks, wordless (docs/item-triggers.md §3). */
+.item-ledger-row.is-unfit .item-ledger-portrait {
+  filter: grayscale(1) brightness(1.05);
+  opacity: 0.55;
+}
+.item-ledger-row.is-unfit:not(.is-locked) {
+  opacity: 0.78;
+}
+
 .item-ledger-row.is-blessed {
   border-color: rgba(var(--node-rgb), 0.85);
   box-shadow: 0 0 0 1px rgba(var(--node-rgb), 0.7), 0 0 22px rgba(var(--node-rgb), 0.35), var(--elev-2);

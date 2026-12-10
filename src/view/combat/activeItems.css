@@ -1,5 +1,5 @@
-/* Active items (docs/active-items.md): the meter ring on a fielded figure, the console's item key,
-   its entry on the order track, its cast beat and the item's face off the field. */
+/* Items (docs/item-triggers.md): the meter ring on a fielded figure, its pop when it fires, its cast
+   beat and the item's face off the field. */
 
 .item-charge-ring {
   position: relative;
@@ -267,4 +267,86 @@
 
 .item-move-charge {
   margin-left: 4px;
+}
+
+/* A step trigger: a segment a step, lit as each lands. */
+.item-charge-ring-step {
+  fill: none;
+  stroke-width: 2.6;
+  stroke: rgba(255, 255, 255, 0.16);
+  transition: stroke 0.25s ease-out;
+}
+.item-charge-ring-step.is-lit {
+  stroke: var(--rarity-color);
+}
+.item-charge-ring.is-full .item-charge-ring-step.is-lit {
+  stroke: rgb(255, 205, 90);
+}
+
+/* The firing beat: the sticker jumps off the figure, flashes gold and settles, a ring bursting
+   out behind it. An enemy's ring, hidden the rest of the fight, shows for its beat. */
+.target-row .combatant-stage > .item-charge-ring.on-figure.is-popping {
+  display: inline-grid;
+}
+.item-charge-ring.is-popping {
+  z-index: 6;
+  animation: item-pop 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.item-charge-ring.is-popping .item-charge-ring-icon {
+  opacity: 1;
+  animation: item-pop-icon 0.7s ease-out both;
+}
+.item-charge-ring-burst {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 3px solid rgb(255, 205, 90);
+  pointer-events: none;
+  animation: item-pop-burst 0.6s ease-out both;
+}
+
+@keyframes item-pop {
+  0% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(255, 205, 90, 0);
+  }
+  35% {
+    transform: translateY(-22px) scale(1.9);
+    box-shadow: 0 6px 6px rgba(0, 0, 0, 0.35), 0 0 18px 6px rgba(255, 205, 90, 0.9);
+  }
+  70% {
+    transform: translateY(-16px) scale(1.65);
+    box-shadow: 0 6px 6px rgba(0, 0, 0, 0.35), 0 0 12px 3px rgba(255, 205, 90, 0.6);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(255, 205, 90, 0);
+  }
+}
+@keyframes item-pop-icon {
+  0%,
+  100% {
+    filter: none;
+  }
+  30% {
+    filter: brightness(1.8) drop-shadow(0 0 3px rgb(255, 235, 160));
+  }
+}
+@keyframes item-pop-burst {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-charge-ring.is-popping,
+  .item-charge-ring.is-popping .item-charge-ring-icon,
+  .item-charge-ring-burst {
+    animation: none;
+  }
 }

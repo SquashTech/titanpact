@@ -421,7 +421,7 @@ don't silently override it.
 > direction, both modes): an item fills from the Mana its holder pays, Common 30 up to Mythic 200
 > (spread +20), starts empty every fight and empties when used.
 > **Items will FIRE ON THEIR OWN** (`docs/item-triggers.md`, 2026-12-09, per user direction; DECIDED in
-> shape, PHASE 1 IN — the engine; every current item fills on Mana spent until the new catalog): a trigger (a Class verb, Mana spent, a hit taken…), a count and a payoff that
+> shape, PHASES 1–2 IN — the engine and the view; every current item fills on Mana spent until the new catalog): a trigger (a Class verb, Mana spent, a hit taken…), a count and a payoff that
 > fires after the action filling it, a beat of its own; no tap, no Speed, no bonus action. **Rarity is
 > cut** for Early/Mid/Late tiers by chapter, and no Guardian pays ahead of its chapter. Until its §7
 > phase lands, the rules above stand.

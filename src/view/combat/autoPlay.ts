@@ -13,6 +13,9 @@ export const AUTO_PLAY_STEP_MS: Record<Exclude<AutoPlayMode, 'off'>, number> = {
 };
 
 /** Added to a beat that casts a move: the cast is what a round is about, so it holds longest. */
+/** The least an item's firing beat holds, the length of its pop (activeItems.css item-pop). */
+export const ITEM_POP_MS = 700;
+
 export const AUTO_PLAY_CAST_MS: Record<Exclude<AutoPlayMode, 'off'>, number> = {
   auto: 350,
   fast: 0,

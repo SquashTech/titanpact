@@ -23,6 +23,7 @@ import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { STAT_COLORS, StatGlyph } from '../shared/statIcons';
 import { StatusGlyph } from '../shared/statusIcons';
 import { SeatPlate } from '../shared/SeatPlate';
+import { holderFits } from '../shared/holderFits';
 
 export interface LedgerRow {
   hero: HeroDefinition;
@@ -56,7 +57,7 @@ export function ItemLedger({ run, item, rows, onGive, onPreview }: { run: RunSta
   const reads = rows.map((row) => {
     const stats = currentStats(run, row.hero, row.entry);
     const kit = row.entry.unlockedMoveIds.flatMap((id) => (moves[id] ? [moveForHero(moves[id], row.hero)] : []));
-    return { row, stats, chips: itemFitChips(item, stats, kit, statuses) };
+    return { row, stats, chips: itemFitChips(item, stats, kit, statuses), unfit: !holderFits(row.hero, row.entry, item) };
   });
   const columns = reads[0]?.chips ?? [];
   const best = columns.map((_, i) => {
@@ -85,8 +86,8 @@ export function ItemLedger({ run, item, rows, onGive, onPreview }: { run: RunSta
         )}
       </div>
       <div className="item-ledger-rows">
-        {reads.map(({ row, stats, chips }) => (
-          <LedgerRowView key={row.entry.rosterId} row={row} onGive={onGive} onPreview={onPreview}>
+        {reads.map(({ row, stats, chips, unfit }) => (
+          <LedgerRowView key={row.entry.rosterId} row={row} unfit={unfit} onGive={onGive} onPreview={onPreview}>
             {chips.map((chip, i) =>
               chip.kind === 'stat' ? (
                 <span
@@ -109,12 +110,12 @@ export function ItemLedger({ run, item, rows, onGive, onPreview }: { run: RunSta
   );
 }
 
-function LedgerRowView({ row, onGive, onPreview, children }: { row: LedgerRow; onGive: (entry: RosterEntry) => void; onPreview: (row: LedgerRow) => void; children: ReactNode }) {
+function LedgerRowView({ row, unfit, onGive, onPreview, children }: { row: LedgerRow; unfit: boolean; onGive: (entry: RosterEntry) => void; onPreview: (row: LedgerRow) => void; children: ReactNode }) {
   const activate = row.open ? () => { playSfx('ui.pick'); onGive(row.entry); } : () => onPreview(row);
   const longPress = useLongPress(() => onPreview(row), activate);
   return (
     <div
-      className={['item-ledger-row', row.open ? 'is-offered' : '', row.isTaker ? 'is-blessed' : '', row.armed ? 'is-armed' : '', !row.open && !row.isTaker ? 'is-locked' : ''].filter(Boolean).join(' ')}
+      className={['item-ledger-row', row.open ? 'is-offered' : '', row.isTaker ? 'is-blessed' : '', row.armed ? 'is-armed' : '', !row.open && !row.isTaker ? 'is-locked' : '', unfit ? 'is-unfit' : ''].filter(Boolean).join(' ')}
       style={{ '--type-rgb': getTypeColorRgb(row.hero.types[0]) } as CSSProperties}
       role="button"
       tabIndex={row.open ? 0 : -1}

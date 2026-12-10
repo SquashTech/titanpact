@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import type { StatKey } from '../../engine/content';
 import { STAT_ORDER } from '../../engine/content';
 import type { EquipmentDefinition } from '../../run/equipment';
+import { itemSourceOf } from '../combat/ItemCharge';
 import { passives } from '../../data/passives';
 import { statuses } from '../../data/statuses';
 import { STAT_LABELS } from './StatBars';
@@ -70,7 +71,7 @@ export function ItemDetailCard({ item }: { item: EquipmentDefinition }) {
       </div>
 
       {item.active && moves[item.active.moveId] && (
-        <MoveDetailCard move={moves[item.active.moveId]} item={{ itemId: item.id, charge: item.active.trigger.count }} />
+        <MoveDetailCard move={moves[item.active.moveId]} item={itemSourceOf(item)} />
       )}
 
       {grants.length > 0 && (

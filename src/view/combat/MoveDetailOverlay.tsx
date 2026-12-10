@@ -716,8 +716,8 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
         )}
         {item && (
           <span className="move-detail-stat move-detail-stat-mana">
-            <ChargeCost item={item} />
-            <span className="move-detail-unit">Mana to fill, each fight</span>
+            {!item.steps && <ChargeCost item={item} />}
+            <span className="move-detail-unit">{item.steps ? `Fires once the hero ${item.fills}` : 'Mana to fill, each fight'}</span>
           </span>
         )}
         {!item && manaAfter !== null && manaPool !== null && (

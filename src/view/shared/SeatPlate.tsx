@@ -13,11 +13,13 @@ interface Props {
   onRead?: (item: EquipmentDefinition) => void;
   /** A pill for a row or a chip, not fused under a card. */
   compact?: boolean;
+  /** The holder can't fill the item: a quiet dim, no words. */
+  unfit?: boolean;
   className?: string;
 }
 
 /** The seat's one item as a plate in its rarity, fused under the hero card (chosen 2026-12-01, per user direction). */
-export function SeatPlate({ items, offered = false, onRead, compact = false, className }: Props) {
+export function SeatPlate({ items, offered = false, onRead, compact = false, unfit = false, className }: Props) {
   const item = items[0] ? equipment[items[0]] : undefined;
   const classes = [
     'seat-plate',
@@ -25,6 +27,7 @@ export function SeatPlate({ items, offered = false, onRead, compact = false, cla
     item ? '' : 'is-empty',
     offered ? (item ? 'is-replacing' : 'is-lit') : '',
     item && onRead ? 'is-readable' : '',
+    item && unfit ? 'is-unfit' : '',
     className ?? '',
   ]
     .filter(Boolean)

@@ -1,7 +1,7 @@
-// Which of an item's grants a hero leans on (docs/gear-absorption.md §2 "Fit chips"). Pure: the
-// who-screen passes the hero's current stats and its kit, already resolved for its typing.
+// Which of an item's grants a hero leans on (docs/gear-absorption.md §2 "Fit chips"), and whether its
+// kit can fill an item's trigger (docs/item-triggers.md §3). Pure: callers pass the kit resolved for its typing.
 
-import { statusApplicationsOf, type MoveDefinition, type StatKey, type StatusDefinition, type StatusId } from '../engine/content';
+import { statusApplicationsOf, type ItemTrigger, type MoveDefinition, type StatKey, type StatusDefinition, type StatusId, type TargetMode } from '../engine/content';
 import type { EquipmentDefinition } from './equipment';
 
 export type ItemFitChip = { kind: 'stat'; stat: StatKey; lit: boolean } | { kind: 'force'; statusId: StatusId; lit: boolean };
@@ -48,4 +48,66 @@ export function itemFitChips(
   }
   for (const { statusId } of item.grantsStatusIds ?? []) chips.push({ kind: 'force', statusId, lit: forceFits(statusDefs[statusId], kit) });
   return chips;
+}
+
+type Party = 'enemy' | 'ally' | 'self';
+
+const MODE_REACHES: Record<TargetMode, readonly Party[]> = {
+  singleEnemy: ['enemy'],
+  bothEnemies: ['enemy'],
+  randomEnemy: ['enemy'],
+  allOthers: ['enemy', 'ally'],
+  singleAlly: ['ally', 'self'],
+  bothAllies: ['ally', 'self'],
+  randomAlly: ['ally', 'self'],
+  self: ['self'],
+};
+
+function landsOn(move: MoveDefinition, where: 'moveTarget' | 'self' | 'bothAllies' | 'randomAlly' | 'randomEnemy'): readonly Party[] {
+  if (where === 'moveTarget') return MODE_REACHES[move.target];
+  return where === 'randomEnemy' ? ['enemy'] : where === 'self' ? ['self'] : ['ally', 'self'];
+}
+
+const isSpread = (move: MoveDefinition) => move.target === 'bothEnemies' || move.target === 'allOthers';
+
+/** Can any move of the kit do what fills this trigger? Read off the kit alone, so a passive that applies a status does not count. */
+export function kitFillsTrigger(trigger: ItemTrigger, kit: readonly MoveDefinition[]): boolean {
+  const { condition } = trigger;
+  const wanted = condition.eventFieldEquals ?? {};
+  if (trigger.stepsFrom === 'manaSpent') return kit.some((m) => m.manaCost > 0);
+  if (trigger.spread) return kit.some(isSpread);
+  switch (trigger.hook) {
+    case 'DamageDealt':
+      if (condition.targetsOwner) return true;
+      return kit.some((m) => isHit(m) && (!wanted.category || m.category === wanted.category));
+    case 'StatusApplied':
+      return kit.some((m) =>
+        statusApplicationsOf(m).some((rider) =>
+          trigger.statusIds ? trigger.statusIds.includes(rider.statusId) : rider.statusId === wanted.statusId && (!trigger.bySelf || condition.relativeTo !== 'enemy' || landsOn(m, rider.target).includes('enemy'))
+        )
+      );
+    case 'StatChanged': {
+      const lower = condition.eventFieldNegative !== undefined;
+      return kit.some((m) =>
+        (m.statDeltas ?? []).some(
+          (d) => (lower ? d.stages < 0 : d.stages > 0) && (!wanted.stat || d.stat === wanted.stat) && landsOn(m, m.statDeltaTarget ?? 'moveTarget').includes(condition.relativeTo)
+        )
+      );
+    }
+    case 'Healed':
+      return kit.some((m) => isHeal(m) || !!m.drainPercent);
+    default:
+      return true;
+  }
+}
+
+/**
+ * An item's fit for one hero (docs/item-triggers.md §3): its kit can fill the trigger, and a payoff
+ * that hits swings with a hand the kit already swings. A reactive or stat item always fits.
+ */
+export function activeItemFits(item: EquipmentDefinition, kit: readonly MoveDefinition[], moves: Record<string, MoveDefinition>): boolean {
+  if (!item.active) return true;
+  const payoff = moves[item.active.moveId];
+  const handFits = !payoff || !isHit(payoff) || kit.some((m) => isHit(m) && m.category === payoff.category);
+  return handFits && kitFillsTrigger(item.active.trigger, kit);
 }

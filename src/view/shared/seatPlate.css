@@ -143,3 +143,12 @@
 .seat-plate.is-empty .seat-plate-icon::before {
   content: none;
 }
+
+/* Its holder can't fill it: the sticker greys, wordless (docs/item-triggers.md §3). */
+.seat-plate.is-unfit .seat-plate-icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.seat-plate.is-unfit .seat-plate-name {
+  opacity: 0.6;
+}

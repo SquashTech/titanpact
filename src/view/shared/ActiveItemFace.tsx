@@ -1,5 +1,7 @@
 import type { MoveDefinition } from '../../engine/content';
 import type { EquipmentDefinition } from '../../run/equipment';
+import { itemSourceOf } from '../combat/ItemCharge';
+import { triggerPhrase } from './itemTriggerText';
 import { moves } from '../../data/moves';
 import { ItemMoveRow } from './ItemMoveRow';
 import '../combat/activeItems.css';
@@ -23,7 +25,7 @@ export function activeItemLine(item: EquipmentDefinition): string | null {
   const move = activeMoveOf(item);
   if (!move || !item.active) return null;
   const power = activePowerOf(move);
-  return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), fires on its own after ${item.active.trigger.count} Mana`;
+  return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), fires on its own once the hero ${triggerPhrase(item.active.trigger)}`;
 }
 
 /** What an active item does: its move, as the fight draws it, and the Mana that fills it. */
@@ -32,8 +34,8 @@ export function ActiveItemFace({ item }: { item: EquipmentDefinition }) {
   if (!move || !item.active) return null;
   return (
     <span className="active-item-face">
-      <ItemMoveRow item={{ itemId: item.id, charge: item.active.trigger.count }} move={move} />
-      <span className="active-item-note">Fires on its own once the hero spends {item.active.trigger.count} Mana in a fight.</span>
+      <ItemMoveRow item={itemSourceOf(item)} move={move} />
+      <span className="active-item-note">Fires on its own once the hero {triggerPhrase(item.active.trigger)}.</span>
     </span>
   );
 }

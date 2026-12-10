@@ -1575,6 +1575,13 @@ export function buildBeats(
       }
 
 
+      // A meter filling lands with the action that filled it, so the ring is seen full before it pops.
+      case 'ItemChargeChanged':
+        if (beats.length > 0) beats[beats.length - 1].events.push(e);
+        else carry.push(e);
+        i++;
+        break;
+
       default:
         carry.push(e);
         i++;

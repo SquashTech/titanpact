@@ -1,7 +1,7 @@
 # Item triggers: every item fires on its own
 
 DECIDED in shape 2026-12-09, per user direction, after the full run in `docs/playtest-2026-12-09b.md`.
-Phase 1, the engine, is built (§7). Every number below is first-pass.
+Phases 1 and 2, the engine and the view, are built (§7). Every number below is first-pass.
 
 It replaces the tap of `docs/active-items.md` and the single fill source of `docs/item-charge.md`.
 
@@ -69,8 +69,8 @@ and pairing the right object with the right hero is where careful roster buildin
 fit mark reads the stat as well as the trigger: a sword lights for a hero who swings with Attack, and
 dims for one who doesn't.
 
-**Open:** a hero swapped into a seat inherits the seat's item. If the newcomer can't fill it, the seat
-shows the same dim mark.
+A hero swapped into a seat inherits the seat's item. If the newcomer can't fill it, the seat
+shows the same dim mark (built 2026-12-09).
 
 ## 4. Rarity is cut (per user direction)
 
@@ -137,8 +137,15 @@ target.
    - **Aim:** the last thing the filling events touched, if the payoff can reach it; else the
      payoff's single target is drawn at random. A Mana trigger aims at the move's declared target.
    - A holder benched or knocked out keeps its item full and fires nothing.
-2. **The view:** the pop beat on `ItemFired`, the meter drawn in steps, fit lit on the hand-over
-   screens.
+2. **The view — IN (2026-12-09).** On `ItemFired` the holder's sticker jumps off its figure and
+   flashes while the banner calls the item (an enemy's, hidden the rest of the fight, shows for its
+   beat); the beat holds at least `ITEM_POP_MS` = 700 at every auto-play speed. A meter that counts
+   steps is drawn a segment a step (up to eight), a Mana meter as one arc, and the step that fills
+   it lights in the beat of the action that filled it. Fit (`run/itemFit.ts activeItemFits`): the
+   kit has a move that can do the trigger, AND a hitting payoff swings with a hand the kit swings;
+   on the who-screen an unfit hero's face greys and its row sinks, and on the Roster a seat's
+   sticker greys when its hero can't fill it (§3's open question, answered that way). Item copy
+   names the trigger (`triggerPhrase`: "fires on its own once the hero lands 3 physical hits").
 3. **A new catalog, authored from scratch:** a table to review before any of it goes in, with the
    four lockets folded in as count-1 items.
 4. **Rarity out, tiers in:** the faucets paying the chapter's tier, the plates redrawn.

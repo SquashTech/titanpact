@@ -13,6 +13,8 @@ import { fieldEffects } from '../src/data/fieldEffects';
 import { equipment } from '../src/data/equipment';
 import { finishingBlow, hitsBothFoes, inflicts, landsHit, spendsMana, switchesIn, takesHit } from '../src/data/itemTriggers';
 import { resolveRound } from '../src/engine/combat/resolveRound';
+import { activeItemFits, kitFillsTrigger } from '../src/run/itemFit';
+import { triggerPhrase } from '../src/view/shared/itemTriggerText';
 import type { Action } from '../src/engine/combat/actions';
 import type { ItemTrigger, MoveDefinition } from '../src/engine/content';
 import type { CombatState } from '../src/engine/state';
@@ -213,4 +215,39 @@ test('item triggers: an item hits with the stat its sprite does, whoever holds i
   const brawler = Object.values(heroes).find((h) => h.baseStats.attack > h.baseStats.intelligence)!;
   assert.strictEqual(moveForHero(sword, caster).category, 'physical');
   assert.strictEqual(moveForHero(staff, brawler).category, 'magical');
+});
+
+const fitMove = (over: Partial<MoveDefinition>): MoveDefinition =>
+  ({ id: 'fit', name: 'Fit', type: 'fire', kind: 'damage', category: 'physical', target: 'singleEnemy', manaCost: 10, basePower: 40, ...over }) as MoveDefinition;
+
+test('item fit: a kit that can never fill the trigger does not fit', () => {
+  const magicOnly = [fitMove({ category: 'magical' })];
+  assert.strictEqual(kitFillsTrigger(landsHit('physical', 3), magicOnly), false);
+  assert.strictEqual(kitFillsTrigger(landsHit('magical', 3), magicOnly), true);
+  assert.strictEqual(kitFillsTrigger(spendsMana(60), magicOnly), true);
+  assert.strictEqual(kitFillsTrigger(takesHit(3), magicOnly), true, 'being hit needs nothing of the kit');
+  assert.strictEqual(kitFillsTrigger(hitsBothFoes(2), magicOnly), false);
+  assert.strictEqual(kitFillsTrigger(hitsBothFoes(2), [fitMove({ target: 'bothEnemies' })]), true);
+  const burns = fitMove({ statusApplication: { statusId: 'Burn', target: 'moveTarget' } } as Partial<MoveDefinition>);
+  const selfBurn = fitMove({ statusApplication: { statusId: 'Burn', target: 'self' } } as Partial<MoveDefinition>);
+  assert.strictEqual(kitFillsTrigger(inflicts('Burn', 3), [burns]), true);
+  assert.strictEqual(kitFillsTrigger(inflicts('Burn', 3), [selfBurn]), false, 'a Burn on yourself is not one landed on a foe');
+});
+
+test('item fit: a hitting payoff needs a hand the kit swings', () => {
+  const payoff = fitMove({ id: 'fitPayoff', category: 'physical' });
+  const item = { id: 'fitItem', active: { moveId: 'fitPayoff', trigger: spendsMana(60) } } as unknown as EquipmentDefinition;
+  const pool = { fitPayoff: payoff } as Record<string, MoveDefinition>;
+  assert.strictEqual(activeItemFits(item, [fitMove({ category: 'physical' })], pool), true);
+  assert.strictEqual(activeItemFits(item, [fitMove({ category: 'magical' })], pool), false);
+});
+
+test('item triggers: each trigger reads as what the holder does', () => {
+  assert.strictEqual(triggerPhrase(spendsMana(60)), 'spends 60 Mana');
+  assert.strictEqual(triggerPhrase(landsHit('physical', 3)), 'lands 3 physical hits');
+  assert.strictEqual(triggerPhrase(takesHit(2)), 'is hit twice');
+  assert.strictEqual(triggerPhrase(hitsBothFoes(2)), 'hits both foes twice');
+  assert.strictEqual(triggerPhrase(inflicts('Burn', 3)), 'inflicts Burn 3 times');
+  assert.strictEqual(triggerPhrase(finishingBlow(1)), 'knocks out 1 foe');
+  assert.strictEqual(triggerPhrase(switchesIn(1)), 'switches in once');
 });
