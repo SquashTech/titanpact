@@ -42,6 +42,7 @@ export const TIP_STAGING: Readonly<Record<string, TipStaging>> = {
   'tutorial.yours': { pages: [['.team-row.enemy .combatant-card']] },
   'tutorial.item': { pages: [['.item-ledger-piece', '.item-ledger-rows']] },
   'tutorial.map': { pages: [['.road-stop.is-next']] },
+  library: { pages: [['.book-leaf.is-top']] },
   'howto.status.Conduct': { pages: [null, ['.order-track']] },
   'howto.statuses': { pages: [['.status-badge']] },
   'howto.status.Daze': {},

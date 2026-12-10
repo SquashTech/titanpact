@@ -56,6 +56,12 @@ export const SCREEN_TIPS: Readonly<Record<ScreenTipId, Tip>> = {
     'Each hero holds one. It goes off on its own, free, once that hero does what the card asks. A hero greyed out has no move that does it.',
     'Giving an item to a hero who already holds one replaces it, and the old item is lost.'
   ),
+  library: tip(
+    'library',
+    'The Library',
+    'That was one page. A run is a whole book: draft a team, then fight through five chapters, each ending on a *Guardian*, to the *Last Page*.',
+    'Lose, and the run is over. The next one starts a fresh book, with new heroes to draft.'
+  ),
 };
 
 /**

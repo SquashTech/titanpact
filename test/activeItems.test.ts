@@ -137,6 +137,27 @@ test('item triggers: a finishing blow fills its trigger and the payoff turns on 
   assert.deepStrictEqual(payoffHits.map((e) => e.targetCombatantId), ['b2']);
 });
 
+test('item triggers: a payoff with no foe left standing holds full and fires next round', () => {
+  let state = withItem(fixture(21), 'a1', landsHit('physical', 1));
+  state = {
+    ...state,
+    combatants: {
+      ...state.combatants,
+      b1: { ...state.combatants.b1, currentHp: 1 },
+      b2: { ...state.combatants.b2, currentHp: 0, fainted: true },
+    },
+  };
+  const cleared = resolveRound(state, [cast('a1')], config);
+  assert.ok(cleared.state.combatants.b1.fainted);
+  assert.strictEqual(firedBy(cleared.events, 'a1').length, 0, 'nothing to hit, so it does not fire');
+  assert.ok(!ofType(cleared.events, 'ActionBlocked').some((e) => e.combatantId === 'a1'), 'holding is silent');
+  assert.strictEqual(cleared.state.combatants.a1.item?.filled, 1, 'the fill is kept');
+  const refilled = { ...cleared.state, active: state.active, combatants: { ...cleared.state.combatants, b1: { ...cleared.state.combatants.b1, currentHp: 500, fainted: false } } };
+  const next = resolveRound(refilled, [cast('a2')], config);
+  assert.strictEqual(firedBy(next.events, 'a1').length, 1, 'it fires once a foe stands');
+  assert.strictEqual(next.state.combatants.a1.item?.filled, 0);
+});
+
 test('item triggers: a holder that is knocked out or benched keeps the item full and fires nothing', () => {
   let state = withItem(fixture(12), 'a1', takesHit(1));
   state = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, currentHp: 1 } } };

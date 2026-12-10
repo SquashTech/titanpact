@@ -236,11 +236,13 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     } catch (err) {
       if (err instanceof TargetNoLongerValidError) {
         // Mid-round race (target KO'd by an earlier action): fizzle, no mana spent.
-        events.push({ type: 'ActionBlocked', round, combatantId: action.combatantId, reason: 'noValidTarget' });
+        if (!isItem) events.push({ type: 'ActionBlocked', round, combatantId: action.combatantId, reason: 'noValidTarget' });
         continue;
       }
       throw err;
     }
+    // A payoff with nobody standing to take it holds full, and fires next round.
+    if (isItem && targetIds.length === 0) continue;
 
     let spreadVia: Record<string, string> = {};
 

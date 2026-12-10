@@ -13,6 +13,10 @@ It replaces the tap of `docs/active-items.md` and the single fill source of `doc
   - The meter then empties and starts again.
 - **The payoff aims at what the trigger touched:** the foe that was hit, the partner that was buffed,
   the hero that was healed. A payoff with nothing to aim at picks the way a move's random target does.
+  **A payoff with no one standing to take it holds full and fires next round** (2026-12-10, per user
+  direction): the tutorial's Ember Knife fired into an empty field after the hit that filled it
+  cleared the wave, spending the fill for nothing. Foes only arrive at a round's end, so next round
+  is the first chance.
 - **Firing is a beat of its own:** the item's sticker pops off the card, its name is called, then its
   move lands. This is Pokémon's berry pop, and the reason for the change: the player sees what the item
   did.

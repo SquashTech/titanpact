@@ -36,6 +36,10 @@ to find).
 - **It pays 100 Stardust**, then the player is on the title to start their first run. The forced
   Starfall after it is cut (2026-12-09, per user direction): too early; if it returns, it follows the
   first won run.
+- **The title says what a run is** (2026-12-10, per user direction: the drop to the title read as
+  abrupt). The first arrival after the win, once Blip has cheered the Stardust, a two-page tip lights
+  The Library's leaf: a run is a book of five chapters, each ending on a Guardian, to the Last Page;
+  lose, and the next run starts a fresh book. Once an account (`SCREEN_TIPS.library`).
 - **Nothing teaches after it.** Winning retires the three first-time tips. A run's screens, and a map
   tile's tap preview, carry the rest.
 - **A Recruit stop before the open fight**, where the player picks any base hero: the first real

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { initUiScale } from './uiScale';
 import { allArtUrls, locationArtUrls, prefetchImages, preloadImages } from '../view/shared/preload';
 import { useReloadOnNewBuild } from './useReloadOnNewBuild';
@@ -98,7 +98,7 @@ import { INSTALL_TIP_ID } from '../run/installHint';
 import { LoreScreen } from '../view/run/LoreScreen';
 import { TutorialScreen } from '../view/story/TutorialScreen';
 import { sky, TUTORIAL_STAR } from '../data/sky';
-import { recordScenarioLit } from '../run/sky';
+import { isConstellationLit, recordScenarioLit, skyLightingTipId } from '../run/sky';
 import { generateStarterOptions } from '../run/draft';
 import { encounterPools, libraryRows } from '../run/deck';
 import {
@@ -360,6 +360,18 @@ function screenTipIds(screen: Screen): readonly ScreenTipId[] {
 
 /** Nothing teaches after the tutorial (docs/the-tutorial.md §2): winning it retires every run tip. */
 const TIPS_THE_TUTORIAL_RETIRES: readonly string[] = [FIGHT_BASICS_TIP_ID, 'bench', 'item'];
+
+/** How long the Library tip waits on the title, past Blip's cheer and the Stardust's count. */
+const LIBRARY_TIP_DELAY_MS = 1800;
+
+function Later({ ms, children }: { ms: number; children: ReactNode }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShown(true), ms);
+    return () => window.clearTimeout(timer);
+  }, [ms]);
+  return shown ? <>{children}</> : null;
+}
 
 /** What leaving the tutorial is called. */
 const TUTORIAL_EXIT = 'Back to the Title';
@@ -1679,6 +1691,16 @@ export function App() {
         if (!tip) return null;
         return <TipOverlay key={tip.id} tip={tip} onDone={() => markTipSeen(tip.id)} />;
       })()}
+      {/* What a run is, once the tutorial is won: after Blip's cheer, so the Stardust lands first. */}
+      {screen.kind === 'title' &&
+        launchDone &&
+        isConstellationLit(profile, sky.constellations.firstLight) &&
+        profile.seenTipIds.includes(skyLightingTipId(sky.constellations.firstLight.id)) &&
+        !profile.seenTipIds.includes(SCREEN_TIPS.library.id) && (
+          <Later ms={LIBRARY_TIP_DELAY_MS}>
+            <TipOverlay tip={SCREEN_TIPS.library} onDone={() => markTipSeen(SCREEN_TIPS.library.id)} />
+          </Later>
+        )}
       {/* Last, so it sits over the title (and any tip) while it fades off them. */}
       {!launchDone && <LaunchScreen onReveal={() => setLaunched(true)} onDone={() => setLaunchDone(true)} />}
     </div>

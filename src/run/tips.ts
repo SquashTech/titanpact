@@ -112,7 +112,7 @@ export function unknownIconTokens(text: string): string[] {
  * the list it produces, so the content can be checked against it: an id renamed on one side and not
  * the other is a tip that silently never plays (`test/tips.test.ts`).
  */
-export const SCREEN_TIP_IDS = ['bench', 'item'] as const;
+export const SCREEN_TIP_IDS = ['bench', 'item', 'library'] as const;
 
 export type ScreenTipId = (typeof SCREEN_TIP_IDS)[number];
 
