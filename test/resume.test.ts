@@ -103,7 +103,7 @@ test('resume: every resumable kind round trips, nested chains included', () => {
       next: {
         kind: 'itemWho',
         itemId: item,
-        next: { kind: 'hoard', seed: 3, taken: [1], next: { kind: 'pactSeal' } },
+        next: { kind: 'hoard', seed: 3, chapter: 3, taken: [1], next: { kind: 'pactSeal' } },
       },
   };
   const screens: RunScreen[] = [

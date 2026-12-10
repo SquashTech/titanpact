@@ -114,7 +114,7 @@ export type RunScreen =
   /** What the fight just did to the roster. `taken` is who has already taken a schedule entry this report; `asking` the replace-or-decline still open. */
   | { kind: 'levelUp'; report: readonly HeroLevelUp[]; next: RunScreen; seed: number; taken?: string[]; asking?: LevelUpQuestion }
   /** The Hoard after a Guardian win: a pick of three at the act's top rarities. Not a map node, so no nodeId. */
-  | { kind: 'hoard'; seed: number; next: RunScreen; taken?: number[]; settled?: boolean }
+  | { kind: 'hoard'; seed: number; chapter?: number; next: RunScreen; taken?: number[]; settled?: boolean }
   /** The Eyes have closed: the roster presented as the heroes of the land, then the summary. */
   | { kind: 'champions' }
   | { kind: 'runComplete' }
@@ -463,7 +463,14 @@ function decodeScreen(value: unknown, ctx: Ctx, depth: number): RunScreen {
         ...(raw.asking !== undefined ? { asking: decodeLevelUpQuestion(raw.asking, ctx) } : {}),
       };
     case 'hoard':
-      return { kind, seed: int(raw.seed, 'hoard.seed'), next: next(), ...takenSlots(raw), ...settled(raw) };
+      return {
+        kind,
+        seed: int(raw.seed, 'hoard.seed'),
+        ...(raw.chapter !== undefined ? { chapter: int(raw.chapter, 'hoard.chapter') } : {}),
+        next: next(),
+        ...takenSlots(raw),
+        ...settled(raw),
+      };
     default:
       reject(`screen "${kind}" has no reader`);
   }

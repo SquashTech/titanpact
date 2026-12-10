@@ -92,8 +92,8 @@ export function NodeRewardScreen({ run, onContinue, seed, taken, onTaken }: Prop
   return <ItemCounter run={run} itemIds={itemIds} take={1} title="Treasure" eyebrow="A Forgotten Chest" icon={mapNodeIcon('equipmentReward')} color="#e8b64a" taken={taken} onTaken={onTaken} onContinue={onContinue} />;
 }
 
-/** The Hoard after a Guardian: four pieces at the act's top rarities, two taken. */
-export function HoardScreen({ run, seed, taken, onTaken, onContinue }: Omit<Props, 'nodeType'>) {
-  const [itemIds] = useState(() => rollHoard(run.actNumber, seededRandom(seed, 'hoard'), heldTypes(run, rosterHeroes)));
+/** The Hoard after a Guardian: its own chapter's best tier, read before the run moves on to the next. */
+export function HoardScreen({ run, seed, chapter, taken, onTaken, onContinue }: Omit<Props, 'nodeType'> & { chapter: number }) {
+  const [itemIds] = useState(() => rollHoard(chapter, seededRandom(seed, 'hoard'), heldTypes(run, rosterHeroes)));
   return <ItemCounter run={run} itemIds={itemIds} take={HOARD_TAKE} title="The Hoard" eyebrow="The Guardian's" icon={mapNodeIcon('boss')} color="#d9a441" hoard taken={taken} onTaken={onTaken} onContinue={onContinue} />;
 }

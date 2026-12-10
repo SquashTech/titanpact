@@ -940,7 +940,7 @@ export function App() {
 
     setPlayerRun(next);
 
-    const afterHoard: Screen = hoard ? { kind: 'hoard', seed: randomSeed(), next: afterScreen } : afterScreen;
+    const afterHoard: Screen = hoard ? { kind: 'hoard', seed: randomSeed(), chapter: playerRun.actNumber, next: afterScreen } : afterScreen;
     const afterItem: Screen = dropId ? { kind: 'itemWho', itemId: dropId, next: afterHoard } : afterHoard;
     // A hero fight pays a copy of one hero beaten, the fight's own pay, ahead of everything else it dropped.
     const candidates = mapNodeType === 'skirmish' ? copyCandidates(next, defeatedRoster) : [];
@@ -1561,6 +1561,7 @@ export function App() {
           run={playerRun}
           onContinue={() => setScreen(screen.next)}
           seed={screen.seed}
+          chapter={screen.chapter ?? Math.max(1, playerRun.actNumber - 1)}
           taken={screen.taken ?? []}
           onTaken={(slot, landed) => {
             setPlayerRun(landed);

@@ -33959,9 +33959,16 @@ button.evo-gift-card {
   opacity: 0.8;
 }
 
-/* A fixed slot (the counters, the who-screen): the sentence is a tap away, so the strip keeps its height. */
+/* A fixed slot (the counters, the who-screen) sits on cream: a locket reads like an active item's note. */
+.counter-focus .item-awakening-words strong,
+.counter-focus .item-awakening-glyph {
+  color: #c2410c;
+}
+
 .counter-focus .item-awakening-words span {
-  display: none;
+  font-weight: 700;
+  color: rgba(43, 35, 64, 0.72);
+  opacity: 1;
 }
 
 /* Patrons (PatronNodeScreen.tsx, patronView.tsx): Trust as five quiet pips, a patron's mark in its
