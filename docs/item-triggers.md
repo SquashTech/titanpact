@@ -1,7 +1,7 @@
 # Item triggers: every item fires on its own
 
 DECIDED in shape 2026-12-09, per user direction, after the full run in `docs/playtest-2026-12-09b.md`.
-Phases 1 and 2, the engine and the view, are built (§7). Every number below is first-pass.
+Phases 1–4 are built (§7); phase 5 is measuring by play. Every number below is first-pass.
 
 It replaces the tap of `docs/active-items.md` and the single fill source of `docs/item-charge.md`.
 
@@ -146,7 +146,27 @@ target.
    on the who-screen an unfit hero's face greys and its row sinks, and on the Roster a seat's
    sticker greys when its hero can't fill it (§3's open question, answered that way). Item copy
    names the trigger (`triggerPhrase`: "fires on its own once the hero lands 3 physical hits").
-3. **A new catalog, authored from scratch:** a table to review before any of it goes in, with the
-   four lockets folded in as count-1 items.
-4. **Rarity out, tiers in:** the faucets paying the chapter's tier, the plates redrawn.
+3. **A new catalog — IN (2026-12-09, per user direction: "continue with phases until finish").**
+   The 56 items of `docs/item-catalog.md`, as drafted (`data/itemMoves.ts` rows, `data/itemCatalog.ts`).
+   Two trigger constructors joined: `burnsItself` (Coolant Flask) and `foeFalls` (Grave Scythe, any foe
+   falling, by anyone). Calls made, to review:
+   - **The lockets stay passives.** Heart Locket (Light, Early), Moon Locket (Arcane, Early) and
+     Phoenix Plume (Fire, Late) are typed and tiered but still fire off their passive once a fight, with
+     no meter and no pop. Undying Ember is cut.
+   - **"Heals itself a quarter"** is a heal of power 50 on the heal formula (no move heals by a share
+     of max HP). Coolant Flask's cleanse strips every harmful status, not only the Burn.
+   - **A payoff for "the partner"** with no ally touched goes to the holder's partner, never back to
+     the holder.
+   - **Not every type has a hit for both hands** as drafted: Arcane and Spirit have no Attack hit,
+     Iron, Beast and Stone no Intelligence hit. Every type keeps a charm. A test pins the gaps.
+   - **Enemies take only an item their kit can fill**, else go bare (`rollFittingGear` reads the kit).
+   - Item stickers borrow an old item's sprite where one fits (`equipmentArt.ts BORROWED_ART`), else
+     their object's sprite in their element.
+4. **Rarity out, tiers in — IN (same day).** `EquipmentDefinition.tier`; every faucet rolls
+   `tierWeightsFor(chapter)`: Early only in Chapters 1–2, Early 1 : Mid 2 in Chapter 3, 1 : 2 : 2 in
+   Chapter 4, Mid 1 : Late 2 in Chapter 5. The Hoard pays the chapter's best tier only (Early after
+   the first two Guardians, Mid after the third, Late after that); the Shop prices 2 / 4 / 6 Pages.
+   **The plate is a tier plate** (§4's open question, answered the cheap way): Early, Mid and Late
+   draw in the old Common, Epic and Legendary colours, and every card reads the tier's name. The old
+   family ladder (the Forge, the Trials' Mythics) keeps its rarities.
 5. **Measured by playing.** Use a sim only to find items that never fire or fire every action.

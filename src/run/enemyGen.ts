@@ -13,7 +13,7 @@ import { MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
 import { unsealedIdFor } from '../data/enemies';
 import { spawnPool, type SpawnTier } from '../data/titanspawn';
 import { rollFittingGear } from '../data/equipment';
-import { equipItem, type EquipmentRarity } from './equipment';
+import { equipItem, type DropWeights } from './equipment';
 import {
   MOVE_CAP,
   availableEvolution,
@@ -79,8 +79,8 @@ export interface Encounter {
 
 /** What an enemy arrives holding beyond its level: the seam enemy gear and passives hang on. */
 export interface EnemyLoadout {
-  /** Rarity weights for each item, rolled as a drop is; omitted = bare. */
-  gear?: Record<EquipmentRarity, number>;
+  /** Tier weights for each item, rolled as a drop is; omitted = bare. */
+  gear?: DropWeights;
   /** Items rolled on `gear`, no two of a family; omitted = 1. */
   gearCount?: number;
   /** Granted outright, stacking like a Boon's (RosterEntry.bonusPassiveGrants). */
@@ -120,7 +120,8 @@ function applyLoadout(entry: RosterEntry, hero: HeroLookup[string], loadout: Ene
     const families = new Set<string>();
     for (let i = 0; i < (loadout.gearCount ?? 1); i++) {
       for (let attempt = 0; attempt < 5; attempt++) {
-        const item = rollFittingGear(hero.baseStats, types ?? rosterEntryTypes(hero, entry), loadout.gear, draw.random, true);
+        const kit = entry.unlockedMoveIds.map((id) => moves[id]).filter(Boolean);
+        const item = rollFittingGear(hero.baseStats, types ?? rosterEntryTypes(hero, entry), loadout.gear, draw.random, true, kit);
         if (!item || families.has(item.id)) continue;
         families.add(item.id);
         next = { ...next, equipment: equipItem(next.equipment, item.id) };

@@ -800,8 +800,8 @@ export function formatReport(
     })
     .filter((row) => row.held >= 30)
     .sort((a, b) => b.per - a.per);
-  out.push(`    ${pad('item', 26)}${pad('rarity', 11)}${padStart('fights', 8)}${padStart('fires/f', 9)}`);
-  for (const row of itemRows) out.push(`    ${pad(row.id, 26)}${pad(equipment[row.id]?.rarity ?? '?', 11)}${padStart(String(row.held), 8)}${padStart(num(row.per, 2), 9)}`);
+  out.push(`    ${pad('item', 26)}${pad('tier', 11)}${padStart('fights', 8)}${padStart('fires/f', 9)}`);
+  for (const row of itemRows) out.push(`    ${pad(row.id, 26)}${pad(equipment[row.id]?.tier ?? '?', 11)}${padStart(String(row.held), 8)}${padStart(num(row.per, 2), 9)}`);
   const never = ITEM_CATALOG.filter((item) => !agg.flow[`itemHeld:${item.id}`]).map((item) => item.id);
   out.push(`  catalog items never held in a fight: ${never.length} of ${ITEM_CATALOG.length}${never.length ? ` — ${never.join(", ")}` : ""}`);
 

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { EquipmentDefinition } from '../../run/equipment';
-import { EquipmentIcon, ItemEffectChips, ItemStatTiles, RARITY_COLOR_VARS, RARITY_LABELS } from '../shared/EquipmentBox';
+import { EquipmentIcon, ItemEffectChips, ItemStatTiles, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel } from '../shared/EquipmentBox';
 import { ItemDetailCard } from '../shared/ItemDossier';
 import { useLongPress } from '../shared/MoveTile';
 import { playSfx } from '../../audio/sfx';
@@ -38,7 +38,7 @@ export function EquipChoiceCard({ item, picked, onPick, onInspect, revealDelayMs
         <span className="equip-showcase-body">
           <span className="equip-showcase-title">
             <span className="equip-showcase-name">{item.name}</span>
-            <span className="equip-showcase-tier">{item.familyId ? RARITY_LABELS[item.rarity] : `Unique · ${RARITY_LABELS[item.rarity]}`}</span>
+            <span className="equip-showcase-tier">{item.familyId ? gradeLabel(item) : `Unique · ${gradeLabel(item)}`}</span>
           </span>
           <ItemStatTiles item={item} />
         </span>
@@ -59,7 +59,7 @@ export function EquipChoiceCard({ item, picked, onPick, onInspect, revealDelayMs
       <div className="equip-cache-card-body">
         <div className="equip-cache-card-name">{item.name}</div>
         <div className="equip-cache-card-meta">
-          <span className="equip-cache-card-rarity">{RARITY_LABELS[item.rarity]}</span>
+          <span className="equip-cache-card-rarity">{gradeLabel(item)}</span>
         </div>
         <div className="equip-cache-card-stats">
           <ItemEffectChips item={item} labelled={labelled} />

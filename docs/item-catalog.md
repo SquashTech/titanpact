@@ -1,7 +1,7 @@
 # The item catalog, first draft
 
-A DRAFT for review, 2026-12-09, written to `docs/item-triggers.md`. Nothing here is built or
-priced by play.
+Drafted 2026-12-09 to `docs/item-triggers.md` and BUILT as drafted the same day (its §7 phase 3 lists
+the calls made). Nothing here is priced by play yet.
 
 ## The rules it is written to
 

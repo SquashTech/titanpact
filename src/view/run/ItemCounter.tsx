@@ -7,7 +7,7 @@ import { heldTypes } from '../../run/treasure';
 import { MAX_SEAT_ITEMS } from '../../run/equipment';
 import { anyoneCanReceive, seatItem } from '../../run/runProgress';
 import type { RosterEntry, RunState } from '../../run/state';
-import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS } from '../shared/EquipmentBox';
+import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel } from '../shared/EquipmentBox';
 import { HeroPickCard, HeroPickGrid } from '../shared/HeroPickCard';
 import { useLongPress } from '../shared/MoveTile';
 import { NodeMotes } from '../shared/NodeStage';
@@ -88,7 +88,7 @@ function CounterGood({ itemId, index, picked, gone, isTaken, onPick, onInspect }
         <ItemPiece item={item} />
       </span>
       <span className="loot-name">{item.name}</span>
-      <span className="loot-tier">{RARITY_LABELS[item.rarity]}</span>
+      <span className="loot-tier">{gradeLabel(item)}</span>
     </button>
   );
 }

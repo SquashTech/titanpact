@@ -10,7 +10,7 @@ import { overlayHost } from '../shared/overlayHost';
 import { WoundBar } from '../shared/WoundBar';
 import type { RosterEntry } from '../../run/state';
 import type { MvpColumn, MvpPick } from '../../run/mvp';
-import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS } from '../shared/EquipmentBox';
+import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel } from '../shared/EquipmentBox';
 import { EquipChoiceCard } from '../run/EquipChoiceCard';
 import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -515,7 +515,7 @@ function lootPieces(
       color: RARITY_COLOR_VARS[item.rarity],
       art: <ItemPiece item={item} />,
       label: item.name,
-      sub: RARITY_LABELS[item.rarity],
+      sub: gradeLabel(item),
       onInspect: onInspectItem,
       item,
     });

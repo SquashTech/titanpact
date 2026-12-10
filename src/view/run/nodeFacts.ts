@@ -4,8 +4,8 @@
 // more (2026-10-13, per user direction): the rules live in How to Play, not on the sheet.
 
 import { encountersBeforeRow, type MapNodeType } from '../../run/map';
-import type { EquipmentRarity } from '../../run/equipment';
-import { EQUIPMENT_DROP_CHANCE, LOOT_SOURCE, rarityWeightsFor } from '../../run/equipment';
+import type { ItemTier } from '../../run/equipment';
+import { EQUIPMENT_DROP_CHANCE, tierWeightsFor } from '../../run/equipment';
 import { ENCOUNTER_XP_MULTIPLIER, encounterXpForAct, encounterXpKind } from '../../run/growth';
 import { mentorXpFor } from '../../run/mentor';
 import { HALLWAY_SIZE, championLevel, enemyLevelFor, type EncounterNodeKind } from '../../run/difficulty';
@@ -47,8 +47,8 @@ export interface NodeDossier {
   /** One line, kept only where the figures cannot say what the node does or what it means. */
   about: string | null;
   facts: NodeFact[];
-  /** Rarity odds for a node that hands out an item, already windowed to the act. Null where nothing drops. */
-  odds: Record<EquipmentRarity, number> | null;
+  /** Tier odds for a node that hands out an item, the chapter's. Null where nothing drops. */
+  odds: Record<ItemTier, number> | null;
 }
 
 function range([min, max]: readonly [number, number]): string {
@@ -76,7 +76,7 @@ function spawnFacts(type: 'fight' | 'battle', actNumber: number, row?: number): 
 
 export function nodeDossier(type: MapNodeType, actNumber: number, row?: number): NodeDossier {
   const odds = (kind: EncounterNodeKind | 'standard' | 'cache') =>
-    rarityWeightsFor(actNumber, kind === 'standard' || kind === 'cache' ? kind : LOOT_SOURCE[kind]);
+    kind !== 'standard' && kind !== 'cache' && EQUIPMENT_DROP_CHANCE[kind] === 0 ? null : tierWeightsFor(actNumber);
 
   switch (type) {
     case 'fight':

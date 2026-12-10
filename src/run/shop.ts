@@ -4,7 +4,7 @@
 import { equipment, rollEquipmentDrops } from '../data/equipment';
 import type { HeroDefinition, TypeId } from '../engine/content';
 import { MAX_COPIES } from './copies';
-import { rarityWeightsFor, type EquipmentRarity } from './equipment';
+import { gradeOf, tierWeightsFor, type EquipmentRarity, type ItemTier } from './equipment';
 import { heldTypes } from './treasure';
 import type { PackTheme } from './packs';
 import { heldEntries, rosterFull, type RunState } from './state';
@@ -30,7 +30,7 @@ export const SHOP_HELD_LEAN = 0.5;
 export const COPY_PRICE = 3;
 /** Three copies, a little under three bought singly. */
 export const PACK_PRICE = 7;
-export const ITEM_PRICE: Readonly<Record<EquipmentRarity, number>> = { common: 2, rare: 3, epic: 4, legendary: 6, mythic: 8 };
+export const ITEM_PRICE: Readonly<Record<ItemTier | EquipmentRarity, number>> = { early: 2, mid: 4, late: 6, common: 2, rare: 3, epic: 4, legendary: 6, mythic: 8 };
 
 /** The first reroll of a visit costs 1, each after it one more. */
 export function rerollPrice(rerolls: number): number {
@@ -39,7 +39,10 @@ export function rerollPrice(rerolls: number): number {
 
 export function warePrice(ware: ShopWare): number {
   if (ware.kind === 'copy') return COPY_PRICE;
-  if (ware.kind === 'item') return ITEM_PRICE[equipment[ware.itemId]?.rarity ?? 'common'];
+  if (ware.kind === 'item') {
+    const item = equipment[ware.itemId];
+    return item ? ITEM_PRICE[gradeOf(item)] : ITEM_PRICE.early;
+  }
   return PACK_PRICE;
 }
 
@@ -86,9 +89,9 @@ function rollPack(run: RunState, catalog: Record<string, HeroDefinition>, random
   return { kind: 'typePack', type: pick(types, random) };
 }
 
-/** A fresh shelf: three copies, an item on the act's standard curve, a pack. */
+/** A fresh shelf: three copies, an item on the chapter's tiers, a pack. */
 export function rollShopWares(run: RunState, catalog: Record<string, HeroDefinition>, random: () => number): ShopWare[] {
-  const [item] = rollEquipmentDrops(1, rarityWeightsFor(run.actNumber, 'standard'), random, heldTypes(run, catalog));
+  const [item] = rollEquipmentDrops(1, tierWeightsFor(run.actNumber), random, heldTypes(run, catalog));
   return [...rollCopySlots(run, catalog, random), ...(item ? [{ kind: 'item', itemId: item.id } as const] : []), rollPack(run, catalog, random)];
 }
 

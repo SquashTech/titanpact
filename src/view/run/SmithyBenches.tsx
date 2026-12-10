@@ -8,7 +8,7 @@ import type { ItemRef } from '../../run/runProgress';
 import type { RunState } from '../../run/state';
 import { getTypeAbbr, getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
-import { enchantTypeOf, ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, slotBoxes } from '../shared/EquipmentBox';
+import { enchantTypeOf, ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel, slotBoxes } from '../shared/EquipmentBox';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { HubGlyph } from '../shared/nodeIcons';
 
@@ -94,7 +94,7 @@ export function SmithyBenches({ run, liftFor, pickable, onPick, fresh }: Props) 
                     className={`smithy-socket${fresh === key ? ' is-fresh' : ''}${locked ? ' is-locked' : ''}`}
                     style={{ '--rarity-color': RARITY_COLOR_VARS[item.rarity] } as CSSProperties}
                     data-sfx="ui.select"
-                    title={`${item.name} — ${RARITY_LABELS[item.rarity]}`}
+                    title={`${item.name} — ${gradeLabel(item)}`}
                     disabled={locked}
                     onClick={() => onPick(ref, item)}
                   >
@@ -113,7 +113,7 @@ export function SmithyBenches({ run, liftFor, pickable, onPick, fresh }: Props) 
                     <span className="smithy-socket-tag">
                       <span className="smithy-socket-name">{item.name}</span>
                       <span className="smithy-socket-tier">
-                        {RARITY_LABELS[item.rarity]}
+                        {gradeLabel(item)}
                         {enchantType && <ElementGlyph type={enchantType} className="smithy-socket-bound" />}
                       </span>
                     </span>

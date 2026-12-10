@@ -69,8 +69,13 @@ export function stepsFrom(
 
 /** Where a payoff aims: what the trigger touched, if the payoff's targeting can reach it. */
 function aimFor(state: CombatState, holderId: string, payoff: MoveDefinition | undefined, touched: string | null): string | null {
-  if (!payoff || !touched) return null;
+  if (!payoff) return null;
   const holder = state.combatants[holderId];
+  // A payoff for an ally with no ally touched goes to the partner, not back to the holder.
+  if (payoff.target === 'singleAlly' && (!touched || state.combatants[touched]?.side !== holder.side)) {
+    return state.active[holder.side].find((id): id is string => !!id && id !== holderId && !state.combatants[id].fainted) ?? null;
+  }
+  if (!touched) return null;
   const other = state.combatants[touched];
   if (!other || other.fainted || !state.active[other.side].includes(touched)) return null;
   if (payoff.target === 'singleEnemy') return other.side !== holder.side ? touched : null;

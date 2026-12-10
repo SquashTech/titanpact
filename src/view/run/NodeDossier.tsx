@@ -3,8 +3,9 @@ import { rosterHeroes } from '../../data/content';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { type CSSProperties, type ReactNode } from 'react';
 import type { MapNode } from '../../run/map';
-import type { EquipmentRarity } from '../../run/equipment';
-import { RARITY_ORDER } from '../../run/equipment';
+import type { ItemTier } from '../../run/equipment';
+import { ITEM_TIERS } from '../../run/equipment';
+import { RARITY_FOR_TIER } from '../../data/itemCatalog';
 import { NODE_COLORS } from './mapNodes';
 import { nodeDossier, type NodeFact, type NodeFactGlyph } from './nodeFacts';
 import { HubGlyph, NodeGlyph } from '../shared/nodeIcons';
@@ -13,7 +14,7 @@ import { StatGlyph } from '../shared/statIcons';
 import { TargetFigures } from '../shared/MoveStrip';
 import { SectionGlyph } from '../shared/sectionIcons';
 import { BANNER } from '../shared/relicIcons';
-import { RARITY_COLOR_VARS, RARITY_LABELS } from '../shared/EquipmentBox';
+import { RARITY_COLOR_VARS, TIER_LABELS } from '../shared/EquipmentBox';
 import type { RunState } from '../../run/state';
 import type { TypeId } from '../../engine/content';
 import { rosterEntryTypes } from '../../run/progression';
@@ -83,30 +84,26 @@ export function RewardRow({ fact }: { fact: NodeFact }) {
 }
 
 /**
- * The act's rarity odds as one bar, the tiers in order and each as wide as its weight. A row of
- * five percentages reads as five numbers; a bar reads as "mostly Rare, a sliver of Legendary",
- * which is the question the player has.
+ * The chapter's tier odds as one bar, the tiers in order and each as wide as its weight: "mostly
+ * Mid, some Late" is the question the player has.
  */
-function RarityOdds({ odds }: { odds: Record<EquipmentRarity, number> }) {
-  const live = RARITY_ORDER.filter((rarity) => odds[rarity] > 0);
-  const total = live.reduce((sum, rarity) => sum + odds[rarity], 0);
+function RarityOdds({ odds }: { odds: Record<ItemTier, number> }) {
+  const live = ITEM_TIERS.filter((tier) => odds[tier] > 0);
+  const total = live.reduce((sum, tier) => sum + odds[tier], 0);
   if (total === 0) return null;
-  const share = (rarity: EquipmentRarity) => Math.round((odds[rarity] / total) * 100);
+  const share = (tier: ItemTier) => Math.round((odds[tier] / total) * 100);
+  const color = (tier: ItemTier) => RARITY_COLOR_VARS[RARITY_FOR_TIER[tier]];
   return (
     <div className="node-dossier-odds">
       <div className="node-dossier-odds-bar" aria-hidden="true">
-        {live.map((rarity) => (
-          <span
-            key={rarity}
-            className="node-dossier-odds-seg"
-            style={{ flexGrow: odds[rarity], '--rarity-color': RARITY_COLOR_VARS[rarity] } as CSSProperties}
-          />
+        {live.map((tier) => (
+          <span key={tier} className="node-dossier-odds-seg" style={{ flexGrow: odds[tier], '--rarity-color': color(tier) } as CSSProperties} />
         ))}
       </div>
       <div className="node-dossier-odds-keys">
-        {live.map((rarity) => (
-          <span key={rarity} className="node-dossier-odds-key" style={{ '--rarity-color': RARITY_COLOR_VARS[rarity] } as CSSProperties}>
-            <strong>{share(rarity)}%</strong> {RARITY_LABELS[rarity]}
+        {live.map((tier) => (
+          <span key={tier} className="node-dossier-odds-key" style={{ '--rarity-color': color(tier) } as CSSProperties}>
+            <strong>{share(tier)}%</strong> {TIER_LABELS[tier]}
           </span>
         ))}
       </div>

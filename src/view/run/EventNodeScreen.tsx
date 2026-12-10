@@ -11,7 +11,7 @@ import { passives } from '../../data/passives';
 import type { EventCost, EventOption, EventTone, HeroOutcome, ResolvableOutcome, RunEventDefinition } from '../../data/events';
 import type { HeroDefinition, StatKey } from '../../engine/content';
 import type { EquipmentDefinition } from '../../run/equipment';
-import { rarityWeightsFor } from '../../run/equipment';
+import { tierWeightsFor } from '../../run/equipment';
 import {
   applyEventCost,
   applyCurse,
@@ -103,7 +103,7 @@ interface Rolled {
 function rollContents(outcome: ResolvableOutcome, run: RunState): Rolled {
   if (outcome.kind === 'learnMove') return { moveId: rollEventMove(outcome.pool, moves), loot: [], recruits: [] };
   if (outcome.kind === 'loot') {
-    return { loot: rollEquipmentDrops(outcome.count, rarityWeightsFor(run.actNumber, 'standard')), recruits: [] };
+    return { loot: rollEquipmentDrops(outcome.count, tierWeightsFor(run.actNumber)), recruits: [] };
   }
   if (outcome.kind === 'recruit') {
     const ids = rollRecruits(run, outcome.pool, outcome.count, recruitPool(run, heroes));

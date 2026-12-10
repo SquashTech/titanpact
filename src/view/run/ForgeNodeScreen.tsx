@@ -8,7 +8,7 @@ import { ENCHANTMENT_IDS, ENCHANTMENTS, enchantLabel, ENCHANT_FORCE_BY_RARITY, p
 import { forgeable, forgeItem, forgeTarget, liftTarget, RunProgressError, type ItemRef } from '../../run/runProgress';
 import type { RunState } from '../../run/state';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
-import { enchantTypeOf, ItemEffectChips, ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, RARITY_RGB_VARS } from '../shared/EquipmentBox';
+import { enchantTypeOf, ItemEffectChips, ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel, RARITY_RGB_VARS } from '../shared/EquipmentBox';
 import { ElementGlyph } from '../shared/elementIcons';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { formIdFor } from '../../run/progression';
@@ -201,7 +201,7 @@ function ForgeSheet({
           <span className="smithy-work-title">
             <span className="smithy-work-name">{item.name}</span>
             <span className="smithy-work-rarity">
-              {RARITY_LABELS[item.rarity]}
+              {gradeLabel(item)}
               {heldEnchant ? ` · ${ENCHANTMENTS[heldEnchant]}-bound` : ''}
             </span>
             {hero && entry && (
@@ -225,7 +225,7 @@ function ForgeSheet({
             </header>
             <div className="smithy-lift">
               <span className="smithy-tier-pill" style={{ '--pill-color': RARITY_COLOR_VARS[item.rarity] } as CSSProperties}>
-                {RARITY_LABELS[item.rarity]}
+                {gradeLabel(item)}
               </span>
               <span className="smithy-lift-arrow" aria-hidden="true">
                 ➜

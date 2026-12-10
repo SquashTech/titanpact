@@ -31,7 +31,7 @@ import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../src/run/tr
 import { COPIES_FOR_MASTERY, anyMasteryEligible } from '../../src/run/mastery';
 
 import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
-import { rollFittingGear } from '../../src/data/equipment';
+import { EQUIPMENT_DROP_POOL, rollFittingGear } from '../../src/data/equipment';
 import { RARITY_ORDER, type EquipmentRarity } from '../../src/run/equipment';
 import { rosterEntryTypes } from '../../src/run/progression';
 import { generateMap, type MapNode, type MapNodeType } from '../../src/run/map';
@@ -67,7 +67,7 @@ import { applyEventCost, applyHeroOutcome, applyStatShift, eventRecruitEntry, gr
 import type { EventCost, ResolvableOutcome } from '../../src/data/events';
 import {
   pickWeightedEquipment,
-  rarityWeightsFor,
+  tierWeightsFor,
   EQUIPMENT_DROP_CHANCE,
   LOOT_SOURCE,
   ENCHANTMENT_IDS,
@@ -87,7 +87,7 @@ import { makeRng, pick, randomSeed, sample, withRandom, type Rng } from './rng';
 import { emptyTimeCounts, type ScreenKind, type TimeCounts } from './time';
 import { emptyKnockoutCounts, type KnockoutCounts } from './types';
 
-const EQUIPMENT_POOL = Object.values(equipment);
+const EQUIPMENT_POOL = EQUIPMENT_DROP_POOL;
 // The draft's rows: the Library's, one hero drawn from each (run/draft.ts).
 const DRAFT_ROWS = libraryRows(heroes);
 
@@ -521,7 +521,7 @@ function resolveEncounterNode(
   }
 
   const drop = rng() < EQUIPMENT_DROP_CHANCE[kindKey]
-    ? pickWeightedEquipment(EQUIPMENT_POOL, 1, rarityWeightsFor(workingRun.actNumber, LOOT_SOURCE[kindKey]))[0] ?? null
+    ? pickWeightedEquipment(EQUIPMENT_POOL, 1, tierWeightsFor(workingRun.actNumber))[0] ?? null
     : null;
 
   const downEntering = workingRun.roster.filter((entry) => entry.down).length;
@@ -909,7 +909,7 @@ function resolveEventOutcome(run: RunState, outcome: ResolvableOutcome, cost: Ev
 
   // loot
   let next = paid();
-  const drops = pickWeightedEquipment(EQUIPMENT_POOL, outcome.count, rarityWeightsFor(run.actNumber, 'standard'));
+  const drops = pickWeightedEquipment(EQUIPMENT_POOL, outcome.count, tierWeightsFor(run.actNumber));
   for (const item of drops) next = resolveDrop(next, item.id, record, run.actNumber, 'event');
   return next;
 }

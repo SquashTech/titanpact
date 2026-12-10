@@ -18,6 +18,7 @@ export function triggerPhrase(trigger: ItemTrigger): string {
       if (condition.finishingBlow) return `knocks out ${plural(count, 'foe')}`;
       return `lands ${plural(count, wanted.category ? `${wanted.category} hit` : 'hit')}`;
     case 'StatusApplied':
+      if (trigger.statusIds && condition.subjectRole !== 'source') return `${trigger.statusIds.map(statusName).join(' or ')}s itself ${times(count)}`;
       if (trigger.statusIds) return `applies ${trigger.statusIds.map(statusName).join(' or ')} ${times(count)}`;
       return `inflicts ${statusName(String(wanted.statusId))} ${times(count)}`;
     case 'StatChanged': {
@@ -28,6 +29,8 @@ export function triggerPhrase(trigger: ItemTrigger): string {
     }
     case 'Healed':
       return `heals ${times(count)}`;
+    case 'Fainted':
+      return `sees ${plural(count, 'foe')} fall`;
     case 'SwitchedIn':
       return `switches in ${times(count)}`;
     default:

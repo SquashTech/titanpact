@@ -18,3 +18,5 @@ export const applies = (statusIds: readonly StatusId[], count: number): ItemTrig
 export const takesHit = (count: number): ItemTrigger => ({ hook: 'DamageDealt', condition: { relativeTo: 'enemy', subjectRole: 'source', targetsOwner: true }, count });
 export const switchesIn = (count: number): ItemTrigger => ({ hook: 'SwitchedIn', condition: self, count });
 export const finishingBlow = (count: number): ItemTrigger => ({ hook: 'DamageDealt', condition: { ...dealt, finishingBlow: true }, count });
+export const burnsItself = (count: number): ItemTrigger => ({ hook: 'StatusApplied', condition: self, count, bySelf: true, statusIds: ['Burn'] });
+export const foeFalls = (count: number): ItemTrigger => ({ hook: 'Fainted', condition: { relativeTo: 'enemy' }, count });

@@ -9,7 +9,7 @@ import { statuses } from '../../data/statuses';
 import { STAT_LABELS } from './StatBars';
 import { StatGlyph } from './statIcons';
 import { ElementGlyph } from './elementIcons';
-import { EquipmentIcon, RARITY_COLOR_VARS, RARITY_LABELS, RARITY_RGB_VARS, enchantTypeOf, fmtGrant } from './EquipmentBox';
+import { EquipmentIcon, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel, RARITY_RGB_VARS, enchantTypeOf, fmtGrant } from './EquipmentBox';
 import { PassiveGlyph, PassiveStatChips, passiveColor } from './passiveIcons';
 import { statusGrantText } from './statusFacts';
 import { ResourceGlyph } from './RunGlyph';
@@ -57,7 +57,7 @@ export function ItemDetailCard({ item }: { item: EquipmentDefinition }) {
         <div className="move-detail-titles">
           <div className="move-detail-name">{item.name}</div>
           <div className="move-detail-line">
-            <span style={{ color: rarityColor }}>{RARITY_LABELS[item.rarity]}</span>
+            <span style={{ color: rarityColor }}>{gradeLabel(item)}</span>
             <span className="move-detail-sep">·</span>
             <span>{familyLabel(item)}</span>
             {enchantType && (

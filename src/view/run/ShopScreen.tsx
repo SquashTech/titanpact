@@ -8,7 +8,7 @@ import type { RosterEntry, RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
 import { getTypeColor } from '../combat/typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
-import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS } from '../shared/EquipmentBox';
+import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel } from '../shared/EquipmentBox';
 import { HeroPickCard } from '../shared/HeroPickCard';
 import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { NodeMotes } from '../shared/NodeStage';
@@ -152,7 +152,7 @@ function GoodFace({ ware, onInspect }: { ware: ShopWare; onInspect: (itemId: str
         </span>
         <span className="shop-good-name">{item.name}</span>
         <span className="shop-good-sub" style={{ color: RARITY_COLOR_VARS[item.rarity] }}>
-          {RARITY_LABELS[item.rarity]}
+          {gradeLabel(item)}
         </span>
         <span
           className="shop-good-info"

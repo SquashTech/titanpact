@@ -80,12 +80,16 @@ export function kitFillsTrigger(trigger: ItemTrigger, kit: readonly MoveDefiniti
     case 'DamageDealt':
       if (condition.targetsOwner) return true;
       return kit.some((m) => isHit(m) && (!wanted.category || m.category === wanted.category));
-    case 'StatusApplied':
+    case 'StatusApplied': {
+      // A target-role condition reads where the rider lands: a foe it Burns, or itself.
+      const lands = (m: MoveDefinition, where: Parameters<typeof landsOn>[1]) =>
+        !trigger.bySelf || condition.subjectRole === 'source' || landsOn(m, where).includes(condition.relativeTo);
       return kit.some((m) =>
         statusApplicationsOf(m).some((rider) =>
-          trigger.statusIds ? trigger.statusIds.includes(rider.statusId) : rider.statusId === wanted.statusId && (!trigger.bySelf || condition.relativeTo !== 'enemy' || landsOn(m, rider.target).includes('enemy'))
+          (trigger.statusIds ? trigger.statusIds.includes(rider.statusId) : rider.statusId === wanted.statusId) && lands(m, rider.target)
         )
       );
+    }
     case 'StatChanged': {
       const lower = condition.eventFieldNegative !== undefined;
       return kit.some((m) =>

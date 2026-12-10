@@ -73,7 +73,7 @@ import { equipment, EQUIPMENT_DROP_POOL, rollEquipmentDrops } from '../data/equi
 import {
   equipItem,
   pickWeightedEquipment,
-  rarityWeightsFor,
+  tierWeightsFor,
   EQUIPMENT_DROP_CHANCE,
   LOOT_SOURCE,
   type EquipmentDefinition,
@@ -278,7 +278,7 @@ function createTitanEyesTestRun(): RunState {
   const scaling = { level: MAX_LEVEL, mastery: MASTERY_CAP };
   const four = generateEncounter('fight', seed, heroes, { heroCount: 4, scaling, progression: progressionTable });
   const two = generateEncounter('fight', seed + 1, heroes, { heroCount: 2, scaling, progression: progressionTable, excludeHeroIds: four.run.roster.map((r) => r.heroId) });
-  const weights = rarityWeightsFor(SEAL_ACTS, 'elite');
+  const weights = tierWeightsFor(SEAL_ACTS);
   let run = createRunState();
   for (const entry of [...four.run.roster, ...two.run.roster]) {
     let loadout = entry.equipment;
@@ -328,7 +328,7 @@ type EncounterMapNodeType = 'fight' | 'skirmish' | 'battle' | 'elite' | 'boss' |
 
 function equipmentDropFor(nodeType: EncounterMapNodeType, actNumber: number): EquipmentDefinition | null {
   if (Math.random() >= EQUIPMENT_DROP_CHANCE[nodeType]) return null;
-  const weights = rarityWeightsFor(actNumber, LOOT_SOURCE[nodeType]);
+  const weights = tierWeightsFor(actNumber);
   return rollEquipmentDrops(1, weights)[0] ?? null;
 }
 

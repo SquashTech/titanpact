@@ -2,7 +2,8 @@
 // (16 families × 5 tiers × 14 enchants, docs/equipment.md) stays in the lookup only: an old save's
 // seats and the Trials teambuilder still name its ids.
 
-import type { StatKey, StatLine, TypeId } from '../engine/content';
+import type { MoveDefinition, StatKey, StatLine, TypeId } from '../engine/content';
+import { activeItemFits } from '../run/itemFit';
 import { ITEM_CATALOG } from './itemCatalog';
 import { itemMoves } from './itemMoves';
 import type { EquipmentDefinition, EquipmentFamilyId, EnchantmentId } from '../run/equipment';
@@ -19,6 +20,7 @@ import {
   equipmentIdFor,
   maybeEnchantDrop,
   pickWeightedEquipment,
+  type DropWeights,
   type EquipmentRarity,
 } from '../run/equipment';
 
@@ -178,7 +180,7 @@ export const EQUIPMENT_FAMILY_NOUNS: Readonly<Record<EquipmentFamilyId, string>>
  */
 export function rollEquipmentDrops(
   count: number,
-  weights: Record<EquipmentRarity, number>,
+  weights: DropWeights,
   random: () => number = Math.random,
   fields?: ReadonlySet<string>
 ): EquipmentDefinition[] {
@@ -200,12 +202,17 @@ export function itemFitsHero(item: EquipmentDefinition, baseStats: StatLine): bo
 export function rollFittingGear(
   baseStats: StatLine,
   types: readonly TypeId[],
-  weights: Record<EquipmentRarity, number>,
+  weights: DropWeights,
   random: () => number = Math.random,
-  activeOnly = false
+  activeOnly = false,
+  kit?: readonly MoveDefinition[]
 ): EquipmentDefinition | undefined {
   const pool = EQUIPMENT_DROP_POOL.filter(
-    (item) => (!activeOnly || !!item.active) && itemFitsHero(item, baseStats) && (!item.requiresType || types.includes(item.requiresType))
+    (item) =>
+      (!activeOnly || !!item.active) &&
+      itemFitsHero(item, baseStats) &&
+      (!item.requiresType || types.includes(item.requiresType)) &&
+      (!kit || activeItemFits(item, kit, itemMoves))
   );
   return pickWeightedEquipment(pool, 1, weights, random)[0];
 }

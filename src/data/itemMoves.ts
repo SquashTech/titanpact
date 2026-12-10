@@ -1,18 +1,18 @@
-// The items' payoffs (docs/item-triggers.md): every one a move fired on its own once its holder has
-// spent its charge in Mana, until the trigger catalog replaces them. Power and charge by rarity are
-// first-pass tables; a spread hit costs more to fill. A hit swings with the stat its sprite does: a blade with Attack, a staff with Intelligence.
-// The moves live in no pool: an item is their only source.
+// The item catalog's rows (docs/item-catalog.md, docs/item-triggers.md): every item an object, a
+// trigger, a tier and a payoff move fired on its own once the trigger fills. The object decides
+// the stat a hitting payoff swings with: a blade Attack, a focus Intelligence. The payoff moves
+// live in no pool: an item is their only source.
 
-import type { MoveDefinition, TargetMode, TypeId } from '../engine/content';
-import type { EquipmentFamilyId, EquipmentRarity } from '../run/equipment';
+import type { ItemTrigger, MoveDefinition, StatKey, TargetMode, TypeId } from '../engine/content';
+import type { EquipmentFamilyId, ItemTier } from '../run/equipment';
+import {
+  applies, burnsItself, finishingBlow, foeFalls, heals, hitsBothFoes, inflicts, landsHit, lowersFoe, raisesOwn, spendsMana, switchesIn, takesHit,
+} from './itemTriggers';
 
-export const ITEM_POWER: Record<EquipmentRarity, number> = { common: 60, rare: 80, epic: 100, legendary: 130, mythic: 160 };
-/** Mana the holder spends to fill the item, from empty at every fight's start. */
-export const ITEM_CHARGE: Record<EquipmentRarity, number> = { common: 30, rare: 60, epic: 80, legendary: 100, mythic: 130 };
-/** What a spread hit adds to its rarity's charge. */
-export const SPREAD_CHARGE_MORE = 20;
+/** A hitting payoff's power for a count of 2, by tier; a row may name its own. */
+export const ITEM_POWER: Record<ItemTier, number> = { early: 60, mid: 80, late: 110 };
 
-/** Which stat each sprite hits with. */
+/** Which stat each object hits with. */
 const CATEGORY_BY_KIND: Record<EquipmentFamilyId, MoveDefinition['category']> = {
   dagger: 'physical', sword: 'physical', spear: 'physical', bow: 'physical', greataxe: 'physical',
   boots: 'physical', leathers: 'physical', shield: 'physical', plate: 'physical',
@@ -24,122 +24,107 @@ type Extra = Partial<Omit<MoveDefinition, 'id' | 'name' | 'type' | 'target'>>;
 export interface ActiveItemRow {
   itemId: string;
   name: string;
-  rarity: EquipmentRarity;
+  tier: ItemTier;
   kind: EquipmentFamilyId;
   type: TypeId;
+  trigger: ItemTrigger;
   moveName: string;
   target: TargetMode;
   extra?: Extra;
-  /** Its own charge, off the rarity table. */
-  charge?: number;
 }
 
-const C = 'common', R = 'rare', E = 'epic', L = 'legendary', M = 'mythic';
-const row = (type: TypeId, rarity: EquipmentRarity, itemId: string, name: string, kind: EquipmentFamilyId, moveName: string, target: TargetMode, extra?: Extra): ActiveItemRow =>
-  ({ itemId, name, rarity, kind, type, moveName, target, extra });
+const E = 'early', M = 'mid', L = 'late';
+const row = (type: TypeId, tier: ItemTier, itemId: string, name: string, kind: EquipmentFamilyId, trigger: ItemTrigger, moveName: string, target: TargetMode, extra?: Extra): ActiveItemRow =>
+  ({ itemId, name, tier, kind, type, trigger, moveName, target, extra });
 
-const burn = (chance?: number) => ({ statusApplication: { statusId: 'Burn', target: 'moveTarget' as const, ...(chance ? { chance } : {}) } });
-const bleed = (chance?: number) => ({ statusApplication: { statusId: 'Bleed', target: 'moveTarget' as const, ...(chance ? { chance } : {}) } });
-const freeze = (chance: number) => ({ statusApplication: { statusId: 'Freeze', target: 'moveTarget' as const, chance } });
-const daze = (chance?: number) => ({ statusApplication: { statusId: 'Daze', target: 'moveTarget' as const, ...(chance ? { chance } : {}) } });
+const rider = (statusId: string, chance?: number) => ({ statusId, target: 'moveTarget' as const, ...(chance ? { chance } : {}) });
+const burn = (chance?: number) => ({ statusApplication: rider('Burn', chance) });
+const bleed = { statusApplication: rider('Bleed') };
+const conduct = { statusApplication: rider('Conduct') };
+const daze = (chance?: number) => ({ statusApplication: rider('Daze', chance) });
 const poison = { statusApplication: { statusId: 'Poison', magnitude: 10, duration: 3, target: 'moveTarget' as const } };
-const down = (stat: 'attack' | 'defense' | 'wisdom' | 'speed') => ({ statDeltas: [{ stat, stages: -1 }] });
+const down = (stat: StatKey, stages = 1) => ({ statDeltas: [{ stat, stages: -stages }] });
+const power = (basePower: number) => ({ basePower });
 const shield = (magnitude: number) => ({ kind: 'buff' as const, statusApplication: { statusId: 'Shield', magnitude, target: 'moveTarget' as const } });
+const raise = (stat: StatKey, stages = 1) => ({ kind: 'buff' as const, statDeltas: [{ stat, stages }] });
+const hex = (stat: StatKey, stages: number) => ({ kind: 'buff' as const, ...down(stat, stages) });
 const heal = (healPower: number) => ({ kind: 'heal' as const, healPower });
+const renewBoth = { kind: 'buff' as const, statusApplication: rider('Renew') };
 
 export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   // --- Fire ---
-  row('Fire', C, 'emberKnife', 'Ember Knife', 'dagger', 'Cinder Slash', 'singleEnemy', burn(0.3)),
-  row('Fire', R, 'flameBrand', 'Flame Brand', 'sword', 'Searing Cut', 'singleEnemy', burn()),
-  row('Fire', E, 'ashenBrazier', 'Ashen Brazier', 'orb', 'Firestorm', 'bothEnemies', burn(0.3)),
-  row('Fire', L, 'sunfireStaff', 'Sunfire Staff', 'staff', 'Solar Flare', 'singleEnemy', { fieldEffectApplication: 'scorchedLand' }),
+  row('Fire', E, 'emberKnife', 'Ember Knife', 'dagger', landsHit('physical', 2), 'Cinder Slash', 'singleEnemy', burn()),
+  row('Fire', E, 'tinderWand', 'Tinder Wand', 'wand', inflicts('Burn', 2), 'Flare', 'singleEnemy'),
+  row('Fire', M, 'ashenBrazier', 'Ashen Brazier', 'orb', hitsBothFoes(1), 'Firestorm', 'bothEnemies', { ...power(50), ...burn(0.3) }),
   // --- Water ---
-  row('Water', C, 'tideShell', 'Tide Shell', 'shield', 'Tide Guard', 'bothAllies', shield(30)),
-  row('Water', R, 'harpoon', 'Harpoon', 'spear', 'Riptide Lance', 'singleEnemy', down('speed')),
-  row('Water', E, 'rainChime', 'Rain Chime', 'wand', 'Rain Hymn', 'bothAllies', { ...heal(50), fieldEffectApplication: 'downpour' }),
-  row('Water', M, 'maelstromOrb', 'Maelstrom Orb', 'orb', 'Whirlpool Surge', 'bothEnemies', down('speed')),
+  row('Water', E, 'tideRing', 'Tide Ring', 'ring', heals(2), 'Tide Blessing', 'bothAllies', renewBoth),
+  row('Water', E, 'coralSpear', 'Coral Spear', 'spear', landsHit('physical', 2), 'Riptide', 'singleEnemy', down('speed')),
+  row('Water', M, 'tidecallerStaff', 'Tidecaller Staff', 'staff', spendsMana(60), 'Tidal Surge', 'bothEnemies', power(55)),
+  row('Water', L, 'abyssalPearl', 'Abyssal Pearl', 'ring', takesHit(3), 'Pearl Ward', 'self', shield(60)),
   // --- Frost ---
-  row('Frost', C, 'icicleShiv', 'Icicle Shiv', 'dagger', 'Ice Shard', 'singleEnemy', { priority: 1 }),
-  row('Frost', R, 'rimebow', 'Rimebow', 'bow', 'Frost Arrow', 'singleEnemy', freeze(0.2)),
-  row('Frost', E, 'glacierShield', 'Glacier Shield', 'shield', 'Glacier Wall', 'singleAlly', {
+  row('Frost', E, 'rimeDagger', 'Rime Dagger', 'dagger', landsHit('physical', 2), 'Frostbite', 'singleEnemy', down('speed')),
+  row('Frost', E, 'snowglobe', 'Snowglobe', 'orb', inflicts('Freeze', 1), 'Shatter', 'singleEnemy'),
+  row('Frost', M, 'glacierPlate', 'Glacier Plate', 'plate', takesHit(2), 'Ice Shell', 'self', {
     kind: 'buff',
-    statusApplication: [
-      { statusId: 'Shield', magnitude: 70, target: 'moveTarget' },
-      { statusId: 'IceShell', target: 'moveTarget' },
-    ],
+    statusApplication: [{ statusId: 'Shield', magnitude: 50, target: 'moveTarget' }, rider('IceShell')],
   }),
-  row('Frost', L, 'winterCrown', 'Winter Crown', 'crest', 'Blizzard', 'bothEnemies', freeze(0.2)),
+  row('Frost', L, 'wintersCrown', "Winter's Crown", 'crest', inflicts('Freeze', 2), 'Absolute', 'singleEnemy'),
   // --- Storm ---
-  row('Storm', C, 'sparkWand', 'Spark Wand', 'wand', 'Static Snap', 'singleEnemy', daze(0.3)),
-  row('Storm', R, 'thunderBoots', 'Thunder Boots', 'boots', 'Thunderstep', 'singleEnemy', { statDeltas: [{ stat: 'speed', stages: 1 }], statDeltaTarget: 'self' }),
-  row('Storm', E, 'lightningRod', 'Lightning Rod', 'staff', 'Chain Lightning', 'bothEnemies'),
-  row('Storm', M, 'skyHammer', 'Sky Hammer', 'greataxe', "Heaven's Hammer", 'singleEnemy', daze()),
+  row('Storm', E, 'sparkWand', 'Spark Wand', 'wand', inflicts('Conduct', 2), 'Static Snap', 'singleEnemy'),
+  row('Storm', E, 'galeBoots', 'Gale Boots', 'boots', switchesIn(1), 'Tailwind', 'singleAlly', raise('speed')),
+  row('Storm', M, 'thunderSpear', 'Thunder Spear', 'spear', landsHit('physical', 2), 'Bolt Thrust', 'singleEnemy', conduct),
+  row('Storm', L, 'skyHammer', 'Sky Hammer', 'greataxe', landsHit('physical', 3), 'Skybreaker', 'singleEnemy', power(120)),
   // --- Stone ---
-  row('Stone', C, 'sling', 'Sling', 'bow', 'Rock Throw', 'singleEnemy'),
-  row('Stone', R, 'bastionShield', 'Bastion Shield', 'shield', 'Bastion', 'bothAllies', shield(45)),
-  row('Stone', E, 'tremorTotem', 'Tremor Totem', 'crest', 'Earthquake', 'bothEnemies'),
-  row('Stone', L, 'mountainPlate', 'Mountain Plate', 'plate', 'Avalanche', 'singleEnemy', down('defense')),
+  row('Stone', E, 'pebbleSling', 'Pebble Sling', 'bow', hitsBothFoes(1), 'Rockslide', 'bothEnemies', power(40)),
+  row('Stone', E, 'bedrockBuckler', 'Bedrock Buckler', 'shield', applies(['Shield', 'Provoke'], 1), 'Bedrock Ward', 'singleAlly', shield(25)),
+  row('Stone', M, 'quarryMaul', 'Quarry Maul', 'greataxe', takesHit(2), 'Rebound', 'singleEnemy'),
+  row('Stone', L, 'mountainHeart', 'Mountain Heart', 'ring', raisesOwn('defense', 2), "Mountain's Heart", 'bothAllies', shield(60)),
   // --- Nature ---
-  row('Nature', C, 'thornWhip', 'Thorn Whip', 'wand', 'Thorn Lash', 'singleEnemy', poison),
-  row('Nature', R, 'seedOfSpring', 'Seed of Spring', 'orb', 'Bloom', 'bothAllies', {
-    kind: 'buff',
-    statusApplication: { statusId: 'Renew', target: 'moveTarget' },
-    fieldEffectApplication: 'verdantEarth',
-  }),
-  row('Nature', E, 'briarSpear', 'Briar Spear', 'spear', 'Bramble Spear', 'singleEnemy', bleed(0.5)),
-  row('Nature', M, 'worldrootStaff', 'Worldroot Staff', 'staff', 'Wrath of the Wild', 'bothEnemies', poison),
+  row('Nature', E, 'thornwhip', 'Thornwhip', 'spear', inflicts('Poison', 2), 'Thornlash', 'singleEnemy', poison),
+  row('Nature', E, 'seedPouch', 'Seed Pouch', 'ring', applies(['Renew'], 2), 'Bloom', 'singleAlly', heal(40)),
+  row('Nature', M, 'verdantStaff', 'Verdant Staff', 'staff', heals(2), 'Verdant Lash', 'singleEnemy'),
+  row('Nature', L, 'worldroot', 'Worldroot', 'ring', applies(['Renew'], 3), 'Worldroot', 'bothAllies', { ...renewBoth, fieldEffectApplication: 'verdantEarth' }),
   // --- Light ---
-  row('Light', C, 'dawnbell', 'Dawnbell', 'crest', 'Morning Chime', 'singleAlly', heal(40)),
-  row('Light', R, 'sunblade', 'Sunblade', 'sword', 'Dawn Strike', 'singleEnemy'),
-  row('Light', E, 'radiantAegis', 'Radiant Aegis', 'shield', 'Sanctify', 'bothAllies', { ...heal(50), fieldEffectApplication: 'sanctuary' }),
-  row('Light', L, 'haloOfJudgement', 'Halo of Judgement', 'crest', 'Judgement', 'bothEnemies'),
+  row('Light', E, 'dawnBlade', 'Dawn Blade', 'sword', landsHit('physical', 2), 'Radiant Cut', 'singleEnemy', daze(0.3)),
+  row('Light', M, 'haloStaff', 'Halo Staff', 'staff', inflicts('Daze', 1), 'Sunlance', 'singleEnemy'),
+  row('Light', L, 'sunfireCrown', 'Sunfire Crown', 'crest', heals(3), 'Solar Flare', 'bothEnemies', power(75)),
   // --- Shadow ---
-  row('Shadow', C, 'nightKnife', 'Night Knife', 'dagger', 'Backstab', 'singleEnemy', { critChance: 0.3 }),
-  row('Shadow', R, 'shadowCloak', 'Shadow Cloak', 'leathers', 'Gloom Strike', 'singleEnemy', down('attack')),
-  row('Shadow', E, 'voidOrb', 'Void Orb', 'orb', 'Umbral Wave', 'bothEnemies'),
-  row('Shadow', M, 'duskreaverScythe', 'Duskreaver Scythe', 'greataxe', 'Reap', 'singleEnemy', { drainPercent: 0.5 }),
+  row('Shadow', E, 'nightKnife', 'Night Knife', 'dagger', inflicts('Bleed', 2), 'Cutthroat', 'singleEnemy'),
+  row('Shadow', E, 'hexDoll', 'Hex Doll', 'ring', lowersFoe(2), 'Hex', 'singleEnemy', hex('defense', 2)),
+  row('Shadow', M, 'umbralOrb', 'Umbral Orb', 'orb', landsHit('magical', 2), 'Umbral Beam', 'singleEnemy', poison),
+  row('Shadow', L, 'eclipseBlade', 'Eclipse Blade', 'sword', finishingBlow(1), 'Eclipse', 'singleEnemy'),
   // --- Arcane ---
-  row('Arcane', C, 'runeWand', 'Rune Wand', 'wand', 'Arcane Bolt', 'singleEnemy'),
-  row('Arcane', R, 'manaPrism', 'Mana Prism', 'orb', 'Mana Font', 'bothAllies', { kind: 'buff', manaGrant: 30 }),
-  row('Arcane', E, 'spellblade', 'Spellblade', 'sword', 'Runic Cleave', 'bothEnemies'),
-  row('Arcane', L, 'archonsStaff', "Archon's Staff", 'staff', 'Astral Lance', 'singleEnemy', { fieldEffectApplication: 'surgingMagic' }),
+  row('Arcane', E, 'manaPrism', 'Mana Prism', 'orb', spendsMana(50), 'Arcane Bolt', 'singleEnemy'),
+  row('Arcane', M, 'runedTome', 'Runed Tome', 'tome', raisesOwn('intelligence', 1), 'Arc Pulse', 'bothEnemies', power(55)),
+  row('Arcane', L, 'archonsStaff', "Archon's Staff", 'staff', spendsMana(100), 'Archon Blast', 'singleEnemy', power(120)),
   // --- Mind ---
-  row('Mind', C, 'focusCrystal', 'Focus Crystal', 'orb', 'Mind Spike', 'singleEnemy'),
-  row('Mind', R, 'mesmerRing', 'Mesmer Ring', 'ring', 'Bewilder', 'singleEnemy', { kind: 'buff', ...daze(), ...down('speed') }),
-  row('Mind', E, 'psiBlade', 'Psi Blade', 'sword', 'Psyblade', 'singleEnemy', down('wisdom')),
-  row('Mind', M, 'crownOfThought', 'Crown of Thought', 'crest', 'Mind Crush', 'bothEnemies', daze(0.3)),
+  row('Mind', E, 'focusRing', 'Focus Ring', 'wand', lowersFoe(2, 'wisdom'), 'Psyshock', 'singleEnemy'),
+  row('Mind', E, 'mesmerPendulum', 'Mesmer Pendulum', 'ring', lowersFoe(1), 'Mesmerise', 'singleEnemy', { kind: 'buff', ...daze() }),
+  row('Mind', M, 'psiBlade', 'Psi Blade', 'sword', landsHit('physical', 2), 'Mind Cleave', 'singleEnemy', down('wisdom')),
+  row('Mind', L, 'crownOfThought', 'Crown of Thought', 'crest', landsHit('magical', 3), 'Psychokinesis', 'singleEnemy', power(120)),
   // --- Spirit ---
-  row('Spirit', C, 'spiritLantern', 'Spirit Lantern', 'ring', 'Wisp', 'singleEnemy', { statusApplication: { statusId: 'Haunt', target: 'moveTarget' } }),
-  row('Spirit', R, 'graveBell', 'Grave Bell', 'crest', 'Soul Toll', 'bothEnemies'),
-  row('Spirit', E, 'ghostRobe', 'Ghost Robe', 'robe', 'Soul Mend', 'singleAlly', { ...heal(70), cleanses: true }),
-  row('Spirit', L, 'wraithBlade', 'Wraith Blade', 'sword', 'Soul Rend', 'singleEnemy', { drainPercent: 0.3 }),
+  row('Spirit', E, 'ghostLantern', 'Ghost Lantern', 'orb', inflicts('Haunt', 1), 'Lantern Light', 'singleEnemy'),
+  row('Spirit', E, 'spiritBell', 'Spirit Bell', 'ring', switchesIn(1), 'Toll', 'singleAlly', raise('speed')),
+  row('Spirit', M, 'graveScythe', 'Grave Scythe', 'greataxe', foeFalls(1), 'Reap', 'self', heal(50)),
+  row('Spirit', L, 'wraithVeil', 'Wraith Veil', 'robe', takesHit(3), 'Wraith Veil', 'self', { kind: 'buff', statusApplication: rider('Barrier') }),
   // --- Iron ---
-  row('Iron', C, 'ironSword', 'Iron Sword', 'sword', 'Iron Cut', 'singleEnemy'),
-  row('Iron', R, 'towerShield', 'Tower Shield', 'shield', 'Iron Wall', 'bothAllies', shield(40)),
-  row('Iron', E, 'magnetCore', 'Magnet Core', 'orb', 'Shrapnel Storm', 'bothEnemies'),
-  row('Iron', M, 'worldbreaker', 'Worldbreaker', 'greataxe', 'Worldbreaker', 'singleEnemy', down('defense')),
+  row('Iron', E, 'ironGauntlet', 'Iron Gauntlet', 'greataxe', raisesOwn('attack', 1), 'Iron Fist', 'singleEnemy'),
+  row('Iron', E, 'kiteShield', 'Kite Shield', 'shield', takesHit(2), 'Brace', 'self', shield(30)),
+  row('Iron', M, 'rendingAxe', 'Rending Axe', 'greataxe', lowersFoe(1, 'defense'), 'Rend', 'singleEnemy'),
+  row('Iron', L, 'juggernautPlate', 'Juggernaut Plate', 'plate', raisesOwn('defense', 2), 'Juggernaut', 'self', raise('attack', 2)),
   // --- Mech ---
-  row('Mech', C, 'boltCaster', 'Bolt Caster', 'bow', 'Rivet Shot', 'singleEnemy'),
-  row('Mech', R, 'repairKit', 'Repair Kit', 'leathers', 'Patch Up', 'singleAlly', heal(60)),
-  row('Mech', E, 'teslaCoil', 'Tesla Coil', 'orb', 'Arc Discharge', 'bothEnemies'),
-  row('Mech', L, 'drillLance', 'Drill Lance', 'spear', 'Piercing Drill', 'singleEnemy', down('defense')),
+  row('Mech', E, 'cogWrench', 'Cog Wrench', 'sword', hitsBothFoes(1), 'Cog Spin', 'bothEnemies', power(40)),
+  row('Mech', E, 'coolantFlask', 'Coolant Flask', 'ring', burnsItself(1), 'Coolant', 'self', { ...heal(30), cleanses: true }),
+  row('Mech', M, 'teslaCoil', 'Tesla Coil', 'orb', inflicts('Conduct', 2), 'Overload', 'singleEnemy'),
+  row('Mech', L, 'railCannon', 'Rail Cannon', 'bow', spendsMana(80), 'Railgun', 'singleEnemy', power(120)),
   // --- Beast ---
-  row('Beast', C, 'wolfFang', 'Wolf Fang', 'dagger', 'Fang', 'singleEnemy', bleed(0.3)),
-  row('Beast', R, 'warHorn', 'War Horn', 'crest', 'Howl', 'bothAllies', { kind: 'buff', statDeltas: [{ stat: 'attack', stages: 1 }, { stat: 'intelligence', stages: 1 }] }),
-  row('Beast', E, 'bearClaws', 'Bear Claws', 'greataxe', 'Maul', 'singleEnemy', bleed()),
-  row('Beast', M, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', 'Blood Moon Rite', 'bothEnemies', { fieldEffectApplication: 'bloodMoon' }),
+  row('Beast', E, 'wolfFang', 'Wolf Fang', 'dagger', landsHit('physical', 2), 'Fang', 'singleEnemy', bleed),
+  row('Beast', E, 'warDrum', 'War Drum', 'crest', raisesOwn('attack', 1), 'War Beat', 'singleAlly', raise('attack')),
+  row('Beast', M, 'huntersBow', "Hunter's Bow", 'bow', inflicts('Bleed', 2), 'Piercing Shot', 'singleEnemy'),
+  row('Beast', L, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', finishingBlow(1), 'Blood Moon Rite', 'self', { ...heal(50), fieldEffectApplication: 'bloodMoon' }),
 ];
 
-const SPREAD: readonly TargetMode[] = ['bothEnemies', 'allOthers'];
-
 export const itemMoveIdFor = (itemId: string) => `item${itemId[0].toUpperCase()}${itemId.slice(1)}`;
-
-/** The row's own charge if it names one, else its rarity's, a spread hit more. */
-export function chargeFor(row: ActiveItemRow): number {
-  if (row.charge !== undefined) return row.charge;
-  const kind = row.extra?.kind ?? 'damage';
-  return ITEM_CHARGE[row.rarity] + (kind === 'damage' && SPREAD.includes(row.target) ? SPREAD_CHARGE_MORE : 0);
-}
 
 function moveFor(row: ActiveItemRow): MoveDefinition {
   const kind = row.extra?.kind ?? 'damage';
@@ -149,7 +134,7 @@ function moveFor(row: ActiveItemRow): MoveDefinition {
     type: row.type,
     category: CATEGORY_BY_KIND[row.kind],
     kind,
-    ...(kind === 'damage' ? { basePower: ITEM_POWER[row.rarity] } : {}),
+    ...(kind === 'damage' ? { basePower: ITEM_POWER[row.tier] } : {}),
     manaCost: 0,
     priority: 0,
     target: row.target,

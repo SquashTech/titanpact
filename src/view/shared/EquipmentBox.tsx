@@ -1,6 +1,6 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import type { StatKey } from '../../engine/content';
-import type { EquipmentDefinition, EquipmentLoadout, EquipmentRarity } from '../../run/equipment';
+import type { EquipmentDefinition, EquipmentLoadout, EquipmentRarity, ItemTier } from '../../run/equipment';
 import { ENCHANTMENTS, RARITY_ORDER, parseEquipmentId } from '../../run/equipment';
 import { STAT_COLORS, StatGlyph, STAT_LABELS } from './StatBars';
 import { STAT_FULL_LABELS } from './relicStacks';
@@ -64,6 +64,11 @@ export const RARITY_LABELS: Record<EquipmentRarity, string> = {
   mythic: 'Mythic',
 };
 
+export const TIER_LABELS: Record<ItemTier, string> = { early: 'Early', mid: 'Mid', late: 'Late' };
+
+/** A catalog item reads its tier, a ladder piece its rarity. */
+export const gradeLabel = (item: EquipmentDefinition): string => (item.tier ? TIER_LABELS[item.tier] : gradeLabel(item));
+
 export function fmtGrant(amount: number): string {
   return amount > 0 ? `+${amount}` : `${amount}`;
 }
@@ -116,7 +121,7 @@ export function itemSummaryLine(item: EquipmentDefinition): string {
   );
   const active = activeItemLine(item);
   const parts = [...(active ? [active] : []), ...stats, ...granted, ...forces];
-  return `${item.name} — ${RARITY_LABELS[item.rarity]}${parts.length > 0 ? `, ${parts.join(', ')}` : ''}`;
+  return `${item.name} — ${gradeLabel(item)}${parts.length > 0 ? `, ${parts.join(', ')}` : ''}`;
 }
 
 interface ItemBoxProps {
@@ -422,7 +427,7 @@ export function ItemReadout({ item }: { item: EquipmentDefinition }) {
       <div className="item-readout-head">
         <EquipmentIcon item={item} className="item-readout-icon" />
         <span className="item-readout-name">{item.name}</span>
-        <span className="item-readout-rarity">{RARITY_LABELS[item.rarity]}</span>
+        <span className="item-readout-rarity">{gradeLabel(item)}</span>
       </div>
       {grants.length > 0 && (
         <div className="detail-modifier-list">

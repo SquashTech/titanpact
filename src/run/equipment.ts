@@ -12,6 +12,11 @@ export type EquipmentRarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic
 
 export const RARITY_ORDER: readonly EquipmentRarity[] = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 
+/** A catalog item's tier, as a move's (docs/item-triggers.md §4): its payoff's power and the chapters it can drop in. */
+export type ItemTier = 'early' | 'mid' | 'late';
+
+export const ITEM_TIERS: readonly ItemTier[] = ['early', 'mid', 'late'];
+
 export interface EquipmentDefinition {
   id: string;
   name: string;
@@ -30,6 +35,8 @@ export interface EquipmentDefinition {
   requiresType?: TypeId;
   /** A move fired once its meter fills (docs/active-items.md). */
   active?: ActiveItem;
+  /** A catalog item's tier; absent on the old family ladder. */
+  tier?: ItemTier;
 }
 
 // --- Families, tiers and enchantments (docs/equipment.md) ---
@@ -434,6 +441,34 @@ export function rarityWeightsFor(actNumber: number, source: LootSource = 'standa
   return out;
 }
 
+/** Odds keyed by a catalog item's tier or a ladder item's rarity, whichever it has. */
+export type DropWeights = Readonly<Partial<Record<ItemTier | EquipmentRarity, number>>>;
+
+export const gradeOf = (item: EquipmentDefinition): ItemTier | EquipmentRarity => item.tier ?? item.rarity;
+
+/**
+ * The tiers each chapter's faucets pay (docs/item-triggers.md §4): Early from Chapter 1, Mid from
+ * Chapter 3, Late from Chapter 4, Early gone by the last. Never ahead of the chapter, whatever the source.
+ */
+export const TIER_WEIGHTS_BY_CHAPTER: readonly Record<ItemTier, number>[] = [
+  { early: 1, mid: 0, late: 0 }, // index 0 — unused
+  { early: 1, mid: 0, late: 0 },
+  { early: 1, mid: 0, late: 0 },
+  { early: 1, mid: 2, late: 0 },
+  { early: 1, mid: 2, late: 2 },
+  { early: 0, mid: 1, late: 2 },
+];
+
+export function tierWeightsFor(chapter: number): Record<ItemTier, number> {
+  return TIER_WEIGHTS_BY_CHAPTER[clamp(chapter, 1, TIER_WEIGHTS_BY_CHAPTER.length - 1)];
+}
+
+/** The best tier a chapter pays: the Hoard's whole offer. */
+export function bestTierFor(chapter: number): ItemTier {
+  const weights = tierWeightsFor(chapter);
+  return [...ITEM_TIERS].reverse().find((tier) => weights[tier] > 0) ?? 'early';
+}
+
 /** Act-1 standard odds — the default, so an un-threaded call site is conservative. */
 export const RARITY_DROP_WEIGHTS: Record<EquipmentRarity, number> = rarityWeightsFor(1, 'standard');
 
@@ -446,15 +481,16 @@ export const RARITY_DROP_WEIGHTS: Record<EquipmentRarity, number> = rarityWeight
 export function pickWeightedEquipment(
   pool: readonly EquipmentDefinition[],
   count: number,
-  weights: Record<EquipmentRarity, number> = RARITY_DROP_WEIGHTS,
+  weights: DropWeights = RARITY_DROP_WEIGHTS,
   random: () => number = Math.random
 ): EquipmentDefinition[] {
-  const eligible = pool.filter((item) => weights[item.rarity] > 0);
+  const w = (item: EquipmentDefinition) => weights[gradeOf(item)] ?? 0;
+  const eligible = pool.filter((item) => w(item) > 0);
   const remaining = eligible.length > 0 ? eligible : [...pool];
   const picked: EquipmentDefinition[] = [];
-  const held: Partial<Record<EquipmentRarity, number>> = {};
-  for (const item of remaining) held[item.rarity] = (held[item.rarity] ?? 0) + 1;
-  const weightOf = (item: EquipmentDefinition) => weights[item.rarity] / (held[item.rarity] ?? 1);
+  const held: Partial<Record<string, number>> = {};
+  for (const item of remaining) held[gradeOf(item)] = (held[gradeOf(item)] ?? 0) + 1;
+  const weightOf = (item: EquipmentDefinition) => w(item) / (held[gradeOf(item)] ?? 1);
   while (picked.length < Math.min(count, remaining.length)) {
     const total = remaining.reduce((sum, item) => sum + weightOf(item), 0);
     let roll = random() * total;

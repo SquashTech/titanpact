@@ -5,7 +5,7 @@
 import type { SpawnTier } from '../data/titanspawn';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, levelAfterEncounters, type GrowthGrade } from './growth';
 import { masteryForAct } from './mastery';
-import { LOOT_SOURCE, rarityWeightsFor } from './equipment';
+import { tierWeightsFor } from './equipment';
 import type { EnemyLoadout } from './enemyGen';
 
 /**
@@ -196,11 +196,11 @@ export function hallwayTiersFor(actNumber: number): readonly SpawnTier[] {
 
 /**
  * What an enemy holds (docs/active-items.md §4): the Guardian's champion one item from Act 2 and the
- * Herald one; nothing else holds any. Rolled on the node's own rarity curve, fitted to its holder.
+ * Herald one; nothing else holds any. Rolled on the chapter's tiers, fitted to its holder.
  */
 export const CHAMPION_ITEM_FROM_ACT = 2;
 
 export function championLoadoutFor(kind: 'boss' | 'finale', actNumber: number): EnemyLoadout | undefined {
   if (kind === 'boss' && clampAct(actNumber) < CHAMPION_ITEM_FROM_ACT) return undefined;
-  return { gear: rarityWeightsFor(actNumber, LOOT_SOURCE[kind]), gearCount: 1 };
+  return { gear: tierWeightsFor(actNumber), gearCount: 1 };
 }

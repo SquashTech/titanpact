@@ -200,17 +200,26 @@ test('item triggers: every fight places the seat\'s item empty, a full one left 
   assert.strictEqual(fight(recordWounds(armed, state, 'A', heroes)).combatants['A:cinderKnight'].item?.filled, 0);
 });
 
-test('item triggers: until the new catalog, every item fills from Mana, a rarer one no cheaper', () => {
-  const { ITEM_CHARGE } = require('../src/data/itemMoves') as typeof import('../src/data/itemMoves');
-  const order = ['common', 'rare', 'epic', 'legendary', 'mythic'] as const;
-  for (let i = 1; i < order.length; i++) assert.ok(ITEM_CHARGE[order[i]] >= ITEM_CHARGE[order[i - 1]]);
-  for (const item of Object.values(equipment)) if (item.active) assert.ok(item.active.trigger.count > 0 && item.active.trigger.stepsFrom === 'manaSpent', item.id);
+test('item triggers: no catalog item is dead — some hero of its type can fill it and swing its payoff', () => {
+  const { learnableMoves } = require('../src/run/warbands') as typeof import('../src/run/warbands');
+  const { progressionTable } = require('../src/data/progression') as typeof import('../src/data/progression');
+  const { moveForHero } = require('../src/engine/state') as typeof import('../src/engine/state');
+  const { ITEM_CATALOG } = require('../src/data/itemCatalog') as typeof import('../src/data/itemCatalog');
+  for (const item of ITEM_CATALOG) {
+    if (!item.active) continue;
+    const holders = Object.values(heroes).filter((hero) => hero.types.includes(item.requiresType!));
+    const fits = holders.filter((hero) => {
+      const kit = [...learnableMoves(hero.id, hero, progressionTable)].filter((id) => moves[id]).map((id) => moveForHero(moves[id], hero));
+      return activeItemFits(item, kit, moves);
+    });
+    assert.ok(fits.length > 0, `${item.id}: no ${item.requiresType} hero can use it`);
+  }
 });
 
 test('item triggers: an item hits with the stat its sprite does, whoever holds it', () => {
   const { moveForHero } = require('../src/engine/state') as typeof import('../src/engine/state');
-  const sword = moves[equipment.ironSword.active!.moveId];
-  const staff = moves[equipment.lightningRod.active!.moveId];
+  const sword = moves[equipment.emberKnife.active!.moveId];
+  const staff = moves[equipment.tidecallerStaff.active!.moveId];
   const caster = Object.values(heroes).find((h) => h.baseStats.intelligence > h.baseStats.attack)!;
   const brawler = Object.values(heroes).find((h) => h.baseStats.attack > h.baseStats.intelligence)!;
   assert.strictEqual(moveForHero(sword, caster).category, 'physical');

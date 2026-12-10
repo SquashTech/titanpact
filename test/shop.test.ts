@@ -60,11 +60,11 @@ test('shop: a copy is a held hero below the cap or a new hero of a fielded type,
   assert.ok(heldSeen, 'the held hero turns up');
 });
 
-test('shop: prices — a copy, a pack, an item by rarity, and a reroll that climbs', () => {
+test('shop: prices — a copy, a pack, an item by tier, and a reroll that climbs', () => {
   assert.strictEqual(warePrice({ kind: 'copy', heroId: 'valor' }), COPY_PRICE);
   assert.strictEqual(warePrice({ kind: 'bookmark' }), PACK_PRICE);
-  const item = Object.values(equipment).find((e) => e.rarity === 'epic')!;
-  assert.strictEqual(warePrice({ kind: 'item', itemId: item.id }), ITEM_PRICE.epic);
+  const item = Object.values(equipment).find((e) => e.tier === 'mid')!;
+  assert.strictEqual(warePrice({ kind: 'item', itemId: item.id }), ITEM_PRICE.mid);
   assert.deepStrictEqual([0, 1, 2, 3].map(rerollPrice), [1, 2, 3, 4]);
 });
 

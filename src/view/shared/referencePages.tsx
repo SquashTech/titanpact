@@ -3,12 +3,13 @@ import { TYPES, typeChart } from '../../data/typechart';
 import { equipment, EQUIPMENT_DROP_POOL } from '../../data/equipment';
 import type { TypeId } from '../../engine/content';
 import type { EquipmentDefinition, EquipmentRarity } from '../../run/equipment';
-import { RARITY_ORDER } from '../../run/equipment';
+import { ITEM_TIERS } from '../../run/equipment';
+import { RARITY_FOR_TIER } from '../../data/itemCatalog';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { ElementGlyph } from './elementIcons';
 import { TypeBadge } from './TypeBadge';
 import { TypeWheel } from './TypeWheel';
-import { EquipmentIcon, ItemEffectChips, RARITY_COLOR_VARS, RARITY_LABELS } from './EquipmentBox';
+import { EquipmentIcon, ItemEffectChips, RARITY_COLOR_VARS, TIER_LABELS } from './EquipmentBox';
 import { ItemDetailOverlay } from './ItemDossier';
 import { ManualBook } from './ManualPages';
 
@@ -93,11 +94,11 @@ export function TypeDial() {
   );
 }
 
-// Rarity, then authoring order — items are uncategorised, so the tier is the only grouping left,
-// and the page is laid out as one shelf per tier.
-const EQUIPMENT_SHELVES = RARITY_ORDER.map((rarity) => ({
-  rarity,
-  items: EQUIPMENT_DROP_POOL.filter((item) => item.rarity === rarity),
+// Tier, then authoring order: one shelf per tier.
+const EQUIPMENT_SHELVES = ITEM_TIERS.map((tier) => ({
+  rarity: RARITY_FOR_TIER[tier],
+  label: TIER_LABELS[tier],
+  items: EQUIPMENT_DROP_POOL.filter((item) => item.tier === tier),
 })).filter((shelf) => shelf.items.length > 0);
 
 /**
@@ -126,11 +127,11 @@ function ItemRow({ item, onInspect }: { item: EquipmentDefinition; onInspect: ()
   );
 }
 
-function EquipmentShelf({ rarity, items, onInspect }: { rarity: EquipmentRarity; items: EquipmentDefinition[]; onInspect: (id: string) => void }) {
+function EquipmentShelf({ rarity, label, items, onInspect }: { rarity: EquipmentRarity; label: string; items: EquipmentDefinition[]; onInspect: (id: string) => void }) {
   return (
     <>
       <div className="tab-subhead compendium-shelf-head" style={{ '--rarity-color': RARITY_COLOR_VARS[rarity] } as CSSProperties}>
-        {RARITY_LABELS[rarity]}
+        {label}
       </div>
       <div className="compendium-shelf">
         {items.map((item) => (
@@ -147,7 +148,7 @@ export function EquipmentCatalog() {
   return (
     <>
       {EQUIPMENT_SHELVES.map((shelf) => (
-        <EquipmentShelf key={shelf.rarity} rarity={shelf.rarity} items={shelf.items} onInspect={setInspectItemId} />
+        <EquipmentShelf key={shelf.rarity} rarity={shelf.rarity} label={shelf.label} items={shelf.items} onInspect={setInspectItemId} />
       ))}
       <ItemDetailOverlay item={inspectItemId ? equipment[inspectItemId] : null} onClose={() => setInspectItemId(null)} />
     </>

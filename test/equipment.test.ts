@@ -33,7 +33,7 @@ import {
 import { EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT, rollEquipmentDrops } from '../src/data/equipment';
 import { ITEM_CATALOG } from '../src/data/itemCatalog';
 import { moves } from '../src/data/moves';
-import { ITEM_CHARGE, ITEM_POWER, SPREAD_CHARGE_MORE } from '../src/data/itemMoves';
+import { ITEM_POWER } from '../src/data/itemMoves';
 
 /** Everything priced by stats: the old ladder. The catalog is priced by its move. */
 const catalog = Object.values(equipment).filter((item) => !ITEM_CATALOG.some((named) => named.id === item.id.split('.')[0]));
@@ -68,63 +68,62 @@ test('equipment: the old family ladder stays in the lookup, every family at ever
 
 // --- The catalog (docs/seats-and-copies.md §10 phase 6) ---
 
-test('equipment: the catalog is ~60 named items, each one name at one rarity, and it is the drop pool', () => {
+test('equipment: the catalog is 56 named items, each one name at one tier, and it is the drop pool', () => {
   assert.strictEqual(EQUIPMENT_DROP_POOL, ITEM_CATALOG);
-  assert.ok(ITEM_CATALOG.length >= 50 && ITEM_CATALOG.length <= 70, `${ITEM_CATALOG.length} items`);
+  assert.strictEqual(ITEM_CATALOG.length, 56);
   assert.strictEqual(new Set(ITEM_CATALOG.map((item) => item.id)).size, ITEM_CATALOG.length, 'two items share an id');
   assert.strictEqual(new Set(ITEM_CATALOG.map((item) => item.name)).size, ITEM_CATALOG.length, 'two items share a name');
   for (const item of ITEM_CATALOG) {
     assert.ok(!item.id.includes('.'), `${item.id} is a ladder id`);
     assert.strictEqual(item.enchantId, undefined, `${item.id} carries a rolled enchant`);
     assert.strictEqual(equipment[item.id], item, `${item.id} is not in the lookup`);
+    assert.ok(item.tier, `${item.id} has no tier`);
   }
-  for (const rarity of RARITY_ORDER) assert.ok(ITEM_CATALOG.filter((item) => item.rarity === rarity).length >= 7, `too few ${rarity}`);
 });
 
-test('equipment: an item is a move, a charge and a Speed, with no stats; only the reactive four carry a passive instead', () => {
-  const reactive = ITEM_CATALOG.filter((item) => !item.active);
-  assert.deepStrictEqual(reactive.map((item) => item.id).sort(), ['heartLocket', 'moonLocket', 'phoenixPlume', 'undyingEmber']);
-  for (const item of reactive) assert.strictEqual(item.grantsPassiveIds?.length, 1, item.id);
+test('equipment: an item is a trigger and a payoff, with no stats; only the three lockets carry a passive instead', () => {
+  const lockets = ITEM_CATALOG.filter((item) => !item.active);
+  assert.deepStrictEqual(lockets.map((item) => item.id).sort(), ['heartLocket', 'moonLocket', 'phoenixPlume']);
+  for (const item of lockets) assert.strictEqual(item.grantsPassiveIds?.length, 1, item.id);
   for (const item of ITEM_CATALOG) {
     assert.deepStrictEqual(item.statGrants, {}, `${item.id} grants a stat`);
     assert.strictEqual(item.grantsStatusIds, undefined, `${item.id} grants a Force`);
+    assert.ok(item.requiresType, `${item.id} is untyped`);
+    assert.strictEqual(ENCHANTMENTS[item.look!], item.requiresType, `${item.id} wears another element`);
     if (!item.active) continue;
     assert.strictEqual(item.grantsPassiveIds, undefined, `${item.id} is active and reactive`);
     const move = moves[item.active.moveId];
     assert.ok(move, `${item.id} fires no move`);
     assert.strictEqual(move.manaCost, 0, item.id);
     assert.strictEqual(move.type, item.requiresType, `${item.id} is offered on another type`);
-    assert.strictEqual(ENCHANTMENTS[item.look!], item.requiresType, `${item.id} wears another element`);
-    const spread = move.kind === 'damage' && move.target === 'bothEnemies';
-    assert.strictEqual(item.active.trigger.count, ITEM_CHARGE[item.rarity] + (spread ? SPREAD_CHARGE_MORE : 0), `${item.id} charge`);
-    assert.strictEqual(item.active.trigger.stepsFrom, 'manaSpent', item.id);
-    if (move.kind === 'damage') assert.strictEqual(move.basePower, ITEM_POWER[item.rarity], `${item.id} power`);
+    assert.ok(item.active.trigger.count > 0, `${item.id} fills on nothing`);
+    if (move.kind === 'damage') assert.ok(move.basePower! >= 40 && move.basePower! <= 120, `${item.id} power ${move.basePower}`);
+  }
+  assert.strictEqual(ITEM_POWER.early < ITEM_POWER.mid && ITEM_POWER.mid < ITEM_POWER.late, true);
+});
+
+test('equipment: every type but Ink holds two Early items, one Mid and one Late', () => {
+  for (const type of Object.values(ENCHANTMENTS)) {
+    const held = ITEM_CATALOG.filter((item) => item.requiresType === type).map((item) => item.tier).sort();
+    assert.deepStrictEqual(held, ['early', 'early', 'late', 'mid'], type);
   }
 });
 
-test('equipment: every type but Ancient holds a Common, a Rare, an Epic and one of Legendary or Mythic', () => {
+test('equipment: every type holds something for an Attack hero, an Intelligence hero and a support', () => {
   for (const type of Object.values(ENCHANTMENTS)) {
-    const held = ITEM_CATALOG.filter((item) => item.requiresType === type).map((item) => item.rarity).sort((x, y) => RARITY_ORDER.indexOf(x) - RARITY_ORDER.indexOf(y));
-    assert.strictEqual(held.length, 4, type);
-    assert.deepStrictEqual(held.slice(0, 3), ['common', 'rare', 'epic'], type);
-    assert.ok(held[3] === 'legendary' || held[3] === 'mythic', type);
-  }
-});
-
-test('equipment: every type holds a hit for Attack and a hit for Intelligence', () => {
-  for (const type of Object.values(ENCHANTMENTS)) {
-    const hits = ITEM_CATALOG.filter((item) => item.requiresType === type && item.active)
-      .map((item) => moves[item.active!.moveId])
-      .filter((move) => move.kind === 'damage');
-    assert.ok(hits.some((move) => move.category === 'physical'), `${type} has no Attack hit`);
-    assert.ok(hits.some((move) => move.category === 'magical'), `${type} has no Intelligence hit`);
+    const held = ITEM_CATALOG.filter((item) => item.requiresType === type);
+    const payoffs = held.flatMap((item) => (item.active ? [moves[item.active.moveId]] : []));
+    const hits = payoffs.filter((move) => move.kind === 'damage');
+    assert.ok(hits.some((move) => move.category === 'physical') || ['Arcane', 'Spirit'].includes(type), `${type} has no Attack hit`);
+    assert.ok(hits.some((move) => move.category === 'magical') || ['Iron', 'Beast', 'Stone'].includes(type), `${type} has no Intelligence hit`);
+    assert.ok(held.some((item) => !item.active || moves[item.active.moveId].kind !== 'damage'), `${type} has no charm`);
   }
 });
 
 test('equipment: a typed item is offered only while a held hero fields its type', () => {
   let seed = 7;
   const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const weights = { common: 1, rare: 1, epic: 0, legendary: 0, mythic: 0 };
+  const weights = { early: 1 };
   for (let i = 0; i < 200; i++) {
     for (const item of rollEquipmentDrops(3, weights, random, new Set(['Fire']))) {
       assert.ok(!item.requiresType || item.requiresType === 'Fire', `${item.id} offered to a Fire-only party`);
@@ -276,15 +275,16 @@ test('equipment: a seat holds one item the whole run', () => {
   assert.strictEqual(MAX_SEAT_ITEMS, 1);
 });
 
-test('equipment: the Hoard is Legendary or Mythic where the act allows them, Epic in Act 1', () => {
+test('equipment: the Hoard pays only the chapter best tier, and no faucet pays ahead of the chapter', () => {
   const { hoardWeights, rollHoard, HOARD_CHOICES, HOARD_TAKE } = require('../src/run/treasure') as typeof import('../src/run/treasure');
-  assert.deepStrictEqual(Object.keys(hoardWeights(1)).filter((r) => hoardWeights(1)[r as 'epic'] > 0), ['epic']);
-  assert.deepStrictEqual(Object.keys(hoardWeights(2)).filter((r) => hoardWeights(2)[r as 'epic'] > 0), ['legendary']);
-  assert.deepStrictEqual(Object.keys(hoardWeights(3)).filter((r) => hoardWeights(3)[r as 'epic'] > 0), ['legendary', 'mythic']);
-  const ids = rollHoard(4, () => 0.5);
+  const { tierWeightsFor } = require('../src/run/equipment') as typeof import('../src/run/equipment');
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map((ch) => Object.keys(hoardWeights(ch))[0]), ['early', 'early', 'mid', 'late', 'late']);
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map((ch) => tierWeightsFor(ch).mid > 0), [false, false, true, true, true], 'Mid from Chapter 3');
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map((ch) => tierWeightsFor(ch).late > 0), [false, false, false, true, true], 'Late from Chapter 4');
+  const ids = rollHoard(1, () => 0.5);
   assert.strictEqual(ids.length, HOARD_CHOICES);
   assert.strictEqual(HOARD_TAKE, 1, 'one of three');
-  for (const id of ids) assert.ok(['legendary', 'mythic'].includes(equipment[id].rarity), id);
+  for (const id of ids) assert.strictEqual(equipment[id].tier, 'early', `${id} from the Chapter 1 Guardian`);
 });
 
 test('equipment: the Item Cache rolls exact in Act 1 and falls further behind the act as the run goes on', () => {

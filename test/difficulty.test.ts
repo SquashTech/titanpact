@@ -181,7 +181,7 @@ test('difficulty: a spawn levels off its line\'s grades, and has no progression 
 });
 
 test('difficulty: a loadout hands every enemy its item and passives', () => {
-  const loadout = { gear: { common: 1, rare: 0, epic: 0, legendary: 0, mythic: 0 }, passiveIds: ['bloodthirst'] } as const;
+  const loadout = { gear: { early: 1, mid: 1, late: 1 }, passiveIds: ['bloodthirst'] } as const;
   const { run } = generateEncounter('elite', 5, heroes, { scaling: encounterScaling('elite', 3), loadout });
   for (const entry of run.roster) {
     assert.strictEqual(entry.equipment.length, 1, `${entry.heroId} should hold one item`);
@@ -196,17 +196,18 @@ test('difficulty: a loadout hands every enemy its item and passives', () => {
 
 test('difficulty: an enemy wears gear that FITS it, and a contract keeps that piece (docs/gear-absorption.md §7)', () => {
   // The item suits the offensive stat the hero swings with, and a typed item is a type it fields.
-  assert.ok(itemFitsHero(equipment.ironSword, heroes.cinderKnight.baseStats), 'a physical hero fits a Sword');
-  assert.ok(!itemFitsHero(equipment.lightningRod, heroes.cinderKnight.baseStats), 'and not a Staff');
-  assert.ok(itemFitsHero(equipment.tideShell, heroes.cinderKnight.baseStats), 'a piece that is not a hit fits anyone');
+  assert.ok(itemFitsHero(equipment.emberKnife, heroes.cinderKnight.baseStats), 'a physical hero fits a Knife');
+  assert.ok(!itemFitsHero(equipment.tinderWand, heroes.cinderKnight.baseStats), 'and not a Wand');
+  assert.ok(itemFitsHero(equipment.tideRing, heroes.cinderKnight.baseStats), 'a piece that is not a hit fits anyone');
 
-  const loadout = { gear: { common: 0, rare: 1, epic: 0, legendary: 0, mythic: 0 } } as const;
+  const loadout = { gear: { early: 1, mid: 1 } } as const;
   for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const { run } = generateEncounter('elite', seed, heroes, { scaling: encounterScaling('elite', 4), loadout });
     for (const entry of run.roster) {
       const hero = heroes[entry.heroId];
       const item = equipment[entry.equipment[0]];
-      assert.ok(item?.active, `${entry.heroId} holds no active item`);
+      if (!item) continue; // a kit that fills no item of its types goes bare
+      assert.ok(item.active, `${entry.heroId} holds no active item`);
       assert.ok(itemFitsHero(item, hero.baseStats), `${entry.heroId} wears a ${item.name}`);
       if (item.requiresType) assert.ok(hero.types.includes(item.requiresType), `${entry.heroId} wears an off-type ${item.name}`);
     }
@@ -214,7 +215,7 @@ test('difficulty: an enemy wears gear that FITS it, and a contract keeps that pi
   let seed = 3;
   const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 200; i++) {
-    const item = rollFittingGear(heroes.cinderKnight.baseStats, heroes.cinderKnight.types, { common: 1, rare: 1, epic: 0, legendary: 0, mythic: 0 }, random)!;
+    const item = rollFittingGear(heroes.cinderKnight.baseStats, heroes.cinderKnight.types, { early: 1, mid: 1 }, random)!;
     assert.ok(!item.requiresType || heroes.cinderKnight.types.includes(item.requiresType), item.name);
   }
 });
