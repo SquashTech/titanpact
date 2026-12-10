@@ -491,7 +491,8 @@ export function pickWeightedEquipment(
   const held: Partial<Record<string, number>> = {};
   for (const item of remaining) held[gradeOf(item)] = (held[gradeOf(item)] ?? 0) + 1;
   const weightOf = (item: EquipmentDefinition) => w(item) / (held[gradeOf(item)] ?? 1);
-  while (picked.length < Math.min(count, remaining.length)) {
+  const wanted = Math.min(count, remaining.length);
+  while (picked.length < wanted) {
     const total = remaining.reduce((sum, item) => sum + weightOf(item), 0);
     let roll = random() * total;
     let index = remaining.length - 1;

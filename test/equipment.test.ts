@@ -297,3 +297,9 @@ test('equipment: the Item Cache rolls exact in Act 1 and falls further behind th
     assert.ok(lag >= lootTierFor(act - 1, 'standard') - lootTierFor(act - 1, 'cache'), 'the lag never shrinks');
   }
 });
+
+test('equipment: a roll of three from a pool of four hands over three', () => {
+  let seed = 5;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 50; i++) assert.strictEqual(rollEquipmentDrops(3, { early: 1 }, random, new Set(['Mech', 'Beast'])).length, 3);
+});
