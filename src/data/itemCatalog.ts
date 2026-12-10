@@ -1,11 +1,12 @@
-// The item catalog (docs/active-items.md phase 4): an item is a move, a Spark cost and a Speed
-// (data/itemMoves.ts), typed, and offered only while a held hero fields its type. The reactive
+// The item catalog (docs/active-items.md phase 4): an item is a payoff move and a trigger
+// (data/itemMoves.ts, data/itemTriggers.ts), typed, and offered only while a held hero fields its type. The reactive
 // exceptions fire on their own and carry a passive instead. No item grants a stat. `kind` is the
 // sprite it draws with; `look` tints it to its element.
 
 import type { EquipmentDefinition, EnchantmentId, EquipmentRarity } from '../run/equipment';
 import { ENCHANTMENTS } from '../run/equipment';
-import { ACTIVE_ITEM_ROWS, itemMoveIdFor, speedFor, chargeFor } from './itemMoves';
+import { ACTIVE_ITEM_ROWS, itemMoveIdFor, chargeFor } from './itemMoves';
+import { spendsMana } from './itemTriggers';
 
 const LOOK_FOR_TYPE = Object.fromEntries(Object.entries(ENCHANTMENTS).map(([look, type]) => [type, look])) as Record<string, EnchantmentId>;
 
@@ -17,12 +18,7 @@ const actives: EquipmentDefinition[] = ACTIVE_ITEM_ROWS.map((row) => ({
   statGrants: {},
   look: LOOK_FOR_TYPE[row.type],
   requiresType: row.type,
-  active: {
-    moveId: itemMoveIdFor(row.itemId),
-    charge: chargeFor(row),
-    speed: speedFor(row),
-    ...(row.extra?.priority ? { priority: row.extra.priority } : {}),
-  },
+  active: { moveId: itemMoveIdFor(row.itemId), trigger: spendsMana(chargeFor(row)) },
 }));
 
 const reactive = (id: string, name: string, rarity: EquipmentRarity, kind: EquipmentDefinition['familyId'], passiveId: string): EquipmentDefinition =>

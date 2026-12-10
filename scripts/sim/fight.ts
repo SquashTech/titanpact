@@ -20,7 +20,7 @@ import { resolveRound } from '../../src/engine/combat/resolveRound';
 import { applyForcedReplacement, replacementCandidates } from '../../src/engine/combat/switching';
 import { resolveBattleStartEntries, resolvePassiveReactions } from '../../src/engine/combat/passiveEngine';
 import { buildCombatState, rosterIdOfCombatant } from '../../src/run/buildCombatState';
-import { pickAiAction, pickAiItemAction, type AiContext } from '../../src/run/ai';
+import { pickAiAction, type AiContext } from '../../src/run/ai';
 import { canSwitchOut, hasAffordableMoveInFight, isLockedIn } from '../../src/engine/state';
 import { relicTeamStatModifiers } from '../../src/run/relics';
 import { relicTeamPassiveGrants } from '../../src/run/passives';
@@ -580,15 +580,9 @@ export function simulateFight(input: FightInput): FightOutcome {
       else if (action.kind === 'switch') playerSwitches += 1;
     }
 
-    // Both sides fire a full item by the enemy's rule; a hero switching out holds its own.
-    const switching = new Set(actions.filter((a) => a.kind === 'switch').map((a) => a.combatantId));
-    const items = [...playerActive.map((id) => [id, playerCtx] as const), ...aiActive.map((id) => [id, aiCtx] as const)].flatMap(([id, ctx]) => {
-      const item = switching.has(id) ? null : pickAiItemAction(state, id, ctx);
-      return item ? [item] : [];
-    });
-    const result = resolveRound(state, [...actions, ...items], config);
+    const result = resolveRound(state, actions, config);
     for (const e of result.events) {
-      if (e.type !== 'ItemUsed') continue;
+      if (e.type !== 'ItemFired') continue;
       const mine = state.combatants[e.combatantId]?.side === PLAYER_SIDE;
       itemsFired[mine ? 'player' : 'enemy'] += 1;
       if (mine) itemFiresById[e.itemId] = (itemFiresById[e.itemId] ?? 0) + 1;

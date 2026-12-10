@@ -509,12 +509,11 @@ function decodeCombat(value: unknown, ctx: Ctx, fight: Extract<RunScreen, { kind
     if (placed && !playerIds.has(combatantIdFor('A', entry.rosterId))) reject(`combat.state has no combatant for "${entry.rosterId}"`);
   }
   const board = JSON.parse(JSON.stringify(state)) as CombatState;
-  // A fight saved while items had uses resumes with them empty, on the charge rule (docs/item-charge.md).
+  // A fight saved before items fired on their own resumes with the item empty, on its trigger (docs/item-triggers.md).
   for (const c of Object.values(board.combatants)) {
-    if (!c.item || typeof c.item.charge === 'number') continue;
+    if (!c.item || c.item.trigger) continue;
     const active = equipment[c.item.itemId]?.active;
-    const { uses: _uses, usesLeft: _left, ...rest } = c.item as typeof c.item & { uses?: number; usesLeft?: number };
-    c.item = active ? { ...rest, charge: active.charge, filled: 0 } : undefined;
+    c.item = active ? { itemId: c.item.itemId, ...active, filled: 0 } : undefined;
   }
   return {
     state: board,

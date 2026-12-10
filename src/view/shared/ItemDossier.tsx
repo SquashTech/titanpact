@@ -70,7 +70,7 @@ export function ItemDetailCard({ item }: { item: EquipmentDefinition }) {
       </div>
 
       {item.active && moves[item.active.moveId] && (
-        <MoveDetailCard move={moves[item.active.moveId]} item={{ itemId: item.id, charge: item.active.charge, speed: item.active.speed }} />
+        <MoveDetailCard move={moves[item.active.moveId]} item={{ itemId: item.id, charge: item.active.trigger.count }} />
       )}
 
       {grants.length > 0 && (

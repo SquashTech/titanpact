@@ -292,7 +292,7 @@ export interface Beat extends BeatFlavor {
 const ACTION_EVENTS: ReadonlySet<CombatEvent['type']> = new Set([
   'MoveDeclared',
   'MoveUsed',
-  'ItemUsed',
+  'ItemFired',
   'ItemChargeChanged',
   'ManaChanged',
   'ManaGranted',
@@ -717,8 +717,8 @@ export function buildBeats(
         if (events[i]?.type === 'MoveUsed') {
           manaSpent = (events[i] as MoveUsedEvent).manaSpent;
           applied.push(events[i++]);
-        } else if (events[i]?.type === 'ItemUsed') {
-          itemId = (events[i] as Extract<CombatEvent, { type: 'ItemUsed' }>).itemId;
+        } else if (events[i]?.type === 'ItemFired') {
+          itemId = (events[i] as Extract<CombatEvent, { type: 'ItemFired' }>).itemId;
           applied.push(events[i++]);
         }
         if (events[i]?.type === 'ManaChanged') applied.push(events[i++]);
@@ -1364,9 +1364,7 @@ export function buildBeats(
       case 'ActionBlocked': {
         const targetName = name(e.combatantId);
         const text =
-          e.reason === 'itemNotReady'
-            ? `${targetName}'s item isn't charged!`
-            : e.reason === 'dazed'
+          e.reason === 'dazed'
             ? `${targetName} is Dazed and can't move!`
             : e.reason === 'targetStatusMissing'
               ? `${targetName} has nothing to aim at!`

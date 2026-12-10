@@ -11,7 +11,7 @@ import { kitForRound } from '../../run/metamorphic';
 import { MOVE_CAP } from '../../run/progression';
 import { fieldEffects } from '../../data/fieldEffects';
 import { relics } from '../../data/relics';
-import type { Combatant, CombatItem, CombatState, Side } from '../../engine/state';
+import type { Combatant, CombatState, Side } from '../../engine/state';
 import {
   activePartnerTypes,
   isLockedIn,
@@ -38,7 +38,6 @@ import { INK_FROM_ROUND, REINFORCE_EVERY, phaseRoundOf } from '../../engine/comb
 import './inkmaster.css';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
 import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
-import { ItemKey, ItemPanel } from './ItemCharge';
 import { ItemMoveRow } from '../shared/ItemMoveRow';
 import { EquipmentIcon, RARITY_COLOR_VARS } from '../shared/EquipmentBox';
 import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
@@ -73,7 +72,7 @@ import type { CombatSnapshot } from '../../run/resume';
 import { woundedHp, woundsFrom } from '../../run/wounds';
 import { entryHp } from '../shared/WoundBar';
 import { levelOf } from '../../run/growth';
-import { pickAiAction, pickAiItemAction, type AiContext } from '../../run/ai';
+import { pickAiAction, type AiContext } from '../../run/ai';
 import { isGathering } from '../../run/cycles';
 import { pilotActions } from '../../run/pilot';
 import { applyVersusReplacements, otherSide, placeVersusLeads, replacementsOwed, SIDES as VERSUS_SIDES, stateHash, versusActions, VERSUS_CLOCK } from '../../run/versus';
@@ -304,7 +303,7 @@ function ActionStrip({
         <span className="combat-banner-declare-name">{itemId && equipment[itemId] ? `${name}'s ${equipment[itemId].name}` : name}</span>
         <div className="combat-banner-declare-move">
           {itemId && combatant.item ? (
-            <ItemMoveRow item={{ itemId, charge: combatant.item.charge, speed: combatant.item.speed }} move={move} caster={caster} />
+            <ItemMoveRow item={{ itemId, charge: combatant.item.trigger.count }} move={move} caster={caster} />
           ) : (
             <MoveButtonReplica move={move} caster={caster} chargeHolder={combatant} />
           )}
@@ -738,12 +737,7 @@ export function FightScreen({
   const [replacementPicks, setReplacementPicks] = useState<string[]>([]);
   const [inboxTick, setInboxTick] = useState(0);
   const [pending, setPending] = useState<Record<string, PendingAction>>({});
-  /** `forItem`: the move being aimed is the hero's item, fired beside its own action. */
-  const [selecting, setSelecting] = useState<{ combatantId: string; move: MoveDefinition; forItem?: true } | null>(null);
-  /** Each hero whose item fires this round, and where it is aimed (null for a spread). */
-  const [pendingItems, setPendingItems] = useState<Record<string, string | null>>({});
-  /** Whose item move is showing in place of its own moves, this round. */
-  const [itemViewKey, setItemViewKey] = useState<string | null>(null);
+  const [selecting, setSelecting] = useState<{ combatantId: string; move: MoveDefinition } | null>(null);
   /** Second stage of a switchesUserOut declaration: target chosen, now picking who comes in. Commits a move, not a switch. */
   const [pivoting, setPivoting] = useState<{ combatantId: string; move: MoveDefinition; declaredTarget: string | null } | null>(null);
   const [actionStep, setActionStep] = useState(0);
@@ -769,7 +763,7 @@ export function FightScreen({
   /** Per figure, the element last declared against it. Not cleared per beat: the effect times itself out, so a quick tap never cuts it short. */
   const [figureFx, setFigureFx] = useState<Record<string, FigureFx>>({});
   /** The move dossier, opened by holding a move row. Carries the holder: every number on the card is relative to the commanding hero. */
-  const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; item?: CombatItem } | null>(null);
+  const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; } | null>(null);
   const popupSeq = useRef(0);
   const beatQueue = useRef<Beat[]>([]);
   /** The beat last revealed, for the auto pace (startAutoPlay) — `beat` is a render behind inside a timer. */
@@ -946,8 +940,6 @@ export function FightScreen({
   const awaitingCinematic = resolving && beat?.cinematic !== undefined;
   const stepIndex = canAct ? Math.min(actionStep, playerActiveAlive.length - 1) : 0;
   const actingId: string | null = canAct ? playerActiveAlive[stepIndex] : null;
-  const itemView = actingId !== null && itemViewKey === `${combat.round}:${actingId}`;
-  const setItemView = (open: boolean) => setItemViewKey(open && actingId !== null ? `${combat.round}:${actingId}` : null);
   const guide = story && actingId ? guidedAction(story, combat, actingId) : null;
   const storyCue = storyCues ? cueFor(storyCues, combat.round) : null;
 
@@ -1030,7 +1022,6 @@ export function FightScreen({
       if (p!.kind === 'rest') return [{ kind: 'rest', combatantId: id }];
       return [{ kind: 'move', combatantId: id, moveId: p!.moveId!, declaredTarget: p!.declaredTarget }];
     });
-    declared.push(...itemActions(), ...(versus ? [] : planAiItemActions()));
     return previewOrder(
       combat,
       allCombatants,
@@ -1048,13 +1039,12 @@ export function FightScreen({
   const playbackEntries: OrderSource[] = (() => {
     if (!playbackOrder) return [];
     const { order, begun, ended } = playbackOrder;
-    const keyOf = (o: RoundOrderEntry) => orderKey({ combatantId: o.combatantId, item: o.kind === 'item' ? true : undefined });
+    const keyOf = (o: RoundOrderEntry) => orderKey(o);
     const currentIndex = ended ? order.length : begun.length > 0 ? order.findIndex((o) => keyOf(o) === begun[begun.length - 1]) : -1;
     return order.map((entry, i) => {
       const prev = order[i - 1];
       return {
         combatantId: entry.combatantId,
-        ...(entry.kind === 'item' ? { item: true as const } : {}),
         priority: entry.priority,
         speed: entry.speed,
         tiedWithPrevious: prev !== undefined && prev.priority === entry.priority && prev.speed === entry.speed,
@@ -1066,11 +1056,7 @@ export function FightScreen({
   /** A tapped sprite on the order track, in words: the whole round's order first to last, and the tapped hero's bracket if it has one. */
   function sayOrder(key: string) {
     if (!orderMarks[key]) return;
-    const nameOf = (e: OrderSource) => {
-      const c = combat.combatants[e.combatantId];
-      const hero = allCombatants[c.heroId].name;
-      return e.item && c.item ? `${hero}'s ${equipment[c.item.itemId]?.name ?? 'item'}` : hero;
-    };
+    const nameOf = (e: OrderSource) => allCombatants[combat.combatants[e.combatantId].heroId].name;
     const ordered = orderPreview.entries.map((e) => ({ combatantId: orderKey(e), name: nameOf(e), mark: orderMarks[orderKey(e)] }));
     setFieldNote({ key: popupSeq.current++, text: describeOrder(ordered, key) });
   }
@@ -1090,7 +1076,7 @@ export function FightScreen({
     const key = orderKey(source);
     const mark = orderMarks[key];
     return c && mark
-      ? [{ key, ...(source.item ? { item: true as const } : {}), combatantId: c.combatantId, heroId: c.heroId, formPathId: c.formPathId, side: c.side === PLAYER_SIDE ? 'ally' : 'enemy', mark }]
+      ? [{ key, combatantId: c.combatantId, heroId: c.heroId, formPathId: c.formPathId, side: c.side === PLAYER_SIDE ? 'ally' : 'enemy', mark }]
       : [];
   });
 
@@ -1214,33 +1200,7 @@ export function FightScreen({
 
   function declareSelectedMove(targetId: string | null) {
     if (!selecting) return;
-    if (selecting.forItem) {
-      setPendingItems({ ...pendingItems, [selecting.combatantId]: targetId });
-      setSelecting(null);
-      setItemView(false);
-      return;
-    }
     declareMove(selecting.combatantId, selecting.move, targetId);
-  }
-
-  /** The armed items, as the engine reads them: each fires beside its holder's own action. */
-  function itemActions(): Action[] {
-    return Object.entries(pendingItems)
-      .filter(([id]) => playerActiveAlive.includes(id) && combat.combatants[id]?.item)
-      .map(([id, target]): Action => ({ kind: 'item', combatantId: id, declaredTarget: target }));
-  }
-
-  /** A full item is pressed to aim it; pressed again once armed, it is put back. */
-  function handleItemClick(combatantId: string) {
-    const item = combat.combatants[combatantId].item;
-    if (!item || guide) return;
-    if (combatantId in pendingItems) {
-      const rest = { ...pendingItems };
-      delete rest[combatantId];
-      setPendingItems(rest);
-      return;
-    }
-    setSelecting({ combatantId, move: moveForHero(moves[item.moveId], allCombatants[combat.combatants[combatantId].heroId]), forItem: true });
   }
 
   /** The nameplate's level, either side — the enemy's roster is the encounter's (src/run/enemyGen.ts). */
@@ -1346,16 +1306,7 @@ export function FightScreen({
     const own = aiPilot
       ? pilotActions(combat, AI_SIDE, pilotContext, { switching: true })
       : enemyActiveAlive.map((id) => pickAiAction(combat, id, { ...aiContext, random: derivedRandom(combat, id, 'ai') }));
-    return [...own, ...planAiItemActions()];
-  }
-
-  /** The enemy items full and fired this round: on the order track from the command phase, so the beat reads as a threat. */
-  function planAiItemActions(): Action[] {
-    if (story) return [];
-    return enemyActiveAlive.flatMap((id) => {
-      const action = pickAiItemAction(combat, id, { ...aiContext, random: derivedRandom(combat, id, 'aiItem') });
-      return action ? [action] : [];
-    });
+    return own;
   }
 
   const sensing = !versus && !resolving && !winner && !pickingLeads;
@@ -1462,7 +1413,7 @@ export function FightScreen({
   const clockLeft = useTurnClock(clockKey, clockSeconds, !!versus && !versus.channel.friendHere(), handleClockExpired);
 
   function resolveRoundWith(pendingMap: Record<string, PendingAction>) {
-    const playerActions: Action[] = [...playerActiveAlive.map((id) => actionOf(id, pendingMap[id])), ...itemActions()];
+    const playerActions: Action[] = [...playerActiveAlive.map((id) => actionOf(id, pendingMap[id]))];
     if (versus) {
       sendCommands(playerActions);
       return;
@@ -1609,7 +1560,6 @@ export function FightScreen({
       setPlaybackOrder(null);
       setResolving(false);
       setPending({});
-      setPendingItems({});
       setSelecting(null);
       setMovePopup(null);
       setSwitchOpen(false);
@@ -1634,8 +1584,6 @@ export function FightScreen({
       for (const e of revealed.events) {
         if (e.type === 'RoundOrdered') cur = { order: e.order, reversedSpeed: e.reversedSpeed, begun: [], ended: false };
         else if (!cur || cur.ended) continue;
-        else if (e.type === 'ItemUsed' || (e.type === 'ActionBlocked' && e.reason === 'itemNotReady'))
-          cur = { ...cur, begun: [...cur.begun, orderKey({ combatantId: e.combatantId, item: true })] };
         else if (e.type === 'TurnStarted' || e.type === 'ActionBlocked') cur = { ...cur, begun: [...cur.begun, e.combatantId] };
         else if (e.type === 'SwitchedIn' && e.outCombatantId && cur.order.some((o) => o.combatantId === e.outCombatantId && o.kind === 'switch'))
           cur = { ...cur, begun: [...cur.begun, e.outCombatantId] };
@@ -1687,7 +1635,7 @@ export function FightScreen({
   function startAutoPlay(mode: Exclude<AutoPlayMode, 'off'>) {
     if (autoPlayTimer.current !== null) clearTimeout(autoPlayTimer.current);
     const shown = shownBeat.current;
-    const cast = shown?.events.some((e) => e.type === 'MoveUsed' || e.type === 'ItemUsed') ? AUTO_PLAY_CAST_MS[mode] : 0;
+    const cast = shown?.events.some((e) => e.type === 'MoveUsed' || e.type === 'ItemFired') ? AUTO_PLAY_CAST_MS[mode] : 0;
     const wait = AUTO_PLAY_STEP_MS[mode] + cast + (shown ? beatDwellMs(shown, mode === 'fast' ? 0.35 : 1) : 0);
     const timer = window.setTimeout(() => {
       if (!handleAdvance()) {
@@ -2226,7 +2174,7 @@ export function FightScreen({
                   isComplete={isPendingComplete}
                   label={hero.name}
                 />
-                {!itemView && !canAffordAnyMove && (
+                {!canAffordAnyMove && (
                   <div className="move-list is-rest-only" key={`${id}-moves`}>
                     <button
                       className={`move-button rest-move${pending[id]?.kind === 'rest' ? ' selected' : ''}`}
@@ -2244,28 +2192,7 @@ export function FightScreen({
                     </button>
                   </div>
                 )}
-                {itemView && combatant.item && (() => {
-                  const item = combatant.item;
-                  const move = moveForHero(moves[item.moveId], hero);
-                  const full = item.filled >= item.charge;
-                  const usable = full && !guide && hasLegalTarget(move, id);
-                  return (
-                    <div className="move-list is-item-view" key={`${id}-item`}>
-                      <ItemMoveRow
-                        item={item}
-                        move={withoutCrit(move, combat.fixedRolls)}
-                        caster={caster}
-                        seats={move.kind === 'damage' ? combat.active[AI_SIDE].map((eid) => (eid && !combat.combatants[eid].fainted ? effectivenessAgainst(move, eid) : null)) : []}
-                        selected={id in pendingItems || (selecting?.combatantId === id && !!selecting.forItem)}
-                        unusable={!usable}
-                        onClick={() => (usable || id in pendingItems ? handleItemClick(id) : setMovePopup({ combatantId: id, move, item }))}
-                        onLongPress={() => setMovePopup({ combatantId: id, move, item })}
-                      />
-                      <ItemPanel item={item} speed={item.speed} holderName={hero.name} />
-                    </div>
-                  );
-                })()}
-                {!itemView && canAffordAnyMove && (
+                {canAffordAnyMove && (
                 <div className={`move-list${kitOf(id).length < MOVE_CAP ? ' is-short-kit' : ''}`}>
                   {kitOf(id).map((moveId) => {
                     const move = moveForHero(moves[moveId], hero);
@@ -2273,7 +2200,7 @@ export function FightScreen({
                     const cost = resolveManaCost(combat, id, move, allCombatants);
                     const isSelected =
                       (pending[id]?.kind === 'move' && pending[id]?.moveId === moveId) ||
-                      (selecting?.combatantId === id && !selecting.forItem && selecting.move.id === moveId);
+                      (selecting?.combatantId === id && selecting.move.id === moveId);
                     return (
                       <MoveRow
                         key={moveId}
@@ -2372,8 +2299,8 @@ export function FightScreen({
           <>
           <button
             className="bottom-action bottom-action-primary bottom-action-back"
-            disabled={!(actingId !== null && (showingTargetPanel || itemView || stepIndex > 0))}
-            onClick={() => (showingTargetPanel ? setSelecting(null) : itemView ? setItemView(false) : setActionStep(stepIndex - 1))}
+            disabled={!(actingId !== null && (showingTargetPanel || stepIndex > 0))}
+            onClick={() => (showingTargetPanel ? setSelecting(null) : setActionStep(stepIndex - 1))}
           >
             <span className="bottom-action-glyph" aria-hidden="true">
               <ConsoleGlyph kind="back" />
@@ -2409,13 +2336,6 @@ export function FightScreen({
                 </span>
                 Rest
               </button>
-              <ItemKey
-                item={actingId !== null ? combat.combatants[actingId].item : undefined}
-                armed={actingId !== null && actingId in pendingItems}
-                open={itemView}
-                unguided={!!guide}
-                onToggle={() => setItemView(!itemView)}
-              />
             </>
           )}
           </>
@@ -2591,7 +2511,6 @@ export function FightScreen({
         <MoveDetailOverlay
           move={movePopup.move}
           context={{ combat, attackerId: movePopup.combatantId, defenderIds: enemyActiveAlive }}
-          item={movePopup.item}
           onClose={() => setMovePopup(null)}
         />
       )}

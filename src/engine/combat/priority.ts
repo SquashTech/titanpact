@@ -5,20 +5,13 @@ import type { Action } from './actions';
 import type { CombatState, HeroLookup } from '../state';
 import { chargeRidersOn, getEffectiveStat, hasStatus } from '../state';
 
-/** Which move an action casts, and who casts it. Null for a switch, a Rest, or an item its holder does not have. */
-export function castOf(state: CombatState, action: Action): { combatantId: string; moveId: string } | null {
-  if (action.kind === 'move') return { combatantId: action.combatantId, moveId: action.moveId };
-  if (action.kind === 'item') {
-    const item = state.combatants[action.combatantId]?.item;
-    return item ? { combatantId: action.combatantId, moveId: item.moveId } : null;
-  }
-  return null;
+/** Which move an action casts, and who casts it. Null for a switch or a Rest. */
+export function castOf(_state: CombatState, action: Action): { combatantId: string; moveId: string } | null {
+  return action.kind === 'move' ? { combatantId: action.combatantId, moveId: action.moveId } : null;
 }
 
-/** The Speed an action is ordered on: an item's own, everything else its actor's. */
 function orderSpeed(state: CombatState, heroes: HeroLookup, action: Action, statCtx: Parameters<typeof getEffectiveStat>[3]): number {
   const combatant = state.combatants[action.combatantId];
-  if (action.kind === 'item' && combatant.item) return combatant.item.speed;
   return getEffectiveStat(heroes[combatant.heroId], combatant, 'speed', statCtx);
 }
 
@@ -47,7 +40,6 @@ function actionPriority(
 ): number {
   if (action.kind === 'switch') return SWITCH_PRIORITY_BRACKET;
   if (action.kind === 'rest') return REST_PRIORITY_BRACKET;
-  if (action.kind === 'item') return state.combatants[action.combatantId]?.item?.priority ?? 0;
   const cast = castOf(state, action);
   if (!cast) return 0;
   const move = moves[cast.moveId];
@@ -188,8 +180,6 @@ export interface OrderPreviewEntry {
   speed: number;
   /** Same bracket and same Speed as the entry before it: the RNG decides between them. */
   tiedWithPrevious: boolean;
-  /** The holder's item, declared this round: an entry of its own beside the holder's (docs/active-items.md). */
-  item?: true;
 }
 
 /**
@@ -213,16 +203,8 @@ export function previewOrder(
   const activeFieldEffectDef = activeFieldEffectId ? fieldEffects[activeFieldEffectId] : undefined;
   const speedDirection = activeFieldEffectDef?.reversesSpeedOrder ? 1 : -1;
   const statCtx = { active: state.activeFieldEffect, defs: fieldEffects, board: { state, passives } };
-  const byId = new Map(declared.filter((a) => a.kind !== 'item').map((a) => [a.combatantId, a]));
-  const items = declared.filter((a) => a.kind === 'item' && combatantIds.includes(a.combatantId) && state.combatants[a.combatantId]?.item);
-
-  const itemKeys = items.map((action) => ({
-    combatantId: action.combatantId,
-    priority: actionPriority(state, action, moves, activeFieldEffectDef, undefined, statusDefs, passives) as number | null,
-    speed: orderSpeed(state, heroes, action, statCtx),
-    item: true as const,
-  }));
-  const keyed: { combatantId: string; priority: number | null; speed: number; item?: true }[] = combatantIds.map((combatantId) => {
+  const byId = new Map(declared.map((a) => [a.combatantId, a]));
+  const keyed: { combatantId: string; priority: number | null; speed: number }[] = combatantIds.map((combatantId) => {
     const action = byId.get(combatantId);
     const combatant = state.combatants[action?.combatantId ?? combatantId];
     const cast = action && castOf(state, action);
@@ -233,7 +215,6 @@ export function previewOrder(
       speed: getEffectiveStat(heroes[combatant.heroId], combatant, 'speed', statCtx),
     };
   });
-  keyed.push(...itemKeys);
   keyed.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || (a.speed - b.speed) * speedDirection);
   return {
     entries: keyed.map((entry, i) => ({

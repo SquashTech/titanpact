@@ -56,7 +56,7 @@ export function formatEvents(
         });
         break;
       }
-      case 'ItemUsed': {
+      case 'ItemFired': {
         lines.push({ key, text: `${name(e.combatantId)} unleashes ${equipment[e.itemId]?.name ?? e.itemId} (${moves[e.moveId]?.name ?? e.moveId})`, className: 'log-mana' });
         break;
       }

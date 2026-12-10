@@ -15,17 +15,15 @@ export interface OrderMark {
 
 export interface OrderSource {
   combatantId: string;
-  /** The holder's item, an entry of its own beside the holder's (docs/active-items.md). */
-  item?: true;
   priority: number | null;
   speed: number;
   tiedWithPrevious: boolean;
   phase?: 'done' | 'current' | 'pending';
 }
 
-/** An entry's key: its combatant, or its combatant's item. */
-export function orderKey(entry: { combatantId: string; item?: true }): string {
-  return entry.item ? `${entry.combatantId}:item` : entry.combatantId;
+/** An entry's key: its combatant. */
+export function orderKey(entry: { combatantId: string }): string {
+  return entry.combatantId;
 }
 
 /** The marks for a whole order, keyed by orderKey. */

@@ -29,16 +29,16 @@ export interface RoundOrderedEvent extends BaseEvent {
   reversedSpeed: boolean;
 }
 
-/** A charged item fired; its move's payload follows. Stands in for MoveUsed, so a cast passive does not read it. */
-export interface ItemUsedEvent extends BaseEvent {
-  type: 'ItemUsed';
+/** An item's trigger filled its meter and its payoff fired on its own; the move's payload follows. Stands in for MoveUsed, so a cast passive does not read it. */
+export interface ItemFiredEvent extends BaseEvent {
+  type: 'ItemFired';
   combatantId: string;
   itemId: string;
   moveId: string;
   damaging: boolean;
 }
 
-/** An item's meter moved: filled by its holder's Mana, or emptied by firing (docs/item-charge.md). */
+/** An item's meter moved: filled by its trigger, or emptied by firing (docs/item-triggers.md). `charge` is the trigger's count. */
 export interface ItemChargeChangedEvent extends BaseEvent {
   type: 'ItemChargeChanged';
   combatantId: string;
@@ -244,7 +244,7 @@ export interface ActionBlockedEvent extends BaseEvent {
   type: 'ActionBlocked';
   combatantId: string;
   /** 'noValidTarget': declared target no longer legal. 'targetStatusMissing': requiresTargetStatus unmet. 'switchBlocked': switchesUserOut pivot refused by lock-in or an empty bench — payload still landed, mana spent. 'moveUnavailable': no Charge left or a firstTurnOnly gate unmet (state.ts isMoveUsable) — no mana spent. */
-  reason: 'dazed' | 'noValidTarget' | 'targetStatusMissing' | 'switchBlocked' | 'moveUnavailable' | 'itemNotReady';
+  reason: 'dazed' | 'noValidTarget' | 'targetStatusMissing' | 'switchBlocked' | 'moveUnavailable';
 }
 
 export interface FaintedEvent extends BaseEvent {
@@ -412,7 +412,7 @@ export type CombatEvent =
   | TurnStartedEvent
   | MoveDeclaredEvent
   | MoveUsedEvent
-  | ItemUsedEvent
+  | ItemFiredEvent
   | ItemChargeChangedEvent
   | DamageDealtEvent
   | HealedEvent

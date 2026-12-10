@@ -24,9 +24,9 @@ export function sensedDanger(
 ): Set<string> {
   const out = new Set<string>();
   for (const action of actions) {
-    if (action.kind !== 'move' && action.kind !== 'item') continue;
+    if (action.kind !== 'move') continue;
     const caster = state.combatants[action.combatantId];
-    const authored = moves[action.kind === 'move' ? action.moveId : caster?.item?.moveId ?? ''];
+    const authored = moves[action.moveId];
     if (!authored || !caster) continue;
     const move = moveForHero(authored, heroes[caster.heroId]);
     if (!isDamaging(move)) continue;

@@ -1,7 +1,7 @@
 # Item triggers: every item fires on its own
 
 DECIDED in shape 2026-12-09, per user direction, after the full run in `docs/playtest-2026-12-09b.md`.
-Nothing is built. Every number below is first-pass.
+Phase 1, the engine, is built (§7). Every number below is first-pass.
 
 It replaces the tap of `docs/active-items.md` and the single fill source of `docs/item-charge.md`.
 
@@ -119,9 +119,24 @@ target.
 
 ## 7. Phases
 
-1. **The engine:** `EquipmentDefinition.trigger` (a hook, a condition and a count), a meter that counts
-   steps, the payoff resolved after the action that filled it, an `ItemFired` event, and the
-   once-a-round rule. Delete the Item key, Speed and the bonus action.
+1. **The engine — IN (2026-12-09).** `ActiveItem.trigger` (`ItemTrigger`: a passive's hook and
+   condition, a count, and `stepsFrom`, `bySelf`, `statusIds`, `spread`), read by
+   `engine/combat/itemTriggers.ts` against each action's events; a full meter queues an `ItemPayoff`
+   that resolves next, free, as `ItemFired`. The triggers of §2 are named constructors in
+   `data/itemTriggers.ts`. The Item key, the item panel, item Speed, the bonus action, the AI's item
+   pick and the item's turn-order entry are deleted. Until phase 3, every current item fills on
+   `spendsMana(its old charge)`, so the catalog plays as before but fires itself. Calls made, to
+   review:
+   - **Once a round reads per ITEM:** an item fires at most once a round. A meter filled again that
+     round holds full and fires after the next round's first action. The per-hero passive rule
+     (§5) is not applied to payoffs.
+   - **Counting is per event**, so per target: a spread Burn is two Burns (item-catalog.md's
+     assumption).
+   - **Only actions count.** A forced switch-in after a knockout, a DoT tick and anything at the
+     round's end fill nothing, so "switches in" counts voluntary switches only.
+   - **Aim:** the last thing the filling events touched, if the payoff can reach it; else the
+     payoff's single target is drawn at random. A Mana trigger aims at the move's declared target.
+   - A holder benched or knocked out keeps its item full and fires nothing.
 2. **The view:** the pop beat on `ItemFired`, the meter drawn in steps, fit lit on the hand-over
    screens.
 3. **A new catalog, authored from scratch:** a table to review before any of it goes in, with the

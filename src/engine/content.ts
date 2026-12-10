@@ -530,16 +530,30 @@ export interface MetamorphicRule {
   anyTier?: true;
 }
 
-/** An item fired as a bonus action once its holder has spent enough Mana this fight (docs/item-charge.md). */
+/**
+ * What fills an item's meter (docs/item-triggers.md §2): a passive's trigger, read for the holder
+ * against each action's events, one step a match. A payoff's own events never count.
+ */
+export interface ItemTrigger {
+  hook: PassiveHook;
+  condition: PassiveTriggerCondition;
+  /** Matches it takes to fill the meter. */
+  count: number;
+  /** Each match fills this numeric event field's amount, not one step (spends Mana: MoveUsed.manaSpent). */
+  stepsFrom?: string;
+  /** A target-role condition counts only what the holder did (a foe it Burned, not any foe Burning). */
+  bySelf?: true;
+  /** The event's statusId is one of these (Shields or taunts). */
+  statusIds?: readonly StatusId[];
+  /** The event's move reaches both foes (hits both foes with one move). */
+  spread?: true;
+}
+
+/** An item fires its payoff on its own once its trigger fills the meter (docs/item-triggers.md). */
 export interface ActiveItem {
-  /** The move it casts, on the locked formula off the holder's stats. */
+  /** The payoff, cast free by the holder at what the filling action touched. */
   moveId: string;
-  /** Mana its holder spends to fill it; it starts empty every fight. */
-  charge: number;
-  /** Its own place in the turn order, in place of the holder's Speed. */
-  speed: number;
-  /** Its bracket; 0 unless authored. */
-  priority?: number;
+  trigger: ItemTrigger;
 }
 
 export interface MoveDefinition {

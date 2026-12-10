@@ -5,9 +5,10 @@
 import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatDelta, StatKey, StatusDefinition, StatusId } from '../content';
 import { statusApplicationsOf } from '../content';
 import type { CombatState, HeroLookup } from '../state';
-import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemReady, chargedItem } from '../state';
+import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemFull } from '../state';
 import type { CombatEvent } from '../events';
-import type { Action } from './actions';
+import type { Action, ItemPayoff } from './actions';
+import { settleItems } from './itemTriggers';
 import { orderActions } from './priority';
 import { resolveTargets, resolveTargetsRolled, rollRiderTarget, slotOfActiveCombatant, TargetNoLongerValidError } from './targeting';
 import { applyVoluntarySwitch, applyBenchHpRegen, SwitchBlockedError } from './switching';
@@ -120,10 +121,23 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     });
   }
 
-  // One item a hero a round; a second declared item is refused.
+  // An item fires once a round; marked when its payoff is queued, so two full items queue once each.
   const itemsFired = new Set<string>();
+  const queue: (Action | ItemPayoff)[] = [...ordered];
+  // After each action resumes, its events settle every item and a full one's payoff goes next.
+  function* walk(): Generator<Action | ItemPayoff> {
+    for (let i = 0; i < queue.length; i++) {
+      const start = events.length;
+      yield queue[i];
+      const settled = settleItems(working, round, events.slice(start), queue[i].kind === 'item', itemsFired, moves);
+      working = settled.state;
+      events.push(...settled.events);
+      settled.payoffs.forEach((p) => itemsFired.add(p.combatantId));
+      queue.splice(i + 1, 0, ...settled.payoffs);
+    }
+  }
 
-  for (const action of ordered) {
+  for (const action of walk()) {
     sweepPassing();
     const actor = working.combatants[action.combatantId];
     if (!actor || actor.fainted) continue;
@@ -174,14 +188,11 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
       continue;
     }
 
-    // A move, or an item: the item is not the hero's turn, so Daze does not stop it and it
-    // resets nothing the turn resets (docs/active-items.md §4).
+    // A move, or an item's payoff: the payoff is not the hero's turn, so Daze does not stop it and
+    // it resets nothing the turn resets. A holder gone from the field keeps the item full.
     const isItem = action.kind === 'item';
     const item = actor.item;
-    if (isItem && (!item || !itemReady(actor) || itemsFired.has(action.combatantId) || !working.active[actor.side].includes(action.combatantId))) {
-      events.push({ type: 'ActionBlocked', round, combatantId: action.combatantId, reason: 'itemNotReady' });
-      continue;
-    }
+    if (isItem && (!item || !itemFull(item) || !working.active[actor.side].includes(action.combatantId))) continue;
 
     // Resolved for the actor once, here: a typeFollowsUser move is the
     // actor's type for every read below — STAB, the chart, Force, Conduct, the events' moveType.
@@ -204,7 +215,9 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     const manaCost = isItem ? 0 : resolveManaCost(working, action.combatantId, move, heroes);
     if (actor.currentMana < manaCost) continue; // engine-level legality guard; view must already prevent this
 
-    const targetMode = resolveTargetMode(working, move);
+    const castMode = resolveTargetMode(working, move);
+    // A payoff with nothing touched to aim at picks the way a random move does.
+    const targetMode = isItem && !action.declaredTarget ? (castMode === 'singleEnemy' ? 'randomEnemy' : castMode === 'singleAlly' ? 'randomAlly' : castMode) : castMode;
 
     let targetIds: string[];
     try {
@@ -280,16 +293,12 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
 
     let chargeMoved: CombatEvent | null = null;
     if (isItem) {
-      itemsFired.add(action.combatantId);
       working = {
         ...working,
         combatants: { ...working.combatants, [action.combatantId]: { ...working.combatants[action.combatantId], item: { ...item!, filled: 0 } } },
       };
-      chargeMoved = { type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previous: item!.filled, next: 0, charge: item!.charge };
+      chargeMoved = { type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previous: item!.filled, next: 0, charge: item!.trigger.count };
     }
-    // The Mana a move costs fills its caster's item, never past full.
-    const charged = !isItem && item && manaCost > 0 && item.filled < item.charge ? chargedItem(item, manaCost) : null;
-    if (charged) chargeMoved = { type: 'ItemChargeChanged', round, combatantId: action.combatantId, itemId: item!.itemId, previous: item!.filled, next: charged.filled, charge: item!.charge };
     const previousMana = actor.currentMana;
     const newMana = previousMana - manaCost;
     const nextDiscounts = move.manaDiscountOnUse
@@ -312,13 +321,12 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
             ? { chargesSpent: { ...actor.chargesSpent, [move.id]: (actor.chargesSpent?.[move.id] ?? 0) + 1 } }
             : {}),
           ...(faceLockFor(actor, move, moves) ? { lockedFaces: { ...actor.lockedFaces, [faceLockFor(actor, move, moves)!]: move.id } } : {}),
-          ...(charged ? { item: charged } : {}),
           damageTakenSinceLastTurn: 0,
         },
       },
     };
     const moveUsed: CombatEvent = isItem
-      ? { type: 'ItemUsed', round, combatantId: action.combatantId, itemId: item!.itemId, moveId: move.id, damaging: move.kind === 'damage' }
+      ? { type: 'ItemFired', round, combatantId: action.combatantId, itemId: item!.itemId, moveId: move.id, damaging: move.kind === 'damage' }
       : {
       type: 'MoveUsed',
       round,

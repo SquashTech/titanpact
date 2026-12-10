@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 import type { MoveDefinition } from '../../engine/content';
 import type { HealCaster } from '../../engine/heal/healPipeline';
 import { ElementGlyph } from './elementIcons';
-import { StatGlyph } from './statIcons';
 import { MoveName, MoveStrip, MoveStub } from './MoveStrip';
 import { healReadout, riderMagnitude, useLongPress } from './MoveTile';
 import { ChargeCost, ItemChargeRing } from '../combat/ItemCharge';
@@ -14,14 +13,12 @@ import '../combat/activeItems.css';
 export interface ItemMoveSource {
   itemId: string;
   charge: number;
-  speed: number;
-  /** Mana spent toward it this fight; omitted off the field, where the item is drawn full. */
+  /** Steps toward it this fight; omitted off the field, where the item is drawn full. */
   filled?: number;
 }
 
 /**
- * An item's move drawn as a move row: the item's coin where the Mana gem sits, its Speed beside the
- * name, and the row's power on the stub. A span off the field (inside a pickable card), a button in it.
+ * An item's move drawn as a move row: the item's coin where the Mana gem sits, and the row's power on the stub. A span off the field (inside a pickable card), a button in it.
  */
 export function ItemMoveRow({
   item,
@@ -67,10 +64,6 @@ export function ItemMoveRow({
         </span>
         <MoveName text={move.name}>{item.filled !== undefined && def && <span className="item-move-tag">{def.name}</span>}</MoveName>
         <ChargeCost item={item} className="item-move-charge" />
-        <span className="item-move-speed" title={`Speed ${item.speed}`}>
-          <StatGlyph stat="speed" tone="inherit" className="item-move-speed-glyph" />
-          {item.speed}
-        </span>
         <MoveStrip move={move} amountOf={(app) => riderMagnitude(move, app, caster)} live={{ seats }} />
       </span>
       <MoveStub move={move} value={value ?? undefined} seats={seats} />

@@ -723,18 +723,13 @@ export type HeroLookup = Record<string, HeroDefinition>;
 
 export interface CombatItem extends ActiveItem {
   itemId: string;
-  /** Mana the holder has spent toward it, held at `charge` once full. */
+  /** Steps toward the trigger's count, held at the count once full. */
   filled: number;
 }
 
-/** The item is full: it can be fired this round. */
-export function itemReady(combatant: Combatant): boolean {
-  return !!combatant.item && combatant.item.filled >= combatant.item.charge;
-}
-
-/** The item after its holder pays `mana` for a move: full holds, it never overfills. */
-export function chargedItem(item: CombatItem, mana: number): CombatItem {
-  return { ...item, filled: Math.min(item.charge, item.filled + Math.max(0, mana)) };
+/** The item is full: it fires after its holder's next action that can. */
+export function itemFull(item: CombatItem): boolean {
+  return item.filled >= item.trigger.count;
 }
 
 /** Innate types plus type-graft grants (STAB, TypeMult). Never written back to HeroDefinition. */

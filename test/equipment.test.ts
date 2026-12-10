@@ -96,9 +96,9 @@ test('equipment: an item is a move, a charge and a Speed, with no stats; only th
     assert.strictEqual(move.type, item.requiresType, `${item.id} is offered on another type`);
     assert.strictEqual(ENCHANTMENTS[item.look!], item.requiresType, `${item.id} wears another element`);
     const spread = move.kind === 'damage' && move.target === 'bothEnemies';
-    assert.strictEqual(item.active.charge, ITEM_CHARGE[item.rarity] + (spread ? SPREAD_CHARGE_MORE : 0), `${item.id} charge`);
+    assert.strictEqual(item.active.trigger.count, ITEM_CHARGE[item.rarity] + (spread ? SPREAD_CHARGE_MORE : 0), `${item.id} charge`);
+    assert.strictEqual(item.active.trigger.stepsFrom, 'manaSpent', item.id);
     if (move.kind === 'damage') assert.strictEqual(move.basePower, ITEM_POWER[item.rarity], `${item.id} power`);
-    assert.ok(item.active.speed > 0, item.id);
   }
 });
 

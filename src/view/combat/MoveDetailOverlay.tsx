@@ -715,17 +715,10 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
           </span>
         )}
         {item && (
-          <>
-            <span className="move-detail-stat">
-              <StatGlyph stat="speed" tone="inherit" />
-              <strong>{item.speed}</strong>
-              <span className="move-detail-unit">Speed</span>
-            </span>
-            <span className="move-detail-stat move-detail-stat-mana">
-              <ChargeCost item={item} />
-              <span className="move-detail-unit">Mana to fill, each fight</span>
-            </span>
-          </>
+          <span className="move-detail-stat move-detail-stat-mana">
+            <ChargeCost item={item} />
+            <span className="move-detail-unit">Mana to fill, each fight</span>
+          </span>
         )}
         {!item && manaAfter !== null && manaPool !== null && (
           <span className="move-detail-stat move-detail-stat-mana">

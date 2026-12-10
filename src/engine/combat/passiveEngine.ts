@@ -79,7 +79,7 @@ function matchesCadence(everyNRounds: number | undefined, context: TriggerContex
 
 // Who an event is "about": 'target' is the defender/arriver perspective, 'source' the
 // actor's. Events with no actor return undefined for 'source', which relationHolds reads as no match.
-function subjectOf(event: CombatEvent, role: 'target' | 'source'): string | undefined {
+export function subjectOf(event: CombatEvent, role: 'target' | 'source'): string | undefined {
   if (role === 'source') {
     switch (event.type) {
       case 'StatusApplied':
@@ -132,12 +132,12 @@ const MANA_GAINED_EVENTS = new Set<CombatEvent['type']>(['ManaGranted', 'ManaReg
 /** Events about nobody: each active owner reads itself as the subject. */
 const OWNERLESS_EVENTS = new Set<CombatEvent['type']>(['RoundEnded', 'RoundStarted', 'FieldEffectSet']);
 
-function hookMatches(hook: string, event: CombatEvent): boolean {
+export function hookMatches(hook: string, event: CombatEvent): boolean {
   return hook === 'ManaGained' ? MANA_GAINED_EVENTS.has(event.type) : hook === event.type;
 }
 
 /** The event as a condition reads it; the three ways mana arrives share one `manaGained` field. */
-function contextFor(event: CombatEvent): TriggerContext {
+export function contextFor(event: CombatEvent): TriggerContext {
   const context = event as unknown as TriggerContext;
   switch (event.type) {
     case 'ManaGranted':

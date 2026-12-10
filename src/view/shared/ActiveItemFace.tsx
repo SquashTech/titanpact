@@ -23,7 +23,7 @@ export function activeItemLine(item: EquipmentDefinition): string | null {
   const move = activeMoveOf(item);
   if (!move || !item.active) return null;
   const power = activePowerOf(move);
-  return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), Speed ${item.active.speed}, fills from ${item.active.charge} Mana`;
+  return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), fires on its own after ${item.active.trigger.count} Mana`;
 }
 
 /** What an active item does: its move, as the fight draws it, and the Mana that fills it. */
@@ -32,8 +32,8 @@ export function ActiveItemFace({ item }: { item: EquipmentDefinition }) {
   if (!move || !item.active) return null;
   return (
     <span className="active-item-face">
-      <ItemMoveRow item={{ itemId: item.id, charge: item.active.charge, speed: item.active.speed }} move={move} />
-      <span className="active-item-note">Free, beside the hero's move, once the hero spends {item.active.charge} Mana in a fight.</span>
+      <ItemMoveRow item={{ itemId: item.id, charge: item.active.trigger.count }} move={move} />
+      <span className="active-item-note">Fires on its own once the hero spends {item.active.trigger.count} Mana in a fight.</span>
     </span>
   );
 }

@@ -1,5 +1,5 @@
-// The active items (docs/active-items.md): every one a move, a Mana charge its holder fills each
-// fight (docs/item-charge.md) and a Speed, and nothing else. Power and charge by rarity are
+// The items' payoffs (docs/item-triggers.md): every one a move fired on its own once its holder has
+// spent its charge in Mana, until the trigger catalog replaces them. Power and charge by rarity are
 // first-pass tables; a spread hit costs more to fill. A hit swings with the stat its sprite does: a blade with Attack, a staff with Intelligence.
 // The moves live in no pool: an item is their only source.
 
@@ -11,12 +11,6 @@ export const ITEM_POWER: Record<EquipmentRarity, number> = { common: 60, rare: 8
 export const ITEM_CHARGE: Record<EquipmentRarity, number> = { common: 30, rare: 60, epic: 80, legendary: 100, mythic: 130 };
 /** What a spread hit adds to its rarity's charge. */
 export const SPREAD_CHARGE_MORE = 20;
-
-/** Each sprite's Speed: a knife cuts in early, a maul lands last. */
-const SPEED_BY_KIND: Record<EquipmentFamilyId, number> = {
-  boots: 110, dagger: 100, wand: 90, bow: 85, leathers: 80, spear: 75, sword: 70, ring: 65,
-  staff: 60, crest: 60, orb: 55, tome: 50, robe: 50, greataxe: 35, plate: 30, shield: 30,
-};
 
 /** Which stat each sprite hits with. */
 const CATEGORY_BY_KIND: Record<EquipmentFamilyId, MoveDefinition['category']> = {
@@ -146,8 +140,6 @@ export function chargeFor(row: ActiveItemRow): number {
   const kind = row.extra?.kind ?? 'damage';
   return ITEM_CHARGE[row.rarity] + (kind === 'damage' && SPREAD.includes(row.target) ? SPREAD_CHARGE_MORE : 0);
 }
-
-export const speedFor = (row: ActiveItemRow) => SPEED_BY_KIND[row.kind];
 
 function moveFor(row: ActiveItemRow): MoveDefinition {
   const kind = row.extra?.kind ?? 'damage';

@@ -23,11 +23,11 @@ export interface RestAction {
   combatantId: string;
 }
 
-/** Fire the holder's charged item: a bonus action on top of its own, at the item's Speed (docs/active-items.md). */
-export interface ItemAction {
+export type Action = MoveAction | SwitchAction | RestAction;
+
+/** An item's payoff, queued by the engine right after the action that filled it; never declared (docs/item-triggers.md). */
+export interface ItemPayoff {
   kind: 'item';
   combatantId: string;
-  declaredTarget?: string | null;
+  declaredTarget: string | null;
 }
-
-export type Action = MoveAction | SwitchAction | RestAction | ItemAction;
