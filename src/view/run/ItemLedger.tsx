@@ -10,6 +10,7 @@ import { moveForHero } from '../../engine/state';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import type { EquipmentDefinition } from '../../run/equipment';
 import { levelOf } from '../../run/growth';
+import { formIdFor } from '../../run/progression';
 import { innatePassiveIdsFor } from '../../run/innate';
 import { itemFitChips, type ItemFitChip } from '../../run/itemFit';
 import { relicTeamPassiveGrants } from '../../run/passives';
@@ -132,7 +133,7 @@ function LedgerRowView({ row, unfit, onGive, onPreview, children }: { row: Ledge
       {row.isTaker && <span className="blessing-flare" aria-hidden="true" />}
       {row.armed && <span className="item-ledger-armed">{row.armed}</span>}
       <span className="item-ledger-who">
-        <HeroPortrait heroId={row.hero.id} className="item-ledger-portrait" />
+        <HeroPortrait heroId={row.hero.id} pathId={formIdFor(row.entry)} className="item-ledger-portrait" />
         <span className="item-ledger-name">
           <b>
             {row.hero.name} <small>Lv {levelOf(row.entry)}</small>

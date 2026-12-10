@@ -54,11 +54,16 @@ export function SeatPlate({ items, offered = false, onRead, compact = false, unf
           <span className="seat-plate-icon">
             <EquipmentIcon item={item} />
           </span>
-          <span className="seat-plate-name">{item.name}</span>
+          <span className={hasLongWord(item.name) ? 'seat-plate-name is-long' : 'seat-plate-name'}>{item.name}</span>
         </>
       ) : (
         <span className="seat-plate-name">No item</span>
       )}
     </span>
   );
+}
+
+/** A word of nine letters or more doesn't fit the fused plate at full size, so the name steps down rather than splitting it. */
+function hasLongWord(name: string): boolean {
+  return name.split(' ').some((word) => word.length >= 9);
 }

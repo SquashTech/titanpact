@@ -1,4 +1,4 @@
-import { MAX_RANK, rankOf, rankProgress } from '../../run/ranks';
+import { MAX_RANK, RANK_COPIES, rankOf, rankProgress } from '../../run/ranks';
 import './copyBar.css';
 
 /** What the bar draws, when the caller is animating it rather than reading a count (CopyDeal). */
@@ -13,7 +13,10 @@ export interface CopyBarView {
  * next rank in the track. `gain` stripes what a pick would add; a gain that would rank the hero up
  * turns the bar green with an arrow, as a card ready to upgrade does.
  */
-export function CopyBar({ copies, gain = 0, view, className }: { copies: number; gain?: number; view?: CopyBarView; className?: string }) {
+export function CopyBar({ copies: heldCopies, gain: offered = 0, view, className }: { copies: number; gain?: number; view?: CopyBarView; className?: string }) {
+  // A hero not yet held is drawn as it would join: its first copy brings it in at rank 1 and fills nothing.
+  const copies = Math.max(heldCopies, RANK_COPIES[0]);
+  const gain = Math.max(0, offered - (copies - heldCopies));
   const { rank, into, need } = view ?? rankProgress(copies);
   const max = rank >= MAX_RANK;
   const ready = !view && gain > 0 && rankOf(copies + gain) > rank;

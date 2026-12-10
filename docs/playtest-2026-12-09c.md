@@ -127,9 +127,12 @@ that panel quietly leaves a signature or Class move spare.
 
 **Small UI finds:**
 
-- The Shop's New Gear screen drew Fang and Abacus un-evolved; the Hoard drew them evolved.
-- "Juggernaut Plate" breaks mid-word on a seat label ("Juggerna ut").
-- A copy that becomes a Page (the reserve full) shows "-1/2" on its rank bar.
+- The Shop's New Gear screen drew Fang and Abacus un-evolved; the Hoard drew them evolved. Fixed:
+  the item ledger draws each hero's form.
+- "Juggernaut Plate" breaks mid-word on a seat label ("Juggerna ut"). Fixed: words stay whole, and a
+  name with a word of nine letters or more steps down a size to fit.
+- A copy that becomes a Page (the reserve full) shows "-1/2" on its rank bar. Fixed: a hero not held
+  is drawn as it would join, at rank 1.
 - A locket's sentence was hidden on the cream item counter, leaving a pale-gold name. Fixed: it now
   reads like an active item's note.
 
