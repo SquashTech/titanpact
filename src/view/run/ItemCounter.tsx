@@ -9,6 +9,7 @@ import { anyoneCanReceive, seatItem } from '../../run/runProgress';
 import type { RosterEntry, RunState } from '../../run/state';
 import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel } from '../shared/EquipmentBox';
 import { HeroPickCard, HeroPickGrid } from '../shared/HeroPickCard';
+import { holderFits } from '../shared/holderFits';
 import { useLongPress } from '../shared/MoveTile';
 import { NodeMotes } from '../shared/NodeStage';
 import { overlayHost } from '../shared/overlayHost';
@@ -226,7 +227,7 @@ export function ItemCounter({ run, itemIds, take, title, eyebrow, icon, color = 
                 hero={hero}
                 entry={entry}
                 disabled={!!item && !open}
-                className={[item && open ? 'is-offered' : '', flare === entry.rosterId ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
+                className={[item && open ? 'is-offered' : '', item && !holderFits(hero, entry, item) ? 'is-unfit' : '', flare === entry.rosterId ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
                 onActivate={item ? () => handleSeat(entry) : () => setPreview({ hero, entry })}
                 onPreview={() => setPreview({ hero, entry })}
                 ariaLabel={`${hero.name} — ${cta ?? `${entry.equipment.length} of ${cap} items`}`}

@@ -377,3 +377,12 @@
 :is(.counter-good.is-loot, .loot-flyer) .item-piece.is-enchanted .item-box-icon {
   filter: drop-shadow(2px 0 0 #2b2340) drop-shadow(-2px 0 0 #2b2340) drop-shadow(0 2px 0 #2b2340) drop-shadow(0 -2px 0 #2b2340) drop-shadow(0 0 5px var(--enchant-color));
 }
+
+/* A hero whose kit can't fill the item on offer: the face greys, no words (docs/item-triggers.md §3). */
+.pick-hero-card.is-unfit .hero-card-portrait {
+  filter: grayscale(1) brightness(1.05);
+  opacity: 0.55;
+}
+.pick-hero-card.is-unfit {
+  opacity: 0.8;
+}
