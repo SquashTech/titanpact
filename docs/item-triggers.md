@@ -174,3 +174,6 @@ target.
    draw in the old Common, Epic and Legendary colours, and every card reads the tier's name. The old
    family ladder (the Forge, the Trials' Mythics) keeps its rarities.
 5. **Measured by playing.** Use a sim only to find items that never fire or fire every action.
+   **First pass (2026-12-09):** [playtest-2026-12-09c](playtest-2026-12-09c.md) played seven fights,
+   and the sim found the five status items that never filled (fixed). Open from play: Coolant Flask
+   refunds Backfire's cost every cast, and a greyed hero isn't told which hand failed.
