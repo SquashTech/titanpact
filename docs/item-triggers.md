@@ -153,7 +153,7 @@ target.
    **Off the field an item is one line, keyword → payoff** (2026-12-13, per user direction): a dark
    trigger pill (glyph, a word or two, ×count — *Hit ×2*, *Spend 50 Mana*, *Conduct*), an arrow, then
    the move row (`ItemTriggerBadge.tsx`); a locket reads its passive the same way (*Below ½ HP → +20%
-   HP · Once*). The sentence is kept for the hold, where the item's dossier explains it.
+   HP · Once*). A tap on a keyword opens a bubble with the rule in full, and the card under it never hears the tap.
 3. **A new catalog — IN (2026-12-09, per user direction: "continue with phases until finish").**
    The 56 items of `docs/item-catalog.md`, as drafted (`data/itemMoves.ts` rows, `data/itemCatalog.ts`).
    Two trigger constructors joined: `burnsItself` (Coolant Flask) and `foeFalls` (Grave Scythe, any foe

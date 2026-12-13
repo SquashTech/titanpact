@@ -1,4 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { canvasPoint, overlayHost } from './overlayHost';
 import type { ItemTrigger, PassiveDefinition, StatKey } from '../../engine/content';
 import type { EquipmentDefinition } from '../../run/equipment';
 import { statuses } from '../../data/statuses';
@@ -58,23 +60,73 @@ export function itemTriggerBadge(trigger: ItemTrigger): Badge {
   }
 }
 
-function KeywordPill({ badge, title }: { badge: Badge; title?: string }) {
+const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+
+/** A keyword the player can tap: the card under it never hears the tap, and a bubble says the rule in full. */
+function Explained({ className, style, explain, children }: { className: string; style?: CSSProperties; explain: string; children: ReactNode }) {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const open = (el: HTMLElement) => {
+    const rect = el.getBoundingClientRect();
+    const host = overlayHost();
+    const { x, y } = canvasPoint(rect.left + rect.width / 2, rect.bottom);
+    setAt({ x: Math.max(110, Math.min(host.offsetWidth - 110, x)), y: y + 6 });
+  };
   return (
-    <span className="item-kw" style={badge.tint ? ({ '--item-kw-color': badge.tint } as CSSProperties) : undefined} title={title}>
-      <span className="item-kw-glyph">{badge.glyph}</span>
-      {badge.label}
-      {badge.count > 1 && <span className="item-kw-count">×{badge.count}</span>}
-    </span>
+    <>
+      <span
+        role="button"
+        tabIndex={0}
+        className={`${className} is-tappable`}
+        style={style}
+        aria-label={explain}
+        data-sfx="none"
+        onPointerDown={stop}
+        onPointerUp={stop}
+        onClick={(e) => {
+          e.stopPropagation();
+          open(e.currentTarget);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          e.stopPropagation();
+          open(e.currentTarget);
+        }}
+      >
+        {children}
+      </span>
+      {at &&
+        createPortal(
+          <span className="item-kw-explain-catcher" onPointerDown={(e) => { e.stopPropagation(); setAt(null); }}>
+            <span className="item-kw-explain" style={{ left: at.x, top: at.y }}>{explain}</span>
+          </span>,
+          overlayHost(),
+        )}
+    </>
   );
 }
 
-const ONCE = <span className="item-kw is-once">Once</span>;
+function KeywordPill({ badge, explain }: { badge: Badge; explain: string }) {
+  return (
+    <Explained className="item-kw" style={badge.tint ? ({ '--item-kw-color': badge.tint } as CSSProperties) : undefined} explain={explain}>
+      <span className="item-kw-glyph">{badge.glyph}</span>
+      {badge.label}
+      {badge.count > 1 && <span className="item-kw-count">×{badge.count}</span>}
+    </Explained>
+  );
+}
+
+const ONCE = (
+  <Explained className="item-kw is-once" explain="It can fire only once a fight.">
+    Once
+  </Explained>
+);
 
 /** What fills an item, then an arrow, then what it does. */
 export function ItemTriggerLine({ trigger, children }: { trigger: ItemTrigger; children: ReactNode }) {
   return (
     <span className="item-trigger-line">
-      <KeywordPill badge={itemTriggerBadge(trigger)} title={`Fires on its own once the hero ${triggerPhrase(trigger)}.`} />
+      <KeywordPill badge={itemTriggerBadge(trigger)} explain={`Fires on its own once the hero ${triggerPhrase(trigger)}.`} />
       <span className="item-kw-then" aria-hidden="true">➜</span>
       {children}
     </span>
@@ -106,6 +158,21 @@ function locketParts(passive: PassiveDefinition): { badge: Badge; gain: string; 
   return { badge, ...gain, once: Boolean(r.oncePerFight) };
 }
 
+const SHARE_WORDS: Record<number, string> = { 0.5: 'half', 0.25: 'a quarter of' };
+const shareWords = (value: number) => SHARE_WORDS[value] ?? `${Math.round(value * 100)}% of`;
+const WHEN: Partial<Record<string, string>> = { SwitchedIn: 'takes the field', RoundEnded: 'ends a round' };
+
+/** A locket's rule in full, read off its passive: when it waits for, and what it gives. */
+function locketExplain(passive: PassiveDefinition): string {
+  const r = passive.reactive!;
+  const parts = locketParts(passive)!;
+  const once = r.oncePerFight ? 'Once a fight, w' : 'W';
+  const pct = parts.gain.match(/\d+/)?.[0] ?? '';
+  if (r.condition.crossesHpBelow !== undefined) return `${once}hen this hero falls under ${shareWords(r.condition.crossesHpBelow)} its HP, it heals ${pct}% of its max HP.`;
+  const when = [r, passive.alsoReactive].flatMap((x) => (x && WHEN[x.hook] ? [WHEN[x.hook]] : [])).join(' or ') || 'acts';
+  return `${once}hen this hero ${when} with under ${shareWords(r.condition.ownerManaBelow ?? 0)} its Mana, it regains ${pct}% of it.`;
+}
+
 /** The one passive an item grants, if it reads as a locket line. */
 export function locketPassiveOf(item: EquipmentDefinition): PassiveDefinition | null {
   const ids = item.grantsPassiveIds ?? [];
@@ -122,7 +189,7 @@ export function LocketFace({ item }: { item: EquipmentDefinition }) {
   return (
     <span className="active-item-face">
       <span className="item-trigger-line">
-        <KeywordPill badge={parts.badge} title={passive.description.replace(/\{also\}\s*/g, '')} />
+        <KeywordPill badge={parts.badge} explain={locketExplain(passive)} />
         <span className="item-kw-then" aria-hidden="true">➜</span>
         <span className="item-kw-gain" style={{ '--item-kw-color': parts.gainTint } as CSSProperties}>{parts.gain}</span>
         {parts.once && ONCE}
