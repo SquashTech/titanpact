@@ -27,6 +27,11 @@ const HOLD_CANCEL_PX = 12;
 /** The element itself moved this far between press and release: its panel scrolled. */
 const SCROLLED_PX = 6;
 
+/** Read off the parent: a pressed element shrinks under the finger, and a tall one would read that as a scroll. */
+function restingTop(el: Element): number {
+  return (el.parentElement ?? el).getBoundingClientRect().top;
+}
+
 /**
  * A ~500ms press calls `onLongPress`, a tap calls `onClick`; the click after a completed hold is
  * swallowed. Returns `data-holding` while the timer runs (styles.css `[data-holding]`) and cancels
@@ -65,7 +70,7 @@ export function useLongPress(onLongPress?: () => void, onClick?: () => void) {
     onContextMenu: (e: MouseEvent) => e.preventDefault(),
     onPointerDown: (e: PointerEvent) => {
       consumed.current = false;
-      origin.current = { x: e.clientX, y: e.clientY, top: e.currentTarget.getBoundingClientRect().top };
+      origin.current = { x: e.clientX, y: e.clientY, top: restingTop(e.currentTarget) };
       if (!onLongPress) return;
       setHolding(true);
       timer.current = window.setTimeout(() => {
@@ -84,7 +89,7 @@ export function useLongPress(onLongPress?: () => void, onClick?: () => void) {
     onPointerUp: (e: PointerEvent) => {
       const from = origin.current;
       // A panel that scrolled under a still finger moved the element, not the pointer: that is a scroll too.
-      const scrolled = from !== null && Math.abs(e.currentTarget.getBoundingClientRect().top - from.top) > SCROLLED_PX;
+      const scrolled = from !== null && Math.abs(restingTop(e.currentTarget) - from.top) > SCROLLED_PX;
       const tapped = from !== null && !consumed.current && !scrolled;
       cancel();
       if (scrolled) consumed.current = true;
