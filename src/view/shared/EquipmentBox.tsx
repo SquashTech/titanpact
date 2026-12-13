@@ -16,6 +16,7 @@ import { getTypeColor } from '../combat/typeColors';
 import { PassiveText, passivePlainText } from './PassiveText';
 import { statusGrantText } from './statusFacts';
 import { ActiveItemFace, activeItemLine } from './ActiveItemFace';
+import { LocketFace, locketPassiveOf } from './ItemTriggerBadge';
 import './itemCoin.css';
 
 interface EquipmentIconProps {
@@ -235,6 +236,7 @@ export function ItemStatTiles({ item }: { item: EquipmentDefinition }) {
   const forces = item.grantsStatusIds ?? [];
   const granted = item.grantsPassiveIds ?? [];
   if (item.active) return <ActiveItemFace item={item} />;
+  if (locketPassiveOf(item)) return <LocketFace item={item} />;
   return (
     <>
       <span className="item-tiles">
@@ -296,6 +298,7 @@ export function ItemEffectChips({ item, labelled }: { item: EquipmentDefinition;
   const forces = item.grantsStatusIds ?? [];
   const granted = item.grantsPassiveIds ?? [];
   if (item.active) return <ActiveItemFace item={item} />;
+  if (locketPassiveOf(item)) return <LocketFace item={item} />;
   if (stats.length === 0 && forces.length === 0 && granted.length === 0) {
     return <span className="item-chip is-neutral">No effect</span>;
   }
@@ -384,7 +387,8 @@ export function EquipmentEffectList({ item }: { item: EquipmentDefinition | null
   if (grantedPassives.length === 0 && grantedStatuses.length === 0 && !item?.active) return null;
   return (
     <div className="equip-spotlight-passives">
-      {item?.active && <ActiveItemFace item={item} />}
+      {item?.active && <ActiveItemFace item={item} explained />}
+      {item && <LocketFace item={item} />}
       {grantedPassives.map((passiveId) => {
         const def = passives[passiveId];
         if (!def) return null;

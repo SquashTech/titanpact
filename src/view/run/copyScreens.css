@@ -226,17 +226,58 @@
   align-content: safe center;
 }
 
-.copy-info {
-  margin-top: 1px;
-  padding: 2px 12px;
+/* Only what a copy changes (per user direction 2026-12-13): a new hero's role, or the move it learns. */
+.copy-move.is-learned {
+  border-color: #2f8f1f;
+  background: #e7f8dc;
+}
+
+.copy-move-plus {
+  color: #2f8f1f;
+  font-weight: 900;
+}
+
+.copy-role {
+  --role-color: #8a94a8;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px 2px 4px;
   border-radius: 999px;
   border: 2px solid #2b2340;
   background: #fffaf0;
   color: #2b2340;
-  font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
-  cursor: pointer;
+  line-height: 1.2;
+}
+
+.copy-role .stat-glyph {
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--role-color);
+  color: #fffaf0;
+  flex: none;
+}
+
+.copy-new-ribbon {
+  position: absolute;
+  top: 6px;
+  right: -2px;
+  z-index: 2;
+  padding: 1px 7px 1px 6px;
+  border: 2px solid #2b2340;
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+  background: #e25a4a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 /* Copies with no room to land, turned into Pages (PagesBurst). */

@@ -56,6 +56,9 @@ off the level-up report. Fire Emblem Heroes' skill inheritance is the reference,
   or the copy node, its starting moves and one off each schedule entry its level passed, to four.
   A late recruit is not a two-move hero.
 - Drawn as a pill under the card: the move's type mark and name, ink on a tint of its type.
+- **A copy card shows only what it changes** (2026-12-13, per user direction): a held hero a green
+  *+ move* pill for each move this copy teaches; a hero not held a NEW ribbon on its face and its role
+  under it (Fighter, Caster, Support, Tank), never its arrival kit. No Info button: a hold opens the hero.
 
 ## 4. Open, for playtest
 

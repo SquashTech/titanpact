@@ -24,6 +24,7 @@ export function ItemMoveRow({
   unusable,
   onClick,
   onLongPress,
+  hideCost,
 }: {
   item: ItemMoveSource;
   move: MoveDefinition;
@@ -33,6 +34,8 @@ export function ItemMoveRow({
   unusable?: boolean;
   onClick?: () => void;
   onLongPress?: () => void;
+  /** The cost is said beside the row already, by the item's trigger keyword. */
+  hideCost?: boolean;
 }) {
   const longPress = useLongPress(onLongPress, onClick);
   const def = equipment[item.itemId];
@@ -58,7 +61,7 @@ export function ItemMoveRow({
           <ElementGlyph type={move.type} />
         </span>
         <MoveName text={move.name}>{item.filled !== undefined && def && <span className="item-move-tag">{def.name}</span>}</MoveName>
-        {!item.steps && <ChargeCost item={item} className="item-move-charge" />}
+        {!item.steps && !hideCost && <ChargeCost item={item} className="item-move-charge" />}
         <MoveStrip move={move} amountOf={(app) => riderMagnitude(move, app, caster)} live={{ seats }} />
       </span>
       <MoveStub move={move} value={value ?? undefined} seats={seats} />
