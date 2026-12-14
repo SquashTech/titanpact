@@ -7,6 +7,7 @@ import { ElementGlyph } from './elementIcons';
 import { MoveKindGlyph } from './statIcons';
 import { getTypeColor } from '../combat/typeColors';
 import { IconText } from './IconText';
+import { Explained } from './ExplainedKeyword';
 
 function keywordsOf(passive: PassiveDefinition): { trigger?: PassiveKeyword; also?: PassiveKeyword } {
   return {
@@ -25,8 +26,8 @@ function marks(keyword: PassiveKeyword): ReactNode {
   return null;
 }
 
-/** The trigger as a badge: glyph and word, an element's own glyph and colour on a narrowed On Hit. */
-export function KeywordBadge({ keyword }: { keyword: PassiveKeyword }) {
+/** The trigger as a badge: glyph and word, an element's own glyph and colour on a narrowed On Hit. A tap explains it unless `plain`. */
+export function KeywordBadge({ keyword, plain }: { keyword: PassiveKeyword; plain?: boolean }) {
   const glyph = keyword.moveType ? (
     <ElementGlyph type={keyword.moveType} />
   ) : keyword.category ? (
@@ -35,12 +36,19 @@ export function KeywordBadge({ keyword }: { keyword: PassiveKeyword }) {
     <KeywordGlyph keyword={keyword.id} />
   );
   const tint = keyword.moveType ? getTypeColor(keyword.moveType) : keyword.category ? `var(--${keyword.category})` : undefined;
-  return (
-    <span className="kw-badge" style={tint ? ({ '--kw-color': tint } as CSSProperties) : undefined}>
+  const style = tint ? ({ '--kw-color': tint } as CSSProperties) : undefined;
+  const face = (
+    <>
       {marks(keyword)}
       {glyph}
       <span className="kw-word">{badgeLabel(keyword)}</span>
-    </span>
+    </>
+  );
+  if (plain) return <span className="kw-badge" style={style}>{face}</span>;
+  return (
+    <Explained className="kw-badge" style={style} explain={`${keywordMeaning(keyword)}${keyword.once ? ' Once a fight.' : ''}`}>
+      {face}
+    </Explained>
   );
 }
 

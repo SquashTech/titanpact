@@ -1,6 +1,5 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { canvasPoint, overlayHost } from './overlayHost';
+import type { CSSProperties, ReactNode } from 'react';
+import { Explained } from './ExplainedKeyword';
 import type { ItemTrigger, PassiveDefinition, StatKey } from '../../engine/content';
 import type { EquipmentDefinition } from '../../run/equipment';
 import { statuses } from '../../data/statuses';
@@ -58,52 +57,6 @@ export function itemTriggerBadge(trigger: ItemTrigger): Badge {
     default:
       return { glyph: <KeywordGlyph keyword="hit" />, label: 'Act', count };
   }
-}
-
-const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
-
-/** A keyword the player can tap: the card under it never hears the tap, and a bubble says the rule in full. */
-function Explained({ className, style, explain, children }: { className: string; style?: CSSProperties; explain: string; children: ReactNode }) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
-  const open = (el: HTMLElement) => {
-    const rect = el.getBoundingClientRect();
-    const host = overlayHost();
-    const { x, y } = canvasPoint(rect.left + rect.width / 2, rect.bottom);
-    setAt({ x: Math.max(110, Math.min(host.offsetWidth - 110, x)), y: y + 6 });
-  };
-  return (
-    <>
-      <span
-        role="button"
-        tabIndex={0}
-        className={`${className} is-tappable`}
-        style={style}
-        aria-label={explain}
-        data-sfx="none"
-        onPointerDown={stop}
-        onPointerUp={stop}
-        onClick={(e) => {
-          e.stopPropagation();
-          open(e.currentTarget);
-        }}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          e.preventDefault();
-          e.stopPropagation();
-          open(e.currentTarget);
-        }}
-      >
-        {children}
-      </span>
-      {at &&
-        createPortal(
-          <span className="item-kw-explain-catcher" onPointerDown={(e) => { e.stopPropagation(); setAt(null); }}>
-            <span className="item-kw-explain" style={{ left: at.x, top: at.y }}>{explain}</span>
-          </span>,
-          overlayHost(),
-        )}
-    </>
-  );
 }
 
 function KeywordPill({ badge, explain }: { badge: Badge; explain: string }) {

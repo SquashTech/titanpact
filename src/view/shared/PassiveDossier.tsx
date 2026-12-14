@@ -64,7 +64,7 @@ function glossary(passive: PassiveDefinition): GlossEntry[] {
     if (!k) return;
     const at = text.indexOf(slot);
     const meaning = `${keywordMeaning(k)}${k.once ? ' Once a fight.' : ''}`;
-    entries.push({ at: at < 0 ? fallback : at, key: slot, term: <KeywordBadge keyword={k} />, meaning });
+    entries.push({ at: at < 0 ? fallback : at, key: slot, term: <KeywordBadge keyword={k} plain />, meaning });
   };
   keyword(passiveKeywordOf(passive), '{trigger}', -1);
   keyword(passive.alsoReactive ? reactionKeywordOf(passive.alsoReactive) : undefined, '{also}', text.length);

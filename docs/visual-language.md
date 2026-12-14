@@ -3424,7 +3424,10 @@ Round End, Rest, Healed** (`src/data/keywords.ts`).
   that is not its trigger (Ironbound), `{also}` for a card's second reaction (Swell, Slumbering).
 - **The dossier explains it.** The WHEN row of a keyworded reaction is the badge and what it means
   in a short plain line ("When this hero is attacked."), which is
-  where a new player learns the glyph; there is no tip for it.
+  where a new player learns the glyph; there is no tip for it. **A tap on the badge says the same
+  line in a bubble** wherever a passive's sentence is drawn (2026-12-13, per user direction, as the
+  item keywords do), the word dotted-underlined to show it answers a tap; the tap never reaches the
+  card under it. The dossier's own WHEN row keeps a plain badge, its meaning already beside it.
 - Triggers under eight lines each (an enemy's Burn ticking, a stat rising, a field being set) stay
   sentences: a fifteenth glyph to learn costs more than the words it saves.
 - **Moves take the same treatment** (same day, per user direction). A move has no authored

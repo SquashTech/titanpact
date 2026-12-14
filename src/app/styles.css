@@ -35020,6 +35020,11 @@ button.evo-gift-card {
   content: ':';
 }
 
+.kw-badge.is-tappable .kw-word {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+}
+
 .kw-badge .stat-glyph,
 .kw-badge .element-glyph {
   width: 1.05em;
