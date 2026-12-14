@@ -32,6 +32,7 @@ import { Glyph, MoveName, MoveStrip, MoveStub, SeatArrow, TargetFigures, without
 import { IconText } from '../shared/IconText';
 import { typeChart } from '../../data/typechart';
 import { moveKeywords, type MoveKeywordId } from '../../data/keywords';
+import { Explained } from '../shared/ExplainedKeyword';
 import { ChargeCost, ItemChargeRing } from './ItemCharge';
 import type { ItemMoveSource } from '../shared/ItemMoveRow';
 
@@ -160,7 +161,13 @@ function EffectRow({
     <div className="move-detail-effect-row" style={color ? ({ color } as CSSProperties) : undefined}>
       <span className="move-detail-effect-glyph">{glyph}</span>
       <span className="move-detail-effect-text">
-        {(head ?? keyword) && <><span className="kw-badge">{head ?? moveKeywords[keyword!]}</span> </>}
+        {head ? <><span className="kw-badge">{head}</span> </> : keyword && (
+          <>
+            <Explained className="kw-badge" explain={moveKeywords[keyword].meaning}>
+              <span className="kw-word">{moveKeywords[keyword].name}</span>
+            </Explained>{' '}
+          </>
+        )}
         <EffectClaim text={text} target={target} />
         {note && (
           <span className="move-detail-effect-note">

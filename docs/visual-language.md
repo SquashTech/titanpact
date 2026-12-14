@@ -3434,7 +3434,9 @@ Round End, Rest, Healed** (`src/data/keywords.ts`).
   sentence; its words are the dossier's effect rows, and the most repeated properties head their
   row with a gold keyword and a colon (`moveKeywords`): **Charges** (41 moves), **Drain** (22),
   **Slice** (22), **Pivot** (12, switches out after), **Crit** (11), **Cleanse** (8), **Recoil** (7).
-  The row keeps its own glyph; the rest stay sentences. **A conditional power row heads with its
+  The row keeps its own glyph; the rest stay sentences. A tap on a move keyword says its rule in a
+  bubble, as a passive's does (2026-12-13, per user direction; the meanings live beside the names in
+  `moveKeywords`); a condition head is not a keyword and takes no tap. **A conditional power row heads with its
   condition, not a keyword** (per user direction, the same day): "**vs Burn:** ×3 power", "**Last
   Charge:** ×1.5 power", "**Downpour:** ×2 power". An umbrella word ("Empowered" was tried) named
   the payoff all 32 share and hid the condition, the half the player has to read. A status condition

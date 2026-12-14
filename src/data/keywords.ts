@@ -22,15 +22,15 @@ export const triggerKeywords: Record<TriggerKeywordId, TriggerKeywordDefinition>
 };
 
 // Move keywords: the properties the move dossier's effect rows repeat most, each a gold word
-// heading its row. Rarer properties stay sentences.
+// heading its row, and what a tap on it says. Rarer properties stay sentences.
 export type MoveKeywordId = 'charges' | 'drain' | 'slice' | 'pivot' | 'crit' | 'cleanse' | 'recoil';
 
-export const moveKeywords: Record<MoveKeywordId, string> = {
-  charges:   'Charges',
-  drain:     'Drain',
-  slice:     'Slice',
-  pivot:     'Pivot',
-  crit:      'Crit',
-  cleanse:   'Cleanse',
-  recoil:    'Recoil',
+export const moveKeywords: Record<MoveKeywordId, { name: string; meaning: string }> = {
+  charges: { name: 'Charges', meaning: "Each use spends one. With none left, the move can't be used again this fight, even after a switch or a Rest." },
+  drain:   { name: 'Drain',   meaning: 'The user heals a share of the damage this move deals.' },
+  slice:   { name: 'Slice',   meaning: 'A cutting move, whatever its type. Some heroes and items do more with Slices.' },
+  pivot:   { name: 'Pivot',   meaning: 'After the move, the user switches out for an ally from the bench.' },
+  crit:    { name: 'Crit',    meaning: 'A chance for the hit to deal 1.5× damage.' },
+  cleanse: { name: 'Cleanse', meaning: "Clears negative statuses from the move's target." },
+  recoil:  { name: 'Recoil',  meaning: 'The user loses HP equal to a share of the damage this move deals.' },
 };
