@@ -25801,6 +25801,11 @@ button.evo-gift-card {
   white-space: nowrap;
 }
 
+.icon-text-term.is-tappable .icon-text-word {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+}
+
 .icon-text-term .icon-text-glyph {
   width: 1em;
   height: 1em;

@@ -3,6 +3,7 @@ import type { StatKey } from '../../engine/content';
 import { statuses } from '../../data/statuses';
 import { StatGlyph, STAT_COLORS } from './statIcons';
 import { StatusGlyph, statusColor } from './statusIcons';
+import { Explained } from './ExplainedKeyword';
 
 // The abbreviations the move rows print beside a stage; HP and MP stay words, being everywhere.
 const STAT_WORDS: Record<string, StatKey> = { ATK: 'attack', DEF: 'defense', INT: 'intelligence', WIS: 'wisdom', SPD: 'speed' };
@@ -39,9 +40,9 @@ export function statusMentions(text: string): { statusId: string; at: number }[]
  * glyph and colour, a stat and its stage as one tag in the stat's colour, stage chevrons in their
  * colours — so reading the words is how the row's icons are learned. `glyphs: false` keeps only
  * the chevron colour, for a line whose own tile already draws the glyph; `tags: false` keeps a
- * stat as its glyph and word.
+ * stat as its glyph and word. A status answers a tap with its rule unless `explain` is false.
  */
-export function IconText({ text, glyphs = true, tags = true }: { text: string; glyphs?: boolean; tags?: boolean }) {
+export function IconText({ text, glyphs = true, tags = true, explain = true }: { text: string; glyphs?: boolean; tags?: boolean; explain?: boolean }) {
   const out: ReactNode[] = [];
   let cursor = 0;
   let lastWasTag = false;
@@ -89,11 +90,20 @@ export function IconText({ text, glyphs = true, tags = true }: { text: string; g
       out.push(token);
     } else {
       const id = STATUS_BY_NAME.get(token)!;
-      out.push(
-        <span key={key} className="icon-text-term" style={{ color: statusColor(id) } as CSSProperties}>
+      const style = { color: statusColor(id) } as CSSProperties;
+      const face = (
+        <>
           <StatusGlyph statusId={id} className="icon-text-glyph" />
-          {token}
-        </span>
+          <span className="icon-text-word">{token}</span>
+        </>
+      );
+      const rule = statuses[id]?.description;
+      out.push(
+        explain && rule ? (
+          <Explained key={key} className="icon-text-term" style={style} explain={rule}>{face}</Explained>
+        ) : (
+          <span key={key} className="icon-text-term" style={style}>{face}</span>
+        )
       );
     }
     lastWasTag = isTag && !!stat![2];

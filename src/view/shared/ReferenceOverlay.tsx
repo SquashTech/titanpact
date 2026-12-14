@@ -187,7 +187,7 @@ function FieldEffectReferenceRow({ def }: { def: FieldEffectDefinition }) {
           </span>
           <span className="status-ref-pipeline">{type}</span>
         </div>
-        <div className="status-ref-desc"><IconText text={def.description} /></div>
+        <div className="status-ref-desc"><IconText text={def.description} explain={false} /></div>
       </div>
     </div>
   );
@@ -210,7 +210,7 @@ function StatusReferenceRow({ def }: { def: StatusDefinition }) {
           {def.positive && <span className="status-ref-tag">Buff</span>}
           <span className="status-ref-pipeline">{pipelineLabel(def.pipeline)}</span>
         </div>
-        {def.description && <div className="status-ref-desc"><IconText text={def.description} /></div>}
+        {def.description && <div className="status-ref-desc"><IconText text={def.description} explain={false} /></div>}
         <div className="status-ref-meta">{statusClearText(def)}</div>
       </div>
     </div>

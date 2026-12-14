@@ -92,7 +92,7 @@ export function StatusDetailOverlay({ instance, onClose }: Props) {
           ))}
         </div>
 
-        {def.description && !statusSaysItself(def) && <div className="status-dossier-desc"><IconText text={def.description} /></div>}
+        {def.description && !statusSaysItself(def) && <div className="status-dossier-desc"><IconText text={def.description} explain={false} /></div>}
         <div className="detail-close-hint">Tap anywhere to close</div>
       </div>
     </div>,
