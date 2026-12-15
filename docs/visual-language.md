@@ -3439,7 +3439,10 @@ Round End, Rest, Healed** (`src/data/keywords.ts`).
   `moveKeywords`); a condition head is not a keyword and takes no tap. A status named in a rules
   sentence (its glyph and colour, `IconText`) answers a tap with its own authored sentence (same
   day, per user direction), except in the status's dossier and the Reference, where its rule is
-  already the page; a status chip on a move tile stays plain, so a tap still picks the move. **A conditional power row heads with its
+  already the page; a status chip on a move tile stays plain, so a tap still picks the move. A field
+  named in a rules sentence takes its glyph and flavour colour the same way and answers a tap with its
+  authored sentence and "Lasts 5 rounds." (2026-12-15, per user direction); a move card's own Field row
+  already prints the rule under it and stays plain. **A conditional power row heads with its
   condition, not a keyword** (per user direction, the same day): "**vs Burn:** ×3 power", "**Last
   Charge:** ×1.5 power", "**Downpour:** ×2 power". An umbrella word ("Empowered" was tried) named
   the payoff all 32 share and hid the condition, the half the player has to read. A status condition

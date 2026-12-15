@@ -4,6 +4,10 @@ import { statuses } from '../../data/statuses';
 import { StatGlyph, STAT_COLORS } from './statIcons';
 import { StatusGlyph, statusColor } from './statusIcons';
 import { Explained } from './ExplainedKeyword';
+import { fieldEffects } from '../../data/fieldEffects';
+import { FieldGlyph } from './fieldIcons';
+import { FIELD_EFFECT_DURATION_ROUNDS } from '../../engine/combat/fieldEffectEngine';
+import { getTypeColor } from '../combat/typeColors';
 
 // The abbreviations the move rows print beside a stage; HP and MP stay words, being everywhere.
 const STAT_WORDS: Record<string, StatKey> = { ATK: 'attack', DEF: 'defense', INT: 'intelligence', WIS: 'wisdom', SPD: 'speed' };
@@ -14,8 +18,10 @@ const STATUS_NAMES = [...STATUS_BY_NAME.keys()].sort((a, b) => b.length - a.leng
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const STATUS_PATTERN = new RegExp(STATUS_NAMES.map((n) => `\\b${escape(n)}\\b`).join('|'), 'g');
+const FIELD_BY_NAME = new Map(Object.values(fieldEffects).map((def) => [def.name, def.id]));
+const TERM_NAMES = [...STATUS_NAMES, ...[...FIELD_BY_NAME.keys()].filter((n) => !STATUS_BY_NAME.has(n))].sort((a, b) => b.length - a.length);
 const PATTERN = new RegExp(
-  `(${[...STATUS_NAMES.map((n) => `\\b${escape(n)}\\b`), `\\b(?:${Object.keys(STAT_WORDS).join('|')})\\b(?:\\s*[▲▼]+)?`, '[▲▼]+'].join('|')})`,
+  `(${[...TERM_NAMES.map((n) => `\\b${escape(n)}\\b`), `\\b(?:${Object.keys(STAT_WORDS).join('|')})\\b(?:\\s*[▲▼]+)?`, '[▲▼]+'].join('|')})`,
   'g'
 );
 const STAT_TOKEN = /^([A-Z]{3})\s*([▲▼]*)$/;
@@ -40,7 +46,7 @@ export function statusMentions(text: string): { statusId: string; at: number }[]
  * glyph and colour, a stat and its stage as one tag in the stat's colour, stage chevrons in their
  * colours — so reading the words is how the row's icons are learned. `glyphs: false` keeps only
  * the chevron colour, for a line whose own tile already draws the glyph; `tags: false` keeps a
- * stat as its glyph and word. A status answers a tap with its rule unless `explain` is false.
+ * stat as its glyph and word. A status or a field answers a tap with its rule unless `explain` is false.
  */
 export function IconText({ text, glyphs = true, tags = true, explain = true }: { text: string; glyphs?: boolean; tags?: boolean; explain?: boolean }) {
   const out: ReactNode[] = [];
@@ -88,6 +94,22 @@ export function IconText({ text, glyphs = true, tags = true, explain = true }: {
       }
     } else if (!glyphs) {
       out.push(token);
+    } else if (!STATUS_BY_NAME.has(token)) {
+      const def = fieldEffects[FIELD_BY_NAME.get(token)!];
+      const style = { color: getTypeColor(def.flavorType ?? 'Arcane') } as CSSProperties;
+      const face = (
+        <>
+          <FieldGlyph fieldEffectId={def.id} className="icon-text-glyph" />
+          <span className="icon-text-word">{token}</span>
+        </>
+      );
+      out.push(
+        explain ? (
+          <Explained key={key} className="icon-text-term" style={style} explain={`${def.description} Lasts ${FIELD_EFFECT_DURATION_ROUNDS} rounds.`}>{face}</Explained>
+        ) : (
+          <span key={key} className="icon-text-term" style={style}>{face}</span>
+        )
+      );
     } else {
       const id = STATUS_BY_NAME.get(token)!;
       const style = { color: statusColor(id) } as CSSProperties;
