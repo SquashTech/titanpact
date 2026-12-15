@@ -16,7 +16,8 @@ import type { ProgressionTable } from './progression';
 import { rosterEntryTypes } from './progression';
 import { championGradeFor, encounterScaling, encounterHeroCountOverride, eliteExtraEnemiesFor, championLoadoutFor, HERO_FIGHT_ENEMIES } from './difficulty';
 import { appendFinalEnemy, buildRivalEntry, generateEncounter, type Encounter, type EncounterNodeType } from './enemyGen';
-import { chooseRival, rivalRosterId, type Rival } from './rival';
+import { rivalFor } from './rival';
+import { APPRENTICE_ROSTER_ID, apprentices } from '../data/apprentice';
 import { locationBias } from './locations';
 import { guardiansWake, isGathering, isLongWinter, wardensHold, wokenChampion, wokenChampionMark } from './cycles';
 import { castHeroWarband, forceWarbandMoves, learnableIn } from './warbands';
@@ -101,12 +102,6 @@ function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: Encou
   return encounter;
 }
 
-/** The run's Rival, or one drawn off the map for a save from before rivals. */
-export function rivalOf(run: RunState, catalog: HeroLookup): Rival | null {
-  if (run.rival && catalog[run.rival.heroId]) return run.rival;
-  return chooseRival(encounterSeedFor(run.map!, 'rival'), run.roster.map((r) => r.heroId), catalog);
-}
-
 /**
  * A Guardian fight (docs/guardian-pairs.md): the Location's champion and the run's Rival, side
  * by side from the first round, nobody on the bench — but a Warden, from Cycle II.
@@ -126,9 +121,8 @@ function guardianEncounter(node: MapNode, ctx: EncounterContext): Encounter {
     // A Long Winter wards the champion while its company stands — the Herald's rule (docs/cycles.md §3).
     if (isLongWinter(run)) encounter = grantPassive(encounter, championId, TITANS_WARD_ID);
   }
-  const catalog = { ...(ctx.strangers ?? {}), ...ctx.heroes };
-  const rival = rivalOf(run, catalog);
-  const rivalEntry = rival ? buildRivalEntry(rivalRosterId(rival.heroId), rival.heroId, catalog, progression, rival.seed, scaling, loadout) : null;
+  const rival = rivalFor(run);
+  const rivalEntry = buildRivalEntry(APPRENTICE_ROSTER_ID, rival.heroId, rival.moveIds, apprentices, encounterSeedFor(run.map!, `${node.id}:rival`), scaling, loadout);
   if (rivalEntry) encounter = { ...encounter, run: { ...encounter.run, roster: [...encounter.run.roster, rivalEntry] } };
   const leads = encounter.run.roster.map((r) => r.rosterId);
   encounter = { ...encounter, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };

@@ -7,6 +7,7 @@ import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { signatureMoves } from '../src/data/signatures';
 import { itemMoves } from '../src/data/itemMoves';
+import { apprenticeMoves } from '../src/data/apprentice';
 import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
@@ -446,6 +447,7 @@ test('stone: no move is unreachable that was not already known to be', () => {
   // A signature is reached through its hero alone (src/data/signatures.ts).
   for (const id of Object.keys(signatureMoves)) reachable.add(id);
   for (const id of Object.keys(itemMoves)) reachable.add(id);
+  for (const id of Object.keys(apprenticeMoves)) reachable.add(id);
   // An Evolution path reaches moves two ways: granted outright, or added to the level-up pool.
   for (const nodes of Object.values(progressionTable.evolutions)) {
     for (const node of nodes) {

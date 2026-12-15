@@ -26,6 +26,7 @@
 import type { MoveDefinition, StatKey } from '../engine/content';
 import { signatureMoves } from './signatures';
 import { itemMoves } from './itemMoves';
+import { apprenticeMoves } from './apprentice';
 
 // The reel Mech's random-stat moves draw from, and the set Overdrive grants at
 // once. Combat stats only: +20 HP / Mana / MP Regen are not worth the same thing.
@@ -4694,4 +4695,6 @@ export const moves: Record<string, MoveDefinition> = {
   ...signatureMoves,
   // The active items' moves (itemMoves.ts): in no pool — an item is their only source.
   ...itemMoves,
+  // The Rival's signature (apprentice.ts): in no pool.
+  ...apprenticeMoves,
 };

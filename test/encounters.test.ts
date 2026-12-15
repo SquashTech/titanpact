@@ -17,7 +17,9 @@ import { addRosterEntry, createRosterEntry, createRunState, type RunState } from
 import { HERO_FIGHT_TYPE_COUNT, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedTypes, type EncounterContext } from '../src/run/encounters';
 import { TYPES, typeChart } from '../src/data/typechart';
 import { resolveTypeMult } from '../src/engine/damage/typeMult';
-import { chooseRival, rivalRosterId } from '../src/run/rival';
+import { rivalTypeFor } from '../src/run/rival';
+import { APPRENTICE_ROSTER_ID, APPRENTICE_SIGNATURE_ID, isApprenticeId } from '../src/data/apprentice';
+import { locations } from '../src/data/locations';
 import { isRecruitable } from '../src/run/recruitment';
 import { wokenChampion, wokenChampionMark } from '../src/run/cycles';
 import { eliteExtraEnemiesFor, championGradeFor, encounterScaling } from '../src/run/difficulty';
@@ -113,43 +115,57 @@ test('encounters: the preview lists every type on the enemy side, active first, 
   for (const entry of encounter.run.roster) for (const t of allCombatants[entry.heroId].types) assert.ok(types.includes(t));
 });
 
-test('encounters: the mob nodes draw spawn and the Guardian leads beside the Rival, nobody benched', () => {
-  const run = { ...runAt(9, 4), rival: { heroId: 'cinderKnight', seed: 77 } };
+test('encounters: the mob nodes draw spawn and the Guardian leads beside the apprentice, nobody benched', () => {
+  const run = runAt(9, 4);
   const ctx = contextFor(run);
   const [opener] = nodesOfType(run, 'fight');
   for (const entry of nodeEncounter(opener, ctx).run.roster) assert.ok(entry.heroId in titanspawn || entry.heroId in doodles, `${entry.heroId} is not a Doodle`);
   const [boss] = nodesOfType(run, 'boss');
   const guardian = nodeEncounter(boss, ctx);
   assert.strictEqual(guardian.run.roster.length, 2);
-  assert.deepStrictEqual(guardian.squad.activeIds, [ctx.location.guardianFinalEnemyId, rivalRosterId('cinderKnight')]);
+  assert.deepStrictEqual(guardian.squad.activeIds, [ctx.location.guardianFinalEnemyId, APPRENTICE_ROSTER_ID]);
   assert.deepStrictEqual(guardian.squad.benchIds, []);
   const champion = guardian.run.roster.find((r) => r.rosterId === ctx.location.guardianFinalEnemyId)!;
-  const rival = guardian.run.roster.find((r) => r.heroId === 'cinderKnight')!;
-  assert.strictEqual(levelOf(rival), levelOf(champion), 'the Rival stands at the Guardian’s level');
+  const rival = guardian.run.roster.find((r) => r.rosterId === APPRENTICE_ROSTER_ID)!;
+  assert.ok(isApprenticeId(rival.heroId));
+  assert.strictEqual(levelOf(rival), levelOf(champion), 'the apprentice stands at the Guardian’s level');
 });
 
-test('encounters: the Rival is the same hero on the same path every chapter, further along each time', () => {
-  const rivalId = rivalRosterId('cinderKnight');
-  const at = (act: number) => {
-    const run = { ...runAt(9, act), rival: { heroId: 'cinderKnight', seed: 77 } };
-    const [boss] = nodesOfType(run, 'boss');
-    return nodeEncounter(boss, contextFor(run)).run.roster.find((r) => r.rosterId === rivalId)!;
-  };
-  const chapters = [1, 2, 3, 4, 5].map(at);
-  for (let i = 1; i < chapters.length; i++) assert.ok(levelOf(chapters[i]) > levelOf(chapters[i - 1]), `chapter ${i + 1} is further along`);
-  const paths = new Set(chapters.flatMap((r) => r.chosenPathIds));
-  assert.ok(paths.size <= 1, `the Rival keeps one path: ${[...paths]}`);
-});
-
-test('encounters: the Rival counters the first drafted hero when any hero can', () => {
-  for (let seed = 1; seed <= 20; seed++) {
-    const rival = chooseRival(seed, ['cinderKnight'], heroes)!;
-    assert.notStrictEqual(rival.heroId, 'cinderKnight');
-    assert.ok(heroes[rival.heroId].types.some((t) => resolveTypeMult(typeChart, t, heroes.cinderKnight.types) >= 2), `${rival.heroId} does not hit Cinder hard`);
+test('encounters: the apprentice wears a type of the Location, never the Guardian’s, and it covers the Guardian', () => {
+  for (const location of Object.values(locations)) {
+    const guardian = location.guardianFinalEnemyId ? enemies[location.guardianFinalEnemyId] : undefined;
+    if (!guardian) continue;
+    const type = rivalTypeFor(location);
+    assert.ok(!guardian.types.includes(type), `${location.id}: the apprentice shares the Guardian’s type`);
+    const own = (location.spawnTypes ?? []).filter((t) => t !== 'Ink' && !guardian.types.includes(t));
+    if (own.length > 0) assert.ok(own.includes(type), `${location.id}: ${type} is not one of the Location’s types`);
+    const weakTo = TYPES.filter((t) => resolveTypeMult(typeChart, t, guardian.types) >= 2);
+    const taken = (c: string) => weakTo.reduce((sum, t) => sum + resolveTypeMult(typeChart, t, [c as typeof type]), 0);
+    for (const other of own) assert.ok(taken(type) <= taken(other), `${location.id}: ${other} covers the Guardian better than ${type}`);
   }
 });
 
-test('encounters: from Cycle II the Guardian wakes — it wears its Mark and grows on hero grades, still beside its Rival', () => {
+test('encounters: the apprentice keeps its signature and a move from each chapter before', () => {
+  const at = (act: number) => {
+    const run = runAt(9, act);
+    const [boss] = nodesOfType(run, 'boss');
+    return nodeEncounter(boss, contextFor(run)).run.roster.find((r) => r.rosterId === APPRENTICE_ROSTER_ID)!;
+  };
+  const chapters = [1, 2, 3, 4, 5].map(at);
+  for (let i = 1; i < chapters.length; i++) assert.ok(levelOf(chapters[i]) > levelOf(chapters[i - 1]), `chapter ${i + 1} is further along`);
+  for (const rival of chapters) {
+    assert.strictEqual(rival.unlockedMoveIds[0], APPRENTICE_SIGNATURE_ID);
+    assert.strictEqual(new Set(rival.unlockedMoveIds).size, rival.unlockedMoveIds.length);
+    assert.strictEqual(rival.unlockedMoveIds.length, 4);
+  }
+  // What it took from a chapter it still carries in the next, unless three newer ones crowd it out.
+  for (let i = 1; i < 3; i++) {
+    const taken = chapters[i - 1].unlockedMoveIds[1];
+    assert.ok(chapters[i].unlockedMoveIds.includes(taken), `chapter ${i + 1} forgot ${taken}`);
+  }
+});
+
+test('encounters: from Cycle II the Guardian wakes — it wears its Mark and grows on hero grades, still beside the apprentice', () => {
   for (const act of [1, 2, 3, 4]) {
     const base = runAt(9, act);
     const [boss] = nodesOfType(base, 'boss');

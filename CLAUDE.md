@@ -1072,7 +1072,7 @@ what's still unimplemented:
   fine dial that shapes the run where the kind offsets shape a row.
   Mastery still reads off the act. **A champion is FRONT-LOADED**: `CHAMPION_GRADES`, all E,
   because on hero grades the Act 2 Guardian measured 67% cleared. **Per act at Base** (2026-09-30, per user direction — the Act 1 Guardian was the longest
-  boss, the Act 5 one could be one-shot): **the champion and the run's RIVAL lead together from
+  boss, the Act 5 one could be one-shot): **the champion and the RIVAL, the Inkmaster's apprentice in the Location's type that covers it, lead together from
   round one, nobody benched** (2026-12-15, per user direction, `docs/guardian-pairs.md`, replacing
   the escorts and the benched champion of 2026-10-16); the champion grows on **D in Act 4 and C in Act 5**
   (`CHAMPION_GRADE_BY_ACT`, `src/run/difficulty.ts`). **Enemy gear from Act 3**

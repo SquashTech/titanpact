@@ -13,21 +13,37 @@ It reverses the 2026-10-16 rule that "every champion, woken or not, waits on the
 first KO, the entrance being the fight's cinematic beat". The champion's entrance line now plays
 as the fight opens, right after the VS card. The Guardian's Doodle escorts are deleted.
 
-## The Rival
+## The Rival: the Inkmaster's apprentice
 
-Anchor: Gary in Pokémon Red/Blue. He picks the starter that beats yours and turns up stronger
-each time.
+Decided 2026-12-15, per user direction, and built the same day. It replaced a first build, made
+earlier that day, that drew the Rival from the hero pool. That build's `RunState.rival` is gone:
+nothing about the apprentice is stored.
 
-- **Chosen once, at the run's start** (`chooseRival`, `src/run/rival.ts`), stored on
-  `RunState.rival`. It is a hero the player did not draft, and when one exists, one whose own
-  type hits the first drafted hero for 2× or more.
-- **The same hero on the same path every chapter.** It stands at the champion's level and holds
-  the chapter's pips and gear (`buildRivalEntry`, `src/run/enemyGen.ts`). Its schedule and
-  Evolution are walked off a seed fixed for the run, so each Guardian shows the same rival
-  further along: new moves, then its Evolution once the chapter's pips reach it (chapter 4 at
-  Base).
-- **An older save** with no rival draws one off the map for each chapter, so it is not the
-  same hero across chapters.
+Anchors: Gary in Pokémon Red/Blue, who turns up stronger every time, and Silvally, one body
+whose type and signature move change with what it holds. The apprentice is a character the
+Inkmaster writes into each chapter in that chapter's colours.
+
+- **Enemy only, one body a type, one name** (`src/data/apprentice.ts`): fourteen definitions,
+  `apprenticeFire` to `apprenticeBeast`, all named **Quill**. The player can never recruit it.
+  No hero's primary type changes, so that rule stands untouched.
+- **Its type covers the Guardian** (per user direction, `rivalTypeFor`, `src/run/rival.ts`).
+  Of the Location's types other than the Guardian's, it takes the one that best resists the
+  attacks the Guardian is weak to, the way a VGC pair covers each other. A Location with none of
+  its own (Wild's Edge, which fields every type) gives it the best cover of any type.
+- **Its signature, Quillstroke, takes its type** (`typeFollowsUser`): 75 power, 45 Mana,
+  magical, in no pool.
+- **It keeps a move from every chapter** (`rivalFor`). Its kit is the signature, the best attack
+  of this chapter's type, then one from each chapter before it, newest first. Each chapter's move is
+  fixed, so what it took from the Forest is what it still carries at the Foundry. Early on it fills the
+  empty slots from the chapter it stands in. In a sample run, by chapter 5 at the Forest it held
+  Quillstroke, Rampage (Beast), Serrated Slice (Iron, from the Foundry) and Psyshock (Mind, from the
+  Shrine).
+- **Its body**: level is the champion's, its pips and gear are the chapter's, and its stat line is an
+  even mixed attacker (HP 200, Atk 70, Def 50, Int 70, Wis 50, Spd 60, Mana 50, all B grades).
+
+**Placeholders, first pass:** the name *Quill*, the signature, the stat line, and **its art, which
+borrows Scallywag's sprite** until the apprentice is drawn: one sprite recoloured per type by
+gradient map (`docs/cosmetics.md`), after the PixelLab refill on the 17th.
 
 ## What stays
 
@@ -47,8 +63,5 @@ Guardian no longer fields an engine of escorts.
 - **Strength.** The Rival is a full hero at the champion's level, with nothing doubled. Whether
   champion + Rival is harder or easier than escort, escort, champion is a call to make by
   playing. The dials are the Rival's level (now the champion's) and `CHAMPION_GRADE_BY_ACT`.
-- **Selling the Rival.** Right now only the name says it is the same hero. Worth deciding:
-  a name or title for the rival character, a line at the VS card ("Skyshear again!"), a mark on
-  the map's Guardian tap card, and whether beating it pays anything (a copy?).
-- **Counter-pick only reads the first drafted hero.** A rival picked against the whole team, or
-  re-aimed each chapter at the player's current leads, is the alternative.
+- **Selling the apprentice.** Still open: a line at the VS card, a mark on the map's Guardian
+  tap card, whether beating it pays anything, and whether it has a last word at the finale.

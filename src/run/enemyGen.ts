@@ -397,27 +397,20 @@ export function appendFinalEnemy(
   return { run, squad: { ...encounter.squad, benchIds: [...encounter.squad.benchIds, enemyId] } };
 }
 
-/**
- * The run's Rival beside its Guardian (run/rival.ts): at the champion's level, its kit and path
- * walked off a seed fixed for the run, so each chapter shows the same hero further along.
- */
+/** The Rival beside its Guardian (run/rival.ts): the chapter's body at the champion's level, holding the kit it built. */
 export function buildRivalEntry(
   rosterId: string,
   heroId: string,
+  moveIds: readonly string[],
   heroPool: HeroLookup,
-  table: ProgressionTable,
   seed: number,
   scaling: ActScaling,
   loadout?: EnemyLoadout
 ): RosterEntry | null {
   const hero = heroPool[heroId];
   if (!hero) return null;
-  const level = championLevel(scaling.level);
-  const { entry: grown, nextState } = growTo(createRosterEntry(rosterId, heroId, hero.moveIds), hero, level, createRng(seed ^ level));
-  const { entry: geared } = applyLoadout({ ...grown, mastery: scaling.mastery, copies: copiesForMastery(scaling.mastery) }, hero, loadout, nextState);
-  const run = addRosterEntry(createRunState(), geared);
-  // A fresh stream off the run's seed, so the path the rival takes is the same path every chapter.
-  return rollLevelProgression(run, rosterId, table, heroPool, level, createRng(seed)).run.roster[0];
+  const { entry: grown, nextState } = growTo(createRosterEntry(rosterId, heroId, moveIds), hero, championLevel(scaling.level), createRng(seed));
+  return applyLoadout({ ...grown, mastery: scaling.mastery, copies: copiesForMastery(scaling.mastery) }, hero, loadout, nextState).entry;
 }
 
 /** The roster cap is the player's rule (state.ts addRosterEntry); the finale's side is the Hands. */

@@ -5,7 +5,6 @@ import type { InkLine, PassiveId, StatKey, StatusId, TypeId } from '../engine/co
 import type { EquipmentLoadout } from './equipment';
 import { createEmptyLoadout } from './equipment';
 import type { RunMap } from './map';
-import type { Rival } from './rival';
 import { xpForLevel } from './growth';
 import type { Gem } from './gems';
 
@@ -174,8 +173,6 @@ export interface RunState {
   lastMvpRosterId: string | null;
   /** Pages held (run/pages.ts): paid by fights, spent at the Shop. */
   pages: number;
-  /** Who stands beside every Guardian (run/rival.ts). Null on an older save, which draws one off the map. */
-  rival: Rival | null;
 }
 
 export function createRunState(cycle = 1): RunState {
@@ -196,7 +193,6 @@ export function createRunState(cycle = 1): RunState {
     deck: null,
     lastMvpRosterId: null,
     pages: 0,
-    rival: null,
   };
 }
 

@@ -98,6 +98,7 @@ import wendigoGuardianArt from '../../../art/heroes/guardians/wendigo.png';
 import { unsealedIdFor } from '../../data/enemies';
 import { titanspawn } from '../../data/titanspawn';
 import { doodleLineOf, doodles } from '../../data/doodles';
+import { apprentices } from '../../data/apprentice';
 
 /** Portraits keyed by hero id (heroes.ts order). A missing entry renders text-only. */
 export const heroArt: Partial<Record<string, string>> = {
@@ -251,6 +252,8 @@ const spriteFiles = import.meta.glob<string>('../../../art/heroes/**/*.png', {
 
 // The Titanspawn, one sprite each at art/heroes/titanspawn/<id>.png (64px for a Late, drawn at 2x like a Guardian).
 for (const id of Object.keys(titanspawn)) heroArt[id] = spriteFiles[`../../../art/heroes/titanspawn/${id}.png`];
+// The Rival wears a stand-in until the apprentice is drawn (docs/guardian-pairs.md).
+for (const id of Object.keys(apprentices)) heroArt[id] = heroArt.scallywag;
 // The role Doodles, one sprite a line at art/heroes/doodles/<line id>.png, worn by every tier.
 for (const id of Object.keys(doodles)) heroArt[id] = spriteFiles[`../../../art/heroes/doodles/${doodleLineOf(id)!.id}.png`];
 

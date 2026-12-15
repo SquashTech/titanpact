@@ -12,6 +12,7 @@ import { test } from './harness';
 import { moves } from '../src/data/moves';
 import { signatureMoves } from '../src/data/signatures';
 import { itemMoves } from '../src/data/itemMoves';
+import { apprenticeMoves } from '../src/data/apprentice';
 import { progressionTable } from '../src/data/progression';
 import { createRunState, createRosterEntry, addRosterEntry } from '../src/run/state';
 import type { RunState } from '../src/run/state';
@@ -89,7 +90,7 @@ test('move tiers: every move of a tiered slate carries a tier, and no other type
     // A class move wears a type for flavour and no tier: it is in no pool (test/classes.test.ts).
     // A signature likewise: its only source is the tenth Mastery pip (test/mastery.test.ts).
     // A metamorphic move (Motley's Trick) is never cast as itself and is in no pool either, nor is a Story creature's own.
-    if ((signatureMoves[move.id] || itemMoves[move.id]) || move.metamorphic) continue;
+    if ((signatureMoves[move.id] || itemMoves[move.id] || apprenticeMoves[move.id]) || move.metamorphic) continue;
     if (TIERED_TYPES.includes(move.type)) {
       assert.ok(move.tier, `${move.id} (${move.type}) has no tier`);
     } else {
