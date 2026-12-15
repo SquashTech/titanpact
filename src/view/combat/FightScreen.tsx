@@ -358,9 +358,11 @@ const ARENA_MOTE_DENSITY = 0.45;
 
 /** How long a send-out plays (styles.css .summoning) — how long a replacement made outside a round holds its class. */
 const SUMMON_MS = 700;
-/** The opening gust and the enemy's deal (storybook.css .battle-whoosh, .is-dealt-in); the VS card waits for it. */
+/** The opening gust and the enemy's deal (storybook.css .battle-whoosh, .is-dealt-in); taps wait for it. */
 const DEAL_MS = 1500;
 const DEAL_FLIP_MS = 820;
+/** The VS card opens this far into the deal, so its slam lands as the dealt cards turn over. */
+const VS_DELAY_MS = 300;
 /** How long a switch beat holds the outgoing hero on the field for its recall (styles.css .recalling) before the swap lands. */
 const RECALL_MS = 440;
 
@@ -713,6 +715,7 @@ export function FightScreen({
   const [combat, setCombat] = useState<CombatState>(() => initialSnapshot?.state ?? opening!.start);
   /** The fight's first moment: a gust across the screen, and the enemy's leads dealt onto the field as cards. */
   const [dealing, setDealing] = useState(() => !!opening);
+  const [vsHeld, setVsHeld] = useState(() => !!opening);
   /** Empty at open: the opening events reach the log through the intro's beats as they reveal, like any round's. */
   const [log, setLog] = useState<LogLine[]>([]);
   const [logOpen, setLogOpen] = useState(false);
@@ -825,9 +828,11 @@ export function FightScreen({
     if (!dealing) return;
     playSfx('fight.whoosh');
     const flip = window.setTimeout(() => playSfx('card.flip'), DEAL_FLIP_MS);
+    const vs = window.setTimeout(() => setVsHeld(false), VS_DELAY_MS);
     const done = window.setTimeout(() => setDealing(false), DEAL_MS);
     return () => {
       window.clearTimeout(flip);
+      window.clearTimeout(vs);
       window.clearTimeout(done);
     };
   }, []);
@@ -1810,7 +1815,7 @@ export function FightScreen({
         }${
           /* Two copies of each shake, alternated per beat, so a second big hit straight after the first replays it. */
           resolving && beat?.impact ? ` impact-${beat.impact} impact-${beatSeq % 2 ? 'a' : 'b'}` : ''
-        }${resolving && beat?.bannerRoster ? ' opening-slam' : ''}${onTheTitan ? ' on-the-titan' : ''}${
+        }${resolving && beat?.bannerRoster && !vsHeld ? ' opening-slam' : ''}${onTheTitan ? ' on-the-titan' : ''}${
           location && !onTheTitan && locationBackdrop(location.id, 'battle') ? ' has-painted-arena' : ''
         }${pickingLeads ? ' is-picking-leads' : ''}`}
         /* The Location's lighting recipe keys off this; absent, styles.css's placeless arena stands. */
@@ -1967,7 +1972,7 @@ export function FightScreen({
 
       <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}`} style={consoleStyle}>
         <TurnClock left={clockLeft} total={clockSeconds} className="vs-fight-clock" />
-        {resolving && beat && !dealing && (
+        {resolving && beat && !vsHeld && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */
           <div
             className={`combat-banner${beat.bannerFocusKind ? ` banner-kind-${beat.bannerFocusKind}` : ''}${bannerAction ? ' has-action' : ''}`}
