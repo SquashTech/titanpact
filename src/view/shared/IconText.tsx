@@ -7,6 +7,7 @@ import { Explained } from './ExplainedKeyword';
 import { fieldEffects } from '../../data/fieldEffects';
 import { FieldGlyph } from './fieldIcons';
 import { FIELD_EFFECT_DURATION_ROUNDS } from '../../engine/combat/fieldEffectEngine';
+import { stageMultiplier, STAGE_LIMIT } from '../../engine/state';
 import { getTypeColor } from '../combat/typeColors';
 
 // The abbreviations the move rows print beside a stage; HP and MP stay words, being everywhere.
@@ -46,7 +47,7 @@ export function statusMentions(text: string): { statusId: string; at: number }[]
  * glyph and colour, a stat and its stage as one tag in the stat's colour, stage chevrons in their
  * colours — so reading the words is how the row's icons are learned. `glyphs: false` keeps only
  * the chevron colour, for a line whose own tile already draws the glyph; `tags: false` keeps a
- * stat as its glyph and word. A status or a field answers a tap with its rule unless `explain` is false.
+ * stat as its glyph and word. A status, a field or a stat tag answers a tap with its rule unless `explain` is false.
  */
 export function IconText({ text, glyphs = true, tags = true, explain = true }: { text: string; glyphs?: boolean; tags?: boolean; explain?: boolean }) {
   const out: ReactNode[] = [];
@@ -62,11 +63,19 @@ export function IconText({ text, glyphs = true, tags = true, explain = true }: {
     else if (between) out.push(between);
     const key = `${at}`;
     if (isTag) {
-      out.push(
-        <span key={key} className="stat-tag" style={{ '--tag-color': STAT_COLORS[STAT_WORDS[stat![1]]] } as CSSProperties}>
-          {stat![1]}
+      const style = { '--tag-color': STAT_COLORS[STAT_WORDS[stat![1]]] } as CSSProperties;
+      const face = (
+        <>
+          <span className="stat-tag-word">{stat![1]}</span>
           {stat![2] && ` ${stat![2]}`}
-        </span>
+        </>
+      );
+      out.push(
+        explain ? (
+          <Explained key={key} className="stat-tag" style={style} explain={statRule(STAT_WORDS[stat![1]], stat![2])}>{face}</Explained>
+        ) : (
+          <span key={key} className="stat-tag" style={style}>{face}</span>
+        )
       );
     } else if (/^[▲▼]+$/.test(token)) {
       out.push(
@@ -133,6 +142,23 @@ export function IconText({ text, glyphs = true, tags = true, explain = true }: {
   }
   if (cursor < text.length) out.push(text.slice(cursor));
   return <>{gluePunctuation(out)}</>;
+}
+
+const STAT_MEANINGS: Partial<Record<StatKey, string>> = {
+  attack: 'Attack powers physical hits.',
+  defense: 'Defense softens physical hits.',
+  intelligence: 'Intelligence powers magical hits.',
+  wisdom: 'Wisdom softens magical hits and strengthens heals.',
+  speed: 'Speed decides who moves first in a round.',
+};
+
+/** A stat tag's bubble: what the stat does, then what its arrows do to it. */
+function statRule(stat: StatKey, chevrons: string): string {
+  const meaning = STAT_MEANINGS[stat] ?? '';
+  if (!chevrons) return meaning;
+  const up = chevrons[0] === '▲';
+  const sign = up ? '×' : '÷';
+  return `${meaning} Each ${up ? '▲' : '▼'} is a step ${up ? 'up' : 'down'}: ${sign}${stageMultiplier(1)}, ${sign}${stageMultiplier(2)}… to ${sign}${stageMultiplier(STAGE_LIMIT)}, for the rest of the fight.`;
 }
 
 /** A comma or stop after an icon term stays on the term's line, never wrapping alone. */

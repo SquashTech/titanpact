@@ -35009,6 +35009,11 @@ button.evo-gift-card {
   background: color-mix(in srgb, var(--tag-color) 18%, transparent);
 }
 
+.stat-tag.is-tappable .stat-tag-word {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+}
+
 /* --- Trigger keywords (PassiveText.tsx) -------------------------------- */
 /* A passive's trigger at the head of its sentence: glyph and word in gold,
    or the element's own colour on a narrowed On Hit, then a colon. Plain
