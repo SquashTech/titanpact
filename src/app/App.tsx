@@ -112,6 +112,7 @@ import { CHAMPION_LEVEL_BONUS, encounterScaling, enemyLevelFor } from '../run/di
 import { grantPages, pagesForFight, spendPages } from '../run/pages';
 import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
+import { chooseRival } from '../run/rival';
 import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedParty } from '../run/encounters';
 import { locations } from '../data/locations';
 import { LocationProvider } from '../view/shared/LocationContext';
@@ -220,6 +221,7 @@ function createStartingRun(heroIds: readonly string[], cycle: number): RunState 
     ...addHeroes(createRunState(cycle), heroIds),
     map: generateMap(randomSeed()),
     locationIds: [actOneLocationFor(cycle)],
+    rival: chooseRival(randomSeed(), heroIds, heroes),
   };
 }
 
@@ -919,7 +921,7 @@ export function App() {
       afterScreen = { kind: 'champions' };
     } else if (isGuardian) {
       // The seal, snapshotted at the power it was beaten at, so the finale can field it
-      // again (docs/lore.md §6). The champion rides the Guardian's bench, so it is in the
+      // again (docs/lore.md §6). The champion leads the Guardian's side, so it is in the
       // defeated roster under its own id.
       const location = locationForAct(playerRun.locationIds, playerRun.actNumber);
       const champion = defeatedRoster.find((entry) => entry.rosterId === location.guardianFinalEnemyId);

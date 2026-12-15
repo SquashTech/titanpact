@@ -11,16 +11,17 @@ import type { HeroDefinition, TypeId } from '../engine/content';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import type { LocationDefinition } from '../data/locations';
 import { encountersBeforeRow, type MapNode, type MapNodeType, type RunMap } from './map';
-import { heldEntries, type RunState } from './state';
+import { createRunState, heldEntries, type RunState } from './state';
 import type { ProgressionTable } from './progression';
 import { rosterEntryTypes } from './progression';
-import { championGradeFor, encounterScaling, encounterHeroCountOverride, eliteExtraEnemiesFor, championLoadoutFor, guardianEscortCount, HERO_FIGHT_ENEMIES } from './difficulty';
-import { appendFinalEnemy, generateEncounter, type Encounter, type EncounterNodeType } from './enemyGen';
+import { championGradeFor, encounterScaling, encounterHeroCountOverride, eliteExtraEnemiesFor, championLoadoutFor, HERO_FIGHT_ENEMIES } from './difficulty';
+import { appendFinalEnemy, buildRivalEntry, generateEncounter, type Encounter, type EncounterNodeType } from './enemyGen';
+import { chooseRival, rivalRosterId, type Rival } from './rival';
 import { locationBias } from './locations';
-import { guardiansWake, isGathering, isLongWinter, wardensHold, wokenChampion, wokenChampionMark, wokenEscortCount } from './cycles';
-import { castEscortWarband, castHeroWarband, forceWarbandMoves, learnableIn } from './warbands';
+import { guardiansWake, isGathering, isLongWinter, wardensHold, wokenChampion, wokenChampionMark } from './cycles';
+import { castHeroWarband, forceWarbandMoves, learnableIn } from './warbands';
 import { TITANS_WARD_ID } from '../data/passives';
-import { doodleEncounterFor, guardianEscortPool, hallwayEncounter, mobEncounter, withSpawnBodies } from './spawn';
+import { doodleEncounterFor, hallwayEncounter, mobEncounter } from './spawn';
 import type { DoodleEncounterDefinition } from '../data/doodleEncounters';
 import { appendWarden, buildWarden, wardenAt, type Warden } from './wardens';
 import { dressElite, rollEliteDressing, type EliteDressing } from './eliteAffixes';
@@ -69,63 +70,76 @@ export function encounterKindOf(type: EncounterMapNodeType): EncounterNodeType {
  * can compare two draws before committing to one.
  */
 function heroPoolEncounter(node: MapNode, type: EncounterMapNodeType, ctx: EncounterContext, seed: number, fieldsHeld = false): Encounter {
-  const { run, location, heroes, strangers, enemies, progression } = ctx;
+  const { run, location, heroes, strangers, progression } = ctx;
   const encounterKind = encounterKindOf(type);
   // Act 1's Skirmish is a deliberately lighter 2v2.
   const actOneSkirmish = encounterKind === 'fight' && run.actNumber <= 1;
   const scaling = encounterScaling(type, run.actNumber, encountersBeforeRow(node.row));
-  // A Guardian's escorts are the act's tier of the Location's spawn.
-  const pool = type === 'boss' ? guardianEscortPool(location, run.actNumber) : heroes;
   // A hero the player holds stands on the other side only in a hero fight, where its copy is the pay.
   const excludeHeroIds = fieldsHeld ? [] : heldEntries(run).map((r) => r.heroId);
-  // From Cycle II the Guardians wake (run/cycles.ts): the escorts climb with the act, the champion wears its Mark.
-  const woken = type === 'boss' && guardiansWake(run);
-  const standardCount = encounterKind === 'boss' ? (woken ? wokenEscortCount(run.actNumber) : guardianEscortCount(run.actNumber)) : HERO_FIGHT_ENEMIES;
+  const standardCount = HERO_FIGHT_ENEMIES;
   // The enemy count is capped at the roster.
   const heroCountOverride =
     type === 'fight' || actOneSkirmish ? 2 : encounterHeroCountOverride(type, run.actNumber, run.roster.length, standardCount);
   const heroCount = (heroCountOverride ?? standardCount) + (type === 'elite' ? eliteExtraEnemiesFor(run.actNumber) : 0);
   // Location affinity bias applies to the recruitable pool only (docs/locations.md §2).
-  const bias = pool === heroes ? locationBias(location, heroes, heroCount) : undefined;
+  const bias = locationBias(location, heroes, heroCount);
   // A Gathering's hero fight is cast around a warband from the deck (run/warbands.ts); the rest is drawn as ever.
-  const heroWarband =
-    pool === heroes && isGathering(run) ? castHeroWarband(seed, Object.keys(heroes).filter((id) => !excludeHeroIds.includes(id)), heroCount, learnableIn(heroes, progression)) : null;
-  let encounter = generateEncounter(encounterKind, seed, pool, {
+  const heroWarband = isGathering(run)
+    ? castHeroWarband(seed, Object.keys(heroes).filter((id) => !excludeHeroIds.includes(id)), heroCount, learnableIn(heroes, progression))
+    : null;
+  let encounter = generateEncounter(encounterKind, seed, heroes, {
     forcedHeroIds: heroWarband ? [...heroWarband.cast.keys()] : undefined,
     heroCount,
     bias,
     excludeHeroIds,
     scaling,
-    // A spawn has no progression data; only the hero pool cashes a level in.
-    progression: pool === heroes ? progression : undefined,
-    strangers: pool === heroes ? strangers : undefined,
+    progression,
+    strangers,
   });
-  if (type === 'boss') encounter = withSpawnBodies(encounter, run.actNumber);
-  // The Location's held-back champion arrives benched, so the first enemy KO brings him in.
-  const finalEnemyId = type === 'boss' ? location.guardianFinalEnemyId : null;
-  if (finalEnemyId && enemies[finalEnemyId]) {
-    const champion = woken ? wokenChampion(enemies[finalEnemyId]) : grownOnActGrade(enemies[finalEnemyId], run.actNumber);
-    encounter = appendFinalEnemy(encounter, finalEnemyId, { ...enemies, [finalEnemyId]: champion }, encounterSeedFor(ctx.run.map!, `${node.id}:champion`), scaling, championLoadoutFor('boss', run.actNumber));
-    const mark = woken ? wokenChampionMark(enemies[finalEnemyId]) : null;
-    if (mark) encounter = grantPassive(encounter, finalEnemyId, mark);
-    // A Long Winter wards the champion while its company stands — the Herald's rule (docs/cycles.md §3).
-    if (isLongWinter(run)) encounter = grantPassive(encounter, finalEnemyId, TITANS_WARD_ID);
-  }
   if (heroWarband) encounter = forceWarbandMoves(encounter, heroWarband.cast);
-  // A Gathering's Guardian fields its escorts as one engine: a warband fitted to the bodies drawn.
-  if (type === 'boss' && isGathering(run)) {
-    const escorts = encounter.run.roster.map((r) => r.rosterId).filter((id) => id !== finalEnemyId);
-    const escortWarband = castEscortWarband(encounterSeedFor(ctx.run.map!, `${node.id}:warband`), escorts, learnableIn(pool, progression));
-    if (escortWarband) encounter = forceWarbandMoves(encounter, escortWarband.cast);
+  return encounter;
+}
+
+/** The run's Rival, or one drawn off the map for a save from before rivals. */
+export function rivalOf(run: RunState, catalog: HeroLookup): Rival | null {
+  if (run.rival && catalog[run.rival.heroId]) return run.rival;
+  return chooseRival(encounterSeedFor(run.map!, 'rival'), run.roster.map((r) => r.heroId), catalog);
+}
+
+/**
+ * A Guardian fight (docs/guardian-pairs.md): the Location's champion and the run's Rival, side
+ * by side from the first round, nobody on the bench — but a Warden, from Cycle II.
+ */
+function guardianEncounter(node: MapNode, ctx: EncounterContext): Encounter {
+  const { run, location, enemies, progression } = ctx;
+  const scaling = encounterScaling('boss', run.actNumber, encountersBeforeRow(node.row));
+  const loadout = championLoadoutFor('boss', run.actNumber);
+  const woken = guardiansWake(run);
+  let encounter: Encounter = { run: createRunState(run.cycle), squad: { activeIds: [null, null], benchIds: [] } };
+  const championId = location.guardianFinalEnemyId;
+  if (championId && enemies[championId]) {
+    const champion = woken ? wokenChampion(enemies[championId]) : grownOnActGrade(enemies[championId], run.actNumber);
+    encounter = appendFinalEnemy(encounter, championId, { ...enemies, [championId]: champion }, encounterSeedFor(run.map!, `${node.id}:champion`), scaling, loadout);
+    const mark = woken ? wokenChampionMark(enemies[championId]) : null;
+    if (mark) encounter = grantPassive(encounter, championId, mark);
+    // A Long Winter wards the champion while its company stands — the Herald's rule (docs/cycles.md §3).
+    if (isLongWinter(run)) encounter = grantPassive(encounter, championId, TITANS_WARD_ID);
   }
+  const catalog = { ...(ctx.strangers ?? {}), ...ctx.heroes };
+  const rival = rivalOf(run, catalog);
+  const rivalEntry = rival ? buildRivalEntry(rivalRosterId(rival.heroId), rival.heroId, catalog, progression, rival.seed, scaling, loadout) : null;
+  if (rivalEntry) encounter = { ...encounter, run: { ...encounter.run, roster: [...encounter.run.roster, rivalEntry] } };
+  const leads = encounter.run.roster.map((r) => r.rosterId);
+  encounter = { ...encounter, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
   // From Cycle II the seal's Warden stands beside its beast, an extra body (docs/cycles.md §2).
-  const warden = type === 'boss' && wardensHold(run) ? wardenAt(ctx.wardens, location.id) : null;
+  const warden = wardensHold(run) ? wardenAt(ctx.wardens, location.id) : null;
   if (warden) {
     const entry = buildWarden(warden, ctx.allCombatants, progression, {
       level: scaling.level,
       mastery: scaling.mastery,
       actNumber: run.actNumber,
-      seed: encounterSeedFor(ctx.run.map!, `${node.id}:warden`),
+      seed: encounterSeedFor(run.map!, `${node.id}:warden`),
     });
     if (entry) encounter = appendWarden(encounter, entry);
   }
@@ -144,21 +158,6 @@ function grownOnActGrade(definition: HeroDefinition, actNumber: number): HeroDef
 function grantPassive(encounter: Encounter, rosterId: string, passiveId: string): Encounter {
   const roster = encounter.run.roster.map((entry) => (entry.rosterId === rosterId ? { ...entry, bonusPassiveGrants: [...entry.bonusPassiveGrants, passiveId] } : entry));
   return { ...encounter, run: { ...encounter.run, roster } };
-}
-
-/** A woken champion wears its Mark and takes the second lead slot from round one; the escort it displaces waits on the bench. */
-function wakeChampion(encounter: Encounter, championId: string, markId: string | null): Encounter {
-  const roster = markId
-    ? encounter.run.roster.map((entry) => (entry.rosterId === championId ? { ...entry, bonusPassiveGrants: [...entry.bonusPassiveGrants, markId] } : entry))
-    : encounter.run.roster;
-  const { activeIds, benchIds } = encounter.squad;
-  const displaced = activeIds[1];
-  const squad = {
-    ...encounter.squad,
-    activeIds: [activeIds[0], championId] as typeof activeIds,
-    benchIds: [...benchIds.filter((id) => id !== championId), ...(displaced ? [displaced] : [])],
-  };
-  return { run: { ...encounter.run, roster }, squad };
 }
 
 /** The types the enemy side shows, in field order (active first), each hero's effective types deduped. */
@@ -282,6 +281,7 @@ function baseNodeEncounter(node: MapNode, ctx: EncounterContext, pickedType?: Ty
   if (!isEncounterNodeType(type)) throw new Error(`${node.id} is a ${type} node, which fields no encounter`);
   const map = ctx.run.map!;
   const { location, run } = ctx;
+  if (type === 'boss') return guardianEncounter(node, ctx);
   if (pickedType && type === 'skirmish') {
     const typed = { ...ctx, heroes: poolOfType(ctx.heroes, pickedType), strangers: poolOfType(ctx.strangers, pickedType) };
     return heroPoolEncounter(node, type, typed, encounterSeedFor(map, `${node.id}:${pickedType}`), true);

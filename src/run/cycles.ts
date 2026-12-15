@@ -124,13 +124,6 @@ export function openCycle(profile: Pick<Profile, 'cyclesCleared'>): number {
   return Math.max(FIRST_CYCLE, Math.min(MAX_BUILT_CYCLE, profile.cyclesCleared + 1));
 }
 
-/** A woken Guardian's escorts by act. A Location has two or three spawn lines and an escort never repeats one, so three is the ceiling. */
-export const WOKEN_ESCORTS_BY_ACT: readonly number[] = [2, 2, 3, 3, 3];
-
-export function wokenEscortCount(actNumber: number): number {
-  return WOKEN_ESCORTS_BY_ACT[Math.max(1, Math.min(actNumber, WOKEN_ESCORTS_BY_ACT.length)) - 1];
-}
-
 /** The champion as it wakes: its front-loaded E grades traded for a hero's, so it keeps pace with the act. */
 export function wokenChampion(definition: HeroDefinition): HeroDefinition {
   return { ...definition, growthGrades: DEFAULT_GRADES };

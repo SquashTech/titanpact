@@ -44,27 +44,13 @@ export const ENEMY_LEVEL_OFFSET: Record<EncounterNodeKind, number> = {
 
 export const CHAMPION_LEVEL_BONUS = 2;
 
-/**
- * The Guardian's shape by act at Base (2026-09-30, per user direction: the Act 1 Guardian never
- * lost and took longest of any boss to beat, 9.3 rounds against a Skirmish's 5; the Act 5 one fell
- * fastest, 4.7, and could be one-shot with the finale in sight). Index 0 unused. From A1 the woken
- * Guardian reads cycles.ts instead.
- *
- * ESCORTS: two in every act, so the champion always waits on the bench for the first KO (2026-10-16,
- * per user direction: its entrance is the fight's cinematic beat, worth the length one escort saved).
- *
- * GRADE: what the champion grows on. E is front-loaded by design (enemies.ts CHAMPION_GRADES) —
- * 2.8 points a level against a hero's 9.1 — so a late champion trails the roster by ~160 points;
- * D in Act 4 and C in Act 5 give it back part of that (+40 and +109 at their levels).
- */
-export const GUARDIAN_ESCORTS_BY_ACT: readonly number[] = [0, 1, 1, 2, 2, 2, 2];
-/** A hero fight's party, the roster cap aside: never more bodies than the Guardian fields (docs/run-loop.md). */
+/** A hero fight's party, the roster cap aside (docs/run-loop.md). */
 export const HERO_FIGHT_ENEMIES = 3;
+/**
+ * What the Guardian grows on, index 0 unused. E is front-loaded by design (enemies.ts
+ * CHAMPION_GRADES), so a late champion trails the roster; D in chapter 4 and C in 5 give part back.
+ */
 export const CHAMPION_GRADE_BY_ACT: readonly GrowthGrade[] = ['E', 'E', 'E', 'E', 'D', 'C', 'C'];
-
-export function guardianEscortCount(actNumber: number): number {
-  return GUARDIAN_ESCORTS_BY_ACT[Math.min(clampAct(actNumber), GUARDIAN_ESCORTS_BY_ACT.length - 1)];
-}
 
 export function championGradeFor(actNumber: number): GrowthGrade {
   return CHAMPION_GRADE_BY_ACT[Math.min(clampAct(actNumber), CHAMPION_GRADE_BY_ACT.length - 1)];

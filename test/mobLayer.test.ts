@@ -5,11 +5,11 @@
 import * as assert from 'assert';
 import { test } from './harness';
 import { locations, ITINERARY_POOL_IDS, ACT_ONE_LOCATION_ID, FINALE_LOCATION_ID, locationDomains } from '../src/data/locations';
-import { SPAWN_TYPES, spawnPool, spawnPosition, titanspawn } from '../src/data/titanspawn';
+import { SPAWN_TYPES, spawnPool, spawnPosition } from '../src/data/titanspawn';
 import { heroes } from '../src/data/heroes';
 import { encounterScaling, HALLWAY_SIZE, SPAWN_TIER_BY_ACT, hallwayTiersFor, spawnTierFor } from '../src/run/difficulty';
-import { generateEncounter, generateSpawnEncounter } from '../src/run/enemyGen';
-import { guardianEscortPool, mobEncounter } from '../src/run/spawn';
+import { generateSpawnEncounter } from '../src/run/enemyGen';
+import { mobEncounter } from '../src/run/spawn';
 import { isRecruitable } from '../src/run/recruitment';
 
 test('mobLayer: the five run Locations partition the fourteen spawning types, Wild\'s Edge takes all and the Threshold none', () => {
@@ -88,17 +88,3 @@ test('mobLayer: the spawn generator is deterministic per seed, gear included', (
   assert.notStrictEqual(JSON.stringify(a.run.roster), JSON.stringify(c.run.roster));
 });
 
-test("mobLayer: the Guardian's escorts are two of the Location's spawn at the act's tier", () => {
-  for (const [act, expected] of [[1, 'early'], [3, 'mid'], [5, 'late']] as const) {
-    const location = act === 1 ? locations.wildsEdge : locations.forbiddenForest;
-    const pool = guardianEscortPool(location, act);
-    const { run } = generateEncounter('boss', 5, pool, { scaling: encounterScaling('boss', act) });
-    assert.strictEqual(run.roster.length, 2);
-    for (const entry of run.roster) {
-      const position = spawnPosition(entry.heroId)!;
-      assert.strictEqual(position.tier, expected);
-      if (location.spawnTypes) assert.ok(location.spawnTypes.includes(position.line.type));
-      assert.ok(entry.heroId in titanspawn);
-    }
-  }
-});

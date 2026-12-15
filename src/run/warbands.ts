@@ -14,9 +14,6 @@ import { MOVE_CAP, type ProgressionTable } from './progression';
 /** bodyId -> the moves its slots guarantee it. */
 export type WarbandCast = Map<string, string[]>;
 
-/** The most slots one Guardian escort may carry: a body can hold a field and its reader, not a whole engine. */
-const MAX_SLOTS_A_BODY = 2;
-
 /**
  * Every move a body could field: a hero's kit and its level-up pool, or a Titanspawn's line at its
  * own tier and below — an Act 1 escort is never handed a Late move.
@@ -76,32 +73,6 @@ export function castHeroWarband(
     if (cast) return { warband, cast };
   }
   return null;
-}
-
-/**
- * A Guardian's escorts, already drawn, fitted to a warband: each slot to a body whose line can
- * field one of its moves, a body taking up to two. The warband filling the most slots wins (two at
- * least, or it is no engine); seeded order breaks ties.
- */
-export function castEscortWarband(seed: number, bodies: readonly string[], learnable: (id: string) => ReadonlySet<string>): { warband: WarbandDefinition; cast: WarbandCast } | null {
-  let best: { warband: WarbandDefinition; cast: WarbandCast; filled: number } | null = null;
-  for (const warband of shuffled(Object.values(warbands), createRng(seed)).items) {
-    const cast: WarbandCast = new Map();
-    let filled = 0;
-    for (const slot of warband.slots) {
-      // The emptiest body that can take the slot, so the engine spreads across the escorts.
-      const body = [...bodies]
-        .filter((id) => (cast.get(id)?.length ?? 0) < MAX_SLOTS_A_BODY)
-        .map((id) => ({ id, move: firstLearnable(slot.moveIds, learnable(id)) }))
-        .filter((c) => c.move !== null && !cast.get(c.id)?.includes(c.move))
-        .sort((a, b) => (cast.get(a.id)?.length ?? 0) - (cast.get(b.id)?.length ?? 0))[0];
-      if (!body) continue;
-      cast.set(body.id, [...(cast.get(body.id) ?? []), body.move!]);
-      filled++;
-    }
-    if (filled >= 2 && (!best || filled > best.filled)) best = { warband, cast, filled };
-  }
-  return best && { warband: best.warband, cast: best.cast };
 }
 
 /**

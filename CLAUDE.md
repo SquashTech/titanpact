@@ -196,8 +196,8 @@ don't silently override it.
 > **Permadeath and the Revive are DELETED (2026-10-15, per user direction)** — worth the experiment,
 > wrong for this game; the Revive was finicky and padded the loot table. No Fallen beat, no
 > `isPermadeath`, no Revive verb; a downed hero stands at a Rest, the mend or the act's end. What
-> stands from the ladder: **the woken Guardians** (Cycle II on, §2a — the champion waits on the
-> bench like any Guardian since 2026-10-16, wears its type's Mark, grows on hero grades, escorts 2/2/3/3/3 by act) and the Spawn bestiary, revealed by
+> stands from the ladder: **the woken Guardians** (Cycle II on, §2a — the champion leads beside the
+> Rival like any Guardian since 2026-12-15, wears its type's Mark, grows on hero grades) and the Spawn bestiary, revealed by
 > fighting a line (`Profile.spawnFought`) since the companion, its star and its awakening were deleted (2026-11-09).
 
 > **The Ascension ladder is REPLACED: `docs/cycles.md`** (2026-10-06, per user direction;
@@ -1072,10 +1072,10 @@ what's still unimplemented:
   fine dial that shapes the run where the kind offsets shape a row.
   Mastery still reads off the act. **A champion is FRONT-LOADED**: `CHAMPION_GRADES`, all E,
   because on hero grades the Act 2 Guardian measured 67% cleared. **Per act at Base** (2026-09-30, per user direction — the Act 1 Guardian was the longest
-  boss, the Act 5 one could be one-shot): **two escorts every act** (2026-10-16, per user
-  direction — it was one in Acts 1–2 with the champion leading; **every champion, woken or not,
-  waits on the bench for the first KO**, the entrance being the fight's cinematic beat); the champion grows on **D in Act 4 and C in Act 5**
-  (`GUARDIAN_ESCORTS_BY_ACT`, `CHAMPION_GRADE_BY_ACT`, `src/run/difficulty.ts`). **Enemy gear from Act 3**
+  boss, the Act 5 one could be one-shot): **the champion and the run's RIVAL lead together from
+  round one, nobody benched** (2026-12-15, per user direction, `docs/guardian-pairs.md`, replacing
+  the escorts and the benched champion of 2026-10-16); the champion grows on **D in Act 4 and C in Act 5**
+  (`CHAMPION_GRADE_BY_ACT`, `src/run/difficulty.ts`). **Enemy gear from Act 3**
   (2026-10-05; **reversed 2026-12-01**, `docs/active-items.md` phase 5: only a Guardian from Act 2 and
   the Herald hold an item, an active the AI fires when full) on the node's own rarity curve,
   stripped on a contract claim — level alone cannot track a player stacking Banners and

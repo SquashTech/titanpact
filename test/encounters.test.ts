@@ -15,11 +15,12 @@ import { levelOf } from '../src/run/growth';
 import { generateItinerary, locationForAct } from '../src/run/locations';
 import { addRosterEntry, createRosterEntry, createRunState, type RunState } from '../src/run/state';
 import { HERO_FIGHT_TYPE_COUNT, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedTypes, type EncounterContext } from '../src/run/encounters';
-import { TYPES } from '../src/data/typechart';
+import { TYPES, typeChart } from '../src/data/typechart';
+import { resolveTypeMult } from '../src/engine/damage/typeMult';
+import { chooseRival, rivalRosterId } from '../src/run/rival';
 import { isRecruitable } from '../src/run/recruitment';
-import { wokenChampion, wokenChampionMark, wokenEscortCount } from '../src/run/cycles';
-import { guardianEscortPool } from '../src/run/spawn';
-import { eliteExtraEnemiesFor, championGradeFor, encounterScaling, guardianEscortCount } from '../src/run/difficulty';
+import { wokenChampion, wokenChampionMark } from '../src/run/cycles';
+import { eliteExtraEnemiesFor, championGradeFor, encounterScaling } from '../src/run/difficulty';
 import { appendFinalEnemy } from '../src/run/enemyGen';
 
 function runAt(seed: number, act: number): RunState {
@@ -112,19 +113,43 @@ test('encounters: the preview lists every type on the enemy side, active first, 
   for (const entry of encounter.run.roster) for (const t of allCombatants[entry.heroId].types) assert.ok(types.includes(t));
 });
 
-test('encounters: the mob nodes draw spawn and the Guardian draws escorts plus its champion', () => {
-  const run = runAt(9, 4);
+test('encounters: the mob nodes draw spawn and the Guardian leads beside the Rival, nobody benched', () => {
+  const run = { ...runAt(9, 4), rival: { heroId: 'cinderKnight', seed: 77 } };
   const ctx = contextFor(run);
   const [opener] = nodesOfType(run, 'fight');
   for (const entry of nodeEncounter(opener, ctx).run.roster) assert.ok(entry.heroId in titanspawn || entry.heroId in doodles, `${entry.heroId} is not a Doodle`);
   const [boss] = nodesOfType(run, 'boss');
   const guardian = nodeEncounter(boss, ctx);
-  assert.strictEqual(guardian.run.roster.length, 3);
-  assert.strictEqual(guardian.squad.benchIds[0], ctx.location.guardianFinalEnemyId);
-  for (const id of guardian.squad.activeIds) assert.ok(id && id in titanspawn, `${id} is not a spawn escort`);
+  assert.strictEqual(guardian.run.roster.length, 2);
+  assert.deepStrictEqual(guardian.squad.activeIds, [ctx.location.guardianFinalEnemyId, rivalRosterId('cinderKnight')]);
+  assert.deepStrictEqual(guardian.squad.benchIds, []);
+  const champion = guardian.run.roster.find((r) => r.rosterId === ctx.location.guardianFinalEnemyId)!;
+  const rival = guardian.run.roster.find((r) => r.heroId === 'cinderKnight')!;
+  assert.strictEqual(levelOf(rival), levelOf(champion), 'the Rival stands at the Guardian’s level');
 });
 
-test('encounters: from Cycle II the Guardian wakes — it wears its Mark, grows on hero grades, and gains an escort from Act 3', () => {
+test('encounters: the Rival is the same hero on the same path every chapter, further along each time', () => {
+  const rivalId = rivalRosterId('cinderKnight');
+  const at = (act: number) => {
+    const run = { ...runAt(9, act), rival: { heroId: 'cinderKnight', seed: 77 } };
+    const [boss] = nodesOfType(run, 'boss');
+    return nodeEncounter(boss, contextFor(run)).run.roster.find((r) => r.rosterId === rivalId)!;
+  };
+  const chapters = [1, 2, 3, 4, 5].map(at);
+  for (let i = 1; i < chapters.length; i++) assert.ok(levelOf(chapters[i]) > levelOf(chapters[i - 1]), `chapter ${i + 1} is further along`);
+  const paths = new Set(chapters.flatMap((r) => r.chosenPathIds));
+  assert.ok(paths.size <= 1, `the Rival keeps one path: ${[...paths]}`);
+});
+
+test('encounters: the Rival counters the first drafted hero when any hero can', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const rival = chooseRival(seed, ['cinderKnight'], heroes)!;
+    assert.notStrictEqual(rival.heroId, 'cinderKnight');
+    assert.ok(heroes[rival.heroId].types.some((t) => resolveTypeMult(typeChart, t, heroes.cinderKnight.types) >= 2), `${rival.heroId} does not hit Cinder hard`);
+  }
+});
+
+test('encounters: from Cycle II the Guardian wakes — it wears its Mark and grows on hero grades, still beside its Rival', () => {
   for (const act of [1, 2, 3, 4]) {
     const base = runAt(9, act);
     const [boss] = nodesOfType(base, 'boss');
@@ -133,15 +158,10 @@ test('encounters: from Cycle II the Guardian wakes — it wears its Mark, grows 
     const championId = contextFor(base).location.guardianFinalEnemyId!;
     const champion = (e: typeof woken) => e.run.roster.find((r) => r.rosterId === championId)!;
 
-    // Asleep or woken, the champion waits on the bench for the first KO.
-    for (const e of [asleep, woken]) assert.ok(e.squad.benchIds.includes(championId) && !e.squad.activeIds.includes(championId), `act ${act}: the champion is benched`);
+    for (const e of [asleep, woken]) assert.strictEqual(e.squad.activeIds[0], championId, `act ${act}: the champion leads`);
     assert.deepStrictEqual(champion(asleep).bonusPassiveGrants, [], `act ${act}: Base keeps the Mark off`);
     assert.deepStrictEqual(champion(woken).bonusPassiveGrants, [wokenChampionMark(enemies[championId])]);
     assert.notDeepStrictEqual(wokenChampion(enemies[championId]).growthGrades, enemies[championId].growthGrades, 'the woken champion trades its E grades');
-
-    const escorts = (e: typeof woken) => e.run.roster.filter((r) => r.rosterId !== championId).length;
-    assert.strictEqual(escorts(asleep), act === 1 ? Math.min(guardianEscortCount(act), base.roster.length) : guardianEscortCount(act));
-    assert.strictEqual(escorts(woken), Math.min(wokenEscortCount(act), Object.keys(guardianEscortPool(contextFor(base).location, act)).length));
     assert.strictEqual(new Set([...woken.squad.activeIds, ...woken.squad.benchIds]).size, woken.run.roster.length, `act ${act}: every body fielded once`);
   }
 });

@@ -23,6 +23,7 @@ import { FINALE_ACT, ROSTER_CAP, TOTAL_ACTS } from './state';
 import { MAX_XP, xpForLevel } from './growth';
 import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
 import { GEM_ORDER, type Gem } from './gems';
+import type { Rival } from './rival';
 import { curses } from '../data/curses';
 import { spawnPosition } from '../data/titanspawn';
 
@@ -388,6 +389,12 @@ function decodeMap(value: unknown): RunMap {
   return { seed: value.seed, nodes, rows, startNodeIds: [...value.startNodeIds], bossNodeId: value.bossNodeId };
 }
 
+/** An unknown or missing rival is dropped, not rejected: the Guardian draws one off the map instead. */
+function decodeRival(value: unknown, index: SaveContentIndex): Rival | null {
+  if (!isObject(value) || typeof value.heroId !== 'string' || !index.heroIds.has(value.heroId) || !isInt(value.seed, 0)) return null;
+  return { heroId: value.heroId, seed: value.seed };
+}
+
 /** The Pact Seal's filled sockets, and the finale's enemy side (docs/lore.md §6). */
 function decodeBrokenSeals(value: unknown, index: SaveContentIndex): BrokenSeal[] {
   if (!Array.isArray(value)) reject('run.brokenSeals is not a list');
@@ -497,6 +504,7 @@ function decodeRun(value: unknown, index: SaveContentIndex): RunState {
     deck,
     lastMvpRosterId: typeof value.lastMvpRosterId === 'string' ? value.lastMvpRosterId : null,
     pages: isInt(value.pages, 0) ? value.pages : 0,
+    rival: decodeRival(value.rival, index),
   };
 }
 

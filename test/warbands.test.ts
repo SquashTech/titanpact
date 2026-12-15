@@ -82,23 +82,6 @@ test('warbands: a Titanspawn learns its own tier and below, never ahead', () => 
   }
 });
 
-test('warbands: a Gathering’s Guardian fields its escorts as an engine', () => {
-  let fitted = 0;
-  for (let seed = 1; seed <= 10; seed++) {
-    for (const act of [3, 4]) {
-      const run = runAt(seed, act, 4);
-      const ctx = contextFor(run);
-      const boss = Object.values(run.map!.nodes).find((n) => n.type === 'boss')!;
-      const escorts = nodeEncounter(boss, ctx).run.roster.filter((r) => spawnPosition(r.heroId));
-      const plain = nodeEncounter(boss, { ...ctx, run: { ...run, cycle: 3 } }).run.roster.filter((r) => spawnPosition(r.heroId));
-      const changed = escorts.some((e, i) => e.unlockedMoveIds.join() !== plain[i]?.unlockedMoveIds.join());
-      if (changed) fitted++;
-      for (const escort of escorts) for (const id of escort.unlockedMoveIds) assert.ok(learnableMoves(escort.heroId, undefined, progressionTable).has(id), `${escort.heroId} holds ${id} from past its tier`);
-    }
-  }
-  assert.ok(fitted >= 10, `only ${fitted} of 20 Gathering Guardians fitted a warband`);
-});
-
 test('warbands: the Gathering widens the Recruit', () => {
   const base = { ...runAt(1, 2, 3), deck: null };
   const trained = { ...base, cycle: 4 };

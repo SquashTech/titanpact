@@ -6,7 +6,7 @@
 import type { HeroLookup } from '../engine/state';
 import type { StatKey } from '../engine/content';
 import type { LocationDefinition } from '../data/locations';
-import { spawnPool, titanspawn } from '../data/titanspawn';
+import { titanspawn } from '../data/titanspawn';
 import { doodleAtTier, doodles } from '../data/doodles';
 import { doodleEncounters, type DoodleEncounterDefinition } from '../data/doodleEncounters';
 import { createRng, nextInt } from '../engine/rng/seededRng';
@@ -76,7 +76,3 @@ export function hallwayEncounter(
   return withSpawnBodies(generateFixedEncounter(seed, ids, spawnLookup, scaling), actNumber);
 }
 
-/** The Guardian's two escorts draw from here: the Location's lines at the act's tier. The champion still enters last from the bench. */
-export function guardianEscortPool(location: LocationDefinition, actNumber: number): HeroLookup {
-  return spawnPool(location.spawnTypes, spawnTierFor(actNumber));
-}
