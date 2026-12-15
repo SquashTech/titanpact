@@ -363,6 +363,8 @@ body,
   overflow: hidden;
 }
 .move-button.selected { border-color: var(--accent) !important; box-shadow: 0 3px 0 #e36d1f !important; }
+/* The lip sits under the row's box; a list scrolls, so it keeps room for the last one's. */
+.move-list { padding-bottom: 3px; }
 .move-button * { color: inherit; }
 .move-button .move-type-code {
   display: grid;
