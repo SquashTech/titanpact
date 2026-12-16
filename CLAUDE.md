@@ -10,6 +10,14 @@ This file is the constitution: load-bearing rules and rationale. Deeper design l
 (see Repo map). When a rule here and a prompt conflict, this file wins — surface the conflict,
 don't silently override it.
 
+> **A PIVOT is DECIDED, NOTHING BUILT: `docs/campaign.md`** (2026-12-15/16, per user direction).
+> The main game becomes **long-term progression**: a campaign of ranked dungeons from a home base,
+> a Fire/Water/Nature starter, levels to ~100 on battle XP (copies scrapped), two Evolution forms
+> unlocked by dungeon drops, a small element wheel (Fire→Nature→Water, Arcane→Steel→Spirit,
+> Light⇄Shadow, Ink apart), about 10 heroes a main element, and a ~$5 premium price with
+> everything free to earn. Its §11 lists what it reverses; until a §12 phase lands, every rule
+> below stands.
+
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
 > Stats moved onto automatic roster-wide levelling (Fire Emblem growth grades, cap 30), moves
 > onto a **Mastery Scroll / Mastery Rank** currency, Evolutions onto **the Crucible** at the act

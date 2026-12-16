@@ -1,0 +1,275 @@
+# The campaign
+
+Direction set 2026-12-15 and 2026-12-16, per user direction. **Nothing here is built.** Until a
+phase in §12 lands, every rule in `CLAUDE.md` stands. This doc records what is decided, what is
+proposed, and what is still open, and lists the invariants it reverses (§11).
+
+Each section separates three kinds of statement:
+
+- **Decided** — the designer's call, dated.
+- **Proposed** — the shape I suggested and the designer accepted in broad terms; the numbers are
+  first-pass and meant to be set by playing.
+- **Open** — not yet discussed or not yet settled. Do not resolve these silently.
+
+## 1. Why
+
+Six months of building the roguelike found two things:
+
+1. **The attachment systems never pay off inside a run.** Ranks, Evolutions, mastered innates
+   and signature moves are the parts players care about, and a 45-minute run ends before most of
+   them land. The sim measured about one Evolution a run (pass 26).
+2. **A 15-type chart needs familiarity this game doesn't have.** Pokémon leans on thirty years of
+   players learning its chart. A small mobile game has to be readable on first contact.
+
+## 2. The shape
+
+**Decided (2026-12-15):** the main game is **long-term progression**. Players grow attached to
+heroes, unlock more over time and max out stats and movesets. The game plays like menu-driven
+Pokémon: no walking around a world, but a campaign, a party and a Rival.
+
+- The existing **Locations become dungeons**, with raids as a possible later layer.
+- **The Rival is the narrative spine** (`docs/guardian-pairs.md` built the first version as
+  Quill, the Inkmaster's apprentice).
+- **The roguelike may survive as a separate mode.** It is not the main game.
+- **VGC is no longer the north star.** Doubles combat stays; the chart and the drafting do not
+  have to.
+
+**Anchors:** Pokémon (campaign, starter, rival, levels to 100), Monster Sanctuary (two equal
+evolved forms), Darkest Dungeon (home base, expeditions, what a loss costs), Monster Hunter
+(ranked versions of the same place).
+
+## 3. Business model
+
+**Decided (2026-12-15):** a **cheap premium title, about $5, with little or no
+microtransactions.** At most, bundles of guaranteed fun content, never a random draw for money.
+
+**Decided (2026-12-15):** **everything is obtainable for free and fairly easily** if the player
+wants it. Unlocks are **slow at first and very easy after the main campaign**. Some randomness
+in how an account progresses is welcome; it is the part of a gacha worth keeping, without the
+payment.
+
+**Consequence:** Stardust, the Starfall, copies and Pages were shaped for a gacha economy. Treat
+each as suspect until it earns a place here.
+
+**Open:**
+- Paid upfront, or free to try with a one-time unlock? Apple Arcade is a third route.
+- What a bundle holds, if anything, once every hero is free.
+
+## 4. Elements
+
+**Decided (2026-12-15):** **cut the 15-type chart down to a small element system** that is easy
+to grasp. Distinct identities and wide movesets stay.
+
+**Current lean (not locked):** two three-way cycles and one pair.
+
+| Cycle | Beats → |
+|---|---|
+| Elemental | Fire → Nature → Water → Fire |
+| Mystic | Arcane → Steel → Spirit → Arcane |
+| Pair | Light ⇄ Shadow |
+
+- **Steel** folds in Iron and Mech. Cold iron beats spirits.
+- **Spirit** folds in Mind. Mind had the weakest flavour of the fifteen.
+- **Ink stays its own thing** (2026-12-15), outside the wheel and enemy-only.
+
+**Proposed:** split **identity** from **matchups**. An element's identity lives in the verbs its
+kits carry (Fire burns, Steel shields, Spirit haunts), while the wheel stays small. That is how a
+cut chart keeps wide movesets.
+
+**Open:**
+- Where Stone, Storm, Frost and Beast land. The roster sheet's first mapping folds Stone and Beast
+  into Nature, Frost into Water and Storm into Arcane; that is a starting point, not a decision.
+- Whether the Mystic cycle's direction reads on first contact the way Fire → Nature → Water does.
+- Whether the player can ever use Ink.
+- What happens to the damage formula's `TypeMult`, STAB and the dual-type rule. Fewer elements
+  makes dual typing rarer and stronger.
+
+## 5. The roster
+
+**Decided (2026-12-16):** **cut the roster to about 10 each of Fire, Water, Nature, Arcane, Spirit
+and Steel, with Light and Shadow rarer.** Keep the favourites. Fire is short and needs new heroes
+from PixelLab.
+
+The **roster sheet** (`art/concepts/roster-sheet/`,
+https://claude.ai/artifact/5kBPymxaPqresBYPrrdagh) shows all 84 heroes under the leaning wheel,
+with Keep / Maybe / Cut marks. It is parked. Starting counts there: Fire 7, Water 12, Nature 15,
+Arcane 12, Steel 13, Spirit 11, Light 6, Shadow 8.
+
+**Decided (2026-12-16):** the player **starts with a guaranteed starter, one each from Fire,
+Water and Nature.**
+
+**Proposed:** **the Rival takes the starter that beats yours**, as Gary does.
+
+**Open:**
+- Which three heroes are the starters. They need to be strong, readable and drawn to be loved.
+- How the rest of the roster is unlocked: campaign beats, dungeon drops, recruitment after a
+  fight, or a free draw of some kind (§3's randomness).
+
+## 6. Levels and XP
+
+**Decided (2026-12-16):** **levels go to about 100, on a slower curve.** One fight must never
+take a hero from level 1 to 5.
+
+**Decided (2026-12-16):** **copies are scrapped.** A hero grows by being taken into battle: battle
+→ XP → progression.
+
+The curve `XP(L) = L³` already matches Pokémon's Medium Fast group and can stay. The 1 → 5 jump
+comes from the flat per-act XP figure (`ENCOUNTER_XP_BY_ACT`), not from the curve.
+
+**Proposed:**
+- **XP scales with the level gap**, on Pokémon Gen 5's shape:
+  `XP × ((2·E + 10) / (E + H + 10))^2.5`, where E is the enemy's level and H the hero's. Grinding
+  low content limits itself, and a hero behind the party catches up on its own.
+- **Pacing:** about level 10 in the first hour, 50–60 at the end of the campaign, 60–100 in the
+  post-game.
+- **Par is deleted.** Enemy levels are authored per dungeon and rank (§7), not derived from the
+  player.
+- **XP goes to the heroes who fought**, not the whole roster. This reverses roster-wide levelling;
+  the scaled XP above is what keeps a benched hero from falling hopelessly behind.
+- **What a level pays:** stats, and moves off a learnset by level. Dungeon **tomes** teach moves
+  outside it. The signature stays a level learn. The **mastered innate** lands around level 70.
+- **A duplicate hero becomes XP** for the one you hold.
+
+**Open — stat growth to 100.** Grades pay about 9.1 points a level, which is about 900 points
+at 100 on a 550 base. Options:
+- Pokémon's shape, roughly `base × level / 50`, with grades setting the spread.
+- Keep grades and shrink a level's roll.
+
+Either way the 550 budget and the grade budget (`GRADE_BUDGET` = 28) need restating against the
+new cap.
+
+## 7. Dungeons and ranks
+
+**Decided (2026-12-15):** the existing **Locations are dungeons**.
+
+**Decided (2026-12-16):** **dungeons have ranks.** An early Blighted Shrine is beatable with a
+low-levelled party; its next rank is about 10 levels higher and pays better.
+
+**Proposed** (Monster Hunter's ranks, Darkest Dungeon's levels):
+
+| Rank | Enemies | Extra |
+|---|---|---|
+| I | Early Doodles | — |
+| II | Mid Doodles | — |
+| III | Late Doodles | one Elite affix |
+| IV | Late Doodles | two affixes and a harder boss |
+
+The Doodles' authored encounters per Location (`docs/doodles.md`) and the Guardian + Rival pair
+(`docs/guardian-pairs.md`) carry over as a dungeon's floors and its boss.
+
+**Open:**
+- How long a dungeon run is. About 10 minutes is the working figure in §9's farming estimate.
+- How the campaign moves through dungeons: a linear order, a map, or a hub where several open at
+  once.
+- Where the Rival appears: a dungeon's boss, an ambush partway in, campaign beats between dungeons.
+
+## 8. Home base and expeditions
+
+**Decided (2026-12-16):** **a home base** where the player sets the party, movesets and
+loadouts. **Leaving it locks the party in** for the expedition.
+
+This is Darkest Dungeon's Hamlet. It is also the one screen the player opens on purpose, so it
+should hold every edit and nothing else (CLAUDE.md "Count decisions, not screens").
+
+**Open:**
+- How big the expedition party is. Every fight fields the whole six today.
+- What carries from the current run's machinery: Rest nodes, events, Treasure, the Shop.
+- Whether the base has buildings that upgrade (§10's currency sink).
+
+## 9. Evolution and mastery
+
+**Decided (2026-12-15):** **an Evolution is two equally cool forms**, Monster Sanctuary-style,
+replacing the pick-3 path. **Pick one first and unlock the other later.** The designer is
+hesitant to tie the two forms to Light and Shadow.
+
+**Decided (2026-12-16):** **Evolution and mastery are unlocked by special rewards from clearing
+certain dungeons.** They must be **farmable enough that every hero can be evolved** by a player
+willing to grind.
+
+**Proposed:**
+- **Evolution items are per element**, dropped by that element's dungeons; the dungeon's rank
+  sets the item's tier.
+- **A boss clear always drops one.** No clear goes unpaid.
+- **Rough farming cost:** about 230 items at 10 minutes a run is about 38 hours to evolve
+  everything. That figure is the dial, not a target.
+- **The form is gated on a level as well as the item**, so an item alone can't evolve a level-5
+  hero.
+
+**Open:**
+- What the two forms differ in: typing, Class, kit, look. The Class paths
+  (`docs/evolution-classes.md`) are one source; two of today's three paths per hero is another.
+- What mastery is now. The mastered innate is one candidate, unlocked by a rarer drop.
+- Whether swapping to the other form, once both are open, happens only at the home base.
+
+## 10. Losing and the currency
+
+**Decided (2026-12-16):** **a loss inside a dungeon follows Darkest Dungeon's middle option.**
+XP earned is kept, unsecured loot is lost, and **the player pays part of their currency**, the
+way a Pokémon player pays the trainer who beat them when they white out.
+
+**Proposed:**
+- **Loot is secured at rest nodes** inside a dungeon, as well as at the exit. A rest node heals
+  and banks.
+- **The share lost scales with rank**, from about 10% at Rank I to about 25% at the top.
+- **Losing to the Rival pays the Rival**, and the Rival's next line says so.
+- **The defeat screen says what was lost, at the moment it is lost**, naming the consequence
+  ("You dropped 120 coins and the loot from this floor"). The map does not warn about it in
+  advance.
+
+**Open — the currency itself.** Gold was deleted on 2026-11-13 because nothing worth buying stood
+behind it. A loss only stings if the currency buys something the player wants. Candidates:
+- **Tomes:** moves outside a hero's learnset, a TM shop.
+- **Home-base upgrades:** reserve space, a training yard, a scouting table.
+- **Expedition supplies:** passive charms for one expedition. Potions stay deleted
+  (CLAUDE.md "Consumables").
+- **Never Evolution items.** Buying them would empty the farming loop.
+
+## 11. What it reverses
+
+Once the matching phase lands, each of these `CLAUDE.md` invariants is reversed:
+
+| Invariant | Becomes |
+|---|---|
+| ~45-minute runs: draft → fights → relics | A campaign of dungeon expeditions from a home base |
+| 15 types, the full chart | About eight elements on two cycles and a pair, Ink apart |
+| VGC as the reference game | Pokémon's campaign, Monster Sanctuary, Darkest Dungeon |
+| 84 heroes, six a type | About 10 a main element, Light and Shadow rarer |
+| The draft; no starters | A guaranteed Fire, Water or Nature starter |
+| `MAX_LEVEL` = 30; par | Levels to about 100; enemy levels authored per dungeon rank |
+| Roster-wide levelling | XP to the heroes who fought, scaled by level gap |
+| Copies fill ranks; packs and the copy node | No copies; levels, tomes and dungeon drops |
+| Evolution at rank 4, one path of three | Two forms, unlocked by a dungeon drop |
+| Mastered innate at rank 10 | A level and a dungeon drop |
+| Gold is deleted | A currency returns, with a loss penalty and a sink |
+| Pages and the Shop (in-run currency) | Folded into the campaign currency, or cut |
+| Stardust, the Starfall, the Observatory | Under review; a premium game sells no draws |
+| Five chapters, 16 fights a run, items by chapter tier | Dungeon floors; tiers by rank |
+
+Everything else stands until it is named here: the damage and heal formulas, Mana, Rest, Shield,
+stat stages, Charges, timed statuses, Field Effects, active items, the engine's event stream and
+content-as-data.
+
+## 12. Phases
+
+**Proposed order** (none started):
+
+1. **Elements.** Lock the wheel, map every hero, and retype the moves and the chart in data.
+2. **The roster cut.** Fill in the sheet's marks, then draw the new Fire heroes (PixelLab).
+3. **Levels to 100.** Scaled XP, the stat growth rule, learnsets to 100, no copies.
+4. **A dungeon.** One Location as a dungeon with Ranks I–II, the home base, the lock-in, and the
+   loss rule.
+5. **Evolution forms.** Two forms per hero and the dungeon drops that unlock them.
+6. **The campaign.** The starter, the Rival's beats, dungeon order, the currency and its sink.
+7. **The post-game.** Ranks III–IV, mastery, easy collection.
+
+**Open:** whether the roguelike is kept as a mode while this is built, or shelved, as the Trials
+and the Gauntlet were.
+
+## 13. The frame
+
+**Decided (2026-12-15):** **the name Twofold Heroes stays. The Inkmaster/storybook frame is
+optional**, and the designer is open to whatever packaging sells best on mobile.
+
+**Proposed:** a Guild and the Rival, with "twofold" as the hook: every hero's two forms.
+
+**Open:** the frame, and with it whether Ink and the Inkmaster stay as the enemy.
