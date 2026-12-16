@@ -13,7 +13,7 @@ don't silently override it.
 > **A PIVOT is DECIDED, NOTHING BUILT: `docs/campaign.md`** (2026-12-15/16, per user direction).
 > The main game becomes **long-term progression**: a campaign of ranked dungeons from a home base,
 > a Fire/Water/Nature starter, levels to ~100 on battle XP (copies scrapped), two Evolution forms
-> unlocked by dungeon drops, a small element wheel (Fire→Nature→Water, Arcane→Steel→Spirit,
+> unlocked by dungeon drops, a small element wheel (Fire→Nature→Water, Arcane→Spirit→Steel,
 > Light⇄Shadow, Ink apart), about 10 heroes a main element, and a ~$5 premium price with
 > everything free to earn. Its §11 lists what it reverses; until a §12 phase lands, every rule
 > below stands.

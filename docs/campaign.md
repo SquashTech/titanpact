@@ -60,29 +60,65 @@ each as suspect until it earns a place here.
 **Decided (2026-12-15):** **cut the 15-type chart down to a small element system** that is easy
 to grasp. Distinct identities and wide movesets stay.
 
-**Current lean (not locked):** two three-way cycles and one pair.
+**Decided (2026-12-16, per user direction): the wheel is locked.** Eight elements on two
+triangles and a pair, with Ink apart.
 
-| Cycle | Beats → |
-|---|---|
-| Elemental | Fire → Nature → Water → Fire |
-| Mystic | Arcane → Steel → Spirit → Arcane |
-| Pair | Light ⇄ Shadow |
+```
+Fire → Nature → Water → Fire
+Arcane → Spirit → Steel → Arcane
+Light ⇄ Shadow
+```
 
-- **Steel** folds in Iron and Mech. Cold iron beats spirits.
-- **Spirit** folds in Mind. Mind had the weakest flavour of the fifteen.
-- **Ink stays its own thing** (2026-12-15), outside the wheel and enemy-only.
+The Mystic triangle runs the other way from the 2026-12-15 lean (Arcane → Steel → Spirit), per
+user direction. Spirit → Arcane was the arrow that didn't read.
+
+**The rules:**
+
+1. **Along an arrow, 2× forward and ½× back.**
+2. **Light and Shadow hit each other for 2×**, both ways. Neither resists the other.
+3. **Everything else is 1×**, including a hero's own element and every hit between the triangles.
+   An element does not resist itself: that would be a second rule to learn and would make mono
+   teams sturdier.
+4. **Ink is unchanged** (`docs/doodles.md` §4): 2× against every element, ½× against Ink, held
+   only by the enemy.
+5. **STAB 1.25, multiplying dual types, and the 0.25× soft floor all stay.**
+
+**The rule the player learns: every element has exactly one weakness.** The multiplier stays a
+loud 2× because, with one weakness each, most hits are neutral and the hits that aren't need to
+be felt.
+
+**How the fourteen types fold in**, with the line that teaches each arrow:
+
+| Element | Takes in | Its arrow |
+|---|---|---|
+| Fire | Fire | Fire burns Nature |
+| Nature | Nature, Stone, Beast | Roots drink Water |
+| Water | Water, Frost | Water puts out Fire |
+| Arcane | Arcane, Storm | Exorcism binds spirits |
+| Spirit | Spirit, Mind | Ghosts pass through armour |
+| Steel | Iron, Mech | Cold iron breaks enchantments; a lightning rod grounds a storm |
+| Light / Shadow | themselves | Each ends the other |
+
+- **Stone goes to Nature**, not Steel: earth and roots are one domain, and Steel would reach about
+  19 heroes against a target of 10.
+- **Storm in Arcane now loses to Steel.** The lightning rod is what teaches it.
+- **Type is still the domain a hero's power draws from**, not its body.
+- Per-hero exceptions to the fold (Vex and Lucius to Shadow, Coil to Spirit, Kitsu to Fire,
+  Sentinel to Steel, as the roster sheet maps them) are roster-cut calls, not part of the wheel.
 
 **Proposed:** split **identity** from **matchups**. An element's identity lives in the verbs its
-kits carry (Fire burns, Steel shields, Spirit haunts), while the wheel stays small. That is how a
-cut chart keeps wide movesets.
+kits carry, and the folded types survive as verbs: Freeze stays Water's, Bleed stays Nature's,
+Daze stays Arcane's. That is how a small chart keeps wide movesets. Writing down each element's
+verbs is the next design pass.
+
+**What locking it starts:**
+- **Field effects come down to about one per element.** Nature would otherwise inherit Verdant
+  Earth, Bedrock and Blood Moon.
+- **The Rival's fourteen apprentice bodies become eight** (`src/data/apprentice.ts`), and the
+  Locations partition eight elements instead of fourteen.
 
 **Open:**
-- Where Stone, Storm, Frost and Beast land. The roster sheet's first mapping folds Stone and Beast
-  into Nature, Frost into Water and Storm into Arcane; that is a starting point, not a decision.
-- Whether the Mystic cycle's direction reads on first contact the way Fire → Nature → Water does.
-- Whether the player can ever use Ink.
-- What happens to the damage formula's `TypeMult`, STAB and the dual-type rule. Fewer elements
-  makes dual typing rarer and stronger.
+- Whether the player can ever use Ink. It waits on the frame (§13).
 
 ## 5. The roster
 
@@ -231,7 +267,7 @@ Once the matching phase lands, each of these `CLAUDE.md` invariants is reversed:
 | Invariant | Becomes |
 |---|---|
 | ~45-minute runs: draft → fights → relics | A campaign of dungeon expeditions from a home base |
-| 15 types, the full chart | About eight elements on two cycles and a pair, Ink apart |
+| 15 types, the full chart | Eight elements: Fire→Nature→Water, Arcane→Spirit→Steel, Light⇄Shadow; Ink apart |
 | VGC as the reference game | Pokémon's campaign, Monster Sanctuary, Darkest Dungeon |
 | 84 heroes, six a type | About 10 a main element, Light and Shadow rarer |
 | The draft; no starters | A guaranteed Fire, Water or Nature starter |
@@ -253,7 +289,7 @@ content-as-data.
 
 **Proposed order** (none started):
 
-1. **Elements.** Lock the wheel, map every hero, and retype the moves and the chart in data.
+1. **Elements.** The wheel is locked (§4); map every hero, and retype the moves and the chart in data.
 2. **The roster cut.** Fill in the sheet's marks, then draw the new Fire heroes (PixelLab).
 3. **Levels to 100.** Scaled XP, the stat growth rule, learnsets to 100, no copies.
 4. **A dungeon.** One Location as a dungeon with Ranks I–II, the home base, the lock-in, and the
