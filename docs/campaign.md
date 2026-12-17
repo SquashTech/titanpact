@@ -134,6 +134,16 @@ Arcane 12, Steel 13, Spirit 11, Light 6, Shadow 8.
 **Decided (2026-12-16):** the player **starts with a guaranteed starter, one each from Fire,
 Water and Nature.**
 
+**Decided (2026-12-17, per user direction): Fire grows from seven to ten** with three new heroes for the
+holes it had (two physical heroes, five casters, nothing that walls or heals): **Kiln**, a clay kiln golem
+(the wall); **Kettle**, a red panda tea-brewer (the healer); **Flicker**, an ember lynx (the fast striker).
+Cracker, a firecracker monkey, was dropped for Flicker: PixelLab cannot hold a primate face at 48px.
+Drafts: `art/concepts/fire-heroes/` (`kiln.png`, `kettle-mid.png`, `flicker.png`).
+
+**Decided (2026-12-17, per user direction): the roster keeps its current art recipe.** Flatter recipes
+were tried and each broke something; there is no roster-wide redraw. Kettle is drawn in the
+"middle" recipe (20 colours, less fine detail), the one hero that came out best that way.
+
 **Proposed:** **the Rival takes the starter that beats yours**, as Gary does.
 
 **Open:**
