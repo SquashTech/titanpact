@@ -193,10 +193,17 @@ low-levelled party; its next rank is about 10 levels higher and pays better.
 The Doodles' authored encounters per Location (`docs/doodles.md`) and the Guardian + Rival pair
 (`docs/guardian-pairs.md`) carry over as a dungeon's floors and its boss.
 
+**Decided (2026-12-16, per user direction): dungeons are chosen from a scroll, not a map.** One
+card a dungeon, in campaign order, painted with the Location's backdrop, its elements and recommended
+level on it and a mark per rank cleared; a dungeon not yet reached is greyed with one line naming
+what opens it; the Rival takes a card of its own between dungeons. The world map stays shelved
+(`docs/world-map.md`). Mockups: https://claude.ai/artifact/7vAwkatsPwdUTQyh5bLg85.
+
+**Proposed:** the inside of a dungeon is today's run map stood upright as floors, with the Rest as
+the node that heals and banks loot (§10), and the Guardian and the Rival as the boss.
+
 **Open:**
 - How long a dungeon run is. About 10 minutes is the working figure in §9's farming estimate.
-- How the campaign moves through dungeons: a linear order, a map, or a hub where several open at
-  once.
 - Where the Rival appears: a dungeon's boss, an ambush partway in, campaign beats between dungeons.
 
 ## 8. Home base and expeditions
@@ -207,10 +214,18 @@ loadouts. **Leaving it locks the party in** for the expedition.
 This is Darkest Dungeon's Hamlet. It is also the one screen the player opens on purpose, so it
 should hold every edit and nothing else (CLAUDE.md "Count decisions, not screens").
 
+**Decided (2026-12-16, per user direction): the base is a tab bar whose centre tab is the base
+itself**, Clash Royale's bar over Darkest Dungeon's Hamlet. Every edit is one tap from anywhere,
+and the centre tab is a painted scene of buildings that changes as coins are spent on them, so the
+currency's sink is seen. The tabs: Party, Heroes, Base, Expeditions, Shop.
+
+**Decided (2026-12-16, per user direction): the lock-in screen shows each hero's equipment** beside
+its level and element, so the loadout is checked where it is committed.
+
 **Open:**
 - How big the expedition party is. Every fight fields the whole six today.
 - What carries from the current run's machinery: Rest nodes, events, Treasure, the Shop.
-- Whether the base has buildings that upgrade (§10's currency sink).
+- Which buildings the base has, and what upgrading each buys (§10's currency sink).
 
 ## 9. Evolution and mastery
 
@@ -279,7 +294,8 @@ Once the matching phase lands, each of these `CLAUDE.md` invariants is reversed:
 | Gold is deleted | A currency returns, with a loss penalty and a sink |
 | Pages and the Shop (in-run currency) | Folded into the campaign currency, or cut |
 | Stardust, the Starfall, the Observatory | Under review; a premium game sells no draws |
-| Five chapters, 16 fights a run, items by chapter tier | Dungeon floors; tiers by rank |
+| Five chapters, 16 fights a run, items by chapter tier | Dungeon floors; item levels I–IV by rank (§14) |
+| An item belongs to a seat and never comes off | A kept stash, one item a hero, set at the base (§14) |
 
 Everything else stands until it is named here: the damage and heal formulas, Mana, Rest, Shield,
 stat stages, Charges, timed statuses, Field Effects, active items, the engine's event stream and
@@ -309,3 +325,65 @@ optional**, and the designer is open to whatever packaging sells best on mobile.
 **Proposed:** a Guild and the Rival, with "twofold" as the hook: every hero's two forms.
 
 **Open:** the frame, and with it whether Ink and the Inkmaster stay as the enemy.
+
+## 14. Equipment
+
+**Proposed (2026-12-16):** keep the item's shape and rebuild the economy around it. Asked whether
+the trigger items should stay; this is the recommendation, not yet decided.
+
+**What stays** (`docs/item-triggers.md`): an item has a **trigger**, a **count** and a **payoff**,
+fires on its own after the action that fills it, and is drawn as its own beat (Pokémon's berry pop).
+The object still fixes the stat (a blade swings with Attack, a focus with Intelligence, a charm deals
+no damage), a payoff never fills a meter, and an item is priced over 3, 5 and 8 rounds of its
+likeliest holder doing its trigger. That is Pokémon's held item, and it came out of the 12-09
+playtest for a reason the campaign doesn't change: the decision an item gives is who holds it.
+
+**What changes**, because each was shaped by a 45-minute run:
+
+| Today (the run) | In the campaign |
+|---|---|
+| An item belongs to a seat and never comes off (`docs/gear-absorption.md`) | Items go into a stash the player keeps, set on heroes at the base |
+| Early / Mid / Late tiers, opened by chapter | **One item, levels I–IV**, the level a drop arrives at set by the dungeon's rank |
+| Offered only while a held hero fields its type | Every item can drop; its element stays, for its verbs and STAB |
+| Typed over 14 types, 56 items | Re-sorted onto the eight elements |
+| The run ends, so the item ends | Kept for good, so it needs somewhere to grow |
+
+**Item levels replace tiers.** Each item exists once. An Ember Knife dropped at Rank III arrives at
+level III. A level raises the payoff, never the count, which is the old rule that a later item is a
+bigger payoff and never a longer wait. Nothing goes obsolete (a Rank I favourite is worth raising),
+the catalog needs no Early/Mid/Late versions of one idea, and **coins raise an item a level, up to
+the highest rank the player has cleared** — the ceiling stays a reward for clearing, and coins get a
+second sink beside the base's buildings (§10). Monster Sanctuary's +1 to +5 is the precedent.
+
+**One item a hero**, Pokémon's held item: six decisions at the base, all readable. **A second slot
+is a candidate payoff for mastery**, which lost its trigger with copies (§9).
+
+**Still no stats on items.** Stats belong to levels and growth grades; stat gear would bring back the
+bare number that gets a screen. A stat axis on gear would be a decision of its own.
+
+**The catalog re-sorted onto the wheel** (`docs/item-catalog.md`, four a type today):
+
+| Element | Items | From |
+|---|---|---|
+| Fire | 4 | Fire |
+| Water | 8 | Water, Frost |
+| Nature | 12 | Nature, Stone, Beast |
+| Arcane | 8 | Arcane, Storm |
+| Spirit | 8 | Spirit, Mind |
+| Steel | 8 | Iron, Mech |
+| Light | 4 | Light |
+| Shadow | 4 | Shadow |
+
+Nature is heavy and Fire, Light and Shadow are thin, which mirrors the roster cut (§5): a re-sort and
+gap-filling, not a fresh catalog.
+
+**The lock-in screen shows each hero's item** (§8), with its level, so the loadout is checked where it
+is committed.
+
+**Open:**
+- Coins now buy buildings, tomes and item levels. Which comes first in the early game, when coins are
+  scarcest?
+- Item payoffs are priced over 3, 5 and 8 rounds of a run's fights. Dungeon fights may run longer or
+  shorter; re-check once a dungeon is playable.
+- Whether a duplicate drop of an item already held raises it, turns into coins, or both.
+- Whether the "once a round" rule for an item's payoff (`docs/item-triggers.md` §7) stands unchanged.
