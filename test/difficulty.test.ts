@@ -97,7 +97,7 @@ test('difficulty: an enemy carries the growth its level earned — the ONE stat 
       assert.deepStrictEqual(entry.evolutionStatGrants, {}, `act ${act}: no node-kind bonus, no act-steps`);
       const gained = growthTotal(entry.growthStatGrants);
       if (scaling.level > 1) {
-        assert.ok(gained > (scaling.level - 1) * 4, `act ${act} ${entry.heroId}: ${gained} over ${scaling.level - 1} levels is too thin to be a roll`);
+        assert.ok(gained > (scaling.level - 1) * 1.2, `act ${act} ${entry.heroId}: ${gained} over ${scaling.level - 1} levels is too thin to be a roll`);
       } else {
         assert.strictEqual(gained, 0);
       }

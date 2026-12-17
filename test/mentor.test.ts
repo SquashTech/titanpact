@@ -26,14 +26,15 @@ test('mentor: XP, not levels — the grant grows by act and a hero behind par cl
   assert.ok(behind > ahead, 'the cube lifts the hero further down it further');
 });
 
-test('mentor: a committed hero can reach the cap — every Mentor, every Elite and two MVPs an act from Act 2', () => {
+test('mentor: a committed hero can reach the roguelike\'s old cap of 30 — every Mentor, every Elite and two MVPs an act from Act 2', () => {
+  const OLD_CAP = 30;
   const beforeFinale = xpAfterEncounters(TOTAL_ENCOUNTERS - 1);
   const mentors = MENTOR_XP_BY_ACT.reduce((sum, xp) => sum + xp, 0);
   const elites = [1, 2, 3, 4, 5].reduce((sum, act) => sum + Math.round(encounterXpForAct(act) * 0.5), 0);
   // Never twice running: two in a chapter is a hero carrying it.
   const mvps = [2, 3, 4, 5].reduce((sum, act) => sum + 2 * Math.round(encounterXpForAct(act) * MVP_XP_SHARE), 0);
-  assert.ok(levelForXp(beforeFinale + mentors) < MAX_LEVEL, 'the Mentor alone does not reach it');
-  assert.strictEqual(levelForXp(beforeFinale + mentors + elites + mvps), MAX_LEVEL);
+  assert.ok(levelForXp(beforeFinale + mentors) < OLD_CAP, 'the Mentor alone does not reach it');
+  assert.ok(levelForXp(beforeFinale + mentors + elites + mvps) >= OLD_CAP);
 });
 
 test('mentor: the grant lands on one hero with its report line, and a hero at the cap is refused', () => {

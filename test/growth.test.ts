@@ -49,6 +49,7 @@ import {
   xpToNextLevel,
   type GrowthGrade,
   ENCOUNTERS_PER_ACT,
+  GROWTH_PER_LEVEL,
 } from '../src/run/growth';
 import { STAT_ORDER, type StatKey } from '../src/engine/content';
 
@@ -66,7 +67,7 @@ function soloRun(heroId = 'cinderKnight') {
 }
 
 test('growth: the grade table is the authored one, and cost rises with chance', () => {
-  assert.deepStrictEqual(GRADE_CHANCE, { S: 0.9, A: 0.82, B: 0.7, C: 0.6, D: 0.48, E: 0.32, F: 0.08 });
+  assert.deepStrictEqual(GRADE_CHANCE, { S: 0.48, A: 0.42, B: 0.35, C: 0.28, D: 0.21, E: 0.12, F: 0.03 });
   assert.deepStrictEqual(GRADE_COST, { S: 6, A: 5, B: 4, C: 3, D: 2, E: 1, F: 0 });
 
   for (let i = 1; i < GRADES.length; i++) {
@@ -77,28 +78,27 @@ test('growth: the grade table is the authored one, and cost rises with chance', 
 });
 
 test('growth: every grade row is a distribution whose mean is exactly linear in its cost', () => {
-  // The whole reason the roll can carry variance without breaking the grade budget: a row's mean
-  // is what the flat +2 paid (0.1 + 0.3 x cost), so an on-budget line still buys every hero the
-  // same growth and the difficulty curve fitted against the flat roll still holds.
+  // A row's mean is the old flat roll (0.1 + 0.3 x cost) scaled by GROWTH_PER_LEVEL, so an on-budget
+  // line still buys every hero the same growth (docs/campaign.md §6).
   for (const grade of GRADES) {
     const row = GRADE_ROLL[grade];
     assert.strictEqual(row.reduce((a, b) => a + b, 0), 100, `${grade}'s odds must sum to 100`);
     assert.ok(row.every((w) => w >= 0), `${grade} carries a negative weight`);
     assert.ok(row[row.length - 1] > 0, `${grade}'s top bucket must be reachable, or its max is a lie`);
     const mean = Math.round(gradeExpectedPoints(grade) * 100) / 100;
-    assert.strictEqual(mean, Math.round((0.1 + 0.3 * GRADE_COST[grade]) * 100) / 100, `${grade} pays ${mean} points a level`);
+    assert.strictEqual(mean, Math.round(GROWTH_PER_LEVEL * (0.1 + 0.3 * GRADE_COST[grade]) * 100) / 100, `${grade} pays ${mean} points a level`);
   }
-  assert.strictEqual(gradeMaxPoints('S'), 4, 'an S can jump +4 (+12 HP) in one level');
-  assert.strictEqual(gradeMaxPoints('F'), 2, 'an F never passes +2');
+  assert.strictEqual(gradeMaxPoints('S'), 2, 'an S can jump +2 (+6 HP) in one level');
+  assert.strictEqual(gradeMaxPoints('F'), 1, 'an F never passes +1');
 });
 
 test('growth: a draw walks the row in order, so the ends of the die are the ends of the row', () => {
   assert.strictEqual(rollGradePoints('S', NEVER), 0);
-  assert.strictEqual(rollGradePoints('S', ALWAYS), 4);
-  assert.strictEqual(rollGradePoints('F', ALWAYS), 2);
-  // Just past S's 10% miss band lands the +1 bucket; just past that, the +2 one.
-  assert.strictEqual(rollGradePoints('S', () => 0.1), 1);
-  assert.strictEqual(rollGradePoints('S', () => 0.34), 2);
+  assert.strictEqual(rollGradePoints('S', ALWAYS), 2);
+  assert.strictEqual(rollGradePoints('F', ALWAYS), 1);
+  // Just past S's 52% miss band lands the +1 bucket; just past that, the +2 one.
+  assert.strictEqual(rollGradePoints('S', () => 0.52), 1);
+  assert.strictEqual(rollGradePoints('S', () => 0.91), 2);
   // Sampled: the sweep reproduces the authored odds exactly, since each 1% step is one bucket.
   for (const grade of GRADES) {
     const counts = [0, 0, 0, 0, 0];
@@ -139,7 +139,7 @@ test('growth: a point is +1, or +3 HP, or +1 Mana, and a miss grants nothing', (
   assert.deepStrictEqual(rollLevelGrowth(DEFAULT_GRADES, NEVER), {}, 'nothing lands when nothing succeeds');
 });
 
-test('growth: an F stat is nearly never granted and an S stat nearly always is', () => {
+test('growth: an F stat is nearly never granted and an S stat about half its levels', () => {
   // Sampled against the table rather than mocked: this is the one place the odds themselves are
   // the thing under test, so it runs the real roll with a deterministic sweep.
   let f = 0;
@@ -150,7 +150,7 @@ test('growth: an F stat is nearly never granted and an S stat nearly always is',
   }
   assert.strictEqual(f, Math.round(GRADE_CHANCE.F * 100));
   assert.strictEqual(s, Math.round(GRADE_CHANCE.S * 100));
-  assert.ok(f <= 10 && s >= 90);
+  assert.ok(f <= 5 && s >= 45);
 });
 
 test('growth: levelling accumulates onto growthStatGrants and stops at MAX_LEVEL', () => {
@@ -278,7 +278,7 @@ test('growth: XP is the cube of the level, and level is read back off it exactly
   // exactly on one and the inversion has no rounding to get wrong.
   assert.strictEqual(xpForLevel(1), 1);
   assert.strictEqual(xpForLevel(2), 8);
-  assert.strictEqual(xpForLevel(MAX_LEVEL), 27000);
+  assert.strictEqual(xpForLevel(MAX_LEVEL), 1000000);
   assert.strictEqual(MAX_XP, xpForLevel(MAX_LEVEL));
   for (let level = 1; level <= MAX_LEVEL; level++) {
     assert.strictEqual(levelForXp(xpForLevel(level)), level, `level ${level} round-trips`);
@@ -416,17 +416,17 @@ test('growth: a hero that joins late is behind — and the convex curve closes t
 });
 
 test('growth: an all-B hero grows by roughly half again over a full climb', () => {
-  // The figure §3 sizes the whole system on: ~9 BUDGET points a level, ~264 over 29 levels.
+  // ~2.7 BUDGET points a level, ~270 over 99 levels: where the cap-30 climb stood (docs/campaign.md §6).
   // Budget points, not raw stat numbers — a point is worth 1 whatever it lands on, which is the
   // whole reason HP grants 3 a point and everything else 1 (CLAUDE.md's measured HP break-even
   // is ≈0.33 a point). Read off the table's own odds, not sampled.
   const pointsPerLevel = GROWTH_STATS.reduce((sum, stat) => sum + gradeExpectedPoints(DEFAULT_GRADES[stat]), 0);
-  assert.ok(pointsPerLevel > 9.0 && pointsPerLevel < 9.2, `${pointsPerLevel} points a level, expected ~9.1`);
+  assert.ok(pointsPerLevel > 2.7 && pointsPerLevel < 2.76, `${pointsPerLevel} points a level, expected ~2.73`);
 
   const pointsOverClimb = pointsPerLevel * (MAX_LEVEL - 1);
   assert.ok(
     pointsOverClimb > 230 && pointsOverClimb < 300,
-    `an all-B climb grants ${pointsOverClimb.toFixed(0)} budget points, expected ~264`
+    `an all-B climb grants ${pointsOverClimb.toFixed(0)} budget points, expected ~270`
   );
   assert.ok(pointsOverClimb > 90, 'below ~90 the whole arc is invisible and the underwhelm returns');
 

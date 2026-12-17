@@ -79,6 +79,7 @@ import './werewolf.test';
 import './ai.test';
 import './doodles.test';
 import './save.test';
+import './learnset.test';
 import './resume.test';
 import './wounds.test';
 import './leadPick.test';

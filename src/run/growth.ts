@@ -19,7 +19,7 @@ import type { RosterEntry, RunState } from './state';
 import { mergeStatMods } from './statMods';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 
-export const MAX_LEVEL = 30;
+export const MAX_LEVEL = 100;
 
 /** The stats a grade exists for: the seven the 550 budget covers. MP Regen is excluded, as it is from every other per-hero grant. */
 export const GROWTH_STATS: readonly GrowthStatKey[] = [
@@ -35,24 +35,26 @@ export const GROWTH_STATS: readonly GrowthStatKey[] = [
 export type GrowthGrade = 'S' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 
 /**
- * What one level can do to one stat, per grade: the odds (in %) of gaining 0, 1, 2, 3 or 4
- * POINTS, indexed by the points. A grade is both how often a stat grows and how far it can jump —
- * an S rarely misses and reaches +4; an F almost always misses and never passes +2.
+ * What one level can do to one stat, per grade: the odds (in %) of gaining 0, 1 or 2 POINTS,
+ * indexed by the points. A grade is how often a stat grows: an S lands about half its levels and
+ * sometimes +2, an F almost never.
  *
- * Every row's mean is exactly `0.1 + 0.3 × GRADE_COST`, the figure the flat +2 roll paid, so the
- * grade budget still buys every on-budget line the same growth and the difficulty curve fitted
- * against the flat roll still holds. Only the shape changed: a level is a roll, not a schedule
- * (docs/growth-overhaul.md §3).
+ * Every row's mean is exactly `GROWTH_PER_LEVEL × (0.1 + 0.3 × GRADE_COST)`: the old roll's
+ * figure scaled so level 100 stands about where level 30 stood (docs/campaign.md §6), which keeps
+ * HP growing no faster than the damage formula can follow.
  */
 export const GRADE_ROLL: Record<GrowthGrade, readonly number[]> = {
-  S: [10, 24, 38, 22, 6],
-  A: [18, 30, 30, 18, 4],
-  B: [30, 28, 28, 10, 4],
-  C: [40, 28, 24, 8],
-  D: [52, 30, 14, 4],
-  E: [68, 24, 8],
-  F: [92, 6, 2],
+  S: [52, 39, 9],
+  A: [58, 36, 6],
+  B: [65, 31, 4],
+  C: [72, 26, 2],
+  D: [79, 21],
+  E: [88, 12],
+  F: [97, 3],
 };
+
+/** The share of the old cap-30 roll a level pays now. */
+export const GROWTH_PER_LEVEL = 0.3;
 
 /** Chance a level's roll for that stat lands at all — everything in the row past the miss. */
 export const GRADE_CHANCE: Record<GrowthGrade, number> = Object.fromEntries(
@@ -230,6 +232,15 @@ export function encounterXpKind(nodeType: MapNodeType): EncounterXpKind {
   if (nodeType === 'fight' || nodeType === 'battle') return 'doodle';
   if (nodeType === 'skirmish') return 'heroFight';
   return nodeType === 'boss' ? 'guardian' : nodeType === 'elite' ? 'elite' : 'standard';
+}
+
+/**
+ * A fight's XP for one hero, scaled by the level gap on Pokémon Gen 5's shape (docs/campaign.md §6,
+ * 2026-12-17, per user direction): an enemy above the hero pays more, one below pays less, equal
+ * levels pay the figure. Grinding low content limits itself, and a hero behind catches up.
+ */
+export function gapScaledXp(xp: number, enemyLevel: number, heroLevel: number): number {
+  return Math.round(xp * Math.pow((2 * enemyLevel + 10) / (enemyLevel + heroLevel + 10), 2.5));
 }
 
 /** Won encounters in a full clear: three an act for acts 1-5, then the finale's one fight. Nothing past it pays. */

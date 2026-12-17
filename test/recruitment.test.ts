@@ -103,7 +103,7 @@ test('recruit: raw is unbuilt, not hollow — a recruit carries the growth its l
   const run = { ...seedRoster(['cinderKnight']), actNumber: 3, encountersWon: 7 };
   const entry = recruitNodeEntry(run, heroes.ironWarden, 'ironWarden', seeded(9));
   const gained = Object.values(entry.growthStatGrants).reduce<number>((sum, n) => sum + (n ?? 0), 0);
-  assert.ok(gained > (levelOf(entry) - 1) * 4, `${gained} points over ${levelOf(entry) - 1} levels is too thin to be a real roll`);
+  assert.ok(gained > (levelOf(entry) - 1) * 1.2, `${gained} points over ${levelOf(entry) - 1} levels is too thin to be a real roll`);
 });
 
 test('recruit: the same seed meets the same hero at the same build', () => {

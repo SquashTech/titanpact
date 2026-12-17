@@ -1,6 +1,6 @@
 # The campaign
 
-Direction set 2026-12-15 to 2026-12-17, per user direction. **Phase 1, the elements, is built (§12).** Until a
+Direction set 2026-12-15 to 2026-12-17, per user direction. **Phases 1 and 3 are built and phase 2 is partly built (§12).** Until a
 phase in §12 lands, every rule in `CLAUDE.md` stands. This doc records what is decided, what is
 proposed, and what is still open, and lists the invariants it reverses (§11).
 
@@ -189,13 +189,40 @@ comes from the flat per-act XP figure (`ENCOUNTER_XP_BY_ACT`), not from the curv
   around level 70.
 - **A duplicate hero becomes XP** for the one you hold.
 
-**Open — stat growth to 100.** Grades pay about 9.1 points a level, which is about 900 points
-at 100 on a 550 base. Options:
-- Pokémon's shape, roughly `base × level / 50`, with grades setting the spread.
-- Keep grades and shrink a level's roll.
+**Decided (2026-12-17, per user direction): stat growth keeps the grades and shrinks the roll.** A
+level pays 0.3 of the old roll's mean (`GROWTH_PER_LEVEL`): an S stat grows about half its levels,
+sometimes by two points, and an F almost never. Level 100 stands about where level 30 stood, about
+270 budget points against 264. The reason is the damage formula, which has no level term: damage
+is BasePower × the stat ratio. Growing every stat together keeps the ratio, but HP growing about
+3× would make a level-100 fight about three times as long. The 550 budget and `GRADE_BUDGET` = 28
+stand unchanged. The cost is that most levels pay little, so a level-up is a quieter moment.
 
-Either way the 550 budget and the grade budget (`GRADE_BUDGET` = 28) need restating against the
-new cap.
+**Decided (2026-12-17, per user direction): learnsets are derived from each hero's move pool**
+(`src/run/learnset.ts`), with per-hero overrides to come from play:
+
+- The kit is learned at level 1.
+- The pool's Early moves are spread across levels 3–20, Mid across 22–45 and Late across 48–70,
+  in pool order.
+- The signature comes at its old level × 7/3, which is 33–56.
+- A hero learns 14–28 moves, 22 on average.
+- Nothing is learned past 70 yet. The post-game levels wait on the mastered innate and on tomes.
+
+**Decided (2026-12-17, per user direction): XP scales with the level gap**, on the Gen 5 formula
+above (`gapScaledXp`).
+
+**Still proposed, not decided:** XP to the heroes who fought, deleting par, and duplicates as XP.
+Until one is decided, the roguelike's roster-wide XP and par stand.
+
+**Built (2026-12-17):**
+
+- `MAX_LEVEL` = 100.
+- The smaller roll.
+- `gapScaledXp`.
+- The learnset functions, with tests.
+
+Nothing calls the learnset or the gap-scaled XP yet. The first caller is phase 4's dungeon. The
+shelved roguelike keeps teaching moves through copies and ranks. Its levels now grow on the
+smaller roll and stop far short of the cap, so its balance is off until it returns.
 
 ## 7. Dungeons and ranks
 
@@ -361,7 +388,7 @@ content-as-data.
 
 ## 12. Phases
 
-**Proposed order** (phase 1 built; phase 2 has its Fire heroes, the roster marks waiting):
+**Proposed order** (phase 1 built; phase 2 has its Fire heroes, the roster marks waiting; phase 3 built):
 
 1. **Elements.** The wheel is locked (§4); map every hero, and retype the moves and the chart in data.
 2. **The roster cut.** Fill in the sheet's marks, then draw the new Fire heroes (PixelLab).

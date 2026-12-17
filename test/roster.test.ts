@@ -73,7 +73,7 @@ test('roster: the grade budget buys every hero the same expected growth', () => 
     const total = stats.reduce((sum, stat) => sum + gradeExpectedPoints(grades[stat]), 0);
     return Math.round(total * 100) / 100;
   });
-  assert.deepStrictEqual([...new Set(perLevel)], [9.1], 'an on-budget line must not out-grow another on-budget line');
+  assert.deepStrictEqual([...new Set(perLevel)], [2.73], 'an on-budget line must not out-grow another on-budget line');
 });
 
 test('roster: no hero starts with a move it cannot pay for', () => {
