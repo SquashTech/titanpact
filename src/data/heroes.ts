@@ -975,6 +975,48 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['fireBreather'],
     masteredPassiveIds: ['showstopper'],
   },
+  // The kiln golem: Fire's wall, and whatever strikes it with a hand comes away burned.
+  kiln: {
+    id: 'kiln',
+    name: 'Kiln',
+    types: ['Fire'],
+    baseStats: { hp: 240, attack: 70, defense: 110, intelligence: 20, wisdom: 60, speed: 20, manaPool: 30, mpRegen: 10 },
+    moveIds: ['singe', 'provoke'],
+    unlock: 'starfall',
+    growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'E', manaPool: 'A' },
+    schedule: { offerLevels: [4, 7, 12, 17, 21], midLevel: 9, lateLevel: 19, signatureLevel: 20 },
+    signatureMoveId: 'firing',
+    passiveIds: ['bankedCoals'],
+    masteredPassiveIds: ['bankedBlaze'],
+  },
+  // The red panda: Fire's healer, and every cup it pours warms the hands that hold it.
+  kettle: {
+    id: 'kettle',
+    name: 'Kettle',
+    types: ['Fire'],
+    baseStats: { hp: 200, attack: 25, defense: 55, intelligence: 50, wisdom: 105, speed: 60, manaPool: 55, mpRegen: 10 },
+    moveIds: ['ember', 'steep'],
+    unlock: 'starfall',
+    growthGrades: { hp: 'A', attack: 'E', defense: 'B', intelligence: 'C', wisdom: 'S', speed: 'B', manaPool: 'A' },
+    schedule: { offerLevels: [5, 8, 10, 17, 21], midLevel: 10, lateLevel: 20, signatureLevel: 16 },
+    signatureMoveId: 'highTea',
+    passiveIds: ['afterglow'],
+    masteredPassiveIds: ['steepedGlow'],
+  },
+  // The ember lynx: Fire's fast striker, first off the mark.
+  flicker: {
+    id: 'flicker',
+    name: 'Flicker',
+    types: ['Fire'],
+    baseStats: { hp: 190, attack: 105, defense: 45, intelligence: 20, wisdom: 40, speed: 110, manaPool: 40, mpRegen: 10 },
+    moveIds: ['singe', 'kindle'],
+    unlock: 'starfall',
+    growthGrades: { hp: 'A', attack: 'S', defense: 'B', intelligence: 'F', wisdom: 'C', speed: 'S', manaPool: 'B' },
+    schedule: { offerLevels: [4, 7, 11, 16, 20], midLevel: 9, lateLevel: 19, signatureLevel: 18 },
+    signatureMoveId: 'wildfirePounce',
+    passiveIds: ['firstSpark'],
+    masteredPassiveIds: ['everSpark'],
+  },
   // The seal-maiden: Water's Wisdom healer, and every Renew she grants washes something off.
   selkie: {
     id: 'selkie',

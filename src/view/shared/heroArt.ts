@@ -63,6 +63,9 @@ import aurumArt from '../../../art/heroes/unlocks/aurum.png';
 import jinxArt from '../../../art/heroes/unlocks/jinx.png';
 import kitsuArt from '../../../art/heroes/unlocks/kitsu.png';
 import tinderArt from '../../../art/heroes/unlocks/tinder.png';
+import kilnArt from '../../../art/heroes/unlocks/kiln.png';
+import kettleArt from '../../../art/heroes/unlocks/kettle.png';
+import flickerArt from '../../../art/heroes/unlocks/flicker.png';
 import selkieArt from '../../../art/heroes/unlocks/selkie.png';
 import hushArt from '../../../art/heroes/unlocks/hush.png';
 import lotusArt from '../../../art/heroes/unlocks/lotus.png';
@@ -109,6 +112,9 @@ export const heroArt: Partial<Record<string, string>> = {
   drake: drakeArt,
   ashwing: ashwingArt,
   tinder: tinderArt,
+  kiln: kilnArt,
+  kettle: kettleArt,
+  flicker: flickerArt,
   // --- Water ---
   tidecaller: tidecallerArt,
   pincer: pincerArt,

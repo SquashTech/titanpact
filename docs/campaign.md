@@ -144,6 +144,18 @@ Drafts: `art/concepts/fire-heroes/` (`kiln.png`, `kettle-mid.png`, `flicker.png`
 were tried and each broke something; there is no roster-wide redraw. Kettle is drawn in the
 "middle" recipe (20 colours, less fine detail), the one hero that came out best that way.
 
+**Built (2026-12-17): Kiln, Kettle and Flicker are in the data**, with sprites and attack and hurt frames,
+outside the base like every hero past it. Fire is ten.
+
+| Hero | Line | Kit | Innate | Mastered | Signature (level) |
+|---|---|---|---|---|---|
+| Kiln | 240 / 70 / 110 / 20 / 60 / 20 / 30 | Singe, Provoke | Banked Coals: a foe that hits it with a physical move is Burned | both foes are Burned | Firing (20): physical 70, swung with Defense, Burns |
+| Kettle | 200 / 25 / 55 / 50 / 105 / 60 / 55 | Ember, Steep | Afterglow: an ally it heals gains ATK ▲ INT ▲ | ▲▲ | High Tea (16): heals both allies, Renew |
+| Flicker | 190 / 105 / 45 / 20 / 40 / 110 / 40 | Singe, Kindle | First Spark: its first attack of the fight goes at +1 priority | every entry | Wildfire Pounce (18): physical 75, +1 priority, Burns |
+
+Steep is a new Fire heal, the only one: Early, single ally, 40 for 25 Mana. Kettle shares
+Afterglow with the Boon pool. Every figure is a first pass, held for phase 3's levels and learnsets.
+
 **Proposed:** **the Rival takes the starter that beats yours**, as Gary does.
 
 **Open:**
@@ -349,7 +361,7 @@ content-as-data.
 
 ## 12. Phases
 
-**Proposed order** (phase 1 built):
+**Proposed order** (phase 1 built; phase 2 has its Fire heroes, the roster marks waiting):
 
 1. **Elements.** The wheel is locked (§4); map every hero, and retype the moves and the chart in data.
 2. **The roster cut.** Fill in the sheet's marks, then draw the new Fire heroes (PixelLab).

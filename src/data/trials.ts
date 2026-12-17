@@ -746,11 +746,12 @@ export const trials: Record<string, TrialDefinition> = {
 
 export const TRIAL_LIST: readonly TrialDefinition[] = Object.values(trials);
 
-/** The Trial's build of a hero, as the builder's Suggested (docs/constructed.md §9): every hero is in exactly one Trial. */
+/** The Trial's build of a hero, as the builder's Suggested (docs/constructed.md §9); a hero added after the Trials were shelved gets its starting kit. */
 export function suggestedSlotFor(heroId: string): TeamSlot | null {
   for (const trial of TRIAL_LIST) {
     const slot = trial.team.slots.find((s) => s.heroId === heroId);
     if (slot) return { ...slot, moveIds: [...slot.moveIds], itemIds: [...slot.itemIds], ...(slot.gems && { gems: [...slot.gems] }) };
   }
-  return null;
+  const hero = heroes[heroId];
+  return hero ? { heroId, pathId: null, moveIds: [...hero.moveIds], itemIds: [] } : null;
 }

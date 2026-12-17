@@ -1660,6 +1660,29 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Burn' },
     },
   },
+  // Kiln: the clay wall, hot to the touch.
+  bankedCoals: {
+    id: 'bankedCoals',
+    name: 'Banked Coals',
+    description: 'A foe that hits it with a physical move is Burned.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'enemy', subjectRole: 'source', targetsOwner: true, eventFieldEquals: { category: 'physical' } },
+      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Burn' },
+    },
+  },
+  // Flicker: the lynx is already moving when the fight starts.
+  firstSpark: {
+    id: 'firstSpark',
+    name: 'First Spark',
+    description: 'Its first attack of the fight goes at +1 priority.',
+    reactive: {
+      hook: 'SwitchedIn',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'Poised' },
+      oncePerFight: true,
+    },
+  },
   saltTears: {
     id: 'saltTears',
     name: 'Salt Tears',
@@ -2581,6 +2604,36 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
       hook: 'SwitchedOut',
       condition: { relativeTo: 'self' },
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Burn' },
+    },
+  },
+  bankedBlaze: {
+    id: 'bankedBlaze',
+    name: 'Banked Coals+',
+    description: 'When a foe hits it with a physical move, both foes are Burned.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'enemy', subjectRole: 'source', targetsOwner: true, eventFieldEquals: { category: 'physical' } },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Burn' },
+    },
+  },
+  steepedGlow: {
+    id: 'steepedGlow',
+    name: 'Afterglow+',
+    description: 'When this hero heals an ally, that ally gains ATK ▲▲ and INT ▲▲.',
+    reactive: {
+      hook: 'Healed',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'statDelta', target: 'triggerTarget', stat: ['attack', 'intelligence'], stages: 2 },
+    },
+  },
+  everSpark: {
+    id: 'everSpark',
+    name: 'First Spark+',
+    description: 'Its first attack each time it enters goes at +1 priority.',
+    reactive: {
+      hook: 'SwitchedIn',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'Poised' },
     },
   },
   seaOfTears: {

@@ -11,6 +11,9 @@ export const heroRoles: Readonly<Record<string, HeroRole>> = {
   drake: 'fighter',
   ashwing: 'caster',
   tinder: 'caster',
+  kiln: 'tank',
+  kettle: 'support',
+  flicker: 'fighter',
 
   tidecaller: 'support',
   pincer: 'tank',

@@ -955,6 +955,46 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     target: 'bothEnemies',
     switchesUserOut: true,
   },
+  // Kiln: the firing, swung with the wall it is.
+  firing: {
+    id: 'firing',
+    name: 'Firing',
+    type: 'Fire',
+    category: 'physical',
+    kind: 'damage',
+    basePower: 70,
+    offStatOverride: 'defense',
+    statusApplication: { statusId: 'Burn', target: 'moveTarget' },
+    manaCost: 40,
+    priority: 0,
+    target: 'singleEnemy',
+  },
+  // Kettle: tea for two.
+  highTea: {
+    id: 'highTea',
+    name: 'High Tea',
+    type: 'Fire',
+    category: 'magical',
+    kind: 'heal',
+    healPower: 55,
+    statusApplication: { statusId: 'Renew', target: 'moveTarget' },
+    manaCost: 60,
+    priority: 0,
+    target: 'bothAllies',
+  },
+  // Flicker: in and through before anyone has moved.
+  wildfirePounce: {
+    id: 'wildfirePounce',
+    name: 'Wildfire Pounce',
+    type: 'Fire',
+    category: 'physical',
+    kind: 'damage',
+    basePower: 75,
+    statusApplication: { statusId: 'Burn', target: 'moveTarget' },
+    manaCost: 45,
+    priority: 1,
+    target: 'singleEnemy',
+  },
   // Selkie: the pelt, thrown over someone else.
   sealskinCloak: {
     id: 'sealskinCloak',

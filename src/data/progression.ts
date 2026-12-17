@@ -990,6 +990,24 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'scorch', 'spreadingBlaze', 'heatHaze', 'backdraft', 'immolate', 'flicker', 'stunningBolt',
       'inferno', 'ionicZap', 'banish',
     ],
+    // Kiln: Fire's physical wall, with Nature's and Steel's guards beside it. Rampart and Onslaught are its Evolutions'.
+    kiln: [
+      'kindle', 'setAlight', 'ironSkin', 'toughenUp', 'rockToss', 'heavyBlow', 'digIn',
+      'firebrand', 'moltenLash', 'blazingRetreat', 'bastion', 'bodyguard', 'shieldBash', 'bodyBlow', 'livingWall',
+      'volcanicSurge', 'boulderSlam', 'juggernaut',
+    ],
+    // Kettle: Fire's one healer, borrowing Light's and Nature's mending. Vigil, Heat Haze and Wild Bloom are its Evolutions'.
+    kettle: [
+      'mend', 'hallow', 'dawnlight', 'stokeTheFlames', 'setAlight', 'consecrate', 'purify', 'regrowth',
+      'fullBloom', 'washAway', 'scorch', 'flashpoint', 'benediction', 'cleansingRain',
+      'divineGrace', 'overgrowth', 'inferno',
+    ],
+    // Flicker: Fire's physical striker, with Nature's claws and Shadow's knives. Rampage, Blazing Retreat and Shadowstrike are its Evolutions'.
+    flicker: [
+      'claw', 'pounce', 'prowl', 'hamstring', 'fadeStrike', 'gash',
+      'moltenLash', 'firebrand', 'lacerate', 'leafSlice', 'cutthroat', 'bloodTrail', 'scaleRake',
+      'volcanicSurge', 'eviscerate', 'rendingLeap', 'duskBlade',
+    ],
     // Selkie: Water's mending column, with Light's and Nature's healing beside it. High Tide is Tidewife's grant.
     selkie: [
       'prayer',
@@ -1239,6 +1257,9 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   aurum: [['Sunlord', 'hexer', null, 'blindingFlash'], ['Pride', 'berserker', 'Nature', 'rampage'], ['Sunfire', 'striker', 'Fire', 'firebrand']],
   jinx: [['Black Cat', 'trickster', null, 'shadowstrike'], ['Nekomata', 'burner', 'Spirit', 'spookySlice'], ['Lucky Cat', 'striker', 'Steel', 'cogSlam']],
   kitsu: [['Ninetails', 'striker', null, 'inferno'], ['Emberfox', 'burner', null, 'scorch'], ['Trickster', 'hexer', 'Spirit', 'psyshock']],
+  kiln: [['Stoneware', 'bulwark', 'Nature', 'rampart'], ['Furnace', 'burner', null, 'spreadingBlaze'], ['Cast Iron', 'striker', 'Steel', 'onslaught']],
+  kettle: [['Teahouse', 'bulwark', 'Light', 'vigil'], ['Spiced', 'hexer', null, 'heatHaze'], ['Herbal', 'mender', 'Nature', 'wildBloom']],
+  flicker: [['Wildcat', 'berserker', 'Nature', 'rampage'], ['Ember', 'trickster', null, 'blazingRetreat'], ['Duskstalker', 'striker', 'Shadow', 'shadowstrike']],
   tinder: [['Headliner', 'burner', null, 'blazingRetreat'], ['Sparkler', 'blaster', 'Arcane', 'chainLightning'], ['Limelight', 'striker', 'Light', 'radiantBeam']],
   selkie: [['Tidewife', 'mender', null, 'highTide'], ['Seasinger', 'hexer', 'Light', 'blindingFlash'], ['Roane', 'striker', 'Arcane', 'arcaneBlast']],
   hush: [['Tundra Hunter', 'striker', null, 'icicleThrust'], ['Night Owl', 'burner', 'Shadow', 'umbralBeam'], ['Athene', 'hexer', 'Spirit', 'psyshock']],

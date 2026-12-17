@@ -2012,6 +2012,19 @@ export const moves: Record<string, MoveDefinition> = {
   },
 
   // 2026-09-15 additions (docs/field-effects.md "Riders" and "Readers"; docs/authoring-moves.md §11)
+  // Kettle's pot: the one Fire heal.
+  steep: {
+    id: 'steep',
+    name: 'Steep',
+    tier: 'early',
+    type: 'Fire',
+    category: 'magical',
+    kind: 'heal',
+    healPower: 40,
+    manaCost: 25,
+    priority: 0,
+    target: 'singleAlly',
+  },
   hallow: {
     id: 'hallow',
     name: 'Hallow',
