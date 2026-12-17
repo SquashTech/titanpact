@@ -330,7 +330,7 @@ function targetClause(targetIds: readonly string[], actorId: string, name: (id: 
   return ` on ${joined}`;
 }
 
-/** What the player is shown for a status: its name, never its id ("Storm Force", not "StormForce"). */
+/** What the player is shown for a status: its name, never its id ("Arcane Force", not "ArcaneForce"). */
 function statusName(statusId: string): string {
   return statuses[statusId]?.name ?? statusId;
 }
@@ -458,7 +458,7 @@ export function buildBeats(
   const events = guardsAfterDeclaration(stream);
   const name = (id: string) => heroes[combatants[id]?.heroId]?.name ?? id;
   /** A combatant's primary type — what a passive's own effect is tinted in, having no move to read. */
-  const ownerType = (id: string) => heroes[combatants[id]?.heroId]?.types[0] ?? 'Iron';
+  const ownerType = (id: string) => heroes[combatants[id]?.heroId]?.types[0] ?? 'Steel';
   const beats: Beat[] = [];
   // Events with no beat of their own ride along on the next beat that has one.
   let carry: CombatEvent[] = [];

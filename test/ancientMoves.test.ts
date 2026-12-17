@@ -88,10 +88,10 @@ test('ink: every hit is 2x into every mortal type and 0.5x into Ink, and every t
 });
 
 test('ink: a dual-typed hero takes 2x once, never 4x, and the rule touches no other type', () => {
-  assert.strictEqual(resolveTypeMult(typeChart, 'Ink', ['Frost', 'Mind']), 2);
-  assert.strictEqual(resolveTypeMult(typeChart, 'Ink', ['Spirit', 'Stone']), 2);
+  assert.strictEqual(resolveTypeMult(typeChart, 'Ink', ['Water', 'Spirit']), 2);
+  assert.strictEqual(resolveTypeMult(typeChart, 'Ink', ['Spirit', 'Nature']), 2);
   assert.strictEqual(resolveTypeMult(typeChart, 'Ink', ['Fire', 'Ink']), 0.5);
-  assert.strictEqual(resolveTypeMult(typeChart, 'Fire', ['Nature', 'Frost']), 4);
+  assert.strictEqual(resolveTypeMult(typeChart, 'Fire', ['Nature', 'Water']), 1);
 });
 
 test('ink: every body is half what its hit lands as, because Ink is 2x into every hero', () => {

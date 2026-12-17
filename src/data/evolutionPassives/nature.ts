@@ -85,7 +85,7 @@ export const naturePathPassives: Record<string, PassiveDefinition> = {
     description: 'Partner gains Renew.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Beast' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
       effect: { kind: 'applyStatus', target: 'ally', statusId: 'Renew' },
     },
   },
@@ -139,12 +139,12 @@ export const naturePathPassives: Record<string, PassiveDefinition> = {
   insight: {
     id: 'insight',
     name: 'Insight',
-    description: "When an enemy's Wisdom drops, this hero gains Mind Force 10. Up to 3 times a fight.",
+    description: "When an enemy's Wisdom drops, this hero gains Spirit Force 10. Up to 3 times a fight.",
     reactive: {
       maxFiresPerFight: 3,
       hook: 'StatChanged',
       condition: { relativeTo: 'enemy', eventFieldEquals: { stat: 'wisdom' }, eventFieldNegative: 'delta' },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'MindForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'SpiritForce', magnitude: 10 },
     },
   },
 };

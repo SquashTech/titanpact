@@ -1,6 +1,7 @@
 // Spirit slate: conditionalPower.requiresUserHpBelow and selfHpCost. Hand-off findings: docs/authoring-moves.md §10.
 
 import { firstStatusApplication } from '../src/engine/content';
+import { inLegacySlate } from './legacySlates';
 import * as assert from 'assert';
 import { test } from './harness';
 import { createFightState, landedDelta, withFullPools, stagesOf, stagesRecordOf } from './fixtures';
@@ -239,7 +240,7 @@ test('spirit: no move authors a selfHpCost the engine cannot price', () => {
 // --- The Haunt hook ---
 
 test('spirit: every damage move in the slate is single-target, and Haunt is what makes them spread', () => {
-  const spirit = Object.values(moves).filter((m) => m.type === 'Spirit' && !(signatureMoves[m.id] || itemMoves[m.id]));
+  const spirit = Object.values(moves).filter((m) => inLegacySlate('Spirit', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   const damage = spirit.filter((m) => m.kind === 'damage');
   assert.strictEqual(spirit.length, 22);
   assert.strictEqual(damage.length, 16);
@@ -252,7 +253,7 @@ test('spirit: every damage move in the slate is single-target, and Haunt is what
 
 test('spirit: five moves plant Haunt and all seventeen damage moves cash it in', () => {
   const planters = Object.values(moves)
-    .filter((m) => m.type === 'Spirit' && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Haunt')
+    .filter((m) => inLegacySlate('Spirit', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Haunt')
     .map((m) => m.id)
     .sort();
   assert.deepStrictEqual(planters, ['lanternLight', 'poltergeist', 'torment', 'willOWisp', 'wisp']);
@@ -262,14 +263,14 @@ test('spirit: five moves plant Haunt and all seventeen damage moves cash it in',
 });
 
 test('spirit: Flicker is the slate only bracket play — everything else resolves at priority 0', () => {
-  const bracketed = Object.values(moves).filter((m) => m.type === 'Spirit' && !(signatureMoves[m.id] || itemMoves[m.id]) && (m.priority ?? 0) !== 0);
+  const bracketed = Object.values(moves).filter((m) => inLegacySlate('Spirit', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && (m.priority ?? 0) !== 0);
   assert.deepStrictEqual(bracketed.map((m) => m.id), ['flicker']);
   assert.strictEqual(moves.flicker.priority, 1);
 });
 
 test('spirit: the slate authors no heal-kind move and no cleanse', () => {
   // Deliberate (authoring-moves.md §6): Spirit heals only its caster, via drain and a self HoT.
-  const spirit = Object.values(moves).filter((m) => m.type === 'Spirit' && !(signatureMoves[m.id] || itemMoves[m.id]));
+  const spirit = Object.values(moves).filter((m) => inLegacySlate('Spirit', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.ok(!spirit.some((m) => m.kind === 'heal'));
   assert.ok(!spirit.some((m) => m.cleanses));
   assert.deepStrictEqual(
@@ -318,7 +319,7 @@ test('spirit: Revenant holds the magical line and Sorrow the physical one — sp
   const sorrow = reachableBy('sorrow');
   // Lantern Light is Kite's Lantern Kite's alone (docs/hero-audit.md), swung with Wisdom.
   // Will-o'-Wisp, Unquiet and Requiem sit in other heroes' pools.
-  const spiritMoves = Object.values(moves).filter((m) => m.type === 'Spirit' && !(signatureMoves[m.id] || itemMoves[m.id]) && !['lanternLight', 'willOWisp', 'unquiet', 'requiem'].includes(m.id));
+  const spiritMoves = Object.values(moves).filter((m) => inLegacySlate('Spirit', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && !['lanternLight', 'willOWisp', 'unquiet', 'requiem'].includes(m.id));
 
   for (const move of spiritMoves) {
     if (move.category === 'physical') {
@@ -356,6 +357,6 @@ test('spirit: the enemy side can demonstrate Haunt end to end', () => {
   const wispling = titanspawn.wispling;
   const kit = wispling.moveIds.map((id: string) => moves[id]);
   assert.ok(kit.some((m) => firstStatusApplication(m)?.statusId === 'Haunt'), 'no way to plant the mark');
-  assert.ok(kit.some((m) => m.kind === 'damage' && m.type === 'Spirit' && !(signatureMoves[m.id] || itemMoves[m.id])), 'no way to cash it in');
+  assert.ok(kit.some((m) => m.kind === 'damage' && inLegacySlate('Spirit', m.id) && !(signatureMoves[m.id] || itemMoves[m.id])), 'no way to cash it in');
   for (const move of kit) assert.ok(move.manaCost <= wispling.baseStats.manaPool);
 });

@@ -44,7 +44,7 @@ test('recruit: the node offers three distinct types in chart order, each with so
 
 test('recruit: one of the three is a type of the act\'s Location whenever one has a hero left', () => {
   const run = seedRoster(['cinderKnight']);
-  const local: TypeId[] = ['Frost', 'Iron'];
+  const local: TypeId[] = ['Water', 'Steel'];
   for (let seed = 1; seed <= 40; seed++) {
     const offered = recruitTypeOffers(run, heroes, local, seeded(seed));
     assert.ok(offered.some((type) => local.includes(type)), `seed ${seed}: ${offered.join(', ')}`);

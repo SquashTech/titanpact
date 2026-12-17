@@ -79,18 +79,12 @@ export type SfxId =
   | 'cast'
   | 'cast.Fire'
   | 'cast.Water'
-  | 'cast.Frost'
-  | 'cast.Storm'
-  | 'cast.Stone'
   | 'cast.Nature'
   | 'cast.Light'
   | 'cast.Shadow'
   | 'cast.Arcane'
-  | 'cast.Mind'
   | 'cast.Spirit'
-  | 'cast.Iron'
-  | 'cast.Mech'
-  | 'cast.Beast'
+  | 'cast.Steel'
   | 'cast.Ink'
   | 'hit.physical'
   | 'hit.magical'
@@ -729,33 +723,6 @@ export const sounds: Record<SfxId, SoundSpec> = {
     ],
   },
 
-  /** Frost: three high xylophone bars tinkling down, a brittle tick on top. */
-  'cast.Frost': {
-    gain: 0.85,
-    jitter: 0.03,
-    voices: [...woodBlock(4200, 0, 0.1), ...xylo(3136, 0, 0.14, 0.2), ...xylo(2637, 0.05, 0.14, 0.22), ...xylo(2093, 0.1, 0.14, 0.3), ...shaker(0, 0.08, 0.3, 0.06)],
-  },
-
-  /** Storm: a cartoon zap, then a drum roll of toy thunder behind it. */
-  'cast.Storm': {
-    gain: 0.96,
-    jitter: 0.04,
-    voices: [
-      { wave: 'square', freq: 1800, freqEnd: 300, gain: 0.12, attack: 0.001, decay: 0.08, filter: { type: 'lowpass', freq: 4000, q: 1 } },
-      ...shaker(0, 0.2, 0.06, 0.002),
-      ...felt(90, 0.04, 0.4, 0.2),
-      ...felt(80, 0.12, 0.32, 0.2),
-      ...felt(70, 0.2, 0.26, 0.26),
-    ],
-  },
-
-  /** Stone: wooden blocks tumbling, one heavy and two smaller after it. */
-  'cast.Stone': {
-    gain: 0.34,
-    jitter: 0.05,
-    voices: [...felt(110, 0, 0.44, 0.2), ...woodBlock(360, 0, 0.36), ...woodBlock(460, 0.15, 0.26), ...woodBlock(540, 0.27, 0.2)],
-  },
-
   /** Nature: leaves rustling, and two soft bars lifting off. */
   'cast.Nature': {
     gain: 0.7,
@@ -789,17 +756,6 @@ export const sounds: Record<SfxId, SoundSpec> = {
     ],
   },
 
-  /** Mind: a wobbling wah-wah, two pairs beating against each other. */
-  'cast.Mind': {
-    gain: 0.31,
-    jitter: 0.03,
-    voices: [
-      { wave: 'sine', freq: 523, detune: 60, gain: 0.24, attack: 0.03, hold: 0.1, decay: 0.3 },
-      { wave: 'sine', freq: 784, freqEnd: 587, detune: 40, gain: 0.14, attack: 0.02, decay: 0.36 },
-      ...bar(262, 0, 0.14, 0.3, 0.02),
-    ],
-  },
-
   /** Spirit: soft bars a fifth apart, slow to speak, nothing struck. */
   'cast.Spirit': {
     gain: 0.59,
@@ -807,36 +763,11 @@ export const sounds: Record<SfxId, SoundSpec> = {
     voices: [...bar(659, 0, 0.2, 0.5, 0.1), ...bar(988, 0.06, 0.14, 0.5, 0.12), ...shaker(0, 0.06, 0.4, 0.15)],
   },
 
-  /** Iron: a toy blade's swipe and a bright clean shing. */
-  'cast.Iron': {
+  /** Steel: a toy blade's swipe and a bright clean shing. */
+  'cast.Steel': {
     gain: 0.71,
     jitter: 0.04,
     voices: [...swish(700, 3600, 0, 0.22, 0.12, 0.03), ...woodBlock(2200, 0.06, 0.2), ...xylo(2349, 0.06, 0.16, 0.3), ...xylo(3520, 0.06, 0.08, 0.24)],
-  },
-
-  /** Mech: a wind-up ratchet clicking, then a clack as it locks. */
-  'cast.Mech': {
-    gain: 0.49,
-    jitter: 0.03,
-    voices: [
-      ...woodBlock(1900, 0, 0.16),
-      ...woodBlock(2000, 0.04, 0.16),
-      ...woodBlock(2100, 0.08, 0.17),
-      ...woodBlock(2200, 0.12, 0.18),
-      ...woodBlock(2300, 0.16, 0.18),
-      ...woodBlock(800, 0.21, 0.4),
-    ],
-  },
-
-  /** Beast: a little cartoon growl and a hop. */
-  'cast.Beast': {
-    gain: 0.52,
-    jitter: 0.05,
-    voices: [
-      { wave: 'triangle', freq: 150, freqEnd: 110, detune: 50, gain: 0.3, attack: 0.02, hold: 0.08, decay: 0.2, filter: { type: 'lowpass', freq: 900, q: 1.2 } },
-      ...swish(1200, 500, 0, 0.2, 0.2, 0.02),
-      ...woodBlock(500, 0.22, 0.28),
-    ],
   },
 
   /** Ink: a low marimba bar under a temple block, the one cast allowed to outlast its beat. */

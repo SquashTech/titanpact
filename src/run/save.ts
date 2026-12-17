@@ -23,6 +23,7 @@ import { FINALE_ACT, ROSTER_CAP, TOTAL_ACTS } from './state';
 import { MAX_XP, xpForLevel } from './growth';
 import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
 import { GEM_ORDER, type Gem } from './gems';
+import { LEGACY_TYPE_FOLD } from '../data/typechart';
 import { curses } from '../data/curses';
 import { spawnPosition } from '../data/titanspawn';
 
@@ -276,10 +277,12 @@ function decodeStatusGrants(value: unknown, index: SaveContentIndex, label: stri
   if (!isObject(value)) reject(`${label} is not a status map`);
   const out: Record<StatusId, number> = {};
   for (const [key, amount] of Object.entries(value)) {
-    const type = key.endsWith('Force') ? key.slice(0, -'Force'.length) : null;
+    const raw = key.endsWith('Force') ? key.slice(0, -'Force'.length) : null;
+    const type = raw === null ? null : (LEGACY_TYPE_FOLD[raw] ?? raw);
     if (type === null || !index.typeIds.has(type as TypeId)) reject(`${label} names unknown status "${key}"`);
     if (!isInt(amount, 0)) reject(`${label}.${key} is not a magnitude`);
-    out[key] = amount;
+    // Two types folded into one element (docs/campaign.md §4) pool their Force.
+    out[`${type}Force`] = (out[`${type}Force`] ?? 0) + amount;
   }
   return out;
 }
@@ -307,11 +310,10 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
   // Absent on a file written before knockouts persisted; standing is the honest default.
   const down = value.down === true;
 
-  const graft = value.evolutionTypeGraft ?? null;
-  if (graft !== null) {
-    if (typeof graft !== 'string') reject(`${label}.evolutionTypeGraft is not a type`);
-    if (!index.typeIds.has(graft)) reject(`${label} references unknown type "${graft}"`);
-  }
+  const rawGraft = value.evolutionTypeGraft ?? null;
+  if (rawGraft !== null && typeof rawGraft !== 'string') reject(`${label}.evolutionTypeGraft is not a type`);
+  const graft = rawGraft === null ? null : (LEGACY_TYPE_FOLD[rawGraft] ?? rawGraft);
+  if (graft !== null && !index.typeIds.has(graft)) reject(`${label} references unknown type "${graft}"`);
 
   // Absent on a file written before curses; an uncursed hero is the honest default.
   const curseId = value.curseId ?? null;

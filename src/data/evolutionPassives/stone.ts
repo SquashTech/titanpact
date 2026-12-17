@@ -8,7 +8,7 @@ export const stonePathPassives: Record<string, PassiveDefinition> = {
     description: 'Target loses SPD ▼.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Stone' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
       effect: { kind: 'statDelta', target: 'triggerTarget', stat: 'speed', stages: -1 },
     },
   },
@@ -74,7 +74,7 @@ export const stonePathPassives: Record<string, PassiveDefinition> = {
     description: 'Gains DEF ▲.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Stone' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
       effect: { kind: 'statDelta', target: 'self', stat: 'defense', stages: 1 },
     },
   },
@@ -82,8 +82,8 @@ export const stonePathPassives: Record<string, PassiveDefinition> = {
   staticSand: {
     id: 'staticSand',
     name: 'Static Sand',
-    description: "This hero's Stone attacks also set off Conduct.",
-    setsOffStatus: { statusId: 'Conduct', moveTypes: ['Stone'] },
+    description: "This hero's Nature attacks also set off Conduct.",
+    setsOffStatus: { statusId: 'Conduct', moveTypes: ['Nature'] },
   },
   // Cairn's Menhir: the stone is raised and the ground answers — its partner's blows ride the higher of Attack and Defense.
   standingStone: {
@@ -134,12 +134,12 @@ export const stonePathPassives: Record<string, PassiveDefinition> = {
   slagHeap: {
     id: 'slagHeap',
     name: 'Slag Heap',
-    description: 'Against a Burning foe, it gains Stone Force 10 and Fire Force 10. Up to 3 times a fight.',
+    description: 'Against a Burning foe, it gains Nature Force 10 and Fire Force 10. Up to 3 times a fight.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Stone' }, eventTargetHasStatus: 'Burn' },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' }, eventTargetHasStatus: 'Burn' },
       maxFiresPerFight: 3,
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'StoneForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'NatureForce', magnitude: 10 },
       alsoEffect: { kind: 'applyStatus', target: 'self', statusId: 'FireForce', magnitude: 10 },
     },
   },
@@ -147,12 +147,12 @@ export const stonePathPassives: Record<string, PassiveDefinition> = {
   bristlingScales: {
     id: 'bristlingScales',
     name: 'Bristling Scales',
-    description: 'When this hero becomes Provoking, it gains Iron Force 15. Up to 3 times a fight.',
+    description: 'When this hero becomes Provoking, it gains Steel Force 15. Up to 3 times a fight.',
     reactive: {
       maxFiresPerFight: 3,
       hook: 'StatusApplied',
       condition: { relativeTo: 'self', eventFieldEquals: { statusId: 'Provoke' } },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'IronForce', magnitude: 15 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'SteelForce', magnitude: 15 },
     },
   },
   // Dune's Shimmer: the far side swings at a heat haze, and the worm arrives untouched.

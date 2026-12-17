@@ -100,7 +100,7 @@ test('tips: the first command phase of the first fight is the basics, and nothin
 });
 
 test('tips: an Ink enemy on the field names Ink once, after the basics', () => {
-  const inked = ctx({ foeTypes: ['Ink', 'Stone'] });
+  const inked = ctx({ foeTypes: ['Ink', 'Nature'] });
   assert.strictEqual(matchFightTip(FIGHT_TIPS, inked, [])?.id, 'fight.basics');
   assert.strictEqual(matchFightTip(FIGHT_TIPS, inked, ['fight.basics'])?.id, 'fight.ink');
   assert.strictEqual(matchFightTip(FIGHT_TIPS, inked, ['fight.basics', 'fight.ink']), null);
@@ -112,9 +112,9 @@ test('tips: an Ink enemy on the field names Ink once, after the basics', () => {
 const allPictures = Object.entries(TIP_SCENES).flatMap(([id, pages]) => pages.flatMap((scene, page) => (scene ? [{ id, page, scene }] : [])));
 const scenePages = allPictures.filter((p) => !isRollScene(p.scene) && !isStatusScene(p.scene)) as { id: string; page: number; scene: TipScene }[];
 
-test('tips: the type roll shows one hero of every draftable type, in the chart\'s order', () => {
+test('tips: the type roll shows a hero of every draftable element', () => {
   const rolled = TYPE_ROLL.map((id) => allCombatants[id]?.types[0]);
-  assert.deepStrictEqual(rolled, TYPES.filter((type) => type !== 'Ink'));
+  assert.deepStrictEqual([...new Set(rolled)].sort(), TYPES.filter((type) => type !== 'Ink').sort());
 });
 
 test('tips: every scene belongs to a tip page that exists', () => {

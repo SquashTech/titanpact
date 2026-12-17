@@ -10,7 +10,7 @@ This file is the constitution: load-bearing rules and rationale. Deeper design l
 (see Repo map). When a rule here and a prompt conflict, this file wins — surface the conflict,
 don't silently override it.
 
-> **A PIVOT is DECIDED, NOTHING BUILT: `docs/campaign.md`** (2026-12-15/16, per user direction).
+> **A PIVOT is DECIDED, PHASE 1 BUILT: `docs/campaign.md`** (2026-12-15/16, per user direction).
 > The main game becomes **long-term progression**: a campaign of ranked dungeons from a home base,
 > a Fire/Water/Nature starter, levels to ~100 on battle XP (copies scrapped), two Evolution forms
 > unlocked by dungeon drops, a small element wheel (Fire→Nature→Water, Arcane→Spirit→Steel,
@@ -19,6 +19,8 @@ don't silently override it.
 > below stands.
 > **The roguelike is SHELVED** (2026-12-17, per user direction) until the campaign is complete;
 > phase 1 retypes the data in place.
+> **Phase 1 is IN** (2026-12-17): eight elements and Ink, the old types folded by `LEGACY_TYPE_FOLD`;
+> wherever a line below says fifteen types or names Frost, Storm, Stone, Beast, Mind, Iron or Mech, read the wheel.
 
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
 > Stats moved onto automatic roster-wide levelling (Fire Emblem growth grades, cap 30), moves

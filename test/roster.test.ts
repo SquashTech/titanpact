@@ -194,7 +194,28 @@ test('roster: every passive in the catalog has a granter — a passive nobody gr
   const orphans = Object.keys(passives).filter((id) => !granted.has(id)).sort();
   assert.deepStrictEqual(orphans, [], 'these passives exist but nothing hands them out');
 });
-test('roster: the BASE roster is two a type for the fourteen draftable types, and a bundle hero is outside it', () => {
+test('roster: every type the content names is one of the wheel\'s nine, and no hero holds one twice', () => {
+  const { progressionTable } = require('../src/data/progression') as typeof import('../src/data/progression');
+  const { moves } = require('../src/data/moves') as typeof import('../src/data/moves');
+  const { fieldEffects } = require('../src/data/fieldEffects') as typeof import('../src/data/fieldEffects');
+  const { allCombatants } = require('../src/data/content') as typeof import('../src/data/content');
+  const known = new Set<string>(TYPES);
+  for (const hero of Object.values(allCombatants)) {
+    for (const type of hero.types) assert.ok(known.has(type), `${hero.id} is ${type}`);
+    assert.strictEqual(new Set(hero.types).size, hero.types.length, `${hero.id} holds a type twice`);
+  }
+  for (const move of Object.values(moves)) assert.ok(known.has(move.type), `${move.id} is ${move.type}`);
+  for (const field of Object.values(fieldEffects)) if (field.flavorType) assert.ok(known.has(field.flavorType), `${field.id} is ${field.flavorType}`);
+  for (const [heroId, nodes] of Object.entries(progressionTable.evolutions)) {
+    for (const path of nodes.flatMap((node) => node.paths)) {
+      if (!path.typeGraft) continue;
+      assert.ok(known.has(path.typeGraft), `${path.id} grafts ${path.typeGraft}`);
+      assert.ok(!heroes[heroId] || heroes[heroId].types[0] !== path.typeGraft, `${path.id} grafts its own element`);
+    }
+  }
+});
+
+test('roster: the BASE roster is 28, at least two an element, and a bundle hero is outside it', () => {
   // The heroes with no `unlock`: what defines the draftable types (run/deck.ts). Nothing is owned
   // free since docs/worlds.md §2.2; the old base is still the roster's spine.
   const base = Object.values(heroes).filter((hero) => !hero.unlock);
@@ -202,7 +223,7 @@ test('roster: the BASE roster is two a type for the fourteen draftable types, an
   for (const type of TYPES) {
     if (type === 'Ink') continue;
     const ofType = base.filter((hero) => hero.types[0] === type);
-    assert.strictEqual(ofType.length, 2, `${type} holds ${ofType.length} base heroes, not 2`);
+    assert.ok(ofType.length >= 2, `${type} holds ${ofType.length} base heroes`);
   }
   assert.strictEqual(base.filter((hero) => hero.types[0] === 'Ink').length, 0, 'Ancient is near-undraftable and holds no hero');
 });

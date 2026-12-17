@@ -239,7 +239,7 @@ test('evolution passives: Warm Hearth and Winter\'s Weight answer an entry — B
   const { state } = resolveRound(base, [{ kind: 'switch', combatantId: 'a1', benchedCombatantId: 'a3' } as Action], config);
   assert.ok(hasStatus(state.combatants.a3, 'Burn'));
   assert.strictEqual(state.combatants.a3.statStages?.attack, 2);
-  assert.ok(hasStatus(state.combatants.a3, 'FrostForce'));
+  assert.ok(hasStatus(state.combatants.a3, 'WaterForce'));
 });
 
 test('evolution passives: Head of the Herd adds 10 MP Regen only while its holder outspeeds every active hero', () => {
@@ -294,15 +294,15 @@ test('evolution passives: Grit and Flywheel answer an Arrow — DEF ▼ on the t
   const base = withPassive(withPassive(side(741, ['stormRanger', 'kite'], ['ironWarden', 'crag']), 'a1', 'grit'), 'a1', 'flywheel');
   const { state } = resolveRound(base, [cast('a1', 'stormArrow', 'b1')], config);
   assert.strictEqual(state.combatants.b1.statStages?.defense, -1);
-  assert.strictEqual(state.combatants.a1.statuses.MechForce?.magnitude, 10);
+  assert.strictEqual(state.combatants.a1.statuses.SteelForce?.magnitude, 10);
 });
 
 test('evolution passives: Stored Charge pays Storm Force at a round\'s start only on a full pool', () => {
   const base = withPassive(side(742, ['tempest', 'kite'], ['ironWarden', 'crag']), 'a1', 'storedCharge');
   const full = resolveRound(base, [], config).state;
-  assert.strictEqual(full.combatants.a1.statuses.StormForce?.magnitude, 10);
+  assert.strictEqual(full.combatants.a1.statuses.ArcaneForce?.magnitude, 10);
   const drained = { ...base, combatants: { ...base.combatants, a1: { ...base.combatants.a1, currentMana: 0 } } };
-  assert.ok(!resolveRound(drained, [], config).state.combatants.a1.statuses.StormForce);
+  assert.ok(!resolveRound(drained, [], config).state.combatants.a1.statuses.ArcaneForce);
 });
 
 test('evolution passives: Anvil Cloud marks a foe the first time Nimbus is hit, and only the first', () => {
@@ -401,7 +401,7 @@ test('stone: Slag Heap — a Stone hit on a Burning foe pays Stone Force and Fir
   let base = withPassive(side(762, ['slate', 'crag'], ['ironWarden', 'dune']), 'a1', 'slagHeap');
   base = applyStatus(base, 1, 'b1', statuses.Burn, {}).state;
   const { state } = resolveRound(base, [cast('a1', 'rockToss', 'b1')], config);
-  assert.strictEqual(state.combatants.a1.statuses.StoneForce?.magnitude, 10);
+  assert.strictEqual(state.combatants.a1.statuses.NatureForce?.magnitude, 10);
   assert.strictEqual(state.combatants.a1.statuses.FireForce?.magnitude, 10);
 });
 
@@ -640,15 +640,16 @@ test('arcane: Crescendo lands at the end of the fifth round on the field and las
   assert.ok(!state.combatants.a1.statuses.Crescendo, 'gone when the next round ends');
 });
 
-test('arcane: Stormrune marks each foe once — the first Arcane hit on it, never the second', () => {
-  let state = withMana(withPassive(threeVThree(781), 'a1', 'stormrune'), 'a1');
-  state = resolveRound(state, [cut('a1', 'magicBolt', 'b1')], config).state;
-  assert.ok(hasStatus(state.combatants.b1, 'Conduct'));
-  const cleared = { ...state, round: 2, combatants: { ...state.combatants, b1: { ...state.combatants.b1, statuses: Object.fromEntries(Object.entries(state.combatants.b1.statuses).filter(([id]) => id !== 'Conduct')) } } };
-  const again = resolveRound(cleared, [cut('a1', 'magicBolt', 'b1')], config).state;
-  assert.ok(!hasStatus(again.combatants.b1, 'Conduct'), 'b1 has had its mark');
-  const other = resolveRound(cleared, [cut('a1', 'magicBolt', 'b2')], config).state;
-  assert.ok(hasStatus(other.combatants.b2, 'Conduct'), 'b2 has not');
+test('arcane: Stormrune marks each foe once — the first Arcane hit on it, never the second — and Arcane cashes the mark at once', () => {
+  const marked = (events: readonly { type: string }[], target: string) =>
+    events.some((e) => e.type === 'StatusApplied' && (e as { statusId?: string }).statusId === 'Conduct' && (e as { combatantId?: string }).combatantId === target);
+  const state = withMana(withPassive(threeVThree(781), 'a1', 'stormrune'), 'a1');
+  const first = resolveRound(state, [cut('a1', 'magicBolt', 'b1')], config);
+  assert.ok(marked(first.events, 'b1'));
+  assert.ok(first.events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Conduct'), 'Arcane is a Conduct trigger since the wheel');
+  const next = { ...first.state, round: 2 };
+  assert.ok(!marked(resolveRound(next, [cut('a1', 'magicBolt', 'b1')], config).events, 'b1'), 'b1 has had its mark');
+  assert.ok(marked(resolveRound(next, [cut('a1', 'magicBolt', 'b2')], config).events, 'b2'), 'b2 has not');
 });
 
 test('arcane: Foreordained sets Stasis Field on entry; Sunspot pays 10 Mana for a Burn it lays', () => {

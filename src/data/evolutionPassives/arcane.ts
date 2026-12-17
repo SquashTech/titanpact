@@ -169,12 +169,12 @@ export const arcanePathPassives: Record<string, PassiveDefinition> = {
   frostOath: {
     id: 'frostOath',
     name: 'Frost Oath',
-    description: 'When this hero uses a move that deals no damage, it gains Frost Force 10. Up to 3 times a fight.',
+    description: 'When this hero uses a move that deals no damage, it gains Water Force 10. Up to 3 times a fight.',
     reactive: {
       maxFiresPerFight: 3,
       hook: 'MoveUsed',
       condition: { relativeTo: 'self', eventFieldEquals: { damaging: 'false' } },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'FrostForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'WaterForce', magnitude: 10 },
     },
   },
   // Trove's Mimic: a Provoking wall, so the curse on the vault is paid by whoever is near it.

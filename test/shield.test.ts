@@ -24,7 +24,7 @@ const testShield: MoveDefinition = {
   id: 'testShield',
   name: 'Test Shield',
   tier: 'early',
-  type: 'Iron',
+  type: 'Steel',
   category: 'physical',
   kind: 'buff',
   statusApplication: { statusId: 'Shield', magnitude: 40, target: 'self' },
@@ -108,7 +108,7 @@ test('shield: a Shield reads the caster Defense, on the heal formula constants, 
   assert.strictEqual(magnitudeScales(statuses.Shield, app), true, 'a Shield on self is a benefit and scales');
 
   // 100 Defense is ×1.5; Iron STAB ×1.25 on top: 40 × 1.5 × 1.25 = 75.
-  assert.strictEqual(resolveStatusMagnitudeFor(40, statuses.Shield, app, testShield, { stats: { defense: 100 }, types: ['Iron'] }), 75);
+  assert.strictEqual(resolveStatusMagnitudeFor(40, statuses.Shield, app, testShield, { stats: { defense: 100 }, types: ['Steel'] }), 75);
   // 32 Defense is ×0.82, off-type: 40 × 0.82 = 32.8 → 33.
   assert.strictEqual(resolveStatusMagnitudeFor(40, statuses.Shield, app, testShield, { stats: { defense: 32 }, types: ['Fire'] }), 33);
   // The clamp is the heal formula's: 200 Defense lands ×2, not ×2.5.

@@ -1,6 +1,6 @@
 # The campaign
 
-Direction set 2026-12-15 to 2026-12-17, per user direction. **Nothing here is built.** Until a
+Direction set 2026-12-15 to 2026-12-17, per user direction. **Phase 1, the elements, is built (§12).** Until a
 phase in §12 lands, every rule in `CLAUDE.md` stands. This doc records what is decided, what is
 proposed, and what is still open, and lists the invariants it reverses (§11).
 
@@ -349,7 +349,7 @@ content-as-data.
 
 ## 12. Phases
 
-**Proposed order** (none started):
+**Proposed order** (phase 1 built):
 
 1. **Elements.** The wheel is locked (§4); map every hero, and retype the moves and the chart in data.
 2. **The roster cut.** Fill in the sheet's marks, then draw the new Fire heroes (PixelLab).
@@ -363,6 +363,28 @@ content-as-data.
 **Decided (2026-12-17, per user direction): the roguelike is SHELVED** while the campaign is built,
 as the Trials and the Gauntlet were. Nothing about it is weighed until the campaign is complete, so
 phase 1 retypes the data in place rather than keeping the fifteen-type chart beside the wheel.
+
+**Phase 1 is BUILT (2026-12-17).** `TYPES` is the eight elements and Ink, and the chart is the
+wheel (`src/data/typechart.ts`). Every type literal in the content is folded:
+Frost→Water, Storm→Arcane, Stone and Beast→Nature, Mind→Spirit, Iron and Mech→Steel. The five
+heroes retyped by hand are Sentinel (Steel), Lucius and Vex (Shadow), Coil (Spirit) and Kitsu
+(Fire). The view's type tables have eight rows. A save on the old types loads with its graft and
+Force folded through `LEGACY_TYPE_FOLD`, and two Forces of one element are pooled. A mid-fight
+board from before the wheel is refused, which costs the board and not the run. What it left:
+
+- **Evolution paths.** Fifteen grafts that landed on the hero's own element are now plain paths.
+  Some heroes' two grafts are now the same element (Brimstone, Dawnwarden, Empyrean, Iron Warden,
+  Rex, Drift, Tusk, Totem), so their paths no longer read as three colours. Phase 5's two forms
+  replace the paths.
+- **The retyped heroes' paths.** Lucius's Sanguine grafts Spirit and Vex's Nightfeeder grafts
+  Nature, to buy the old type back. Coil's Mesmer now grants Brain Flay, Kitsu's Ninetails Inferno,
+  and Sentinel's Talonguard Living Wall.
+- **Conduct.** Arcane and Steel hits set it off, so Stormrune's mark goes off on the hit that lays
+  it.
+- **Fields.** Three fields are now Nature (Verdant Earth, Blood Moon, Bedrock) and one Water.
+  Heralds are keyed by field.
+- **Shelved content.** The roguelike's scripted tutorial teaches the old chart and is out of the
+  test run. The Trials' cover lines still name the old types.
 
 ## 13. The frame
 

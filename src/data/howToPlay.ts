@@ -50,7 +50,7 @@ const STATUS_WORDS: Readonly<Record<string, readonly string[]>> = {
     "- *Burn*, *Bleed* and a move's own cost go *straight through* it.",
   ],
   Conduct: [
-    '- *Mark* a foe with Conduct [conduct].\n- The next *Storm*, *Iron* or *Mech* hit on it deals *Bonus* damage, and uses up the mark.',
+    '- *Mark* a foe with Conduct [conduct].\n- The next *Arcane* or *Steel* hit on it deals *Bonus* damage, and uses up the mark.',
     '- Mark first, strike second: the marker must act *before* the striker.',
   ],
   Barrier: ['- Every move the *other side* aims at this hero turns away, for the rest of the round.\n- Its partner can still reach it.'],

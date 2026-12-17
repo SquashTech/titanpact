@@ -143,7 +143,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   hoarfrost: {
     id: 'hoarfrost',
     name: 'Hoarfrost',
-    type: 'Frost',
+    type: 'Water',
     category: 'magical',
     kind: 'damage',
     basePower: 70,
@@ -156,7 +156,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   icefall: {
     id: 'icefall',
     name: 'Icefall',
-    type: 'Frost',
+    type: 'Water',
     category: 'physical',
     kind: 'damage',
     basePower: 45,
@@ -170,7 +170,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   coldMass: {
     id: 'coldMass',
     name: 'Cold Mass',
-    type: 'Frost',
+    type: 'Water',
     category: 'physical',
     kind: 'damage',
     basePower: 80,
@@ -185,7 +185,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   galeVolley: {
     id: 'galeVolley',
     name: 'Gale Volley',
-    type: 'Storm',
+    type: 'Arcane',
     category: 'physical',
     kind: 'damage',
     basePower: 55,
@@ -197,7 +197,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   twinbolt: {
     id: 'twinbolt',
     name: 'Twinbolt',
-    type: 'Storm',
+    type: 'Arcane',
     category: 'magical',
     kind: 'damage',
     basePower: 60,
@@ -210,7 +210,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   stoop: {
     id: 'stoop',
     name: 'Stoop',
-    type: 'Storm',
+    type: 'Arcane',
     category: 'magical',
     kind: 'damage',
     basePower: 65,
@@ -225,7 +225,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   groundsplit: {
     id: 'groundsplit',
     name: 'Groundsplit',
-    type: 'Stone',
+    type: 'Nature',
     category: 'physical',
     kind: 'damage',
     basePower: 60,
@@ -238,7 +238,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   roostGuard: {
     id: 'roostGuard',
     name: 'Roost Guard',
-    type: 'Stone',
+    type: 'Steel',
     category: 'physical',
     kind: 'buff',
     statDeltas: [{ stat: 'defense', stages: 2 }],
@@ -253,7 +253,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   upheaval: {
     id: 'upheaval',
     name: 'Upheaval',
-    type: 'Stone',
+    type: 'Nature',
     category: 'magical',
     kind: 'damage',
     basePower: 65,
@@ -462,7 +462,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   mindlink: {
     id: 'mindlink',
     name: 'Mindlink',
-    type: 'Mind',
+    type: 'Spirit',
     category: 'magical',
     kind: 'damage',
     basePower: 70,
@@ -479,7 +479,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   hollowing: {
     id: 'hollowing',
     name: 'Hollowing',
-    type: 'Mind',
+    type: 'Shadow',
     category: 'magical',
     kind: 'damage',
     basePower: 80,
@@ -492,7 +492,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   sandman: {
     id: 'sandman',
     name: 'Sandman',
-    type: 'Mind',
+    type: 'Spirit',
     category: 'magical',
     kind: 'damage',
     basePower: 65,
@@ -554,7 +554,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   wallStrike: {
     id: 'wallStrike',
     name: 'Wall Strike',
-    type: 'Iron',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 75,
@@ -568,7 +568,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   oathstrike: {
     id: 'oathstrike',
     name: 'Oathstrike',
-    type: 'Iron',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 70,
@@ -582,7 +582,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   fullTilt: {
     id: 'fullTilt',
     name: 'Full Tilt',
-    type: 'Iron',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 95,
@@ -595,7 +595,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   broadside: {
     id: 'broadside',
     name: 'Broadside',
-    type: 'Iron',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 95,
@@ -611,7 +611,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   overwind: {
     id: 'overwind',
     name: 'Overwind',
-    type: 'Mech',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 60,
@@ -624,7 +624,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   boilerBlow: {
     id: 'boilerBlow',
     name: 'Boiler Blow',
-    type: 'Mech',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 100,
@@ -640,7 +640,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   devour: {
     id: 'devour',
     name: 'Devour',
-    type: 'Mech',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 90,
@@ -653,7 +653,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   overhaul: {
     id: 'overhaul',
     name: 'Overhaul',
-    type: 'Mech',
+    type: 'Steel',
     category: 'magical',
     kind: 'heal',
     healPower: 75,
@@ -668,7 +668,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   packCall: {
     id: 'packCall',
     name: 'Pack Call',
-    type: 'Beast',
+    type: 'Nature',
     category: 'physical',
     kind: 'damage',
     basePower: 65,
@@ -682,7 +682,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   overbear: {
     id: 'overbear',
     name: 'Overbear',
-    type: 'Beast',
+    type: 'Nature',
     category: 'physical',
     kind: 'damage',
     basePower: 105,
@@ -695,7 +695,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   stranglehold: {
     id: 'stranglehold',
     name: 'Stranglehold',
-    type: 'Beast',
+    type: 'Spirit',
     category: 'magical',
     kind: 'damage',
     basePower: 60,
@@ -711,7 +711,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   exsanguinate: {
     id: 'exsanguinate',
     name: 'Exsanguinate',
-    type: 'Beast',
+    type: 'Shadow',
     category: 'physical',
     kind: 'damage',
     basePower: 70,
@@ -727,7 +727,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   stingingBloom: {
     id: 'stingingBloom',
     name: 'Stinging Bloom',
-    type: 'Mind',
+    type: 'Spirit',
     category: 'magical',
     kind: 'damage',
     basePower: 60,
@@ -740,7 +740,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   whiteout: {
     id: 'whiteout',
     name: 'Whiteout',
-    type: 'Frost',
+    type: 'Water',
     category: 'physical',
     kind: 'damage',
     basePower: 85,
@@ -804,7 +804,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   mammothCharge: {
     id: 'mammothCharge',
     name: 'Mammoth Charge',
-    type: 'Frost',
+    type: 'Water',
     category: 'physical',
     kind: 'damage',
     basePower: 90,
@@ -816,7 +816,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   tragicomedy: {
     id: 'tragicomedy',
     name: 'Tragicomedy',
-    type: 'Mind',
+    type: 'Spirit',
     category: 'magical',
     kind: 'damage',
     basePower: 55,
@@ -845,7 +845,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   drawCut: {
     id: 'drawCut',
     name: 'Draw Cut',
-    type: 'Iron',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 75,
@@ -858,7 +858,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   groundPound: {
     id: 'groundPound',
     name: 'Ground Pound',
-    type: 'Beast',
+    type: 'Nature',
     category: 'physical',
     kind: 'damage',
     basePower: 65,
@@ -885,7 +885,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   rollout: {
     id: 'rollout',
     name: 'Rollout',
-    type: 'Stone',
+    type: 'Nature',
     category: 'physical',
     kind: 'damage',
     basePower: 80,
@@ -932,7 +932,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   tailfireVolley: {
     id: 'tailfireVolley',
     name: 'Tailfire Volley',
-    type: 'Spirit',
+    type: 'Fire',
     category: 'magical',
     kind: 'damage',
     basePower: 35,
@@ -972,7 +972,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   silentDescent: {
     id: 'silentDescent',
     name: 'Silent Descent',
-    type: 'Frost',
+    type: 'Water',
     category: 'magical',
     kind: 'damage',
     basePower: 65,
@@ -998,7 +998,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   cloudburst: {
     id: 'cloudburst',
     name: 'Cloudburst',
-    type: 'Storm',
+    type: 'Arcane',
     category: 'magical',
     kind: 'damage',
     basePower: 55,
@@ -1014,7 +1014,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   stormkite: {
     id: 'stormkite',
     name: 'Stormkite',
-    type: 'Storm',
+    type: 'Arcane',
     category: 'magical',
     kind: 'buff',
     statDeltas: [{ stat: 'speed', stages: -1 }],
@@ -1027,7 +1027,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   relayStrike: {
     id: 'relayStrike',
     name: 'Relay Strike',
-    type: 'Storm',
+    type: 'Arcane',
     category: 'physical',
     kind: 'damage',
     basePower: 65,
@@ -1041,7 +1041,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   sandbreach: {
     id: 'sandbreach',
     name: 'Sandbreach',
-    type: 'Stone',
+    type: 'Nature',
     category: 'physical',
     kind: 'damage',
     basePower: 80,
@@ -1053,7 +1053,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   raiseTheCairn: {
     id: 'raiseTheCairn',
     name: 'Raise the Cairn',
-    type: 'Stone',
+    type: 'Nature',
     category: 'magical',
     kind: 'damage',
     basePower: 70,
@@ -1098,7 +1098,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   foreseenBlow: {
     id: 'foreseenBlow',
     name: 'Foreseen Blow',
-    type: 'Mind',
+    type: 'Spirit',
     category: 'physical',
     kind: 'damage',
     basePower: 70,
@@ -1169,7 +1169,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   ferrousCrush: {
     id: 'ferrousCrush',
     name: 'Ferrous Crush',
-    type: 'Iron',
+    type: 'Steel',
     category: 'magical',
     kind: 'damage',
     basePower: 80,
@@ -1182,7 +1182,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   foregoneConclusion: {
     id: 'foregoneConclusion',
     name: 'Foregone Conclusion',
-    type: 'Mech',
+    type: 'Steel',
     category: 'magical',
     kind: 'damage',
     basePower: 75,
@@ -1195,7 +1195,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   wingbeatBarrage: {
     id: 'wingbeatBarrage',
     name: 'Wingbeat Barrage',
-    type: 'Mech',
+    type: 'Steel',
     category: 'physical',
     kind: 'damage',
     basePower: 25,
@@ -1208,7 +1208,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   allAboard: {
     id: 'allAboard',
     name: 'All Aboard',
-    type: 'Beast',
+    type: 'Nature',
     category: 'physical',
     kind: 'buff',
     statusApplication: [

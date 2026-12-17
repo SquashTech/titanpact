@@ -19,7 +19,7 @@ const base = {
 
 const testMoves: Record<string, MoveDefinition> = {
   fireBolt: { ...base, id: 'fireBolt', name: 'Fire Bolt', type: 'Fire', kind: 'damage', basePower: 40, target: 'singleEnemy' },
-  arcaneBolt: { ...base, id: 'arcaneBolt', name: 'Arcane Bolt', type: 'Mind', kind: 'damage', basePower: 40, target: 'singleEnemy' },
+  arcaneBolt: { ...base, id: 'arcaneBolt', name: 'Arcane Bolt', type: 'Spirit', kind: 'damage', basePower: 40, target: 'singleEnemy' },
   pureHeal: { ...base, id: 'pureHeal', name: 'Pure Heal', type: 'Light', kind: 'heal', healPower: 30, target: 'singleAlly' },
   renewer: {
     ...base,
@@ -34,12 +34,12 @@ const testMoves: Record<string, MoveDefinition> = {
     ...base,
     id: 'freezer',
     name: 'Freezer',
-    type: 'Frost',
+    type: 'Water',
     kind: 'buff',
     target: 'singleEnemy',
     statusApplication: { statusId: 'Freeze', target: 'moveTarget' },
   },
-  surger: { ...base, id: 'surger', name: 'Surger', type: 'Mind', kind: 'buff', target: 'self', fieldEffectApplication: 'surgingMagic' },
+  surger: { ...base, id: 'surger', name: 'Surger', type: 'Spirit', kind: 'buff', target: 'self', fieldEffectApplication: 'surgingMagic' },
   // Both authorings of conditionalTarget: single-by-default (Arcane's Overload) and spread-by-default.
   spreadUnderSurge: {
     ...base,
@@ -105,21 +105,21 @@ function sweep(state: CombatState, moveIds: readonly string[]): { moveIds: Set<s
 }
 
 test('ai splits a neutral attack across both enemy slots instead of always the left one', () => {
-  // Fire is 1x into Storm both ways, so nothing distinguishes the two slots.
+  // Fire is 1x into Arcane both ways, so nothing distinguishes the two slots.
   const state = board('crimson', 'tempest', 'stormRanger');
   const { targets } = sweep(state, ['fireBolt']);
   assert.deepStrictEqual([...targets].sort(), [LEFT, RIGHT].sort());
 });
 
 test('ai aims a super-effective attack at the slot it is super-effective against', () => {
-  // Fire is 2x into Frost, 1x into Storm; the Frost hero is on the RIGHT so always-leftmost would fail.
-  const state = board('crimson', 'tempest', 'rime');
+  // Fire is 2x into Nature, 1x into Arcane; the Nature hero is on the RIGHT so always-leftmost would fail.
+  const state = board('crimson', 'tempest', 'crag');
   const { targets } = sweep(state, ['fireBolt']);
   assert.deepStrictEqual([...targets], [RIGHT]);
 });
 
 test('ai favours the super-effective move without ever committing to it', () => {
-  const state = board('crimson', 'tempest', 'rime');
+  const state = board('crimson', 'tempest', 'crag');
   const { moveIds } = sweep(state, ['fireBolt', 'arcaneBolt']);
   assert.deepStrictEqual([...moveIds].sort(), ['arcaneBolt', 'fireBolt']);
 
@@ -187,7 +187,7 @@ test('ai never declares a single-target move it has no target for — it Rests i
     ...base,
     id: 'glaciate',
     name: 'Glaciate',
-    type: 'Frost',
+    type: 'Water',
     kind: 'damage',
     basePower: 60,
     target: 'singleEnemy',
@@ -201,7 +201,7 @@ test('ai never declares a single-target move it has no target for — it Rests i
     moveIdsFor: () => ['glaciate'],
     random: () => 0.5,
   };
-  const state = board('crimson', 'tempest', 'rime');
+  const state = board('crimson', 'tempest', 'crag');
 
   const action = pickAiAction(state, AI, ctx);
   assert.strictEqual(action.kind, 'rest', 'the only affordable move cannot be declared, so the turn is a Rest');
@@ -212,7 +212,7 @@ test('ai still reaches for a gated move once something is marked', () => {
     ...base,
     id: 'glaciate',
     name: 'Glaciate',
-    type: 'Frost',
+    type: 'Water',
     kind: 'damage',
     basePower: 60,
     target: 'singleEnemy',
@@ -247,7 +247,7 @@ test('ai prefers a declarable move over a gated one rather than Resting', () => 
     ...base,
     id: 'glaciate',
     name: 'Glaciate',
-    type: 'Frost',
+    type: 'Water',
     kind: 'damage',
     basePower: 200,
     target: 'singleEnemy',
@@ -261,7 +261,7 @@ test('ai prefers a declarable move over a gated one rather than Resting', () => 
     moveIdsFor: () => ['glaciate', 'fireBolt'],
     random: () => 0.5,
   };
-  const state = board('crimson', 'tempest', 'rime');
+  const state = board('crimson', 'tempest', 'crag');
 
   // Sweeping the whole roll space: the gated move must never be picked, however good it looks.
   for (let i = 0; i < 200; i++) {
@@ -334,7 +334,7 @@ test('ai: a pure debuff with nowhere left to land is inert, so a hit is cast ins
 });
 
 test('ai: a self-buff whose stat can\'t go any higher is inert, so a hit is cast instead', () => {
-  const sharpener: MoveDefinition = { ...base, id: 'sharpener', name: 'Sharpener', type: 'Iron', kind: 'buff', target: 'self', statDeltas: [{ stat: 'attack', stages: 1 }] };
+  const sharpener: MoveDefinition = { ...base, id: 'sharpener', name: 'Sharpener', type: 'Steel', kind: 'buff', target: 'self', statDeltas: [{ stat: 'attack', stages: 1 }] };
   const ctx: AiContext = { heroes, moves: { ...testMoves, sharpener }, statuses, typeChart, moveIdsFor: () => ['sharpener', 'fireBolt'], random: () => 0.99 };
   let state = board('crimson', 'tempest', 'rime');
   const c = state.combatants[AI];
@@ -359,7 +359,7 @@ test('ai: a drop that lands on ONE of a move\'s two stats is not inert', () => {
 // --- A Shield at the cap can't go any higher (docs/shield.md §3.6) ---
 
 test('ai: a self-Shield on a hero whose pool is already at its max HP is inert, so a hit is cast instead', () => {
-  const shielder: MoveDefinition = { ...base, id: 'shielder', name: 'Shielder', type: 'Iron', kind: 'buff', target: 'self', statusApplication: { statusId: 'Shield', magnitude: 30, target: 'self' } };
+  const shielder: MoveDefinition = { ...base, id: 'shielder', name: 'Shielder', type: 'Steel', kind: 'buff', target: 'self', statusApplication: { statusId: 'Shield', magnitude: 30, target: 'self' } };
   const ctx: AiContext = { heroes, moves: { ...testMoves, shielder }, statuses, typeChart, moveIdsFor: () => ['shielder', 'fireBolt'], random: () => 0.99 };
   let state = board('crimson', 'tempest', 'rime');
   const c = state.combatants[AI];

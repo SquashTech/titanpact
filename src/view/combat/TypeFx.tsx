@@ -21,18 +21,12 @@ import { ElementGlyph } from '../shared/elementIcons';
 const PARTICLES: Record<string, number> = {
   Fire: 6,
   Water: 6,
-  Frost: 6,
-  Storm: 5,
-  Stone: 5,
   Nature: 6,
   Light: 6,
   Shadow: 5,
   Arcane: 6,
-  Mind: 3,
   Spirit: 4,
-  Iron: 2,
-  Mech: 4,
-  Beast: 3,
+  Steel: 2,
   Ink: 4,
 };
 

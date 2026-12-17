@@ -96,8 +96,8 @@ test('invariant: engine never mutates content data (heroes/moves untouched by re
 
 test('effectiveTypes: a type-graft grant adds to the innate types without mutating HeroDefinition', () => {
   const hero = heroes.tidecaller;
-  const grafted = { ...createCombatant('x', 'tidecaller', 'A', 0, 0), grantedTypes: ['Stone'] };
-  assert.deepStrictEqual(effectiveTypes(hero, grafted), ['Water', 'Stone']);
+  const grafted = { ...createCombatant('x', 'tidecaller', 'A', 0, 0), grantedTypes: ['Nature'] };
+  assert.deepStrictEqual(effectiveTypes(hero, grafted), ['Water', 'Nature']);
   assert.deepStrictEqual(hero.types, ['Water']);
 });
 

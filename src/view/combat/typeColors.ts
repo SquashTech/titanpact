@@ -7,18 +7,12 @@
 const TYPE_COLORS: Record<string, string> = {
   Fire: '#e2683c',
   Water: '#4a90d9',
-  Frost: '#7fd6e0',
-  Storm: '#b48cf5',
-  Stone: '#a89468',
   Nature: '#6bbf59',
   Light: '#e8d16a',
   Shadow: '#6a637a',
   Arcane: '#c356d0',
-  Mind: '#e05fa0',
   Spirit: '#5fcfc0',
-  Iron: '#9aa3ad',
-  Mech: '#d97a3c',
-  Beast: '#b5772f',
+  Steel: '#9aa3ad',
   Ink: '#4b4f8f',
 };
 
@@ -33,18 +27,12 @@ export function getTypeColor(type: string): string {
 const TYPE_ABBR: Record<string, string> = {
   Fire: 'FIR',
   Water: 'WTR',
-  Frost: 'FRS',
-  Storm: 'STM',
-  Stone: 'STN',
   Nature: 'NAT',
   Light: 'LIT',
   Shadow: 'SHD',
   Arcane: 'ARC',
-  Mind: 'MND',
   Spirit: 'SPI',
-  Iron: 'IRN',
-  Mech: 'MEC',
-  Beast: 'BST',
+  Steel: 'STL',
   Ink: 'INK',
 };
 

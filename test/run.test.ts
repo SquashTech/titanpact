@@ -335,7 +335,7 @@ test('progression: an untaken path\'s learnableMoveIds stay out of the pool, and
   const next = chooseEvolutionPath(run, progressionTable, heroes, 'crimson', 'crimson-emberweave');
   const atEvolutionLevel = levelMovePool(progressionTable, moves, heroes.crimson, next.roster[0]);
 
-  assert.ok(poolAtTop(next.roster[0]).includes('arcaneBlast')); // the line is there once its tier is reached
+  assert.ok(poolAtTop(next.roster[0]).includes('ionize')); // the line is there once its tier is reached
   assert.ok(!atEvolutionLevel.includes('singularity')); // Late — still gated until lateLevel
   assert.ok(!atEvolutionLevel.includes('soulRend')); // Cinderveil's line, and Cinderveil was not taken
 });
@@ -363,7 +363,7 @@ test('progression: choosing Stonehide at the move cap leaves the loadout untouch
 
   const next = chooseEvolutionPath(run, progressionTable, heroes, 'packAlpha', 'packAlpha-ironhide');
   assert.deepStrictEqual(next.roster[0].unlockedMoveIds, run.roster[0].unlockedMoveIds);
-  assert.strictEqual(next.roster[0].evolutionTypeGraft, 'Iron');
+  assert.strictEqual(next.roster[0].evolutionTypeGraft, 'Steel');
 
   // The overflow the caller is about to offer is spent here, so declining it does not requeue the move.
   const path = progressionTable.evolutions.packAlpha[0].paths.find((p) => p.id === 'packAlpha-ironhide')!;
@@ -400,7 +400,7 @@ test('progression: a graft on an already-dual-typed hero TRADES the innate secon
   run = atEvolutionRung(run, 'ironWarden');
 
   // Synthetic dual-typed override so this exercises the rule rather than any hero's canonical typing.
-  const dualHeroes = { ...heroes, ironWarden: { ...heroes.ironWarden, types: ['Iron', 'Stone'] as const } };
+  const dualHeroes = { ...heroes, ironWarden: { ...heroes.ironWarden, types: ['Steel', 'Arcane'] as const } };
 
   const dualGraftTable = {
     moveTiers: {},
@@ -424,7 +424,7 @@ test('progression: a graft on an already-dual-typed hero TRADES the innate secon
               statGrants: {},
               evolutionClass: 'striker' as const,
               unlocksMoveIds: [],
-              typeGraft: 'Stone',
+              typeGraft: 'Arcane',
             },
           ],
         },
@@ -434,12 +434,12 @@ test('progression: a graft on an already-dual-typed hero TRADES the innate secon
 
   const next = chooseEvolutionPath(run, dualGraftTable, dualHeroes, 'ironWarden', 'iw-graft');
   assert.strictEqual(next.roster[0].evolutionTypeGraft, 'Nature');
-  // The graft owns the SECONDARY SLOT: Iron (the immutable primary) is kept, Stone is spent.
+  // The graft owns the SECONDARY SLOT: Steel (the immutable primary) is kept, Arcane is spent.
   assert.deepStrictEqual(rosterEntryTypes(dualHeroes.ironWarden, next.roster[0]), [
-    'Iron',
+    'Steel',
     'Nature',
   ]);
-  assert.deepStrictEqual(dualHeroes.ironWarden.types, ['Iron', 'Stone'], 'the HeroDefinition is untouched');
+  assert.deepStrictEqual(dualHeroes.ironWarden.types, ['Steel', 'Arcane'], 'the HeroDefinition is untouched');
 
   // Trading the secondary for the secondary it already has is still a no-op, and still refused.
   assert.throws(
@@ -488,5 +488,5 @@ test('progression: a later type-graft path shifts (replaces) the secondary type 
     { side: 'A', squad, roster: shifted.roster },
     { side: 'B', squad: aiSquad, roster: aiRun.roster },
   ]);
-  assert.deepStrictEqual(state.combatants['A:tidecaller'].grantedTypes, ['Spirit']); // not ['Frost', 'Spirit']
+  assert.deepStrictEqual(state.combatants['A:tidecaller'].grantedTypes, ['Spirit']); // not ['Water', 'Spirit']
 });

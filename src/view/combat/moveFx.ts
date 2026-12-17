@@ -166,36 +166,24 @@ export function moveFxFor(move: MoveDefinition, type: string = move.type): MoveF
 const MAGICAL_SINGLE: Record<string, Delivery> = {
   Fire: 'orb',
   Water: 'orb',
-  Frost: 'orb',
-  Storm: 'smite',
-  Stone: 'fall',
   Nature: 'erupt',
   Light: 'smite',
   Shadow: 'orb',
   Arcane: 'orb',
-  Mind: 'beam',
   Spirit: 'orb',
-  Iron: 'orb',
-  Mech: 'beam',
-  Beast: 'orb',
+  Steel: 'orb',
   Ink: 'beam',
 };
 
 const SPREAD: Record<string, Delivery> = {
   Fire: 'wall',
   Water: 'wave',
-  Frost: 'rain',
-  Storm: 'chain',
-  Stone: 'quake',
   Nature: 'quake',
   Light: 'rain',
   Shadow: 'wall',
   Arcane: 'pulse',
-  Mind: 'pulse',
   Spirit: 'wall',
-  Iron: 'sweep',
-  Mech: 'rain',
-  Beast: 'sweep',
+  Steel: 'sweep',
   Ink: 'pulse',
 };
 
@@ -277,7 +265,7 @@ export function deliveryFor(move: MoveDefinition, type: string = move.type): Del
   const row = move.target === 'bothEnemies' || move.target === 'allOthers';
   if (move.target === 'bothAllies') return 'ring';
   if (move.target === 'self' || move.target === 'singleAlly') return 'rise';
-  if (move.kind !== 'damage') return row ? 'pulse' : type === 'Mind' ? 'beam' : 'orb';
+  if (move.kind !== 'damage') return row ? 'pulse' : type === 'Spirit' ? 'beam' : 'orb';
   if (row) {
     const spread = SPREAD[type] ?? 'pulse';
     return move.category === 'physical' && (spread === 'pulse' || spread === 'chain') ? 'sweep' : spread;

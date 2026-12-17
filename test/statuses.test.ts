@@ -609,7 +609,7 @@ test('status: a scaled rider is a BASE, so a low-stat caster lands LESS than the
   assert.ok(app?.magnitude != null, 'Tide Guard no longer carries a Shield magnitude');
 
   const hot = { stats: { defense: 90 }, types: ['Water'] as const };
-  const cold = { stats: { defense: 20 }, types: ['Stone'] as const };
+  const cold = { stats: { defense: 20 }, types: ['Nature'] as const };
   assert.ok(resolveStatusMagnitudeFor(app!.magnitude, shield, app!, tideGuard, hot)! > app!.magnitude!, 'a high-Defense caster does not exceed the base');
   assert.ok(resolveStatusMagnitudeFor(app!.magnitude, shield, app!, tideGuard, cold)! < app!.magnitude!, 'a low-Defense caster does not fall under the base');
 });
@@ -619,7 +619,7 @@ test('status: a caster carrying no stats reads the authored base, never a scaled
   const app = statusApplicationsOf(tideGuard).find((a) => a.statusId === 'Shield');
   assert.ok(app?.magnitude != null);
   // Types still count — STAB is knowable without a stat line — so this probes a non-Water caster.
-  assert.strictEqual(resolveStatusMagnitudeFor(app!.magnitude, statuses.Shield, app!, tideGuard, { stats: {}, types: ['Stone'] }), app!.magnitude);
+  assert.strictEqual(resolveStatusMagnitudeFor(app!.magnitude, statuses.Shield, app!, tideGuard, { stats: {}, types: ['Nature'] }), app!.magnitude);
 });
 
 test('status: a timed status is never caster-scaled, even by a stat line far off par', () => {

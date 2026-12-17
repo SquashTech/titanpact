@@ -6,6 +6,7 @@
 // screen's own record of having granted died with the page and it would offer the grant again.
 
 import type { OpeningCard } from '../data/opening';
+import { LEGACY_TYPE_FOLD } from '../data/typechart';
 import type { CombatState, Side } from '../engine/state';
 import type { Encounter, EncounterNodeType } from './enemyGen';
 import type { GauntletResult } from './gauntlet';
@@ -499,6 +500,8 @@ function decodeCombat(value: unknown, ctx: Ctx, fight: Extract<RunScreen, { kind
     if (typeof raw.fainted !== 'boolean') reject(`combat.state.combatants.${id}.fainted is not a flag`);
     if (!isObject(raw.statuses) || !isObject(raw.passives) || !isObject(raw.statModifiers)) reject(`combat.state.combatants.${id} is missing a part`);
     for (const passiveId of Object.keys(raw.passives)) if (!ctx.index.passiveIds.has(passiveId)) reject(`combat.state.combatants.${id} holds unknown passive "${passiveId}"`);
+    const typed = [...((raw.grantedTypes as unknown[]) ?? []), ...((raw.typeOverride as unknown[]) ?? []), raw.inkType, ...Object.keys(raw.statuses).map((k) => k.replace(/Force$/, ''))];
+    if (typed.some((t) => typeof t === 'string' && t in LEGACY_TYPE_FOLD)) reject(`combat.state.combatants.${id} predates the element wheel`);
   }
   for (const side of SIDES) {
     const active = (state.active as Record<string, unknown>)[side];

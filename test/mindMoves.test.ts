@@ -1,6 +1,7 @@
 // Mind slate: statDeltaChance, requiresTargetStatReduction (Brain Flay), the stat floor. Hand-off findings: docs/authoring-moves.md §10.
 
 import { firstStatusApplication } from '../src/engine/content';
+import { inLegacySlate } from './legacySlates';
 import * as assert from 'assert';
 import { test } from './harness';
 import { createFightState, withFullPools } from './fixtures';
@@ -233,13 +234,13 @@ test('mind: buffing the caster Wisdom actually makes Mind Shatter hit harder', (
 // --- Mind is one of Haunt's spreadTriggerTypes ---
 
 test('mind: every single-target Mind damage move carries the Haunt spread for free', () => {
-  assert.deepStrictEqual(statuses.Haunt.spreadTriggerTypes, ['Spirit', 'Mind']);
+  assert.deepStrictEqual(statuses.Haunt.spreadTriggerTypes, ['Spirit']);
   const singleTargetMindDamage = Object.values(moves).filter(
-    (m) => m.type === 'Mind' && !(signatureMoves[m.id] || itemMoves[m.id]) && m.kind === 'damage' && m.target === 'singleEnemy'
+    (m) => inLegacySlate('Mind', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && m.kind === 'damage' && m.target === 'singleEnemy'
   );
   assert.strictEqual(singleTargetMindDamage.length, 10);
   const haunters = Object.values(moves).filter(
-    (m) => m.type === 'Mind' && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Haunt'
+    (m) => inLegacySlate('Mind', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Haunt'
   );
   assert.deepStrictEqual(haunters.map((m) => m.id), ['wickedFear']);
 });
@@ -247,8 +248,8 @@ test('mind: every single-target Mind damage move carries the Haunt spread for fr
 test('mind: Cerebral Shock plants a mark no Mind move can cash in', () => {
   // Intended: Mind sets Conduct, a Storm, Iron or Mech partner detonates it.
   assert.strictEqual(firstStatusApplication(moves.cerebralShock)?.statusId, 'Conduct');
-  assert.deepStrictEqual(statuses.Conduct.triggerTypes, ['Storm', 'Iron', 'Mech']);
-  assert.strictEqual((statuses.Conduct.triggerTypes as readonly string[]).includes('Mind'), false);
+  assert.deepStrictEqual(statuses.Conduct.triggerTypes, ['Arcane', 'Steel']);
+  assert.strictEqual((statuses.Conduct.triggerTypes as readonly string[]).includes('Spirit'), false);
 });
 
 // --- Distribution ---
@@ -281,7 +282,7 @@ test('mind: each Mind hero attacks with a stat it is actually good at', () => {
 
 test('mind: the authored slate is 16 moves plus the three 2026-09-15 additions, Embodied’s Psychokinesis, Ki Strike (2026-09-29) and the Call’s Psi Pulse, and every authored stat delta is still a multiple of 5', () => {
   // Motley's Trick is Mind by its sheet only — it is never cast as itself (run/metamorphic.ts).
-  const mind = Object.values(moves).filter((m) => m.type === 'Mind' && !(signatureMoves[m.id] || itemMoves[m.id]) && !m.metamorphic);
+  const mind = Object.values(moves).filter((m) => inLegacySlate('Mind', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && !m.metamorphic);
   assert.strictEqual(mind.length, 22);
   for (const m of mind) {
     for (const d of m.statDeltas ?? []) {

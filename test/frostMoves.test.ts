@@ -1,6 +1,7 @@
 // Frost's movepool: requiresTargetStatus, conditionalPower.consumesStatus. Hand-off findings for this slate: docs/authoring-moves.md §10.
 
 import { firstStatusApplication } from '../src/engine/content';
+import { inLegacySlate } from './legacySlates';
 import { statusApplicationsOf } from '../src/engine/content';
 import * as assert from 'assert';
 import { test } from './harness';
@@ -74,7 +75,7 @@ function outspeeds(state: CombatState, combatantId: string): CombatState {
 // --- The pool itself ---
 
 test('frost: the authored pool is the fifteen designed moves plus Snowball, Rime\'s Evolution move, Ice Shell, Rime Coat and the two 2026-09-15 additions, all Frost-typed', () => {
-  const frost = Object.values(moves).filter((m) => m.type === 'Frost' && !(signatureMoves[m.id] || itemMoves[m.id]));
+  const frost = Object.values(moves).filter((m) => inLegacySlate('Frost', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.deepStrictEqual(
     frost.map((m) => m.id).sort(),
     [
@@ -88,7 +89,7 @@ test('frost: the authored pool is the fifteen designed moves plus Snowball, Rime
 test('frost: every "Spread" move in the design table targets both enemies, and the two "all other heroes" moves catch the partner', () => {
   const byTarget = (target: string) =>
     Object.values(moves)
-      .filter((m) => m.type === 'Frost' && !(signatureMoves[m.id] || itemMoves[m.id]) && m.target === target)
+      .filter((m) => inLegacySlate('Frost', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && m.target === target)
       .map((m) => m.id)
       .sort();
   assert.deepStrictEqual(byTarget('bothEnemies'), ['avalanche', 'blindingSnow', 'permafrost', 'rimeWind']);
@@ -97,7 +98,7 @@ test('frost: every "Spread" move in the design table targets both enemies, and t
 
 test('frost: no Frost move applies a status the catalog does not define, or gates on one', () => {
   for (const move of Object.values(moves)) {
-    if (move.type !== 'Frost' || (signatureMoves[move.id] || itemMoves[move.id])) continue;
+    if (!inLegacySlate('Frost', move.id) || (signatureMoves[move.id] || itemMoves[move.id])) continue;
     for (const app of statusApplicationsOf(move)) {
       assert.ok(statuses[app.statusId], `${move.id} applies unknown status ${app.statusId}`);
     }
@@ -113,7 +114,7 @@ test('frost: no Frost move applies a status the catalog does not define, or gate
 
 test('frost: Quick Freeze and Blinding Snow are the pool\'s only bracket plays — everything else resolves at priority 0', () => {
   for (const move of Object.values(moves)) {
-    if (move.type !== 'Frost' || (signatureMoves[move.id] || itemMoves[move.id])) continue;
+    if (!inLegacySlate('Frost', move.id) || (signatureMoves[move.id] || itemMoves[move.id])) continue;
     assert.strictEqual(move.priority, move.id === 'quickFreeze' || move.id === 'blindingSnow' ? 1 : 0, `${move.id} has an unexpected priority bracket`);
   }
 });

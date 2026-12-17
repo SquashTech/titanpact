@@ -105,8 +105,8 @@ test('shadow: without a max HP to compare against, the execute reports its unbuf
 
 test('shadow: the execute multiplier lands on BASE POWER, never on multiplierTerm', () => {
   // Locked: two-pipeline separation (CLAUDE.md).
-  const doubled = calcDamage(moves.rend, 1, ['Shadow'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 2);
-  const plain = calcDamage(moves.rend, 1, ['Shadow'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 1);
+  const doubled = calcDamage(moves.rend, 1, ['Shadow'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 2);
+  const plain = calcDamage(moves.rend, 1, ['Shadow'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 1);
   assert.strictEqual(doubled.multiplierTerm, plain.multiplierTerm);
   assert.strictEqual(doubled.basePowerMultiplier, 2);
   assert.strictEqual(doubled.damage, plain.damage * 2);

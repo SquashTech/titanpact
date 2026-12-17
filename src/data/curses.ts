@@ -33,7 +33,7 @@ export const curses: Record<string, CurseDefinition> = {
     id: 'werewolf',
     name: 'Werewolf',
     turnAt: 5,
-    types: ['Beast'],
+    types: ['Nature'],
     moveId: 'lacerate',
     passiveIds: ['lycanthrope'],
     masteredPassiveIds: ['lycanthropeMastered'],

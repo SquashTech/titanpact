@@ -1,6 +1,7 @@
 // Stone's authored movepool: offStatOverride, retributionPercent, recoilPercent, statDeltaTarget, Provoke. Mechanics, not numbers.
 
 import * as assert from 'assert';
+import { inLegacySlate } from './legacySlates';
 import { test } from './harness';
 import { createFightState, landedDelta, withFullPools, stagesOf, stagesRecordOf } from './fixtures';
 import { heroes } from '../src/data/heroes';
@@ -80,7 +81,7 @@ test('stone: Body Blow reads the caster Defense in place of Attack, on the RATIO
 });
 
 test('stone: the Defense swap does NOT leak into the multiplier term', () => {
-  const result = calcDamage(moves.bodyBlow, 2, ['Stone'], ['Nature'], typeChart, 1, false);
+  const result = calcDamage(moves.bodyBlow, 2, ['Nature'], ['Nature'], typeChart, 1, false);
   assert.strictEqual(result.multiplierTerm, 1, 'no modifiers authored, so the term stays 1');
   assert.strictEqual(result.basePowerMultiplier, 1, 'and it is not a BasePower-stage term either');
   assert.strictEqual(result.basePowerBonus, 0);
@@ -370,22 +371,22 @@ test('stone: the target picker narrows to the taunt, so the player never aims wh
 // --- Slate-wide ---
 
 test('stone: the slate sets one field — Bedrock, off Dig In — and authors no type-keyed status hook', () => {
-  // If a status ever adds 'Stone' to triggerTypes, every number in this slate silently changes.
-  const stone = Object.values(moves).filter((m) => m.type === 'Stone' && !(signatureMoves[m.id] || itemMoves[m.id]));
+  // If a status ever adds 'Nature' to triggerTypes, every number in this slate silently changes.
+  const stone = Object.values(moves).filter((m) => inLegacySlate('Stone', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   // The designed fifteen, the two Evolution moves — Fang's Spire Claw and Crag's Titanic Crush —
   // Rampart, the Late Shield (docs/shield.md §3.5), the two 2026-09-15 additions, and Bedrock's rider
   // and reader (docs/status-ladders-and-fields.md §5).
   assert.strictEqual(stone.length, 22);
 
   for (const def of Object.values(statuses)) {
-    assert.ok(!def.triggerTypes?.includes('Stone'), `${def.id} would detonate off every Stone damage move`);
-    assert.ok(!def.spreadTriggerTypes?.includes('Stone'), `${def.id} would spread every Stone single-target move`);
+    assert.ok(!def.triggerTypes?.includes('Nature'), `${def.id} would detonate off every Stone damage move`);
+    assert.ok(!def.spreadTriggerTypes?.includes('Nature'), `${def.id} would spread every Stone single-target move`);
   }
   assert.deepStrictEqual(stone.filter((m) => m.fieldEffectApplication).map((m) => [m.id, m.fieldEffectApplication]), [['digIn', 'bedrock']]);
 });
 
 test('stone: every retribution move authors no basePower, and every other damage move authors one', () => {
-  for (const move of Object.values(moves).filter((m) => m.type === 'Stone' && !(signatureMoves[m.id] || itemMoves[m.id]))) {
+  for (const move of Object.values(moves).filter((m) => inLegacySlate('Stone', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]))) {
     if (move.retributionPercent != null) {
       assert.strictEqual(move.kind, 'damage', `${move.id} deals damage, so it is a damage-kind move`);
       assert.strictEqual(move.basePower, undefined, `${move.id} has no BasePower — the counter IS its body`);

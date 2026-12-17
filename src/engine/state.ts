@@ -739,7 +739,7 @@ export function effectiveTypes(hero: HeroDefinition, combatant: Combatant): read
   // A grant fills the SECONDARY SLOT, it does not append: the primary is immutable and nothing
   // ever reaches three types. Identical to appending for a mono hero; for an innately dual one
   // the grant REPLACES the secondary, which is what lets a dual hero be offered a graft at all.
-  return combatant.grantedTypes.length === 0 ? hero.types : [hero.types[0], ...combatant.grantedTypes];
+  return combatant.grantedTypes.length === 0 ? hero.types : [hero.types[0], ...combatant.grantedTypes.filter((t) => t !== hero.types[0])];
 }
 
 /** The chargeRider passives that answer this cast (Squall's Windshear), read off the pre-cast Charges. */

@@ -7,6 +7,7 @@ import type { HeroDefinition, MoveDefinition, MoveTag, PassiveDefinition } from 
 import { boonPassives, chargeBoonPassives, familyBoonPassives, fieldHeraldPassiveFor, typeDamagePassiveFor } from '../data/passives';
 import { moves } from '../data/moves';
 import { statuses } from '../data/statuses';
+import { fieldEffects } from '../data/fieldEffects';
 import type { RosterEntry } from './state';
 import { rosterEntryTypes } from './progression';
 
@@ -42,7 +43,8 @@ export function rosterTypes(roster: readonly RosterEntry[], heroLookup: Record<s
  */
 export function boonPool(roster: readonly RosterEntry[], heroLookup: Record<string, HeroDefinition>): string[] {
   const owned = rosterTypes(roster, heroLookup);
-  const typeLocked = [...Object.entries(typeDamagePassiveFor), ...Object.entries(fieldHeraldPassiveFor)]
+  const heralds = Object.entries(fieldHeraldPassiveFor).map(([fieldEffectId, id]) => [fieldEffects[fieldEffectId].flavorType ?? '', id] as const);
+  const typeLocked = [...Object.entries(typeDamagePassiveFor), ...heralds]
     .filter(([type]) => owned.has(type))
     .map(([, id]) => id);
   const chargeLocked = Object.keys(chargeBoonPassives).filter((id) => roster.some((entry) => chargeBoonFits(chargeBoonPassives[id], entry)));

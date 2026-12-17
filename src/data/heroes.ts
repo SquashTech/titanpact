@@ -182,7 +182,7 @@ export const heroes: Record<string, HeroDefinition> = {
   glacialWarden: {
     id: 'glacialWarden',
     name: 'Flurry',
-    types: ['Frost'],
+    types: ['Water'],
     baseStats: { hp: 230, attack: 25, defense: 60, intelligence: 80, wisdom: 50, speed: 40, manaPool: 65, mpRegen: 10 },
     moveIds: ['frostBolt', 'deepChill'],
     unlock: 'starfall',
@@ -195,7 +195,7 @@ export const heroes: Record<string, HeroDefinition> = {
   rime: {
     id: 'rime',
     name: 'Rime',
-    types: ['Frost'],
+    types: ['Water'],
     // 90/40 rather than the 65/65 it shipped with: Frost authors a split slate and Flurry already
     // owns the magical half, so a hedged Rime had no spike and half its level-ups paid in a stat it
     // was not swinging with. Same 550.
@@ -210,7 +210,7 @@ export const heroes: Record<string, HeroDefinition> = {
   cube: {
     id: 'cube',
     name: 'Floe',
-    types: ['Frost'],
+    types: ['Water'],
     baseStats: { hp: 250, attack: 60, defense: 115, intelligence: 25, wisdom: 40, speed: 10, manaPool: 50, mpRegen: 10 },
     moveIds: ['iceShard', 'frostArmor'],
     unlock: 'starfall',
@@ -225,7 +225,7 @@ export const heroes: Record<string, HeroDefinition> = {
   stormRanger: {
     id: 'stormRanger',
     name: 'Squall',
-    types: ['Storm'],
+    types: ['Arcane'],
     baseStats: { hp: 190, attack: 85, defense: 45, intelligence: 30, wisdom: 45, speed: 105, manaPool: 50, mpRegen: 10 },
     moveIds: ['quiver', 'risingStatic'],
     unlock: 'starfall',
@@ -238,7 +238,7 @@ export const heroes: Record<string, HeroDefinition> = {
   tempest: {
     id: 'tempest',
     name: 'Tempest',
-    types: ['Storm'],
+    types: ['Arcane'],
     baseStats: { hp: 190, attack: 70, defense: 45, intelligence: 70, wisdom: 35, speed: 65, manaPool: 75, mpRegen: 10 },
     moveIds: ['jolt', 'risingStatic'],
     unlock: 'starfall',
@@ -253,7 +253,7 @@ export const heroes: Record<string, HeroDefinition> = {
   skyshear: {
     id: 'skyshear',
     name: 'Skyshear',
-    types: ['Storm'],
+    types: ['Arcane'],
     baseStats: { hp: 175, attack: 30, defense: 40, intelligence: 95, wisdom: 50, speed: 100, manaPool: 60, mpRegen: 10 },
     moveIds: ['jolt', 'staticCharge'],
     growthGrades: { hp: 'B', attack: 'F', defense: 'C', intelligence: 'S', wisdom: 'B', speed: 'S', manaPool: 'A' },
@@ -266,7 +266,7 @@ export const heroes: Record<string, HeroDefinition> = {
   crag: {
     id: 'crag',
     name: 'Crag',
-    types: ['Stone'],
+    types: ['Nature'],
     baseStats: { hp: 240, attack: 90, defense: 75, intelligence: 20, wisdom: 35, speed: 40, manaPool: 50, mpRegen: 10 },
     moveIds: ['rockToss', 'toughenUp'],
     growthGrades: { hp: 'A', attack: 'S', defense: 'A', intelligence: 'E', wisdom: 'A', speed: 'B', manaPool: 'D' },
@@ -278,7 +278,7 @@ export const heroes: Record<string, HeroDefinition> = {
   sentinel: {
     id: 'sentinel',
     name: 'Sentinel',
-    types: ['Stone'],
+    types: ['Steel'],
     baseStats: { hp: 250, attack: 50, defense: 110, intelligence: 20, wisdom: 50, speed: 20, manaPool: 50, mpRegen: 10 },
     moveIds: ['mudBall', 'provoke'],
     unlock: 'starfall',
@@ -291,7 +291,7 @@ export const heroes: Record<string, HeroDefinition> = {
   slate: {
     id: 'slate',
     name: 'Petra',
-    types: ['Stone'],
+    types: ['Nature'],
     // Stone's magical column (Tremor, Rockfall, Landslide) is all spread and had no caster to
     // swing it. An 80/80 mixed line: the quake softens both, the staff finishes one. Bulk is what
     // it costs — the first Stone hero under 240 HP.
@@ -486,7 +486,7 @@ export const heroes: Record<string, HeroDefinition> = {
   mindweaver: {
     id: 'mindweaver',
     name: 'Reverie',
-    types: ['Mind'],
+    types: ['Spirit'],
     baseStats: { hp: 200, attack: 53, defense: 45, intelligence: 55, wisdom: 55, speed: 67, manaPool: 75, mpRegen: 10 },
     moveIds: ['psiBolt', 'dopamine'],
     unlock: 'starfall',
@@ -499,7 +499,7 @@ export const heroes: Record<string, HeroDefinition> = {
   lucius: {
     id: 'lucius',
     name: 'Lucius',
-    types: ['Mind'],
+    types: ['Shadow'],
     baseStats: { hp: 200, attack: 30, defense: 50, intelligence: 90, wisdom: 55, speed: 60, manaPool: 65, mpRegen: 10 },
     moveIds: ['psiBolt', 'distort'],
     unlock: 'starfall',
@@ -512,7 +512,7 @@ export const heroes: Record<string, HeroDefinition> = {
   trance: {
     id: 'trance',
     name: 'Trance',
-    types: ['Mind'],
+    types: ['Spirit'],
     baseStats: { hp: 200, attack: 25, defense: 55, intelligence: 85, wisdom: 60, speed: 55, manaPool: 70, mpRegen: 10 },
     moveIds: ['psiBolt', 'lull'],
     growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'S', speed: 'C', manaPool: 'A' },
@@ -568,7 +568,7 @@ export const heroes: Record<string, HeroDefinition> = {
   ironWarden: {
     id: 'ironWarden',
     name: 'Warden',
-    types: ['Iron'],
+    types: ['Steel'],
     baseStats: { hp: 240, attack: 60, defense: 100, intelligence: 20, wisdom: 50, speed: 30, manaPool: 50, mpRegen: 10 },
     moveIds: ['ironFist', 'fortify'],
     growthGrades: { hp: 'A', attack: 'S', defense: 'B', intelligence: 'F', wisdom: 'A', speed: 'B', manaPool: 'B' },
@@ -580,7 +580,7 @@ export const heroes: Record<string, HeroDefinition> = {
   valor: {
     id: 'valor',
     name: 'Valor',
-    types: ['Iron'],
+    types: ['Steel'],
     baseStats: { hp: 220, attack: 60, defense: 65, intelligence: 40, wisdom: 45, speed: 60, manaPool: 60, mpRegen: 10 },
     moveIds: ['ironFist', 'sharpen'],
     growthGrades: { hp: 'A', attack: 'A', defense: 'B', intelligence: 'C', wisdom: 'B', speed: 'B', manaPool: 'C' },
@@ -592,7 +592,7 @@ export const heroes: Record<string, HeroDefinition> = {
   gallant: {
     id: 'gallant',
     name: 'Gallant',
-    types: ['Iron'],
+    types: ['Steel'],
     baseStats: { hp: 210, attack: 95, defense: 60, intelligence: 20, wisdom: 40, speed: 75, manaPool: 50, mpRegen: 10 },
     moveIds: ['heavyBlow', 'pinDown'],
     unlock: 'starfall',
@@ -607,7 +607,7 @@ export const heroes: Record<string, HeroDefinition> = {
   scallywag: {
     id: 'scallywag',
     name: 'Scallywag',
-    types: ['Iron'],
+    types: ['Steel'],
     baseStats: { hp: 210, attack: 95, defense: 50, intelligence: 25, wisdom: 40, speed: 80, manaPool: 50, mpRegen: 10 },
     moveIds: ['heavyBlow', 'pinDown'],
     unlock: 'starfall',
@@ -622,7 +622,7 @@ export const heroes: Record<string, HeroDefinition> = {
   forgewright: {
     id: 'forgewright',
     name: 'Clockwork',
-    types: ['Mech'],
+    types: ['Steel'],
     baseStats: { hp: 230, attack: 60, defense: 70, intelligence: 45, wisdom: 40, speed: 55, manaPool: 50, mpRegen: 10 },
     // Spark Plug plants the mark and Piston Punch cashes it — the Conduct loop from the draft.
     moveIds: ['pistonPunch', 'kickstart'],
@@ -635,7 +635,7 @@ export const heroes: Record<string, HeroDefinition> = {
   steamColossus: {
     id: 'steamColossus',
     name: 'Bellows',
-    types: ['Mech', 'Iron'],
+    types: ['Steel'],
     // The Burden (docs/innate-passives.md §4): Ironbound, and BURDEN_SURPLUS over the 550 for it — into the body, never the Speed.
     baseStats: { hp: 280, attack: 120, defense: 105, intelligence: 15, wisdom: 35, speed: 5, manaPool: 50, mpRegen: 10 },
     moveIds: ['cogBop', 'overclock'],
@@ -649,7 +649,7 @@ export const heroes: Record<string, HeroDefinition> = {
   rex: {
     id: 'rex',
     name: 'Rex',
-    types: ['Mech'],
+    types: ['Steel'],
     // The roster's top Attack, and unlike Bellows it gets there before the round is over: 110 at
     // Speed 70 against 105 at 5. It pays in every other column, and Speed grows S so the gap
     // between it and the things it eats only widens.
@@ -669,7 +669,7 @@ export const heroes: Record<string, HeroDefinition> = {
   patch: {
     id: 'patch',
     name: 'Patch',
-    types: ['Mech'],
+    types: ['Steel'],
     baseStats: { hp: 190, attack: 20, defense: 65, intelligence: 55, wisdom: 85, speed: 60, manaPool: 75, mpRegen: 10 },
     moveIds: ['jumperCable', 'kickstart'],
     growthGrades: { hp: 'B', attack: 'F', defense: 'A', intelligence: 'C', wisdom: 'S', speed: 'B', manaPool: 'S' },
@@ -683,7 +683,7 @@ export const heroes: Record<string, HeroDefinition> = {
   packAlpha: {
     id: 'packAlpha',
     name: 'Fang',
-    types: ['Beast'],
+    types: ['Nature'],
     baseStats: { hp: 200, attack: 90, defense: 55, intelligence: 20, wisdom: 50, speed: 80, manaPool: 55, mpRegen: 10 },
     moveIds: ['claw', 'howl'],
     growthGrades: { hp: 'A', attack: 'S', defense: 'B', intelligence: 'F', wisdom: 'B', speed: 'A', manaPool: 'B' },
@@ -695,7 +695,7 @@ export const heroes: Record<string, HeroDefinition> = {
   ursa: {
     id: 'ursa',
     name: 'Ursa',
-    types: ['Beast'],
+    types: ['Nature'],
     // The roster's top Attack on its second-slowest body: a bear. Provoke is the Stone off-type
     // the kit telegraphs — it draws the hit Thick Hide and Stoneheart both want.
     baseStats: { hp: 235, attack: 115, defense: 70, intelligence: 15, wisdom: 45, speed: 20, manaPool: 50, mpRegen: 10 },
@@ -709,7 +709,7 @@ export const heroes: Record<string, HeroDefinition> = {
   coil: {
     id: 'coil',
     name: 'Coil',
-    types: ['Beast', 'Mind'],
+    types: ['Spirit'],
     baseStats: { hp: 190, attack: 25, defense: 55, intelligence: 90, wisdom: 65, speed: 60, manaPool: 65, mpRegen: 10 },
     moveIds: ['psiBolt', 'lull'],
     unlock: 'starfall',
@@ -724,7 +724,7 @@ export const heroes: Record<string, HeroDefinition> = {
   vex: {
     id: 'vex',
     name: 'Vex',
-    types: ['Beast'],
+    types: ['Shadow'],
     baseStats: { hp: 170, attack: 90, defense: 35, intelligence: 30, wisdom: 45, speed: 110, manaPool: 70, mpRegen: 10 },
     moveIds: ['gash', 'howl'],
     unlock: 'starfall',
@@ -740,7 +740,7 @@ export const heroes: Record<string, HeroDefinition> = {
   drift: {
     id: 'drift',
     name: 'Drift',
-    types: ['Mind'],
+    types: ['Spirit'],
     baseStats: { hp: 200, attack: 20, defense: 50, intelligence: 90, wisdom: 80, speed: 45, manaPool: 65, mpRegen: 10 },
     moveIds: ['psiBolt', 'lull'],
     growthGrades: { hp: 'A', attack: 'F', defense: 'B', intelligence: 'S', wisdom: 'A', speed: 'C', manaPool: 'A' },
@@ -753,7 +753,7 @@ export const heroes: Record<string, HeroDefinition> = {
   rimehold: {
     id: 'rimehold',
     name: 'Igloo',
-    types: ['Frost'],
+    types: ['Water'],
     baseStats: { hp: 250, attack: 70, defense: 100, intelligence: 20, wisdom: 45, speed: 15, manaPool: 50, mpRegen: 10 },
     moveIds: ['iceShard', 'provoke'],
     unlock: 'starfall',
@@ -823,7 +823,7 @@ export const heroes: Record<string, HeroDefinition> = {
   tusk: {
     id: 'tusk',
     name: 'Tusk',
-    types: ['Frost'],
+    types: ['Water'],
     baseStats: { hp: 235, attack: 115, defense: 70, intelligence: 20, wisdom: 45, speed: 15, manaPool: 50, mpRegen: 10 },
     moveIds: ['iceShard', 'hoarfrostEdge'],
     unlock: 'starfall',
@@ -839,7 +839,7 @@ export const heroes: Record<string, HeroDefinition> = {
   motley: {
     id: 'motley',
     name: 'Motley',
-    types: ['Mind'],
+    types: ['Spirit'],
     baseStats: { hp: 170, attack: 50, defense: 50, intelligence: 50, wisdom: 50, speed: 50, manaPool: 130, mpRegen: 10 },
     moveIds: ['psiBolt', 'motleysTrick'],
     unlock: 'starfall',
@@ -867,7 +867,7 @@ export const heroes: Record<string, HeroDefinition> = {
   ronin: {
     id: 'ronin',
     name: 'Ronin',
-    types: ['Iron'],
+    types: ['Steel'],
     baseStats: { hp: 220, attack: 95, defense: 50, intelligence: 20, wisdom: 45, speed: 70, manaPool: 50, mpRegen: 10 },
     moveIds: ['kata', 'sharpen'],
     unlock: 'starfall',
@@ -881,7 +881,7 @@ export const heroes: Record<string, HeroDefinition> = {
   kong: {
     id: 'kong',
     name: 'Kong',
-    types: ['Beast'],
+    types: ['Nature'],
     baseStats: { hp: 215, attack: 95, defense: 70, intelligence: 15, wisdom: 45, speed: 60, manaPool: 50, mpRegen: 10 },
     moveIds: ['claw', 'howl'],
     unlock: 'starfall',
@@ -909,7 +909,7 @@ export const heroes: Record<string, HeroDefinition> = {
   scree: {
     id: 'scree',
     name: 'Scree',
-    types: ['Stone'],
+    types: ['Nature'],
     baseStats: { hp: 220, attack: 40, defense: 100, intelligence: 15, wisdom: 55, speed: 45, manaPool: 75, mpRegen: 10 },
     moveIds: ['bodyBlow', 'provoke'],
     unlock: 'starfall',
@@ -951,7 +951,7 @@ export const heroes: Record<string, HeroDefinition> = {
   kitsu: {
     id: 'kitsu',
     name: 'Kitsu',
-    types: ['Spirit'],
+    types: ['Fire'],
     baseStats: { hp: 180, attack: 20, defense: 40, intelligence: 95, wisdom: 55, speed: 100, manaPool: 60, mpRegen: 10 },
     moveIds: ['wisp', 'torment'],
     unlock: 'starfall',
@@ -993,7 +993,7 @@ export const heroes: Record<string, HeroDefinition> = {
   hush: {
     id: 'hush',
     name: 'Hush',
-    types: ['Frost'],
+    types: ['Water'],
     baseStats: { hp: 190, attack: 20, defense: 45, intelligence: 95, wisdom: 50, speed: 95, manaPool: 55, mpRegen: 10 },
     moveIds: ['frostBolt', 'deepChill'],
     growthGrades: { hp: 'B', attack: 'F', defense: 'C', intelligence: 'S', wisdom: 'B', speed: 'S', manaPool: 'A' },
@@ -1020,7 +1020,7 @@ export const heroes: Record<string, HeroDefinition> = {
   nimbus: {
     id: 'nimbus',
     name: 'Nimbus',
-    types: ['Storm'],
+    types: ['Arcane'],
     baseStats: { hp: 240, attack: 15, defense: 55, intelligence: 85, wisdom: 65, speed: 30, manaPool: 60, mpRegen: 10 },
     moveIds: ['jolt', 'refresh'],
     unlock: 'starfall',
@@ -1034,7 +1034,7 @@ export const heroes: Record<string, HeroDefinition> = {
   kite: {
     id: 'kite',
     name: 'Kite',
-    types: ['Storm'],
+    types: ['Arcane'],
     baseStats: { hp: 190, attack: 25, defense: 45, intelligence: 60, wisdom: 75, speed: 105, manaPool: 50, mpRegen: 10 },
     moveIds: ['jolt', 'risingStatic'],
     unlock: 'starfall',
@@ -1048,7 +1048,7 @@ export const heroes: Record<string, HeroDefinition> = {
   raiju: {
     id: 'raiju',
     name: 'Raiju',
-    types: ['Storm'],
+    types: ['Arcane'],
     baseStats: { hp: 190, attack: 90, defense: 50, intelligence: 20, wisdom: 45, speed: 100, manaPool: 55, mpRegen: 10 },
     moveIds: ['thunderclap', 'risingStatic'],
     growthGrades: { hp: 'B', attack: 'A', defense: 'B', intelligence: 'F', wisdom: 'B', speed: 'S', manaPool: 'A' },
@@ -1061,7 +1061,7 @@ export const heroes: Record<string, HeroDefinition> = {
   dune: {
     id: 'dune',
     name: 'Dune',
-    types: ['Stone'],
+    types: ['Nature'],
     baseStats: { hp: 210, attack: 100, defense: 70, intelligence: 15, wisdom: 45, speed: 65, manaPool: 45, mpRegen: 10 },
     moveIds: ['rockToss', 'lieInWait'],
     unlock: 'starfall',
@@ -1075,7 +1075,7 @@ export const heroes: Record<string, HeroDefinition> = {
   cairn: {
     id: 'cairn',
     name: 'Cairn',
-    types: ['Stone'],
+    types: ['Nature'],
     baseStats: { hp: 200, attack: 20, defense: 90, intelligence: 60, wisdom: 75, speed: 35, manaPool: 70, mpRegen: 10 },
     moveIds: ['tremor', 'toughenUp'],
     growthGrades: { hp: 'B', attack: 'F', defense: 'S', intelligence: 'A', wisdom: 'A', speed: 'C', manaPool: 'A' },
@@ -1116,7 +1116,7 @@ export const heroes: Record<string, HeroDefinition> = {
   koan: {
     id: 'koan',
     name: 'Koan',
-    types: ['Mind'],
+    types: ['Spirit'],
     baseStats: { hp: 200, attack: 90, defense: 55, intelligence: 20, wisdom: 70, speed: 70, manaPool: 45, mpRegen: 10 },
     moveIds: ['kiStrike', 'brainWard'],
     unlock: 'starfall',
@@ -1186,7 +1186,7 @@ export const heroes: Record<string, HeroDefinition> = {
   ferra: {
     id: 'ferra',
     name: 'Ferra',
-    types: ['Iron'],
+    types: ['Steel'],
     baseStats: { hp: 190, attack: 20, defense: 55, intelligence: 95, wisdom: 65, speed: 65, manaPool: 60, mpRegen: 10 },
     moveIds: ['jolt', 'ironSkin'],
     unlock: 'starfall',
@@ -1200,7 +1200,7 @@ export const heroes: Record<string, HeroDefinition> = {
   abacus: {
     id: 'abacus',
     name: 'Abacus',
-    types: ['Mech'],
+    types: ['Steel'],
     baseStats: { hp: 185, attack: 15, defense: 55, intelligence: 100, wisdom: 70, speed: 45, manaPool: 80, mpRegen: 10 },
     moveIds: ['backfire', 'distort'],
     unlock: 'starfall',
@@ -1214,7 +1214,7 @@ export const heroes: Record<string, HeroDefinition> = {
   whirr: {
     id: 'whirr',
     name: 'Whirr',
-    types: ['Mech'],
+    types: ['Steel'],
     baseStats: { hp: 180, attack: 90, defense: 40, intelligence: 20, wisdom: 45, speed: 110, manaPool: 65, mpRegen: 10 },
     moveIds: ['pistonPunch', 'overclock'],
     unlock: 'starfall',
@@ -1228,7 +1228,7 @@ export const heroes: Record<string, HeroDefinition> = {
   mellow: {
     id: 'mellow',
     name: 'Mellow',
-    types: ['Beast'],
+    types: ['Nature'],
     baseStats: { hp: 240, attack: 40, defense: 70, intelligence: 30, wisdom: 80, speed: 35, manaPool: 55, mpRegen: 10 },
     moveIds: ['mudBall', 'howl'],
     unlock: 'starfall',

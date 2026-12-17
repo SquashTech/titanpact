@@ -266,7 +266,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
     tone: 'teal',
     weight: 6,
     locationIds: ['blightedShrine'],
-    outcome: { kind: 'recruit', pool: { types: ['Shadow', 'Arcane', 'Mind'] }, count: 2 },
+    outcome: { kind: 'recruit', pool: { types: ['Shadow', 'Arcane', 'Spirit'] }, count: 2 },
   },
 
   // --- Forbidden Forest ---
@@ -302,7 +302,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
     tone: 'vital',
     weight: 6,
     locationIds: ['forbiddenForest'],
-    outcome: { kind: 'recruit', pool: { types: ['Nature', 'Beast', 'Light'] }, count: 2 },
+    outcome: { kind: 'recruit', pool: { types: ['Nature', 'Light'] }, count: 2 },
   },
 
   // --- Molten Foundry ---
@@ -330,7 +330,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
     locationIds: ['moltenFoundry'],
     outcome: {
       kind: 'choice',
-      options: [{ label: 'Assemble it', outcome: { kind: 'recruit', pool: { types: ['Mech', 'Iron', 'Fire'] }, count: 2 } }],
+      options: [{ label: 'Assemble it', outcome: { kind: 'recruit', pool: { types: ['Steel', 'Fire'] }, count: 2 } }],
     },
   },
 
@@ -357,7 +357,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
     tone: 'teal',
     weight: 6,
     locationIds: ['stormCoast'],
-    outcome: { kind: 'recruit', pool: { types: ['Water', 'Storm', 'Stone'] }, count: 2 },
+    outcome: { kind: 'recruit', pool: { types: ['Water', 'Arcane', 'Nature'] }, count: 2 },
   },
 
   lightningRod: {
@@ -406,7 +406,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
     tone: 'arcane',
     weight: 6,
     locationIds: ['necropolis'],
-    outcome: { kind: 'recruit', pool: { types: ['Spirit', 'Frost'] }, count: 2 },
+    outcome: { kind: 'recruit', pool: { types: ['Spirit', 'Water'] }, count: 2 },
   },
 
   lichsBargain: {
@@ -435,7 +435,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
       kind: 'choice',
       options: [
         { label: 'Leave an offering', outcome: { kind: 'learnMove', pool: { types: ['Light'], tiers: ['mid', 'late'] } } },
-        { label: 'Take a vow', outcome: { kind: 'recruit', pool: { types: ['Light', 'Spirit', 'Mind'] }, count: 2 } },
+        { label: 'Take a vow', outcome: { kind: 'recruit', pool: { types: ['Light', 'Spirit'] }, count: 2 } },
       ],
     },
   },
@@ -450,7 +450,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
     outcome: {
       kind: 'choice',
       options: [
-        { label: 'The violet door', outcome: { kind: 'learnMove', pool: { types: ['Mind'], tiers: ['mid', 'late'] } } },
+        { label: 'The violet door', outcome: { kind: 'learnMove', pool: { types: ['Spirit'], tiers: ['mid', 'late'] } } },
         { label: 'The silver door', outcome: { kind: 'learnMove', pool: { types: ['Arcane'], tiers: ['mid', 'late'] } } },
       ],
     },
@@ -467,7 +467,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
       kind: 'choice',
       options: [
         { label: 'Climb for the shining things', outcome: { kind: 'loot', count: 2 }, cost: { woundAll: 0.1 } },
-        { label: 'Wait for the hatchlings', outcome: { kind: 'recruit', pool: { types: ['Storm', 'Beast'] }, count: 2 } },
+        { label: 'Wait for the hatchlings', outcome: { kind: 'recruit', pool: { types: ['Arcane', 'Nature'] }, count: 2 } },
       ],
     },
   },
@@ -491,7 +491,7 @@ export const runEvents: Record<string, RunEventDefinition> = {
             lose: { kind: 'statShift', deltas: { hp: 60, defense: 10, wisdom: 10 } },
           },
         },
-        { label: 'Thaw the one in the ice', outcome: { kind: 'recruit', pool: { types: ['Frost', 'Water', 'Stone'] }, count: 1 } },
+        { label: 'Thaw the one in the ice', outcome: { kind: 'recruit', pool: { types: ['Water', 'Nature'] }, count: 1 } },
       ],
     },
   },

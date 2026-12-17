@@ -31,7 +31,6 @@ import {
   grantOfferedMove,
   isMoveTierOfferable,
   levelMovePool,
-  pathLeadType,
   movePoolFloor,
   pendingScheduleEntry,
   recordMoveOffer,
@@ -48,23 +47,7 @@ import { MASTERY_EVOLUTION } from '../src/run/mastery';
 import type { MoveTier, TypeId } from '../src/engine/content';
 
 /** Every authored slate — all fifteen since the Ancient slate landed (2026-09-17). */
-const TIERED_TYPES: readonly TypeId[] = [
-  'Ink',
-  'Fire',
-  'Water',
-  'Frost',
-  'Storm',
-  'Stone',
-  'Nature',
-  'Light',
-  'Shadow',
-  'Arcane',
-  'Mind',
-  'Spirit',
-  'Iron',
-  'Beast',
-  'Mech',
-];
+const TIERED_TYPES: readonly TypeId[] = ['Ink', 'Fire', 'Water', 'Arcane', 'Nature', 'Light', 'Shadow', 'Spirit', 'Steel'];
 
 /** The level at which band `rank` opens on the hero's own schedule: 1 for Early, midLevel for Mid, lateLevel for Late. */
 function levelForRank(heroId: string, rank: number): number {
@@ -342,19 +325,6 @@ test('move tiers: every Evolution node offers exactly three paths, each id the h
         assert.ok(!seen.has(path.id), `${path.id} is used twice`);
         seen.add(path.id);
       }
-    }
-  }
-});
-
-test('move tiers: a hero\'s three paths are three colours — no two share a lead type, counting neutral as one', () => {
-  // The tint is how the three are told apart on the Compendium, the dossier and the choice
-  // (shared/pathTint.ts); a path that grafts nothing and grants no typed move is neutral.
-  for (const [heroId, nodes] of Object.entries(progressionTable.evolutions)) {
-    const hero = heroesById[heroId];
-    if (!hero) continue;
-    for (const node of nodes) {
-      const leads = node.paths.map((path) => pathLeadType(hero, path, moves) ?? 'neutral');
-      assert.strictEqual(new Set(leads).size, node.paths.length, `${heroId}: ${leads.join(', ')}`);
     }
   }
 });

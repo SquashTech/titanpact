@@ -41,7 +41,7 @@ export const enemies: Record<string, HeroDefinition> = {
   manticore: {
     id: 'manticore',
     name: 'Manticore',
-    types: ['Beast'],
+    types: ['Nature'],
     // 540 — the other champions' 550 less the Wisdom taken out 2026-09-30. What still makes this
     // the run's lightest Guardian is the escorts (Act 1 fields Early spawn at 200) and a Beast
     // kit that has to set Bleed up with Claw before Maul pays out, rather than the spread damage
@@ -163,7 +163,7 @@ export const enemies: Record<string, HeroDefinition> = {
   sphinx: {
     id: 'sphinx',
     name: 'Sphinx',
-    types: ['Mind'],
+    types: ['Spirit'],
     baseStats: { hp: 720, attack: 70, defense: 80, intelligence: 95, wisdom: 90, speed: 35, manaPool: 150, mpRegen: 20 },
     moveIds: ['distort', 'hindsight', 'psychokinesis', 'disorient'],
     growthGrades: CHAMPION_GRADES,
@@ -177,7 +177,7 @@ export const enemies: Record<string, HeroDefinition> = {
   roc: {
     id: 'roc',
     name: 'Roc',
-    types: ['Storm'],
+    types: ['Arcane'],
     baseStats: { hp: 640, attack: 90, defense: 65, intelligence: 85, wisdom: 60, speed: 90, manaPool: 150, mpRegen: 20 },
     moveIds: ['stormLash', 'ionize', 'ionCascade', 'skyfall'],
     growthGrades: CHAMPION_GRADES,
@@ -191,7 +191,7 @@ export const enemies: Record<string, HeroDefinition> = {
   wendigo: {
     id: 'wendigo',
     name: 'Wendigo',
-    types: ['Frost'],
+    types: ['Water'],
     baseStats: { hp: 800, attack: 85, defense: 85, intelligence: 80, wisdom: 60, speed: 40, manaPool: 150, mpRegen: 20 },
     moveIds: ['deepChill', 'coldSnap', 'absoluteZero', 'permafrost'],
     growthGrades: CHAMPION_GRADES,

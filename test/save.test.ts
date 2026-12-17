@@ -112,6 +112,16 @@ function rejectionOf(mutate: (raw: any) => void): string {
   return result.reason;
 }
 
+test('save: a run saved on the fifteen types folds onto the wheel — a graft retyped, two Forces of one element pooled', () => {
+  const raw = JSON.parse(JSON.stringify(encodeSave(sampleRun(), 'map')));
+  raw.run.roster[0].evolutionTypeGraft = 'Frost';
+  raw.run.roster[0].bonusStatusGrants = { StormForce: 10, ArcaneForce: 5, MechForce: 10 };
+  const result = decodeSave(raw, index);
+  assert.ok(result.ok, result.ok ? '' : result.reason);
+  assert.strictEqual(result.save.run.roster[0].evolutionTypeGraft, 'Water');
+  assert.deepStrictEqual(result.save.run.roster[0].bonusStatusGrants, { ArcaneForce: 15, SteelForce: 10 });
+});
+
 test('save: a file from another save version is refused', () => {
   assert.ok(rejectionOf((raw) => (raw.version = SAVE_VERSION + 1)).includes('version'));
 });

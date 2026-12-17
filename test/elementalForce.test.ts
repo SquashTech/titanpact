@@ -84,7 +84,7 @@ test('elementalForce: independent Force statuses for different types both apply 
 
   assert.strictEqual(resolveElementalForceBonus(both.combatants.a1, { type: 'Fire' }, statuses), 20);
   assert.strictEqual(resolveElementalForceBonus(both.combatants.a1, { type: 'Water' }, statuses), 15);
-  assert.strictEqual(resolveElementalForceBonus(both.combatants.a1, { type: 'Frost' }, statuses), 0);
+  assert.strictEqual(resolveElementalForceBonus(both.combatants.a1, { type: 'Nature' }, statuses), 0);
 });
 
 // --- Stacking ---

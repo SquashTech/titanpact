@@ -143,11 +143,11 @@ export const ironPathPassives: Record<string, PassiveDefinition> = {
   coilGun: {
     id: 'coilGun',
     name: 'Coil Gun',
-    description: 'When this hero sets off a Conduct mark, it gains Mech Force 10. Up to 3 times a fight.',
+    description: 'When this hero sets off a Conduct mark, it gains Steel Force 10. Up to 3 times a fight.',
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'MechForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'SteelForce', magnitude: 10 },
       maxFiresPerFight: 3,
     },
   },

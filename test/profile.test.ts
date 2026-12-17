@@ -286,15 +286,15 @@ test('profile: every path in the game is a star, and every hero has exactly thre
 
 test('profile: a companion star lit before the companion was deleted is kept for its Stardust, never shown as a star', () => {
   const decoded = decodeProfile(
-    { runsStarted: 3, companionStars: ['Beast'], ascendedSpawnTypes: ['Fire'], runHistory: [{ outcome: 'win', actReached: 5, roster: [], companionType: 'Beast', starsEarned: ['companion:Beast'] }] },
+    { runsStarted: 3, companionStars: ['Nature'], ascendedSpawnTypes: ['Fire'], runHistory: [{ outcome: 'win', actReached: 5, roster: [], companionType: 'Nature', starsEarned: ['companion:Beast'] }] },
     knownHeroIds,
     knownPathIds
   );
-  assert.deepStrictEqual(decoded.companionStars, ['Beast']);
+  assert.deepStrictEqual(decoded.companionStars, ['Nature']);
   assert.strictEqual(totalStars(decoded), 0);
   assert.deepStrictEqual(decoded.runHistory[0].starsEarned, [], 'a companion star leaves the history');
   assert.ok(!('companionType' in decoded.runHistory[0]) && !('ascendedSpawnTypes' in decoded));
-  assert.deepStrictEqual(decoded.spawnFought, ['Beast'], "a companion's line was fought");
+  assert.deepStrictEqual(decoded.spawnFought, ['Nature'], "a companion's line was fought");
 });
 
 test('profile: a won fight reveals the Titanspawn lines it beat, idempotently, and survives a round trip', () => {

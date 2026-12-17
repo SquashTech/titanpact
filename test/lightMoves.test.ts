@@ -75,11 +75,11 @@ test('light: Smite doubles off the active FIELD, not off either combatant', () =
 });
 
 test('light: the field-side multiplier is a BasePower-stage term, not a damage modifier', () => {
-  const doubled = calcDamage(moves.smite, 1, ['Light'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 2);
+  const doubled = calcDamage(moves.smite, 1, ['Light'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 2);
   assert.strictEqual(doubled.basePowerMultiplier, 2, 'the multiplier rides the BasePower input');
   assert.strictEqual(doubled.multiplierTerm, 1, 'and never becomes a multiplier on the finished hit');
 
-  const plain = calcDamage(moves.smite, 1, ['Light'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 1);
+  const plain = calcDamage(moves.smite, 1, ['Light'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 1);
   assert.strictEqual(doubled.damage, plain.damage * 2, 'BasePower is linear, so ×2 BasePower is ×2 damage');
 });
 

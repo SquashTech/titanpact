@@ -157,11 +157,11 @@ export const statuses: Record<string, StatusDefinition> = {
     // Detonate-only: `triggerTypes` never auto-applies Conduct. It is planted by a move's own
     // statusApplication, or by a passive that plants it (Storm Drinker) — never by the detonation
     // pass itself (statusEngine.ts detonateTriggeredStatuses).
-    triggerTypes: ['Storm', 'Iron', 'Mech'],
+    triggerTypes: ['Arcane', 'Steel'],
     detonateBonusPercentMaxHp: 0.15,
     pipeline: 'trigger',
     description:
-      "The next Storm, Iron or Mech hit on this target deals an extra 15% of the target's max HP and consumes the mark.",
+      "The next Arcane or Steel hit on this target deals an extra 15% of the target's max HP and consumes the mark.",
   },
   Poison: {
     id: 'Poison',
@@ -186,10 +186,10 @@ export const statuses: Record<string, StatusDefinition> = {
     decay: 'none',
     stacking: 'none',
     clearsOnSwitch: true,
-    spreadTriggerTypes: ['Spirit', 'Mind'],
+    spreadTriggerTypes: ['Spirit'],
     passesOnFaint: true,
     pipeline: 'target',
-    description: 'A Spirit or Mind attack on this hero also strikes its partner. When this hero falls, the Haunt passes to its partner. Cleared by switching.',
+    description: 'A Spirit attack on this hero also strikes its partner. When this hero falls, the Haunt passes to its partner. Cleared by switching.',
   },
   // Broadside's magazine (docs/innate-passives.md §7, Scallywag): one loaded a round on the bench, all
   // fired on the way in. A counter and nothing else — no tick, no decay, spent by the firing.

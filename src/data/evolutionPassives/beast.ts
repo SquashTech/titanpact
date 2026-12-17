@@ -5,12 +5,12 @@ export const beastPathPassives: Record<string, PassiveDefinition> = {
   ironHide: {
     id: 'ironHide',
     name: 'Iron Hide',
-    description: 'Gains Iron Force 10. Up to 3 times a fight.',
+    description: 'Gains Steel Force 10. Up to 3 times a fight.',
     reactive: {
       maxFiresPerFight: 3,
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'IronForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'SteelForce', magnitude: 10 },
     },
   },
   // Ursa's Ursa Major: the great bear's kill lifts the whole sky.
@@ -149,7 +149,7 @@ export const beastPathPassives: Record<string, PassiveDefinition> = {
     description: 'Both foes lose 5% of their max HP.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Stone' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
       effect: { kind: 'damage', target: 'activeEnemies', percentMaxHp: 0.05 },
     },
   },

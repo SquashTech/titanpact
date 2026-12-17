@@ -362,7 +362,7 @@ test('fieldEffects: every field has a Herald that sets it on entry, and a Herald
   for (const [fieldEffectId, def] of Object.entries(fieldEffects)) {
     // The Titan's own field (docs/titan-eyes.md §10) is set by the Eyes and by nothing a hero can hold.
     if (def.drainsPercentMaxHp) continue;
-    const heraldId = fieldHeraldPassiveFor[def.flavorType as keyof typeof fieldHeraldPassiveFor];
+    const heraldId = fieldHeraldPassiveFor[fieldEffectId];
     assert.ok(heraldId, `${fieldEffectId} has no Herald`);
     const herald = passives[heraldId!];
     assert.deepStrictEqual(herald.reactive, {
@@ -556,7 +556,7 @@ test('fieldEffects: under Downpour a Water attack on a Nature hero lands at ×1,
 test('fieldEffects: Downpour lifts only Water and Frost, and never lowers a super-effective hit', () => {
   const ctx = (id: string | null) => ({ active: id ? { fieldEffectId: id, roundsRemaining: 5 } : null, defs: fieldEffects });
   assert.strictEqual(fieldTypeMultFloor('Water', ctx('downpour')), 1);
-  assert.strictEqual(fieldTypeMultFloor('Frost', ctx('downpour')), 1);
+  assert.strictEqual(fieldTypeMultFloor('Water', ctx('downpour')), 1);
   assert.strictEqual(fieldTypeMultFloor('Fire', ctx('downpour')), 0);
   assert.strictEqual(fieldTypeMultFloor('Water', ctx(null)), 0);
 });
@@ -588,7 +588,7 @@ test('fieldEffects: every new field has its three routes — a Herald, an Early 
     assert.strictEqual(moves[rider].fieldEffectApplication, fieldEffectId);
     assert.strictEqual(moves[rider].tier, 'early');
     assert.strictEqual(moves[reader].conditionalPower?.requiresFieldEffect, fieldEffectId);
-    assert.ok(fieldHeraldPassiveFor[fieldEffects[fieldEffectId].flavorType as keyof typeof fieldHeraldPassiveFor], `${fieldEffectId} has no Herald`);
+    assert.ok(fieldHeraldPassiveFor[fieldEffectId], `${fieldEffectId} has no Herald`);
   }
 });
 

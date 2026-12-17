@@ -21,12 +21,12 @@ export const waterPathPassives: Record<string, PassiveDefinition> = {
   plating: {
     id: 'plating',
     name: 'Plating',
-    description: 'When this hero gains Shield, it gains Iron Force 10. Up to 3 times a fight.',
+    description: 'When this hero gains Shield, it gains Steel Force 10. Up to 3 times a fight.',
     reactive: {
       maxFiresPerFight: 3,
       hook: 'StatusApplied',
       condition: { relativeTo: 'self', eventFieldEquals: { statusId: 'Shield' } },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'IronForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'SteelForce', magnitude: 10 },
     },
   },
   // Leviathan's Tidebreaker: the rain is the tide coming in.

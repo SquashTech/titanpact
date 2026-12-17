@@ -33,9 +33,9 @@ test('eliteAffixes: one affix in Acts 1-2 and two in Acts 3-4, distinct, the sam
 
 test('eliteAffixes: the field is one of the types the Elite fields, any field when none is, never the Titan\'s', () => {
   assert.deepStrictEqual(eliteFieldPool(['Fire', 'Water']).sort(), ['downpour', 'scorchedLand']);
-  const any = eliteFieldPool(['Iron' as TypeId]);
+  const any = eliteFieldPool(['Steel' as TypeId]);
   assert.ok(any.length > 2 && !any.includes('witheringGaze'));
-  for (let seed = 1; seed <= 20; seed++) assert.ok(['bloodMoon'].includes(rollEliteDressing(seed, 1, ['Beast']).fieldEffectId));
+  for (let seed = 1; seed <= 20; seed++) assert.ok(['bedrock', 'bloodMoon', 'verdantEarth'].includes(rollEliteDressing(seed, 1, ['Nature']).fieldEffectId!));
 });
 
 test('eliteAffixes: an affix or an opening field is in no Boon pool', () => {

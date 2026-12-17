@@ -72,18 +72,18 @@ export type EquipmentFamilyId = (typeof EQUIPMENT_FAMILIES)[number];
 export const ENCHANTMENTS = {
   blazing: 'Fire',
   tidal: 'Water',
-  rimed: 'Frost',
-  thundering: 'Storm',
-  granite: 'Stone',
+  rimed: 'Water',
+  thundering: 'Arcane',
+  granite: 'Nature',
   verdant: 'Nature',
   radiant: 'Light',
   umbral: 'Shadow',
   runed: 'Arcane',
-  psionic: 'Mind',
+  psionic: 'Spirit',
   haunted: 'Spirit',
-  tempered: 'Iron',
-  geared: 'Mech',
-  feral: 'Beast',
+  tempered: 'Steel',
+  geared: 'Steel',
+  feral: 'Nature',
 } as const;
 
 export type EnchantmentId = keyof typeof ENCHANTMENTS;

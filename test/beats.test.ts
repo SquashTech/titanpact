@@ -25,7 +25,7 @@ function hit(targetCombatantId: string, amount: number): DamageDealtEvent {
     moveId: 'ironFist',
     amount,
     category: 'physical',
-    moveType: 'Iron',
+    moveType: 'Steel',
     typeMult: 1,
     isCrit: false,
     variance: 1,
@@ -62,7 +62,7 @@ test('beats: a move is two taps — the declaration, then everything it did', ()
   assert.strictEqual(beats.length, 2);
   assert.deepStrictEqual(
     beats[0].bannerMove,
-    { moveId: 'ironFist', casterId: 'a1', enemy: false, targetIds: ['b1'], fx: { delivery: 'dash', type: 'Iron' } },
+    { moveId: 'ironFist', casterId: 'a1', enemy: false, targetIds: ['b1'], fx: { delivery: 'dash', type: 'Steel' } },
     'the declaration keeps its own beat, drawn as the move bar'
   );
   assert.strictEqual(beats[1].bannerFocus, '120 damage');

@@ -56,7 +56,7 @@ import { healCasterForEntry } from '../shared/healCaster';
 import { PlateButton } from '../shared/PlateButton';
 
 /** The fourteen draftable types, in chart order — the picker's rail. */
-const RAIL_TYPES: readonly TypeId[] = ['Fire', 'Water', 'Frost', 'Storm', 'Stone', 'Nature', 'Light', 'Shadow', 'Arcane', 'Mind', 'Spirit', 'Iron', 'Mech', 'Beast'];
+const RAIL_TYPES: readonly TypeId[] = ['Fire', 'Water', 'Arcane', 'Nature', 'Light', 'Shadow', 'Spirit', 'Steel'];
 
 type View =
   | { kind: 'teams' }

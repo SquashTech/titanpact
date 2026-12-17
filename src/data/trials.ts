@@ -31,7 +31,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'brimstone',
           pathId: 'brimstone-hexfume',
-          moveIds: ['hearthfire', 'forceOfNature', 'sparkFlash', 'enfeeble'],
+          moveIds: ['hearthfire', 'landslide', 'sparkFlash', 'enfeeble'],
           itemIds: ['staff.mythic', 'orb.mythic', 'tome.mythic'],
         },
         {
@@ -71,6 +71,7 @@ export const trials: Record<string, TrialDefinition> = {
   water: {
     id: 'water',
     type: 'Water',
+    uncovered: ['Nature'],
     name: 'The Long Tide',
     line: 'It mends faster than you can hurt it, and every mend sharpens the claw.',
     gameplan: 'Outlast: Selkie keeps Renew on the line and every tick of it gives Kappa Attack, Pincer and Riptide hold the Shields, and Leviathan floods Water Force into the kill.',
@@ -94,7 +95,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'leviathan',
           pathId: 'leviathan-deepfrost',
-          moveIds: ['deepsurge', 'maelstrom', 'avalanche', 'rainmaker'],
+          moveIds: ['deepsurge', 'maelstrom', 'thunderbolt', 'rainmaker'],
           itemIds: ['staff.mythic', 'orb.mythic', 'wand.mythic'],
         },
         {
@@ -121,7 +122,8 @@ export const trials: Record<string, TrialDefinition> = {
 
   frost: {
     id: 'frost',
-    type: 'Frost',
+    type: 'Water',
+    uncovered: ['Nature'],
     name: 'The White Hold',
     line: 'The ice thickens with every blow, and the cold comes off it.',
     gameplan: 'Every Defense raise is a weapon: Frost Wall, Spire Claw and Second Skin set off Floe’s Speed drain and Rime’s Freeze, and Flurry’s Frostbite takes a fifth of every Frozen foe each round.',
@@ -172,7 +174,8 @@ export const trials: Record<string, TrialDefinition> = {
 
   storm: {
     id: 'storm',
-    type: 'Storm',
+    type: 'Arcane',
+    uncovered: ['Steel'],
     name: 'The Front',
     line: 'By the time the thunder reaches you, the round is over.',
     gameplan: 'Move first every round: Squall’s Tailwind and Storm Surge carry the line past the foe, Kite’s Stormkite drags them back and its Outpace stacks Intelligence while both allies lead, and priority strikes close before the other side acts.',
@@ -223,7 +226,7 @@ export const trials: Record<string, TrialDefinition> = {
 
   stone: {
     id: 'stone',
-    type: 'Stone',
+    type: 'Nature',
     name: 'The Return',
     line: 'Every blow thrown at the mountain comes back down the mountain.',
     gameplan: 'Invite the hits and send them back: Provoke pulls every blow onto walls that harden with each one, and Stoneheart, Retribution and the Defense-swung blows return it all.',
@@ -247,7 +250,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'sentinel',
           pathId: 'sentinel-talonguard',
-          moveIds: ['roostGuard', 'provoke', 'bastion', 'iceShard'],
+          moveIds: ['roostGuard', 'provoke', 'livingWall', 'iceShard'],
           itemIds: ['shield.mythic', 'crest.mythic', 'plate.mythic'],
         },
         {
@@ -310,7 +313,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'tixwick',
           pathId: 'tixwick-thresher',
-          moveIds: ['guillotine', 'thornWhip', 'whirlingBlades', 'leafSlice'],
+          moveIds: ['guillotine', 'thornWhip', 'serratedSlice', 'leafSlice'],
           itemIds: ['sword.mythic', 'spear.mythic', 'boots.mythic'],
         },
         {
@@ -428,6 +431,7 @@ export const trials: Record<string, TrialDefinition> = {
   arcane: {
     id: 'arcane',
     type: 'Arcane',
+    uncovered: ['Steel'],
     name: 'The Wellspring Court',
     line: 'Every drop of mana in the room ends up in one mind.',
     gameplan: 'Win the mana war: Pixie, Glyph and Trove pour mana into Zenith, whose every gained point becomes twice as much Intelligence for Singularity, while Trove’s Hoard makes every foe’s move dearer.',
@@ -463,7 +467,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'thane',
           pathId: 'thane-stormbrand',
-          moveIds: ['runebreaker', 'stormLash', 'magicCloak', 'wardblade'],
+          moveIds: ['runebreaker', 'chainLightning', 'magicCloak', 'wardblade'],
           itemIds: ['sword.mythic', 'greataxe.mythic', 'boots.mythic'],
         },
         {
@@ -478,7 +482,7 @@ export const trials: Record<string, TrialDefinition> = {
 
   mind: {
     id: 'mind',
-    type: 'Mind',
+    type: 'Spirit',
     name: 'The Unravelling',
     line: 'Nothing is taken from you all at once. It is only taken.',
     gameplan: 'Strip every stat the foes have — Trance’s Lullaby, Drift’s Nettle, Disorient, Hollowing — and cash it in with Brain Flay at double power, while every Wisdom lost feeds Reverie’s Mind Shatter.',
@@ -508,7 +512,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'drift',
           pathId: 'drift-iceJelly',
-          moveIds: ['stingingBloom', 'inkCloud', 'brainFlay', 'permafrost'],
+          moveIds: ['stingingBloom', 'inkCloud', 'brainFlay', 'blindingSnow'],
           itemIds: ['staff.mythic', 'robe.mythic', 'ring.mythic'],
         },
         {
@@ -530,6 +534,7 @@ export const trials: Record<string, TrialDefinition> = {
   spirit: {
     id: 'spirit',
     type: 'Spirit',
+    uncovered: ['Arcane'],
     name: 'The Bound Choir',
     line: 'Strike one of them and both answer for it.',
     gameplan: 'Haunt both foes from Dread’s first step onto the field, then every blow to one echoes into the other while Nightmare takes a fifth of each Haunted foe’s health a round and Séance lands double.',
@@ -565,7 +570,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'totem',
           pathId: 'totem-spiritAnimal',
-          moveIds: ['ancestorsRise', 'animalSpirit', 'torment', 'bastion'],
+          moveIds: ['ancestorsRise', 'landslide', 'torment', 'bastion'],
           itemIds: ['robe.mythic', 'crest.mythic', 'ring.mythic'],
         },
         {
@@ -580,7 +585,7 @@ export const trials: Record<string, TrialDefinition> = {
 
   iron: {
     id: 'iron',
-    type: 'Iron',
+    type: 'Steel',
     name: 'The Charged Line',
     line: 'Ferra charges the field. Every blade on the line answers it.',
     gameplan: 'Ferra leaves both foes Conducting on entry and on every Arcane hit; the line swings Metallic Blade free while a foe carries it, and Ronin cuts in whatever form the round gives, behind Warden’s Shields.',
@@ -633,7 +638,7 @@ export const trials: Record<string, TrialDefinition> = {
 
   mech: {
     id: 'mech',
-    type: 'Mech',
+    type: 'Steel',
     name: 'The Wound Spring',
     line: 'Nothing here is at full strength yet. Give it time and it will be.',
     gameplan: 'Wind up and outlast: every machine grows while the fight runs — Bellows each round, Rex each hit taken, Abacus each enemy swing, Clockwork Burning itself into Attack, Overwind each cast — while Patch mends whoever stands beside it.',
@@ -688,7 +693,8 @@ export const trials: Record<string, TrialDefinition> = {
 
   beast: {
     id: 'beast',
-    type: 'Beast',
+    type: 'Nature',
+    uncovered: ['Fire'],
     name: 'The Blood Trail',
     line: 'Once it bleeds, the pack has already decided.',
     gameplan: 'Open a Bleed on a foe and feed on it — Vex drinks every tick, Fang’s Bloodthirsty runs while one bleeds, Maul and Eviscerate hit double — behind Mellow’s Shields and Coil’s Dazes.',

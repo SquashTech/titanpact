@@ -286,7 +286,7 @@ test('hunger and ghostlight: out of the box — Lucius drains a fifth of a Mind 
   const revenant = r2.state.combatants.a1;
   assert.deepStrictEqual(collectPassiveDamageModifiers(revenant, moves.wisp, passives, haunted), [{ source: 'ghostlight', amount: 0.25 }]);
   assert.deepStrictEqual(collectPassiveDamageModifiers(revenant, moves.wisp, passives, r2.state.combatants.b2), [], 'an unhaunted foe takes no bonus');
-  assert.deepStrictEqual(collectPassiveDamageModifiers(revenant, moves.psiBolt, passives, haunted), [], 'only a Spirit move');
+  assert.deepStrictEqual(collectPassiveDamageModifiers(revenant, moves.magicBolt, passives, haunted), [], 'only a Spirit move');
 });
 
 test('maxFiresPerFight: Iron Hide banks Iron Force on the first three hits taken and never a fourth', () => {
@@ -298,7 +298,7 @@ test('maxFiresPerFight: Iron Hide banks Iron Force on the first three hits taken
     assert.ok(r.events.some((e) => e.type === 'DamageDealt' && e.targetCombatantId === 'a1'), 'the hit landed');
     state = r.state;
   }
-  assert.strictEqual(statusMagnitude(state.combatants.a1, 'IronForce'), 30);
+  assert.strictEqual(statusMagnitude(state.combatants.a1, 'SteelForce'), 30);
   assert.strictEqual(state.combatants.a1.passives.ironHide.firesThisFight, 3);
 });
 

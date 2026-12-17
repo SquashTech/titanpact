@@ -83,11 +83,11 @@ export const frostPathPassives: Record<string, PassiveDefinition> = {
   wintersWeight: {
     id: 'wintersWeight',
     name: "Winter's Weight",
-    description: 'Gains Frost Force 10.',
+    description: 'Gains Water Force 10.',
     reactive: {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'FrostForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'WaterForce', magnitude: 10 },
     },
   },
   // Tusk's Matriarch.

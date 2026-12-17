@@ -42,10 +42,10 @@ function finaleState(): CombatState {
 
 test('lastPage: a line a broken seal, in chapter order, typed by the Guardian beaten there', () => {
   const lines = inkLinesFor(SEALS, enemies, (id) => locations[id]?.name);
-  assert.deepStrictEqual(lines.map((l) => l.type), ['Beast', 'Fire', 'Spirit']);
+  assert.deepStrictEqual(lines.map((l) => l.type), ['Nature', 'Fire', 'Spirit']);
   assert.deepStrictEqual(lines.map((l) => l.label), [locations.wildsEdge.name, locations.moltenFoundry.name, locations.necropolis.name]);
-  assert.strictEqual(lines[0].fieldEffectId, 'bloodMoon');
-  assert.strictEqual(lines[2].fieldEffectId, undefined, 'Spirit has no field');
+  assert.strictEqual(lines[0].fieldEffectId, 'verdantEarth');
+  assert.strictEqual(lines[2].fieldEffectId, 'stasisBubble');
   for (const id of Object.values(LINE_FIELDS)) assert.ok(fieldEffects[id!], `${id} is not a field`);
 });
 
@@ -68,14 +68,14 @@ test('lastPage: rising, each Hand writes the first line — its type inks Inkwor
   const entered = resolvePassiveReactions(state, 1, [{ type: 'SwitchedIn', round: 1, side: 'B', slot: 0, outCombatantId: null, inCombatantId: left }], allCombatants, {}, passives, fieldEffects, moves);
   const written = entered.events.filter((e) => e.type === 'LineWritten');
   assert.strictEqual(written.length, 1);
-  assert.strictEqual(entered.state.combatants[left].inkType, 'Beast');
-  assert.deepStrictEqual(effectiveTypes(titanEyes[LEFT_EYE_ID], entered.state.combatants[left]), ['Ink', 'Beast'], 'the line is his second type, so its weaknesses are his');
-  assert.strictEqual(entered.state.activeFieldEffect?.fieldEffectId, 'bloodMoon');
+  assert.strictEqual(entered.state.combatants[left].inkType, 'Nature');
+  assert.deepStrictEqual(effectiveTypes(titanEyes[LEFT_EYE_ID], entered.state.combatants[left]), ['Ink', 'Nature'], 'the line is his second type, so its weaknesses are his');
+  assert.strictEqual(entered.state.activeFieldEffect?.fieldEffectId, 'verdantEarth');
   const kit = kitForRound(entered.state, left, titanEyes[LEFT_EYE_ID].moveIds, moves, passives);
   const faces = kit.filter((id) => !titanEyes[LEFT_EYE_ID].moveIds.includes(id));
   assert.strictEqual(faces.length, 2, 'two faces of the ink a round');
   for (const id of faces) {
-    assert.strictEqual(moves[id].type, 'Beast');
+    assert.strictEqual(moves[id].type, 'Nature');
     assert.strictEqual(moves[id].kind, 'damage');
     assert.ok(moves[id].tier === 'mid' || moves[id].tier === 'late', `${id} is ${moves[id].tier}`);
   }
@@ -87,7 +87,7 @@ test('lastPage: the next line comes every third round, round and round the chapt
   const right = state.active.B[1]!;
   const write = (s: CombatState, round: number) =>
     resolvePassiveReactions(s, round, [{ type: 'SwitchedIn', round, side: 'B', slot: 1, outCombatantId: null, inCombatantId: right }], allCombatants, {}, passives, fieldEffects, moves).state;
-  for (const [round, type] of [[1, 'Beast'], [2, 'Fire'], [3, 'Spirit'], [4, 'Beast']] as const) {
+  for (const [round, type] of [[1, 'Nature'], [2, 'Fire'], [3, 'Spirit'], [4, 'Nature']] as const) {
     state = write(state, round);
     assert.strictEqual(state.combatants[right].inkType, type);
     assert.deepStrictEqual(state.combatants[right].grantedTypes, [type], "each line replaces the last, never stacks");

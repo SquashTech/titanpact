@@ -29,10 +29,7 @@ export const SPAWN_KIT_SIZE: Record<SpawnTier, number> = { early: 3, mid: 4, lat
 export const EARLY_STAT_SPREAD = 1.3;
 
 /** Every type that spawns. Ink is the Inkmaster's alone. */
-export const SPAWN_TYPES: readonly TypeId[] = [
-  'Fire', 'Water', 'Frost', 'Storm', 'Stone', 'Nature', 'Light',
-  'Shadow', 'Arcane', 'Mind', 'Spirit', 'Iron', 'Mech', 'Beast',
-];
+export const SPAWN_TYPES: readonly TypeId[] = ['Fire', 'Water', 'Arcane', 'Nature', 'Light', 'Shadow', 'Spirit', 'Steel'];
 
 export interface TitanspawnDefinition extends HeroDefinition {
   types: readonly [TypeId];
@@ -80,17 +77,17 @@ export const titanspawnLines: readonly TitanspawnLine[] = [
     [['splash', 'tideGuard', 'rainfall'], ['torrent', 'crest', 'deluge', 'oasis'], ['tsunami', 'maelstrom', 'seawall', 'waveShred']],
     { hp: 'B', attack: 'E', defense: 'C', intelligence: 'B', wisdom: 'A', speed: 'S', manaPool: 'A' }),
 
-  line('Frost', 'hp', ['Sleetling', 'Hoarfang', 'Frostheave'],
+  line('Water', 'hp', ['Sleetling', 'Hoarfang', 'Frostheave'],
     [st(76, 30, 32, 36, 32, 32, 40, 10), st(170, 55, 60, 85, 55, 60, 60, 12), st(360, 60, 100, 120, 80, 60, 90, 15)],
     [['rimeCoat', 'deepChill', 'snowBlast'], ['iceShell', 'glaciate', 'blindingSnow', 'frigidAir'], ['avalanche', 'absoluteZero', 'iceShatter', 'frostWall']],
     { hp: 'S', attack: 'F', defense: 'B', intelligence: 'S', wisdom: 'B', speed: 'C', manaPool: 'A' }),
 
-  line('Storm', 'speed', ['Arcling', 'Voltail', 'Stormfront'],
+  line('Arcane', 'speed', ['Arcling', 'Voltail', 'Stormfront'],
     [st(60, 30, 30, 36, 36, 38, 40, 10), st(110, 50, 50, 85, 60, 100, 60, 12), st(180, 60, 70, 130, 90, 160, 90, 15)],
     [['jolt', 'zap', 'charge'], ['chainLightning', 'stunningBolt', 'ionize', 'stormLash'], ['thunderbolt', 'ionCascade', 'overcharge', 'stormSurge']],
     { hp: 'C', attack: 'E', defense: 'C', intelligence: 'S', wisdom: 'B', speed: 'S', manaPool: 'A' }),
 
-  line('Stone', 'defense', ['Pebbling', 'Slabback', 'Monolith'],
+  line('Nature', 'defense', ['Pebbling', 'Slabback', 'Monolith'],
     [st(72, 32, 38, 30, 32, 32, 40, 10), st(180, 60, 100, 30, 65, 55, 55, 12), st(300, 90, 160, 40, 90, 70, 80, 15)],
     [['rockToss', 'provoke', 'digIn'], ['faultLine', 'bodyBlow', 'bastion', 'bodyguard'], ['boulderSlam', 'bodyCrush', 'rampart', 'stoneheart']],
     { hp: 'S', attack: 'B', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'C', manaPool: 'B' }),
@@ -115,7 +112,7 @@ export const titanspawnLines: readonly TitanspawnLine[] = [
     [['resonantBolt', 'manaFont', 'manaTap'], ['arcaneBlast', 'overload', 'magicCloak', 'empower'], ['singularity', 'cataclysm', 'conduit', 'arcaneOverflow']],
     { hp: 'C', attack: 'F', defense: 'C', intelligence: 'S', wisdom: 'A', speed: 'A', manaPool: 'S' }),
 
-  line('Mind', 'wisdom', ['Whimling', 'Mesmerid', 'Cerebra'],
+  line('Spirit', 'wisdom', ['Whimling', 'Mesmerid', 'Cerebra'],
     [st(64, 30, 30, 38, 36, 34, 40, 10), st(130, 40, 55, 85, 90, 65, 60, 12), st(220, 40, 80, 130, 150, 90, 90, 15)],
     [['psiBolt', 'distort', 'brainWard'], ['psyshock', 'disorient', 'hindsight', 'stasis'], ['mindShatter', 'psionicWave', 'breakWill', 'brainFlay']],
     { hp: 'B', attack: 'F', defense: 'C', intelligence: 'S', wisdom: 'S', speed: 'B', manaPool: 'A' }),
@@ -125,18 +122,18 @@ export const titanspawnLines: readonly TitanspawnLine[] = [
     [['wisp', 'spite', 'torment'], ['soulRend', 'poltergeist', 'flicker', 'vengeance'], ['banish', 'lastRites', 'ascendant', 'seance']],
     { hp: 'S', attack: 'F', defense: 'C', intelligence: 'S', wisdom: 'B', speed: 'B', manaPool: 'A' }),
 
-  line('Iron', 'attack', ['Rivetling', 'Ingot', 'Siegework'],
+  line('Steel', 'attack', ['Rivetling', 'Ingot', 'Siegework'],
     [st(68, 38, 36, 30, 30, 32, 40, 10), st(140, 95, 95, 30, 50, 60, 55, 12), st(240, 150, 140, 30, 80, 80, 80, 15)],
     [['ironFist', 'heavyBlow', 'ironSkin'], ['serratedSlice', 'rendArmor', 'momentumSwing', 'shieldBash'], ['onslaught', 'juggernaut', 'swingingChain', 'conjuredSword']],
     { hp: 'A', attack: 'S', defense: 'S', intelligence: 'F', wisdom: 'C', speed: 'C', manaPool: 'A' }),
 
   // The spike is MP Regen — outside the combat total, and the one stat no hero grows.
-  line('Mech', 'mpRegen', ['Cogling', 'Gearhound', 'Dynamo'],
+  line('Steel', 'mpRegen', ['Cogling', 'Gearhound', 'Dynamo'],
     [st(64, 36, 32, 36, 30, 34, 40, 12), st(130, 80, 60, 80, 50, 65, 60, 16), st(220, 120, 100, 120, 80, 70, 120, 30)],
     [['cogBop', 'backfire', 'overclock'], ['cogSlam', 'overheat', 'shockCoil', 'juryRig'], ['meltdown', 'jackpot', 'overdrive', 'salvo']],
     { hp: 'B', attack: 'A', defense: 'B', intelligence: 'A', wisdom: 'D', speed: 'C', manaPool: 'A' }),
 
-  line('Beast', 'hp', ['Cubling', 'Ravager', 'Behemoth'],
+  line('Nature', 'hp', ['Cubling', 'Ravager', 'Behemoth'],
     [st(76, 36, 32, 30, 30, 34, 40, 10), st(170, 95, 55, 30, 55, 80, 55, 12), st(380, 140, 100, 30, 60, 80, 80, 15)],
     [['claw', 'venomBite', 'gash'], ['lacerate', 'maul', 'thrash', 'bloodTrail'], ['eviscerate', 'apexPredator', 'animalSpirit', 'rendingLeap']],
     { hp: 'S', attack: 'S', defense: 'B', intelligence: 'F', wisdom: 'C', speed: 'A', manaPool: 'B' }),

@@ -1,6 +1,7 @@
 // Nature's authored movepool: conditionalPower.requiresUserStatus and detonatesStatus. Mechanics, not numbers.
 
 import { firstStatusApplication, statusApplicationsOf } from '../src/engine/content';
+import { inLegacySlate } from './legacySlates';
 import * as assert from 'assert';
 import { test } from './harness';
 import { createFightState, withFullPools } from './fixtures';
@@ -78,11 +79,11 @@ test('nature: Seed Shot doubles off the USER carrying Renew, not the target', ()
 });
 
 test('nature: the user-side multiplier is a BasePower-stage term, not a damage modifier', () => {
-  const doubled = calcDamage(moves.branchSlam, 1, ['Nature'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 2);
+  const doubled = calcDamage(moves.branchSlam, 1, ['Nature'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 2);
   assert.strictEqual(doubled.basePowerMultiplier, 2, 'the multiplier rides the BasePower input');
   assert.strictEqual(doubled.multiplierTerm, 1, 'and never becomes a multiplier on the finished hit');
 
-  const plain = calcDamage(moves.branchSlam, 1, ['Nature'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 1);
+  const plain = calcDamage(moves.branchSlam, 1, ['Nature'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 1);
   assert.strictEqual(doubled.damage, plain.damage * 2, 'BasePower is linear, so ×2 BasePower is ×2 damage');
 });
 
@@ -228,7 +229,7 @@ test('nature: detonatesStatus is gated on the timer SHAPE, not on a status id', 
 
 test('nature: no Nature move applies, gates on, or detonates a status the catalog does not define', () => {
   for (const move of Object.values(moves)) {
-    if (move.type !== 'Nature' || (signatureMoves[move.id] || itemMoves[move.id])) continue;
+    if (!inLegacySlate('Nature', move.id) || (signatureMoves[move.id] || itemMoves[move.id])) continue;
     for (const app of statusApplicationsOf(move)) {
       assert.ok(statuses[app.statusId], `${move.id} applies unknown status ${app.statusId}`);
     }
@@ -250,7 +251,7 @@ test("nature: Ivy Spike is the slate's one bracket play — every other Nature m
   // The slate authored no priority column until the 2026-09-19 pass gave Ivy Spike +1: a low thorn
   // that lands its −10 Attack BEFORE the swing it is meant to soften. A second row is a decision.
   for (const move of Object.values(moves)) {
-    if (move.type !== 'Nature' || (signatureMoves[move.id] || itemMoves[move.id])) continue;
+    if (!inLegacySlate('Nature', move.id) || (signatureMoves[move.id] || itemMoves[move.id])) continue;
     assert.strictEqual(move.priority, move.id === 'ivySpike' ? 1 : 0, `${move.id} has an unexpected priority bracket`);
   }
 });

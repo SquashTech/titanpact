@@ -10,7 +10,7 @@ export const APPRENTICE_NAME = 'Quill';
 export const APPRENTICE_ROSTER_ID = 'apprentice';
 export const APPRENTICE_SIGNATURE_ID = 'quillstroke';
 
-/** Every type it can be written in: the mortal fourteen. */
+/** Every element it can be written in: all but Ink. */
 export const APPRENTICE_TYPES: readonly TypeId[] = TYPES.filter((type) => type !== 'Ink');
 
 export const apprenticeMoves: Record<string, MoveDefinition> = {

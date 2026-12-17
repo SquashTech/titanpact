@@ -16,12 +16,12 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   storedCharge: {
     id: 'storedCharge',
     name: 'Stored Charge',
-    description: "At the start of each round, if this hero's Mana is full, it gains Storm Force 10. Up to 3 times a fight.",
+    description: "At the start of each round, if this hero's Mana is full, it gains Arcane Force 10. Up to 3 times a fight.",
     reactive: {
       hook: 'RoundStarted',
       condition: { relativeTo: 'self', ownerManaFull: true },
       maxFiresPerFight: 3,
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'StormForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'ArcaneForce', magnitude: 10 },
     },
   },
   // Skyshear's Rimewing: the Freeze lands on the hero whose mark was just cashed.
@@ -105,11 +105,11 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   flywheel: {
     id: 'flywheel',
     name: 'Flywheel',
-    description: 'When this hero looses an Arrow, it gains Mech Force 10.',
+    description: 'When this hero looses an Arrow, it gains Steel Force 10.',
     reactive: {
       hook: 'MoveUsed',
       condition: { relativeTo: 'self', moveTag: 'arrow' },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'MechForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'SteelForce', magnitude: 10 },
     },
   },
   // Tempest's Lightning Rod: the mark comes back, so Metallic Blade stays free and Live Wire keeps firing.

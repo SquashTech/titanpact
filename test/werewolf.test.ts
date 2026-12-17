@@ -59,8 +59,8 @@ test('werewolf: a hero already at the pip Turns on the bite — pure Beast, Lace
   const run = applyCurse(seed('cinderKnight', heroes.cinderKnight.moveIds, 6), 'cinderKnight', 'werewolf');
   const entry = run.roster[0];
   assert.ok(entry.curseTurned);
-  assert.deepStrictEqual(rosterEntryTypes(heroes.cinderKnight, entry), ['Beast']);
-  assert.deepStrictEqual(rosterEntryTypes(heroes.cinderKnight, { ...entry, evolutionTypeGraft: 'Iron' }), ['Beast'], 'a graft is suppressed');
+  assert.deepStrictEqual(rosterEntryTypes(heroes.cinderKnight, entry), ['Nature']);
+  assert.deepStrictEqual(rosterEntryTypes(heroes.cinderKnight, { ...entry, evolutionTypeGraft: 'Steel' }), ['Nature'], 'a graft is suppressed');
   assert.ok(entry.unlockedMoveIds.includes('lacerate'));
   assert.deepStrictEqual(innatePassiveIdsFor(heroes.cinderKnight, entry), ['lycanthrope']);
   assert.deepStrictEqual(innatePassiveIdsFor(heroes.cinderKnight, { ...entry, copies: COPIES_FOR_MASTERY }), ['lycanthropeMastered']);
@@ -74,7 +74,7 @@ test("werewolf: the Turned body replaces the hero's base line with the 650, leve
     run = { ...run, roster: [{ ...run.roster[0], growthStatGrants: { attack: 7 }, gems: Array.from({ length: WOLF.turnAt }, () => ({ stat: 'hp' as const, points: 5 })) }] };
     const state = buildCombatState(1, heroes, equipment, [{ side: 'A', squad: { activeIds: [heroId, null], benchIds: [] }, roster: run.roster }], passives);
     const combatant = Object.values(state.combatants)[0];
-    assert.deepStrictEqual(effectiveTypes(heroes[heroId], combatant), ['Beast']);
+    assert.deepStrictEqual(effectiveTypes(heroes[heroId], combatant), ['Nature']);
     assert.strictEqual(getEffectiveStat(heroes[heroId], combatant, 'attack'), WOLF.baseStats.attack + 7, `${heroId}: the growth it rolled stays`);
     assert.strictEqual(getEffectiveStat(heroes[heroId], combatant, 'speed'), WOLF.baseStats.speed);
   }

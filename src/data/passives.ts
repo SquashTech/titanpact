@@ -413,18 +413,12 @@ export const TYPE_DAMAGE_BONUS = 0.2;
 const TYPE_PASSIVE_NAMES: Partial<Record<TitanpactType, { id: string; name: string }>> = {
   Fire: { id: 'emberheart', name: 'Emberheart' },
   Water: { id: 'deepcurrent', name: 'Deepcurrent' },
-  Frost: { id: 'frostbrand', name: 'Frostbrand' },
-  Storm: { id: 'stormcallersFocus', name: "Stormcaller's Focus" },
-  Stone: { id: 'stonebreaker', name: 'Stonebreaker' },
   Nature: { id: 'greenwrath', name: 'Greenwrath' },
   Light: { id: 'radiantZeal', name: 'Radiant Zeal' },
   Shadow: { id: 'shadowfang', name: 'Shadowfang' },
   Arcane: { id: 'runebrand', name: 'Runebrand' },
-  Mind: { id: 'psionicEdge', name: 'Psionic Edge' },
   Spirit: { id: 'soulbrand', name: 'Soulbrand' },
-  Iron: { id: 'forgebrand', name: 'Forgebrand' },
-  Mech: { id: 'overdrive', name: 'Overdrive' },
-  Beast: { id: 'feralInstinct', name: 'Feral Instinct' },
+  Steel: { id: 'forgebrand', name: 'Forgebrand' },
 };
 
 const typeDamagePassives: Record<string, PassiveDefinition> = Object.fromEntries(
@@ -482,9 +476,9 @@ const fieldHeraldPassives: Record<string, PassiveDefinition> = Object.fromEntrie
   ])
 );
 
-/** Flavour type -> the Herald of the field it colours, for the roster filter in `src/run/boons.ts`. */
-export const fieldHeraldPassiveFor: Partial<Record<TitanpactType, string>> = Object.fromEntries(
-  Object.entries(FIELD_HERALD_NAMES).map(([fieldEffectId, { id }]) => [fieldEffects[fieldEffectId].flavorType, id])
+/** Field -> its Herald; `src/run/boons.ts` offers it while a roster hero fields the field's flavour type. */
+export const fieldHeraldPassiveFor: Record<string, string> = Object.fromEntries(
+  Object.entries(FIELD_HERALD_NAMES).map(([fieldEffectId, { id }]) => [fieldEffectId, id])
 );
 
 // --- Retired from Evolution paths (docs/evolution-classes.md), kept for a later granter ---
@@ -1241,7 +1235,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
     description: 'Gains Shield 10.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Stone' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 10 },
     },
   },
@@ -1324,7 +1318,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
     // The vampire's verb, a drain — and Sanguine (its Evolution) feeds off the Bleeds it goes on to open.
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Mind' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Spirit' } },
       effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount', multiplier: 0.2 } },
     },
   },
@@ -1679,12 +1673,12 @@ const innatePassives: Record<string, PassiveDefinition> = {
   silentWings: {
     id: 'silentWings',
     name: 'Silent Wings',
-    description: 'When this hero Freezes an enemy, it gains Frost Force 10. Up to 3 times a fight.',
+    description: 'When this hero Freezes an enemy, it gains Water Force 10. Up to 3 times a fight.',
     reactive: {
       maxFiresPerFight: 3,
       hook: 'StatusApplied',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Freeze' } },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'FrostForce', magnitude: 10 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'WaterForce', magnitude: 10 },
     },
   },
   unfurl: {
@@ -1724,7 +1718,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
     description: 'Target loses DEF ▼.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Stone' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
       effect: { kind: 'statDelta', target: 'triggerTarget', stat: 'defense', stages: -1 },
     },
   },
@@ -2101,7 +2095,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
     description: 'Gains Shield 30.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Stone' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 30 },
     },
   },
@@ -2226,7 +2220,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
     description: 'Heals for 50% of the damage dealt.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Mind' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Spirit' } },
       effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount', multiplier: 0.5 } },
     },
   },
@@ -2602,12 +2596,12 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   moonlessGlide: {
     id: 'moonlessGlide',
     name: 'Silent Wings+',
-    description: 'When this hero Freezes an enemy, it gains Frost Force 20. Up to 3 times a fight.',
+    description: 'When this hero Freezes an enemy, it gains Water Force 20. Up to 3 times a fight.',
     reactive: {
       maxFiresPerFight: 3,
       hook: 'StatusApplied',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Freeze' } },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'FrostForce', magnitude: 20 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'WaterForce', magnitude: 20 },
     },
   },
   fullBloom: {
@@ -2648,7 +2642,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
     description: 'Target loses DEF ▼▼.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Stone' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
       effect: { kind: 'statDelta', target: 'triggerTarget', stat: 'defense', stages: -2 },
     },
   },

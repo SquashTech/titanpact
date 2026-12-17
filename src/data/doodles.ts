@@ -32,25 +32,25 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'B', manaPool: 'A' },
   },
   {
-    id: 'rivetWarden', name: 'Rivet Warden', type: 'Iron', role: 'bodyguard', passiveIds: ['rivet'],
+    id: 'rivetWarden', name: 'Rivet Warden', type: 'Steel', role: 'bodyguard', passiveIds: ['rivet'],
     stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
     moveIds: tiers(['provoke', 'ironSkin', 'ironFist'], ['provoke', 'ironSkin', 'shieldBash', 'heavyBlow'], ['provoke', 'ironSkin', 'shieldBash', 'momentumSwing']),
     growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
   },
   {
-    id: 'boilerpop', name: 'Boilerpop', type: 'Mech', role: 'popper', passiveIds: ['fuse'],
+    id: 'boilerpop', name: 'Boilerpop', type: 'Steel', role: 'popper', passiveIds: ['fuse'],
     stats: tiers(st(50, 38, 25, 42, 25, 45, 50, 10), st(110, 80, 50, 90, 50, 75, 70, 12), st(170, 120, 80, 135, 80, 100, 100, 15)),
     moveIds: tiers(['backfire', 'cogBop'], ['overheat', 'cogSlam'], ['meltdown', 'cogSlam']),
     growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
   },
   {
-    id: 'tinker', name: 'Tinker', type: 'Mech', role: 'mender', passiveIds: ['upkeep'],
+    id: 'tinker', name: 'Tinker', type: 'Steel', role: 'mender', passiveIds: ['upkeep'],
     stats: tiers(st(44, 28, 24, 30, 58, 38, 60, 12), st(100, 50, 50, 60, 130, 60, 90, 14), st(150, 70, 80, 90, 200, 85, 120, 16)),
     moveIds: tiers(['kickstart', 'cogBop', 'overclock'], ['kickstart', 'juryRig', 'cogBop'], ['kickstart', 'juryRig', 'cogSlam']),
     growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
   },
   {
-    id: 'anvil', name: 'Anvil', type: 'Iron', role: 'swelling', passiveIds: ['temper'],
+    id: 'anvil', name: 'Anvil', type: 'Steel', role: 'swelling', passiveIds: ['temper'],
     stats: tiers(st(76, 38, 45, 20, 32, 27, 50, 10), st(170, 85, 95, 20, 65, 50, 70, 12), st(260, 125, 140, 20, 100, 85, 100, 15)),
     moveIds: tiers(['heavyBlow', 'ironFist', 'ironSkin'], ['rendArmor', 'momentumSwing', 'ironSkin'], ['onslaught', 'momentumSwing', 'ironSkin']),
     growthGrades: { hp: 'A', attack: 'S', defense: 'S', intelligence: 'F', wisdom: 'B', speed: 'C', manaPool: 'B' },
@@ -70,7 +70,7 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
   },
   {
-    id: 'burrfox', name: 'Burrfox', type: 'Beast', role: 'hexer', passiveIds: ['barbed'],
+    id: 'burrfox', name: 'Burrfox', type: 'Nature', role: 'hexer', passiveIds: ['barbed'],
     stats: tiers(st(50, 40, 25, 20, 30, 60, 50, 10), st(110, 85, 50, 20, 70, 120, 70, 12), st(170, 130, 80, 20, 105, 180, 100, 15)),
     moveIds: tiers(['toxicSpores', 'claw', 'pounce'], ['toxicSpores', 'lacerate', 'pounce'], ['rootbind', 'rendingLeap', 'lacerate']),
     growthGrades: { hp: 'C', attack: 'A', defense: 'B', intelligence: 'F', wisdom: 'A', speed: 'S', manaPool: 'A' },
@@ -96,7 +96,7 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'B', manaPool: 'A' },
   },
   {
-    id: 'staticrab', name: 'Staticrab', type: 'Storm', role: 'hexer', passiveIds: ['static'],
+    id: 'staticrab', name: 'Staticrab', type: 'Arcane', role: 'hexer', passiveIds: ['static'],
     stats: tiers(st(50, 20, 25, 40, 30, 60, 50, 10), st(110, 20, 50, 85, 70, 120, 70, 12), st(170, 20, 80, 130, 105, 180, 100, 15)),
     moveIds: tiers(['risingStatic', 'jolt', 'zap'], ['risingStatic', 'ionize', 'electricBurst'], ['risingStatic', 'ionCascade', 'thunderbolt']),
     growthGrades: { hp: 'C', attack: 'F', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'S', manaPool: 'A' },
@@ -108,13 +108,13 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
   },
   {
-    id: 'cairnguard', name: 'Cairnguard', type: 'Stone', role: 'bodyguard', passiveIds: ['rivet'],
+    id: 'cairnguard', name: 'Cairnguard', type: 'Nature', role: 'bodyguard', passiveIds: ['rivet'],
     stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
     moveIds: tiers(['provoke', 'digIn', 'mudBall'], ['bodyguard', 'digIn', 'bodyBlow'], ['bodyguard', 'rampart', 'bodyCrush']),
     growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
   },
   {
-    id: 'sandkeep', name: 'Sandkeep', type: 'Stone', role: 'swelling', passiveIds: ['sediment'],
+    id: 'sandkeep', name: 'Sandkeep', type: 'Nature', role: 'swelling', passiveIds: ['sediment'],
     stats: tiers(st(76, 38, 45, 20, 32, 27, 50, 10), st(170, 85, 95, 20, 65, 50, 70, 12), st(260, 125, 140, 20, 100, 85, 100, 15)),
     moveIds: tiers(['mudBall', 'rockToss', 'digIn'], ['bodyBlow', 'spireClaw', 'bastion'], ['bodyCrush', 'spireClaw', 'rampart']),
     growthGrades: { hp: 'A', attack: 'S', defense: 'S', intelligence: 'F', wisdom: 'B', speed: 'C', manaPool: 'B' },
@@ -134,7 +134,7 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'C', attack: 'F', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'S', manaPool: 'A' },
   },
   {
-    id: 'hushowl', name: 'Hushowl', type: 'Mind', role: 'mender', passiveIds: ['upkeep'],
+    id: 'hushowl', name: 'Hushowl', type: 'Spirit', role: 'mender', passiveIds: ['upkeep'],
     stats: tiers(st(44, 28, 24, 30, 58, 38, 60, 12), st(100, 50, 50, 60, 130, 60, 90, 14), st(150, 70, 80, 90, 200, 85, 120, 16)),
     moveIds: tiers(['dopamine', 'brainWard', 'psiBolt'], ['dopamine', 'mentalFortress', 'mindLeech'], ['dopamine', 'mentalFortress', 'mindShatter']),
     growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },

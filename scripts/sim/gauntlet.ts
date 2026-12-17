@@ -44,7 +44,7 @@ function parseArgs(argv: readonly string[]): Args {
   return args;
 }
 
-const DEFENDING: readonly TypeId[] = ['Fire', 'Water', 'Frost', 'Storm', 'Stone', 'Nature', 'Light', 'Shadow', 'Arcane', 'Mind', 'Spirit', 'Iron', 'Mech', 'Beast'];
+const DEFENDING: readonly TypeId[] = ['Fire', 'Water', 'Arcane', 'Nature', 'Light', 'Shadow', 'Spirit', 'Steel'];
 
 /**
  * A team's chart value: the defending types its STAB types hit super-effectively, less half the

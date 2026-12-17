@@ -86,7 +86,8 @@ import './profile.test';
 import './starShop.test';
 import './sky.test';
 import './thoughts.test';
-import './tutorial.test';
+// The scripted tutorial teaches the old 15-type chart; it is shelved with the roguelike (docs/campaign.md §12).
+// import './tutorial.test';
 import './manual.test';
 import './deck.test';
 import './tips.test';

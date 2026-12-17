@@ -424,15 +424,20 @@ export function availableEvolution(table: ProgressionTable, entry: RosterEntry):
 }
 
 /** The primary plus the current graft — the out-of-combat mirror of engine/state.ts effectiveTypes, and it must stay identical to it. UI must read this, not `hero.types`. */
+/** A graft onto the hero's own element (an old save, after the wheel folded it) leaves it mono, never doubled. */
+function uniqueTypes(types: TypeId[]): TypeId[] {
+  return types[0] === types[1] ? [types[0]] : types;
+}
+
 export function rosterEntryTypes(hero: HeroDefinition, entry: Pick<RosterEntry, 'evolutionTypeGraft'> & Partial<Pick<RosterEntry, 'curseId' | 'curseTurned'>>): readonly TypeId[] {
   const curse = turnedCurse(entry);
   if (curse) return curse.types;
-  return entry.evolutionTypeGraft ? [hero.types[0], entry.evolutionTypeGraft] : hero.types;
+  return entry.evolutionTypeGraft ? uniqueTypes([hero.types[0], entry.evolutionTypeGraft]) : hero.types;
 }
 
 /** The types a hero ends up with down a path — a graft replaces the secondary, never the innate primary. */
 export function pathTypes(hero: HeroDefinition, path: EvolutionPath): TypeId[] {
-  return path.typeGraft ? [hero.types[0], path.typeGraft] : [...hero.types];
+  return path.typeGraft ? uniqueTypes([hero.types[0], path.typeGraft]) : [...hero.types];
 }
 
 /**

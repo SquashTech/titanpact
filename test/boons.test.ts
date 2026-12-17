@@ -5,6 +5,7 @@ import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { passives, boonPassives, fieldHeraldPassiveFor, typeDamagePassiveFor, TYPE_DAMAGE_BONUS, TYPE_DAMAGE_PASSIVE_TYPES } from '../src/data/passives';
 import { progressionTable } from '../src/data/progression';
+import { fieldEffects } from '../src/data/fieldEffects';
 import { BOON_OFFER_COUNT, boonMoveCount, boonMoveType, boonPool, pickBoonOffers, rosterTypes } from '../src/run/boons';
 import { createRunState, createRosterEntry, addRosterEntry } from '../src/run/state';
 import { MAP_NODE_TYPES } from '../src/run/map';
@@ -79,9 +80,9 @@ test('boons: an empty roster is offered the generic pool and nothing else', () =
 test('boons: rosterTypes reads an Evolution type-graft, not just the authored types', () => {
   const fireHero = heroOfType('Fire');
   const base = entry(fireHero);
-  const grafted = { ...base, evolutionTypeGraft: 'Storm' as never };
+  const grafted = { ...base, evolutionTypeGraft: 'Arcane' as never };
   const types = rosterTypes([grafted], heroes);
-  assert.ok(types.has('Storm'), 'a grafted type is not reachable by a Boon');
+  assert.ok(types.has('Arcane'), 'a grafted type is not reachable by a Boon');
   assert.ok(types.has(heroes[fireHero].types[0]), 'the innate primary survived the graft');
 });
 
@@ -114,7 +115,7 @@ test('boons: boonMoveCount counts the moves a type Boon would actually fire on',
   assert.strictEqual(boonMoveCount(passives[typeDamagePassiveFor.Fire!], e, moves), expected);
   // The pool filter guarantees SOMEBODY fields the type; it cannot stop the player putting the
   // Boon on a hero who has no moves of it, which is what this readout is for.
-  assert.strictEqual(boonMoveCount(passives[typeDamagePassiveFor.Mech!], entry(heroOfType('Nature')), moves), 0);
+  assert.strictEqual(boonMoveCount(passives[typeDamagePassiveFor.Steel!], entry(heroOfType('Nature')), moves), 0);
   // A generic Boon fires for anybody, so there is no count to show.
   assert.strictEqual(boonMoveCount(passives.bloodthirst, e, moves), null);
 });
@@ -127,14 +128,15 @@ test('boons: the field Heralds are type-locked on the field\'s flavour type, off
   let run = createRunState();
   run = addRosterEntry(run, entry(heroOfType('Light')));
   const pool = new Set(boonPool(run.roster, heroes));
-  assert.ok(pool.has(fieldHeraldPassiveFor.Light!), 'a Light hero was not offered the Sanctuary Herald');
+  assert.ok(pool.has(fieldHeraldPassiveFor.sanctuary), 'a Light hero was not offered the Sanctuary Herald');
   const owned = rosterTypes(run.roster, heroes);
-  for (const [type, id] of Object.entries(fieldHeraldPassiveFor)) {
+  for (const [fieldEffectId, id] of Object.entries(fieldHeraldPassiveFor)) {
+    const type = fieldEffects[fieldEffectId].flavorType ?? '';
     if (owned.has(type)) continue;
     assert.ok(!pool.has(id!), `${type} Herald offered to a roster with no ${type} hero`);
   }
   // A Herald is not a move-count Boon: the fit readout has nothing to count, since any hero can carry the field.
-  assert.strictEqual(boonMoveType(passives[fieldHeraldPassiveFor.Light!]), null);
+  assert.strictEqual(boonMoveType(passives[fieldHeraldPassiveFor.sanctuary]), null);
 });
 
 test('boons: Whetstone and Fletching are offered only while somebody holds a Slice or an Arrow (docs/edge-and-aim.md)', () => {

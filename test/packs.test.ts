@@ -34,7 +34,7 @@ test('packs: a seat holds a role pack and a type pack the roster fields, the sam
       const themes = packSeatThemes(run, row, rosterHeroes);
       assert.deepStrictEqual(themes.map((t) => t.kind).sort(), ['role', 'type']);
       const type = themes.find((t) => t.kind === 'type');
-      assert.ok(type?.kind === 'type' && ['Iron', 'Fire'].includes(type.type), `seed ${seed}: ${JSON.stringify(type)}`);
+      assert.ok(type?.kind === 'type' && ['Steel', 'Fire'].includes(type.type), `seed ${seed}: ${JSON.stringify(type)}`);
       assert.deepStrictEqual(packSeatThemes(run, row, rosterHeroes), themes);
       const tiles = run.map!.rows[row].map((id) => packThemeOf(run, run.map!.nodes[id], rosterHeroes));
       assert.deepStrictEqual(tiles, themes);

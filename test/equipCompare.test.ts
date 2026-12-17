@@ -54,11 +54,11 @@ test('equipCompare: Elemental Force reads as a magnitude change, not a swap of t
 test('equipCompare: losing one Force and gaining another is two entries, loss first', () => {
   const changes = compareEquipment(
     item({ grantsStatusIds: [{ statusId: 'FireForce', magnitude: 5 }] }),
-    item({ grantsStatusIds: [{ statusId: 'FrostForce', magnitude: 5 }] })
+    item({ grantsStatusIds: [{ statusId: 'WaterForce', magnitude: 5 }] })
   );
   assert.deepStrictEqual(changes, [
     { kind: 'status', key: 'FireForce', from: 5, to: 0, delta: -5 },
-    { kind: 'status', key: 'FrostForce', from: 0, to: 5, delta: 5 },
+    { kind: 'status', key: 'WaterForce', from: 0, to: 5, delta: 5 },
   ]);
 });
 

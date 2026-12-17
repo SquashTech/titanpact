@@ -103,7 +103,7 @@ test('constructed: the entry is level 30, mastered, evolved, and holds exactly t
   assert.strictEqual(entry.mastery, MASTERY_CAP);
   assert.deepStrictEqual(innatePassiveIdsFor(heroes.cinderKnight, entry), heroes.cinderKnight.masteredPassiveIds);
   assert.deepStrictEqual(entry.chosenPathIds, ['cinderKnight-ironclad']);
-  assert.strictEqual(entry.evolutionTypeGraft, 'Iron');
+  assert.strictEqual(entry.evolutionTypeGraft, 'Steel');
   assert.deepStrictEqual(entry.evolutionPassiveGrants, []);
   assert.deepStrictEqual(entry.unlockedMoveIds, ['singe', 'setAlight', 'kindle']);
   assert.deepStrictEqual(entry.equipment, ['sword.mythic', 'plate.mythic']);
@@ -128,10 +128,14 @@ test('trials: every Trial is a ready team, legal with no gate', () => {
   for (const trial of TRIAL_LIST) assert.ok(isTeamReady(content, trial.team), `${trial.id}: ${teamProblems(content, trial.team).join('; ')}`);
 });
 
-test('trials: a Trial fields exactly its type’s six', () => {
+test('trials: a Trial fields six heroes of its element', () => {
   for (const trial of TRIAL_LIST) {
-    const six = Object.values(heroes).filter((h) => h.types[0] === trial.type).map((h) => h.id).sort();
-    assert.deepStrictEqual(trial.team.slots.map((s) => s.heroId).sort(), six, trial.id);
+    assert.strictEqual(trial.team.slots.length, 6, trial.id);
+    // The five heroes the wheel retyped by hand (docs/campaign.md §4) keep their old Trial seat until the Trials return.
+    const retyped = ['sentinel', 'lucius', 'coil', 'vex', 'kitsu'];
+    for (const slot of trial.team.slots) {
+      if (!retyped.includes(slot.heroId)) assert.strictEqual(heroes[slot.heroId].types[0], trial.type, `${trial.id}: ${slot.heroId}`);
+    }
   }
 });
 
@@ -169,7 +173,7 @@ test('trials: a Trial answers every type that hits it super-effectively', () => 
 test('builder: a new path keeps the moves its pool still holds and drops the old line', () => {
   const thunder = cinder({ pathId: 'cinderKnight-thunderblaze', moveIds: ['hammerbrand', 'stormLash', 'setAlight'] });
   assert.deepStrictEqual(withPath(content, thunder, 'cinderKnight-ironclad').moveIds, ['hammerbrand', 'setAlight']);
-  assert.deepStrictEqual(slotTypes(content, thunder), ['Fire', 'Storm']);
+  assert.deepStrictEqual(slotTypes(content, thunder), ['Fire', 'Arcane']);
 });
 
 test('builder: a move toggles, and a fifth is refused', () => {

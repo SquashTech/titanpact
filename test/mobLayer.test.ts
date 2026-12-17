@@ -12,14 +12,13 @@ import { generateSpawnEncounter } from '../src/run/enemyGen';
 import { mobEncounter } from '../src/run/spawn';
 import { isRecruitable } from '../src/run/recruitment';
 
-test('mobLayer: the five run Locations partition the fourteen spawning types, Wild\'s Edge takes all and the Threshold none', () => {
+test('mobLayer: the five run Locations cover every spawning element, Wild\'s Edge takes all and the Threshold none', () => {
   const seen = new Map<string, string>();
   for (const id of ITINERARY_POOL_IDS) {
     const { spawnTypes } = locations[id];
     assert.ok(spawnTypes && spawnTypes.length >= 2, `${id} fields fewer than two lines`);
     for (const type of spawnTypes) {
       assert.ok(SPAWN_TYPES.includes(type), `${id} fields ${type}, which never spawns`);
-      assert.ok(!seen.has(type), `${type} spawns at both ${seen.get(type)} and ${id}`);
       seen.set(type, id);
     }
   }
@@ -27,12 +26,12 @@ test('mobLayer: the five run Locations partition the fourteen spawning types, Wi
   assert.strictEqual(locations[ACT_ONE_LOCATION_ID].spawnTypes, null);
   assert.deepStrictEqual(locations[FINALE_LOCATION_ID].spawnTypes, []);
   // The Necropolis is the two-seat Location by decision (§3).
-  assert.deepStrictEqual([...locations.necropolis.spawnTypes!], ['Spirit', 'Frost']);
+  assert.deepStrictEqual([...locations.necropolis.spawnTypes!], ['Spirit', 'Water']);
 });
 
 test('mobLayer: the screens mark what spawns here, and fall back to the affinity where nothing does', () => {
   assert.strictEqual(locationDomains(locations.wildsEdge), null);
-  assert.deepStrictEqual(locationDomains(locations.moltenFoundry), ['Fire', 'Mech', 'Iron']);
+  assert.deepStrictEqual(locationDomains(locations.moltenFoundry), ['Fire', 'Steel']);
   assert.deepStrictEqual(locationDomains(locations.theThreshold), ['Ink']);
 });
 
@@ -45,7 +44,7 @@ test('mobLayer: the tier table — Early in chapters 1-2, Late from chapter 5', 
 test('mobLayer: spawnPool is the Location\'s lines at one tier, and every id in it is a spawn', () => {
   const foundry = spawnPool(locations.moltenFoundry.spawnTypes, 'mid');
   assert.deepStrictEqual(Object.keys(foundry).sort(), ['gearhound', 'ingot', 'kindlehide']);
-  assert.strictEqual(Object.keys(spawnPool(null, 'late')).length, SPAWN_TYPES.length);
+  assert.strictEqual(Object.keys(spawnPool(null, 'late')).length, 14);
   assert.deepStrictEqual(spawnPool([], 'early'), {});
   for (const id of Object.keys(foundry)) assert.ok(!isRecruitable(id, heroes), `${id} would produce a contract`);
 });
@@ -70,13 +69,13 @@ test('mobLayer: a hallway fight is two bare spawn of the act tier, nothing on th
   }
 });
 
-test('mobLayer: a two-line Location repeats a body rather than coming up short, with unique roster ids', () => {
-  const { run } = generateSpawnEncounter(3, { types: locations.necropolis.spawnTypes, escortTiers: ['early', 'early', 'early'] });
+test('mobLayer: a Location short of lines repeats a body rather than coming up short, with unique roster ids', () => {
+  const { run } = generateSpawnEncounter(3, { types: ['Light', 'Shadow'], escortTiers: ['early', 'early', 'early'] });
   assert.strictEqual(run.roster.length, 3);
   const heroIds = run.roster.map((r) => r.heroId);
   assert.strictEqual(new Set(heroIds).size, 2);
   assert.strictEqual(new Set(run.roster.map((r) => r.rosterId)).size, 3);
-  for (const id of heroIds) assert.ok(['wispling', 'sleetling'].includes(id));
+  for (const id of heroIds) assert.ok(['gleamling', 'duskling'].includes(id));
 });
 
 test('mobLayer: the spawn generator is deterministic per seed, gear included', () => {

@@ -3,6 +3,7 @@
 
 import assert from 'assert';
 import { test } from './harness';
+import { TYPES } from '../src/data/typechart';
 import { equipment } from '../src/data/equipment';
 import { passives, PASSIVE_ITEM_COST } from '../src/data/passives';
 import {
@@ -102,10 +103,12 @@ test('equipment: an item is a trigger and a payoff, with no stats; only the thre
   assert.strictEqual(ITEM_POWER.early < ITEM_POWER.mid && ITEM_POWER.mid < ITEM_POWER.late, true);
 });
 
-test('equipment: every type but Ink holds two Early items, one Mid and one Late', () => {
-  for (const type of Object.values(ENCHANTMENTS)) {
-    const held = ITEM_CATALOG.filter((item) => item.requiresType === type).map((item) => item.tier).sort();
-    assert.deepStrictEqual(held, ['early', 'early', 'late', 'mid'], type);
+test('equipment: every element but Ink holds two Early items, one Mid and one Late for each type folded into it', () => {
+  for (const type of new Set(Object.values(ENCHANTMENTS))) {
+    const held = ITEM_CATALOG.filter((item) => item.requiresType === type);
+    const count = (tier: string) => held.filter((item) => item.tier === tier).length;
+    assert.ok(count('mid') >= 1, type);
+    assert.deepStrictEqual([count('early'), count('late')], [2 * count('mid'), count('mid')], type);
   }
 });
 
@@ -115,7 +118,7 @@ test('equipment: every type holds something for an Attack hero, an Intelligence 
     const payoffs = held.flatMap((item) => (item.active ? [moves[item.active.moveId]] : []));
     const hits = payoffs.filter((move) => move.kind === 'damage');
     assert.ok(hits.some((move) => move.category === 'physical') || ['Arcane', 'Spirit'].includes(type), `${type} has no Attack hit`);
-    assert.ok(hits.some((move) => move.category === 'magical') || ['Iron', 'Beast', 'Stone'].includes(type), `${type} has no Intelligence hit`);
+    assert.ok(hits.some((move) => move.category === 'magical') || ['Steel', 'Nature'].includes(type), `${type} has no Intelligence hit`);
     assert.ok(held.some((item) => !item.active || moves[item.active.moveId].kind !== 'damage'), `${type} has no charm`);
   }
 });
@@ -253,11 +256,10 @@ test('equipment: an enchant is a bolt-on — it adds Force and never touches the
   }
 });
 
-test('equipment: no enchant binds Ancient, and every other type has exactly one', () => {
+test('equipment: no enchant binds Ink, and every element has one', () => {
   const types = ENCHANTMENT_IDS.map((id) => ENCHANTMENTS[id]);
-  assert.ok(!types.includes('Ink' as never), 'Ancient must have no enchant (per user direction)');
-  assert.strictEqual(new Set(types).size, types.length, 'two enchants bind the same type');
-  assert.strictEqual(types.length, 14);
+  assert.ok(!types.includes('Ink' as never), 'Ink must have no enchant (per user direction)');
+  assert.deepStrictEqual([...new Set(types)].sort(), TYPES.filter((t) => t !== 'Ink').sort());
 });
 
 test('equipment: a Unique is enchantable but has no ladder', () => {
@@ -301,5 +303,5 @@ test('equipment: the Item Cache rolls exact in Act 1 and falls further behind th
 test('equipment: a roll of three from a pool of four hands over three', () => {
   let seed = 5;
   const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 50; i++) assert.strictEqual(rollEquipmentDrops(3, { early: 1 }, random, new Set(['Mech', 'Beast'])).length, 3);
+  for (let i = 0; i < 50; i++) assert.strictEqual(rollEquipmentDrops(3, { early: 1 }, random, new Set(['Steel', 'Nature'])).length, 3);
 });

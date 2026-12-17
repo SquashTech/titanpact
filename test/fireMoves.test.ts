@@ -182,14 +182,14 @@ test('fire: Immolate triples BasePower against a Burned target and leaves a clea
 
 test('fire: the conditional multiplier is a BasePower-stage term, not a damage modifier', () => {
   // Two-pipeline separation: x3 scales the BasePower input, not the multiplier product.
-  const tripled = calcDamage(moves.immolate, 1, ['Fire'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 3);
-  const plain = calcDamage(moves.immolate, 1, ['Fire'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 1);
+  const tripled = calcDamage(moves.immolate, 1, ['Fire'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 3);
+  const plain = calcDamage(moves.immolate, 1, ['Fire'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 1);
   assert.strictEqual(tripled.basePowerMultiplier, 3);
   assert.strictEqual(tripled.multiplierTerm, 1, 'the conditional term must NOT leak into the damage-modifier product');
   assert.strictEqual(tripled.damage / plain.damage, 3);
 
   // With Fire Force 10 on top: (30 x 3) + 10 = 100, not (30 + 10) x 3 = 120.
-  const withForce = calcDamage(moves.immolate, 1, ['Fire'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 10, 3);
+  const withForce = calcDamage(moves.immolate, 1, ['Fire'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 10, 3);
   const stab = withForce.stab;
   const typeMult = withForce.typeMult;
   assert.strictEqual(withForce.damage, 100 * stab * typeMult);

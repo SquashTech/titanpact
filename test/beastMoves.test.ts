@@ -1,6 +1,7 @@
 // Beast slate: requiresPartnerType (power / mana cost / stat deltas), statusApplication lists, Apex Predator doubling stages. Hand-off findings: docs/authoring-moves.md §10.
 
 import * as assert from 'assert';
+import { inLegacySlate } from './legacySlates';
 import { test } from './harness';
 import { createFightState, landedDelta, withFullPools, stagesOf, stagesRecordOf } from './fixtures';
 import { heroes } from '../src/data/heroes';
@@ -122,17 +123,17 @@ test('beast: Pack Hunt doubles beside a Beast and is a plain 40 BP move otherwis
 
 test('beast: the pack multiplier is a BasePower-stage term, not a damage modifier', () => {
   // Two-pipeline separation (CLAUDE.md).
-  const doubled = calcDamage(moves.packHunt, 1, ['Beast'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 2);
+  const doubled = calcDamage(moves.packHunt, 1, ['Nature'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 2);
   assert.strictEqual(doubled.basePowerMultiplier, 2, 'the multiplier rides the BasePower input');
   assert.strictEqual(doubled.multiplierTerm, 1, 'and never becomes a multiplier on the finished hit');
 
-  const plain = calcDamage(moves.packHunt, 1, ['Beast'], ['Iron'], typeChart, 1, false, [], undefined, undefined, 0, 1);
+  const plain = calcDamage(moves.packHunt, 1, ['Nature'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 1);
   assert.strictEqual(doubled.damage, plain.damage * 2, 'BasePower is linear, so ×2 BasePower is ×2 damage');
 });
 
 test('beast: the pack condition reads the ACTIVE partner — a downed one counts for nothing', () => {
   const state = withDeepPools(beastFixture(711, 'packAlpha'));
-  assert.deepStrictEqual(activePartnerTypes(state, 'a1', heroes), ['Beast']);
+  assert.deepStrictEqual(activePartnerTypes(state, 'a1', heroes), ['Nature']);
 
   const downed = {
     ...state,
@@ -275,7 +276,7 @@ test('beast: Rampage bills a quarter of the damage it actually dealt back to its
 // --- The slate's own shape ---
 
 test('beast: the slate is fifteen moves plus the four 2026-09-15 additions, Primal Roar (2026-09-29) and Blood Moon\'s rider and reader, and every status it names exists', () => {
-  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]));
+  const beast = Object.values(moves).filter((m) => inLegacySlate('Beast', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.strictEqual(beast.length, 22);
   for (const move of beast) {
     for (const app of statusApplicationsOf(move)) {
@@ -285,7 +286,7 @@ test('beast: the slate is fifteen moves plus the four 2026-09-15 additions, Prim
 });
 
 test('beast: seven rows plant Bleed, two cash it, and one move applies two statuses at once', () => {
-  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]));
+  const beast = Object.values(moves).filter((m) => inLegacySlate('Beast', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   const planters = beast.filter((m) => statusApplicationsOf(m).some((a) => a.statusId === 'Bleed'));
   assert.deepStrictEqual(planters.map((m) => m.id).sort(), ['bloodTrail', 'claw', 'gash', 'lacerate', 'primalRoar', 'rendingLeap', 'toxicFangs']);
 
@@ -298,7 +299,7 @@ test('beast: seven rows plant Bleed, two cash it, and one move applies two statu
 });
 
 test('beast: three rows read the partner, and none of them reads anything else', () => {
-  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]));
+  const beast = Object.values(moves).filter((m) => inLegacySlate('Beast', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   const pack = beast.filter(
     (m) =>
       m.conditionalPower?.requiresPartnerType != null ||
@@ -311,19 +312,19 @@ test('beast: three rows read the partner, and none of them reads anything else',
       move.conditionalPower?.requiresPartnerType ??
       move.conditionalManaCost?.requiresPartnerType ??
       move.conditionalStatDeltas?.requiresPartnerType;
-    assert.strictEqual(type, 'Beast', `${move.id} reads a partner type the slate did not author`);
+    assert.strictEqual(type, 'Nature', `${move.id} reads a partner type the slate did not author`);
   }
 });
 
 test('beast: no damage row carries a free type-keyed rider — Beast triggers nothing', () => {
   for (const def of Object.values(statuses)) {
-    assert.ok(!(def.triggerTypes ?? []).includes('Beast'), `${def.id} would fire off every Beast damage move`);
-    assert.ok(!(def.spreadTriggerTypes ?? []).includes('Beast'), `${def.id} would spread off every Beast damage move`);
+    assert.ok(!(def.triggerTypes ?? []).includes('Nature'), `${def.id} would fire off every Beast damage move`);
+    assert.ok(!(def.spreadTriggerTypes ?? []).includes('Nature'), `${def.id} would spread off every Beast damage move`);
   }
 });
 
 test('beast: only positive bracket rows, two magical rows, one field (Blood Moon), and no heal, cleanse or debuff', () => {
-  const beast = Object.values(moves).filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]));
+  const beast = Object.values(moves).filter((m) => inLegacySlate('Beast', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.deepStrictEqual(beast.filter((m) => m.priority !== 0).map((m) => m.id).sort(), ['pounce', 'rendingLeap']);
   for (const move of beast) assert.ok(move.priority >= 0, `${move.id} swings slow — the type buys speed, never trades it`);
   assert.ok(moves.bloodTrail.conditionalPriority && moves.bloodTrail.conditionalPriority.bonus > 0, 'Blood Trail buys speed against a bleeding foe');
@@ -385,7 +386,7 @@ test('beast: every authored Beast move has a holder', () => {
   for (const pool of Object.values(progressionTable.moveTiers)) for (const id of pool) held.add(id);
 
   const orphans = Object.values(moves)
-    .filter((m) => m.type === 'Beast' && !(signatureMoves[m.id] || itemMoves[m.id]) && !held.has(m.id))
+    .filter((m) => inLegacySlate('Beast', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && !held.has(m.id))
     .map((m) => m.id);
   assert.deepStrictEqual(orphans, [], `unreachable Beast moves: ${orphans.join(', ')}`);
 });

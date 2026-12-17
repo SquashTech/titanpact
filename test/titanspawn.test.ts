@@ -36,12 +36,9 @@ const combatTotal = (hero: HeroDefinition) => statBudgetTotal(hero.baseStats, CO
 const slateOf = (type: string, tier: string) =>
   Object.values(moves).filter((move) => move.type === type && move.tier === tier && !move.typeFollowsUser).map((m) => m.id);
 
-test('titanspawn: fourteen lines in chart order, one per mortal type, three tiers each', () => {
-  assert.deepStrictEqual(
-    titanspawnLines.map((line) => line.type),
-    TYPES.filter((type) => type !== 'Ink')
-  );
-  assert.deepStrictEqual([...SPAWN_TYPES], titanspawnLines.map((line) => line.type));
+test('titanspawn: fourteen lines, every element but Ink holding at least one, three tiers each', () => {
+  assert.deepStrictEqual([...SPAWN_TYPES].sort(), TYPES.filter((type) => type !== 'Ink').sort());
+  assert.deepStrictEqual([...SPAWN_TYPES].sort(), [...new Set(titanspawnLines.map((line) => line.type))].sort());
   assert.strictEqual(Object.keys(titanspawn).length, 14 * 3);
   for (const line of titanspawnLines) {
     for (const tier of SPAWN_TIERS) {

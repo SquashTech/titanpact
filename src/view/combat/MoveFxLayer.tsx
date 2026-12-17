@@ -709,7 +709,7 @@ const LAND: Record<Delivery, Play> = {
     const t = s.figure(cue.targetIds[0]);
     if (!c || !t) return;
     const held = { x: (t.body.x - c.body.x) * 0.55, y: (t.body.y - c.body.y) * 0.55 };
-    const claws = cue.type === 'Beast' ? 3 : 1;
+    const claws = cue.type === 'Nature' ? 3 : 1;
     for (let i = 0; i < claws; i++) {
       const off = (i - (claws - 1) / 2) * 16;
       const el = s.spawn(claws > 1 ? 'slash is-claw' : 'slash', { x: t.body.x + off, y: t.body.y + off * 0.3 }, { rotate: claws > 1 ? '-58deg' : '-32deg' });
@@ -734,7 +734,7 @@ const LAND: Record<Delivery, Play> = {
     for (const id of cue.targetIds) {
       const t = s.figure(id);
       if (!t) continue;
-      if (cue.type === 'Storm') {
+      if (cue.type === 'Arcane') {
         s.bolt({ x: t.body.x + 14, y: -10 }, t.body, 0, 320);
         s.bolt({ x: t.body.x - 10, y: -10 }, t.foot, 60, 260);
       } else {
