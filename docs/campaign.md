@@ -1,6 +1,6 @@
 # The campaign
 
-Direction set 2026-12-15 and 2026-12-16, per user direction. **Nothing here is built.** Until a
+Direction set 2026-12-15 to 2026-12-17, per user direction. **Nothing here is built.** Until a
 phase in §12 lands, every rule in `CLAUDE.md` stands. This doc records what is decided, what is
 proposed, and what is still open, and lists the invariants it reverses (§11).
 
@@ -162,8 +162,9 @@ comes from the flat per-act XP figure (`ENCOUNTER_XP_BY_ACT`), not from the curv
   player.
 - **XP goes to the heroes who fought**, not the whole roster. This reverses roster-wide levelling;
   the scaled XP above is what keeps a benched hero from falling hopelessly behind.
-- **What a level pays:** stats, and moves off a learnset by level. Dungeon **tomes** teach moves
-  outside it. The signature stays a level learn. The **mastered innate** lands around level 70.
+- **What a level pays:** stats, and moves off a learnset by level. **Tomes** crafted from essence
+  teach moves outside it (§15). The signature stays a level learn. The **mastered innate** lands
+  around level 70.
 - **A duplicate hero becomes XP** for the one you hold.
 
 **Open — stat growth to 100.** Grades pay about 9.1 points a level, which is about 900 points
@@ -222,10 +223,39 @@ currency's sink is seen. The tabs: Party, Heroes, Base, Expeditions, Shop.
 **Decided (2026-12-16, per user direction): the lock-in screen shows each hero's equipment** beside
 its level and element, so the loadout is checked where it is committed.
 
+**Decided (2026-12-17, per user direction): the base is a meadow camp**, drawn flat (Pixflux, flat
+shading, no outlines, low detail). It starts as a tent and a campfire and grows by buildings, each its
+own sprite over the backdrop. Drafts: `art/concepts/base/flat/`.
+
+**Decided (2026-12-17, per user direction): a building is a verb, never a number.** Building it opens
+a service; upgrading it widens the service. **A dungeon clear brings a keeper home** (Suikoden's
+castle): the boss's fall frees someone who moves into the camp and runs a building, and coins build
+and upgrade it. The campaign decides when a building appears, coins decide how far it goes.
+
+**Proposed** (Darkest Dungeon's Hamlet, Pokémon's Day Care and Move Reminder):
+
+| Building | Keeper arrives | Built: you can… | Upgrades widen it to… |
+|---|---|---|---|
+| **Campfire** (start) | — | set the party; everyone heals on return | never upgraded |
+| **Smithy** | 1st dungeon | raise an item a level | the cap is the highest rank cleared (§14) |
+| **Training Yard** | 2nd | leave one benched hero training for a share of each expedition's XP | 2, then 3 heroes |
+| **Library** | 3rd | relearn a passed move; craft tomes (§15) | Mid, then Late tomes, by rank cleared |
+| **Shrine** | 1st Evolution drop | evolve | swap forms, then mastery |
+| **Notice Board** | 4th | rescued heroes wait here to join | scout a dungeon's elements and boss |
+| **Market** | 5th | charms for one expedition | wider stock, by rank cleared |
+
+A visit: the return screen (XP, drops, essence, coins banked) → the camp, where a building with
+something new wears a wordless glyph over its roof → spend → Party → Expeditions → lock-in. About
+30–60 seconds. **No real-time timers:** building is instant; coins and clears are the only gates.
+
 **Open:**
 - How big the expedition party is. Every fight fields the whole six today.
 - What carries from the current run's machinery: Rest nodes, events, Treasure, the Shop.
-- Which buildings the base has, and what upgrading each buys (§10's currency sink).
+- **Tabs or buildings.** If the buildings hold the services, the Shop tab duplicates the Market and
+  the Heroes tab overlaps the Shrine and the Library. Either the tabs thin out, or the buildings are
+  only bought upgrades.
+- Whether heroes come home whole (proposed) or carry wounds, as Darkest Dungeon's do.
+- Reserve space as a building tier is a bare number; proposed cut, the reserve unlimited.
 
 ## 9. Evolution and mastery
 
@@ -275,6 +305,9 @@ behind it. A loss only stings if the currency buys something the player wants. C
   (CLAUDE.md "Consumables").
 - **Never Evolution items.** Buying them would empty the farming loop.
 
+**Proposed (2026-12-17):** **coins build the camp and essence grows the heroes** (§15), two layers
+that never overlap. A loss costs coins; whether it also costs unsecured essence is open.
+
 ## 11. What it reverses
 
 Once the matching phase lands, each of these `CLAUDE.md` invariants is reversed:
@@ -296,6 +329,8 @@ Once the matching phase lands, each of these `CLAUDE.md` invariants is reversed:
 | Stardust, the Starfall, the Observatory | Under review; a premium game sells no draws |
 | Five chapters, 16 fights a run, items by chapter tier | Dungeon floors; item levels I–IV by rank (§14) |
 | An item belongs to a seat and never comes off | A kept stash, one item a hero, set at the base (§14) |
+| There is no per-hero stat-investment currency | Essence, poured into a hero's stats under a cap (§15) |
+| A bare number never gets a screen | Stats are poured on the hero sheet; the cap makes it a build (§15) |
 
 Everything else stands until it is named here: the damage and heal formulas, Mana, Rest, Shield,
 stat stages, Charges, timed statuses, Field Effects, active items, the engine's event stream and
@@ -381,9 +416,49 @@ gap-filling, not a fresh catalog.
 is committed.
 
 **Open:**
-- Coins now buy buildings, tomes and item levels. Which comes first in the early game, when coins are
-  scarcest?
+- Whether item levels are paid in coins (as above) or in the item's element's essence (§15).
 - Item payoffs are priced over 3, 5 and 8 rounds of a run's fights. Dungeon fights may run longer or
   shorter; re-check once a dungeon is playable.
 - Whether a duplicate drop of an item already held raises it, turns into coins, or both.
 - Whether the "once a round" rule for an item's payoff (`docs/item-triggers.md` §7) stands unchanged.
+
+## 15. Essence
+
+**Decided (2026-12-17, per user direction): heroes grow on ESSENCE, one currency per element** (none
+for Ink). It reverses the roguelike's ban on stat investment (§11): there a stat point vanished when
+the run ended and Gems could be re-spread freely, so spending them was admin; here a hero built over
+ten hours keeps what it was given. Pokémon's vitamins and EVs, Monster Hunter's materials and
+Genshin's ascension materials are the anchors.
+
+- **Every fight drops a pile of its dungeon's element**, a boss clear a big one. A pickup is a beat of
+  its own: chunky piles, a tinkle that climbs in pitch, a counter that rolls up.
+- **The wheel drives the farm.** Fire essence comes from a Fire dungeon full of Fire enemies, so the
+  player brings Water heroes to grow the Fire ones. Farming widens the roster rather than narrowing it.
+
+**Decided (2026-12-17, per user direction): essence also makes TOMES**, at the Library (§8). A tome
+teaches one move and costs essence of the move's element, so a Water pile can go into a Water hero's
+Wisdom or into a Water coverage move for a Fire hero.
+
+**Decided (2026-12-17, per user direction): a tome is crafted once and kept.** It goes on the
+Library's shelf for good, and every compatible hero learns it free after that. Essence pays to fill
+the shelf, a collection goal, and a free re-teach lets the player try builds.
+
+**Proposed:**
+- **Stats are poured on the hero sheet**, never on a screen of their own: hold a stat and essence
+  flows into it, a step landing with a burst. Only that hero's element is shown there; the camp shows
+  all eight as a row of jars.
+- **A cap per hero**, rising with level so authored dungeon levels hold. The cap is what makes the pour
+  a build ("Speed and Attack, Defense left bare") rather than pouring everything everywhere.
+- **Tomes have a compatibility list per hero**, as Pokémon's TMs do, generous but real, so every hero
+  doesn't end on the same best moves. Early tomes open with the Library, Mid with Rank II cleared,
+  Late with Rank III.
+- **The first tome of each element is on the shelf free** when its dungeon is first cleared.
+- **Essence pays for Evolutions too**, replacing §9's per-element drops, and possibly item levels
+  (§14), leaving coins to build the camp.
+
+**Open:**
+- The size of the cap, what a step of a stat costs, and whether the cap is per stat, per hero or both.
+- Starter dry spells: a starter needs its element before its dungeon is cleared. Either the early
+  dungeons drop a little of everything, or a building converts between elements at a loss.
+- Whether a loss costs unsecured essence as well as coins (§10).
+- Eight currencies is a lot to track; the hero sheet showing only its own element is the guard.
