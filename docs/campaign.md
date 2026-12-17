@@ -218,7 +218,7 @@ should hold every edit and nothing else (CLAUDE.md "Count decisions, not screens
 **Decided (2026-12-16, per user direction): the base is a tab bar whose centre tab is the base
 itself**, Clash Royale's bar over Darkest Dungeon's Hamlet. Every edit is one tap from anywhere,
 and the centre tab is a painted scene of buildings that changes as coins are spent on them, so the
-currency's sink is seen. The tabs: Party, Heroes, Base, Expeditions, Shop.
+currency's sink is seen. The tabs: Party, Heroes, Base, Expeditions (the Shop folded into the Market, below).
 
 **Decided (2026-12-16, per user direction): the lock-in screen shows each hero's equipment** beside
 its level and element, so the loadout is checked where it is committed.
@@ -244,6 +244,10 @@ and upgrade it. The campaign decides when a building appears, coins decide how f
 | **Notice Board** | 4th | rescued heroes wait here to join | scout a dungeon's elements and boss |
 | **Market** | 5th | charms for one expedition | wider stock, by rank cleared |
 
+**Decided (2026-12-17, per user direction): the buildings hold the services, and the Shop tab folds
+into the Market.** The tabs are Party, Heroes, Base and Expeditions; the Heroes tab is the roster,
+and evolving, tomes and item levels happen in the building that does them.
+
 A visit: the return screen (XP, drops, essence, coins banked) → the camp, where a building with
 something new wears a wordless glyph over its roof → spend → Party → Expeditions → lock-in. About
 30–60 seconds. **No real-time timers:** building is instant; coins and clears are the only gates.
@@ -251,9 +255,6 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 **Open:**
 - How big the expedition party is. Every fight fields the whole six today.
 - What carries from the current run's machinery: Rest nodes, events, Treasure, the Shop.
-- **Tabs or buildings.** If the buildings hold the services, the Shop tab duplicates the Market and
-  the Heroes tab overlaps the Shrine and the Library. Either the tabs thin out, or the buildings are
-  only bought upgrades.
 - Whether heroes come home whole (proposed) or carry wounds, as Darkest Dungeon's do.
 - Reserve space as a building tier is a bare number; proposed cut, the reserve unlimited.
 
@@ -349,8 +350,9 @@ content-as-data.
 6. **The campaign.** The starter, the Rival's beats, dungeon order, the currency and its sink.
 7. **The post-game.** Ranks III–IV, mastery, easy collection.
 
-**Open:** whether the roguelike is kept as a mode while this is built, or shelved, as the Trials
-and the Gauntlet were.
+**Decided (2026-12-17, per user direction): the roguelike is SHELVED** while the campaign is built,
+as the Trials and the Gauntlet were. Nothing about it is weighed until the campaign is complete, so
+phase 1 retypes the data in place rather than keeping the fifteen-type chart beside the wheel.
 
 ## 13. The frame
 

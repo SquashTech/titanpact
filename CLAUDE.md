@@ -17,6 +17,8 @@ don't silently override it.
 > Light⇄Shadow, Ink apart), about 10 heroes a main element, and a ~$5 premium price with
 > everything free to earn. Its §11 lists what it reverses; until a §12 phase lands, every rule
 > below stands.
+> **The roguelike is SHELVED** (2026-12-17, per user direction) until the campaign is complete;
+> phase 1 retypes the data in place.
 
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
 > Stats moved onto automatic roster-wide levelling (Fire Emblem growth grades, cap 30), moves
