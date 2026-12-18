@@ -6,7 +6,7 @@ import { locations } from '../../data/locations';
 import { progressionTable } from '../../data/progression';
 import { dungeons, DUNGEON_ORDER, type DungeonDefinition } from '../../data/dungeons';
 import type { CombatState } from '../../engine/state';
-import { levelOf, xpProgress } from '../../run/growth';
+import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { formStatus, formsFor, sigilKey, switchForm, unlockForm, type Sigil } from '../../run/campaignForms';
 import { STAT_LABELS } from '../shared/StatBars';
@@ -51,10 +51,9 @@ import './campaign.css';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 
-type Tab = 'party' | 'heroes' | 'base' | 'expeditions';
+type Tab = 'party' | 'base' | 'expeditions';
 const TABS: readonly { id: Tab; label: string }[] = [
   { id: 'party', label: 'Party' },
-  { id: 'heroes', label: 'Heroes' },
   { id: 'base', label: 'Camp' },
   { id: 'expeditions', label: 'Expeditions' },
 ];
@@ -182,7 +181,6 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     <div className="cmp-screen cmp-home">
       <div className="cmp-page">
         {tab === 'party' && <PartyTab state={state} onChange={setState} />}
-        {tab === 'heroes' && <HeroesTab state={state} onChange={setState} />}
         {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} />}
         {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} />}
       </div>
@@ -221,27 +219,6 @@ function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onE
         Back
       </button>
     </div>
-  );
-}
-
-function HeroRow({ state, rosterId, onTap, trailing }: { state: CampaignState; rosterId: string; onTap?: () => void; trailing?: React.ReactNode }) {
-  const entry = state.roster.find((e) => e.rosterId === rosterId)!;
-  const hero = rosterHeroes[entry.heroId];
-  return (
-    <button className="cmp-hero-row" onClick={onTap}>
-      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-row-portrait" />
-      <span className="cmp-row-body">
-        <span className="cmp-name">{hero.name}</span>
-        <span className="cmp-row-meta">
-          {rosterEntryTypes(hero, entry).map((t) => (
-            <TypeBadge key={t} type={t} iconOnly />
-          ))}
-          <span className="cmp-level">Lv {levelOf(entry)}</span>
-        </span>
-        <span className="cmp-xp" style={{ '--xp': xpProgress(entry.xp) } as CSSProperties} />
-      </span>
-      {trailing}
-    </button>
   );
 }
 
@@ -366,21 +343,6 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
 
 const xpOrder = (e: RosterEntry) => e.xp;
 
-function HeroesTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
-  const [open, setOpen] = useState<string | null>(null);
-  return (
-    <div className="cmp-tab-page">
-      <h2 className="cmp-title">Heroes</h2>
-      <div className="cmp-list">
-        {state.roster.map((e) => (
-          <HeroRow key={e.rosterId} state={state} rosterId={e.rosterId} onTap={() => setOpen(e.rosterId)} />
-        ))}
-      </div>
-      {open && <CampaignHeroSheet state={state} rosterId={open} onChange={onChange} onClose={() => setOpen(null)} />}
-    </div>
-  );
-}
-
 function CampTab({ state, onExit, onShrine }: { state: CampaignState; onExit: () => void; onShrine: () => void }) {
   const shrine = Object.keys(state.sigils).length > 0 || Object.keys(state.forms).length > 0;
   return (
@@ -391,9 +353,9 @@ function CampTab({ state, onExit, onShrine }: { state: CampaignState; onExit: ()
       </div>
       <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
       {shrine && (
-        <PlateButton className="cmp-shrine-door" onClick={onShrine}>
-          Shrine
-        </PlateButton>
+        <div className="cmp-shrine-door">
+          <PlateButton onClick={onShrine}>Shrine</PlateButton>
+        </div>
       )}
       <button className="cmp-quiet-button cmp-exit" onClick={onExit}>
         Title

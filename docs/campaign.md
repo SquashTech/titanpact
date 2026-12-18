@@ -297,6 +297,12 @@ and upgrade it. The campaign decides when a building appears, coins decide how f
 into the Market.** The tabs are Party, Heroes, Base and Expeditions; the Heroes tab is the roster,
 and evolving, tomes and item levels happen in the building that does them.
 
+**Decided (2026-12-18, per user direction): the Party tab is Clash Royale's deck screen**, built
+for a collection of about seventy. The six of the party are cards on top and every other hero is a
+card below, sorted by level or element. A tap offers Use (then the seat it takes) or Info, the hero
+sheet, where a known move is lifted and dropped on the move it replaces. **The Heroes tab is folded
+into it**, so the bar is Party, Camp and Expeditions.
+
 A visit: the return screen (XP, drops, essence, coins banked) → the camp, where a building with
 something new wears a wordless glyph over its roof → spend → Party → Expeditions → lock-in. About
 30–60 seconds. **No real-time timers:** building is instant; coins and clears are the only gates.
@@ -516,9 +522,9 @@ board from before the wheel is refused, which costs the board and not the run. W
 What it does:
 
 - **The app opens into the campaign.** The shelved title is behind the camp's **Title** link.
-- **The base** has four tabs, with the camp in the centre:
-  - **Party**: bring heroes or bench them, up to six.
-  - **Heroes**: each hero's moves, where a known move swaps into the four.
+- **The base** has three tabs, with the camp in the centre (four until 2026-12-18, the Heroes tab
+  folded into Party):
+  - **Party**: the deck screen, six cards over the collection, each hero's sheet and moves on Info.
   - **Camp**: the meadow drawing and the coins.
   - **Expeditions**: one card a dungeon, a button a rank with its recommended level and a star when
     cleared. A locked rank says what opens it.

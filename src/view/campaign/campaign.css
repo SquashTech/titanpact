@@ -473,8 +473,10 @@
 .cmp-shrine-door {
   position: absolute;
   bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
 }
 
 .cmp-sigil-row {
