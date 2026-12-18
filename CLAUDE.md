@@ -23,6 +23,8 @@ don't silently override it.
 > wherever a line below says fifteen types or names Frost, Storm, Stone, Beast, Mind, Iron or Mech, read the wheel.
 > **Phases 3–4 are IN** (2026-12-17): `MAX_LEVEL` = 100 on a 0.3× roll, learnsets off the pools, and the
 > app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and the Forbidden Forest at Ranks I–II.
+> **Phase 5's forms are IN** (2026-12-18): two forms a hero (`src/data/forms.ts`), opened by a boss's sigil and a level at the camp's Shrine;
+> a form's +50 points reverse, for the campaign, "No path carries a stat line". Mastery waits.
 
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
 > Stats moved onto automatic roster-wide levelling (Fire Emblem growth grades, cap 30), moves

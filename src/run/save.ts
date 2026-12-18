@@ -346,6 +346,7 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
     // Absent on a file written before rewire paths; nothing was traded.
     offenseSwapped: value.offenseSwapped === true,
     evolutionTypeGraft: graft as TypeId | null,
+    ...(typeof value.formId === 'string' && index.evolutionPathIds.has(value.formId) ? { formId: value.formId } : {}),
     curseId: curseId as string | null,
     curseTurned,
     wounds,

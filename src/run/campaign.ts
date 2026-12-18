@@ -17,6 +17,7 @@ import { hallwayEncounter } from './spawn';
 import { appendFinalEnemy, buildRivalEntry, type Encounter } from './enemyGen';
 import { rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices } from '../data/apprentice';
+import { addSigil, bossSigil, type Sigil } from './campaignForms';
 
 export const PARTY_SIZE = 6;
 export const STARTING_LEVEL = 5;
@@ -50,6 +51,10 @@ export interface CampaignState {
   expedition: Expedition | null;
   /** Grows with each expedition, so every walk draws its own fights. */
   expeditions: number;
+  /** Evolution forms each hero has opened, in the order opened (campaignForms.ts). */
+  forms: Record<string, string[]>;
+  /** Sigils held, by `type:tier`. */
+  sigils: Record<string, number>;
 }
 
 export interface CampaignContent {
@@ -90,7 +95,7 @@ export function campaignHero(content: CampaignContent, heroId: string, rosterId:
 export function createCampaign(content: CampaignContent, starterId: string, seed = Date.now()): CampaignState {
   const random = seeded(seed);
   const roster = [starterId, ...COMPANION_IDS].map((id) => campaignHero(content, id, id, STARTING_LEVEL, random));
-  return { version: 1, roster, party: roster.map((e) => e.rosterId), coins: 0, cleared: {}, expedition: null, expeditions: 0 };
+  return { version: 1, roster, party: roster.map((e) => e.rosterId), coins: 0, cleared: {}, expedition: null, expeditions: 0, forms: {}, sigils: {} };
 }
 
 export function setParty(state: CampaignState, rosterIds: readonly string[]): CampaignState {
@@ -226,6 +231,8 @@ export interface FloorWon {
   coins: number;
   /** The dungeon is cleared: every coin found is banked and the party is home. */
   cleared: boolean;
+  /** The boss's drop. */
+  sigil: Sigil | null;
 }
 
 export function winFloor(state: CampaignState, content: CampaignContent, dungeon: DungeonDefinition, fight: FloorEncounter, combat: CombatState, heroes: HeroLookup): FloorWon {
@@ -238,9 +245,11 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   if (fight.boss) {
     const banked = grown.coins + expedition.unsecuredCoins + coins;
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
-    return { state: goHome({ ...grown, coins: banked, cleared }), report, coins, cleared: true };
+    const sigil = bossSigil(dungeon.drops, rank.rank, grown.expeditions);
+    const home = goHome({ ...grown, coins: banked, cleared });
+    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil };
   }
-  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false };
+  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null };
 }
 
 /** A Rest heals the party and banks what was found. */

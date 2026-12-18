@@ -459,7 +459,7 @@ export function pathLeadType(hero: HeroDefinition, path: EvolutionPath, moves: R
 export function formIdFor(entry: RosterEntry): string | null {
   const curse = turnedCurse(entry);
   if (curse) return curse.formId;
-  return currentEvolutionPathId(entry);
+  return entry.formId ?? currentEvolutionPathId(entry);
 }
 
 export function currentEvolutionPathId(entry: RosterEntry): string | null {

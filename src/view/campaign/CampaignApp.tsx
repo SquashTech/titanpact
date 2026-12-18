@@ -8,7 +8,10 @@ import { progressionTable } from '../../data/progression';
 import { dungeons, DUNGEON_ORDER, type DungeonDefinition } from '../../data/dungeons';
 import type { CombatState } from '../../engine/state';
 import { levelOf, xpProgress } from '../../run/growth';
-import { MOVE_CAP } from '../../run/progression';
+import { MOVE_CAP, formIdFor, rosterEntryTypes } from '../../run/progression';
+import { formStatus, formsFor, sigilKey, switchForm, unlockForm, type Sigil } from '../../run/campaignForms';
+import { STAT_LABELS } from '../shared/StatBars';
+import type { StatKey } from '../../engine/content';
 import {
   PARTY_SIZE,
   STARTER_IDS,
@@ -61,7 +64,8 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null }
+  | { kind: 'shrine' }
   | { kind: 'rested'; banked: number }
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number };
 
@@ -96,7 +100,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -115,7 +119,10 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
 
   if (view.kind === 'floorWon') {
-    return <FloorReport report={view.report} coins={view.coins} cleared={view.cleared} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />;
+    return <FloorReport state={state} report={view.report} coins={view.coins} cleared={view.cleared} sigil={view.sigil} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />;
+  }
+  if (view.kind === 'shrine') {
+    return <Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />;
   }
   if (view.kind === 'rested') {
     return (
@@ -176,7 +183,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       <div className="cmp-page">
         {tab === 'party' && <PartyTab state={state} onChange={setState} />}
         {tab === 'heroes' && <HeroesTab state={state} onChange={setState} />}
-        {tab === 'base' && <CampTab state={state} onExit={onExit} />}
+        {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} />}
         {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} />}
       </div>
       <nav className="cmp-tabs">
@@ -222,11 +229,11 @@ function HeroRow({ state, rosterId, onTap, trailing }: { state: CampaignState; r
   const hero = rosterHeroes[entry.heroId];
   return (
     <button className="cmp-hero-row" onClick={onTap}>
-      <HeroPortrait heroId={entry.heroId} className="cmp-row-portrait" />
+      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-row-portrait" />
       <span className="cmp-row-body">
         <span className="cmp-name">{hero.name}</span>
         <span className="cmp-row-meta">
-          {hero.types.map((t) => (
+          {rosterEntryTypes(hero, entry).map((t) => (
             <TypeBadge key={t} type={t} iconOnly />
           ))}
           <span className="cmp-level">Lv {levelOf(entry)}</span>
@@ -299,7 +306,7 @@ function MovesPanel({ state, rosterId, onChange, onClose }: { state: CampaignSta
     <div className="log-overlay" onClick={onClose}>
       <div className="log-panel cmp-moves-panel" onClick={(e) => e.stopPropagation()}>
         <div className="cmp-moves-head">
-          <HeroPortrait heroId={hero.id} className="cmp-row-portrait" />
+          <HeroPortrait heroId={hero.id} pathId={formIdFor(entry)} className="cmp-row-portrait" />
           <span className="cmp-name">{hero.name}</span>
           <span className="cmp-level">Lv {levelOf(entry)}</span>
           <button className="cmp-quiet-button" onClick={() => setSheet(true)}>
@@ -347,7 +354,8 @@ function MovesPanel({ state, rosterId, onChange, onClose }: { state: CampaignSta
   );
 }
 
-function CampTab({ state, onExit }: { state: CampaignState; onExit: () => void }) {
+function CampTab({ state, onExit, onShrine }: { state: CampaignState; onExit: () => void; onShrine: () => void }) {
+  const shrine = Object.keys(state.sigils).length > 0 || Object.keys(state.forms).length > 0;
   return (
     <div className="cmp-tab-page cmp-camp">
       <div className="cmp-coins">
@@ -355,6 +363,11 @@ function CampTab({ state, onExit }: { state: CampaignState; onExit: () => void }
         {state.coins}
       </div>
       <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
+      {shrine && (
+        <PlateButton className="cmp-shrine-door" onClick={onShrine}>
+          Shrine
+        </PlateButton>
+      )}
       <button className="cmp-quiet-button cmp-exit" onClick={onExit}>
         Title
       </button>
@@ -414,11 +427,11 @@ function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignSta
           const hero = rosterHeroes[entry.heroId];
           return (
             <div key={entry.rosterId} className="cmp-hero-row is-static">
-              <HeroPortrait heroId={entry.heroId} className="cmp-row-portrait" />
+              <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-row-portrait" />
               <span className="cmp-row-body">
                 <span className="cmp-name">{hero.name}</span>
                 <span className="cmp-row-meta">
-                  {hero.types.map((t) => (
+                  {rosterEntryTypes(hero, entry).map((t) => (
                     <TypeBadge key={t} type={t} iconOnly />
                   ))}
                   <span className="cmp-level">Lv {levelOf(entry)}</span>
@@ -462,7 +475,7 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
           const { hp, maxHp } = entryHp(hero, entry, []);
           return (
             <div key={entry.rosterId} className={`cmp-strip-hero${entry.down ? ' is-down' : ''}`}>
-              <HeroPortrait heroId={entry.heroId} className="cmp-strip-portrait" />
+              <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-strip-portrait" />
               <WoundBar hp={hp} maxHp={maxHp} />
             </div>
           );
@@ -479,18 +492,23 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
   );
 }
 
-function FloorReport({ report, coins, cleared, onContinue }: { report: HeroGrowth[]; coins: number; cleared: boolean; onContinue: () => void }) {
+function FloorReport({ state, report, coins, cleared, sigil, onContinue }: { state: CampaignState; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; onContinue: () => void }) {
+  const formOf = (rosterId: string) => {
+    const entry = state.roster.find((e) => e.rosterId === rosterId);
+    return entry ? formIdFor(entry) : null;
+  };
   return (
     <div className="cmp-screen cmp-result">
       {cleared && <h2 className="cmp-title">Dungeon cleared</h2>}
       <div className="cmp-coins">
         <img src={coinArt} alt="" draggable={false} />+{coins}
       </div>
+      {sigil && <SigilChip sigil={sigil} />}
       {cleared && <p className="cmp-line">Everything you found is safe at camp.</p>}
       <div className="cmp-list">
         {report.map((line) => (
           <div key={line.rosterId} className="cmp-hero-row is-static">
-            <HeroPortrait heroId={line.heroId} className="cmp-row-portrait" />
+            <HeroPortrait heroId={line.heroId} pathId={formOf(line.rosterId)} className="cmp-row-portrait" />
             <span className="cmp-row-body">
               <span className="cmp-name">{rosterHeroes[line.heroId].name}</span>
               <span className="cmp-row-meta">
@@ -507,6 +525,89 @@ function FloorReport({ report, coins, cleared, onContinue }: { report: HeroGrowt
         ))}
       </div>
       <PlateButton onClick={onContinue}>{cleared ? 'Back to camp' : 'Go on'}</PlateButton>
+    </div>
+  );
+}
+
+const SIGIL_TIER = ['', 'I', 'II', 'III', 'IV'];
+
+function SigilChip({ sigil, count }: { sigil: Sigil; count?: number }) {
+  return (
+    <span className="cmp-sigil" title={`${sigil.type} sigil ${SIGIL_TIER[sigil.tier]}`}>
+      <TypeBadge type={sigil.type} iconOnly />
+      <span className="cmp-sigil-tier">{SIGIL_TIER[sigil.tier]}</span>
+      {count !== undefined && <span className="cmp-sigil-count">×{count}</span>}
+    </span>
+  );
+}
+
+/** Every hero's two forms: worn, open to switch to, ready to evolve, or what each still needs. */
+function Shrine({ state, onChange, onBack }: { state: CampaignState; onChange: (next: CampaignState) => void; onBack: () => void }) {
+  const held = Object.entries(state.sigils)
+    .filter(([, n]) => n > 0)
+    .map(([key, n]) => {
+      const [type, tier] = key.split(':');
+      return { sigil: { type, tier: Number(tier) }, n };
+    });
+  return (
+    <div className="cmp-screen cmp-shrine">
+      <h2 className="cmp-title">Shrine</h2>
+      {held.length > 0 && (
+        <div className="cmp-sigil-row">
+          {held.map(({ sigil, n }) => (
+            <SigilChip key={sigilKey(sigil)} sigil={sigil} count={n} />
+          ))}
+        </div>
+      )}
+      <div className="cmp-list">
+        {state.roster.map((entry) => {
+          const hero = rosterHeroes[entry.heroId];
+          return (
+            <div key={entry.rosterId} className="cmp-shrine-hero">
+              <span className="cmp-name">
+                {hero.name} <span className="cmp-level">Lv {levelOf(entry)}</span>
+              </span>
+              <div className="cmp-form-pair">
+                {formsFor(entry.heroId).map((form) => {
+                  const status = formStatus(state, entry, form.id);
+                  const tap =
+                    status.kind === 'ready' ? () => onChange(unlockForm(state, entry.rosterId, form.id)) : status.kind === 'open' ? () => onChange(switchForm(state, entry.rosterId, form.id)) : undefined;
+                  return (
+                    <button key={form.id} className={`cmp-form is-${status.kind}`} onClick={tap} disabled={!tap}>
+                      <HeroPortrait heroId={hero.id} pathId={form.id} className="cmp-form-portrait" />
+                      <span className="cmp-form-name">{form.name}</span>
+                      <span className="cmp-row-meta">
+                        {form.types.map((t) => (
+                          <TypeBadge key={t} type={t} iconOnly />
+                        ))}
+                      </span>
+                      <span className="cmp-form-stats">
+                        {Object.entries(form.statGrants).map(([stat, n]) => (
+                          <span key={stat}>
+                            +{n} {STAT_LABELS[stat as StatKey]}
+                          </span>
+                        ))}
+                      </span>
+                      {status.kind === 'ready' && <span className="cmp-form-act">Evolve</span>}
+                      {status.kind === 'locked' && (
+                        <span className="cmp-form-needs">
+                          <span className={status.haveLevel ? 'is-met' : undefined}>Lv {status.level}</span>
+                          <span className={status.haveSigil ? 'is-met' : undefined}>
+                            <SigilChip sigil={status.sigil} />
+                          </span>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <button className="cmp-quiet-button" onClick={onBack}>
+        Back to camp
+      </button>
     </div>
   );
 }

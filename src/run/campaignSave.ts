@@ -42,7 +42,32 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     cleared,
     expedition: decodeExpedition(value.expedition, dungeonIds),
     expeditions: value.expeditions as number,
+    // Absent on a file written before forms: nothing opened, nothing held.
+    forms: decodeForms(value.forms, ids, index),
+    sigils: decodeSigils(value.sigils),
   };
+}
+
+function decodeForms(value: unknown, rosterIds: ReadonlySet<string>, index: SaveContentIndex): Record<string, string[]> {
+  if (value === undefined) return {};
+  if (!isObject(value)) reject('forms is not an object');
+  const out: Record<string, string[]> = {};
+  for (const [id, list] of Object.entries(value)) {
+    if (!rosterIds.has(id) || !isStringArray(list) || list.some((f) => !index.evolutionPathIds.has(f))) reject(`forms.${id} is not a hero's forms`);
+    out[id] = list as string[];
+  }
+  return out;
+}
+
+function decodeSigils(value: unknown): Record<string, number> {
+  if (value === undefined) return {};
+  if (!isObject(value)) reject('sigils is not an object');
+  const out: Record<string, number> = {};
+  for (const [key, count] of Object.entries(value)) {
+    if (!isInt(count, 0)) reject(`sigils.${key} is not a count`);
+    out[key] = count as number;
+  }
+  return out;
 }
 
 function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>): Expedition | null {

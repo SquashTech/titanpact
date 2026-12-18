@@ -44,6 +44,8 @@ export interface RosterEntry {
    * (growth.ts levelOf), never stored beside it: two figures for one fact drift.
    */
   xp: number;
+  /** The campaign's Evolution form worn now (data/forms.ts), a path id for its look; its typing and stats sit in the graft and evolutionStatGrants. */
+  formId?: string;
   /** Evolution path ids chosen so far, in order. */
   chosenPathIds: string[];
   // The four stat-grant sources below are kept separate (not folded into one)

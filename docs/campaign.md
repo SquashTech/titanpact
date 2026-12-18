@@ -1,6 +1,6 @@
 # The campaign
 
-Direction set 2026-12-15 to 2026-12-17, per user direction. **Phases 1, 3 and 4 are built and phase 2 is partly built (§12).** Until a
+Direction set 2026-12-15 to 2026-12-17, per user direction. **Phases 1, 3 and 4 are built, and phases 2 and 5 are partly built (§12).** Until a
 phase in §12 lands, every rule in `CLAUDE.md` stands. This doc records what is decided, what is
 proposed, and what is still open, and lists the invariants it reverses (§11).
 
@@ -466,7 +466,7 @@ content-as-data.
 
 ## 12. Phases
 
-**Proposed order** (phases 1, 3 and 4 built; phase 2 has its Fire heroes, the roster marks waiting):
+**Proposed order** (phases 1, 3 and 4 built; phase 2 has its Fire heroes, the roster marks waiting; phase 5 has its forms, mastery waiting):
 
 1. **Elements.** The wheel is locked (§4); map every hero, and retype the moves and the chart in data.
 2. **The roster cut.** Fill in the sheet's marks, then draw the new Fire heroes (PixelLab).
@@ -544,6 +544,40 @@ XP rate. What it leaves open:
   Doodle. The Doodles' bodies are the roguelike chapter's, scaled for a run's par.
 - **No retreat.** Darkest Dungeon lets a party leave with what it carries; here only the Rest and
   the exit bank coins.
+
+**Phase 5 is BUILT (2026-12-18), the forms half.** Decided per user direction on 2026-12-17/18 (§9,
+§9a): per-element sigils, the first form at level 16 with a Rank I sigil and the second at level 30
+with a Rank II sigil, a free switch at camp, +50 points a form, no formula, and the eight elements
+kept (a fifth pair, Storm ⇄ Earth, was weighed and put off until after the roster cut).
+
+What it does:
+
+- **Every hero has two forms** (`src/data/forms.ts`, 87 heroes): a look off one of its Evolution
+  paths, a typing with its primary first, and +50 points. A form carries no move. Review pages, one
+  an element: `art/concepts/evo-forms/<element>/`.
+- **A boss clear drops a sigil** of one of the dungeon's elements in turn, at the rank's tier. The
+  Forbidden Forest drops Nature and Light (`DungeonDefinition.drops`). The clear's report shows it.
+- **The Shrine** stands at camp once a sigil has dropped. It lists every hero's two forms: the one
+  worn is rimmed, an open one switches on a tap, one ready says Evolve, and a locked one shows its
+  level and sigil, each dimmed until met. A form can't change on an expedition.
+- **A form is worn through the Evolution's slots** (`src/run/campaignForms.ts`): `RosterEntry.formId`
+  for the look, the graft for the typing (the primary itself for a mono form, which drops a born
+  secondary), `evolutionStatGrants` for the points. The fight, the hero rows and the report read it.
+
+What it leaves open:
+
+- **Kiln, Kettle and Flicker have no form art.** Their six forms draw the hero's own sprite until
+  drawn (`test/campaignForms` names them).
+- **Mastery is not built.** Classes at mastery and the mastered innate (§9a) wait on the mastery
+  level and its rarer drop.
+- **"Sigil" is a working name**, drawn as the element's badge and a numeral, and the Shrine is a
+  button on the camp, not yet a building sprite (§8).
+- **Only Nature and Light heroes can evolve** until another dungeon exists. The starters' Cinder and
+  Rime wait; Crag can.
+- **The drafts are first passes**, written by element. Reviewer notes: Nature leans on Water grafts
+  (six of fifteen); four Shadow heroes share a fast striker / dual-typed wall split; Arcane's
+  weakness, Steel, has no graft that answers it; Totem's two forms are both Spirit/Nature and differ
+  by role only.
 
 ## 13. The frame
 
@@ -648,6 +682,10 @@ the shelf, a collection goal, and a free re-teach lets the player try builds.
 - **The first tome of each element is on the shelf free** when its dungeon is first cleared.
 - **Essence pays for Evolutions too**, replacing §9's per-element drops, and possibly item levels
   (§14), leaving coins to build the camp.
+- **The Essence Box** (2026-12-18, per user direction, filed as an idea): a reward that pops open
+  into a few piles of different elements, of different sizes, a burst moment of its own. It also
+  eases the starter dry spell below. Open: where it drops (a boss, a rare floor, a first clear),
+  how many piles, and whether the elements are random or weighted toward the party's.
 
 **Open:**
 - The size of the cap, what a step of a stat costs, and whether the cap is per stat, per hero or both.
