@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { rosterHeroes, allCombatants } from '../../data/content';
 import { moves } from '../../data/moves';
-import { equipment } from '../../data/equipment';
 import { enemies } from '../../data/enemies';
 import { locations } from '../../data/locations';
 import { progressionTable } from '../../data/progression';
 import { dungeons, DUNGEON_ORDER, type DungeonDefinition } from '../../data/dungeons';
 import type { CombatState } from '../../engine/state';
 import { levelOf, xpProgress } from '../../run/growth';
-import { MOVE_CAP, formIdFor, rosterEntryTypes } from '../../run/progression';
+import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { formStatus, formsFor, sigilKey, switchForm, unlockForm, type Sigil } from '../../run/campaignForms';
 import { STAT_LABELS } from '../shared/StatBars';
 import type { StatKey } from '../../engine/content';
@@ -25,7 +24,6 @@ import {
   restFloor,
   setParty,
   startExpedition,
-  swapMove,
   winFloor,
   type CampaignState,
   type FloorEncounter,
@@ -39,9 +37,7 @@ import { PlateButton } from '../shared/PlateButton';
 import { getTypeColor } from '../combat/typeColors';
 import { TYPES } from '../../data/typechart';
 import type { RosterEntry } from '../../run/state';
-import { MoveTile } from '../shared/MoveTile';
 import { WoundBar, entryHp } from '../shared/WoundBar';
-import { HeroPreviewOverlay } from '../run/HeroPreviewOverlay';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
@@ -50,6 +46,7 @@ import fightArt from '../../../art/map-nodes/fight.png';
 import bossArt from '../../../art/map-nodes/boss.png';
 import restArt from '../../../art/map-nodes/icons/restReward.png';
 import coinArt from '../../../art/map-nodes/icons/currencyReward.png';
+import { CampaignHeroSheet } from './CampaignHeroSheet';
 import './campaign.css';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
@@ -362,7 +359,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
           </>
         )
       )}
-      {info && <MovesPanel state={state} rosterId={info} onChange={onChange} onClose={() => setInfo(null)} />}
+      {info && <CampaignHeroSheet state={state} rosterId={info} onChange={onChange} onClose={() => setInfo(null)} />}
     </div>
   );
 }
@@ -379,67 +376,7 @@ function HeroesTab({ state, onChange }: { state: CampaignState; onChange: (next:
           <HeroRow key={e.rosterId} state={state} rosterId={e.rosterId} onTap={() => setOpen(e.rosterId)} />
         ))}
       </div>
-      {open && <MovesPanel state={state} rosterId={open} onChange={onChange} onClose={() => setOpen(null)} />}
-    </div>
-  );
-}
-
-/** The hero's four and its spare moves: tap a spare, then the move it replaces. */
-function MovesPanel({ state, rosterId, onChange, onClose }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void }) {
-  const entry = state.roster.find((e) => e.rosterId === rosterId)!;
-  const hero = rosterHeroes[entry.heroId];
-  const [incoming, setIncoming] = useState<string | null>(null);
-  const [sheet, setSheet] = useState(false);
-  const roomy = entry.unlockedMoveIds.length < MOVE_CAP;
-  if (sheet) return <HeroPreviewOverlay hero={hero} entry={entry} equipmentLookup={equipment} onClose={() => setSheet(false)} />;
-  return (
-    <div className="log-overlay" onClick={onClose}>
-      <div className="log-panel cmp-moves-panel" onClick={(e) => e.stopPropagation()}>
-        <div className="cmp-moves-head">
-          <HeroPortrait heroId={hero.id} pathId={formIdFor(entry)} className="cmp-row-portrait" />
-          <span className="cmp-name">{hero.name}</span>
-          <span className="cmp-level">Lv {levelOf(entry)}</span>
-          <button className="cmp-quiet-button" onClick={() => setSheet(true)}>
-            Details
-          </button>
-        </div>
-        <h3 className="cmp-subtitle">Moves</h3>
-        <div className="cmp-move-grid">
-          {entry.unlockedMoveIds.map((id) => (
-            <span key={id} className={incoming ? 'cmp-move-target' : undefined}>
-              <MoveTile
-                move={moves[id]}
-                onClick={() => {
-                  if (!incoming) return;
-                  onChange(swapMove(state, rosterId, id, incoming));
-                  setIncoming(null);
-                }}
-              />
-            </span>
-          ))}
-        </div>
-        {entry.spareMoveIds.length > 0 && (
-          <>
-            <h3 className="cmp-subtitle">Known</h3>
-            <div className="cmp-move-grid">
-              {entry.spareMoveIds.map((id) => (
-                <MoveTile
-                  key={id}
-                  move={moves[id]}
-                  selected={incoming === id}
-                  onClick={() => {
-                    if (roomy) onChange(swapMove(state, rosterId, null, id));
-                    else setIncoming(incoming === id ? null : id);
-                  }}
-                />
-              ))}
-            </div>
-          </>
-        )}
-        <button className="cmp-quiet-button" onClick={onClose}>
-          Done
-        </button>
-      </div>
+      {open && <CampaignHeroSheet state={state} rosterId={open} onChange={onChange} onClose={() => setOpen(null)} />}
     </div>
   );
 }

@@ -197,38 +197,53 @@
   border-radius: 8px;
 }
 
-/* --- Moves panel --- */
+/* --- The hero sheet --- */
 
-.cmp-moves-panel {
+.cmp-sheet-xp {
+  display: block;
+  height: 6px;
+  margin: 0 12px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #6fc3ff calc(var(--xp) * 100%), rgba(35, 48, 65, 0.25) 0);
+}
+
+.cmp-sheet-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  background: #fffdf6;
-  border: 3px solid #233041;
-  border-radius: 14px;
-  color: #22303a;
+  padding: 8px 12px 14px;
+  overflow-y: auto;
 }
 
-.cmp-moves-head {
+.cmp-sheet-kit,
+.cmp-sheet-known {
   display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.cmp-moves-head .cmp-quiet-button {
-  margin-left: auto;
-}
-
-.cmp-move-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  flex-direction: column;
   gap: 6px;
 }
+.cmp-sheet-known > * {
+  flex: 1;
+  min-width: 0;
+}
+.cmp-sheet-known {
+  opacity: 0.92;
+}
+.cmp-sheet-kit.is-choosing > * {
+  animation: cmp-card-wiggle 0.5s ease-in-out infinite alternate;
+}
 
-.cmp-move-target {
-  outline: 3px dashed #e0a52b;
-  outline-offset: 2px;
-  border-radius: 8px;
+.cmp-sheet-using {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  align-self: stretch;
+  transform: rotate(-1deg);
+}
+
+.cmp-sheet-matchups {
+  display: flex;
+  justify-content: center;
 }
 
 /* --- Camp --- */
@@ -719,4 +734,19 @@
   align-items: center;
   gap: 4px;
   width: 96px;
+}
+.cmp-sheet-using-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.cmp-sheet-add {
+  padding: 4px 16px;
+  border: 3px solid #233041;
+  border-radius: 8px;
+  background: #7bd06a;
+  font-weight: 800;
+  font-size: 13px;
+  color: #233041;
 }
