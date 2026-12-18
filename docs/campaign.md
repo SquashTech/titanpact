@@ -757,8 +757,19 @@ to Route 1's Pidgey. The party grows to six over the campaign; it does not start
 - **The price** is `HIRE_PRICE` = 50, then 25 more for every hero hired. A Rank I walk of the Forest
   pays 80.
 - **The starters are out of the draw.** The two the player didn't pick wait for a Rival beat.
-- **The Forest's Rank I boss is the Guardian alone** (`DungeonRank.rival`, off there and on everywhere
-  else). Measured below, the pair was the wall.
+- **The first dungeon's Rank I boss is the Guardian alone** (`DungeonRank.rival`, off there and on
+  everywhere else). Measured below, the pair was the wall.
+
+**Decided (2026-12-18, per user direction): the first dungeon follows the starter.** It is the one
+whose element the starter beats: the Forbidden Forest for Cinder (Fire beats Nature), the Molten
+Foundry for Rime (Water beats Fire), the Storm Coast for Crag (Nature beats Water). The rest keep their
+order behind it.
+
+**Built (2026-12-18):** a dungeon's ranks belong to its **place** in the campaign, not to the dungeon
+(`DUNGEON_SLOTS`): whichever dungeon is first takes the first row's levels, coins and Doodle tier.
+The order is derived from the chart (`dungeonOrderFor`, a dungeon's first element against the
+starter's) and stored on the campaign (`CampaignState.order`); a save from before it keeps the Forest
+first.
 
 **Measured (2026-12-18, the sim's greedy pilot, 40 walks a line; directional):**
 
@@ -778,8 +789,27 @@ to Route 1's Pidgey. The party grows to six over the campaign; it does not start
   body and the matchup.
 - **Rime can't walk the Forest.** Water against a Nature dungeon loses twice: the wanderer, a Nature
   hero, wins half its floors, and Elder Bough resists every Water hit. This is Charmander against
-  Brock with no Mankey on the way. The decided rule (two heroes win the first dungeon) does not
-  hold for Rime yet. Open below.
+  Brock with no Mankey on the way. This is what moved the first dungeon to follow the starter.
+
+**Measured again with each starter in its own first dungeon** (Rank I, 40 walks; directional):
+
+| First dungeon | With the guide | Starter and one recruit |
+|---|---|---|
+| Cinder, Forbidden Forest | 37 / 40 | 40 / 40 |
+| Rime, Molten Foundry | 5 / 40 | 13 / 40 |
+| Crag, Storm Coast | 7 / 40 | 6 / 40 |
+
+- **The floors now go the starter's way.** Rime beats the Foundry's wanderer 36 times in 40 (it was
+  18 in the Forest), and every hallway is won.
+- **The Dragon and the Kraken are the wall.** Elder Bough is a gentle first boss because of its kit,
+  not its element: two of its four moves are a self-buff and a self-heal. The Dragon burns both
+  heroes and swings Firebrand; the Kraken has a 95-Intelligence Maelstrom on both and a 90 Tsunami.
+  The starter's advantage doesn't survive that. Taking out their Ink moves changed nothing. Cutting
+  their HP to 60% and their offence to 70% brought Rime to 19 of 30 and Crag to 20 to 26 of 30.
+- **The guide is always weak in the first dungeon.** It takes the element that beats the starter, and
+  the starter beats the dungeon, so the dungeon beats the guide: the triangle closes on it.
+- **Crag's start got harder.** Crag won 28 of 40 in the Forest with a recruit; it wins 6 in the Coast.
+  Until the Guardians are answered, Cinder is the one starter whose first dungeon two heroes win.
 
 **Tensions:**
 - **The guide is one element, the boss Rival another.** The guide takes the starter's counter; the
@@ -791,10 +821,11 @@ to Route 1's Pidgey. The party grows to six over the campaign; it does not start
   (§6) is what brings it up.
 
 **Open:**
-- **Rime's first dungeon.** The ways through: Rime's guide takes the element that beats the dungeon
-  (Fire in the Forest) rather than the one that beats Rime; the Forest's first wanderer is drawn
-  against the starter's weakness; a different first dungeon for each starter; or a different Water
-  starter.
+- **A Guardian that can open the campaign.** Any dungeon can now be first, so each Guardian needs a
+  first-place shape: a gentler Rank I kit per Guardian (Elder Bough's buff and heal are the model), a
+  body scale by place as the Doodles have by chapter (`SPAWN_BODY_BY_ACT`), or both.
+- **The guide's element** in the first dungeon: the counter to the starter (the rivalry), or one that
+  stands up to the dungeon.
 - **A duplicate.** Wanderers are drawn only from heroes never met, so a met or owned hero never
   wanders again. §6's "a duplicate becomes XP" has nothing to act on yet.
 - **The two starters not picked**: the Rival's to give, or wanderers like any other.

@@ -1,6 +1,7 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
 import type { CampaignState, Expedition } from './campaign';
+import { DUNGEON_ORDER } from '../data/dungeons';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 
 export const CAMPAIGN_SAVE_VERSION = 1;
@@ -38,6 +39,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     version: 1,
     roster,
     party: value.party as string[],
+    // Absent on a file written before the starter chose the first dungeon: the Forest first.
+    order: decodeOrder(value.order, dungeonIds),
     coins: value.coins as number,
     cleared,
     // Absent on a file written before the second dungeon: no clear counted.
@@ -51,6 +54,14 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     met: decodeMet(value.met, index),
     hires: value.hires === undefined ? 0 : isInt(value.hires, 0) ? (value.hires as number) : reject('hires is not a count'),
   };
+}
+
+/** Known dungeons in the saved order, any added since appended in the default order. */
+function decodeOrder(value: unknown, dungeonIds: ReadonlySet<string>): string[] {
+  if (value === undefined) return DUNGEON_ORDER.filter((id) => dungeonIds.has(id));
+  if (!isStringArray(value) || new Set(value).size !== value.length || value.some((id) => !dungeonIds.has(id))) reject('order is not a list of dungeons');
+  const order = value as string[];
+  return [...order, ...DUNGEON_ORDER.filter((id) => dungeonIds.has(id) && !order.includes(id))];
 }
 
 function decodeMet(value: unknown, index: SaveContentIndex): Record<string, number> {

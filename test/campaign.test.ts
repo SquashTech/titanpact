@@ -20,6 +20,7 @@ import {
   HIRE_PRICE_STEP,
   STARTER_IDS,
   STARTING_LEVEL,
+  campaignDungeon,
   WANDERER_ROSTER_ID,
   floorLevel,
   hire,
@@ -45,7 +46,7 @@ import { createCombatStateFromEncounters } from './campaignFixtures';
 import { APPRENTICE_ROSTER_ID } from '../src/data/apprentice';
 
 const content = { heroes, moves, progression: progressionTable };
-const forest = dungeons.forbiddenForest;
+const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
 
 /** A second hero of the player's own, hired off the board: the guide steps aside. */
 function withSecond(state: CampaignState, heroId = 'dread'): CampaignState {
@@ -63,16 +64,37 @@ test('campaign: a new campaign is the starter alone at the starting level, guide
   assert.ok(!isGuided(withSecond(state)));
 });
 
+test('campaign: each starter opens on the dungeon it beats, which takes the first place\'s levels', () => {
+  const expected: Record<string, string> = { cinderKnight: 'forbiddenForest', rime: 'moltenFoundry', crag: 'stormCoast' };
+  for (const starter of STARTER_IDS) {
+    const state = createCampaign(content, starter, 1);
+    assert.strictEqual(state.order[0], expected[starter]);
+    assert.deepStrictEqual([...state.order].sort(), [...DUNGEON_ORDER].sort());
+    assert.strictEqual(campaignDungeon(state, state.order[0]).ranks[0].recommendedLevel, STARTING_LEVEL);
+    assert.ok(dungeonOpen(state, state.order[0]));
+    for (let i = 1; i < state.order.length; i++) {
+      const id = state.order[i];
+      assert.ok(!dungeonOpen(state, id), `${starter}: ${id} starts shut`);
+      assert.strictEqual(startExpedition(state, content, campaignDungeon(state, id), 1).expedition, null);
+      assert.ok(dungeonOpen({ ...state, cleared: { [state.order[i - 1]]: 1 } }, id), `${starter}: ${id} opens`);
+      assert.ok(campaignDungeon(state, id).ranks[0].recommendedLevel > campaignDungeon(state, state.order[i - 1]).ranks[0].recommendedLevel);
+    }
+  }
+});
+
 test('campaign: the guide fights beside the starter in the element that beats it, and the boss waits for the Rival', () => {
   for (const [starter, guide] of [['cinderKnight', 'apprenticeWater'], ['rime', 'apprenticeNature'], ['crag', 'apprenticeFire']]) {
-    const state = startExpedition(createCampaign(content, starter, 4), content, forest, 1);
-    const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
+    const fresh = createCampaign(content, starter, 4);
+    const first = campaignDungeon(fresh, fresh.order[0]);
+    const place = locations[first.locationId];
+    const state = startExpedition(fresh, content, first, 1);
+    const fight = floorEncounter(state, content, first, place, enemies);
     const ally = fight.player.run.roster.find((e) => e.rosterId === APPRENTICE_ROSTER_ID)!;
     assert.strictEqual(ally.heroId, guide);
     assert.strictEqual(levelOf(ally), STARTING_LEVEL);
-    const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } }, content, forest, locations.forbiddenForest, enemies);
+    const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: first.floors.length - 1 } }, content, first, place, enemies);
     assert.ok(!boss.ai.run.roster.some((e) => e.heroId.startsWith('apprentice')), 'no Rival across the field while it walks beside you');
-    const won = winFloor(state, content, forest, fight, createCombatStateFromEncounters(fight, {}), allCombatants);
+    const won = winFloor(state, content, first, fight, createCombatStateFromEncounters(fight, {}), allCombatants);
     assert.deepStrictEqual(won.report.map((r) => r.heroId), [starter], 'the guide earns nothing');
   }
 });
@@ -94,7 +116,7 @@ test('campaign: an uncleared dungeon always holds a wanderer of its elements; be
 });
 
 test('campaign: a cleared dungeon holds a wanderer on some walks, never a hero already held', () => {
-  let held = withSecond(createCampaign(content, 'crag', 12));
+  let held = withSecond(createCampaign(content, 'cinderKnight', 12));
   held = { ...held, cleared: { forbiddenForest: 1 } };
   let found = 0;
   for (let walk = 0; walk < 40; walk++) {
@@ -121,7 +143,7 @@ test('campaign: a hire costs the board price, which climbs, and joins at the lev
 });
 
 test('campaign: Rank II opens once Rank I is cleared', () => {
-  const state = createCampaign(content, 'crag', 1);
+  const state = createCampaign(content, 'cinderKnight', 1);
   assert.ok(rankOpen(state, forest, 1));
   assert.ok(!rankOpen(state, forest, 2));
   assert.strictEqual(startExpedition(state, content, forest, 2).expedition, null);
@@ -130,8 +152,9 @@ test('campaign: Rank II opens once Rank I is cleared', () => {
 
 test('campaign: every floor of every rank fields a fight, the boss the Guardian and, where the rank says, the Rival', () => {
   const allCleared = Object.fromEntries(DUNGEON_ORDER.map((id) => [id, 1]));
+  const placing = createCampaign(content, 'cinderKnight', 2);
   for (const id of DUNGEON_ORDER) {
-    const dungeon = dungeons[id];
+    const dungeon = campaignDungeon(placing, id);
     const location = locations[dungeon.locationId];
     for (const { rank, rival } of dungeon.ranks) {
       let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared }, content, dungeon, rank);
@@ -148,30 +171,21 @@ test('campaign: every floor of every rank fields a fight, the boss the Guardian 
       });
     }
   }
-  assert.ok(fightsAt(dungeons.forbiddenForest, 2, 'apprenticeLight'));
+  assert.ok(fightsAt('forbiddenForest', 2, 'apprenticeLight'));
 });
 
-function fightsAt(dungeon: typeof forest, rank: number, heroId: string): boolean {
-  const state = startExpedition({ ...withSecond(createCampaign(content, 'crag', 2)), cleared: { [dungeon.id]: rank - 1 } }, content, dungeon, rank);
+function fightsAt(dungeonId: string, rank: number, heroId: string): boolean {
+  const base = withSecond(createCampaign(content, 'cinderKnight', 2));
+  const dungeon = campaignDungeon(base, dungeonId);
+  const state = startExpedition({ ...base, cleared: { [dungeonId]: rank - 1 } }, content, dungeon, rank);
   const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: dungeon.floors.length - 1 } }, content, dungeon, locations[dungeon.locationId], enemies);
   return boss.ai.run.roster.some((e) => e.heroId === heroId);
 }
 
-test('campaign: each dungeon opens on a Rank I clear of the one before it, and its ranks climb past the last', () => {
-  const state = createCampaign(content, 'rime', 1);
-  assert.ok(dungeonOpen(state, DUNGEON_ORDER[0]));
-  for (let i = 1; i < DUNGEON_ORDER.length; i++) {
-    const id = DUNGEON_ORDER[i];
-    assert.ok(!dungeonOpen(state, id), `${id} starts shut`);
-    assert.strictEqual(startExpedition(state, content, dungeons[id], 1).expedition, null);
-    assert.ok(dungeonOpen({ ...state, cleared: { [DUNGEON_ORDER[i - 1]]: 1 } }, id), `${id} opens`);
-    assert.ok(dungeons[id].ranks[0].recommendedLevel > dungeons[DUNGEON_ORDER[i - 1]].ranks[0].recommendedLevel);
-  }
-});
-
 test('campaign: a boss drops its elements in turn by that rank\'s clears, so a loss never shifts it', () => {
-  const foundry = dungeons.moltenFoundry;
-  let state = startExpedition({ ...createCampaign(content, 'cinderKnight', 9), cleared: { forbiddenForest: 1 } }, content, foundry, 1);
+  const placing = createCampaign(content, 'cinderKnight', 9);
+  const foundry = campaignDungeon(placing, 'moltenFoundry');
+  let state = startExpedition({ ...placing, cleared: { forbiddenForest: 1 } }, content, foundry, 1);
   const drops: string[] = [];
   for (let walk = 0; walk < 3; walk++) {
     state = loseExpedition(startExpedition(state, content, foundry, 1), foundry).state;
@@ -223,7 +237,7 @@ test('campaign: a win carries wounds and coins forward, a Rest heals and banks, 
 });
 
 test('campaign: a loss keeps XP, drops the unbanked coins and pays the rank\'s share of the bank', () => {
-  let state = startExpedition({ ...createCampaign(content, 'crag', 6), coins: 200 }, content, forest, 1);
+  let state = startExpedition({ ...createCampaign(content, 'cinderKnight', 6), coins: 200 }, content, forest, 1);
   state = { ...state, expedition: { ...state.expedition!, unsecuredCoins: 30 } };
   const xpBefore = state.roster.map((e) => e.xp);
   const defeat = loseExpedition(state, forest);
@@ -241,6 +255,9 @@ test('campaign: the save round-trips, mid-expedition included', () => {
   assert.ok(read.ok, read.ok ? '' : read.reason);
   assert.deepStrictEqual(read.ok && read.state, state);
   assert.ok(!decodeCampaign('{"version":1}', index, new Set()).ok);
+  const { order: _order, ...old } = state;
+  const legacy = decodeCampaign(JSON.stringify(old), index, new Set(Object.keys(dungeons)));
+  assert.deepStrictEqual(legacy.ok && legacy.state.order, [...DUNGEON_ORDER], 'a save from before the starter chose keeps the Forest first');
 });
 
 test('campaign: a known move swaps into the kit in place of the one tapped, or joins a kit with room', () => {

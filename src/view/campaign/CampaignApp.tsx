@@ -4,7 +4,7 @@ import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
 import { locations } from '../../data/locations';
 import { progressionTable } from '../../data/progression';
-import { dungeons, DUNGEON_ORDER, type DungeonDefinition } from '../../data/dungeons';
+import type { Dungeon } from '../../data/dungeons';
 import type { CombatState } from '../../engine/state';
 import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
@@ -14,6 +14,7 @@ import type { StatKey } from '../../engine/content';
 import {
   PARTY_SIZE,
   STARTER_IDS,
+  campaignDungeon,
   createCampaign,
   currentFloor,
   floorEncounter,
@@ -86,7 +87,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     if (state) storeCampaign(state);
   }, [state]);
 
-  const dungeon = state?.expedition ? dungeons[state.expedition.dungeonId] : null;
+  const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
 
   const track = view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : location && hasMusic(location.id) ? location.id : 'titleScreen';
@@ -183,7 +184,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'lockIn') {
-    const target = dungeons[view.dungeonId];
+    const target = campaignDungeon(state, view.dungeonId);
     return (
       <LockIn
         state={state}
@@ -406,18 +407,18 @@ function ExpeditionsTab({ state, onPick }: { state: CampaignState; onPick: (dung
   return (
     <div className="cmp-tab-page">
       <h2 className="cmp-title">Expeditions</h2>
-      {DUNGEON_ORDER.map((id) => {
-        const dungeon = dungeons[id];
+      {state.order.map((id) => {
+        const dungeon = campaignDungeon(state, id);
         const location = locations[dungeon.locationId];
         const cleared = state.cleared[id] ?? 0;
-        const before = dungeonBefore(id);
+        const before = dungeonBefore(state, id);
         if (!dungeonOpen(state, id) && before) {
           return (
             <div key={id} className="cmp-dungeon-card is-locked" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
               <div className="cmp-dungeon-head">
                 <span className="cmp-name">{location.name}</span>
               </div>
-              <span className="cmp-dungeon-lock">Clear {locations[dungeons[before].locationId].name} Rank I to open</span>
+              <span className="cmp-dungeon-lock">Clear {locations[campaignDungeon(state, before).locationId].name} Rank I to open</span>
             </div>
           );
         }
@@ -453,7 +454,7 @@ function ExpeditionsTab({ state, onPick }: { state: CampaignState; onPick: (dung
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
-function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignState; dungeon: DungeonDefinition; rank: number; onBack: () => void; onSetOut: () => void }) {
+function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignState; dungeon: Dungeon; rank: number; onBack: () => void; onSetOut: () => void }) {
   const location = locations[dungeon.locationId];
   return (
     <div className="cmp-screen cmp-lockin">
@@ -491,7 +492,7 @@ function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignSta
 
 const FLOOR_ART = { fight: fightArt, rest: restArt, boss: bossArt } as const;
 
-function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignState; dungeon: DungeonDefinition; onFight: () => void; onRest: () => void }) {
+function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignState; dungeon: Dungeon; onFight: () => void; onRest: () => void }) {
   const expedition = state.expedition!;
   const location = locations[dungeon.locationId];
   const floor = currentFloor(state, dungeon);
@@ -720,12 +721,12 @@ function RecruitBoard({ state, onHire, onBack }: { state: CampaignState; onHire:
           );
         })}
       </div>
-      {DUNGEON_ORDER.filter((id) => dungeonOpen(state, id)).map((id) => {
-        const unmet = wandererPool(state, dungeons[id], rosterHeroes);
+      {state.order.filter((id) => dungeonOpen(state, id)).map((id) => {
+        const unmet = wandererPool(state, campaignDungeon(state, id), rosterHeroes);
         if (unmet.length === 0) return null;
         return (
           <div key={id} className="cmp-unmet">
-            <h3 className="cmp-subtitle">{locations[dungeons[id].locationId].name}</h3>
+            <h3 className="cmp-subtitle">{locations[campaignDungeon(state, id).locationId].name}</h3>
             <div className="cmp-unmet-row">
               {unmet.map((heroId) => (
                 <HeroPortrait key={heroId} heroId={heroId} className="cmp-unmet-portrait" />

@@ -5,7 +5,9 @@
 import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
 import type { LocationDefinition } from '../data/locations';
-import { DUNGEON_ORDER, type DungeonDefinition, type DungeonRank, type FloorKind } from '../data/dungeons';
+import { DUNGEON_ORDER, DUNGEON_SLOTS, dungeons, type Dungeon, type DungeonDefinition, type DungeonRank, type FloorKind } from '../data/dungeons';
+import { typeChart } from '../data/typechart';
+import { resolveTypeMult } from '../engine/damage/typeMult';
 import { createRosterEntry, createRunState, type RosterEntry } from './state';
 import { gapScaledXp, grantXp, levelOf, xpForLevel } from './growth';
 import { MOVE_CAP, type ProgressionTable } from './progression';
@@ -57,6 +59,8 @@ export interface CampaignState {
   /** Roster ids, leads first: who goes on the next expedition. */
   party: string[];
   coins: number;
+  /** Dungeon ids in campaign order: the one the starter beats first (docs/campaign.md §16). */
+  order: string[];
   /** Highest rank cleared, per dungeon. */
   cleared: Record<string, number>;
   /** Boss clears, by `dungeonId:rank`: what turns the sigil a boss drops. */
@@ -112,7 +116,20 @@ export function campaignHero(content: CampaignContent, heroId: string, rosterId:
 export function createCampaign(content: CampaignContent, starterId: string, seed = Date.now()): CampaignState {
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
-  return { version: 1, roster, party: [starterId], coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, forms: {}, sigils: {}, met: {}, hires: 0 };
+  const order = dungeonOrderFor(content.heroes[starterId].types[0]);
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, forms: {}, sigils: {}, met: {}, hires: 0 };
+}
+
+/** The dungeon whose element the starter beats goes first; the rest keep their order. */
+export function dungeonOrderFor(starterType: TypeId): string[] {
+  const first = DUNGEON_ORDER.find((id) => resolveTypeMult(typeChart, starterType, [dungeons[id].drops[0]]) >= 2);
+  return first ? [first, ...DUNGEON_ORDER.filter((id) => id !== first)] : [...DUNGEON_ORDER];
+}
+
+/** A dungeon at its place in this campaign, with that place's ranks. */
+export function campaignDungeon(state: CampaignState, dungeonId: string): Dungeon {
+  const slot = Math.max(0, state.order.indexOf(dungeonId));
+  return { ...dungeons[dungeonId], ranks: DUNGEON_SLOTS[Math.min(slot, DUNGEON_SLOTS.length - 1)] };
 }
 
 /** The Rival walks beside the player until a second hero joins (docs/campaign.md §16). */
@@ -144,7 +161,7 @@ export function wandererPool(state: CampaignState, dungeon: DungeonDefinition, h
     .map((h) => h.id);
 }
 
-function drawWanderer(state: CampaignState, dungeon: DungeonDefinition, heroes: Record<string, HeroDefinition>, seed: number): Expedition['wanderer'] {
+function drawWanderer(state: CampaignState, dungeon: Dungeon, heroes: Record<string, HeroDefinition>, seed: number): Expedition['wanderer'] {
   const random = seeded(seed);
   const uncleared = (state.cleared[dungeon.id] ?? 0) === 0;
   if (!uncleared && random() >= WANDERER_CHANCE) return null;
@@ -181,25 +198,25 @@ export function swapMove(state: CampaignState, rosterId: string, outId: string |
   return { ...state, roster };
 }
 
-export function rankOf(dungeon: DungeonDefinition, rank: number): DungeonRank {
+export function rankOf(dungeon: Dungeon, rank: number): DungeonRank {
   const found = dungeon.ranks.find((r) => r.rank === rank);
   if (!found) throw new Error(`${dungeon.id} has no rank ${rank}`);
   return found;
 }
 
 /** The dungeon before this one in campaign order, whose Rank I clear opens it. */
-export function dungeonBefore(dungeonId: string): string | null {
-  const index = DUNGEON_ORDER.indexOf(dungeonId);
-  return index > 0 ? DUNGEON_ORDER[index - 1] : null;
+export function dungeonBefore(state: CampaignState, dungeonId: string): string | null {
+  const index = state.order.indexOf(dungeonId);
+  return index > 0 ? state.order[index - 1] : null;
 }
 
 export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
-  const before = dungeonBefore(dungeonId);
+  const before = dungeonBefore(state, dungeonId);
   return before === null || (state.cleared[before] ?? 0) >= 1;
 }
 
 /** A rank opens once the dungeon is open and the rank below it is cleared. */
-export function rankOpen(state: CampaignState, dungeon: DungeonDefinition, rank: number): boolean {
+export function rankOpen(state: CampaignState, dungeon: Dungeon, rank: number): boolean {
   return dungeonOpen(state, dungeon.id) && rank <= (state.cleared[dungeon.id] ?? 0) + 1;
 }
 
@@ -207,7 +224,7 @@ export function partyEntries(state: CampaignState): RosterEntry[] {
   return state.party.map((id) => state.roster.find((e) => e.rosterId === id)).filter((e): e is RosterEntry => !!e);
 }
 
-export function startExpedition(state: CampaignState, content: CampaignContent, dungeon: DungeonDefinition, rank: number): CampaignState {
+export function startExpedition(state: CampaignState, content: CampaignContent, dungeon: Dungeon, rank: number): CampaignState {
   if (state.party.length === 0 || !rankOpen(state, dungeon, rank)) return state;
   const roster = mendRoster({ ...createRunState(), roster: state.roster }).roster;
   const seed = state.expeditions * 7919 + rank;
@@ -219,12 +236,12 @@ export function startExpedition(state: CampaignState, content: CampaignContent, 
   };
 }
 
-export function currentFloor(state: CampaignState, dungeon: DungeonDefinition): FloorKind | null {
+export function currentFloor(state: CampaignState, dungeon: Dungeon): FloorKind | null {
   return state.expedition ? dungeon.floors[state.expedition.floor] ?? null : null;
 }
 
 /** How many fight floors stand before `floor`: the index into the rank's levels. */
-function fightIndexAt(dungeon: DungeonDefinition, floor: number): number {
+function fightIndexAt(dungeon: Dungeon, floor: number): number {
   return dungeon.floors.slice(0, floor).filter((f) => f === 'fight').length;
 }
 
@@ -235,7 +252,7 @@ export interface FloorEncounter {
 }
 
 /** The level of a fight floor. */
-export function floorLevel(dungeon: DungeonDefinition, rank: DungeonRank, floor: number): number {
+export function floorLevel(dungeon: Dungeon, rank: DungeonRank, floor: number): number {
   return rank.fightLevels[Math.min(fightIndexAt(dungeon, floor), rank.fightLevels.length - 1)];
 }
 
@@ -250,7 +267,7 @@ export function guideEntry(state: CampaignState, content: CampaignContent, seed:
 export function floorEncounter(
   state: CampaignState,
   content: CampaignContent,
-  dungeon: DungeonDefinition,
+  dungeon: Dungeon,
   location: LocationDefinition,
   enemies: HeroLookup
 ): FloorEncounter {
@@ -330,7 +347,7 @@ export interface FloorWon {
   met: string | null;
 }
 
-export function winFloor(state: CampaignState, content: CampaignContent, dungeon: DungeonDefinition, fight: FloorEncounter, combat: CombatState, heroes: HeroLookup): FloorWon {
+export function winFloor(state: CampaignState, content: CampaignContent, dungeon: Dungeon, fight: FloorEncounter, combat: CombatState, heroes: HeroLookup): FloorWon {
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
   const wounded = recordWounds({ ...createRunState(), roster: state.roster }, combat, 'A', heroes).roster;
@@ -370,7 +387,7 @@ export interface Defeat {
 }
 
 /** A lost fight ends the expedition: XP stays, the unbanked coins go, and the bank pays the rank's share. */
-export function loseExpedition(state: CampaignState, dungeon: DungeonDefinition): Defeat {
+export function loseExpedition(state: CampaignState, dungeon: Dungeon): Defeat {
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
   const bankLost = Math.floor(state.coins * rank.lossShare);

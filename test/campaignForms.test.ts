@@ -16,13 +16,13 @@ import { allCombatants, rosterHeroes } from '../src/data/content';
 import { buildContentIndex } from '../src/run/save';
 import { xpForLevel } from '../src/run/growth';
 import { rosterEntryTypes } from '../src/run/progression';
-import { createCampaign, floorEncounter, startExpedition, winFloor, type CampaignState } from '../src/run/campaign';
+import { campaignDungeon, createCampaign, floorEncounter, startExpedition, winFloor, type CampaignState } from '../src/run/campaign';
 import { FORM_LEVELS, addSigil, bossSigil, formStatus, sigilCount, switchForm, unlockForm } from '../src/run/campaignForms';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
 const content = { heroes, moves, progression: progressionTable };
-const forest = dungeons.forbiddenForest;
+const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
 const PRIMARIES = new Set(['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow']);
 
 test('forms: every hero holds two, each a path look, the primary first, two types at most, and FORM_POINTS', () => {
@@ -63,8 +63,9 @@ test('forms: the first form needs its level and a Rank I sigil of the hero\'s el
   state = addSigil(state, sigil1);
   assert.strictEqual(unlockForm(state, crag, first.id), state, 'refused below the level');
   state = atLevel(state, FORM_LEVELS[0]);
-  assert.strictEqual(startExpedition(state, content, forest, 1).expedition !== null, true);
-  assert.strictEqual(unlockForm(startExpedition(state, content, forest, 1), crag, first.id).roster[0].formId, undefined, 'refused on an expedition');
+  const first1 = campaignDungeon(state, state.order[0]);
+  assert.strictEqual(startExpedition(state, content, first1, 1).expedition !== null, true);
+  assert.strictEqual(unlockForm(startExpedition(state, content, first1, 1), crag, first.id).roster[0].formId, undefined, 'refused on an expedition');
 
   state = unlockForm(state, crag, first.id);
   const worn = state.roster[0];
