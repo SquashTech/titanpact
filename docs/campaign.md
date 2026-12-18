@@ -401,6 +401,11 @@ Cinder's mastery list: **Striker** (Immolate, magical, so it raises Intelligence
 spike and not only a change of direction. That reverses, for the campaign, the 2026-10-10 rule that a
 path carries no stat line.
 
+**Decided (2026-12-18, per user direction): no formula.** Each hero's two forms are authored to be
+two cool options, and that is the only rule. Both forms may be dual-typed, a form may take any
+typing that suits it, and the 50 points go wherever the form wants them. The pure-plus-graft pair and
+the Explosive/Ironclad split above are one example, not a template.
+
 **Open:**
 - Which two of each hero's three looks become forms. A per-hero table is needed either way.
 - The mastery level and the rarer drop's name and source.
