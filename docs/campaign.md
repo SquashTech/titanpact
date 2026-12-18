@@ -326,11 +326,81 @@ willing to grind.
 - **The form is gated on a level as well as the item**, so an item alone can't evolve a level-5
   hero.
 
+**Decided (2026-12-17, per user direction):**
+- **The items are per element**, and the Forbidden Forest's boss drops a Nature or a Light item.
+  Fire and Water heroes wait for their own dungeons.
+- **The first form needs level 16 and a Rank I item. The second form needs level 30 and a Rank II
+  item.**
+- **Once both forms are open, a hero switches at camp, free.** The lock-in freezes the form for the
+  expedition.
+- **The two forms are to be redesigned from scratch, and Classes may move somewhere else.** Today's
+  three Class paths are not simply cut down to two. Phase 5 waits on that design.
+
+### 9a. The forms and the Classes (DRAFT, 2026-12-17)
+
+**Proposed:** **a form changes what a hero IS; a Class changes what it DOES.** Today one path carries
+both, which is why three paths were hard to compare. The draft splits them: forms at the Evolution,
+Classes at mastery.
+
+**Anchors.** Pokémon's split evolutions: Kirlia becomes Gardevoir (special, Psychic/Fairy) or Gallade
+(physical, Psychic/Fighting), the same creature leaning two ways, neither one "the dark version".
+Fire Emblem's second promotion and Final Fantasy Tactics' jobs for the Class.
+
+**A form pays three things, and no move:**
+1. **A look**, one of the hero's three path sprites today (`art/evolutions/`).
+2. **A typing.** One form stays the hero's own element. The other takes a second type, as a graft
+   does today.
+3. **A stat shape.** It adds a fixed `FORM_POINTS` (first pass 50) to the base line, spent in the
+   form's own direction, so the two forms are equal in total and differ in where they grow. Growth
+   grades stay the hero's.
+
+**The two forms are rivals, not a ladder.** The first form at level 16 is the power spike. The
+second, at 30, adds width rather than power: the same 50 points the other way, and a second typing to
+bring to a dungeon. Once both are open, the hero switches at camp for free.
+
+**Mastery pays a Class.** At mastery (first pass: level 50 and a rarer per-element drop) the Shrine
+teaches the hero **one Class from its own list of three**, which is the three Classes its paths carry
+today. The Class pays its move and the glyph beside the hero's types, as now. The 252 pinned Class
+moves and their test carry over unchanged, and so does `matchesOffense`: a Class move on the weaker
+hand still raises it. A mastered hero can change its Class at the Shrine, free, as with forms.
+
+**The mastered innate rides on mastery too.** It is authored for every hero already, and §11 names
+"a level and a dungeon drop" as its trigger. Mastery then pays two things, a Class and the innate.
+That is the one place in this draft where a single unlock pays twice.
+
+**Every piece of today's data is reused:** two of the three looks become forms, the three Classes
+become the mastery list, and the mastered innate stays. Only the stat shapes are new: 168 of them.
+
+**Tensions:**
+- **A form's stats reverse a rule.** The 2026-10-10 simplification took stat lines off Evolutions
+  (CLAUDE.md "Evolutions are authored branch points"). A campaign to level 100 has room for "this
+  form hits harder, that one lasts longer", but that is the designer's call.
+- **Forms and essence both grow stats.** If essence pours into a stat up to a cap (§15), a form's 50
+  points might be read as one more pour. A form could instead **move** points rather than add them
+  (the 550 holding, as Gallade and Gardevoir differ more than they outgrow Kirlia), leaving power to
+  levels and essence. That is cleaner on paper and quieter on the day it happens.
+- **Which two of three looks.** The third look goes unused, or becomes a cosmetic later.
+- **The second typing on a mono hero is the graft's.** It is a blessing and a curse, as today, so
+  the pure form is not the weak one.
+- **Mastery at level 50** is about halfway to the cap. Too late, and Classes become post-game; too
+  early, and the first form and the Class arrive back to back.
+
+**Worked example, Cinder** (Fire, Attack 85, Defense 75; comparison page `art/concepts/evo-forms/`):
+
+| | Explosive | Ironclad |
+|---|---|---|
+| Typing | Fire | Fire / Steel |
+| Shape (+50) | Attack +30, Speed +20 | Defense +30, Wisdom +20 |
+| Reads as | the bruiser who gets there first | the wall that hits back |
+
+Cinder's mastery list: **Striker** (Immolate, magical, so it raises Intelligence to Attack),
+**Hexer** (Shield Bash, which swings with Defense and Dazes, so it is at its best on Ironclad) and
+**Trickster** (Ride the Lightning). The Thunderblaze look, Fire/Arcane, is the one left over.
+
 **Open:**
-- What the two forms differ in: typing, Class, kit, look. The Class paths
-  (`docs/evolution-classes.md`) are one source; two of today's three paths per hero is another.
-- What mastery is now. The mastered innate is one candidate, unlocked by a rarer drop.
-- Whether swapping to the other form, once both are open, happens only at the home base.
+- Whether a form adds 50 points or moves them (above).
+- Which two of each hero's three looks become forms. A per-hero table is needed either way.
+- The mastery level and the rarer drop's name and source.
 
 ## 10. Losing and the currency
 
