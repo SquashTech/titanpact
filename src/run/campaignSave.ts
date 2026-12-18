@@ -48,6 +48,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     expedition: decodeExpedition(value.expedition, dungeonIds, index),
     expeditions: value.expeditions as number,
     seed: isInt(value.seed, 0) ? (value.seed as number) : 0,
+    tutorial: value.tutorial === true,
     // Absent on a file written before forms: nothing opened, nothing held.
     forms: decodeForms(value.forms, ids, index),
     sigils: decodeCounts(value.sigils, 'sigils'),

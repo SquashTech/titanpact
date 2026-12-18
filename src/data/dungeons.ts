@@ -31,6 +31,8 @@ export interface DungeonDefinition {
   drops: readonly TypeId[];
   /** The Guardian's kit by rank, gentle at the bottom (§16); a rank not named fields the Guardian's own. */
   bossKits: Partial<Record<number, readonly string[]>>;
+  /** The two Doodles of the opening fight when this dungeon comes first: its element, so the starter hits hard. */
+  tutorialDoodles: readonly string[];
 }
 
 /** A dungeon at its place in one campaign's order, holding that place's ranks. */
@@ -47,6 +49,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Nature', 'Light'],
     bossKits: { 1: ['wardingSigil', 'abide', 'vineLash', 'seedShot'] },
+    tutorialDoodles: ['seedsower', 'brambleback'],
   },
   moltenFoundry: {
     id: 'moltenFoundry',
@@ -54,6 +57,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Fire', 'Steel'],
     bossKits: { 1: ['wardingSigil', 'abide', 'singe', 'ember'] },
+    tutorialDoodles: ['kindler', 'kindler'],
   },
   stormCoast: {
     id: 'stormCoast',
@@ -61,6 +65,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Water', 'Arcane'],
     bossKits: { 1: ['wardingSigil', 'abide', 'undertow', 'splash'] },
+    tutorialDoodles: ['raincaller', 'tidekin'],
   },
 };
 

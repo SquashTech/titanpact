@@ -9,7 +9,7 @@ import { DUNGEON_ORDER, dungeons } from '../src/data/dungeons';
 import { equipment } from '../src/data/equipment';
 import { relics } from '../src/data/relics';
 import { passives } from '../src/data/passives';
-import { TYPES } from '../src/data/typechart';
+import { TYPES, typeChart } from '../src/data/typechart';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { buildContentIndex } from '../src/run/save';
@@ -20,6 +20,11 @@ import {
   HIRE_PRICE_STEP,
   STARTER_IDS,
   STARTING_LEVEL,
+  BOARD_BASICS,
+  TUTORIAL_COINS,
+  TUTORIAL_LEVEL,
+  tutorialEncounter,
+  winTutorial,
   campaignDungeon,
   WANDERER_ROSTER_ID,
   floorLevel,
@@ -44,6 +49,8 @@ import {
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 import { APPRENTICE_ROSTER_ID } from '../src/data/apprentice';
+import { doodles } from '../src/data/doodles';
+import { resolveTypeMult } from '../src/engine/damage/typeMult';
 
 const content = { heroes, moves, progression: progressionTable };
 const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
@@ -61,7 +68,41 @@ test('campaign: a new campaign is the starter alone at the starting level, guide
   assert.deepStrictEqual(state.party, ['rime']);
   assert.deepStrictEqual(setParty(state, ['rime', 'nobody', 'rime']).party, ['rime']);
   assert.ok(isGuided(state));
-  assert.ok(!isGuided(withSecond(state)));
+  assert.ok(isGuided(withSecond(state)), 'a recruit walks beside the guide');
+  assert.ok(!isGuided({ ...state, cleared: { [state.order[0]]: 1 } }), 'the guide leaves once the first dungeon falls');
+  assert.ok(state.tutorial);
+  for (const id of BOARD_BASICS) assert.strictEqual(state.met[id], STARTING_LEVEL, `${id} waits on the board`);
+});
+
+test('campaign: the opening fight sets the starter and the guide against two Doodles its starter beats, and pays the first hire', () => {
+  for (const starter of STARTER_IDS) {
+    const state = createCampaign(content, starter, 21);
+    const fight = tutorialEncounter(state, content);
+    assert.deepStrictEqual(fight.player.run.roster.map((e) => e.heroId)[0], starter);
+    assert.ok(fight.player.run.roster.some((e) => e.rosterId === APPRENTICE_ROSTER_ID));
+    assert.strictEqual(fight.ai.run.roster.length, 2);
+    for (const e of fight.ai.run.roster) {
+      assert.strictEqual(levelOf(e), TUTORIAL_LEVEL);
+      const types = doodles[e.heroId].types;
+      assert.ok(resolveTypeMult(typeChart, heroes[starter].types[0], types) >= 2, `${starter} beats ${e.heroId}`);
+    }
+    const won = winTutorial(state, content, fight);
+    assert.ok(!won.state.tutorial);
+    assert.strictEqual(won.state.coins, TUTORIAL_COINS);
+    assert.ok(won.state.coins >= hirePrice(won.state), 'enough for one hire');
+    assert.deepStrictEqual(won.report.map((r) => r.heroId), [starter], 'the guide earns nothing');
+  }
+});
+
+test('campaign: the board basics never wander, and the first dungeon\'s boss clear sends the guide away', () => {
+  for (const id of DUNGEON_ORDER) for (const basic of BOARD_BASICS) assert.ok(!wandererPool({ ...createCampaign(content, 'rime', 1), met: {} }, dungeons[id], heroes).includes(basic));
+  let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 8)), content, forest, 1);
+  state = { ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } };
+  const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
+  assert.ok(boss.player.run.roster.some((e) => e.rosterId === APPRENTICE_ROSTER_ID), 'the guide fights the first boss');
+  const won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
+  assert.ok(won.guideLeft);
+  assert.ok(!isGuided(won.state));
 });
 
 test('campaign: each starter opens on the dungeon it beats, which takes the first place\'s levels', () => {

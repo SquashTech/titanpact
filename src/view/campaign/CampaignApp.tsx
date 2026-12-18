@@ -22,6 +22,8 @@ import {
   hire,
   hirePrice,
   isGuided,
+  tutorialEncounter,
+  winTutorial,
   wandererPool,
   loseExpedition,
   partyEntries,
@@ -72,16 +74,19 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; met: string | null }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; met: string | null; guideLeft: boolean }
+  | { kind: 'tutorial'; again: boolean }
+  | { kind: 'tutorialFight'; fight: FloorEncounter }
+  | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
   | { kind: 'shrine' }
   | { kind: 'board' }
-  | { kind: 'hired'; heroId: string; seated: boolean; guideLeft: boolean }
+  | { kind: 'hired'; heroId: string; seated: boolean }
   | { kind: 'rested'; banked: number }
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number };
 
 export function CampaignApp({ onExit }: { onExit: () => void }) {
   const [state, setState] = useState<CampaignState | null>(() => loadCampaign());
-  const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : { kind: 'home', tab: 'base' }));
+  const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : state?.tutorial ? { kind: 'tutorial', again: false } : { kind: 'home', tab: 'base' }));
 
   useEffect(() => {
     if (state) storeCampaign(state);
@@ -90,10 +95,49 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
 
-  const track = view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : location && hasMusic(location.id) ? location.id : 'titleScreen';
+  const track = view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' ? 'battle' : location && hasMusic(location.id) ? location.id : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
-  if (!state) return <StarterPick onPick={(heroId) => setState(createCampaign(content, heroId))} onExit={onExit} />;
+  if (!state)
+    return (
+      <StarterPick
+        onPick={(heroId) => {
+          setState(createCampaign(content, heroId));
+          setView({ kind: 'tutorial', again: false });
+        }}
+        onExit={onExit}
+      />
+    );
+
+  if (view.kind === 'tutorial') {
+    return <TutorialIntro state={state} again={view.again} onFight={() => setView({ kind: 'tutorialFight', fight: tutorialEncounter(state, content) })} />;
+  }
+  if (view.kind === 'tutorialFight') {
+    const fight = view.fight;
+    return (
+      <LocationProvider location={locations[campaignDungeon(state, state.order[0]).locationId]}>
+        <FightScreen
+          playerRun={fight.player.run}
+          playerSquad={fight.player.squad}
+          aiRun={fight.ai.run}
+          aiSquad={fight.ai.squad}
+          xpGained={0}
+          equipmentReward={null}
+          onResolved={(outcome) => {
+            if (outcome !== 'win') return setView({ kind: 'tutorial', again: true });
+            const won = winTutorial(state, content, fight);
+            setState(won.state);
+            setView({ kind: 'tutorialWon', report: won.report, coins: won.coins });
+          }}
+          onExitToTitle={() => setView({ kind: 'tutorial', again: true })}
+          exitLabel="Start the fight again"
+        />
+      </LocationProvider>
+    );
+  }
+  if (view.kind === 'tutorialWon') {
+    return <FloorReport state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} met={null} guideLeft={false} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />;
+  }
 
   if (view.kind === 'fight' && dungeon && location) {
     const fight = view.fight;
@@ -110,7 +154,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, met: won.met });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, met: won.met, guideLeft: won.guideLeft });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -129,7 +173,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
 
   if (view.kind === 'floorWon') {
-    return <FloorReport state={state} report={view.report} coins={view.coins} cleared={view.cleared} sigil={view.sigil} met={view.met} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />;
+    return <FloorReport state={state} report={view.report} coins={view.coins} cleared={view.cleared} sigil={view.sigil} met={view.met} guideLeft={view.guideLeft} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />;
   }
   if (view.kind === 'shrine') {
     return <Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />;
@@ -142,7 +186,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           const next = hire(state, content, heroId);
           if (next === state) return;
           setState(next);
-          setView({ kind: 'hired', heroId, seated: next.party.includes(heroId), guideLeft: isGuided(state) });
+          setView({ kind: 'hired', heroId, seated: next.party.includes(heroId) });
         }}
         onBack={() => setView({ kind: 'home', tab: 'base' })}
       />
@@ -155,7 +199,6 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         <HeroPortrait heroId={view.heroId} className="cmp-result-icon" />
         <h2 className="cmp-title">{hero.name} joins you</h2>
         {!view.seated && <p className="cmp-line">The party is full, so {hero.name} waits with the collection.</p>}
-        {view.guideLeft && <p className="cmp-line">{APPRENTICE_NAME} heads off on their own. The next time you meet, it will be across the field.</p>}
         <PlateButton onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
       </div>
     );
@@ -255,6 +298,25 @@ function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onE
       <button className="cmp-quiet-button" onClick={onExit}>
         Back
       </button>
+    </div>
+  );
+}
+
+/** Before the first fight: the guide's one line, naming who the starter hits hard. */
+function TutorialIntro({ state, again, onFight }: { state: CampaignState; again: boolean; onFight: () => void }) {
+  const starter = rosterHeroes[state.roster[0].heroId];
+  const guideId = guideEntry(state, content, 0).heroId;
+  const prey = campaignDungeon(state, state.order[0]).drops[0];
+  return (
+    <div className="cmp-screen cmp-result">
+      <HeroPortrait heroId={guideId} className="cmp-result-icon" />
+      <h2 className="cmp-title">{APPRENTICE_NAME}</h2>
+      <p className="cmp-line">
+        {again
+          ? `“Up you get. Again, and lead with ${starter.name} this time.”`
+          : `“Doodles, right on the path. ${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`}
+      </p>
+      <PlateButton onClick={onFight}>Fight</PlateButton>
     </div>
   );
 }
@@ -537,7 +599,27 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
   );
 }
 
-function FloorReport({ state, report, coins, cleared, sigil, met, onContinue }: { state: CampaignState; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; met: string | null; onContinue: () => void }) {
+function FloorReport({
+  state,
+  report,
+  coins,
+  cleared,
+  sigil,
+  met,
+  guideLeft,
+  continueLabel,
+  onContinue,
+}: {
+  state: CampaignState;
+  report: HeroGrowth[];
+  coins: number;
+  cleared: boolean;
+  sigil: Sigil | null;
+  met: string | null;
+  guideLeft: boolean;
+  continueLabel?: string;
+  onContinue: () => void;
+}) {
   const formOf = (rosterId: string) => {
     const entry = state.roster.find((e) => e.rosterId === rosterId);
     return entry ? formIdFor(entry) : null;
@@ -580,7 +662,18 @@ function FloorReport({ state, report, coins, cleared, sigil, met, onContinue }: 
           </div>
         ))}
       </div>
-      <PlateButton onClick={onContinue}>{cleared ? 'Back to camp' : 'Go on'}</PlateButton>
+      {guideLeft && (
+        <div className="cmp-list">
+          <div className="cmp-hero-row is-static is-met">
+            <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-row-portrait" />
+            <span className="cmp-row-body">
+              <span className="cmp-name">{APPRENTICE_NAME}</span>
+              <span className="cmp-line">“You don't need me any more. Next time we meet, it's across the field.”</span>
+            </span>
+          </div>
+        </div>
+      )}
+      <PlateButton onClick={onContinue}>{continueLabel ?? (cleared ? 'Back to camp' : 'Go on')}</PlateButton>
     </div>
   );
 }

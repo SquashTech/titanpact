@@ -731,8 +731,8 @@ there. The coins make the currency matter, and the fight makes the hero one the 
 "the one I caught on Route 3", and the roguelike's contract ("it IS the enemy you beat").
 
 **Decided (2026-12-18, per user direction): Solace and Dread leave the starting party.** A campaign
-opens with the starter alone, and **the Rival walks beside it as a guide** until the player hires a
-first hero. Then the Rival leaves, and the next time it appears it is across the field.
+opens with the starter alone, and **the Rival walks beside it as a guide**. Then the Rival leaves, and
+the next time it appears it is across the field. When it leaves was revised the same day (below).
 
 **Decided (2026-12-18, per user direction): the early game is won with two heroes.** The first
 dungeon at Rank I must be a walk for a starter and one recruit, the way a level-5 starter can't lose
@@ -744,7 +744,8 @@ to Route 1's Pidgey. The party grows to six over the campaign; it does not start
   side, at the starter's level, in the body of the element that beats the starter (Water for Cinder,
   Nature for Rime, Fire for Crag), which is §5's proposed rivalry. It earns no XP, carries no wounds,
   and while it walks with the player a dungeon's boss is the Guardian alone. Nothing is stored: the
-  guide is read off the roster's size. It is the player's to command, like any party hero.
+  guide is read off the first dungeon's Rank I clear (revised below; it was the roster's size). It is
+  the player's to command, like any party hero.
 - **Wandering heroes.** On an expedition, one fight floor after the first may hold a hero beside one
   Doodle, at the floor's level. Every walk of a dungeon not yet cleared holds one; after the first
   clear, a walk holds one at `WANDERER_CHANCE` = ½. It is drawn from the heroes the player has never met whose element is one of
@@ -837,7 +838,39 @@ Rime met Forgewright on its first walk. The tables above were measured on that o
   every boss won, 26 to 39 of 40 guided and 35 to 40 with a recruit. The losses left are the
   wanderer, worst for Cinder's guided walk (27 of 39), where the Water guide meets Nature heroes.
 
+**Decided (2026-12-18, per user direction): the opening.** A very simple tutorial, then a recruit,
+then the first real dungeon as the starter, the recruit and the guide. The guide leaves soon after,
+the first dungeon scores a second recruit, and the player builds from there. The Recruit Board comes
+with a few basic heroes.
+
+**Built (2026-12-18):**
+- **The tutorial is one fight.** Picking the starter goes straight to Quill's one line, which names
+  the element the starter hits hard, then the starter and Quill against two Doodles of the first
+  dungeon's element at level 3 (`DungeonDefinition.tutorialDoodles`, `TUTORIAL_LEVEL`). A loss
+  costs nothing and is played again. A win pays `TUTORIAL_COINS` = 50, exactly the first hire, and
+  goes straight to the board (`CampaignState.tutorial`, true until won; false on an older save).
+- **The board opens with three basics** (`BOARD_BASICS`): Crimson (Fire caster), Riptide (Water
+  support) and Fang (Nature fighter), at the starting level. They are on the board, never wanderers.
+- **The guide stays until the first dungeon's Rank I boss falls** (`isGuided`), so that dungeon is
+  walked three strong. The clear's report carries Quill's farewell (`FloorWon.guideLeft`).
+- **The second recruit** is that dungeon's guaranteed wanderer. Its Rank I walk pays 80 coins and the
+  second hire costs 75: the hero just beaten, or one of the two basics left.
+
+**Measured (2026-12-18, greedy pilot, 30 walks a line; directional):** the tutorial won 270 of 270.
+The first dungeon as starter, basic and guide:
+
+| Starter | Crimson | Riptide | Fang |
+|---|---|---|---|
+| Cinder, Forbidden Forest | 30 | 29 | 30 |
+| Rime, Molten Foundry | 30 | 30 | 27 |
+| Crag, Storm Coast | 30 | 29 | 30 |
+
+Three heroes spread the wounds that were the wall with two, so the rest's place no longer decides the
+first dungeon. Not yet measured: the second dungeon, the first walked without the guide.
+
 **Tensions:**
+- **The basics are the one exception to meet-then-hire.** They are shown on the board like any met
+  hero; if they should read apart (no level, a mark), that is a later call.
 - **The guide is one element, the boss Rival another.** The guide takes the starter's counter; the
   Rival beside a Guardian is still the Location's covering type (`docs/guardian-pairs.md`). Once the
   Rival is a person with a team, the two should be one body.
@@ -848,6 +881,8 @@ Rime met Forgewright on its first walk. The tables above were measured on that o
 
 **Open:**
 - **Where the rest sits** in a dungeon's line: after the second fight (today) or just before the boss.
+  Less pressing now that the first dungeon is walked three strong.
+- **The second dungeon without the guide**, the first walk the player makes alone.
 - **The guide's element** in the first dungeon: the counter to the starter (the rivalry), or one that
   stands up to the dungeon.
 - **A duplicate.** Wanderers are drawn only from heroes never met, so a met or owned hero never

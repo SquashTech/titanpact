@@ -15,8 +15,11 @@ import { learnsetFor, movesLearnedBetween } from './learnset';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { openingSquad } from './squad';
 import { mendRoster, recordWounds, standingRoster } from './wounds';
-import { hallwayEncounter } from './spawn';
-import { appendFinalEnemy, buildRivalEntry, growTo, type Encounter } from './enemyGen';
+import { hallwayEncounter, withSpawnBodies } from './spawn';
+import { doodleAtTier, doodles } from '../data/doodles';
+import { titanspawn } from '../data/titanspawn';
+import { spawnTierFor } from './difficulty';
+import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type Encounter } from './enemyGen';
 import { guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices } from '../data/apprentice';
 import { addSigil, bossSigil, type Sigil } from './campaignForms';
@@ -37,6 +40,11 @@ export const WANDERER_ROSTER_ID = 'wanderer';
 /** Coins for the first hire, and how much each hire raises the next. */
 export const HIRE_PRICE = 50;
 export const HIRE_PRICE_STEP = 25;
+/** On the Recruit Board from the start, never met in a dungeon: one of each triangle element. */
+export const BOARD_BASICS: readonly string[] = ['crimson', 'tidecaller', 'packAlpha'];
+/** The opening fight's Doodles stand here; winning it pays exactly the first hire. */
+export const TUTORIAL_LEVEL = 3;
+export const TUTORIAL_COINS = HIRE_PRICE;
 
 /** XP an enemy pays each hero who fought it, a point a level, before the gap scales it; a boss twice. */
 export const XP_PER_ENEMY_LEVEL = 4;
@@ -78,6 +86,8 @@ export interface CampaignState {
   met: Record<string, number>;
   /** Heroes hired so far: what the next one costs. */
   hires: number;
+  /** The opening fight is still to win. */
+  tutorial: boolean;
 }
 
 export interface CampaignContent {
@@ -119,7 +129,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, met: {}, hires: 0 };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, met: Object.fromEntries(BOARD_BASICS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -134,9 +144,25 @@ export function campaignDungeon(state: CampaignState, dungeonId: string): Dungeo
   return { ...dungeons[dungeonId], ranks: DUNGEON_SLOTS[Math.min(slot, DUNGEON_SLOTS.length - 1)] };
 }
 
-/** The Rival walks beside the player until a second hero joins (docs/campaign.md §16). */
+/** The Rival walks beside the player until the first dungeon's Rank I falls (docs/campaign.md §16). */
 export function isGuided(state: CampaignState): boolean {
-  return state.roster.length < 2;
+  return (state.cleared[state.order[0]] ?? 0) === 0;
+}
+
+/** The opening fight: the starter and the guide against two weak Doodles of the first dungeon's element. */
+export function tutorialEncounter(state: CampaignState, content: CampaignContent): FloorEncounter {
+  const party = [...partyEntries(state), guideEntry(state, content, state.seed + 3)];
+  const player: Encounter = { run: { ...createRunState(), roster: party }, squad: openingSquad(party) };
+  const ids = dungeons[state.order[0]].tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(1)));
+  const ai = withSpawnBodies(generateFixedEncounter(state.seed + 7, ids, { ...titanspawn, ...doodles }, { level: TUTORIAL_LEVEL, mastery: 0 }), 1);
+  return { player, ai, boss: false };
+}
+
+/** The opening fight won: its XP, and coins for the first hire. A loss costs nothing and is played again. */
+export function winTutorial(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; coins: number } {
+  const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
+  const { state: grown, report } = awardXp(state, content, levels, false, state.seed + 11);
+  return { state: { ...grown, coins: grown.coins + TUTORIAL_COINS, tutorial: false }, report, coins: TUTORIAL_COINS };
 }
 
 export function hirePrice(state: CampaignState): number {
@@ -159,7 +185,7 @@ export function hire(state: CampaignState, content: CampaignContent, heroId: str
 export function wandererPool(state: CampaignState, dungeon: DungeonDefinition, heroes: Record<string, HeroDefinition>): string[] {
   const held = new Set(state.roster.map((e) => e.heroId));
   return Object.values(heroes)
-    .filter((h) => dungeon.drops.includes(h.types[0]) && !held.has(h.id) && !(h.id in state.met) && !STARTER_IDS.includes(h.id))
+    .filter((h) => dungeon.drops.includes(h.types[0]) && !held.has(h.id) && !(h.id in state.met) && !STARTER_IDS.includes(h.id) && !BOARD_BASICS.includes(h.id))
     .map((h) => h.id);
 }
 
@@ -352,6 +378,8 @@ export interface FloorWon {
   sigil: Sigil | null;
   /** The wanderer beaten on this floor, now on the Recruit Board. */
   met: string | null;
+  /** This clear sent the guide on its way. */
+  guideLeft: boolean;
 }
 
 export function winFloor(state: CampaignState, content: CampaignContent, dungeon: Dungeon, fight: FloorEncounter, combat: CombatState, heroes: HeroLookup): FloorWon {
@@ -370,9 +398,9 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const clearsBefore = grown.clears[key] ?? 0;
     const sigil = bossSigil(dungeon.drops, rank.rank, clearsBefore);
     const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 } });
-    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, met: null };
+    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, met: null, guideLeft: isGuided(state) && !isGuided(home) };
   }
-  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, met };
+  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, met, guideLeft: false };
 }
 
 /** A Rest heals the party and banks what was found. */
