@@ -181,7 +181,7 @@ function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies:
   const scaling = { level: rank.bossLevel, mastery: 0 };
   let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
   if (location.guardianFinalEnemyId) encounter = appendFinalEnemy(encounter, location.guardianFinalEnemyId, enemies, seed, scaling);
-  const rival = rivalFor({ locationIds: [location.id], actNumber: rank.act });
+  const rival = rivalFor({ locationIds: Array.from({ length: rank.act }, () => location.id), actNumber: rank.act });
   const rivalEntry = buildRivalEntry(APPRENTICE_ROSTER_ID, rival.heroId, rival.moveIds, apprentices, seed + 1, scaling);
   const roster = rivalEntry ? [...encounter.run.roster, rivalEntry] : encounter.run.roster;
   const leads = roster.map((r) => r.rosterId);

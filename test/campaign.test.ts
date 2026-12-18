@@ -66,6 +66,7 @@ test('campaign: every floor of both ranks fields a fight, the boss the Guardian 
       assert.ok(fight.ai.run.roster.length >= 2, `rank ${rank} floor ${i}`);
       assert.strictEqual(fight.boss, floor === 'boss');
       if (fight.boss) assert.ok(fight.ai.run.roster.some((e) => e.heroId === locations.forbiddenForest.guardianFinalEnemyId));
+      if (fight.boss) assert.ok(fight.ai.run.roster.some((e) => e.heroId === 'apprenticeLight'), `rank ${rank}: the forest's Rival`);
     });
   }
 });
