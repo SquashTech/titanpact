@@ -397,8 +397,11 @@ Cinder's mastery list: **Striker** (Immolate, magical, so it raises Intelligence
 **Hexer** (Shield Bash, which swings with Defense and Dazes, so it is at its best on Ironclad) and
 **Trickster** (Ride the Lightning). The Thunderblaze look, Fire/Arcane, is the one left over.
 
+**Decided (2026-12-18, per user direction): a form ADDS its 50 points**, so the Evolution is a power
+spike and not only a change of direction. That reverses, for the campaign, the 2026-10-10 rule that a
+path carries no stat line.
+
 **Open:**
-- Whether a form adds 50 points or moves them (above).
 - Which two of each hero's three looks become forms. A per-hero table is needed either way.
 - The mastery level and the rarer drop's name and source.
 
