@@ -84,8 +84,8 @@ export function switchForm(state: CampaignState, rosterId: string, formId: strin
   return withEntry(state, rosterId, (e) => wearForm(e, form));
 }
 
-/** The sigil a boss clear drops: the dungeon's elements in turn, at the rank's tier. */
-export function bossSigil(drops: readonly TypeId[], rank: number, expeditions: number): Sigil | null {
+/** The sigil a boss clear drops: the dungeon's elements in turn by that rank's clears before it, at the rank's tier. */
+export function bossSigil(drops: readonly TypeId[], rank: number, clearsBefore: number): Sigil | null {
   if (drops.length === 0) return null;
-  return { type: drops[expeditions % drops.length], tier: Math.min(rank, FORM_LEVELS.length) };
+  return { type: drops[clearsBefore % drops.length], tier: Math.min(rank, FORM_LEVELS.length) };
 }

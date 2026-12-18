@@ -22,7 +22,7 @@ don't silently override it.
 > **Phase 1 is IN** (2026-12-17): eight elements and Ink, the old types folded by `LEGACY_TYPE_FOLD`;
 > wherever a line below says fifteen types or names Frost, Storm, Stone, Beast, Mind, Iron or Mech, read the wheel.
 > **Phases 3–4 are IN** (2026-12-17): `MAX_LEVEL` = 100 on a 0.3× roll, learnsets off the pools, and the
-> app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and the Forbidden Forest at Ranks I–II.
+> app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and three dungeons at Ranks I–II, Forest → Foundry → Coast (2026-12-18).
 > **Phase 5's forms are IN** (2026-12-18): two forms a hero (`src/data/forms.ts`), opened by a boss's sigil and a level at the camp's Shrine;
 > a form's +50 points reverse, for the campaign, "No path carries a stat line". Mastery waits.
 

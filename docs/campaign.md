@@ -576,12 +576,36 @@ What it leaves open:
   level and its rarer drop.
 - **"Sigil" is a working name**, drawn as the element's badge and a numeral, and the Shrine is a
   button on the camp, not yet a building sprite (§8).
-- **Only Nature and Light heroes can evolve** until another dungeon exists. The starters' Cinder and
-  Rime wait; Crag can.
 - **The drafts are first passes**, written by element. Reviewer notes: Nature leans on Water grafts
   (six of fifteen); four Shadow heroes share a fast striker / dual-typed wall split; Arcane's
   weakness, Steel, has no graft that answers it; Totem's two forms are both Spirit/Nature and differ
   by role only.
+
+**Dungeons two and three are BUILT (2026-12-18, per user direction: "second dungeon").** The
+Molten Foundry and the Storm Coast join the Forest, because the roguelike left both whole: Doodles,
+seven authored fights each, the Dragon and the Kraken, the Rival and a backdrop. Building one would
+have left one of the Fire and Water starters unable to evolve.
+
+- **Campaign order is Forest, Foundry, Coast.** Each dungeon opens on a Rank I clear of the one
+  before it. A shut one is a greyed card naming that clear.
+- **The ranks interleave by level**, so there is no wall: Forest I 5, Foundry I 9, Coast I 12, Forest II
+  15, Foundry II 19, Coast II 22 (the recommended levels; fights run from one below to two above, and
+  the boss is the second fight's level plus `CHAMPION_LEVEL_BONUS`). Measured on the XP table, two
+  clears a rank keep a party within a level or so of every recommendation, which reaches the first form's level 16 on the second
+  Forest II clear. Coins climb by the same steps (15/60, 20/80, then 30/120, 35/140).
+- **Drops:** the Foundry drops Fire and Steel, the Coast Water and Arcane.
+- **A sigil turns on that rank's clears, not on expeditions** (`CampaignState.clears`, by
+  `dungeonId:rank`), so a loss never pushes back the element a hero needs. The first clear drops
+  the first element.
+
+What it leaves open:
+
+- **Spirit, Shadow and Ink still can't evolve.** Dread (Spirit) waits on the Blighted Shrine, which
+  has its Doodles, fights and Guardian ready and is the cheap fourth dungeon.
+- **The rank figures are first passes.** The Doodles still wear the roguelike chapter's bodies, and
+  the Guardians' HP is uneven (at Rank I the Dragon stands 846 at level 12, the Kraken 709 at 15).
+- **The Rival is the same apprentice, Quill**, wearing each dungeon's covering type. Phase 6 gives the
+  Rival beats between dungeons.
 
 ## 13. The frame
 

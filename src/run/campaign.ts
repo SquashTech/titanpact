@@ -5,7 +5,7 @@
 import type { HeroDefinition, MoveDefinition } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
 import type { LocationDefinition } from '../data/locations';
-import type { DungeonDefinition, DungeonRank, FloorKind } from '../data/dungeons';
+import { DUNGEON_ORDER, type DungeonDefinition, type DungeonRank, type FloorKind } from '../data/dungeons';
 import { createRosterEntry, createRunState, type RosterEntry } from './state';
 import { gapScaledXp, grantXp, levelOf, xpForLevel } from './growth';
 import { MOVE_CAP, type ProgressionTable } from './progression';
@@ -48,6 +48,8 @@ export interface CampaignState {
   coins: number;
   /** Highest rank cleared, per dungeon. */
   cleared: Record<string, number>;
+  /** Boss clears, by `dungeonId:rank`: what turns the sigil a boss drops. */
+  clears: Record<string, number>;
   expedition: Expedition | null;
   /** Grows with each expedition, so every walk draws its own fights. */
   expeditions: number;
@@ -95,7 +97,7 @@ export function campaignHero(content: CampaignContent, heroId: string, rosterId:
 export function createCampaign(content: CampaignContent, starterId: string, seed = Date.now()): CampaignState {
   const random = seeded(seed);
   const roster = [starterId, ...COMPANION_IDS].map((id) => campaignHero(content, id, id, STARTING_LEVEL, random));
-  return { version: 1, roster, party: roster.map((e) => e.rosterId), coins: 0, cleared: {}, expedition: null, expeditions: 0, forms: {}, sigils: {} };
+  return { version: 1, roster, party: roster.map((e) => e.rosterId), coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, forms: {}, sigils: {} };
 }
 
 export function setParty(state: CampaignState, rosterIds: readonly string[]): CampaignState {
@@ -127,9 +129,20 @@ export function rankOf(dungeon: DungeonDefinition, rank: number): DungeonRank {
   return found;
 }
 
-/** A rank opens once the one below it is cleared. */
+/** The dungeon before this one in campaign order, whose Rank I clear opens it. */
+export function dungeonBefore(dungeonId: string): string | null {
+  const index = DUNGEON_ORDER.indexOf(dungeonId);
+  return index > 0 ? DUNGEON_ORDER[index - 1] : null;
+}
+
+export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
+  const before = dungeonBefore(dungeonId);
+  return before === null || (state.cleared[before] ?? 0) >= 1;
+}
+
+/** A rank opens once the dungeon is open and the rank below it is cleared. */
 export function rankOpen(state: CampaignState, dungeon: DungeonDefinition, rank: number): boolean {
-  return rank <= (state.cleared[dungeon.id] ?? 0) + 1;
+  return dungeonOpen(state, dungeon.id) && rank <= (state.cleared[dungeon.id] ?? 0) + 1;
 }
 
 export function partyEntries(state: CampaignState): RosterEntry[] {
@@ -245,8 +258,10 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   if (fight.boss) {
     const banked = grown.coins + expedition.unsecuredCoins + coins;
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
-    const sigil = bossSigil(dungeon.drops, rank.rank, grown.expeditions);
-    const home = goHome({ ...grown, coins: banked, cleared });
+    const key = `${dungeon.id}:${rank.rank}`;
+    const clearsBefore = grown.clears[key] ?? 0;
+    const sigil = bossSigil(dungeon.drops, rank.rank, clearsBefore);
+    const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 } });
     return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil };
   }
   return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null };

@@ -20,6 +20,8 @@ import {
   loseExpedition,
   partyEntries,
   rankOf,
+  dungeonBefore,
+  dungeonOpen,
   rankOpen,
   restFloor,
   setParty,
@@ -372,6 +374,17 @@ function ExpeditionsTab({ state, onPick }: { state: CampaignState; onPick: (dung
         const dungeon = dungeons[id];
         const location = locations[dungeon.locationId];
         const cleared = state.cleared[id] ?? 0;
+        const before = dungeonBefore(id);
+        if (!dungeonOpen(state, id) && before) {
+          return (
+            <div key={id} className="cmp-dungeon-card is-locked" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
+              <div className="cmp-dungeon-head">
+                <span className="cmp-name">{location.name}</span>
+              </div>
+              <span className="cmp-dungeon-lock">Clear {locations[dungeons[before].locationId].name} Rank I to open</span>
+            </div>
+          );
+        }
         return (
           <div key={id} className="cmp-dungeon-card" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
             <div className="cmp-dungeon-head">

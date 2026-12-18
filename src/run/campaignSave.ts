@@ -40,11 +40,13 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     party: value.party as string[],
     coins: value.coins as number,
     cleared,
+    // Absent on a file written before the second dungeon: no clear counted.
+    clears: decodeCounts(value.clears, 'clears'),
     expedition: decodeExpedition(value.expedition, dungeonIds),
     expeditions: value.expeditions as number,
     // Absent on a file written before forms: nothing opened, nothing held.
     forms: decodeForms(value.forms, ids, index),
-    sigils: decodeSigils(value.sigils),
+    sigils: decodeCounts(value.sigils, 'sigils'),
   };
 }
 
@@ -59,12 +61,12 @@ function decodeForms(value: unknown, rosterIds: ReadonlySet<string>, index: Save
   return out;
 }
 
-function decodeSigils(value: unknown): Record<string, number> {
+function decodeCounts(value: unknown, name: string): Record<string, number> {
   if (value === undefined) return {};
-  if (!isObject(value)) reject('sigils is not an object');
+  if (!isObject(value)) reject(`${name} is not an object`);
   const out: Record<string, number> = {};
   for (const [key, count] of Object.entries(value)) {
-    if (!isInt(count, 0)) reject(`sigils.${key} is not a count`);
+    if (!isInt(count, 0)) reject(`${name}.${key} is not a count`);
     out[key] = count as number;
   }
   return out;
