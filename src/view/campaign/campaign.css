@@ -566,3 +566,157 @@
 .cmp-form-needs > .is-met {
   opacity: 1;
 }
+
+/* --- The deck: the party on top, the collection below (Clash Royale's deck screen) --- */
+
+.cmp-deck-page {
+  min-height: 100%;
+}
+
+.cmp-deck,
+.cmp-collection {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 8px;
+  width: 100%;
+}
+.cmp-deck {
+  padding: 10px;
+  border: 3px solid #233041;
+  border-radius: 14px;
+  background: rgba(35, 48, 65, 0.18);
+}
+.cmp-collection {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px 6px;
+}
+
+.cmp-card-slot {
+  position: relative;
+  display: flex;
+}
+
+.cmp-card {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 10px;
+  background: linear-gradient(color-mix(in srgb, var(--card-el, #ccc) 35%, #fff), color-mix(in srgb, var(--card-el, #ccc) 70%, #fff));
+  color: inherit;
+  overflow: hidden;
+}
+.cmp-card.is-open {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.35);
+}
+.cmp-card.is-down .cmp-card-portrait {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.cmp-card.is-lifted {
+  max-width: 96px;
+  transform: translateY(-4px) rotate(-3deg);
+  box-shadow: 0 6px 0 rgba(35, 48, 65, 0.35);
+}
+
+.cmp-deck.is-choosing .cmp-card {
+  animation: cmp-card-wiggle 0.5s ease-in-out infinite alternate;
+}
+@keyframes cmp-card-wiggle {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+.cmp-card-types {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: flex;
+  gap: 2px;
+  z-index: 1;
+}
+.cmp-card-types .type-badge {
+  transform: scale(0.8);
+  transform-origin: top left;
+}
+
+.cmp-card-portrait {
+  width: 82%;
+  margin-top: 12%;
+}
+
+.cmp-card-level {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 0 3px;
+  background: #233041;
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  text-align: center;
+}
+
+.cmp-card-menu {
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border: 3px solid #233041;
+  border-radius: 10px;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 rgba(35, 48, 65, 0.3);
+}
+.cmp-card-menu button {
+  min-width: 72px;
+  padding: 5px 10px;
+  border: 3px solid #233041;
+  border-radius: 8px;
+  background: #7bd06a;
+  font-weight: 800;
+  font-size: 13px;
+  color: #233041;
+}
+.cmp-card-menu button.is-info {
+  background: #ffe7a6;
+}
+
+.cmp-collection-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.cmp-sort {
+  padding: 3px 12px;
+  border: 3px solid #233041;
+  border-radius: 999px;
+  background: #fffdf6;
+  font-weight: 800;
+  font-size: 12px;
+  color: #233041;
+}
+
+.cmp-using {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+}

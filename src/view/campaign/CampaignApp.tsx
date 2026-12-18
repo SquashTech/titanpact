@@ -36,6 +36,9 @@ import { LocationProvider } from '../shared/LocationContext';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { PlateButton } from '../shared/PlateButton';
+import { getTypeColor } from '../combat/typeColors';
+import { TYPES } from '../../data/typechart';
+import type { RosterEntry } from '../../run/state';
 import { MoveTile } from '../shared/MoveTile';
 import { WoundBar, entryHp } from '../shared/WoundBar';
 import { HeroPreviewOverlay } from '../run/HeroPreviewOverlay';
@@ -245,39 +248,126 @@ function HeroRow({ state, rosterId, onTap, trailing }: { state: CampaignState; r
   );
 }
 
-function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
-  const inParty = new Set(state.party);
-  const benched = state.roster.filter((e) => !inParty.has(e.rosterId));
+type CollectionSort = 'level' | 'element';
+const SORT_LABEL: Record<CollectionSort, string> = { level: 'Level', element: 'Element' };
+
+/** A hero as a card: its worn look on its element's colour, its typing on top and its level below. */
+function HeroCard({ entry, lifted, onTap }: { entry: RosterEntry; lifted?: boolean; onTap: () => void }) {
+  const hero = rosterHeroes[entry.heroId];
+  const types = rosterEntryTypes(hero, entry);
   return (
-    <div className="cmp-tab-page">
+    <button className={`cmp-card${lifted ? ' is-lifted' : ''}${entry.down ? ' is-down' : ''}`} style={{ '--card-el': getTypeColor(types[0]) } as CSSProperties} onClick={onTap}>
+      <span className="cmp-card-types">
+        {types.map((t) => (
+          <TypeBadge key={t} type={t} iconOnly />
+        ))}
+      </span>
+      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-card-portrait" />
+      <span className="cmp-card-level">Lv {levelOf(entry)}</span>
+    </button>
+  );
+}
+
+/** Clash Royale's deck screen: the six who go on top, every other hero below; Use, then the seat it takes. */
+function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
+  const [menu, setMenu] = useState<string | null>(null);
+  const [using, setUsing] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [sort, setSort] = useState<CollectionSort>('level');
+  const inParty = new Set(state.party);
+  const byId = (id: string) => state.roster.find((e) => e.rosterId === id)!;
+  const element = (e: RosterEntry) => TYPES.indexOf(rosterHeroes[e.heroId].types[0] as (typeof TYPES)[number]);
+  const collection = state.roster
+    .filter((e) => !inParty.has(e.rosterId))
+    .sort((a, b) => (sort === 'element' ? element(a) - element(b) : 0) || xpOrder(b) - xpOrder(a) || rosterHeroes[a.heroId].name.localeCompare(rosterHeroes[b.heroId].name));
+
+  const seat = (index: number) => {
+    if (!using) return;
+    const party = [...state.party];
+    if (index < party.length) party[index] = using;
+    else party.push(using);
+    onChange(setParty(state, party));
+    setUsing(null);
+  };
+  const use = (rosterId: string) => {
+    setMenu(null);
+    if (state.party.length < PARTY_SIZE) onChange(setParty(state, [...state.party, rosterId]));
+    else setUsing(rosterId);
+  };
+  const menuFor = (rosterId: string, seated: boolean) =>
+    menu === rosterId && (
+      <span className="cmp-card-menu">
+        {!seated && <button onClick={() => use(rosterId)}>Use</button>}
+        {seated && state.party.length > 1 && (
+          <button
+            onClick={() => {
+              onChange(setParty(state, state.party.filter((id) => id !== rosterId)));
+              setMenu(null);
+            }}
+          >
+            Remove
+          </button>
+        )}
+        <button
+          className="is-info"
+          onClick={() => {
+            setInfo(rosterId);
+            setMenu(null);
+          }}
+        >
+          Info
+        </button>
+      </span>
+    );
+
+  return (
+    <div className="cmp-tab-page cmp-deck-page" onClick={() => setMenu(null)}>
       <h2 className="cmp-title">Party</h2>
-      <div className="cmp-list">
-        {state.party.map((id) => (
-          <HeroRow key={id} state={state} rosterId={id} onTap={() => state.party.length > 1 && onChange(setParty(state, state.party.filter((p) => p !== id)))} trailing={<span className="cmp-row-action">Bench</span>} />
-        ))}
-        {Array.from({ length: PARTY_SIZE - state.party.length }, (_, i) => (
-          <div key={`open${i}`} className="cmp-hero-row is-open" />
-        ))}
+      <div className={`cmp-deck${using ? ' is-choosing' : ''}`}>
+        {Array.from({ length: PARTY_SIZE }, (_, i) => {
+          const id = state.party[i];
+          if (!id) return <button key={`open${i}`} className="cmp-card is-open" onClick={() => seat(i)} />;
+          return (
+            <span key={id} className="cmp-card-slot" onClick={(e) => e.stopPropagation()}>
+              <HeroCard entry={byId(id)} onTap={() => (using ? seat(i) : setMenu(menu === id ? null : id))} />
+              {menuFor(id, true)}
+            </span>
+          );
+        })}
       </div>
-      {benched.length > 0 && (
-        <>
-          <h3 className="cmp-subtitle">At camp</h3>
-          <div className="cmp-list">
-            {benched.map((e) => (
-              <HeroRow
-                key={e.rosterId}
-                state={state}
-                rosterId={e.rosterId}
-                onTap={() => state.party.length < PARTY_SIZE && onChange(setParty(state, [...state.party, e.rosterId]))}
-                trailing={state.party.length < PARTY_SIZE ? <span className="cmp-row-action">Bring</span> : null}
-              />
-            ))}
-          </div>
-        </>
+      {using ? (
+        <div className="cmp-using" onClick={(e) => e.stopPropagation()}>
+          <HeroCard entry={byId(using)} lifted onTap={() => setUsing(null)} />
+          <button className="cmp-quiet-button" onClick={() => setUsing(null)}>
+            Cancel
+          </button>
+        </div>
+      ) : (
+        collection.length > 0 && (
+          <>
+            <div className="cmp-collection-head">
+              <h3 className="cmp-subtitle">Collection</h3>
+              <button className="cmp-sort" onClick={() => setSort(sort === 'level' ? 'element' : 'level')}>
+                {SORT_LABEL[sort]}
+              </button>
+            </div>
+            <div className="cmp-collection">
+              {collection.map((e) => (
+                <span key={e.rosterId} className="cmp-card-slot" onClick={(ev) => ev.stopPropagation()}>
+                  <HeroCard entry={e} onTap={() => setMenu(menu === e.rosterId ? null : e.rosterId)} />
+                  {menuFor(e.rosterId, false)}
+                </span>
+              ))}
+            </div>
+          </>
+        )
       )}
+      {info && <MovesPanel state={state} rosterId={info} onChange={onChange} onClose={() => setInfo(null)} />}
     </div>
   );
 }
+
+const xpOrder = (e: RosterEntry) => e.xp;
 
 function HeroesTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const [open, setOpen] = useState<string | null>(null);
