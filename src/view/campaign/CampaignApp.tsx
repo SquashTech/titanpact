@@ -199,7 +199,9 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         <HeroPortrait heroId={view.heroId} className="cmp-result-icon" />
         <h2 className="cmp-title">{hero.name} joins you</h2>
         {!view.seated && <p className="cmp-line">The party is full, so {hero.name} waits with the collection.</p>}
-        <PlateButton onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
+        <div className="cmp-actions">
+          <PlateButton onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
+        </div>
       </div>
     );
   }
@@ -209,7 +211,9 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         <img className="cmp-result-icon" src={restArt} alt="" draggable={false} />
         <h2 className="cmp-title">Rested</h2>
         <p className="cmp-line">The party is whole again{view.banked > 0 ? `, and ${view.banked} coins are safe` : ''}.</p>
-        <PlateButton onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
+        <div className="cmp-actions">
+          <PlateButton onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
+        </div>
       </div>
     );
   }
@@ -222,7 +226,9 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           {view.bankLost > 0 ? `, and ${view.bankLost} more went to patching the party up.` : '.'}
         </p>
         <p className="cmp-line is-quiet">Every hero keeps the experience they earned.</p>
-        <PlateButton onClick={() => setView({ kind: 'home', tab: 'expeditions' })}>Back to camp</PlateButton>
+        <div className="cmp-actions">
+          <PlateButton onClick={() => setView({ kind: 'home', tab: 'expeditions' })}>Back to camp</PlateButton>
+        </div>
       </div>
     );
   }
@@ -292,12 +298,14 @@ function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onE
           );
         })}
       </div>
-      <PlateButton disabled={!picked} onClick={() => picked && onPick(picked)}>
-        {picked ? `Begin with ${rosterHeroes[picked].name}` : 'Begin'}
-      </PlateButton>
-      <button className="cmp-quiet-button" onClick={onExit}>
-        Back
-      </button>
+      <div className="cmp-actions">
+        <PlateButton disabled={!picked} onClick={() => picked && onPick(picked)}>
+          {picked ? `Begin with ${rosterHeroes[picked].name}` : 'Begin'}
+        </PlateButton>
+        <button className="cmp-quiet-button" onClick={onExit}>
+          Back
+        </button>
+      </div>
     </div>
   );
 }
@@ -316,7 +324,9 @@ function TutorialIntro({ state, again, onFight }: { state: CampaignState; again:
           ? `“Up you get. Again, and lead with ${starter.name} this time.”`
           : `“Doodles, right on the path. ${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`}
       </p>
-      <PlateButton onClick={onFight}>Fight</PlateButton>
+      <div className="cmp-actions">
+        <PlateButton onClick={onFight}>Fight</PlateButton>
+      </div>
     </div>
   );
 }
@@ -544,10 +554,12 @@ function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignSta
         })}
         {isGuided(state) && <GuideRow state={state} />}
       </div>
-      <PlateButton onClick={onSetOut}>Set out</PlateButton>
-      <button className="cmp-quiet-button" onClick={onBack}>
-        Back
-      </button>
+      <div className="cmp-actions">
+        <PlateButton onClick={onSetOut}>Set out</PlateButton>
+        <button className="cmp-quiet-button" onClick={onBack}>
+          Back
+        </button>
+      </div>
     </div>
   );
 }
@@ -594,7 +606,9 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
           {expedition.unsecuredCoins}
         </div>
       )}
-      {floor === 'rest' ? <PlateButton onClick={onRest}>Rest</PlateButton> : <PlateButton onClick={onFight}>{floor === 'boss' ? 'Face the Guardian' : 'Fight'}</PlateButton>}
+      <div className="cmp-actions">
+        {floor === 'rest' ? <PlateButton onClick={onRest}>Rest</PlateButton> : <PlateButton onClick={onFight}>{floor === 'boss' ? 'Face the Guardian' : 'Fight'}</PlateButton>}
+      </div>
     </div>
   );
 }
@@ -673,7 +687,9 @@ function FloorReport({
           </div>
         </div>
       )}
-      <PlateButton onClick={onContinue}>{continueLabel ?? (cleared ? 'Back to camp' : 'Go on')}</PlateButton>
+      <div className="cmp-actions">
+        <PlateButton onClick={onContinue}>{continueLabel ?? (cleared ? 'Back to camp' : 'Go on')}</PlateButton>
+      </div>
     </div>
   );
 }
@@ -754,9 +770,11 @@ function Shrine({ state, onChange, onBack }: { state: CampaignState; onChange: (
           );
         })}
       </div>
-      <button className="cmp-quiet-button" onClick={onBack}>
-        Back to camp
-      </button>
+      <div className="cmp-actions">
+        <button className="cmp-quiet-button" onClick={onBack}>
+          Back to camp
+        </button>
+      </div>
     </div>
   );
 }
@@ -828,9 +846,11 @@ function RecruitBoard({ state, onHire, onBack }: { state: CampaignState; onHire:
           </div>
         );
       })}
-      <button className="cmp-quiet-button" onClick={onBack}>
-        Back to camp
-      </button>
+      <div className="cmp-actions">
+        <button className="cmp-quiet-button" onClick={onBack}>
+          Back to camp
+        </button>
+      </div>
     </div>
   );
 }
