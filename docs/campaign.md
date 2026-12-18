@@ -811,6 +811,32 @@ first.
 - **Crag's start got harder.** Crag won 28 of 40 in the Forest with a recruit; it wins 6 in the Coast.
   Until the Guardians are answered, Cinder is the one starter whose first dungeon two heroes win.
 
+**Decided (2026-12-18, per user direction): a Guardian is gentle at Rank I and much harder as the rank
+climbs.** Its kit is set per rank on the dungeon (`DungeonDefinition.bossKits`); a rank with no kit
+named fields the Guardian's own. Rank I is Elder Bough's shape on every Guardian: Warding Sigil and
+Abide (a self-buff and a self-heal), then two Early hits of its element (Forest: Vine Lash and Seed
+Shot; Foundry: Singe and Ember; Coast: Undertow and Splash). Rank II fields the full kit. Ranks III and
+up get their own kits as they are built.
+
+**Built with it: each campaign has its own seed** (`CampaignState.seed`, 0 on an older save). A walk's
+draws came from the walk count alone, so every campaign met the same wanderers and Doodles; every
+Rime met Forgewright on its first walk. The tables above were measured on that one draw.
+
+**Measured with the gentle kits and varied draws** (Rank I, 40 walks; directional):
+
+| First dungeon | With the guide | Starter and one recruit |
+|---|---|---|
+| Cinder, Forbidden Forest | 20 / 40 | 40 / 40 |
+| Rime, Molten Foundry | 34 / 40 | 29 / 40 |
+| Crag, Storm Coast | 38 / 40 | 32 / 40 |
+
+- **The bosses are no longer the wall; wounds are.** The rest is the third floor of six, so the
+  starter carries two fights' wounds, often the wanderer's, into the boss. Cinder's guided losses walk
+  in with about 220 HP missing. The guide is built fresh every fight and never carries any.
+- **A rest just before the boss** (fight, fight, fight, fight, rest, boss; measured, not built):
+  every boss won, 26 to 39 of 40 guided and 35 to 40 with a recruit. The losses left are the
+  wanderer, worst for Cinder's guided walk (27 of 39), where the Water guide meets Nature heroes.
+
 **Tensions:**
 - **The guide is one element, the boss Rival another.** The guide takes the starter's counter; the
   Rival beside a Guardian is still the Location's covering type (`docs/guardian-pairs.md`). Once the
@@ -821,9 +847,7 @@ first.
   (§6) is what brings it up.
 
 **Open:**
-- **A Guardian that can open the campaign.** Any dungeon can now be first, so each Guardian needs a
-  first-place shape: a gentler Rank I kit per Guardian (Elder Bough's buff and heal are the model), a
-  body scale by place as the Doodles have by chapter (`SPAWN_BODY_BY_ACT`), or both.
+- **Where the rest sits** in a dungeon's line: after the second fight (today) or just before the boss.
 - **The guide's element** in the first dungeon: the counter to the starter (the rivalry), or one that
   stands up to the dungeon.
 - **A duplicate.** Wanderers are drawn only from heroes never met, so a met or owned hero never

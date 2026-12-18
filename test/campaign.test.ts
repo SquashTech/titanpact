@@ -115,6 +115,11 @@ test('campaign: an uncleared dungeon always holds a wanderer of its elements; be
   assert.ok(!wandererPool(won.state, forest, heroes).includes(wanderer.heroId), 'a met hero never wanders again');
 });
 
+test('campaign: two campaigns meet different wanderers on their first walk', () => {
+  const first = new Set(Array.from({ length: 20 }, (_, i) => startExpedition(createCampaign(content, 'cinderKnight', 100 + i), content, forest, 1).expedition!.wanderer!.heroId));
+  assert.ok(first.size > 5, `${first.size} different of 20`);
+});
+
 test('campaign: a cleared dungeon holds a wanderer on some walks, never a hero already held', () => {
   let held = withSecond(createCampaign(content, 'cinderKnight', 12));
   held = { ...held, cleared: { forbiddenForest: 1 } };
@@ -140,6 +145,23 @@ test('campaign: a hire costs the board price, which climbs, and joins at the lev
   assert.strictEqual(hirePrice(one), HIRE_PRICE + HIRE_PRICE_STEP);
   assert.strictEqual(hire({ ...one, coins: 10 }, content, 'kettle', 1).roster.length, 2, 'too poor');
   assert.strictEqual(hire(one, content, 'cinderKnight', 1), one, 'never met');
+});
+
+test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank II', () => {
+  const placing = createCampaign(content, 'cinderKnight', 2);
+  for (const id of DUNGEON_ORDER) {
+    const dungeon = campaignDungeon(placing, id);
+    const location = locations[dungeon.locationId];
+    const guardian = enemies[location.guardianFinalEnemyId!];
+    for (const kit of Object.values(dungeon.bossKits)) for (const move of kit!) assert.ok(moves[move], `${id}: ${move}`);
+    const kitAt = (rank: number) => {
+      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])) }, content, dungeon, rank);
+      const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: dungeon.floors.length - 1 } }, content, dungeon, location, enemies);
+      return boss.ai.run.roster.find((e) => e.heroId === guardian.id)!.unlockedMoveIds;
+    };
+    assert.deepStrictEqual(kitAt(1), dungeon.bossKits[1], `${id} Rank I`);
+    assert.deepStrictEqual(kitAt(2), guardian.moveIds, `${id} Rank II`);
+  }
 });
 
 test('campaign: Rank II opens once Rank I is cleared', () => {

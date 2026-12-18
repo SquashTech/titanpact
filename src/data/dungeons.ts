@@ -29,6 +29,8 @@ export interface DungeonDefinition {
   floors: readonly FloorKind[];
   /** The elements its boss drops a sigil of, in turn (docs/campaign.md §9); the first is the one a starter must beat to open on it. */
   drops: readonly TypeId[];
+  /** The Guardian's kit by rank, gentle at the bottom (§16); a rank not named fields the Guardian's own. */
+  bossKits: Partial<Record<number, readonly string[]>>;
 }
 
 /** A dungeon at its place in one campaign's order, holding that place's ranks. */
@@ -39,9 +41,27 @@ export interface Dungeon extends DungeonDefinition {
 const SHORT_LINE: readonly FloorKind[] = ['fight', 'fight', 'rest', 'fight', 'fight', 'boss'];
 
 export const dungeons: Record<string, DungeonDefinition> = {
-  forbiddenForest: { id: 'forbiddenForest', locationId: 'forbiddenForest', floors: SHORT_LINE, drops: ['Nature', 'Light'] },
-  moltenFoundry: { id: 'moltenFoundry', locationId: 'moltenFoundry', floors: SHORT_LINE, drops: ['Fire', 'Steel'] },
-  stormCoast: { id: 'stormCoast', locationId: 'stormCoast', floors: SHORT_LINE, drops: ['Water', 'Arcane'] },
+  forbiddenForest: {
+    id: 'forbiddenForest',
+    locationId: 'forbiddenForest',
+    floors: SHORT_LINE,
+    drops: ['Nature', 'Light'],
+    bossKits: { 1: ['wardingSigil', 'abide', 'vineLash', 'seedShot'] },
+  },
+  moltenFoundry: {
+    id: 'moltenFoundry',
+    locationId: 'moltenFoundry',
+    floors: SHORT_LINE,
+    drops: ['Fire', 'Steel'],
+    bossKits: { 1: ['wardingSigil', 'abide', 'singe', 'ember'] },
+  },
+  stormCoast: {
+    id: 'stormCoast',
+    locationId: 'stormCoast',
+    floors: SHORT_LINE,
+    drops: ['Water', 'Arcane'],
+    bossKits: { 1: ['wardingSigil', 'abide', 'undertow', 'splash'] },
+  },
 };
 
 /** The order before the starter moves its dungeon to the front; an old save keeps it. */

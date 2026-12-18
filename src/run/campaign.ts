@@ -68,6 +68,8 @@ export interface CampaignState {
   expedition: Expedition | null;
   /** Grows with each expedition, so every walk draws its own fights. */
   expeditions: number;
+  /** Mixed into every walk's draws, so two campaigns don't meet the same wanderers. */
+  seed: number;
   /** Evolution forms each hero has opened, in the order opened (campaignForms.ts). */
   forms: Record<string, string[]>;
   /** Sigils held, by `type:tier`. */
@@ -117,7 +119,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, forms: {}, sigils: {}, met: {}, hires: 0 };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, met: {}, hires: 0 };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -227,7 +229,7 @@ export function partyEntries(state: CampaignState): RosterEntry[] {
 export function startExpedition(state: CampaignState, content: CampaignContent, dungeon: Dungeon, rank: number): CampaignState {
   if (state.party.length === 0 || !rankOpen(state, dungeon, rank)) return state;
   const roster = mendRoster({ ...createRunState(), roster: state.roster }).roster;
-  const seed = state.expeditions * 7919 + rank;
+  const seed = (state.seed + state.expeditions * 7919 + rank) >>> 0;
   return {
     ...state,
     roster,
@@ -279,7 +281,7 @@ export function floorEncounter(
   const party = guided ? [...partyEntries(state), guideEntry(state, content, seed + 3)] : partyEntries(state);
   const playerRun = { ...createRunState(), roster: party };
   const player: Encounter = { run: playerRun, squad: openingSquad(party) };
-  if (floor === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided), boss: true };
+  if (floor === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided, dungeon.bossKits[rank.rank]), boss: true };
   const level = floorLevel(dungeon, rank, expedition.floor);
   const ai = hallwayEncounter(location, rank.act, seed, 1, { level, mastery: 0 });
   if (expedition.wanderer?.floor !== expedition.floor) return { player, ai, boss: false };
@@ -288,10 +290,15 @@ export function floorEncounter(
   return { player, ai: { run: { ...ai.run, roster }, squad: { activeIds: [roster[0].rosterId, roster[1]?.rosterId ?? null], benchIds: [] } }, boss: false };
 }
 
-function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withRival: boolean): Encounter {
+function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withRival: boolean, kit?: readonly string[]): Encounter {
   const scaling = { level: rank.bossLevel, mastery: 0 };
   let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
-  if (location.guardianFinalEnemyId) encounter = appendFinalEnemy(encounter, location.guardianFinalEnemyId, enemies, seed, scaling);
+  const guardianId = location.guardianFinalEnemyId;
+  if (guardianId) encounter = appendFinalEnemy(encounter, guardianId, enemies, seed, scaling);
+  if (guardianId && kit) {
+    const roster = encounter.run.roster.map((e) => (e.heroId === guardianId ? { ...e, unlockedMoveIds: [...kit] } : e));
+    encounter = { ...encounter, run: { ...encounter.run, roster } };
+  }
   if (!withRival) {
     const leads = encounter.run.roster.map((r) => r.rosterId);
     return { run: encounter.run, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
