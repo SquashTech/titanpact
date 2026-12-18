@@ -42,12 +42,11 @@ test('forms: every hero holds two, each a path look, the primary first, two type
   }
 });
 
-/** Heroes added after the Evolution art: their forms draw the hero's own sprite until theirs land. */
-const AWAITING_ART = new Set(['kiln', 'kettle', 'flicker']);
-
-test('forms: every form has its sprite, but for the heroes awaiting art', () => {
-  for (const [heroId, pair] of Object.entries(forms)) {
-    for (const form of pair) assert.strictEqual(fs.existsSync(`art/evolutions/${form.id}.png`), !AWAITING_ART.has(heroId), `${form.id} art`);
+test('forms: every form has its sprite and both fight frames', () => {
+  for (const pair of Object.values(forms)) {
+    for (const form of pair) {
+      for (const frame of ['', 'attack', 'damaged']) assert.ok(fs.existsSync(`art/evolutions/${form.id}${frame}.png`), `${form.id}${frame} art`);
+    }
   }
 });
 

@@ -572,8 +572,6 @@ What it does:
 
 What it leaves open:
 
-- **Kiln, Kettle and Flicker have no form art.** Their six forms draw the hero's own sprite until
-  drawn (`test/campaignForms` names them).
 - **Mastery is not built.** Classes at mastery and the mastered innate (§9a) wait on the mastery
   level and its rarer drop.
 - **"Sigil" is a working name**, drawn as the element's badge and a numeral, and the Shrine is a
