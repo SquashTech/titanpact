@@ -105,6 +105,7 @@ const SIGNATURE_FX: Record<string, Delivery> = {
   foreseenBlow: 'blades',
   blightbloom: 'bloom',
   petalfall: 'bloom',
+  tailbloom: 'bloom',
   deathdrink: 'vortex',
   evilEye: 'gaze',
   crossedPath: 'blades',

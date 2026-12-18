@@ -1033,6 +1033,12 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'leech', 'miasma', 'overgrowth', 'solarFlare', 'cataclysm',
       'greenwood',
     ],
+    // Sprig: Nature's starter caster, growing and poisoning, with Light's glare as the off-type. Wild Bloom, Thrash and Blinding Flash are its Evolutions'.
+    sprig: [
+      'sow', 'toxicSpores', 'focus', 'glimmer', 'bless', 'fullBloom',
+      'corrode', 'blight', 'magicGrowth', 'rootbind', 'leech', 'radiantBeam',
+      'miasma', 'overgrowth', 'solarFlare', 'greenwood',
+    ],
     // Nimbus: Storm's magical column, with Water's rain as the off-type. Ionic Zap is Anvilhead's grant.
     nimbus: [
       'charge',
@@ -1264,6 +1270,7 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   selkie: [['Tidewife', 'mender', null, 'highTide'], ['Seasinger', 'hexer', 'Light', 'blindingFlash'], ['Roane', 'striker', 'Arcane', 'arcaneBlast']],
   hush: [['Tundra Hunter', 'striker', null, 'icicleThrust'], ['Night Owl', 'burner', 'Shadow', 'umbralBeam'], ['Athene', 'hexer', 'Spirit', 'psyshock']],
   lotus: [['Thousand Petals', 'hexer', null, 'thornWhip'], ['Enlightened', 'blaster', 'Spirit', 'psionicWave'], ['Moonpond', 'striker', 'Water', 'crest']],
+  sprig: [['Blossom', 'mender', null, 'wildBloom'], ['Thornback', 'blaster', null, 'thrash'], ['Sunleaf', 'hexer', 'Light', 'blindingFlash']],
   nimbus: [['Anvilhead', 'trickster', null, 'rideTheLightning'], ['Raincloud', 'striker', 'Water', 'crest'], ['Sunshower', 'mender', 'Light', 'benediction']],
   kite: [['Highflyer', 'blaster', null, 'chainLightning'], ['Seedwind', 'hexer', 'Nature', 'corrode'], ['Lantern Kite', 'burner', 'Spirit', 'spookySlice']],
   raiju: [['Kaminari', 'striker', null, 'electricBurst'], ['Kamaitachi', 'burner', 'Nature', 'lacerate'], ['Heat Lightning', 'trickster', 'Fire', 'blazingRetreat']],

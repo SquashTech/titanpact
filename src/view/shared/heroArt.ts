@@ -69,6 +69,7 @@ import flickerArt from '../../../art/heroes/unlocks/flicker.png';
 import selkieArt from '../../../art/heroes/unlocks/selkie.png';
 import hushArt from '../../../art/heroes/unlocks/hush.png';
 import lotusArt from '../../../art/heroes/unlocks/lotus.png';
+import sprigArt from '../../../art/heroes/starters/sprig.png';
 import nimbusArt from '../../../art/heroes/unlocks/nimbus.png';
 import kiteArt from '../../../art/heroes/unlocks/kite.png';
 import raijuArt from '../../../art/heroes/unlocks/raiju.png';
@@ -151,6 +152,7 @@ export const heroArt: Partial<Record<string, string>> = {
   tixwick: tixwickArt,
   morel: morelArt,
   lotus: lotusArt,
+  sprig: sprigArt,
   // --- Light ---
   dawnwarden: sunPriestArt,
   aegis: aegisArt,

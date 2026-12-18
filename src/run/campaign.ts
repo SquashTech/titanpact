@@ -27,8 +27,8 @@ import { addSigil, bossSigil, type Sigil } from './campaignForms';
 export const PARTY_SIZE = 6;
 export const STARTING_LEVEL = 5;
 
-/** Temporary until phase 6's starter: one of each element of the first triangle. */
-export const STARTER_IDS: readonly string[] = ['cinderKnight', 'rime', 'crag'];
+/** A lizard trio, one of each element of the first triangle (docs/campaign.md §5). */
+export const STARTER_IDS: readonly string[] = ['cinderKnight', 'tidecaller', 'sprig'];
 
 /** The odds a walk holds a wandering hero once the dungeon has been cleared; every walk before that holds one. */
 export const WANDERER_CHANCE = 0.5;
@@ -41,7 +41,7 @@ export const WANDERER_ROSTER_ID = 'wanderer';
 export const HIRE_PRICE = 50;
 export const HIRE_PRICE_STEP = 25;
 /** On the Recruit Board from the start, never met in a dungeon: one of each triangle element. */
-export const BOARD_BASICS: readonly string[] = ['crimson', 'tidecaller', 'packAlpha'];
+export const BOARD_BASICS: readonly string[] = ['crimson', 'kappa', 'packAlpha'];
 /** The opening fight's Doodles stand here; winning it pays exactly the first hire. */
 export const TUTORIAL_LEVEL = 3;
 export const TUTORIAL_COINS = HIRE_PRICE;

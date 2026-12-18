@@ -51,6 +51,7 @@ const formRows: Record<string, readonly [FormRow, FormRow]> = {
   morel: [['toadstool', 'Toadstool', ['Nature'], { hp: 20, wisdom: 30 }], ['deathcap', 'Deathcap', ['Nature', 'Shadow'], { intelligence: 35, manaPool: 15 }]],
   scree: [['tor', 'Tor', ['Nature'], { hp: 30, wisdom: 20 }], ['ironscale', 'Ironscale', ['Nature', 'Steel'], { attack: 30, speed: 20 }]],
   lotus: [['enlightened', 'Enlightened', ['Nature', 'Spirit'], { intelligence: 30, manaPool: 20 }], ['moonpond', 'Moonpond', ['Nature', 'Water'], { hp: 20, wisdom: 30 }]],
+  sprig: [['blossom', 'Blossom', ['Nature'], { intelligence: 30, manaPool: 20 }], ['sunleaf', 'Sunleaf', ['Nature', 'Light'], { wisdom: 30, speed: 20 }]],
   dune: [['worldworm', 'Worldworm', ['Nature'], { hp: 25, attack: 25 }], ['sandstorm', 'Sandstorm', ['Nature', 'Arcane'], { attack: 20, speed: 30 }]],
   cairn: [['riverbed', 'Riverbed', ['Nature', 'Water'], { defense: 25, wisdom: 25 }], ['barrow', 'Barrow', ['Nature', 'Spirit'], { intelligence: 35, speed: 15 }]],
   mellow: [['meadow', 'Meadow', ['Nature'], { hp: 20, wisdom: 30 }], ['hotSpring', 'Hot Spring', ['Nature', 'Water'], { hp: 20, intelligence: 30 }]],

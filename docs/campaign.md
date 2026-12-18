@@ -158,8 +158,24 @@ Afterglow with the Boon pool. Every figure is a first pass, held for phase 3's l
 
 **Proposed:** **the Rival takes the starter that beats yours**, as Gary does.
 
-**Open:**
-- Which three heroes are the starters. They need to be strong, readable and drawn to be loved.
+**Decided (2026-12-18, per user direction): the starters are a lizard trio, Cinder, Riptide and Sprig**
+(`STARTER_IDS`). A review of the elements found two of the old three came from folded types: Crag was
+Stone and Rime Frost, so neither showed its element. Crag's rock and Unshakeable say nothing about
+Nature's growth and poison. Cinder (a fire salamander) and Riptide (a water dragon) stay, and **Sprig**,
+a new leaf gecko, is Nature's. The three also differ by role: fighter, support, caster.
+
+| Hero | Line | Kit | Innate | Mastered | Signature (level) |
+|---|---|---|---|---|---|
+| Sprig | 200 / 25 / 50 / 90 / 65 / 60 / 60 | Seed Shot, Regrowth | Taking Root: when it grants Renew, it gains INT ▲ | ▲▲ | Tailbloom (18): magical 60 on both foes, ×1.5 while it holds Renew |
+
+Its kit is Nature's loop in two turns: Regrowth grants Renew, and Seed Shot hits twice as hard while the
+user holds it. Forms: **Blossom** (Nature) and **Sunleaf** (Nature/Light); its third path is Thornback.
+Art: `art/heroes/starters/sprig*.png`, `art/evolutions/sprig-*`. Rime and Crag stay ordinary heroes
+and wander like any other. Every figure is a first pass.
+
+**Riptide is a support starter.** Alone with the guide it takes the Foundry Guardian in 15.7 rounds on
+average against 5.5 for Sprig. The opening always adds a basic, which brings it to 29–30 of 30, so it
+stands; if it plays slow, raise its offensive line before touching its kit.
 
 How the rest of the roster joins is §16.
 
@@ -849,8 +865,8 @@ with a few basic heroes.
   dungeon's element at level 3 (`DungeonDefinition.tutorialDoodles`, `TUTORIAL_LEVEL`). A loss
   costs nothing and is played again. A win pays `TUTORIAL_COINS` = 50, exactly the first hire, and
   goes straight to the board (`CampaignState.tutorial`, true until won; false on an older save).
-- **The board opens with three basics** (`BOARD_BASICS`): Crimson (Fire caster), Riptide (Water
-  support) and Fang (Nature fighter), at the starting level. They are on the board, never wanderers.
+- **The board opens with three basics** (`BOARD_BASICS`): Crimson (Fire caster), Kappa (Water
+  fighter; Riptide until it became a starter, 2026-12-18) and Fang (Nature fighter), at the starting level. They are on the board, never wanderers.
 - **The guide stays until the first dungeon's Rank I boss falls** (`isGuided`), so that dungeon is
   walked three strong. The clear's report carries Quill's farewell (`FloorWon.guideLeft`).
 - **The second recruit** is that dungeon's guaranteed wanderer. Its Rank I walk pays 80 coins and the
@@ -864,6 +880,9 @@ The first dungeon as starter, basic and guide:
 | Cinder, Forbidden Forest | 30 | 29 | 30 |
 | Rime, Molten Foundry | 30 | 30 | 27 |
 | Crag, Storm Coast | 30 | 29 | 30 |
+
+With the 2026-12-18 starters (30 walks a line): Cinder 30 / 30 / 30, Riptide in the Foundry 30 / 30 / 29, Sprig on
+the Coast 30 / 30 / 30, against Crimson / Kappa / Fang; the tutorial 270 of 270.
 
 Three heroes spread the wounds that were the wall with two, so the rest's place no longer decides the
 first dungeon. Not yet measured: the second dungeon, the first walked without the guide.

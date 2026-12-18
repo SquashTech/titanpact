@@ -49,6 +49,7 @@ export const heroRoles: Readonly<Record<string, HeroRole>> = {
   tixwick: 'fighter',
   morel: 'caster',
   lotus: 'caster',
+  sprig: 'caster',
 
   dawnwarden: 'support',
   aegis: 'tank',

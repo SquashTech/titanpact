@@ -1714,6 +1714,16 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
     },
   },
+  takingRoot: {
+    id: 'takingRoot',
+    name: 'Taking Root',
+    description: 'When this hero grants Renew, it gains INT ▲.',
+    reactive: {
+      hook: 'StatusApplied',
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Renew' } },
+      effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
+    },
+  },
   anvilCloud: {
     id: 'anvilCloud',
     name: 'Anvil Cloud',
@@ -2664,6 +2674,16 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
     reactive: {
       hook: 'StatusTicked',
       condition: { relativeTo: 'self', eventFieldEquals: { statusId: 'Renew', kind: 'heal' } },
+      effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 2 },
+    },
+  },
+  takingRootPlus: {
+    id: 'takingRootPlus',
+    name: 'Taking Root+',
+    description: 'When this hero grants Renew, it gains INT ▲▲.',
+    reactive: {
+      hook: 'StatusApplied',
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Renew' } },
       effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 2 },
     },
   },

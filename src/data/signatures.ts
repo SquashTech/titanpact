@@ -1034,6 +1034,19 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'singleEnemy',
   },
+  // Sprig: the bud on its tail bursts across their side, fuller while it grows.
+  tailbloom: {
+    id: 'tailbloom',
+    name: 'Tailbloom',
+    type: 'Nature',
+    category: 'magical',
+    kind: 'damage',
+    basePower: 60,
+    conditionalPower: { requiresUserStatus: 'Renew', multiplier: 1.5 },
+    manaCost: 50,
+    priority: 0,
+    target: 'bothEnemies',
+  },
   // Nimbus: the lightning falls on their side and the rain on its own.
   cloudburst: {
     id: 'cloudburst',

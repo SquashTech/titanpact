@@ -106,7 +106,7 @@ test('campaign: the board basics never wander, and the first dungeon\'s boss cle
 });
 
 test('campaign: each starter opens on the dungeon it beats, which takes the first place\'s levels', () => {
-  const expected: Record<string, string> = { cinderKnight: 'forbiddenForest', rime: 'moltenFoundry', crag: 'stormCoast' };
+  const expected: Record<string, string> = { cinderKnight: 'forbiddenForest', tidecaller: 'moltenFoundry', sprig: 'stormCoast' };
   for (const starter of STARTER_IDS) {
     const state = createCampaign(content, starter, 1);
     assert.strictEqual(state.order[0], expected[starter]);
@@ -124,7 +124,7 @@ test('campaign: each starter opens on the dungeon it beats, which takes the firs
 });
 
 test('campaign: the guide fights beside the starter in the element that beats it, and the boss waits for the Rival', () => {
-  for (const [starter, guide] of [['cinderKnight', 'apprenticeWater'], ['rime', 'apprenticeNature'], ['crag', 'apprenticeFire']]) {
+  for (const [starter, guide] of [['cinderKnight', 'apprenticeWater'], ['tidecaller', 'apprenticeNature'], ['sprig', 'apprenticeFire']]) {
     const fresh = createCampaign(content, starter, 4);
     const first = campaignDungeon(fresh, fresh.order[0]);
     const place = locations[first.locationId];

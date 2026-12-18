@@ -1058,6 +1058,20 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['unfurl'],
     masteredPassiveIds: ['fullBloom'],
   },
+  // The leaf gecko: Nature's starter, and every sprout it plants feeds its own magic.
+  sprig: {
+    id: 'sprig',
+    name: 'Sprig',
+    types: ['Nature'],
+    baseStats: { hp: 200, attack: 25, defense: 50, intelligence: 90, wisdom: 65, speed: 60, manaPool: 60, mpRegen: 10 },
+    moveIds: ['seedShot', 'regrowth'],
+    growthGrades: { hp: 'B', attack: 'F', defense: 'B', intelligence: 'S', wisdom: 'A', speed: 'B', manaPool: 'A' },
+    schedule: { offerLevels: [4, 7, 10, 16, 20], midLevel: 9, lateLevel: 18, signatureLevel: 18 },
+    unlock: 'starfall',
+    signatureMoveId: 'tailbloom',
+    passiveIds: ['takingRoot'],
+    masteredPassiveIds: ['takingRootPlus'],
+  },
   // The thunderhead giant: Storm's bulky caster, and every blow it soaks charges the storm it hurls back.
   nimbus: {
     id: 'nimbus',
