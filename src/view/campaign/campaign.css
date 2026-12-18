@@ -766,3 +766,74 @@
   font-size: 13px;
   color: #233041;
 }
+
+/* --- Recruiting --- */
+
+.cmp-shrine-door {
+  gap: 10px;
+}
+
+.cmp-floor-hero {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+.cmp-floor.is-wanderer {
+  border-color: #c4892b;
+}
+
+.cmp-hero-row.is-guide,
+.cmp-strip-hero.is-guide {
+  opacity: 0.85;
+}
+
+.cmp-board {
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.cmp-hire {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 3px solid #233041;
+  border-radius: 10px;
+  background: #ffe7a6;
+  font: inherit;
+  font-weight: 700;
+  color: #233041;
+}
+.cmp-hire img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+.cmp-hire:disabled {
+  background: #e4e0d4;
+  opacity: 0.6;
+}
+
+.cmp-unmet {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cmp-unmet-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.cmp-unmet-portrait {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  filter: brightness(0);
+  opacity: 0.35;
+}
+.cmp-unmet .cmp-subtitle {
+  text-align: center;
+}

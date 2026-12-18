@@ -160,8 +160,8 @@ Afterglow with the Boon pool. Every figure is a first pass, held for phase 3's l
 
 **Open:**
 - Which three heroes are the starters. They need to be strong, readable and drawn to be loved.
-- How the rest of the roster is unlocked: campaign beats, dungeon drops, recruitment after a
-  fight, or a free draw of some kind (§3's randomness).
+
+How the rest of the roster joins is §16.
 
 ## 6. Levels and XP
 
@@ -290,7 +290,7 @@ and upgrade it. The campaign decides when a building appears, coins decide how f
 | **Training Yard** | 2nd | leave one benched hero training for a share of each expedition's XP | 2, then 3 heroes |
 | **Library** | 3rd | relearn a passed move; craft tomes (§15) | Mid, then Late tomes, by rank cleared |
 | **Shrine** | 1st Evolution drop | evolve | swap forms, then mastery |
-| **Notice Board** | 4th | rescued heroes wait here to join | scout a dungeon's elements and boss |
+| **Recruit Board** | from the start (§16) | hire a hero you have beaten, for coins | scout a dungeon's elements and boss |
 | **Market** | 5th | charms for one expedition | wider stock, by rank cleared |
 
 **Decided (2026-12-17, per user direction): the buildings hold the services, and the Shop tab folds
@@ -516,7 +516,8 @@ board from before the wheel is refused, which costs the board and not the run. W
   Ranks change the enemies, not the shape.
 - **The Forbidden Forest is the first dungeon.**
 - **The starter is picked now**, ahead of phase 6. The choices are Cinder (Fire), Rime (Water) and
-  Crag (Nature). Two fixed companions off the triangle join: Solace (Light) and Dread (Spirit).
+  Crag (Nature). Two fixed companions off the triangle joined, Solace (Light) and Dread (Spirit),
+  until 2026-12-18, when the Rival's guide and the Recruit Board replaced them (§16).
   Everyone starts at level 5.
 
 What it does:
@@ -721,3 +722,81 @@ the shelf, a collection goal, and a free re-teach lets the player try builds.
   dungeons drop a little of everything, or a building converts between elements at a loss.
 - Whether a loss costs unsecured essence as well as coins (§10).
 - Eight currencies is a lot to track; the hero sheet showing only its own element is the guard.
+
+## 16. Recruiting
+
+**Decided (2026-12-18, per user direction): meet, then hire.** A hero joins only once the player has
+beaten it in a dungeon. Beating it puts it on the **Recruit Board** at camp, and coins hire it from
+there. The coins make the currency matter, and the fight makes the hero one the player earned: Pokémon's
+"the one I caught on Route 3", and the roguelike's contract ("it IS the enemy you beat").
+
+**Decided (2026-12-18, per user direction): Solace and Dread leave the starting party.** A campaign
+opens with the starter alone, and **the Rival walks beside it as a guide** until the player hires a
+first hero. Then the Rival leaves, and the next time it appears it is across the field.
+
+**Decided (2026-12-18, per user direction): the early game is won with two heroes.** The first
+dungeon at Rank I must be a walk for a starter and one recruit, the way a level-5 starter can't lose
+to Route 1's Pidgey. The party grows to six over the campaign; it does not start there.
+
+**Built (2026-12-18), every figure a first pass:**
+
+- **The guide.** While the player owns one hero, the Rival (Quill) joins every fight on the player's
+  side, at the starter's level, in the body of the element that beats the starter (Water for Cinder,
+  Nature for Rime, Fire for Crag), which is §5's proposed rivalry. It earns no XP, carries no wounds,
+  and while it walks with the player a dungeon's boss is the Guardian alone. Nothing is stored: the
+  guide is read off the roster's size. It is the player's to command, like any party hero.
+- **Wandering heroes.** On an expedition, one fight floor after the first may hold a hero beside one
+  Doodle, at the floor's level. Every walk of a dungeon not yet cleared holds one; after the first
+  clear, a walk holds one at `WANDERER_CHANCE` = ½. It is drawn from the heroes the player has never met whose element is one of
+  the dungeon's (`DungeonDefinition.drops`), Light and Shadow at a third of the weight. Its face is
+  on its floor from the moment the expedition starts, so the player sees who is ahead. Beating the
+  floor meets it, for good, at once: there is nothing to bank.
+- **The Recruit Board** stands at camp once a hero has been met. It lists every hero met and not yet
+  hired, each at the level it was met, and the price. Below, the heroes of each open dungeon not yet
+  met stand as silhouettes under the dungeon's name. A hire joins the party if a seat is free.
+- **The price** is `HIRE_PRICE` = 50, then 25 more for every hero hired. A Rank I walk of the Forest
+  pays 80.
+- **The starters are out of the draw.** The two the player didn't pick wait for a Rival beat.
+- **The Forest's Rank I boss is the Guardian alone** (`DungeonRank.rival`, off there and on everywhere
+  else). Measured below, the pair was the wall.
+
+**Measured (2026-12-18, the sim's greedy pilot, 40 walks a line; directional):**
+
+| Forest Rank I | With the guide | Starter and one recruit |
+|---|---|---|
+| Cinder | 37 / 40 | 40 / 40 |
+| Crag | 38 / 40 | 28 / 40 |
+| Rime | 1 / 40 | 4 / 40 |
+
+- **The hallway fights are trivial**: about 120 of 120 won, most in one or two rounds. Singe kills a
+  Rank I Doodle in one hit.
+- **The Guardian and the Rival together were the wall**, not either one: with the Rival beside Elder
+  Bough a starter and a recruit won 21, 2 and 12 walks of 40. Elder Bough alone, or the Rival alone,
+  falls nearly every time. Halving Elder Bough's HP moved almost nothing.
+- **Enemy level is no lever at the low end.** A boss at level 2, 4 or 6 measured the same: on the
+  smaller growth roll (§6) a few levels change a body by a few points. Difficulty early on is the
+  body and the matchup.
+- **Rime can't walk the Forest.** Water against a Nature dungeon loses twice: the wanderer, a Nature
+  hero, wins half its floors, and Elder Bough resists every Water hit. This is Charmander against
+  Brock with no Mankey on the way. The decided rule (two heroes win the first dungeon) does not
+  hold for Rime yet. Open below.
+
+**Tensions:**
+- **The guide is one element, the boss Rival another.** The guide takes the starter's counter; the
+  Rival beside a Guardian is still the Location's covering type (`docs/guardian-pairs.md`). Once the
+  Rival is a person with a team, the two should be one body.
+- **The price only climbs.** §3 wants the collection easy after the campaign. Capping the price, or
+  letting it fall once the campaign is cleared, is the likely fix, decided by playing.
+- **A met hero joins at the level it was met.** Hired late, it is far behind; the gap-scaled XP
+  (§6) is what brings it up.
+
+**Open:**
+- **Rime's first dungeon.** The ways through: Rime's guide takes the element that beats the dungeon
+  (Fire in the Forest) rather than the one that beats Rime; the Forest's first wanderer is drawn
+  against the starter's weakness; a different first dungeon for each starter; or a different Water
+  starter.
+- **A duplicate.** Wanderers are drawn only from heroes never met, so a met or owned hero never
+  wanders again. §6's "a duplicate becomes XP" has nothing to act on yet.
+- **The two starters not picked**: the Rival's to give, or wanderers like any other.
+- **Hero-specific conditions** (Suikoden's recruitment requirements) for a few special heroes.
+- **Whether the board's silhouettes say more** than the dungeon: the floor, the rank, a hint.

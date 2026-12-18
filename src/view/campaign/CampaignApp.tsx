@@ -17,6 +17,11 @@ import {
   createCampaign,
   currentFloor,
   floorEncounter,
+  guideEntry,
+  hire,
+  hirePrice,
+  isGuided,
+  wandererPool,
   loseExpedition,
   partyEntries,
   rankOf,
@@ -49,6 +54,7 @@ import bossArt from '../../../art/map-nodes/boss.png';
 import restArt from '../../../art/map-nodes/icons/restReward.png';
 import coinArt from '../../../art/map-nodes/icons/currencyReward.png';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
+import { APPRENTICE_NAME, apprentices } from '../../data/apprentice';
 import './campaign.css';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
@@ -65,8 +71,10 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; met: string | null }
   | { kind: 'shrine' }
+  | { kind: 'board' }
+  | { kind: 'hired'; heroId: string; seated: boolean; guideLeft: boolean }
   | { kind: 'rested'; banked: number }
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number };
 
@@ -101,7 +109,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, met: won.met });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -120,10 +128,36 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
 
   if (view.kind === 'floorWon') {
-    return <FloorReport state={state} report={view.report} coins={view.coins} cleared={view.cleared} sigil={view.sigil} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />;
+    return <FloorReport state={state} report={view.report} coins={view.coins} cleared={view.cleared} sigil={view.sigil} met={view.met} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />;
   }
   if (view.kind === 'shrine') {
     return <Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />;
+  }
+  if (view.kind === 'board') {
+    return (
+      <RecruitBoard
+        state={state}
+        onHire={(heroId) => {
+          const next = hire(state, content, heroId);
+          if (next === state) return;
+          setState(next);
+          setView({ kind: 'hired', heroId, seated: next.party.includes(heroId), guideLeft: isGuided(state) });
+        }}
+        onBack={() => setView({ kind: 'home', tab: 'base' })}
+      />
+    );
+  }
+  if (view.kind === 'hired') {
+    const hero = rosterHeroes[view.heroId];
+    return (
+      <div className="cmp-screen cmp-result">
+        <HeroPortrait heroId={view.heroId} className="cmp-result-icon" />
+        <h2 className="cmp-title">{hero.name} joins you</h2>
+        {!view.seated && <p className="cmp-line">The party is full, so {hero.name} waits with the collection.</p>}
+        {view.guideLeft && <p className="cmp-line">{APPRENTICE_NAME} heads off on their own. The next time you meet, it will be across the field.</p>}
+        <PlateButton onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
+      </div>
+    );
   }
   if (view.kind === 'rested') {
     return (
@@ -157,7 +191,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         rank={view.rank}
         onBack={() => setView({ kind: 'home', tab: 'expeditions' })}
         onSetOut={() => {
-          setState(startExpedition(state, target, view.rank));
+          setState(startExpedition(state, content, target, view.rank));
           setView({ kind: 'dungeon' });
         }}
       />
@@ -168,7 +202,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       <DungeonFloors
         state={state}
         dungeon={dungeon}
-        onFight={() => setView({ kind: 'fight', fight: floorEncounter(state, dungeon, location, enemies) })}
+        onFight={() => setView({ kind: 'fight', fight: floorEncounter(state, content, dungeon, location, enemies) })}
         onRest={() => {
           const rested = restFloor(state);
           setState(rested.state);
@@ -183,7 +217,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     <div className="cmp-screen cmp-home">
       <div className="cmp-page">
         {tab === 'party' && <PartyTab state={state} onChange={setState} />}
-        {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} />}
+        {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onBoard={() => setView({ kind: 'board' })} />}
         {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} />}
       </div>
       <nav className="cmp-tabs">
@@ -345,8 +379,9 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
 
 const xpOrder = (e: RosterEntry) => e.xp;
 
-function CampTab({ state, onExit, onShrine }: { state: CampaignState; onExit: () => void; onShrine: () => void }) {
+function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; onExit: () => void; onShrine: () => void; onBoard: () => void }) {
   const shrine = Object.keys(state.sigils).length > 0 || Object.keys(state.forms).length > 0;
+  const board = Object.keys(state.met).length > 0 || state.hires > 0;
   return (
     <div className="cmp-tab-page cmp-camp">
       <div className="cmp-coins">
@@ -354,9 +389,10 @@ function CampTab({ state, onExit, onShrine }: { state: CampaignState; onExit: ()
         {state.coins}
       </div>
       <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
-      {shrine && (
+      {(shrine || board) && (
         <div className="cmp-shrine-door">
-          <PlateButton onClick={onShrine}>Shrine</PlateButton>
+          {board && <PlateButton onClick={onBoard}>Recruits</PlateButton>}
+          {shrine && <PlateButton onClick={onShrine}>Shrine</PlateButton>}
         </div>
       )}
       <button className="cmp-quiet-button cmp-exit" onClick={onExit}>
@@ -443,6 +479,7 @@ function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignSta
             </div>
           );
         })}
+        {isGuided(state) && <GuideRow state={state} />}
       </div>
       <PlateButton onClick={onSetOut}>Set out</PlateButton>
       <button className="cmp-quiet-button" onClick={onBack}>
@@ -466,8 +503,8 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
       </h2>
       <ol className="cmp-floors">
         {floors.map(({ kind, i }) => (
-          <li key={i} className={`cmp-floor${i === expedition.floor ? ' is-here' : i < expedition.floor ? ' is-past' : ''}`}>
-            <img src={FLOOR_ART[kind]} alt={kind} draggable={false} />
+          <li key={i} className={`cmp-floor${i === expedition.floor ? ' is-here' : i < expedition.floor ? ' is-past' : ''}${expedition.wanderer?.floor === i ? ' is-wanderer' : ''}`}>
+            {expedition.wanderer?.floor === i ? <HeroPortrait heroId={expedition.wanderer.heroId} className="cmp-floor-hero" /> : <img src={FLOOR_ART[kind]} alt={kind} draggable={false} />}
           </li>
         ))}
       </ol>
@@ -482,6 +519,11 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
             </div>
           );
         })}
+        {isGuided(state) && (
+          <div className="cmp-strip-hero is-guide">
+            <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-strip-portrait" />
+          </div>
+        )}
       </div>
       {expedition.unsecuredCoins > 0 && (
         <div className="cmp-coins is-carried">
@@ -494,7 +536,7 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
   );
 }
 
-function FloorReport({ state, report, coins, cleared, sigil, onContinue }: { state: CampaignState; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; onContinue: () => void }) {
+function FloorReport({ state, report, coins, cleared, sigil, met, onContinue }: { state: CampaignState; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; met: string | null; onContinue: () => void }) {
   const formOf = (rosterId: string) => {
     const entry = state.roster.find((e) => e.rosterId === rosterId);
     return entry ? formIdFor(entry) : null;
@@ -507,6 +549,17 @@ function FloorReport({ state, report, coins, cleared, sigil, onContinue }: { sta
       </div>
       {sigil && <SigilChip sigil={sigil} />}
       {cleared && <p className="cmp-line">Everything you found is safe at camp.</p>}
+      {met && (
+        <div className="cmp-list">
+          <div className="cmp-hero-row is-static is-met">
+            <HeroPortrait heroId={met} className="cmp-row-portrait" />
+            <span className="cmp-row-body">
+              <span className="cmp-name">{rosterHeroes[met].name}</span>
+              <span className="cmp-line">Can now be hired at camp.</span>
+            </span>
+          </div>
+        </div>
+      )}
       <div className="cmp-list">
         {report.map((line) => (
           <div key={line.rosterId} className="cmp-hero-row is-static">
@@ -607,6 +660,80 @@ function Shrine({ state, onChange, onBack }: { state: CampaignState; onChange: (
           );
         })}
       </div>
+      <button className="cmp-quiet-button" onClick={onBack}>
+        Back to camp
+      </button>
+    </div>
+  );
+}
+
+/** The Rival beside a lone starter, on the lock-in: it goes too, and it earns nothing. */
+function GuideRow({ state }: { state: CampaignState }) {
+  const guide = guideEntry(state, content, 0);
+  return (
+    <div className="cmp-hero-row is-static is-guide">
+      <HeroPortrait heroId={guide.heroId} className="cmp-row-portrait" />
+      <span className="cmp-row-body">
+        <span className="cmp-name">{APPRENTICE_NAME}</span>
+        <span className="cmp-row-meta">
+          {apprentices[guide.heroId].types.map((t) => (
+            <TypeBadge key={t} type={t} iconOnly />
+          ))}
+          <span className="cmp-level">Lv {levelOf(guide)}</span>
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** Every hero beaten and not yet hired, at the level it was met; below, who each open dungeon still holds. */
+function RecruitBoard({ state, onHire, onBack }: { state: CampaignState; onHire: (heroId: string) => void; onBack: () => void }) {
+  const price = hirePrice(state);
+  const met = Object.entries(state.met).sort(([, a], [, b]) => b - a);
+  return (
+    <div className="cmp-screen cmp-board">
+      <h2 className="cmp-title">Recruit Board</h2>
+      <div className="cmp-coins">
+        <img src={coinArt} alt="" draggable={false} />
+        {state.coins}
+      </div>
+      <div className="cmp-list">
+        {met.map(([heroId, level]) => {
+          const hero = rosterHeroes[heroId];
+          return (
+            <div key={heroId} className="cmp-hero-row is-static">
+              <HeroPortrait heroId={heroId} className="cmp-row-portrait" />
+              <span className="cmp-row-body">
+                <span className="cmp-name">{hero.name}</span>
+                <span className="cmp-row-meta">
+                  {hero.types.map((t) => (
+                    <TypeBadge key={t} type={t} iconOnly />
+                  ))}
+                  <span className="cmp-level">Lv {level}</span>
+                </span>
+              </span>
+              <button className="cmp-hire" disabled={state.coins < price} onClick={() => onHire(heroId)}>
+                <img src={coinArt} alt="" draggable={false} />
+                {price}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      {DUNGEON_ORDER.filter((id) => dungeonOpen(state, id)).map((id) => {
+        const unmet = wandererPool(state, dungeons[id], rosterHeroes);
+        if (unmet.length === 0) return null;
+        return (
+          <div key={id} className="cmp-unmet">
+            <h3 className="cmp-subtitle">{locations[dungeons[id].locationId].name}</h3>
+            <div className="cmp-unmet-row">
+              {unmet.map((heroId) => (
+                <HeroPortrait key={heroId} heroId={heroId} className="cmp-unmet-portrait" />
+              ))}
+            </div>
+          </div>
+        );
+      })}
       <button className="cmp-quiet-button" onClick={onBack}>
         Back to camp
       </button>

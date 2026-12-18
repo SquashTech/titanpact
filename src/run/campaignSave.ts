@@ -42,12 +42,21 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     cleared,
     // Absent on a file written before the second dungeon: no clear counted.
     clears: decodeCounts(value.clears, 'clears'),
-    expedition: decodeExpedition(value.expedition, dungeonIds),
+    expedition: decodeExpedition(value.expedition, dungeonIds, index),
     expeditions: value.expeditions as number,
     // Absent on a file written before forms: nothing opened, nothing held.
     forms: decodeForms(value.forms, ids, index),
     sigils: decodeCounts(value.sigils, 'sigils'),
+    // Absent on a file written before recruiting: nobody met, nobody hired.
+    met: decodeMet(value.met, index),
+    hires: value.hires === undefined ? 0 : isInt(value.hires, 0) ? (value.hires as number) : reject('hires is not a count'),
   };
+}
+
+function decodeMet(value: unknown, index: SaveContentIndex): Record<string, number> {
+  const out = decodeCounts(value, 'met');
+  for (const [id, level] of Object.entries(out)) if (!index.heroIds.has(id) || level < 1) reject(`met.${id} is not a hero met at a level`);
+  return out;
 }
 
 function decodeForms(value: unknown, rosterIds: ReadonlySet<string>, index: SaveContentIndex): Record<string, string[]> {
@@ -72,10 +81,23 @@ function decodeCounts(value: unknown, name: string): Record<string, number> {
   return out;
 }
 
-function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>): Expedition | null {
+function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>, index: SaveContentIndex): Expedition | null {
   if (value === null || value === undefined) return null;
   if (!isObject(value)) reject('expedition is not an object');
   if (typeof value.dungeonId !== 'string' || !dungeonIds.has(value.dungeonId)) reject('expedition names no known dungeon');
   if (!isInt(value.rank, 1) || !isInt(value.floor, 0) || !isInt(value.unsecuredCoins, 0) || !isInt(value.seed, 0)) reject('expedition has a bad count');
-  return { dungeonId: value.dungeonId, rank: value.rank as number, floor: value.floor as number, unsecuredCoins: value.unsecuredCoins as number, seed: value.seed as number };
+  return {
+    dungeonId: value.dungeonId,
+    rank: value.rank as number,
+    floor: value.floor as number,
+    unsecuredCoins: value.unsecuredCoins as number,
+    seed: value.seed as number,
+    wanderer: decodeWanderer(value.wanderer, index),
+  };
+}
+
+function decodeWanderer(value: unknown, index: SaveContentIndex): Expedition['wanderer'] {
+  if (value === null || value === undefined) return null;
+  if (!isObject(value) || !isInt(value.floor, 0) || typeof value.heroId !== 'string' || !index.heroIds.has(value.heroId)) reject('expedition.wanderer is not a hero on a floor');
+  return { floor: value.floor as number, heroId: value.heroId as string };
 }

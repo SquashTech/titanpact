@@ -2,7 +2,7 @@
 // locked in for an expedition, a dungeon walked floor by floor, XP for every fight, and coins
 // banked at a Rest or the exit. Pure state; the view and the save sit on top.
 
-import type { HeroDefinition, MoveDefinition } from '../engine/content';
+import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
 import type { LocationDefinition } from '../data/locations';
 import { DUNGEON_ORDER, type DungeonDefinition, type DungeonRank, type FloorKind } from '../data/dungeons';
@@ -14,8 +14,8 @@ import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { openingSquad } from './squad';
 import { mendRoster, recordWounds, standingRoster } from './wounds';
 import { hallwayEncounter } from './spawn';
-import { appendFinalEnemy, buildRivalEntry, type Encounter } from './enemyGen';
-import { rivalFor } from './rival';
+import { appendFinalEnemy, buildRivalEntry, growTo, type Encounter } from './enemyGen';
+import { guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices } from '../data/apprentice';
 import { addSigil, bossSigil, type Sigil } from './campaignForms';
 
@@ -24,8 +24,17 @@ export const STARTING_LEVEL = 5;
 
 /** Temporary until phase 6's starter: one of each element of the first triangle. */
 export const STARTER_IDS: readonly string[] = ['cinderKnight', 'rime', 'crag'];
-/** Off the triangle, so the starter alone decides the first dungeon's matchup. */
-export const COMPANION_IDS: readonly string[] = ['dawnwarden', 'dread'];
+
+/** The odds a walk holds a wandering hero once the dungeon has been cleared; every walk before that holds one. */
+export const WANDERER_CHANCE = 0.5;
+/** Elements met more rarely: a wanderer of one is drawn at this share of the weight. */
+export const RARE_ELEMENTS: readonly TypeId[] = ['Light', 'Shadow'];
+export const RARE_WEIGHT = 1 / 3;
+export const WANDERER_ROSTER_ID = 'wanderer';
+
+/** Coins for the first hire, and how much each hire raises the next. */
+export const HIRE_PRICE = 50;
+export const HIRE_PRICE_STEP = 25;
 
 /** XP an enemy pays each hero who fought it, a point a level, before the gap scales it; a boss twice. */
 export const XP_PER_ENEMY_LEVEL = 4;
@@ -38,6 +47,8 @@ export interface Expedition {
   /** Coins found since the last Rest: lost with the fight that ends the expedition. */
   unsecuredCoins: number;
   seed: number;
+  /** The hero waiting on one fight floor, drawn when the expedition sets out. */
+  wanderer: { floor: number; heroId: string } | null;
 }
 
 export interface CampaignState {
@@ -57,6 +68,10 @@ export interface CampaignState {
   forms: Record<string, string[]>;
   /** Sigils held, by `type:tier`. */
   sigils: Record<string, number>;
+  /** Heroes beaten and not yet hired, by hero id: the level each was met at. */
+  met: Record<string, number>;
+  /** Heroes hired so far: what the next one costs. */
+  hires: number;
 }
 
 export interface CampaignContent {
@@ -96,8 +111,51 @@ export function campaignHero(content: CampaignContent, heroId: string, rosterId:
 
 export function createCampaign(content: CampaignContent, starterId: string, seed = Date.now()): CampaignState {
   const random = seeded(seed);
-  const roster = [starterId, ...COMPANION_IDS].map((id) => campaignHero(content, id, id, STARTING_LEVEL, random));
-  return { version: 1, roster, party: roster.map((e) => e.rosterId), coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, forms: {}, sigils: {} };
+  const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
+  return { version: 1, roster, party: [starterId], coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, forms: {}, sigils: {}, met: {}, hires: 0 };
+}
+
+/** The Rival walks beside the player until a second hero joins (docs/campaign.md §16). */
+export function isGuided(state: CampaignState): boolean {
+  return state.roster.length < 2;
+}
+
+export function hirePrice(state: CampaignState): number {
+  return HIRE_PRICE + HIRE_PRICE_STEP * state.hires;
+}
+
+/** A met hero joins at the level it was met, into the party if a seat is free. */
+export function hire(state: CampaignState, content: CampaignContent, heroId: string, seed = Date.now()): CampaignState {
+  const level = state.met[heroId];
+  const price = hirePrice(state);
+  if (level === undefined || state.coins < price || state.roster.some((e) => e.heroId === heroId)) return state;
+  const entry = campaignHero(content, heroId, heroId, level, seeded(seed));
+  const met = { ...state.met };
+  delete met[heroId];
+  const party = state.party.length < PARTY_SIZE ? [...state.party, heroId] : state.party;
+  return { ...state, roster: [...state.roster, entry], party, coins: state.coins - price, met, hires: state.hires + 1 };
+}
+
+/** Heroes never met nor held whose element is one of the dungeon's; the starters wait for the Rival. */
+export function wandererPool(state: CampaignState, dungeon: DungeonDefinition, heroes: Record<string, HeroDefinition>): string[] {
+  const held = new Set(state.roster.map((e) => e.heroId));
+  return Object.values(heroes)
+    .filter((h) => dungeon.drops.includes(h.types[0]) && !held.has(h.id) && !(h.id in state.met) && !STARTER_IDS.includes(h.id))
+    .map((h) => h.id);
+}
+
+function drawWanderer(state: CampaignState, dungeon: DungeonDefinition, heroes: Record<string, HeroDefinition>, seed: number): Expedition['wanderer'] {
+  const random = seeded(seed);
+  const uncleared = (state.cleared[dungeon.id] ?? 0) === 0;
+  if (!uncleared && random() >= WANDERER_CHANCE) return null;
+  const pool = wandererPool(state, dungeon, heroes);
+  const weight = (id: string) => (RARE_ELEMENTS.includes(heroes[id].types[0]) ? RARE_WEIGHT : 1);
+  let roll = random() * pool.reduce((sum, id) => sum + weight(id), 0);
+  const heroId = pool.find((id) => (roll -= weight(id)) < 0) ?? pool[pool.length - 1];
+  // Never the opening floor: the first fight is the party's own.
+  const floors = dungeon.floors.map((kind, i) => (kind === 'fight' && i > 0 ? i : -1)).filter((i) => i >= 0);
+  if (!heroId || floors.length === 0) return null;
+  return { floor: floors[Math.floor(random() * floors.length)], heroId };
 }
 
 export function setParty(state: CampaignState, rosterIds: readonly string[]): CampaignState {
@@ -149,13 +207,14 @@ export function partyEntries(state: CampaignState): RosterEntry[] {
   return state.party.map((id) => state.roster.find((e) => e.rosterId === id)).filter((e): e is RosterEntry => !!e);
 }
 
-export function startExpedition(state: CampaignState, dungeon: DungeonDefinition, rank: number): CampaignState {
+export function startExpedition(state: CampaignState, content: CampaignContent, dungeon: DungeonDefinition, rank: number): CampaignState {
   if (state.party.length === 0 || !rankOpen(state, dungeon, rank)) return state;
   const roster = mendRoster({ ...createRunState(), roster: state.roster }).roster;
+  const seed = state.expeditions * 7919 + rank;
   return {
     ...state,
     roster,
-    expedition: { dungeonId: dungeon.id, rank, floor: 0, unsecuredCoins: 0, seed: state.expeditions * 7919 + rank },
+    expedition: { dungeonId: dungeon.id, rank, floor: 0, unsecuredCoins: 0, seed, wanderer: drawWanderer(state, dungeon, content.heroes, seed + 17) },
     expeditions: state.expeditions + 1,
   };
 }
@@ -175,9 +234,22 @@ export interface FloorEncounter {
   boss: boolean;
 }
 
-/** The fight on the expedition's current floor: the party as it stands, against Doodles or the Guardian and the Rival. */
+/** The level of a fight floor. */
+export function floorLevel(dungeon: DungeonDefinition, rank: DungeonRank, floor: number): number {
+  return rank.fightLevels[Math.min(fightIndexAt(dungeon, floor), rank.fightLevels.length - 1)];
+}
+
+/** The Rival as the starter's guide: the counter element's body at the starter's level, earning nothing and carrying nothing. */
+export function guideEntry(state: CampaignState, content: CampaignContent, seed: number): RosterEntry {
+  const starter = state.roster[0];
+  const build = guideFor(content.heroes[starter.heroId].types[0]);
+  return growTo(createRosterEntry(APPRENTICE_ROSTER_ID, build.heroId, build.moveIds), apprentices[build.heroId], levelOf(starter), createRng(seed)).entry;
+}
+
+/** The fight on the expedition's current floor: the party (and the guide) against Doodles, a wanderer beside one, or the boss. */
 export function floorEncounter(
   state: CampaignState,
+  content: CampaignContent,
   dungeon: DungeonDefinition,
   location: LocationDefinition,
   enemies: HeroLookup
@@ -186,19 +258,27 @@ export function floorEncounter(
   const rank = rankOf(dungeon, expedition.rank);
   const floor = dungeon.floors[expedition.floor];
   const seed = expedition.seed * 31 + expedition.floor;
-  const party = partyEntries(state);
+  const guided = isGuided(state);
+  const party = guided ? [...partyEntries(state), guideEntry(state, content, seed + 3)] : partyEntries(state);
   const playerRun = { ...createRunState(), roster: party };
   const player: Encounter = { run: playerRun, squad: openingSquad(party) };
-  if (floor === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed), boss: true };
-  const level = rank.fightLevels[Math.min(fightIndexAt(dungeon, expedition.floor), rank.fightLevels.length - 1)];
+  if (floor === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided), boss: true };
+  const level = floorLevel(dungeon, rank, expedition.floor);
   const ai = hallwayEncounter(location, rank.act, seed, 1, { level, mastery: 0 });
-  return { player, ai, boss: false };
+  if (expedition.wanderer?.floor !== expedition.floor) return { player, ai, boss: false };
+  const wanderer = campaignHero(content, expedition.wanderer.heroId, WANDERER_ROSTER_ID, level, seeded(seed + 5));
+  const roster = [wanderer, ...ai.run.roster.slice(0, 1)];
+  return { player, ai: { run: { ...ai.run, roster }, squad: { activeIds: [roster[0].rosterId, roster[1]?.rosterId ?? null], benchIds: [] } }, boss: false };
 }
 
-function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number): Encounter {
+function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withRival: boolean): Encounter {
   const scaling = { level: rank.bossLevel, mastery: 0 };
   let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
   if (location.guardianFinalEnemyId) encounter = appendFinalEnemy(encounter, location.guardianFinalEnemyId, enemies, seed, scaling);
+  if (!withRival) {
+    const leads = encounter.run.roster.map((r) => r.rosterId);
+    return { run: encounter.run, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
+  }
   const rival = rivalFor({ locationIds: Array.from({ length: rank.act }, () => location.id), actNumber: rank.act });
   const rivalEntry = buildRivalEntry(APPRENTICE_ROSTER_ID, rival.heroId, rival.moveIds, apprentices, seed + 1, scaling);
   const roster = rivalEntry ? [...encounter.run.roster, rivalEntry] : encounter.run.roster;
@@ -246,6 +326,8 @@ export interface FloorWon {
   cleared: boolean;
   /** The boss's drop. */
   sigil: Sigil | null;
+  /** The wanderer beaten on this floor, now on the Recruit Board. */
+  met: string | null;
 }
 
 export function winFloor(state: CampaignState, content: CampaignContent, dungeon: DungeonDefinition, fight: FloorEncounter, combat: CombatState, heroes: HeroLookup): FloorWon {
@@ -253,7 +335,9 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const rank = rankOf(dungeon, expedition.rank);
   const wounded = recordWounds({ ...createRunState(), roster: state.roster }, combat, 'A', heroes).roster;
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
-  const { state: grown, report } = awardXp({ ...state, roster: wounded }, content, levels, fight.boss, expedition.seed + expedition.floor * 101);
+  const met = expedition.wanderer?.floor === expedition.floor && !fight.boss ? expedition.wanderer.heroId : null;
+  const meeting = met ? { ...state.met, [met]: floorLevel(dungeon, rank, expedition.floor) } : state.met;
+  const { state: grown, report } = awardXp({ ...state, roster: wounded, met: meeting }, content, levels, fight.boss, expedition.seed + expedition.floor * 101);
   const coins = fight.boss ? rank.bossCoins : rank.coinsPerFight;
   if (fight.boss) {
     const banked = grown.coins + expedition.unsecuredCoins + coins;
@@ -262,9 +346,9 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const clearsBefore = grown.clears[key] ?? 0;
     const sigil = bossSigil(dungeon.drops, rank.rank, clearsBefore);
     const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 } });
-    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil };
+    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, met: null };
   }
-  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null };
+  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, met };
 }
 
 /** A Rest heals the party and banks what was found. */

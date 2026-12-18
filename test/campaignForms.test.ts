@@ -63,8 +63,8 @@ test('forms: the first form needs its level and a Rank I sigil of the hero\'s el
   state = addSigil(state, sigil1);
   assert.strictEqual(unlockForm(state, crag, first.id), state, 'refused below the level');
   state = atLevel(state, FORM_LEVELS[0]);
-  assert.strictEqual(startExpedition(state, forest, 1).expedition !== null, true);
-  assert.strictEqual(unlockForm(startExpedition(state, forest, 1), crag, first.id).roster[0].formId, undefined, 'refused on an expedition');
+  assert.strictEqual(startExpedition(state, content, forest, 1).expedition !== null, true);
+  assert.strictEqual(unlockForm(startExpedition(state, content, forest, 1), crag, first.id).roster[0].formId, undefined, 'refused on an expedition');
 
   state = unlockForm(state, crag, first.id);
   const worn = state.roster[0];
@@ -97,9 +97,9 @@ test('forms: a mono form on a dual hero drops the born secondary', () => {
 test('forms: a boss clear drops a sigil of the dungeon\'s elements in turn, at the rank\'s tier', () => {
   assert.deepStrictEqual(bossSigil(forest.drops, 1, 0), { type: forest.drops[0], tier: 1 });
   assert.deepStrictEqual(bossSigil(forest.drops, 2, 1), { type: forest.drops[1], tier: 2 });
-  let state = startExpedition(createCampaign(content, 'cinderKnight', 5), forest, 1);
+  let state = startExpedition(createCampaign(content, 'cinderKnight', 5), content, forest, 1);
   state = { ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } };
-  const boss = floorEncounter(state, forest, locations.forbiddenForest, enemies);
+  const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
   const won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
   assert.ok(won.sigil);
   assert.strictEqual(sigilCount(won.state, won.sigil!), 1);

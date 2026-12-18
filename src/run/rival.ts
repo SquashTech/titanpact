@@ -81,3 +81,21 @@ export function rivalFor(run: Pick<RunState, 'locationIds' | 'actNumber'>): Riva
   }
   return { heroId, moveIds: kit };
 }
+
+/** The element that hits `type` for 2×: the Rival's side of the starter pick (docs/campaign.md §5). */
+export function counterTypeOf(type: TypeId): TypeId {
+  return APPRENTICE_TYPES.find((attack) => resolveTypeMult(typeChart, attack, [type]) >= 2) ?? type;
+}
+
+/** The Rival walking beside a lone starter (docs/campaign.md §16): its signature, then the chapter's best of its element. */
+export function guideFor(starterType: TypeId, actNumber = 1): RivalBuild {
+  const type = counterTypeOf(starterType);
+  const heroId = apprenticeId(type);
+  const kit = [APPRENTICE_SIGNATURE_ID];
+  while (kit.length < MOVE_CAP) {
+    const move = bestOf(slateFor(type, actNumber), heroId, kit, false);
+    if (!move) break;
+    kit.push(move);
+  }
+  return { heroId, moveIds: kit };
+}
