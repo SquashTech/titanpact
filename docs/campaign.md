@@ -1,6 +1,6 @@
 # The campaign
 
-Direction set 2026-12-15 to 2026-12-17, per user direction. **Phases 1 and 3 are built and phase 2 is partly built (§12).** Until a
+Direction set 2026-12-15 to 2026-12-17, per user direction. **Phases 1, 3 and 4 are built and phase 2 is partly built (§12).** Until a
 phase in §12 lands, every rule in `CLAUDE.md` stands. This doc records what is decided, what is
 proposed, and what is still open, and lists the invariants it reverses (§11).
 
@@ -388,7 +388,7 @@ content-as-data.
 
 ## 12. Phases
 
-**Proposed order** (phase 1 built; phase 2 has its Fire heroes, the roster marks waiting; phase 3 built):
+**Proposed order** (phases 1, 3 and 4 built; phase 2 has its Fire heroes, the roster marks waiting):
 
 1. **Elements.** The wheel is locked (§4); map every hero, and retype the moves and the chart in data.
 2. **The roster cut.** Fill in the sheet's marks, then draw the new Fire heroes (PixelLab).
@@ -424,6 +424,48 @@ board from before the wheel is refused, which costs the board and not the run. W
   Heralds are keyed by field.
 - **Shelved content.** The roguelike's scripted tutorial teaches the old chart and is out of the
   test run. The Trials' cover lines still name the old types.
+
+**Phase 4 is BUILT (2026-12-17).** Decided per user direction the same day:
+
+- **The expedition party is six**, as every fight fields today.
+- **A dungeon is a short line**: fight, fight, Rest, fight, fight, then the Guardian and the Rival.
+  Ranks change the enemies, not the shape.
+- **The Forbidden Forest is the first dungeon.**
+- **The starter is picked now**, ahead of phase 6. The choices are Cinder (Fire), Rime (Water) and
+  Crag (Nature). Two fixed companions off the triangle join: Solace (Light) and Dread (Spirit).
+  Everyone starts at level 5.
+
+What it does:
+
+- **The app opens into the campaign.** The shelved title is behind the camp's **Title** link.
+- **The base** has four tabs, with the camp in the centre:
+  - **Party**: bring heroes or bench them, up to six.
+  - **Heroes**: each hero's moves, where a known move swaps into the four.
+  - **Camp**: the meadow drawing and the coins.
+  - **Expeditions**: one card a dungeon, a button a rank with its recommended level and a star when
+    cleared. A locked rank says what opens it.
+- **The lock-in** shows each hero's level, element and an empty item slot. Items wait on §14.
+- **Inside**, the floors stand as a ladder, with the party's HP and the coins carried shown. Wounds
+  carry from floor to floor. The Rest heals the party and banks the coins carried. The boss clear
+  banks everything and marks the rank. The party comes home whole either way.
+- **XP**: every enemy pays each party hero 4 XP a level of the enemy, twice that for a boss,
+  scaled by the level gap (`gapScaledXp`). Levels teach their learnset moves into the kit, then as
+  spares. Five Rank I clears take a level-5 party to about level 11 (`src/run/campaign.ts`).
+- **A loss** keeps the XP, drops the coins carried and pays 10% of the bank at Rank I, 15% at
+  Rank II. Giving up from the fight menu counts as a loss. The defeat screen names what was lost.
+- **The save** is its own slot (`twofold.campaign`), and an expedition resumes on its floor.
+
+**Every figure is a first pass:** enemy levels (Rank I 4–7, boss 6+2; Rank II 14–17, boss 16+2),
+coins (10 a fight and 40 for the boss at Rank I; 25 and 100 at Rank II), the loss shares and the
+XP rate. What it leaves open:
+
+- **Coins buy nothing yet.** The buildings (§8) are the sink.
+- **No way to gain a hero.** With three heroes, the six-hero party has three empty seats until the
+  Notice Board or a drop exists.
+- **Rank I is easy with the wheel on your side.** In the browser, Cinder's Singe one-shot a Rank I
+  Doodle. The Doodles' bodies are the roguelike chapter's, scaled for a run's par.
+- **No retreat.** Darkest Dungeon lets a party leave with what it carries; here only the Rest and
+  the exit bank coins.
 
 ## 13. The frame
 

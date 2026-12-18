@@ -1,0 +1,140 @@
+import * as assert from 'assert';
+import { test } from './harness';
+import { heroes } from '../src/data/heroes';
+import { moves } from '../src/data/moves';
+import { progressionTable } from '../src/data/progression';
+import { locations } from '../src/data/locations';
+import { enemies } from '../src/data/enemies';
+import { dungeons } from '../src/data/dungeons';
+import { equipment } from '../src/data/equipment';
+import { relics } from '../src/data/relics';
+import { passives } from '../src/data/passives';
+import { TYPES } from '../src/data/typechart';
+import { CHAMPION_IDS } from '../src/data/enemies';
+import { allCombatants, rosterHeroes } from '../src/data/content';
+import { buildContentIndex } from '../src/run/save';
+import { levelOf } from '../src/run/growth';
+import { MOVE_CAP } from '../src/run/progression';
+import {
+  COMPANION_IDS,
+  STARTING_LEVEL,
+  awardXp,
+  createCampaign,
+  currentFloor,
+  floorEncounter,
+  loseExpedition,
+  rankOpen,
+  restFloor,
+  setParty,
+  startExpedition,
+  swapMove,
+  winFloor,
+} from '../src/run/campaign';
+import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
+import { createCombatStateFromEncounters } from './campaignFixtures';
+
+const content = { heroes, moves, progression: progressionTable };
+const forest = dungeons.forbiddenForest;
+
+test('campaign: a new campaign is the starter and two companions at the starting level, all in the party', () => {
+  const state = createCampaign(content, 'rime', 3);
+  assert.deepStrictEqual(state.roster.map((e) => e.heroId), ['rime', ...COMPANION_IDS]);
+  for (const entry of state.roster) {
+    assert.strictEqual(levelOf(entry), STARTING_LEVEL);
+    assert.ok(entry.unlockedMoveIds.length <= MOVE_CAP);
+  }
+  assert.deepStrictEqual(state.party, state.roster.map((e) => e.rosterId));
+  assert.deepStrictEqual(setParty(state, ['rime', 'nobody', 'rime']).party, ['rime']);
+});
+
+test('campaign: Rank II opens once Rank I is cleared', () => {
+  const state = createCampaign(content, 'crag', 1);
+  assert.ok(rankOpen(state, forest, 1));
+  assert.ok(!rankOpen(state, forest, 2));
+  assert.strictEqual(startExpedition(state, forest, 2).expedition, null);
+  assert.ok(rankOpen({ ...state, cleared: { forbiddenForest: 1 } }, forest, 2));
+});
+
+test('campaign: every floor of both ranks fields a fight, the boss the Guardian and the Rival', () => {
+  for (const rank of [1, 2]) {
+    let state = startExpedition({ ...createCampaign(content, 'cinderKnight', 2), cleared: { forbiddenForest: 1 } }, forest, rank);
+    forest.floors.forEach((floor, i) => {
+      state = { ...state, expedition: { ...state.expedition!, floor: i } };
+      assert.strictEqual(currentFloor(state, forest), floor);
+      if (floor === 'rest') return;
+      const fight = floorEncounter(state, forest, locations.forbiddenForest, enemies);
+      assert.ok(fight.ai.run.roster.length >= 2, `rank ${rank} floor ${i}`);
+      assert.strictEqual(fight.boss, floor === 'boss');
+      if (fight.boss) assert.ok(fight.ai.run.roster.some((e) => e.heroId === locations.forbiddenForest.guardianFinalEnemyId));
+    });
+  }
+});
+
+test('campaign: XP is scaled by the gap, and a level reached teaches its learnset moves', () => {
+  const state = createCampaign(content, 'rime', 4);
+  const even = awardXp(state, content, [STARTING_LEVEL], false, 1).report[0].xp;
+  const above = awardXp(state, content, [STARTING_LEVEL + 5], false, 1).report[0].xp;
+  assert.ok(above > even * 1.5);
+  const { state: grown, report } = awardXp(state, content, [40, 40, 40], true, 1);
+  const line = report.find((r) => r.heroId === 'rime')!;
+  assert.ok(line.toLevel > line.fromLevel);
+  const entry = grown.roster.find((e) => e.heroId === 'rime')!;
+  for (const id of line.learned) assert.ok(entry.unlockedMoveIds.includes(id) || entry.spareMoveIds.includes(id));
+});
+
+test('campaign: a win carries wounds and coins forward, a Rest heals and banks, the boss clears and banks all', () => {
+  let state = startExpedition(createCampaign(content, 'cinderKnight', 5), forest, 1);
+  const fight = floorEncounter(state, forest, locations.forbiddenForest, enemies);
+  const combat = createCombatStateFromEncounters(fight, { [state.party[0]]: 5 });
+  let won = winFloor(state, content, forest, fight, combat, allCombatants);
+  state = won.state;
+  assert.strictEqual(state.expedition!.floor, 1);
+  assert.strictEqual(state.expedition!.unsecuredCoins, forest.ranks[0].coinsPerFight);
+  assert.ok(state.roster[0].wounds > 0);
+  state = { ...state, expedition: { ...state.expedition!, floor: 2 } };
+  const rest = restFloor(state);
+  assert.strictEqual(rest.banked, forest.ranks[0].coinsPerFight);
+  assert.strictEqual(rest.state.coins, forest.ranks[0].coinsPerFight);
+  assert.strictEqual(rest.state.roster[0].wounds, 0);
+
+  state = { ...rest.state, expedition: { ...rest.state.expedition!, floor: 5, unsecuredCoins: 20 } };
+  const boss = floorEncounter(state, forest, locations.forbiddenForest, enemies);
+  won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
+  assert.ok(won.cleared);
+  assert.strictEqual(won.state.expedition, null);
+  assert.strictEqual(won.state.cleared.forbiddenForest, 1);
+  assert.strictEqual(won.state.coins, forest.ranks[0].coinsPerFight + 20 + forest.ranks[0].bossCoins);
+});
+
+test('campaign: a loss keeps XP, drops the unbanked coins and pays the rank\'s share of the bank', () => {
+  let state = startExpedition({ ...createCampaign(content, 'crag', 6), coins: 200 }, forest, 1);
+  state = { ...state, expedition: { ...state.expedition!, unsecuredCoins: 30 } };
+  const xpBefore = state.roster.map((e) => e.xp);
+  const defeat = loseExpedition(state, forest);
+  assert.strictEqual(defeat.unsecuredLost, 30);
+  assert.strictEqual(defeat.bankLost, 20);
+  assert.strictEqual(defeat.state.coins, 180);
+  assert.strictEqual(defeat.state.expedition, null);
+  assert.deepStrictEqual(defeat.state.roster.map((e) => e.xp), xpBefore);
+});
+
+test('campaign: the save round-trips, mid-expedition included', () => {
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
+  const state = startExpedition(createCampaign(content, 'rime', 7), forest, 1);
+  const read = decodeCampaign(encodeCampaign(state), index, new Set(Object.keys(dungeons)));
+  assert.ok(read.ok, read.ok ? '' : read.reason);
+  assert.deepStrictEqual(read.ok && read.state, state);
+  assert.ok(!decodeCampaign('{"version":1}', index, new Set()).ok);
+});
+
+test('campaign: a known move swaps into the kit in place of the one tapped, or joins a kit with room', () => {
+  const base = createCampaign(content, 'rime', 8);
+  const entry = { ...base.roster[0], unlockedMoveIds: ['a', 'b', 'c', 'd'], spareMoveIds: ['e'] };
+  const state = { ...base, roster: [entry, ...base.roster.slice(1)] };
+  const swapped = swapMove(state, entry.rosterId, 'b', 'e').roster[0];
+  assert.deepStrictEqual(swapped.unlockedMoveIds, ['a', 'e', 'c', 'd']);
+  assert.deepStrictEqual(swapped.spareMoveIds, ['b']);
+  assert.strictEqual(swapMove(state, entry.rosterId, null, 'e').roster[0], entry, 'a full kit takes nothing without a move out');
+  const roomy = { ...state, roster: [{ ...entry, unlockedMoveIds: ['a'] }, ...state.roster.slice(1)] };
+  assert.deepStrictEqual(swapMove(roomy, entry.rosterId, null, 'e').roster[0].unlockedMoveIds, ['a', 'e']);
+});

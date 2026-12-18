@@ -1,0 +1,454 @@
+/* The campaign's screens: a daylit meadow, cards with thick ink rims. */
+
+.cmp-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px 16px;
+  overflow-y: auto;
+  background: linear-gradient(#9fdcf0, #d9f2e2 55%, #9bd486);
+  background-size: cover;
+  background-position: center;
+  color: #22303a;
+}
+
+.cmp-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  text-align: center;
+  -webkit-text-stroke: 4px #233041;
+  paint-order: stroke fill;
+}
+
+.cmp-subtitle {
+  margin: 6px 0 0;
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 800;
+  color: #233041;
+}
+
+.cmp-line {
+  margin: 0;
+  max-width: 320px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+.cmp-line.is-quiet {
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.cmp-name {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.cmp-level {
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.cmp-quiet-button {
+  border: none;
+  background: none;
+  color: #233041;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: underline;
+  padding: 6px 10px;
+}
+
+/* --- Home and its tab bar --- */
+
+.cmp-home {
+  padding: 0;
+  gap: 0;
+}
+
+.cmp-page {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+}
+
+.cmp-tab-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px;
+}
+
+.cmp-tabs {
+  display: flex;
+  width: 100%;
+  border-top: 3px solid #233041;
+  background: #fdf8ec;
+}
+
+.cmp-tab {
+  flex: 1;
+  padding: 12px 0 14px;
+  border: none;
+  background: none;
+  font-weight: 800;
+  font-size: 13px;
+  color: #5b6672;
+}
+.cmp-tab.is-centre {
+  flex: 1.3;
+}
+.cmp-tab.is-on {
+  color: #233041;
+  background: #ffe7a6;
+}
+
+/* --- Hero rows --- */
+
+.cmp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.cmp-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 6px 10px;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: #fffdf6;
+  text-align: left;
+  color: inherit;
+}
+.cmp-hero-row.is-open {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.cmp-row-portrait {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.cmp-row-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cmp-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cmp-row-action {
+  font-weight: 800;
+  font-size: 12px;
+  color: #5b6672;
+}
+
+.cmp-xp {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: #d9dee3;
+  overflow: hidden;
+}
+.cmp-xp::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--xp) * 100%);
+  background: #4aa3e0;
+}
+
+.cmp-xp-gain {
+  font-size: 12px;
+  font-weight: 800;
+  color: #2f7fbf;
+}
+
+.cmp-learned {
+  font-size: 12px;
+  font-weight: 800;
+  color: #3c8f3c;
+}
+
+.cmp-gear-slot {
+  width: 30px;
+  height: 30px;
+  border: 3px dashed #9aa4ae;
+  border-radius: 8px;
+}
+
+/* --- Moves panel --- */
+
+.cmp-moves-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: #fffdf6;
+  border: 3px solid #233041;
+  border-radius: 14px;
+  color: #22303a;
+}
+
+.cmp-moves-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cmp-moves-head .cmp-quiet-button {
+  margin-left: auto;
+}
+
+.cmp-move-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.cmp-move-target {
+  outline: 3px dashed #e0a52b;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* --- Camp --- */
+
+.cmp-camp {
+  position: relative;
+  height: 100%;
+  justify-content: center;
+  padding: 0;
+  background: linear-gradient(rgb(181, 254, 247) 50%, rgb(147, 192, 76) 50%);
+}
+
+.cmp-camp-scene {
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+.cmp-coins {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 6px;
+  border: 3px solid #233041;
+  border-radius: 999px;
+  background: #fffdf6;
+  font-weight: 800;
+  font-size: 16px;
+}
+.cmp-coins img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+.cmp-camp .cmp-coins {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.cmp-exit {
+  position: absolute;
+  top: 14px;
+  left: 8px;
+}
+
+/* --- Expeditions --- */
+
+.cmp-dungeon-card {
+  width: 100%;
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  border: 3px solid #233041;
+  border-radius: 14px;
+  background-size: cover;
+  background-position: center;
+  image-rendering: pixelated;
+}
+
+.cmp-dungeon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  border: 3px solid #233041;
+  border-radius: 10px;
+  background: #fffdf6;
+}
+
+.cmp-ranks {
+  display: flex;
+  gap: 8px;
+}
+
+.cmp-rank {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 3px solid #233041;
+  border-radius: 10px;
+  background: #ffe7a6;
+  color: #233041;
+}
+.cmp-rank.is-locked {
+  background: #dfe3e6;
+  color: #6d7782;
+}
+.cmp-rank-name {
+  font-weight: 800;
+  font-size: 14px;
+}
+.cmp-rank-level {
+  font-weight: 700;
+  font-size: 12px;
+}
+.cmp-rank-lock {
+  font-weight: 700;
+  font-size: 11px;
+  text-align: center;
+}
+.cmp-rank-mark {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  font-size: 20px;
+  color: #f2b51d;
+  -webkit-text-stroke: 2px #233041;
+  paint-order: stroke fill;
+}
+
+/* --- Starter --- */
+
+.cmp-starter {
+  justify-content: center;
+  gap: 18px;
+}
+
+.cmp-starter-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cmp-starter-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 112px;
+  padding: 10px 6px;
+  border: 3px solid #233041;
+  border-radius: 14px;
+  background: #fffdf6;
+  color: inherit;
+}
+.cmp-starter-card.is-picked {
+  background: #ffe7a6;
+  transform: translateY(-4px);
+}
+
+.cmp-starter-portrait {
+  width: 80px;
+  height: 80px;
+  image-rendering: pixelated;
+}
+
+/* --- Dungeon floors --- */
+
+.cmp-floors {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmp-floor {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: #fffdf6;
+}
+.cmp-floor img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.cmp-floor.is-past {
+  opacity: 0.4;
+}
+.cmp-floor.is-here {
+  background: #ffe7a6;
+  transform: scale(1.15);
+  box-shadow: 0 0 0 4px #fff;
+}
+
+.cmp-party-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: #fffdf6;
+}
+
+.cmp-strip-hero {
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.cmp-strip-hero.is-down {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.cmp-strip-portrait {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+/* --- Results --- */
+
+.cmp-result {
+  justify-content: center;
+}
+.cmp-result-icon {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}

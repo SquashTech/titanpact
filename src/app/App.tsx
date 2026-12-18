@@ -22,6 +22,7 @@ import {
 } from '../run/profile';
 import { recordThoughtSeen, type ThoughtDefinition } from '../run/thoughts';
 import { FightScreen } from '../view/combat/FightScreen';
+import { CampaignApp } from '../view/campaign/CampaignApp';
 import { TitleScreen } from '../view/run/TitleScreen';
 import { LaunchScreen } from '../view/run/LaunchScreen';
 import { DraftScreen } from '../view/run/DraftScreen';
@@ -146,13 +147,14 @@ import { eventIcon } from '../view/run/mapNodeArt';
 import { flushTelemetry, telemetryFight, telemetryRunEnded, telemetryRunStarted } from './telemetry';
 
 /** The screen machine (run/resume.ts), so a save can carry the screen it was written on. */
-type Screen = RunScreen;
+type Screen = RunScreen | { kind: 'campaign' };
 
 /** Screens outside an act get no ambient Location (LocationContext). Listed as the exceptions so new node screens inherit the place by default. */
 const FIGHT_SCREENS: ReadonlySet<Screen['kind']> = new Set(['fight', 'sandboxFight', 'statusTestFight', 'constructedFight', 'gauntletFight', 'trialsFight']);
 
 const PLACELESS_SCREENS: ReadonlySet<Screen['kind']> = new Set([
   'title',
+  'campaign',
   'tutorial',
   'lore',
   // The lore cards drop the title's track and leave the cold open in silence; the draft and the
@@ -378,7 +380,7 @@ const TUTORIAL_EXIT = 'Back to the Title';
 
 export function App() {
   const [playerRun, setPlayerRun] = useState<RunState>(() => createRunState());
-  const [screen, setScreen] = useState<Screen>({ kind: 'title' });
+  const [screen, setScreen] = useState<Screen>({ kind: 'campaign' });
   /** The place a Story chapter's beat stands in, for its music and its fights' arena. */
   const [storyPlaceId, setStoryPlaceId] = useState<string | null>(null);
   const [tutorialFighting, setTutorialFighting] = useState(false);
@@ -456,7 +458,7 @@ export function App() {
   // Every run screen is saved now, so a new build may reload anywhere but where it would cost a
   // moment the save does not hold: a fight's playback between command phases, and the Guild Hall's
   // open tab (docs/save-system.md §4).
-  useReloadOnNewBuild(screen.kind === 'title' || (isResumable(screen.kind) && screen.kind !== 'fight'));
+  useReloadOnNewBuild(screen.kind === 'title' || screen.kind === 'campaign' || (isResumable(screen.kind) && screen.kind !== 'fight'));
 
   // The last map or act intro, which a save written anywhere else falls back to when its screen
   // cannot be restored. Null until the run has stood on one; the run's start falls back to its intro.
@@ -472,7 +474,7 @@ export function App() {
 
   /** Writes the run as it stands on `at`: a checkpoint is itself; anywhere else rides on the last one. */
   function persist(run: RunState, at: Screen) {
-    if (!run.map || !isResumable(at.kind)) return;
+    if (at.kind === 'campaign' || !run.map || !isResumable(at.kind)) return;
     let save: SavedRun | null;
     if (at.kind === 'map' || at.kind === 'actIntro') {
       fallback.current = { run, checkpoint: at.kind };
@@ -996,8 +998,8 @@ export function App() {
   }
 
   /** Each of a pack's copies taken in turn, as a Shop copy is, before `next`. */
-  function packLanding(candidates: readonly CopyCandidate[], next: Screen): Screen {
-    return candidates.reduceRight<Screen>((rest, c) => ({ kind: 'copyPick', candidates: [c], next: rest, auto: true }), next);
+  function packLanding(candidates: readonly CopyCandidate[], next: RunScreen): RunScreen {
+    return candidates.reduceRight<RunScreen>((rest, c) => ({ kind: 'copyPick', candidates: [c], next: rest, auto: true }), next);
   }
 
   function handleShopReroll(nodeId: string, stock: ShopStock) {
@@ -1023,7 +1025,7 @@ export function App() {
   }
 
   /** Chains a who-screen per item ahead of `next`, selling on the spot whatever the roster cannot receive. */
-  function whoScreensFor(run: RunState, itemIds: readonly string[], next: Screen): Screen {
+  function whoScreensFor(run: RunState, itemIds: readonly string[], next: RunScreen): RunScreen {
     let settled = run;
     const asking: string[] = [];
     for (const id of itemIds) {
@@ -1033,7 +1035,7 @@ export function App() {
       else settled = leaveItem(settled, id, equipment);
     }
     if (settled !== run) setPlayerRun(settled);
-    return asking.reduceRight<Screen>((rest, id) => ({ kind: 'itemWho', itemId: id, next: rest }), next);
+    return asking.reduceRight<RunScreen>((rest, id) => ({ kind: 'itemWho', itemId: id, next: rest }), next);
   }
 
   /** The title's Dev entry: every tip, and the lore card, shows again on its next occasion. */
@@ -1173,14 +1175,17 @@ export function App() {
     ? fightNodeType === 'finale' ? 'finale' : fightNodeType === 'boss' ? 'boss' : 'battle'
     : null;
   const trackId: MusicId | null = fightTrack ?? (titleTrack ? 'titleScreen' : starterTrack ? 'starterScreen' : hasMusic(ambientLocation?.id) ? ambientLocation.id : null);
+  // The campaign names its own tracks.
   useEffect(() => {
-    setTrack(trackId);
-  }, [trackId]);
+    if (screen.kind !== 'campaign') setTrack(trackId);
+  }, [trackId, screen.kind]);
 
   return (
     <LocationProvider location={ambientLocation}>
     <ProfileProvider profile={profile}>
     <div className="app-shell" ref={shellRef}>
+      {screen.kind === 'campaign' && launched && <CampaignApp onExit={() => setScreen({ kind: 'title' })} />}
+
       {screen.kind === 'title' && launched && (
         <TitleScreen
           profile={profile}

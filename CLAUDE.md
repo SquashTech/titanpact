@@ -21,6 +21,8 @@ don't silently override it.
 > phase 1 retypes the data in place.
 > **Phase 1 is IN** (2026-12-17): eight elements and Ink, the old types folded by `LEGACY_TYPE_FOLD`;
 > wherever a line below says fifteen types or names Frost, Storm, Stone, Beast, Mind, Iron or Mech, read the wheel.
+> **Phases 3–4 are IN** (2026-12-17): `MAX_LEVEL` = 100 on a 0.3× roll, learnsets off the pools, and the
+> app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and the Forbidden Forest at Ranks I–II.
 
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
 > Stats moved onto automatic roster-wide levelling (Fire Emblem growth grades, cap 30), moves

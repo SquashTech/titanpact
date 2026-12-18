@@ -1,0 +1,54 @@
+// The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
+
+import type { CampaignState, Expedition } from './campaign';
+import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
+
+export const CAMPAIGN_SAVE_VERSION = 1;
+
+export function encodeCampaign(state: CampaignState): string {
+  return JSON.stringify(state);
+}
+
+export type CampaignRead = { ok: true; state: CampaignState } | { ok: false; reason: string };
+
+export function decodeCampaign(raw: string, index: SaveContentIndex, dungeonIds: ReadonlySet<string>): CampaignRead {
+  try {
+    return { ok: true, state: decode(JSON.parse(raw), index, dungeonIds) };
+  } catch (error) {
+    return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet<string>): CampaignState {
+  if (!isObject(value)) reject('the campaign is not an object');
+  if (value.version !== CAMPAIGN_SAVE_VERSION) reject(`campaign version ${String(value.version)} is not ${CAMPAIGN_SAVE_VERSION}`);
+  if (!Array.isArray(value.roster) || value.roster.length === 0) reject('the campaign holds no heroes');
+  const roster = value.roster.map((entry, i) => decodeRosterEntry(entry, index, `roster[${i}]`));
+  const ids = new Set(roster.map((e) => e.rosterId));
+  if (!isStringArray(value.party) || value.party.some((id) => !ids.has(id))) reject('the party names a hero the campaign does not hold');
+  if (!isInt(value.coins, 0)) reject('coins is not a count');
+  if (!isInt(value.expeditions, 0)) reject('expeditions is not a count');
+  if (!isObject(value.cleared)) reject('cleared is not an object');
+  const cleared: Record<string, number> = {};
+  for (const [id, rank] of Object.entries(value.cleared)) {
+    if (!dungeonIds.has(id) || !isInt(rank, 1)) reject(`cleared.${id} is not a known dungeon's rank`);
+    cleared[id] = rank as number;
+  }
+  return {
+    version: 1,
+    roster,
+    party: value.party as string[],
+    coins: value.coins as number,
+    cleared,
+    expedition: decodeExpedition(value.expedition, dungeonIds),
+    expeditions: value.expeditions as number,
+  };
+}
+
+function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>): Expedition | null {
+  if (value === null || value === undefined) return null;
+  if (!isObject(value)) reject('expedition is not an object');
+  if (typeof value.dungeonId !== 'string' || !dungeonIds.has(value.dungeonId)) reject('expedition names no known dungeon');
+  if (!isInt(value.rank, 1) || !isInt(value.floor, 0) || !isInt(value.unsecuredCoins, 0) || !isInt(value.seed, 0)) reject('expedition has a bad count');
+  return { dungeonId: value.dungeonId, rank: value.rank as number, floor: value.floor as number, unsecuredCoins: value.unsecuredCoins as number, seed: value.seed as number };
+}

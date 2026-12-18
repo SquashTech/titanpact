@@ -1,0 +1,512 @@
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { rosterHeroes, allCombatants } from '../../data/content';
+import { moves } from '../../data/moves';
+import { equipment } from '../../data/equipment';
+import { enemies } from '../../data/enemies';
+import { locations } from '../../data/locations';
+import { progressionTable } from '../../data/progression';
+import { dungeons, DUNGEON_ORDER, type DungeonDefinition } from '../../data/dungeons';
+import type { CombatState } from '../../engine/state';
+import { levelOf, xpProgress } from '../../run/growth';
+import { MOVE_CAP } from '../../run/progression';
+import {
+  PARTY_SIZE,
+  STARTER_IDS,
+  createCampaign,
+  currentFloor,
+  floorEncounter,
+  loseExpedition,
+  partyEntries,
+  rankOf,
+  rankOpen,
+  restFloor,
+  setParty,
+  startExpedition,
+  swapMove,
+  winFloor,
+  type CampaignState,
+  type FloorEncounter,
+  type HeroGrowth,
+} from '../../run/campaign';
+import { FightScreen } from '../combat/FightScreen';
+import { LocationProvider } from '../shared/LocationContext';
+import { HeroPortrait } from '../shared/HeroPortrait';
+import { TypeBadge } from '../shared/TypeBadge';
+import { PlateButton } from '../shared/PlateButton';
+import { MoveTile } from '../shared/MoveTile';
+import { WoundBar, entryHp } from '../shared/WoundBar';
+import { HeroPreviewOverlay } from '../run/HeroPreviewOverlay';
+import { locationBackdrop } from '../shared/locationBackdrops';
+import { hasMusic, setTrack } from '../../audio/music';
+import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
+import campArt from '../../../art/campaign/camp.png';
+import fightArt from '../../../art/map-nodes/fight.png';
+import bossArt from '../../../art/map-nodes/boss.png';
+import restArt from '../../../art/map-nodes/icons/restReward.png';
+import coinArt from '../../../art/map-nodes/icons/currencyReward.png';
+import './campaign.css';
+
+const content = { heroes: rosterHeroes, moves, progression: progressionTable };
+
+type Tab = 'party' | 'heroes' | 'base' | 'expeditions';
+const TABS: readonly { id: Tab; label: string }[] = [
+  { id: 'party', label: 'Party' },
+  { id: 'heroes', label: 'Heroes' },
+  { id: 'base', label: 'Camp' },
+  { id: 'expeditions', label: 'Expeditions' },
+];
+
+type View =
+  | { kind: 'home'; tab: Tab }
+  | { kind: 'lockIn'; dungeonId: string; rank: number }
+  | { kind: 'dungeon' }
+  | { kind: 'fight'; fight: FloorEncounter }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean }
+  | { kind: 'rested'; banked: number }
+  | { kind: 'defeat'; unsecuredLost: number; bankLost: number };
+
+export function CampaignApp({ onExit }: { onExit: () => void }) {
+  const [state, setState] = useState<CampaignState | null>(() => loadCampaign());
+  const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : { kind: 'home', tab: 'base' }));
+
+  useEffect(() => {
+    if (state) storeCampaign(state);
+  }, [state]);
+
+  const dungeon = state?.expedition ? dungeons[state.expedition.dungeonId] : null;
+  const location = dungeon ? locations[dungeon.locationId] : null;
+
+  const track = view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : location && hasMusic(location.id) ? location.id : 'titleScreen';
+  useEffect(() => setTrack(track), [track]);
+
+  if (!state) return <StarterPick onPick={(heroId) => setState(createCampaign(content, heroId))} onExit={onExit} />;
+
+  if (view.kind === 'fight' && dungeon && location) {
+    const fight = view.fight;
+    return (
+      <LocationProvider location={location}>
+        <FightScreen
+          playerRun={fight.player.run}
+          playerSquad={fight.player.squad}
+          aiRun={fight.ai.run}
+          aiSquad={fight.ai.squad}
+          xpGained={0}
+          equipmentReward={null}
+          onResolved={(outcome, combat: CombatState) => {
+            if (outcome === 'win') {
+              const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
+              setState(won.state);
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared });
+            } else {
+              const lost = loseExpedition(state, dungeon);
+              setState(lost.state);
+              setView({ kind: 'defeat', unsecuredLost: lost.unsecuredLost, bankLost: lost.bankLost });
+            }
+          }}
+          onExitToTitle={() => {
+            const lost = loseExpedition(state, dungeon);
+            setState(lost.state);
+            setView({ kind: 'defeat', unsecuredLost: lost.unsecuredLost, bankLost: lost.bankLost });
+          }}
+          exitLabel="Give up the expedition"
+        />
+      </LocationProvider>
+    );
+  }
+
+  if (view.kind === 'floorWon') {
+    return <FloorReport report={view.report} coins={view.coins} cleared={view.cleared} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />;
+  }
+  if (view.kind === 'rested') {
+    return (
+      <div className="cmp-screen cmp-result">
+        <img className="cmp-result-icon" src={restArt} alt="" draggable={false} />
+        <h2 className="cmp-title">Rested</h2>
+        <p className="cmp-line">The party is whole again{view.banked > 0 ? `, and ${view.banked} coins are safe` : ''}.</p>
+        <PlateButton onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
+      </div>
+    );
+  }
+  if (view.kind === 'defeat') {
+    return (
+      <div className="cmp-screen cmp-result is-defeat">
+        <h2 className="cmp-title">Defeated</h2>
+        <p className="cmp-line">
+          {view.unsecuredLost > 0 ? `You dropped ${view.unsecuredLost} coins on the way out` : 'You made it home'}
+          {view.bankLost > 0 ? `, and ${view.bankLost} more went to patching the party up.` : '.'}
+        </p>
+        <p className="cmp-line is-quiet">Every hero keeps the experience they earned.</p>
+        <PlateButton onClick={() => setView({ kind: 'home', tab: 'expeditions' })}>Back to camp</PlateButton>
+      </div>
+    );
+  }
+  if (view.kind === 'lockIn') {
+    const target = dungeons[view.dungeonId];
+    return (
+      <LockIn
+        state={state}
+        dungeon={target}
+        rank={view.rank}
+        onBack={() => setView({ kind: 'home', tab: 'expeditions' })}
+        onSetOut={() => {
+          setState(startExpedition(state, target, view.rank));
+          setView({ kind: 'dungeon' });
+        }}
+      />
+    );
+  }
+  if (view.kind === 'dungeon' && dungeon && location && state.expedition) {
+    return (
+      <DungeonFloors
+        state={state}
+        dungeon={dungeon}
+        onFight={() => setView({ kind: 'fight', fight: floorEncounter(state, dungeon, location, enemies) })}
+        onRest={() => {
+          const rested = restFloor(state);
+          setState(rested.state);
+          setView({ kind: 'rested', banked: rested.banked });
+        }}
+      />
+    );
+  }
+
+  const tab = view.kind === 'home' ? view.tab : 'base';
+  return (
+    <div className="cmp-screen cmp-home">
+      <div className="cmp-page">
+        {tab === 'party' && <PartyTab state={state} onChange={setState} />}
+        {tab === 'heroes' && <HeroesTab state={state} onChange={setState} />}
+        {tab === 'base' && <CampTab state={state} onExit={onExit} />}
+        {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} />}
+      </div>
+      <nav className="cmp-tabs">
+        {TABS.map((t) => (
+          <button key={t.id} className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.id === 'base' ? ' is-centre' : ''}`} onClick={() => setView({ kind: 'home', tab: t.id })}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onExit: () => void }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  return (
+    <div className="cmp-screen cmp-starter">
+      <h2 className="cmp-title">Choose your first hero</h2>
+      <div className="cmp-starter-row">
+        {STARTER_IDS.map((id) => {
+          const hero = rosterHeroes[id];
+          return (
+            <button key={id} className={`cmp-starter-card${picked === id ? ' is-picked' : ''}`} onClick={() => setPicked(id)}>
+              <HeroPortrait heroId={id} className="cmp-starter-portrait" />
+              <span className="cmp-name">{hero.name}</span>
+              <TypeBadge type={hero.types[0]} />
+            </button>
+          );
+        })}
+      </div>
+      <PlateButton disabled={!picked} onClick={() => picked && onPick(picked)}>
+        {picked ? `Begin with ${rosterHeroes[picked].name}` : 'Begin'}
+      </PlateButton>
+      <button className="cmp-quiet-button" onClick={onExit}>
+        Back
+      </button>
+    </div>
+  );
+}
+
+function HeroRow({ state, rosterId, onTap, trailing }: { state: CampaignState; rosterId: string; onTap?: () => void; trailing?: React.ReactNode }) {
+  const entry = state.roster.find((e) => e.rosterId === rosterId)!;
+  const hero = rosterHeroes[entry.heroId];
+  return (
+    <button className="cmp-hero-row" onClick={onTap}>
+      <HeroPortrait heroId={entry.heroId} className="cmp-row-portrait" />
+      <span className="cmp-row-body">
+        <span className="cmp-name">{hero.name}</span>
+        <span className="cmp-row-meta">
+          {hero.types.map((t) => (
+            <TypeBadge key={t} type={t} iconOnly />
+          ))}
+          <span className="cmp-level">Lv {levelOf(entry)}</span>
+        </span>
+        <span className="cmp-xp" style={{ '--xp': xpProgress(entry.xp) } as CSSProperties} />
+      </span>
+      {trailing}
+    </button>
+  );
+}
+
+function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
+  const inParty = new Set(state.party);
+  const benched = state.roster.filter((e) => !inParty.has(e.rosterId));
+  return (
+    <div className="cmp-tab-page">
+      <h2 className="cmp-title">Party</h2>
+      <div className="cmp-list">
+        {state.party.map((id) => (
+          <HeroRow key={id} state={state} rosterId={id} onTap={() => state.party.length > 1 && onChange(setParty(state, state.party.filter((p) => p !== id)))} trailing={<span className="cmp-row-action">Bench</span>} />
+        ))}
+        {Array.from({ length: PARTY_SIZE - state.party.length }, (_, i) => (
+          <div key={`open${i}`} className="cmp-hero-row is-open" />
+        ))}
+      </div>
+      {benched.length > 0 && (
+        <>
+          <h3 className="cmp-subtitle">At camp</h3>
+          <div className="cmp-list">
+            {benched.map((e) => (
+              <HeroRow
+                key={e.rosterId}
+                state={state}
+                rosterId={e.rosterId}
+                onTap={() => state.party.length < PARTY_SIZE && onChange(setParty(state, [...state.party, e.rosterId]))}
+                trailing={state.party.length < PARTY_SIZE ? <span className="cmp-row-action">Bring</span> : null}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function HeroesTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <div className="cmp-tab-page">
+      <h2 className="cmp-title">Heroes</h2>
+      <div className="cmp-list">
+        {state.roster.map((e) => (
+          <HeroRow key={e.rosterId} state={state} rosterId={e.rosterId} onTap={() => setOpen(e.rosterId)} />
+        ))}
+      </div>
+      {open && <MovesPanel state={state} rosterId={open} onChange={onChange} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+
+/** The hero's four and its spare moves: tap a spare, then the move it replaces. */
+function MovesPanel({ state, rosterId, onChange, onClose }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void }) {
+  const entry = state.roster.find((e) => e.rosterId === rosterId)!;
+  const hero = rosterHeroes[entry.heroId];
+  const [incoming, setIncoming] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const roomy = entry.unlockedMoveIds.length < MOVE_CAP;
+  if (sheet) return <HeroPreviewOverlay hero={hero} entry={entry} equipmentLookup={equipment} onClose={() => setSheet(false)} />;
+  return (
+    <div className="log-overlay" onClick={onClose}>
+      <div className="log-panel cmp-moves-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="cmp-moves-head">
+          <HeroPortrait heroId={hero.id} className="cmp-row-portrait" />
+          <span className="cmp-name">{hero.name}</span>
+          <span className="cmp-level">Lv {levelOf(entry)}</span>
+          <button className="cmp-quiet-button" onClick={() => setSheet(true)}>
+            Details
+          </button>
+        </div>
+        <h3 className="cmp-subtitle">Moves</h3>
+        <div className="cmp-move-grid">
+          {entry.unlockedMoveIds.map((id) => (
+            <span key={id} className={incoming ? 'cmp-move-target' : undefined}>
+              <MoveTile
+                move={moves[id]}
+                onClick={() => {
+                  if (!incoming) return;
+                  onChange(swapMove(state, rosterId, id, incoming));
+                  setIncoming(null);
+                }}
+              />
+            </span>
+          ))}
+        </div>
+        {entry.spareMoveIds.length > 0 && (
+          <>
+            <h3 className="cmp-subtitle">Known</h3>
+            <div className="cmp-move-grid">
+              {entry.spareMoveIds.map((id) => (
+                <MoveTile
+                  key={id}
+                  move={moves[id]}
+                  selected={incoming === id}
+                  onClick={() => {
+                    if (roomy) onChange(swapMove(state, rosterId, null, id));
+                    else setIncoming(incoming === id ? null : id);
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        )}
+        <button className="cmp-quiet-button" onClick={onClose}>
+          Done
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CampTab({ state, onExit }: { state: CampaignState; onExit: () => void }) {
+  return (
+    <div className="cmp-tab-page cmp-camp">
+      <div className="cmp-coins">
+        <img src={coinArt} alt="" draggable={false} />
+        {state.coins}
+      </div>
+      <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
+      <button className="cmp-quiet-button cmp-exit" onClick={onExit}>
+        Title
+      </button>
+    </div>
+  );
+}
+
+function ExpeditionsTab({ state, onPick }: { state: CampaignState; onPick: (dungeonId: string, rank: number) => void }) {
+  return (
+    <div className="cmp-tab-page">
+      <h2 className="cmp-title">Expeditions</h2>
+      {DUNGEON_ORDER.map((id) => {
+        const dungeon = dungeons[id];
+        const location = locations[dungeon.locationId];
+        const cleared = state.cleared[id] ?? 0;
+        return (
+          <div key={id} className="cmp-dungeon-card" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
+            <div className="cmp-dungeon-head">
+              <span className="cmp-name">{location.name}</span>
+              <span className="cmp-row-meta">
+                {(location.spawnTypes ?? []).map((t) => (
+                  <TypeBadge key={t} type={t} iconOnly />
+                ))}
+              </span>
+            </div>
+            <div className="cmp-ranks">
+              {dungeon.ranks.map((rank) => {
+                const open = rankOpen(state, dungeon, rank.rank);
+                return (
+                  <button key={rank.rank} className={`cmp-rank${open ? '' : ' is-locked'}${cleared >= rank.rank ? ' is-cleared' : ''}`} disabled={!open} onClick={() => onPick(id, rank.rank)}>
+                    <span className="cmp-rank-name">Rank {ROMAN[rank.rank]}</span>
+                    <span className="cmp-rank-level">Lv {rank.recommendedLevel}</span>
+                    {cleared >= rank.rank && <span className="cmp-rank-mark" aria-label="Cleared">★</span>}
+                    {!open && <span className="cmp-rank-lock">Clear Rank {ROMAN[rank.rank - 1]} to open</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+
+function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignState; dungeon: DungeonDefinition; rank: number; onBack: () => void; onSetOut: () => void }) {
+  const location = locations[dungeon.locationId];
+  return (
+    <div className="cmp-screen cmp-lockin">
+      <h2 className="cmp-title">
+        {location.name} · Rank {ROMAN[rank]}
+      </h2>
+      <div className="cmp-list">
+        {partyEntries(state).map((entry) => {
+          const hero = rosterHeroes[entry.heroId];
+          return (
+            <div key={entry.rosterId} className="cmp-hero-row is-static">
+              <HeroPortrait heroId={entry.heroId} className="cmp-row-portrait" />
+              <span className="cmp-row-body">
+                <span className="cmp-name">{hero.name}</span>
+                <span className="cmp-row-meta">
+                  {hero.types.map((t) => (
+                    <TypeBadge key={t} type={t} iconOnly />
+                  ))}
+                  <span className="cmp-level">Lv {levelOf(entry)}</span>
+                </span>
+              </span>
+              <span className="cmp-gear-slot" aria-label="No item" />
+            </div>
+          );
+        })}
+      </div>
+      <PlateButton onClick={onSetOut}>Set out</PlateButton>
+      <button className="cmp-quiet-button" onClick={onBack}>
+        Back
+      </button>
+    </div>
+  );
+}
+
+const FLOOR_ART = { fight: fightArt, rest: restArt, boss: bossArt } as const;
+
+function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignState; dungeon: DungeonDefinition; onFight: () => void; onRest: () => void }) {
+  const expedition = state.expedition!;
+  const location = locations[dungeon.locationId];
+  const floor = currentFloor(state, dungeon);
+  const floors = useMemo(() => dungeon.floors.map((kind, i) => ({ kind, i })).reverse(), [dungeon]);
+  return (
+    <div className="cmp-screen cmp-dungeon" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
+      <h2 className="cmp-title">
+        {location.name} · Rank {ROMAN[rankOf(dungeon, expedition.rank).rank]}
+      </h2>
+      <ol className="cmp-floors">
+        {floors.map(({ kind, i }) => (
+          <li key={i} className={`cmp-floor${i === expedition.floor ? ' is-here' : i < expedition.floor ? ' is-past' : ''}`}>
+            <img src={FLOOR_ART[kind]} alt={kind} draggable={false} />
+          </li>
+        ))}
+      </ol>
+      <div className="cmp-party-strip">
+        {partyEntries(state).map((entry) => {
+          const hero = rosterHeroes[entry.heroId];
+          const { hp, maxHp } = entryHp(hero, entry, []);
+          return (
+            <div key={entry.rosterId} className={`cmp-strip-hero${entry.down ? ' is-down' : ''}`}>
+              <HeroPortrait heroId={entry.heroId} className="cmp-strip-portrait" />
+              <WoundBar hp={hp} maxHp={maxHp} />
+            </div>
+          );
+        })}
+      </div>
+      {expedition.unsecuredCoins > 0 && (
+        <div className="cmp-coins is-carried">
+          <img src={coinArt} alt="" draggable={false} />
+          {expedition.unsecuredCoins}
+        </div>
+      )}
+      {floor === 'rest' ? <PlateButton onClick={onRest}>Rest</PlateButton> : <PlateButton onClick={onFight}>{floor === 'boss' ? 'Face the Guardian' : 'Fight'}</PlateButton>}
+    </div>
+  );
+}
+
+function FloorReport({ report, coins, cleared, onContinue }: { report: HeroGrowth[]; coins: number; cleared: boolean; onContinue: () => void }) {
+  return (
+    <div className="cmp-screen cmp-result">
+      {cleared && <h2 className="cmp-title">Dungeon cleared</h2>}
+      <div className="cmp-coins">
+        <img src={coinArt} alt="" draggable={false} />+{coins}
+      </div>
+      {cleared && <p className="cmp-line">Everything you found is safe at camp.</p>}
+      <div className="cmp-list">
+        {report.map((line) => (
+          <div key={line.rosterId} className="cmp-hero-row is-static">
+            <HeroPortrait heroId={line.heroId} className="cmp-row-portrait" />
+            <span className="cmp-row-body">
+              <span className="cmp-name">{rosterHeroes[line.heroId].name}</span>
+              <span className="cmp-row-meta">
+                <span className="cmp-level">{line.toLevel > line.fromLevel ? `Lv ${line.fromLevel} → ${line.toLevel}` : `Lv ${line.toLevel}`}</span>
+                <span className="cmp-xp-gain">+{line.xp} XP</span>
+              </span>
+              {line.learned.map((id) => (
+                <span key={id} className="cmp-learned">
+                  Learned {moves[id]?.name ?? id}
+                </span>
+              ))}
+            </span>
+          </div>
+        ))}
+      </div>
+      <PlateButton onClick={onContinue}>{cleared ? 'Back to camp' : 'Go on'}</PlateButton>
+    </div>
+  );
+}

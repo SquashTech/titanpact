@@ -1,0 +1,42 @@
+// Dungeons (docs/campaign.md §7): a Location run as a short line of floors, its Guardian and Rival
+// at the end. A rank sets the Doodles' tier (through the chapter it reads as) and every level.
+
+export type FloorKind = 'fight' | 'rest' | 'boss';
+
+export interface DungeonRank {
+  rank: number;
+  /** The roguelike chapter whose Doodle tier and body this rank fields. */
+  act: number;
+  /** Enemy level on each fight floor, in order. */
+  fightLevels: readonly number[];
+  /** The Guardian and the Rival stand this level plus CHAMPION_LEVEL_BONUS. */
+  bossLevel: number;
+  recommendedLevel: number;
+  coinsPerFight: number;
+  bossCoins: number;
+  /** The share of banked coins a loss here costs. */
+  lossShare: number;
+}
+
+export interface DungeonDefinition {
+  id: string;
+  locationId: string;
+  floors: readonly FloorKind[];
+  ranks: readonly DungeonRank[];
+}
+
+const SHORT_LINE: readonly FloorKind[] = ['fight', 'fight', 'rest', 'fight', 'fight', 'boss'];
+
+export const dungeons: Record<string, DungeonDefinition> = {
+  forbiddenForest: {
+    id: 'forbiddenForest',
+    locationId: 'forbiddenForest',
+    floors: SHORT_LINE,
+    ranks: [
+      { rank: 1, act: 1, fightLevels: [4, 5, 6, 7], bossLevel: 6, recommendedLevel: 5, coinsPerFight: 10, bossCoins: 40, lossShare: 0.1 },
+      { rank: 2, act: 3, fightLevels: [14, 15, 16, 17], bossLevel: 16, recommendedLevel: 15, coinsPerFight: 25, bossCoins: 100, lossShare: 0.15 },
+    ],
+  },
+};
+
+export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest'];
