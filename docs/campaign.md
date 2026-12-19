@@ -621,6 +621,8 @@ What it leaves open:
   has its Doodles, fights and Guardian ready and is the cheap fourth dungeon.
 - **The rank figures are first passes.** The Doodles still wear the roguelike chapter's bodies, and
   the Guardians' HP is uneven (at Rank I the Dragon stands 846 at level 12, the Kraken 709 at 15).
+- **Quill is a fellow prisoner** (2026-12-19, per user direction): trapped on the Inkmaster's pages
+  like the heroes and made to stand beside the Guardians, never a liar or a willing servant.
 - **The Rival is the same apprentice, Quill**, wearing each dungeon's covering type. Phase 6 gives the
   Rival beats between dungeons.
 

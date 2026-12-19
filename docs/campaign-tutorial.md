@@ -37,7 +37,9 @@ player has done each thing once.
   Sprig) leaves floor 0 an ordinary fight with the lead pick open.
 - **Quill opens the campaign** (2026-12-19, per user direction). Before any save exists he speaks
   three lines, one a tap: the Inkmaster has trapped the player too, every place ends with a Guardian
-  and the way out is past the last, and he will teach what he knows. The starter pick carries his
+  and the way out is past the last, and he will teach what he knows. **Quill is a fellow prisoner**
+  (2026-12-19, per user direction): the Inkmaster makes him stand beside the Guardians, so when he
+  stands across the field it is against his will, and his first line is true. The starter pick carries his
   line on the triangle, and a word on whichever starter is tapped (lines in `src/data/quillLines.ts`).
 - **Quill speaks only where a step teaches something**: hiring, heading out, why Rank I, the first
   floor, the Rest keeping coins safe, the Guardian.
@@ -76,6 +78,3 @@ The glove reaches down from above when its target is at the canvas's foot (the t
    both), at the floor's level.
 5. **The Shrine and Party management** (seating, the hero sheet) have no guided step; they come
    after the guide leaves.
-6. **Quill says he is trapped too, but he is the Inkmaster's apprentice** and comes back as the
-   Rival beside every Guardian. Either he is a prisoner made to stand there, or the first line is a
-   lie the Rival beats will pay off. The farewell ("across the field") reads either way.
