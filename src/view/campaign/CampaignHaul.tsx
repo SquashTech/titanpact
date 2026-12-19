@@ -15,7 +15,7 @@ import { prefersReducedMotion } from '../shared/reducedMotion';
 import { TypeBadge } from '../shared/TypeBadge';
 import { entryHp } from '../shared/WoundBar';
 import { xpBarSegments, xpBarTickTimes, xpBarTotalMs } from '../shared/xpBar';
-import { campaignIcon } from './campaignIcons';
+import { campaignIcon, essenceIcon } from './campaignIcons';
 import { SigilIcon, sigilName } from './SigilIcon';
 
 const TITLE_HOLD_MS = 520;
@@ -38,6 +38,7 @@ export interface HaulProps {
   coins: number;
   cleared: boolean;
   sigil: Sigil | null;
+  essence: Record<string, number>;
   met: string | null;
   guideLeft: boolean;
   guideHeroId: string | null;
@@ -54,7 +55,7 @@ interface HaulRow {
  * A won floor, as a sequence: the strike, the haul popping out, every hero's bar sweeping its XP
  * through each level it lands, then what the fight taught and who it met. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, sigil, met, guideLeft, guideHeroId, continueLabel, onContinue }: HaulProps) {
+export function CampaignHaul({ state, report, coins, cleared, sigil, essence, met, guideLeft, guideHeroId, continueLabel, onContinue }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -74,6 +75,15 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, met, guideL
       sub: cleared ? 'Safe at camp' : undefined,
     },
   ];
+  for (const [type, n] of Object.entries(essence)) {
+    loot.push({
+      key: `essence-${type}`,
+      color: getTypeColor(type),
+      art: <img className="cmp-haul-loot-art" src={essenceIcon(type)} alt="" draggable={false} />,
+      label: `+${n} ${type}`,
+      sub: 'Essence',
+    });
+  }
   if (sigil) {
     loot.push({
       key: 'sigil',

@@ -156,6 +156,22 @@ test('campaign: an uncleared dungeon always holds a wanderer of its elements; be
   assert.ok(!wandererPool(won.state, forest, heroes).includes(wanderer.heroId), 'a met hero never wanders again');
 });
 
+test('campaign: every foe beaten leaves essence of its own element, banked at once, and a boss leaves more', () => {
+  let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 12)), content, forest, 1);
+  const rank = forest.ranks[0];
+  const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
+  const won = winFloor(state, content, forest, fight, createCombatStateFromEncounters(fight, {}), allCombatants);
+  const foes = fight.ai.run.roster.map((e) => heroes[e.heroId]?.types[0] ?? allCombatants[e.heroId].types[0]).filter((t) => t !== 'Ink');
+  assert.strictEqual(Object.values(won.essence).reduce((a, b) => a + b, 0), foes.length * rank.essencePerFoe);
+  assert.deepStrictEqual(won.state.essence, won.essence);
+  assert.ok(!('Ink' in won.essence));
+  state = { ...won.state, expedition: { ...won.state.expedition!, floor: forest.floors.length - 1 } };
+  const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
+  const cleared = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
+  assert.ok(Object.values(cleared.essence).every((n) => n % rank.bossEssencePerFoe === 0) && Object.keys(cleared.essence).length > 0);
+  for (const [type, n] of Object.entries(cleared.essence)) assert.strictEqual(cleared.state.essence[type], (won.state.essence[type] ?? 0) + n);
+});
+
 test('campaign: two campaigns meet different wanderers on their first walk', () => {
   const first = new Set(Array.from({ length: 20 }, (_, i) => startExpedition(createCampaign(content, 'cinderKnight', 100 + i), content, forest, 1).expedition!.wanderer!.heroId));
   assert.ok(first.size > 5, `${first.size} different of 20`);

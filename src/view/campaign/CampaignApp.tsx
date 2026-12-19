@@ -45,14 +45,14 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { PlateButton } from '../shared/PlateButton';
 import { getTypeColor } from '../combat/typeColors';
-import { TYPES } from '../../data/typechart';
+import { TYPES, WHEEL_ELEMENTS } from '../../data/typechart';
 import type { RosterEntry } from '../../run/state';
 import { WoundBar, entryHp } from '../shared/WoundBar';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
 import campArt from '../../../art/campaign/camp.png';
-import { campaignIcon, type CampaignIconId } from './campaignIcons';
+import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { SigilIcon, sigilName } from './SigilIcon';
@@ -78,7 +78,7 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; met: string | null; guideLeft: boolean }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
   | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
@@ -105,7 +105,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
     case 'board':
       return state.hires === 0 ? { point: '.cmp-hire:not(:disabled)', line: 'Anyone here will fight beside you for coins. Pick one.' } : null;
     case 'home': {
-      if (state.hires === 0) return view.tab === 'base' ? { point: '.cmp-coach-board .plate-cta' } : { point: '.cmp-tab[data-tab="base"]' };
+      if (state.hires === 0) return view.tab === 'base' ? { point: '.cmp-coach-board' } : { point: '.cmp-tab[data-tab="base"]' };
       if (view.tab !== 'expeditions') return { point: '.cmp-tab[data-tab="expeditions"]', line: 'A party of two. Time to head out.', lineAtTop: view.tab === 'base' || undefined };
       return { point: `.cmp-rank[data-rank="${state.order[0]}:1"]`, line: 'Rank I first. Every rank above it is harder, and pays more.' };
     }
@@ -192,7 +192,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return coached(<CampaignHaul state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} met={null} guideLeft={false} guideHeroId={null} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />);
+    return coached(<CampaignHaul state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} guideHeroId={null} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />);
   }
 
   if (view.kind === 'fight' && dungeon && location) {
@@ -214,7 +214,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, met: won.met, guideLeft: won.guideLeft });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -240,6 +240,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         coins={view.coins}
         cleared={view.cleared}
         sigil={view.sigil}
+        essence={view.essence}
         met={view.met}
         guideLeft={view.guideLeft}
         guideHeroId={guideEntry(state, content, 0).heroId}
@@ -571,21 +572,57 @@ function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; o
   const board = Object.keys(state.met).length > 0 || state.hires > 0;
   return (
     <div className="cmp-tab-page cmp-camp">
-      <div className="cmp-coins">
-        <img src={campaignIcon('coins')} alt="" draggable={false} />
-        {state.coins}
+      <div className="cmp-camp-top">
+        <button className="cmp-chip-button" onClick={onExit}>
+          Title
+        </button>
+        <div className="cmp-coins">
+          <img src={campaignIcon('coins')} alt="" draggable={false} />
+          {state.coins}
+        </div>
       </div>
+      <EssenceRow essence={state.essence} />
       <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
       {(shrine || board) && (
-        <div className="cmp-shrine-door">
-          {board && <PlateButton className="cmp-coach-board" onClick={onBoard}>Recruits</PlateButton>}
-          {shrine && <PlateButton onClick={onShrine}>Shrine</PlateButton>}
+        <div className="cmp-camp-doors">
+          {board && <CampDoor className="cmp-coach-board" icon="board" label="Recruits" onClick={onBoard} />}
+          {shrine && <CampDoor icon="shrine" label="Shrine" onClick={onShrine} />}
         </div>
       )}
-      <button className="cmp-quiet-button cmp-exit" onClick={onExit}>
-        Title
-      </button>
     </div>
+  );
+}
+
+/** The eight elements' crystals with what is held; an element not yet found stays faint. */
+function EssenceRow({ essence }: { essence: Record<string, number> }) {
+  const types = [...WHEEL_ELEMENTS, ...((essence.Basic ?? 0) > 0 ? (['Basic'] as const) : [])];
+  return (
+    <div className="cmp-essence-row">
+      {types.map((type) => {
+        const n = essence[type] ?? 0;
+        return (
+          <span key={type} className={`cmp-essence${n > 0 ? '' : ' is-empty'}`} title={`${type} essence`}>
+            <img src={essenceIcon(type)} alt="" draggable={false} />
+            <span className="cmp-essence-count">{n}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function CampDoor({ icon, label, className, onClick }: { icon: CampaignIconId; label: string; className?: string; onClick: () => void }) {
+  return (
+    <button
+      className={`cmp-camp-door${className ? ` ${className}` : ''}`}
+      onClick={() => {
+        playSfx('ui.confirm');
+        onClick();
+      }}
+    >
+      <img src={campaignIcon(icon)} alt="" draggable={false} />
+      <span className="cmp-camp-door-label">{label}</span>
+    </button>
   );
 }
 

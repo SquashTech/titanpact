@@ -4,11 +4,13 @@ import coins from '../../../art/campaign/icons/coins.png';
 import fight from '../../../art/campaign/icons/fight.png';
 import rest from '../../../art/campaign/icons/rest.png';
 import boss from '../../../art/campaign/icons/boss.png';
+import board from '../../../art/campaign/icons/board.png';
+import shrine from '../../../art/campaign/icons/shrine.png';
 import tabParty from '../../../art/campaign/icons/tabs/party.png';
 import tabCamp from '../../../art/campaign/icons/tabs/camp.png';
 import tabExpeditions from '../../../art/campaign/icons/tabs/expeditions.png';
 
-const ICONS = { coins, fight, rest, boss, tabParty, tabCamp, tabExpeditions } as const;
+const ICONS = { coins, fight, rest, boss, board, shrine, tabParty, tabCamp, tabExpeditions } as const;
 
 export type CampaignIconId = keyof typeof ICONS;
 
@@ -19,6 +21,15 @@ export function campaignIcon(id: CampaignIconId): string {
 const SIGILS: Record<string, string> = Object.fromEntries(
   Object.entries(import.meta.glob<string>('../../../art/campaign/icons/sigil/*.png', { eager: true, import: 'default' })).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url])
 );
+
+const ESSENCE: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../../../art/campaign/icons/essence/*.png', { eager: true, import: 'default' })).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url])
+);
+
+/** The element's essence crystal; undefined for an element without one. */
+export function essenceIcon(type: string): string | undefined {
+  return ESSENCE[type];
+}
 
 /** The element's medallion; undefined for an element without one. */
 export function sigilIcon(type: string): string | undefined {

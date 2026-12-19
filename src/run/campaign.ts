@@ -82,6 +82,8 @@ export interface CampaignState {
   forms: Record<string, string[]>;
   /** Sigils held, by `type:tier`. */
   sigils: Record<string, number>;
+  /** Essence held, by element (docs/campaign.md §15). */
+  essence: Record<string, number>;
   /** Heroes beaten and not yet hired, by hero id: the level each was met at. */
   met: Record<string, number>;
   /** Heroes hired so far: what the next one costs. */
@@ -129,7 +131,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -376,10 +378,28 @@ export interface FloorWon {
   cleared: boolean;
   /** The boss's drop. */
   sigil: Sigil | null;
+  /** Essence the foes left, by element, banked at once. */
+  essence: Record<string, number>;
   /** The wanderer beaten on this floor, now on the Recruit Board. */
   met: string | null;
   /** This clear sent the guide on its way. */
   guideLeft: boolean;
+}
+
+/** Each foe's own element, Ink paying nothing. */
+function foeEssence(fight: FloorEncounter, heroes: HeroLookup, perFoe: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const entry of fight.ai.run.roster) {
+    const type = heroes[entry.heroId]?.types[0];
+    if (type && type !== 'Ink') out[type] = (out[type] ?? 0) + perFoe;
+  }
+  return out;
+}
+
+function addCounts(held: Record<string, number>, more: Record<string, number>): Record<string, number> {
+  const out = { ...held };
+  for (const [key, n] of Object.entries(more)) out[key] = (out[key] ?? 0) + n;
+  return out;
 }
 
 export function winFloor(state: CampaignState, content: CampaignContent, dungeon: Dungeon, fight: FloorEncounter, combat: CombatState, heroes: HeroLookup): FloorWon {
@@ -389,7 +409,8 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const met = expedition.wanderer?.floor === expedition.floor && !fight.boss ? expedition.wanderer.heroId : null;
   const meeting = met ? { ...state.met, [met]: floorLevel(dungeon, rank, expedition.floor) } : state.met;
-  const { state: grown, report } = awardXp({ ...state, roster: wounded, met: meeting }, content, levels, fight.boss, expedition.seed + expedition.floor * 101);
+  const essence = foeEssence(fight, heroes, fight.boss ? rank.bossEssencePerFoe : rank.essencePerFoe);
+  const { state: grown, report } = awardXp({ ...state, roster: wounded, met: meeting, essence: addCounts(state.essence, essence) }, content, levels, fight.boss, expedition.seed + expedition.floor * 101);
   const coins = fight.boss ? rank.bossCoins : rank.coinsPerFight;
   if (fight.boss) {
     const banked = grown.coins + expedition.unsecuredCoins + coins;
@@ -398,9 +419,9 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const clearsBefore = grown.clears[key] ?? 0;
     const sigil = bossSigil(dungeon.drops, rank.rank, clearsBefore);
     const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 } });
-    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, met: null, guideLeft: isGuided(state) && !isGuided(home) };
+    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home) };
   }
-  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, met, guideLeft: false };
+  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false };
 }
 
 /** A Rest heals the party and banks what was found. */

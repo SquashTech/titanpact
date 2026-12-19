@@ -721,6 +721,13 @@ the shelf, a collection goal, and a free re-teach lets the player try builds.
 Basic, the element's mark glowing inside (`art/campaign/icons/essence/`). **A sigil gets an icon of its
 own**, never the essence's, so the drop that opens an Evolution never reads as a pile of stat currency.
 
+**Built (2026-12-19, per user direction): essence is earned and shown at camp**, nothing spends it yet.
+Every foe beaten leaves essence of its own element (Ink none), so the Forest pays Nature and Light;
+it banks at once, so a loss never costs it. Per foe, by the dungeon table: 3 / 4 / 5 at Rank I and
+6 / 7 / 8 at Rank II, ×4 on the boss floor — **first-pass figures, flagged for the designer**, sized
+only to sit near a third of the coins. The camp shows all eight wheel crystals with what is held, an
+element not yet found faint; Basic joins the row once held.
+
 **Proposed:**
 - **Stats are poured on the hero sheet**, never on a screen of their own: hold a stat and essence
   flows into it, a step landing with a burst. Only that hero's element is shown there; the camp shows

@@ -341,15 +341,108 @@
   height: 24px;
   image-rendering: pixelated;
 }
-.cmp-camp .cmp-coins {
+.cmp-camp-top {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-.cmp-exit {
+
+.cmp-chip-button {
+  padding: 5px 14px;
+  border: 3px solid #233041;
+  border-radius: 999px;
+  background: #fffdf6;
+  box-shadow: 0 3px 0 #233041;
+  font-weight: 800;
+  font-size: 14px;
+  color: #233041;
+}
+.cmp-chip-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+
+.cmp-essence-row {
   position: absolute;
-  top: 14px;
-  left: 8px;
+  top: 60px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px 4px;
+  border: 3px solid #233041;
+  border-radius: 14px;
+  background: rgba(255, 253, 246, 0.92);
+  box-shadow: 0 3px 0 #233041;
+}
+
+.cmp-essence {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cmp-essence img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+.cmp-essence-count {
+  margin-top: -3px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #233041;
+}
+.cmp-essence.is-empty img {
+  opacity: 0.3;
+  filter: grayscale(0.8);
+}
+.cmp-essence.is-empty .cmp-essence-count {
+  opacity: 0.35;
+}
+
+.cmp-camp-doors {
+  position: absolute;
+  bottom: 32px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.cmp-camp-door {
+  width: 104px;
+  height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 20px;
+  background: linear-gradient(#fffdf6 55%, #f1e4c4);
+  box-shadow: 0 6px 0 #233041, inset 0 3px 0 #fff;
+  transition: transform 60ms, box-shadow 60ms;
+}
+.cmp-camp-door img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(35, 48, 65, 0.35));
+}
+.cmp-camp-door-label {
+  font-size: 14px;
+  font-weight: 900;
+  color: #233041;
+}
+.cmp-camp-door:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #233041, inset 0 3px 0 #fff;
 }
 
 /* --- Expeditions --- */
@@ -552,15 +645,6 @@
 }
 
 /* --- The Shrine --- */
-
-.cmp-shrine-door {
-  position: absolute;
-  bottom: 18px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-}
 
 .cmp-sigil-row {
   display: flex;
@@ -837,10 +921,6 @@
 }
 
 /* --- Recruiting --- */
-
-.cmp-shrine-door {
-  gap: 10px;
-}
 
 .cmp-floor-hero {
   width: 44px;
