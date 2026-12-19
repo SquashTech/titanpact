@@ -72,14 +72,28 @@ or a cut.
 **Arcane: Conduct is cut.** Conduct is lightning, a leftover of the old Storm type folded into
 Arcane, and it never read as magic. **Arcane becomes the Mana element**: its field, Magical Surge,
 already doubles everyone's MP Regen.
-- **Its mark, Mana Burn:** "Loses 15 Mana at the end of each round for three rounds."
-- **Anchor:** the mana-burn and mana-drain of every card game with a mana curve.
-- **Why it fits:** Mana is the game's main balance lever, so the element that bends it reads at once.
-- **The watch item:** a starved hero has to Rest. That is a lost turn, like Daze, but slower and
-  telegraphed. It must stay timed and never stack past one, or it becomes a lockout. Charges are the
-  usual answer for that.
-- **The alternative:** keep Conduct's rule and re-dress it as a **Rune** written on the foe that the
-  next Arcane hit sets off. That is magic, and only a rename.
+
+**Arcane's mark is the Rune** (decided 2026-12-19, per user direction, over Mana Burn, Tithe and
+Backlash). The user didn't want a mark that takes Mana away; a Rune pays off a foe *using* it.
+- **The Rune tag:** some Arcane moves carry it, as Slice and Arrow are tags. A Rune move hits as
+  usual and **writes a Rune on the foe**.
+- **The Rune:** "The next time it spends Mana, the Rune goes off." It goes off as a hit of the
+  writing move's power, at the writer's Intelligence when it was written.
+- **The anchor:** Magic: The Gathering's punisher cards (Pain's Reward, Manabarbs) and Pokémon's
+  Destiny Bond read as a trap. The foe sees the Rune and chooses whether to cast into it.
+- **Why it fits:** Mana is the game's main balance lever, so the element that turns Mana spent into a
+  cost reads at once. Its counterplay is the decision it makes: cast through it, Rest, or switch.
+- **About a third of Arcane** carries the tag. Arcane's seven Conduct moves are the first candidates;
+  the rest stay plain hits, Surge setters and ▲ moves.
+
+**Drafted with the decision, flagged** (the design named no value for these; each follows a
+precedent and is the designer's to move):
+- **If the foe never casts**, the Rune fades unfired at the end of next round, Haunt's draft
+  duration. Resting it off costs a turn, so it still pays.
+- **One Rune a foe.** A new one replaces the old; Runes never stack.
+- **Switching clears it**, as Haunt and Conduct.
+- **It goes off as a hit**, as Conduct's burst did, so a Shield takes it.
+- **No Tithe:** the writer gains nothing when it goes off.
 
 **Spirit: Haunt acts last** (decided 2026-12-18, per user direction; the name Haunt is kept).
 Today Haunt makes Spirit hits splash to the partner, passes on when its holder falls and is cleared
@@ -194,11 +208,9 @@ Mellow are Basic since 2026-12-19 (§3a).
 ## 4. The status pass
 
 **Marks (one each):**
-- **Burn, Freeze, Poison, Conduct, Haunt, Daze and Bleed keep their rules** and change owner where
-  the table says.
-- **Superseded by §3b: Conduct is cut.**
-- **Conduct is cashed in by Arcane hits only.** Today Steel hits cash it in too; the lightning rod
-  is Steel's matchup arrow, not a shared verb.
+- **Burn, Freeze, Daze and Bleed keep their rules** and change owner where the table says. Haunt
+  and Poison are reworked (§3b).
+- **Superseded by §3b: Conduct is cut, and Arcane's mark is the Rune.**
 - **Sunder (new, Steel's mark):** "Its stat raises are gone, and it can't gain any until the round
   ends." From the arrow "cold iron breaks enchantments", it answers Arcane's ▲ stacking and Fire's
   Kindling.
@@ -215,7 +227,9 @@ Mellow are Basic since 2026-12-19 (§3a).
 | Steel's 4 Burn moves and 4 self-Burns (Overheat, Backfire…) | Sunder on the foe; recoil in place of self-Burn |
 | Shadow's 3 Poison moves (the Umbra line) | Bleed, or ATK ▼ DEF ▼ |
 | Bleed on Water, Arcane, Light and Spirit (one each: the Slices) | plain damage, or that element's mark |
-| Daze on Steel, Water and Arcane (4) | Light keeps it; these become Freeze, Conduct or Sunder |
+| Arcane's 7 Conduct moves | the Rune tag |
+| Water's Conduct move | Freeze |
+| Daze on Steel, Water and Arcane (4) | Light keeps it; these become Freeze, a Rune or Sunder |
 | Renew on Water and Light (4) | direct heals |
 
 **Heroes whose innate reads a mark they would lose** need a look, one at a time, with their own
@@ -258,15 +272,17 @@ reader) are authored in phase 2 as for every field.
 ## 6. Decisions
 
 - **2026-12-18, per user direction:** Haunt is kept by name and reworked to "acts last", with
-  Spirit's payoffs reading it (§3b). Arcane's mark is still open: Tithe, Backlash or Runes.
+  Spirit's payoffs reading it (§3b).
+- **2026-12-19, per user direction:** Arcane's mark is the Rune (§3b), over Mana Burn, Tithe and
+  Backlash. Conduct is cut.
 - **2026-12-18, per user direction:** Quill wears the Scribe sprite (`art/heroes/apprentice/`), and
   Quill's attacks are Ink and Basic (§3c). Quillstroke is Ink at 45 power: 2× on every element
   lands about what the old 75 with STAB did.
 
 ## 7. Phases, once decided
 
-1. **Marks:** retag the moves in §4, add Sunder, make Conduct Arcane-only, and re-author each innate
-   that read a lost mark. Data plus one engine verb.
+1. **Marks:** retag the moves in §4, add Sunder and the Rune, cut Conduct, rework Haunt and Poison,
+   and re-author each innate that read a lost mark. Data plus a few engine verbs.
 2. **Fields:** move Blood Moon to Shadow, cut Bedrock, rework Downpour, add Cold Iron and its three
    setters.
 3. **Copy:** How to Play's status and field pages, and each element's line on the type chart.
