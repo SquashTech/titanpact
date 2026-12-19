@@ -728,7 +728,7 @@ it banks at once, so a loss never costs it. Per foe, by the dungeon table: 3 / 4
 only to sit near a third of the coins. The camp shows all eight wheel crystals with what is held, an
 element not yet found faint; Basic joins the row once held.
 
-**Proposed (2026-12-19), the pour, after Pokémon's EVs** — a cap per hero and a smaller cap per stat,
+**The pour is BUILT (2026-12-19, per user direction, the mock's layout B: a row a stat on the sheet), after Pokémon's EVs** — a cap per hero and a smaller cap per stat,
 so a build is two stats raised and the rest left bare. Mock: `art/concepts/campaign-icons/pour.html`.
 - **A step is +5 to one stat, +15 HP**, so every figure stays a multiple of 5 (HP at 3 a point).
 - **A hero opens `floor(level × 0.3)` steps**, 30 at level 100: +150 points, about a fifth of a level-100
@@ -742,6 +742,7 @@ so a build is two stats raised and the rest left bare. Mock: `art/concepts/campa
   is banked and whose cap has room. Three layouts are in the mock: hold a stat column, a row a stat
   with a crystal button, or a pour mode switched on from the crystal.
 - **A pour is permanent.** A tap is one step, a hold repeats, slow at first, so a slip costs a step.
+- **Built as proposed**, numbers and all (`src/run/essence.ts`); the glint and the held count are in. The respec below is not built.
 - **Respec unlocks later, at a camp building**, after the second dungeon's Rank II: it hands back
   every step a hero holds as essence, in full, for coins scaled by the steps returned. Coins build
   the camp and essence grows heroes (§10), so the service is paid in coins; a full refund keeps

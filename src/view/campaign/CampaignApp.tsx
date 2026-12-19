@@ -52,6 +52,7 @@ import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
 import campArt from '../../../art/campaign/camp.png';
+import { canPourAny, essenceTypeOf } from '../../run/essence';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
@@ -467,6 +468,12 @@ function HeroCard({ entry, lifted, onTap }: { entry: RosterEntry; lifted?: boole
 }
 
 /** Clash Royale's deck screen: the six who go on top, every other hero below; Use, then the seat it takes. */
+/** A quiet mark on a hero that has essence to pour and room for it. */
+function PourGlint({ state, entry }: { state: CampaignState; entry: RosterEntry }) {
+  const hero = rosterHeroes[entry.heroId];
+  return canPourAny(state, entry, hero) ? <img className="cmp-pour-glint" src={essenceIcon(essenceTypeOf(hero))} alt="" /> : null;
+}
+
 function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const [menu, setMenu] = useState<string | null>(null);
   const [using, setUsing] = useState<string | null>(null);
@@ -528,6 +535,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
           return (
             <span key={id} className="cmp-card-slot" onClick={(e) => e.stopPropagation()}>
               <HeroCard entry={byId(id)} onTap={() => (using ? seat(i) : setMenu(menu === id ? null : id))} />
+              <PourGlint state={state} entry={byId(id)} />
               {menuFor(id, true)}
             </span>
           );
@@ -553,6 +561,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
               {collection.map((e) => (
                 <span key={e.rosterId} className="cmp-card-slot" onClick={(ev) => ev.stopPropagation()}>
                   <HeroCard entry={e} onTap={() => setMenu(menu === e.rosterId ? null : e.rosterId)} />
+                  <PourGlint state={state} entry={e} />
                   {menuFor(e.rosterId, false)}
                 </span>
               ))}

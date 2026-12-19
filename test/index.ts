@@ -81,6 +81,7 @@ import './doodles.test';
 import './save.test';
 import './learnset.test';
 import './campaign.test';
+import './essence.test';
 import './campaignForms.test';
 import './campaignTutorial.test';
 import './resume.test';

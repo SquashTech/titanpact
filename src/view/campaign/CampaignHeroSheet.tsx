@@ -17,6 +17,7 @@ import { PassiveReadout } from '../shared/passiveIcons';
 import { MoveButtonReplica } from '../shared/MoveTile';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
+import { EssencePour } from './EssencePour';
 
 /** A hero's sheet at camp: who it is, how it grows, and its moves, a known one swapped in the deck's way. */
 export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void }) {
@@ -104,6 +105,9 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
               </>
             )
           )}
+
+          <div className="tab-subhead">Essence</div>
+          <EssencePour state={state} entry={entry} hero={hero} stats={stats} onChange={onChange} />
 
           {innate.length > 0 && (
             <>
