@@ -728,6 +728,25 @@ it banks at once, so a loss never costs it. Per foe, by the dungeon table: 3 / 4
 only to sit near a third of the coins. The camp shows all eight wheel crystals with what is held, an
 element not yet found faint; Basic joins the row once held.
 
+**Proposed (2026-12-19), the pour, after Pokémon's EVs** — a cap per hero and a smaller cap per stat,
+so a build is two stats raised and the rest left bare. Mock: `art/concepts/campaign-icons/pour.html`.
+- **A step is +5 to one stat, +15 HP**, so every figure stays a multiple of 5 (HP at 3 a point).
+- **A hero opens `floor(level × 0.3)` steps**, 30 at level 100: +150 points, about a fifth of a level-100
+  hero, close to what EVs add to a Pokémon. **A stat takes at most 12 steps**, so at 100 the shape is two
+  stats full and six steps spread. Early on the level cap binds first, so a young hero can put
+  everything in one stat; that is the EV shape too.
+- **A step costs `10 + 5 × steps the hero already holds`**: 10 for the first, 155 for the thirtieth,
+  about 2,500 to fill a hero. Against today's drops (about 50 a Rank I clear) that is many clears a hero,
+  which is the farm §15 means, and the dial to move.
+- **Where:** on the hero sheet (§15), with a quiet crystal glint on a party portrait whose element
+  is banked and whose cap has room. Three layouts are in the mock: hold a stat column, a row a stat
+  with a crystal button, or a pour mode switched on from the crystal.
+- **A pour is permanent.** A tap is one step, a hold repeats, slow at first, so a slip costs a step.
+- **Respec unlocks later, at a camp building**, after the second dungeon's Rank II: it hands back
+  every step a hero holds as essence, in full, for coins scaled by the steps returned. Coins build
+  the camp and essence grows heroes (§10), so the service is paid in coins; a full refund keeps
+  trying a build cheap in essence. Pokémon's EV-lowering berries, a late find, are the anchor.
+
 **Proposed:**
 - **Stats are poured on the hero sheet**, never on a screen of their own: hold a stat and essence
   flows into it, a step landing with a burst. Only that hero's element is shown there; the camp shows

@@ -1,0 +1,206 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Pouring essence</title>
+<style>
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  body { margin: 0; padding: 18px; background: #e9dfc8; font-family: system-ui, sans-serif; color: #233041; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .opt { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .opt h2 { margin: 0; font-size: 16px; }
+  .opt p { margin: 0; width: 330px; font-size: 12px; font-weight: 600; color: #5b6672; text-align: center; }
+  .reset { font: inherit; font-size: 12px; font-weight: 800; padding: 4px 12px; border: 2px solid #233041; border-radius: 999px; background: #fffdf6; cursor: pointer; }
+  .phone { position: relative; width: 330px; border: 3px solid #233041; border-radius: 22px; overflow: hidden; background: #fbf3e2; }
+  img.px { image-rendering: pixelated; }
+
+  /* the sheet's banner, as the game draws it: portrait, name, level, stat columns */
+  .banner { position: relative; padding: 12px 12px 10px; background: linear-gradient(#ffe2c9, #fbf3e2); border-bottom: 3px solid #233041; }
+  .head { display: flex; align-items: center; gap: 10px; }
+  .head img { width: 72px; height: 72px; }
+  .name { font-size: 20px; font-weight: 900; }
+  .lv { font-size: 12px; font-weight: 800; color: #5b6672; }
+  .bank { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 2px; padding: 2px 10px 2px 2px; border: 3px solid #233041; border-radius: 999px; background: #fffdf6; font-weight: 900; font-size: 15px; box-shadow: 0 3px 0 #233041; }
+  .bank img { width: 32px; height: 32px; }
+  .bank.bump { animation: bump 160ms; }
+  .opt.c .bank { cursor: pointer; }
+  .opt.c .bank.is-on { background: #ffd56b; }
+
+  .cols { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+  .col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 3px; border-radius: 10px; touch-action: none; }
+  .val { font-size: 12px; font-weight: 900; }
+  .val.bump { animation: bump 200ms; color: #d4501c; }
+  .track { position: relative; width: 14px; height: 74px; border: 2px solid #233041; border-radius: 7px; background: #efe5cf; overflow: hidden; }
+  .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); }
+  .poured { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, #ff8a3d 0 4px, #ffb36b 4px 8px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.6); transition: height 160ms; }
+  .glyph { font-size: 10px; font-weight: 900; color: #5b6672; }
+  .notches { display: grid; grid-template-columns: repeat(2, 5px); gap: 1px; height: 31px; align-content: end; }
+  .notches i { width: 5px; height: 4px; border-radius: 1px; background: #e2d6bb; }
+  .notches i.on { background: #e2683c; }
+
+  /* live columns (A) and pour mode (C) take a hold on the column */
+  .opt.a .col, .opt.c.pouring .col { cursor: pointer; }
+  .opt.a .col:active, .opt.c.pouring .col:active { background: rgba(226, 104, 60, 0.14); }
+  .opt.c.pouring .col { animation: wiggle 1.4s ease-in-out infinite; background: rgba(255, 213, 107, 0.35); }
+  .opt.c.pouring .col:nth-child(2n) { animation-delay: 0.2s; }
+
+  /* the hero's open steps: one pip a step, the next ones the level hasn't reached drawn hollow */
+  .steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 8px; }
+  .steps i { width: 10px; height: 10px; border: 2px solid #233041; border-radius: 50%; background: #fffdf6; }
+  .steps i.used { background: #e2683c; }
+  .steps i.locked { border-style: dashed; border-color: #b9a684; background: none; }
+
+  .body { padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .sub { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #5b6672; }
+  .move { height: 34px; border: 2px solid #233041; border-radius: 10px; background: #fff; display: flex; align-items: center; padding: 0 10px; font-weight: 800; font-size: 13px; }
+
+  /* B: a pour section of its own on the sheet, a row a stat with a crystal button */
+  .rows { display: flex; flex-direction: column; gap: 5px; }
+  .row { display: grid; grid-template-columns: 34px 1fr 34px 46px; align-items: center; gap: 6px; }
+  .row .k { font-size: 11px; font-weight: 900; color: #5b6672; }
+  .row .bar { position: relative; height: 14px; border: 2px solid #233041; border-radius: 7px; background: #efe5cf; overflow: hidden; }
+  .row .bar .fill { top: 0; bottom: 0; left: 0; right: auto; }
+  .row .bar .poured { top: 0; bottom: 0; transition: width 160ms; }
+  .row .val { text-align: right; }
+  .plus { height: 32px; display: flex; align-items: center; justify-content: center; gap: 1px; border: 2px solid #233041; border-radius: 10px; background: #fffdf6; box-shadow: 0 3px 0 #233041; font: inherit; font-weight: 900; font-size: 12px; cursor: pointer; touch-action: none; }
+  .plus img { width: 22px; height: 22px; }
+  .plus:active { transform: translateY(2px); box-shadow: 0 1px 0 #233041; }
+  .plus.is-off { opacity: 0.35; }
+
+  .done { align-self: center; margin-top: 6px; padding: 8px 26px; border: 3px solid #233041; border-radius: 12px; background: #5cc27a; color: #fff; font: inherit; font-weight: 900; box-shadow: 0 4px 0 #233041; cursor: pointer; text-shadow: 0 2px 0 #233041; }
+
+  .shard { position: absolute; width: 14px; height: 14px; pointer-events: none; z-index: 5; }
+  .burst { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #ffb36b; pointer-events: none; animation: burst 360ms ease-out forwards; z-index: 5; }
+  .toast { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); padding: 6px 14px; border: 3px solid #233041; border-radius: 999px; background: #fffdf6; font-weight: 900; font-size: 13px; white-space: nowrap; animation: toast 1200ms forwards; z-index: 6; }
+  @keyframes bump { 50% { transform: scale(1.3); } }
+  @keyframes burst { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  @keyframes wiggle { 50% { transform: translateY(-2px); } }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -30%); } 15%, 80% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; } }
+</style>
+
+<img id="ess" src="pour-art/Fire.png" hidden />
+<div class="wrap">
+  <div class="opt a"><h2>A: Hold a column</h2><p>The stat columns are always live. Hold one to pour into it.</p><div class="phone"></div><button class="reset">Reset</button></div>
+  <div class="opt b"><h2>B: Pour rows</h2><p>A section of its own under the moves, a crystal button per stat.</p><div class="phone"></div><button class="reset">Reset</button></div>
+  <div class="opt c"><h2>C: Pour mode</h2><p>Tap the crystal to start pouring; the columns wake up. Tap Done to stop.</p><div class="phone"></div><button class="reset">Reset</button></div>
+</div>
+
+<script>
+  const ESS = document.getElementById('ess').src;
+  const STATS = [
+    ['hp', 'HP', 340, '#6bbf59'], ['attack', 'ATK', 130, '#e2683c'], ['defense', 'DEF', 118, '#c8a24a'],
+    ['intelligence', 'INT', 30, '#8c6be0'], ['wisdom', 'WIS', 70, '#4a90d9'], ['speed', 'SPD', 85, '#5fcfc0'], ['manaPool', 'MP', 82, '#3f6fd0'],
+  ];
+  const LEVEL = 42, STEP = 5, HP_STEP = 15, STAT_CAP = 12, LEVEL_CAP = 30;
+  const openSteps = (level) => Math.floor(level * 0.3);
+  const stepCost = (poured) => 10 + 5 * poured;
+  let audio;
+  function tink(n) {
+    audio ||= new AudioContext();
+    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sine'; o.frequency.value = 660 * Math.pow(2, Math.min(n, 14) / 12);
+    g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.2);
+  }
+
+  function build(opt) {
+    const kind = opt.classList[1];
+    const phone = opt.querySelector('.phone');
+    let bank = 260, poured = Object.fromEntries(STATS.map(([k]) => [k, 0])), streak = 0;
+    const total = () => Object.values(poured).reduce((a, b) => a + b, 0);
+    const shown = (k, base) => base + poured[k] * (k === 'hp' ? HP_STEP : STEP);
+    const pctOf = (k, v) => Math.min(1, v / (k === 'hp' ? 600 : 220));
+
+    phone.innerHTML = `
+      <div class="banner">
+        <div class="head"><img class="px" src="pour-art/cinder.png"><div><div class="name">Cinder</div><div class="lv">Lv ${LEVEL} · Fire</div></div></div>
+        <div class="bank"><img class="px" src="${ESS}"><span class="n"></span></div>
+        ${kind === 'b' ? '' : `<div class="cols">${STATS.map(([k, l, , c]) => `<div class="col" data-k="${k}" style="--c:${c}"><span class="val"></span><span class="track"><span class="fill"></span><span class="poured"></span></span><span class="glyph">${l}</span><span class="notches">${'<i></i>'.repeat(STAT_CAP)}</span></div>`).join('')}</div>`}
+        <div class="steps">${'<i></i>'.repeat(LEVEL_CAP)}</div>
+      </div>
+      <div class="body">
+        ${kind === 'b' ? `<div class="sub">Essence</div><div class="rows">${STATS.map(([k, l, , c]) => `<div class="row" data-k="${k}" style="--c:${c}"><span class="k">${l}</span><span class="bar"><span class="fill"></span><span class="poured"></span></span><span class="val"></span><button class="plus"><img class="px" src="${ESS}"><span></span></button></div>`).join('')}</div>` : ''}
+        <div class="sub">Moves</div>
+        <div class="move">Singe</div><div class="move">Set Alight</div><div class="move">Heavy Blow</div>
+        ${kind === 'c' ? '<button class="done" hidden>Done</button>' : ''}
+      </div>`;
+
+    function render() {
+      phone.querySelector('.bank .n').textContent = bank;
+      const used = total(), open = openSteps(LEVEL);
+      phone.querySelectorAll('.steps i').forEach((el, i) => { el.className = i < used ? 'used' : i < open ? '' : 'locked'; });
+      for (const [k, , base] of STATS) {
+        const v = shown(k, base), basePct = pctOf(k, base) * 100, pourPct = (pctOf(k, v) - pctOf(k, base)) * 100;
+        const el = phone.querySelector(`[data-k="${k}"]`);
+        el.querySelector('.val').textContent = v;
+        el.querySelector('.fill').style[kind === 'b' ? 'width' : 'height'] = basePct + '%';
+        const p = el.querySelector('.poured');
+        if (kind === 'b') { p.style.left = basePct + '%'; p.style.width = pourPct + '%'; }
+        else { p.style.bottom = basePct + '%'; p.style.height = pourPct + '%'; el.querySelectorAll('.notches i').forEach((n, i) => n.classList.toggle('on', STAT_CAP - 1 - i < poured[k])); }
+        if (kind === 'b') {
+          const btn = el.querySelector('.plus');
+          btn.querySelector('span').textContent = stepCost(used);
+          btn.classList.toggle('is-off', !canPour(k));
+        }
+      }
+    }
+    function blocked(k) {
+      if (poured[k] >= STAT_CAP) return "Can't go any higher";
+      if (total() >= openSteps(LEVEL)) return 'More opens as Cinder levels';
+      if (bank < stepCost(total())) return 'Not enough Fire essence';
+      return null;
+    }
+    const canPour = (k) => !blocked(k);
+    function toast(text) {
+      phone.querySelector('.toast')?.remove();
+      const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; phone.appendChild(t);
+      setTimeout(() => t.remove(), 1200);
+    }
+    function fly(target) {
+      const from = phone.querySelector('.bank img').getBoundingClientRect(), to = target.getBoundingClientRect(), box = phone.getBoundingClientRect();
+      const s = document.createElement('img'); s.src = ESS; s.className = 'shard px';
+      s.style.left = from.left - box.left + 9 + 'px'; s.style.top = from.top - box.top + 9 + 'px';
+      phone.appendChild(s);
+      s.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(0.6)` }], { duration: 220, easing: 'cubic-bezier(.5,0,.8,.6)' }).onfinish = () => {
+        s.remove();
+        const b = document.createElement('div'); b.className = 'burst';
+        b.style.left = to.left - box.left + to.width / 2 + 'px'; b.style.top = to.top - box.top + to.height / 2 + 'px';
+        phone.appendChild(b); setTimeout(() => b.remove(), 360);
+      };
+    }
+    function pourOnce(k) {
+      const why = blocked(k);
+      if (why) { toast(why); return false; }
+      bank -= stepCost(total()); poured[k]++; streak++;
+      const el = phone.querySelector(`[data-k="${k}"]`);
+      fly(el.querySelector(kind === 'b' ? '.bar' : '.track'));
+      tink(streak);
+      render();
+      for (const sel of ['.val', '.bank']) { const v = sel === '.bank' ? phone.querySelector('.bank') : el.querySelector('.val'); v.classList.remove('bump'); void v.offsetWidth; v.classList.add('bump'); }
+      return true;
+    }
+    // a tap pours one step; a hold keeps pouring, slow at first and quicker as it goes
+    function holdable(el, k, live) {
+      let timer = null;
+      const stop = () => { clearTimeout(timer); timer = null; streak = 0; };
+      el.addEventListener('pointerdown', (e) => {
+        if (!live()) return;
+        e.preventDefault();
+        let gap = 420;
+        if (!pourOnce(k)) return;
+        const next = () => { timer = setTimeout(() => { if (pourOnce(k)) { gap = Math.max(110, gap * 0.75); next(); } else stop(); }, gap); };
+        next();
+      });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) el.addEventListener(ev, stop);
+    }
+    if (kind === 'a') phone.querySelectorAll('.col').forEach((el) => holdable(el, el.dataset.k, () => true));
+    if (kind === 'b') phone.querySelectorAll('.row').forEach((el) => holdable(el.querySelector('.plus'), el.dataset.k, () => true));
+    if (kind === 'c') {
+      const set = (on) => { opt.classList.toggle('pouring', on); phone.querySelector('.bank').classList.toggle('is-on', on); phone.querySelector('.done').hidden = !on; };
+      phone.querySelector('.bank').onclick = () => set(!opt.classList.contains('pouring'));
+      phone.querySelector('.done').onclick = () => set(false);
+      phone.querySelectorAll('.col').forEach((el) => holdable(el, el.dataset.k, () => opt.classList.contains('pouring')));
+    }
+    opt.querySelector('.reset').onclick = () => { bank = 260; poured = Object.fromEntries(STATS.map(([k]) => [k, 0])); render(); };
+    render();
+  }
+  document.querySelectorAll('.opt').forEach(build);
+</script>
