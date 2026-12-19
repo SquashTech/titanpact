@@ -1,4 +1,4 @@
-// The campaign's own icons: coins and the dungeon's floors, drawn as stickers like the items.
+// The campaign's own icons: coins, the dungeon's floors and each element's sigil, drawn as stickers like the items.
 
 import coins from '../../../art/campaign/icons/coins.png';
 import fight from '../../../art/campaign/icons/fight.png';
@@ -11,4 +11,13 @@ export type CampaignIconId = keyof typeof ICONS;
 
 export function campaignIcon(id: CampaignIconId): string {
   return ICONS[id];
+}
+
+const SIGILS: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../../../art/campaign/icons/sigil/*.png', { eager: true, import: 'default' })).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url])
+);
+
+/** The element's medallion; undefined for an element without one. */
+export function sigilIcon(type: string): string | undefined {
+  return SIGILS[type];
 }

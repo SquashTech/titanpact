@@ -16,6 +16,7 @@ import { TypeBadge } from '../shared/TypeBadge';
 import { entryHp } from '../shared/WoundBar';
 import { xpBarSegments, xpBarTickTimes, xpBarTotalMs } from '../shared/xpBar';
 import { campaignIcon } from './campaignIcons';
+import { SigilIcon, sigilName } from './SigilIcon';
 
 const TITLE_HOLD_MS = 520;
 const LOOT_STAGGER_MS = 190;
@@ -30,7 +31,6 @@ const STAGE_LOOT = 1;
 const STAGE_FILL = 2;
 const STAGE_ROWS = 3;
 
-const SIGIL_TIER = ['', 'I', 'II', 'III', 'IV'];
 
 export interface HaulProps {
   state: CampaignState;
@@ -78,8 +78,8 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, met, guideL
     loot.push({
       key: 'sigil',
       color: getTypeColor(sigil.type),
-      art: <SigilArt sigil={sigil} />,
-      label: `${sigil.type === 'Basic' ? 'Any' : sigil.type} sigil ${SIGIL_TIER[sigil.tier]}`,
+      art: <SigilIcon sigil={sigil} size={56} />,
+      label: sigilName(sigil),
     });
   }
 
@@ -265,14 +265,6 @@ function CoinRoll({ to }: { to: number }) {
   return (
     <span key={landed ? to : n} className="cmp-haul-coins">
       +{landed ? to : n}
-    </span>
-  );
-}
-
-function SigilArt({ sigil }: { sigil: Sigil }) {
-  return (
-    <span className="cmp-haul-sigil">
-      <TypeBadge type={sigil.type} iconOnly />
     </span>
   );
 }

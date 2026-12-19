@@ -54,6 +54,7 @@ import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
 import campArt from '../../../art/campaign/camp.png';
 import { campaignIcon } from './campaignIcons';
 import { CampaignHaul } from './CampaignHaul';
+import { SigilIcon, sigilName } from './SigilIcon';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { Coach, CoachLine, type CoachStep } from './Coach';
 import { QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
@@ -719,13 +720,10 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
   );
 }
 
-const SIGIL_TIER = ['', 'I', 'II', 'III', 'IV'];
-
 function SigilChip({ sigil, count }: { sigil: Sigil; count?: number }) {
   return (
-    <span className="cmp-sigil" title={`${sigil.type === 'Basic' ? 'Any' : sigil.type} sigil ${SIGIL_TIER[sigil.tier]}`}>
-      <TypeBadge type={sigil.type} iconOnly />
-      <span className="cmp-sigil-tier">{SIGIL_TIER[sigil.tier]}</span>
+    <span className="cmp-sigil" title={sigilName(sigil)}>
+      <SigilIcon sigil={sigil} />
       {count !== undefined && <span className="cmp-sigil-count">×{count}</span>}
     </span>
   );
