@@ -7,7 +7,7 @@ import { heroes } from '../src/data/heroes';
 import { enemies } from '../src/data/enemies';
 import { allCombatants } from '../src/data/content';
 import { progressionTable } from '../src/data/progression';
-import { TYPES } from '../src/data/typechart';
+import { WHEEL_ELEMENTS } from '../src/data/typechart';
 import { createProfile, decodeProfile } from '../src/run/profile';
 import { generateStarterOptions, STARTER_OPTION_COUNT } from '../src/run/draft';
 import { isRecruitable } from '../src/run/recruitment';
@@ -20,7 +20,7 @@ import { draftableTypes, encounterPools, libraryRows, lookupOf } from '../src/ru
 
 test('deck: the Library is every hero, a row a draftable type', () => {
   const rows = libraryRows(heroes);
-  assert.deepStrictEqual(draftableTypes(heroes).sort(), TYPES.filter((t) => t !== 'Ink').sort());
+  assert.deepStrictEqual(draftableTypes(heroes).sort(), [...WHEEL_ELEMENTS].sort());
   assert.strictEqual(rows.length, draftableTypes(heroes).length);
   for (const row of rows) assert.strictEqual(new Set(row.map((id) => heroes[id].types[0])).size, 1, 'a row is one type');
   assert.deepStrictEqual(rows.flat().sort(), Object.keys(heroes).sort(), 'the Library is every hero');

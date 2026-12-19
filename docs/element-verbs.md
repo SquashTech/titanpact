@@ -123,18 +123,18 @@ timer. It is the hardest status in the game to read.
 - **Sprig and the Poison innates** (Hollowbark, Morel, Sylva, Mordrax) keep working: they apply
   "Poison" and the new rule takes over.
 
-## 3a. Colorless: the beasts leave Nature
+## 3a. Basic: the beasts leave Nature
 
 **Proposed by the user (2026-12-18):** cut the old Beast heroes out of Nature into a new element,
-**Colorless**. Four heroes would move: **Fang**, **Ursa**, **Kong** and **Mellow**. Coil and Vex,
+**Basic**. Four heroes would move: **Fang**, **Ursa**, **Kong** and **Mellow**. Coil and Vex,
 the other two old Beasts, were already retyped to Spirit and Shadow. Tixwick, a mantis, was always
 Nature and stays.
 
 **The anchor is Pokémon's Normal type:** Snorlax, Ursaring and Kangaskhan are plain animals with no
 element, big bodies and wide movepools. Ursa and Kong are already exactly that.
 
-**The name** fits the storybook: a hero drawn without colour on the page, with Ink the other thing
-outside the wheel. Alternatives are Wild and Plain.
+**The name** is Basic (§3c): the plain element, with Ink the other thing
+outside the wheel.
 
 **A draft of its rules:**
 - **Matchups: 1× in and out against every element**, and 2× from Ink like everyone. This **breaks
@@ -144,33 +144,33 @@ outside the wheel. Alternatives are Wild and Plain.
   (Howl, Prowl) and ATK ▼ (Mellow), and the beasts' claws become plain hits.
   - That also settles the Bleed question in §8: **Bleed goes to Shadow** with nobody on Nature
     losing it but the claws, which leave with the beasts.
-- **Wide movepools.** A Colorless hero may carry Early moves of any element, as Normal learns
-  everything. Its STAB is on Colorless moves only, so off-element moves are coverage, not power.
+- **Wide movepools.** A Basic hero may carry Early moves of any element, as Normal learns
+  everything. Its STAB is on Basic moves only, so off-element moves are coverage, not power.
 - **It wanders in every dungeon**, since no dungeon is its element.
 
 **What it sets off:**
 - **The wheel was locked on 2026-12-16.** This adds a ninth element, so the lock is reopened by
   decision, not by drift.
-- **Four heroes is small.** Light (6) and Shadow (8) are already the rare elements. Colorless could
+- **Four heroes is small.** Light (6) and Shadow (8) are already the rare elements. Basic could
   stay rare, or grow later from new animals.
 - **Forms need a sigil of the hero's element** (`docs/campaign.md` §9a), and no boss drops a
-  Colorless sigil. Either any sigil opens a Colorless form, or a boss drops one.
+  Basic sigil. Either any sigil opens a Basic form, or a boss drops one.
 - **Fang is the board's Nature basic.** Replace him with **Mordrax** (a flytrap, Nature fighter) and
   let Fang wander like the rest.
-- **Moves:** Claw, Howl, Prowl and the other beast moves are retyped Colorless. A Colorless move
-  hits everything for 1×, so a non-Colorless hero carrying one gets plain coverage.
+- **Moves:** Claw, Howl, Prowl and the other beast moves are retyped Basic. A Basic move
+  hits everything for 1×, so a non-Basic hero carrying one gets plain coverage.
 - **Nature drops to 12 heroes:** plants and stone. Bedrock is still cut, as in §5.
 
-## 3c. The neutral element's name
+## 3c. The neutral element is Basic
 
-Raised by the user (2026-12-18): Neutral, Basic, Colorless? It is the element of the beasts (§3a)
-and of Quill's plain attacks.
-- **Colorless** (recommended): in a storybook of coloured elements written in black Ink, it is the
-  one drawn without colour. Quill is "written in each chapter's colours", so the word already fits.
-- **Plain:** reads well on a move ("a plain hit"), but sounds like a downgrade on a hero.
-- **Basic:** the board's starter heroes are already called basics, so the two would clash.
-- **Normal:** Pokémon's own word, so too close.
-- **Neutral:** names the mechanism (1× both ways), so it suits docs, not player copy.
+**Decided 2026-12-18, per user direction:** the element outside the wheel, 1× in and out, is named
+**Basic**, over Colorless. The Recruit Board's always-there heroes, which were called basics in the
+code and docs, are now its **regulars** (`BOARD_REGULARS`); nothing the player saw used the word.
+
+**Built:** Basic is in `TYPES` with a colour, a badge (BSC), a ring for its icon and hit effects.
+`WHEEL_ELEMENTS` names the wheel's eight, which Basic and Ink both sit outside. Quill's
+**Nib Thrust** is Basic (physical, 50 power, 15 Mana), held beside Quillstroke. No hero is Basic
+yet: the beasts' move (§3a) is still a proposal.
 
 ## 4. The status pass
 
@@ -241,8 +241,8 @@ reader) are authored in phase 2 as for every field.
 - **2026-12-18, per user direction:** Haunt is kept by name and reworked to "acts last", with
   Spirit's payoffs reading it (§3b). Arcane's mark is still open: Tithe, Backlash or Runes.
 - **2026-12-18, per user direction:** Quill wears the Scribe sprite (`art/heroes/apprentice/`), and
-  Quill's attacks are Ink and the neutral element. Quillstroke is Ink at 45 power: 2× on every
-  element lands about what the old 75 with STAB did. The neutral attack waits on §3c's name.
+  Quill's attacks are Ink and Basic (§3c). Quillstroke is Ink at 45 power: 2× on every element
+  lands about what the old 75 with STAB did.
 
 ## 7. Phases, once decided
 
@@ -255,7 +255,7 @@ reader) are authored in phase 2 as for every field.
 
 ## 8. Tensions
 
-- **Superseded by §3a if Colorless is taken:** the beasts leave Nature, and only Tixwick's Slices lose Bleed.
+- **Superseded by §3a if the beasts move to Basic:** the beasts leave Nature, and only Tixwick's Slices lose Bleed.
 - **Nature loses Bleed, and the beast heroes with it** (Fang, Ursa, Kong, Tixwick). Their claws
   become plain hits or Poison. The other reading keeps Nature wild and gives Shadow only Ambush and
   debuffs. That is cheaper to build, but it leaves Nature as three elements and Shadow without a mark.

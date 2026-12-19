@@ -20,7 +20,7 @@ import {
   HIRE_PRICE_STEP,
   STARTER_IDS,
   STARTING_LEVEL,
-  BOARD_BASICS,
+  BOARD_REGULARS,
   TUTORIAL_COINS,
   TUTORIAL_LEVEL,
   tutorialEncounter,
@@ -71,7 +71,7 @@ test('campaign: a new campaign is the starter alone at the starting level, guide
   assert.ok(isGuided(withSecond(state)), 'a recruit walks beside the guide');
   assert.ok(!isGuided({ ...state, cleared: { [state.order[0]]: 1 } }), 'the guide leaves once the first dungeon falls');
   assert.ok(state.tutorial);
-  for (const id of BOARD_BASICS) assert.strictEqual(state.met[id], STARTING_LEVEL, `${id} waits on the board`);
+  for (const id of BOARD_REGULARS) assert.strictEqual(state.met[id], STARTING_LEVEL, `${id} waits on the board`);
 });
 
 test('campaign: the opening fight sets the starter and the guide against two Doodles its starter beats, and pays the first hire', () => {
@@ -94,8 +94,8 @@ test('campaign: the opening fight sets the starter and the guide against two Doo
   }
 });
 
-test('campaign: the board basics never wander, and the first dungeon\'s boss clear sends the guide away', () => {
-  for (const id of DUNGEON_ORDER) for (const basic of BOARD_BASICS) assert.ok(!wandererPool({ ...createCampaign(content, 'rime', 1), met: {} }, dungeons[id], heroes).includes(basic));
+test('campaign: the board regulars never wander, and the first dungeon\'s boss clear sends the guide away', () => {
+  for (const id of DUNGEON_ORDER) for (const regular of BOARD_REGULARS) assert.ok(!wandererPool({ ...createCampaign(content, 'rime', 1), met: {} }, dungeons[id], heroes).includes(regular));
   let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 8)), content, forest, 1);
   state = { ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } };
   const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);

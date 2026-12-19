@@ -174,7 +174,7 @@ Art: `art/heroes/starters/sprig*.png`, `art/evolutions/sprig-*`. Rime and Crag s
 and wander like any other. Every figure is a first pass.
 
 **Riptide is a support starter.** Alone with the guide it takes the Foundry Guardian in 15.7 rounds on
-average against 5.5 for Sprig. The opening always adds a basic, which brings it to 29–30 of 30, so it
+average against 5.5 for Sprig. The opening always adds a regular, which brings it to 29–30 of 30, so it
 stands; if it plays slow, raise its offensive line before touching its kit.
 
 How the rest of the roster joins is §16.
@@ -857,7 +857,7 @@ Rime met Forgewright on its first walk. The tables above were measured on that o
 **Decided (2026-12-18, per user direction): the opening.** A very simple tutorial, then a recruit,
 then the first real dungeon as the starter, the recruit and the guide. The guide leaves soon after,
 the first dungeon scores a second recruit, and the player builds from there. The Recruit Board comes
-with a few basic heroes.
+with a few regulars.
 
 **Built (2026-12-18):**
 - **The tutorial is one fight.** Picking the starter goes straight to Quill's one line, which names
@@ -865,15 +865,15 @@ with a few basic heroes.
   dungeon's element at level 3 (`DungeonDefinition.tutorialDoodles`, `TUTORIAL_LEVEL`). A loss
   costs nothing and is played again. A win pays `TUTORIAL_COINS` = 50, exactly the first hire, and
   goes straight to the board (`CampaignState.tutorial`, true until won; false on an older save).
-- **The board opens with three basics** (`BOARD_BASICS`): Crimson (Fire caster), Kappa (Water
+- **The board opens with three regulars** (`BOARD_REGULARS`): Crimson (Fire caster), Kappa (Water
   fighter; Riptide until it became a starter, 2026-12-18) and Fang (Nature fighter), at the starting level. They are on the board, never wanderers.
 - **The guide stays until the first dungeon's Rank I boss falls** (`isGuided`), so that dungeon is
   walked three strong. The clear's report carries Quill's farewell (`FloorWon.guideLeft`).
 - **The second recruit** is that dungeon's guaranteed wanderer. Its Rank I walk pays 80 coins and the
-  second hire costs 75: the hero just beaten, or one of the two basics left.
+  second hire costs 75: the hero just beaten, or one of the two regulars left.
 
 **Measured (2026-12-18, greedy pilot, 30 walks a line; directional):** the tutorial won 270 of 270.
-The first dungeon as starter, basic and guide:
+The first dungeon as starter, regular and guide:
 
 | Starter | Crimson | Riptide | Fang |
 |---|---|---|---|
@@ -888,7 +888,7 @@ Three heroes spread the wounds that were the wall with two, so the rest's place 
 first dungeon. Not yet measured: the second dungeon, the first walked without the guide.
 
 **Tensions:**
-- **The basics are the one exception to meet-then-hire.** They are shown on the board like any met
+- **The regulars are the one exception to meet-then-hire.** They are shown on the board like any met
   hero; if they should read apart (no level, a mark), that is a later call.
 - **The guide is one element, the boss Rival another.** The guide takes the starter's counter; the
   Rival beside a Guardian is still the Location's covering type (`docs/guardian-pairs.md`). Once the

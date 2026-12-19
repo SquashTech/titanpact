@@ -3,7 +3,7 @@
 
 import assert from 'assert';
 import { test } from './harness';
-import { TYPES } from '../src/data/typechart';
+import { WHEEL_ELEMENTS } from '../src/data/typechart';
 import { equipment } from '../src/data/equipment';
 import { passives, PASSIVE_ITEM_COST } from '../src/data/passives';
 import {
@@ -259,7 +259,7 @@ test('equipment: an enchant is a bolt-on — it adds Force and never touches the
 test('equipment: no enchant binds Ink, and every element has one', () => {
   const types = ENCHANTMENT_IDS.map((id) => ENCHANTMENTS[id]);
   assert.ok(!types.includes('Ink' as never), 'Ink must have no enchant (per user direction)');
-  assert.deepStrictEqual([...new Set(types)].sort(), TYPES.filter((t) => t !== 'Ink').sort());
+  assert.deepStrictEqual([...new Set(types)].sort(), [...WHEEL_ELEMENTS].sort());
 });
 
 test('equipment: a Unique is enchantable but has no ladder', () => {

@@ -16,7 +16,7 @@ import type { GrowthStatKey } from '../src/engine/content';
 import { GRADE_BUDGET, GROWTH_STATS, gradeBudgetOf, gradeExpectedPoints, gradesFor } from '../src/run/growth';
 import { BURDEN_SURPLUS, HERO_STAT_TOTAL, heroStatTotal, heroStatTotalFor } from '../src/run/statBudget';
 import { createRosterEntry } from '../src/run/state';
-import { TYPES } from '../src/data/typechart';
+import { TYPES, WHEEL_ELEMENTS } from '../src/data/typechart';
 
 /** HP + Mana + the five battle stats at face value. MP Regen is a flat 10 outside the total. */
 test('roster: every seven-stat line sums to 550 — a Burden hero to 550 + the surplus — and MP Regen is flat 10 outside it', () => {
@@ -220,8 +220,7 @@ test('roster: the BASE roster is 28, at least two an element, and a bundle hero 
   // free since docs/worlds.md §2.2; the old base is still the roster's spine.
   const base = Object.values(heroes).filter((hero) => !hero.unlock);
   assert.strictEqual(base.length, 28);
-  for (const type of TYPES) {
-    if (type === 'Ink') continue;
+  for (const type of WHEEL_ELEMENTS) {
     const ofType = base.filter((hero) => hero.types[0] === type);
     assert.ok(ofType.length >= 2, `${type} holds ${ofType.length} base heroes`);
   }

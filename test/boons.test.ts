@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { test } from './harness';
-import { TYPES } from '../src/data/typechart';
+import { WHEEL_ELEMENTS } from '../src/data/typechart';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { passives, boonPassives, fieldHeraldPassiveFor, typeDamagePassiveFor, TYPE_DAMAGE_BONUS, TYPE_DAMAGE_PASSIVE_TYPES } from '../src/data/passives';
@@ -24,7 +24,7 @@ function heroOfType(type: string): string {
 test('boons: one type-locked Boon per type, Ancient excluded, each a TYPE_DAMAGE_BONUS on its own type', () => {
   // Ancient has none for the same reason the Ancient Force relic had none: no hero is
   // Ancient-typed and no hero can reach an Ancient move, so it would be a grant nobody can use.
-  assert.deepStrictEqual([...TYPE_DAMAGE_PASSIVE_TYPES], TYPES.filter((t) => t !== 'Ink'));
+  assert.deepStrictEqual([...TYPE_DAMAGE_PASSIVE_TYPES], [...WHEEL_ELEMENTS]);
   assert.strictEqual(typeDamagePassiveFor.Ink, undefined);
 
   for (const type of TYPE_DAMAGE_PASSIVE_TYPES) {

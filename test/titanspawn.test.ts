@@ -25,7 +25,7 @@ import { statuses } from '../src/data/statuses';
 import { equipment } from '../src/data/equipment';
 import { relics } from '../src/data/relics';
 import { progressionTable } from '../src/data/progression';
-import { TYPES } from '../src/data/typechart';
+import { WHEEL_ELEMENTS } from '../src/data/typechart';
 import { COMBAT_BUDGET_STATS, statBudgetCost, statBudgetTotal } from '../src/run/statBudget';
 import { GRADE_BUDGET, gradeBudgetOf, gradesFor } from '../src/run/growth';
 import type { HeroDefinition, StatKey } from '../src/engine/content';
@@ -37,7 +37,7 @@ const slateOf = (type: string, tier: string) =>
   Object.values(moves).filter((move) => move.type === type && move.tier === tier && !move.typeFollowsUser).map((m) => m.id);
 
 test('titanspawn: fourteen lines, every element but Ink holding at least one, three tiers each', () => {
-  assert.deepStrictEqual([...SPAWN_TYPES].sort(), TYPES.filter((type) => type !== 'Ink').sort());
+  assert.deepStrictEqual([...SPAWN_TYPES].sort(), [...WHEEL_ELEMENTS].sort());
   assert.deepStrictEqual([...SPAWN_TYPES].sort(), [...new Set(titanspawnLines.map((line) => line.type))].sort());
   assert.strictEqual(Object.keys(titanspawn).length, 14 * 3);
   for (const line of titanspawnLines) {

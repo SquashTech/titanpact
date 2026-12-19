@@ -3,7 +3,7 @@
 
 import type { PassiveDefinition } from '../engine/content';
 import { pathPassives } from './evolutionPassives';
-import { TYPES, type TitanpactType } from './typechart';
+import { TYPES, WHEEL_ELEMENTS, type TitanpactType } from './typechart';
 import { fieldEffects } from './fieldEffects';
 
 // --- Evolution-granted, outside the per-hero tables ---
@@ -2862,7 +2862,7 @@ export function isBurden(passiveId: string): boolean {
 // leaving the champion bare put both back exactly — the seal is what keeps the Mark off it.
 export const TITANS_MARK_FORCE = 5;
 
-const MARK_TYPES: readonly TitanpactType[] = TYPES.filter((type) => type !== 'Ink');
+const MARK_TYPES: readonly TitanpactType[] = WHEEL_ELEMENTS;
 
 const titansMarkPassives: Record<string, PassiveDefinition> = Object.fromEntries(
   MARK_TYPES.map((type) => {

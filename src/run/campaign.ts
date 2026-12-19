@@ -41,7 +41,7 @@ export const WANDERER_ROSTER_ID = 'wanderer';
 export const HIRE_PRICE = 50;
 export const HIRE_PRICE_STEP = 25;
 /** On the Recruit Board from the start, never met in a dungeon: one of each triangle element. */
-export const BOARD_BASICS: readonly string[] = ['crimson', 'kappa', 'packAlpha'];
+export const BOARD_REGULARS: readonly string[] = ['crimson', 'kappa', 'packAlpha'];
 /** The opening fight's Doodles stand here; winning it pays exactly the first hire. */
 export const TUTORIAL_LEVEL = 3;
 export const TUTORIAL_COINS = HIRE_PRICE;
@@ -129,7 +129,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, met: Object.fromEntries(BOARD_BASICS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -185,7 +185,7 @@ export function hire(state: CampaignState, content: CampaignContent, heroId: str
 export function wandererPool(state: CampaignState, dungeon: DungeonDefinition, heroes: Record<string, HeroDefinition>): string[] {
   const held = new Set(state.roster.map((e) => e.heroId));
   return Object.values(heroes)
-    .filter((h) => dungeon.drops.includes(h.types[0]) && !held.has(h.id) && !(h.id in state.met) && !STARTER_IDS.includes(h.id) && !BOARD_BASICS.includes(h.id))
+    .filter((h) => dungeon.drops.includes(h.types[0]) && !held.has(h.id) && !(h.id in state.met) && !STARTER_IDS.includes(h.id) && !BOARD_REGULARS.includes(h.id))
     .map((h) => h.id);
 }
 

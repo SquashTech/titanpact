@@ -3,15 +3,18 @@
 // only, so no hero's primary type ever changes. Name, line and signature are a first pass.
 
 import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
-import { TYPES } from './typechart';
+import { WHEEL_ELEMENTS } from './typechart';
 import type { GrowthGrade } from '../run/growth';
 
 export const APPRENTICE_NAME = 'Quill';
 export const APPRENTICE_ROSTER_ID = 'apprentice';
 export const APPRENTICE_SIGNATURE_ID = 'quillstroke';
+export const APPRENTICE_JAB_ID = 'nibThrust';
+/** Quill's own two attacks, ahead of whatever a chapter teaches it. */
+export const APPRENTICE_KIT: readonly string[] = [APPRENTICE_SIGNATURE_ID, APPRENTICE_JAB_ID];
 
-/** Every element it can be written in: all but Ink. */
-export const APPRENTICE_TYPES: readonly TypeId[] = TYPES.filter((type) => type !== 'Ink');
+/** Every element it can be written in: the wheel's eight. */
+export const APPRENTICE_TYPES: readonly TypeId[] = WHEEL_ELEMENTS;
 
 export const apprenticeMoves: Record<string, MoveDefinition> = {
   // Ink lands 2x on every element, so its power is set to what the old STAB'd hit dealt.
@@ -23,6 +26,17 @@ export const apprenticeMoves: Record<string, MoveDefinition> = {
     kind: 'damage',
     basePower: 45,
     manaCost: 45,
+    priority: 0,
+    target: 'singleEnemy',
+  },
+  [APPRENTICE_JAB_ID]: {
+    id: APPRENTICE_JAB_ID,
+    name: 'Nib Thrust',
+    type: 'Basic',
+    category: 'physical',
+    kind: 'damage',
+    basePower: 50,
+    manaCost: 15,
     priority: 0,
     target: 'singleEnemy',
   },
@@ -41,7 +55,7 @@ export const apprentices: Record<string, HeroDefinition> = Object.fromEntries(
       types: [type],
       // An even mixed attacker, so a remembered move of either category hits.
       baseStats: { hp: 200, attack: 70, defense: 50, intelligence: 70, wisdom: 50, speed: 60, manaPool: 50, mpRegen: 10 },
-      moveIds: [APPRENTICE_SIGNATURE_ID],
+      moveIds: [...APPRENTICE_KIT],
       growthGrades: { hp: 'B', attack: 'B', defense: 'B', intelligence: 'B', wisdom: 'B', speed: 'B', manaPool: 'B' } satisfies Record<string, GrowthGrade>,
     } satisfies HeroDefinition,
   ])

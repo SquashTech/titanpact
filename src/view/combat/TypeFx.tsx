@@ -27,6 +27,7 @@ const PARTICLES: Record<string, number> = {
   Arcane: 6,
   Spirit: 4,
   Steel: 2,
+  Basic: 3,
   Ink: 4,
 };
 

@@ -8,7 +8,7 @@ import { resolveTypeMult } from '../engine/damage/typeMult';
 import { moves } from '../data/moves';
 import { enemies } from '../data/enemies';
 import { spawnSlate } from '../data/titanspawn';
-import { APPRENTICE_SIGNATURE_ID, APPRENTICE_TYPES, apprenticeId, apprentices } from '../data/apprentice';
+import { APPRENTICE_KIT, APPRENTICE_TYPES, apprenticeId, apprentices } from '../data/apprentice';
 import type { LocationDefinition } from '../data/locations';
 import { locationForAct } from './locations';
 import { spawnTierFor } from './difficulty';
@@ -56,19 +56,19 @@ function bestOf(pool: readonly string[], heroId: string, kit: readonly string[],
 /** The move the Rival took from one chapter's Location, at that chapter's band: the same move whichever chapter asks. */
 function chapterMove(run: Pick<RunState, 'locationIds'>, actNumber: number): string | null {
   const type = rivalTypeFor(locationForAct(run.locationIds, actNumber));
-  return bestOf(slateFor(type, actNumber), apprenticeId(type), [APPRENTICE_SIGNATURE_ID], true);
+  return bestOf(slateFor(type, actNumber), apprenticeId(type), APPRENTICE_KIT, true);
 }
 
 export interface RivalBuild {
   heroId: string;
-  /** The signature, this chapter's move, then one from each chapter before it, newest first. */
+  /** Quill's own two attacks, this chapter's move, then one from each chapter before it, newest first. */
   moveIds: string[];
 }
 
 export function rivalFor(run: Pick<RunState, 'locationIds' | 'actNumber'>): RivalBuild {
   const type = rivalTypeFor(locationForAct(run.locationIds, run.actNumber));
   const heroId = apprenticeId(type);
-  const kit = [APPRENTICE_SIGNATURE_ID];
+  const kit = [...APPRENTICE_KIT];
   for (let act = run.actNumber; act >= 1 && kit.length < MOVE_CAP; act--) {
     const move = chapterMove(run, act);
     if (move && !kit.includes(move)) kit.push(move);
@@ -87,11 +87,11 @@ export function counterTypeOf(type: TypeId): TypeId {
   return APPRENTICE_TYPES.find((attack) => resolveTypeMult(typeChart, attack, [type]) >= 2) ?? type;
 }
 
-/** The Rival walking beside a lone starter (docs/campaign.md §16): its signature, then the chapter's best of its element. */
+/** The Rival walking beside a lone starter (docs/campaign.md §16): its own two attacks, then the chapter's best of its element. */
 export function guideFor(starterType: TypeId, actNumber = 1): RivalBuild {
   const type = counterTypeOf(starterType);
   const heroId = apprenticeId(type);
-  const kit = [APPRENTICE_SIGNATURE_ID];
+  const kit = [...APPRENTICE_KIT];
   while (kit.length < MOVE_CAP) {
     const move = bestOf(slateFor(type, actNumber), heroId, kit, false);
     if (!move) break;

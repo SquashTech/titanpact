@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from 'react';
-import { TYPES, typeChart } from '../../data/typechart';
+import { WHEEL_ELEMENTS, typeChart } from '../../data/typechart';
 import type { TypeId } from '../../engine/content';
 import { ELEMENT_PATHS } from './elementIcons';
 import { getTypeColor } from '../combat/typeColors';
@@ -34,7 +34,7 @@ const GLYPH = 15;
 /** The tap target under a pickable glyph — a thumb's worth, well past the drawn circle. */
 const HIT_R = 22;
 
-export const WHEEL_TYPES: readonly TypeId[] = TYPES.filter((t) => t !== 'Ink');
+export const WHEEL_TYPES: readonly TypeId[] = WHEEL_ELEMENTS;
 
 const START_DEG = -90;
 export const WHEEL_STEP_DEG = 360 / WHEEL_TYPES.length;

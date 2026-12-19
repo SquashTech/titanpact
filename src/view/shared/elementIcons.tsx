@@ -73,6 +73,8 @@ export const ELEMENT_PATHS: Record<string, ReactNode> = {
   ),
   // Cog with six teeth; eight closes the ring into a disc at badge size.
   // Paw print (the map's claw is three gashes).
+  // A blank ring: the element drawn without one.
+  Basic: <path fillRule="evenodd" d="M12 2.2a9.8 9.8 0 1 1 0 19.6 9.8 9.8 0 0 1 0-19.6Zm0 4.4a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8Z" />,
   // Funerary urn (the Guardian boss node wears the horned skull).
   Ink: (
     <>

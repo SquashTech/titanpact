@@ -13,6 +13,7 @@ const TYPE_COLORS: Record<string, string> = {
   Arcane: '#c356d0',
   Spirit: '#5fcfc0',
   Steel: '#9aa3ad',
+  Basic: '#b9a684',
   Ink: '#4b4f8f',
 };
 
@@ -33,6 +34,7 @@ const TYPE_ABBR: Record<string, string> = {
   Arcane: 'ARC',
   Spirit: 'SPI',
   Steel: 'STL',
+  Basic: 'BSC',
   Ink: 'INK',
 };
 

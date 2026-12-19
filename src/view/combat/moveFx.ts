@@ -176,6 +176,7 @@ const MAGICAL_SINGLE: Record<string, Delivery> = {
   Arcane: 'orb',
   Spirit: 'orb',
   Steel: 'orb',
+  Basic: 'orb',
   Ink: 'beam',
 };
 
@@ -188,6 +189,7 @@ const SPREAD: Record<string, Delivery> = {
   Arcane: 'pulse',
   Spirit: 'wall',
   Steel: 'sweep',
+  Basic: 'sweep',
   Ink: 'pulse',
 };
 
