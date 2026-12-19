@@ -57,10 +57,11 @@ import bossArt from '../../../art/map-nodes/boss.png';
 import restArt from '../../../art/map-nodes/icons/restReward.png';
 import coinArt from '../../../art/map-nodes/icons/currencyReward.png';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
-import { Coach, type CoachStep } from './Coach';
+import { Coach, CoachLine, type CoachStep } from './Coach';
+import { QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
 import { GuideHand } from '../story/GuideHand';
 import { guidedFirstFloor, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
-import { APPRENTICE_NAME, apprentices } from '../../data/apprentice';
+import { APPRENTICE_NAME, apprenticeId, apprentices } from '../../data/apprentice';
 import './campaign.css';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
@@ -125,6 +126,8 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   const [state, setState] = useState<CampaignState | null>(() => loadCampaign());
   const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : state?.tutorial ? { kind: 'tutorial', again: false } : { kind: 'home', tab: 'base' }));
 
+  const [introSeen, setIntroSeen] = useState(false);
+
   useEffect(() => {
     if (state) storeCampaign(state);
   }, [state]);
@@ -146,6 +149,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       screen
     );
 
+  if (!state && !introSeen) return <QuillIntro onDone={() => setIntroSeen(true)} />;
   if (!state)
     return (
       <StarterPick
@@ -338,6 +342,9 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   );
 }
 
+/** Quill wears one look in every element, so any body draws him before a starter exists. */
+const QUILL_PORTRAIT = apprenticeId('Fire');
+
 function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onExit: () => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   return (
@@ -363,7 +370,27 @@ function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onE
           Back
         </button>
       </div>
+      <CoachLine heroId={QUILL_PORTRAIT} line={picked ? QUILL_ON_STARTER[picked] ?? QUILL_STARTER_ASK : QUILL_STARTER_ASK} />
       {picked && <GuideHand selector={GO} raised />}
+    </div>
+  );
+}
+
+/** Quill before any save exists: who he is and what the campaign is for, a line a tap. */
+function QuillIntro({ onDone }: { onDone: () => void }) {
+  const [at, setAt] = useState(0);
+  const last = at === QUILL_INTRO.length - 1;
+  return (
+    <div className="cmp-screen cmp-result">
+      <HeroPortrait heroId={QUILL_PORTRAIT} className="cmp-intro-portrait" />
+      <h2 className="cmp-title">{APPRENTICE_NAME}</h2>
+      <p className="cmp-line" key={at}>“{QUILL_INTRO[at]}”</p>
+      <div className="cmp-actions">
+        <PlateButton className="cmp-coach-go" onClick={() => (last ? onDone() : setAt(at + 1))}>
+          {last ? 'Choose a partner' : 'Go on'}
+        </PlateButton>
+      </div>
+      <GuideHand selector={GO} raised />
     </div>
   );
 }

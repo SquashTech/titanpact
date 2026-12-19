@@ -31,16 +31,21 @@ export function Coach({ step, guideHeroId }: { step: CoachStep; guideHeroId: str
   }, [step.point, allow]);
   return (
     <>
-      {step.line && guideHeroId && (
-        <div className={`cmp-coach-line${step.lineAtTop ? ' is-top' : ''}`} key={step.line}>
-          <HeroPortrait heroId={guideHeroId} className="cmp-coach-portrait" />
-          <span className="cmp-coach-text">
-            <span className="cmp-coach-name">{APPRENTICE_NAME}</span>
-            {step.line}
-          </span>
-        </div>
-      )}
+      {step.line && guideHeroId && <CoachLine heroId={guideHeroId} line={step.line} atTop={step.lineAtTop} />}
       <GuideHand selector={step.point} raised />
     </>
+  );
+}
+
+/** Quill's speech bubble. */
+export function CoachLine({ heroId, line, atTop }: { heroId: string; line: string; atTop?: boolean }) {
+  return (
+    <div className={`cmp-coach-line${atTop ? ' is-top' : ''}`} key={line}>
+      <HeroPortrait heroId={heroId} className="cmp-coach-portrait" />
+      <span className="cmp-coach-text">
+        <span className="cmp-coach-name">{APPRENTICE_NAME}</span>
+        {line}
+      </span>
+    </div>
   );
 }

@@ -476,6 +476,11 @@
 .cmp-result {
   justify-content: center;
 }
+.cmp-intro-portrait {
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+}
 .cmp-result-icon {
   width: 64px;
   height: 64px;
