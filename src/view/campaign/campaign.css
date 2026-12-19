@@ -1063,3 +1063,12 @@
   line-height: 1;
   color: #fff;
 }
+
+.fight-result .cmp-haul-hero.is-plain .fight-result-figure {
+  background: #fffaf0;
+  box-shadow: 0 4px 0 #2b2340;
+}
+
+.fight-result .cmp-haul-hero.is-plain .fight-result-figure::before {
+  content: none;
+}

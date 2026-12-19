@@ -156,7 +156,7 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, met, guideL
   const member = (e: (typeof entries)[number], i: number) => {
     const hero = rosterHeroes[e.after.heroId];
     return (
-      <div key={e.line.rosterId} className="cmp-haul-hero" style={{ '--hero-delay': `${i * HERO_STAGGER_MS}ms` } as CSSProperties}>
+      <div key={e.line.rosterId} className={`cmp-haul-hero${e.line.toLevel > e.line.fromLevel ? '' : ' is-plain'}`} style={{ '--hero-delay': `${i * HERO_STAGGER_MS}ms` } as CSSProperties}>
         <PartyMember
           entry={e.before}
           index={i}
