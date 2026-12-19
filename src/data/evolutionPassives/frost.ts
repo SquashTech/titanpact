@@ -5,11 +5,11 @@ export const frostPathPassives: Record<string, PassiveDefinition> = {
   thundersnow: {
     id: 'thundersnow',
     name: 'Thundersnow',
-    description: 'When an enemy is Frozen, it starts Conducting.',
+    description: 'When an enemy is Frozen, it is Runed.',
     reactive: {
       hook: 'StatusApplied',
       condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Freeze' } },
-      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Rune' },
     },
   },
   // Rime's Hoarsteel: Bitter Cold's ATK, and the hoarfrost plating with it.

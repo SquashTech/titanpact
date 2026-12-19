@@ -10,7 +10,9 @@ export type EvolutionClassId = 'striker' | 'blaster' | 'burner' | 'hexer' | 'bul
 export const EVOLUTION_CLASS_IDS: readonly EvolutionClassId[] = ['striker', 'blaster', 'burner', 'hexer', 'bulwark', 'mender', 'trickster', 'berserker'];
 
 const AFFLICTIONS: readonly StatusId[] = ['Burn', 'Poison', 'Bleed', 'Haunt'];
-const HEXES: readonly StatusId[] = ['Daze', 'Freeze', 'Conduct'];
+// Every element's mark: a Burner lands one, whichever its type.
+const MARKS: readonly StatusId[] = [...AFFLICTIONS, 'Freeze', 'Rune', 'Sunder', 'Daze'];
+const HEXES: readonly StatusId[] = ['Daze', 'Freeze', 'Rune', 'Sunder'];
 const GUARDS: readonly StatusId[] = ['Shield', 'Provoke', 'Barrier', 'IceShell'];
 
 /** A rider that is the move's point: on a foe, and landing at least half the time. */
@@ -28,7 +30,7 @@ const hits = (move: MoveDefinition) => move.kind === 'damage';
 export const CLASS_MOVE_KIND: Record<EvolutionClassId, (move: MoveDefinition) => boolean> = {
   striker: (m) => hits(m) && m.target === 'singleEnemy' && !selfCost(m) && !onFoe(m, AFFLICTIONS),
   blaster: (m) => hits(m) && m.target === 'bothEnemies',
-  burner: (m) => onFoe(m, AFFLICTIONS),
+  burner: (m) => onFoe(m, MARKS),
   hexer: (m) => foeDrop(m) || onFoe(m, HEXES),
   bulwark: (m) => lands(m, GUARDS) && !hits(m),
   mender: (m) => m.kind === 'heal' || (lands(m, ['Renew']) && !hits(m)),

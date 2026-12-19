@@ -21,6 +21,9 @@ import { nextInt, type RngState } from '../rng/seededRng';
 /** Provisional convention: switches resolve before any move, regardless of speed. Not stated in docs — flag if it needs review. */
 export const SWITCH_PRIORITY_BRACKET = Number.POSITIVE_INFINITY;
 
+/** A Haunted hero's move (StatusDefinition.actsLast): after every other move, before a Rest. */
+export const ACTS_LAST_BRACKET = -99;
+
 /** Rest resolves dead last: "everyone who did something, then whoever passed." */
 export const REST_PRIORITY_BRACKET = Number.NEGATIVE_INFINITY;
 
@@ -43,6 +46,7 @@ function actionPriority(
   const cast = castOf(state, action);
   if (!cast) return 0;
   const move = moves[cast.moveId];
+  if (actsLast(state, cast.combatantId, statusDefs)) return ACTS_LAST_BRACKET;
   const healBonus = move.kind === 'heal' ? (activeFieldEffectDef?.healPriorityBonus ?? 0) : 0;
   const conditional = move.conditionalPriority;
   const declaredTarget = action.kind === 'move' ? action.declaredTarget : null;
@@ -62,6 +66,11 @@ function actionPriority(
   // A Charge rider (Windshear): a tagged move's bracket, by the Charges it holds as the cast begins.
   const chargeBonus = actor ? chargeRidersOn(actor, move, passiveDefs).reduce((sum, r) => sum + (r.priorityBonus ?? 0), 0) : 0;
   return (rolledBracket ?? move.priority) + healBonus + conditionalBonus + statusBonus + chargeBonus;
+}
+
+function actsLast(state: CombatState, combatantId: string, statusDefs: Record<string, StatusDefinition>): boolean {
+  const combatant = state.combatants[combatantId];
+  return !!combatant && Object.keys(combatant.statuses).some((id) => statusDefs[id]?.actsLast);
 }
 
 /** The bracket `action` will resolve in — the same number orderActions sorts on, for the view's live priority readout. */
@@ -211,7 +220,7 @@ export function previewOrder(
     const random = !!cast && (moves[cast.moveId]?.randomPriority?.length ?? 0) > 0;
     return {
       combatantId,
-      priority: random ? null : action ? actionPriority(state, action, moves, activeFieldEffectDef, undefined, statusDefs, passives) : 0,
+      priority: random ? null : action ? actionPriority(state, action, moves, activeFieldEffectDef, undefined, statusDefs, passives) : actsLast(state, combatantId, statusDefs) ? ACTS_LAST_BRACKET : 0,
       speed: getEffectiveStat(heroes[combatant.heroId], combatant, 'speed', statCtx),
     };
   });

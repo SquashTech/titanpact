@@ -588,7 +588,7 @@ export const trials: Record<string, TrialDefinition> = {
     type: 'Steel',
     name: 'The Charged Line',
     line: 'Ferra charges the field. Every blade on the line answers it.',
-    gameplan: 'Ferra leaves both foes Conducting on entry and on every Arcane hit; the line swings Metallic Blade free while a foe carries it, and Ronin cuts in whatever form the round gives, behind Warden’s Shields.',
+    gameplan: 'Ferra leaves both foes Runed on entry and on every Arcane hit; the line swings Metallic Blade free while a foe carries it, and Ronin cuts in whatever form the round gives, behind Warden’s Shields.',
     cover: 'Ferra’s Arcane Blast hits Storm and Mech alike; Valor’s Stoneheart and Warden’s Body Blow are Stone into Storm; Scallywag’s Aqua Slice is Water into Mech.',
     leads: ['ferra', 'ronin'],
     team: {

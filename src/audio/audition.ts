@@ -110,7 +110,7 @@ const NOTES: Partial<Record<SfxId, string>> = {
   buff: 'StatChanged, positive',
   debuff: 'StatChanged, negative',
   status: 'a condition landing, and DoT ticks',
-  detonate: 'Conduct going off',
+  detonate: 'A Rune going off',
   faint: 'knockout',
   mana: 'mana regen, Rest',
   switchIn: 'a hero arriving',

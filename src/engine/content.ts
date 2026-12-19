@@ -100,10 +100,18 @@ export interface StatusDefinition {
   fixedMagnitude?: boolean;
   /** Removed when the holder Rests (Burn) — StatusRemoved 'rest'. */
   clearsOnRest?: boolean;
-  /** Conduct: a damage move of one of these types detonates this status on the target for detonateBonusPercentMaxHp of its max HP, then consumes it. Detonate-only — planting it is an ordinary rider (statusEngine.ts detonateTriggeredStatuses). */
-  triggerTypes?: readonly TypeId[];
-  /** Paired with triggerTypes — fraction of the target's max HP. */
+  /** The Rune: the holder's next cast that spends Mana sets this off for detonateBonusPercentMaxHp of its max HP, after the cast lands (resolveRound). */
+  detonatesOnManaSpent?: true;
+  /** Paired with detonatesOnManaSpent — fraction of the holder's max HP. */
   detonateBonusPercentMaxHp?: number;
+  /** Every application lands this many rounds, ticking at round ends; a re-application sets them back (Haunt, the Rune). */
+  fixedDuration?: number;
+  /** Haunt: the holder's moves resolve after everyone else's, whatever their bracket (priority.ts ACTS_LAST_BRACKET). */
+  actsLast?: true;
+  /** Poison: a dot that deals stepPercent% of max HP its first round end and stepPercent more each one after, held at capPercent. */
+  rising?: { stepPercent: number; capPercent: number };
+  /** Sunder: landing clears the holder's raised stages, and none can be raised while held (Combatant.raisesBlockedBy). */
+  blocksRaises?: true;
   /** Haunt: a singleEnemy damage move of one of these types aimed at the holder also strikes the holder's active partner (statusEngine.ts expandSpreadTargets). */
   spreadTriggerTypes?: readonly TypeId[];
   /** Haunt: when the holder is knocked out the status passes to its active partner, or, with none free, to the next hero to enter on that side (statusEngine.ts passFaintedStatuses). */
@@ -171,7 +179,7 @@ export type PassiveId = string;
  * stat deltas — a stat change a PASSIVE caused does not chain into another passive.
  */
 /** 'RoundEnded' fires once a round for every active owner, the owner its own subject (relativeTo 'self'); pair it with everyNRounds for a cadence. The last thing in the round, after the Clock. */
-/** 'StatusDetonated' is a mark cashed in (Conduct burst by a hit; source = the striker); 'Rested' the Rest action, its `manaRestored` readable by matchTriggerAmount. */
+/** 'StatusDetonated' is a mark cashed in (a Rune going off; source = its writer); 'Rested' the Rest action, its `manaRestored` readable by matchTriggerAmount. */
 /** 'SwitchedOut' reads a SwitchedIn whose OUTGOING combatant is the subject, and fires from the bench the owner has just reached (Ink) — never on a knockout's replacement, since a fainted owner reacts to nothing. */
 /** 'MoveUsed' is a cast paid for, read after its payload and before any pivot; its subject is the caster, and `damaging` ('true' / 'false') is what eventFieldEquals reads (Poised). */
 /** 'Endured' is a knockout refused (enduresOnce); its subject is the holder, read off a hit or a status tick — never the Pact Clock, which is no trigger source. */
@@ -415,8 +423,6 @@ export interface PassiveDefinition {
    * Combatant.sideStatusImmunities at fight build; checked live against the field in statusEngine.
    */
   sideRefusesStatuses?: readonly StatusId[];
-  /** The holder's attacks of these types also set off this trigger status, beside its own `triggerTypes` (Cinder's Thunderblaze: Fire sets off Conduct). Read at the hit, in resolveRound. */
-  setsOffStatus?: { statusId: StatusId; moveTypes: readonly TypeId[] };
   /**
    * How many faces each `metamorphic` move in the holder's kit shows a round (Motley's Trick 1, its
    * mastered form 2), the player picking either. The largest held wins; absent, a metamorphic move shows one.
@@ -450,7 +456,6 @@ export function isValidPassiveDefinition(passive: PassiveDefinition): boolean {
     passive.cannotBeKnockedOut !== undefined ||
     passive.cannotSwitchOut !== undefined ||
     passive.sideRefusesStatuses !== undefined ||
-    passive.setsOffStatus !== undefined ||
     passive.metamorphicFaces !== undefined;
   if (!hasEffect) return false;
   const ok = (amount: number | undefined) => amount === undefined || isValidFlatStatGrant(amount);

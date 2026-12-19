@@ -177,13 +177,12 @@ test('heal: a Renew heals a tenth of the HOLDER whoever casts it — no Wisdom, 
   }
 });
 
-test('heal: the snapshot is gated on the pipeline — a TIMER rider is scaled by nothing at all', () => {
-  // scaleStatusMagnitude is gated on the status's pipeline, not the move's kind. Only 'hot' and
-  // 'dot' scale; Poison's is 'timer', and its magnitude is a percentage that already tracks HP.
+test('heal: a rising Poison is scaled by nothing at all', () => {
+  // Poison lands as authored: its magnitude is a percentage that already tracks HP.
   const { state } = resolveRound(
     fixture(205, 'wildOracle', 'ironWarden'),
     [{ kind: 'move', combatantId: 'a1', moveId: 'toxicSpores', declaredTarget: 'b1' }] as Action[],
     config
   );
-  assert.strictEqual(state.combatants.b1.statuses.Poison.magnitude, 10);
+  assert.strictEqual(state.combatants.b1.statuses.Poison.magnitude, 8, 'the 4% tick has run, the next is 8%');
 });

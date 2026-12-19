@@ -5,11 +5,11 @@ export const shadowPathPassives: Record<string, PassiveDefinition> = {
   festering: {
     id: 'festering',
     name: 'Festering',
-    description: 'Against a Poisoned foe, that foe gains Poison 10.',
+    description: 'Against a Poisoned foe, that foe is Poisoned.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', eventTargetHasStatus: 'Poison' },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison' },
     },
   },
   // Marrow's Ashenwell.
@@ -83,11 +83,11 @@ export const shadowPathPassives: Record<string, PassiveDefinition> = {
   witchmark: {
     id: 'witchmark',
     name: 'Witchmark',
-    description: 'When a move lowers an enemy stat, that enemy gains Poison 5.',
+    description: 'When a move lowers an enemy stat, that enemy is Poisoned.',
     reactive: {
       hook: 'StatChanged',
       condition: { relativeTo: 'enemy', eventFieldNegative: 'delta' },
-      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Poison', magnitude: 5, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Poison' },
     },
   },
   // Rook's Hedge Witch: every curse it lays feeds the dark it casts with (per user direction, 2026-10-12).
@@ -117,11 +117,11 @@ export const shadowPathPassives: Record<string, PassiveDefinition> = {
   charnel: {
     id: 'charnel',
     name: 'Charnel',
-    description: 'When an enemy takes Poison damage, both active enemies gain Poison 10. Up to 3 times a fight.',
+    description: 'When an enemy takes Poison damage, both active enemies are Poisoned. Up to 3 times a fight.',
     reactive: {
       hook: 'StatusTicked',
       condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Poison', kind: 'damage' } },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
       maxFiresPerFight: 3,
     },
   },

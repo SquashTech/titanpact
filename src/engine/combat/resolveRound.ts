@@ -28,7 +28,7 @@ import { resolveHeal } from '../heal/healPipeline';
 import { scaleStatusMagnitude } from '../status/statusMagnitude';
 import { applyHpDelta } from './faintHandling';
 import {
-  detonateTriggeredStatuses,
+  detonateOnManaSpent,
   detonateStatusNow,
   applyStatus,
   applyProvokeRedirect,
@@ -195,7 +195,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     if (isItem && (!item || !itemFull(item) || !working.active[actor.side].includes(action.combatantId))) continue;
 
     // Resolved for the actor once, here: a typeFollowsUser move is the
-    // actor's type for every read below — STAB, the chart, Force, Conduct, the events' moveType.
+    // actor's type for every read below — STAB, the chart, Force, the events' moveType.
     const move = moveForHero(moves[action.kind === 'move' ? action.moveId : item!.moveId], heroes[actor.heroId]);
 
     if (!isItem && hasStatus(actor, 'Daze')) {
@@ -511,7 +511,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
               }
             }
 
-            // HP ACTUALLY removed (not the rolled amount) — what drain and recoil scale, read before Conduct's detonation.
+            // HP ACTUALLY removed (not the rolled amount) — what drain and recoil scale.
             const removed = hpBefore - working.combatants[targetId].currentHp;
             recoilBase += removed;
 
@@ -556,45 +556,6 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
             const damageReactions = resolvePassiveReactions(working, round, [damageDealtEvent, ...endured, ...broken, ...hpMoved, ...fell], heroes, statuses, passives, fieldEffects, moves);
             working = damageReactions.state;
             events.push(...damageReactions.events);
-
-            // Conduct detonation: its own beat after the base hit, never folded into DamageDealt.
-            const extraTriggers = new Set(
-              Object.keys(working.combatants[action.combatantId]?.passives ?? {})
-                .map((id) => passives[id]?.setsOffStatus)
-                .filter((s): s is NonNullable<typeof s> => !!s && s.moveTypes.includes(move.type))
-                .map((s) => s.statusId)
-            );
-            const triggered = detonateTriggeredStatuses(working, round, targetId, move.type, maxHp, statuses, action.combatantId, extraTriggers);
-            working = triggered.state;
-
-            if (triggered.bonusDamage > 0) {
-              // The burst rides the hit, so a Shield takes it too (docs/shield.md §3.2); the beat carries what it took.
-              const bonusHpResult = applyHpDelta(working, round, targetId, -triggered.bonusDamage, maxHp, {
-                source: 'hit',
-                statusDefs: pierces ? undefined : statuses,
-                sourceCombatantId: action.combatantId,
-              });
-              events.push(
-                ...triggered.events.map((e) =>
-                  e.type === 'StatusDetonated' && bonusHpResult.absorbed > 0 ? { ...e, absorbed: bonusHpResult.absorbed } : e
-                )
-              );
-              working = bonusHpResult.state;
-              events.push(...bonusHpResult.events);
-              if (bonusHpResult.shieldBroken) {
-                const broken = resolveShieldBrokenRiders(working, round, targetId, action.combatantId, statuses, maxHpOf);
-                working = broken.state;
-                events.push(...broken.events);
-              }
-            } else {
-              events.push(...triggered.events);
-            }
-            // A mark cashed in is a hook of its own (Live Wire): the reaction reads the detonation beats alone.
-            if (triggered.events.length > 0) {
-              const detonationReactions = resolvePassiveReactions(working, round, triggered.events, heroes, statuses, passives, fieldEffects, moves);
-              working = detonationReactions.state;
-              events.push(...detonationReactions.events);
-            }
           }
         }
 
@@ -807,7 +768,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
         const current = working.combatants[targetId];
         const { newValue, landed, capped, refused } = applyStageDelta(current, delta.stat, delta.stages);
         if (refused) {
-          events.push({ type: 'StatRefused', round, combatantId: targetId, stat: delta.stat, passiveId: current.refusesStatDrops! });
+          events.push({ type: 'StatRefused', round, combatantId: targetId, stat: delta.stat, ...(delta.stages > 0 ? { statusId: current.raisesBlockedBy } : { passiveId: current.refusesStatDrops }) });
           continue;
         }
         working = {
@@ -1008,6 +969,33 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
           const costResult = applyHpDelta(working, round, action.combatantId, -cost, userMaxHp, { source: 'cost' });
           working = costResult.state;
           events.push(...costResult.events);
+        }
+      }
+    }
+
+    // A Rune on the caster goes off once the Mana is spent and the cast has landed; it is a hit, so a Shield takes it.
+    if (!isItem && manaCost > 0) {
+      const caster = working.combatants[action.combatantId];
+      if (caster && !caster.fainted) {
+        const casterMaxHp = maxHpOf(action.combatantId);
+        const rune = detonateOnManaSpent(working, round, action.combatantId, casterMaxHp, statuses);
+        working = rune.state;
+        if (rune.bonusDamage > 0) {
+          const runeHp = applyHpDelta(working, round, action.combatantId, -rune.bonusDamage, casterMaxHp, {
+            source: 'hit',
+            statusDefs: statuses,
+            sourceCombatantId: rune.sourceCombatantId,
+          });
+          events.push(...rune.events.map((e) => (e.type === 'StatusDetonated' && runeHp.absorbed > 0 ? { ...e, absorbed: runeHp.absorbed } : e)));
+          working = runeHp.state;
+          events.push(...runeHp.events);
+        } else {
+          events.push(...rune.events);
+        }
+        if (rune.events.length > 0) {
+          const runeReactions = resolvePassiveReactions(working, round, rune.events, heroes, statuses, passives, fieldEffects, moves);
+          working = runeReactions.state;
+          events.push(...runeReactions.events);
         }
       }
     }

@@ -44,7 +44,7 @@ export const TIP_ICON_TOKENS = [
   'self',
   'ally',
   'foe',
-  'conduct',
+  'rune',
 ] as const;
 
 export type TipIconToken = (typeof TIP_ICON_TOKENS)[number];

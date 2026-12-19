@@ -49,8 +49,8 @@ scouted Blaster says *expect spread damage*.
 |---|---|---|
 | Striker | One heavy single-target hit | damage, single enemy, no self-cost |
 | Blaster | Hits both enemies | damage, both enemies |
-| Burner | Damage over time | lands Burn, Poison, Bleed or Haunt on a foe |
-| Hexer | Weakens or locks a foe | a stat drop on a foe, or Daze, Freeze, Conduct |
+| Burner | Marks a foe | lands any element's mark on a foe (since 2026-12-19, `docs/element-verbs.md` §7a; it was damage over time) |
+| Hexer | Weakens or locks a foe | a stat drop on a foe, or Daze, Freeze, a Rune or Sunder |
 | Bulwark | Shields or taunts | Shield, Provoke, Barrier or Ice Shell |
 | Mender | Heals | a heal, or Renew |
 | Trickster | Moves first or gets out | priority, or switches the user out |

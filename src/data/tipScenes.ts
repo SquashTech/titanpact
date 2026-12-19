@@ -193,7 +193,7 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   // A hero wearing three statuses at once, every badge ringed.
   'howto.statuses': [
     {
-      hero: { heroId: 'raiju', statuses: [{ statusId: 'Burn', duration: 2 }, { statusId: 'Shield', magnitude: 30 }, { statusId: 'Poison', magnitude: 10, duration: 2 }] },
+      hero: { heroId: 'raiju', statuses: [{ statusId: 'Burn', duration: 2 }, { statusId: 'Shield', magnitude: 30 }, { statusId: 'Poison', magnitude: 8 }] },
       heroFigure: true,
       focus: ['statuses'],
     },
@@ -205,12 +205,14 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   ],
   'howto.status.Burn': [{ status: 'Burn', steps: [{ duration: 3, note: '15%' }, { duration: 2, note: '8%' }, { duration: 1, note: '4%' }] }],
   'howto.status.Poison': [
-    { status: 'Poison', steps: [{ magnitude: 10, duration: 3, note: 'Lands' }, { magnitude: 10, duration: 2, note: 'Fills' }, { magnitude: 10, duration: 1, note: 'Goes off' }] },
+    { status: 'Poison', steps: [{ magnitude: 4, note: '4%' }, { magnitude: 8, note: '8%' }, { magnitude: 12, note: '12%' }] },
   ],
   'howto.status.Renew': [{ status: 'Renew', steps: [{ duration: 3, note: '+10%' }, { duration: 2, note: '+10%' }, { duration: 1, note: '+10%' }] }],
   'howto.status.Bleed': [{ status: 'Bleed', steps: [{ note: '6% a round' }] }],
   'howto.status.Freeze': [{ status: 'Freeze', steps: [{ note: 'Speed ½' }] }],
   'howto.status.Daze': [{ status: 'Daze', steps: [{ note: 'This round' }] }],
+  'howto.status.Haunt': [{ status: 'Haunt', steps: [{ duration: 2, note: 'This round' }, { duration: 1, note: 'Next round' }] }],
+  'howto.status.Sunder': [{ status: 'Sunder', steps: [{ note: 'This round' }] }],
   'howto.status.Barrier': [{ status: 'Barrier', steps: [{ note: 'This round' }] }],
   'howto.status.Provoke': [{ status: 'Provoke', steps: [{ note: 'This round' }] }],
   'howto.status.Poised': [{ status: 'Poised', steps: [{ note: 'Next attack' }] }],
@@ -220,8 +222,8 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   'howto.status.Crescendo': [{ status: 'Crescendo', steps: [{ magnitude: 15, note: 'This round' }] }],
   'howto.status.Grace': [{ status: 'Grace', steps: [{ magnitude: 10, note: 'Every heal +10' }] }],
   'howto.status.Aim': [{ status: 'Aim', steps: [{ magnitude: 10, note: 'Every Arrow +10' }] }],
-  // Raiju's Storm Lash, its Conduct named in place, against the Clearing's Slabback.
-  'howto.status.Conduct': [{ foes: [{ heroId: 'slabback', level: 12 }], hero: { heroId: 'raiju', level: 4 }, moves: ['stormLash'], callouts: ['rider'] }],
+  // Raiju's Storm Lash, its Rune named in place, against the Clearing's Slabback.
+  'howto.status.Rune': [{ foes: [{ heroId: 'slabback', level: 12 }], hero: { heroId: 'raiju', level: 4 }, moves: ['stormLash'], callouts: ['rider'] }],
   // The tutorial's party; its arrows are the live lead pick's, lit behind the page (tipStaging.ts).
   'howto.leads': [{ roll: ['cinderKnight', 'raiju', 'cairn', 'dawnwarden'] }, null],
   // The tutorial's moves, each drawn as the player meets it with the parts its prompt names labelled.

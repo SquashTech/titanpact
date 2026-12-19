@@ -17,6 +17,7 @@ import { equipment } from '../src/data/equipment';
 import { resolveRound } from '../src/engine/combat/resolveRound';
 import { applyForcedReplacement } from '../src/engine/combat/switching';
 import { applyHpDelta } from '../src/engine/combat/faintHandling';
+import { applyStatus } from '../src/engine/combat/statusEngine';
 import { canSwitchOut, hasStatus, statusMagnitude } from '../src/engine/state';
 import type { CombatState, PassiveInstance } from '../src/engine/state';
 import type { PassiveDefinition } from '../src/engine/content';
@@ -160,7 +161,7 @@ test('build: a roster hero arrives with its innate held, an endure counted and I
 
 // --- Out of the box: an innate a starting kit can fire ---
 
-test('verdurous: every Renew Sylva grants rolls Poison 5 onto a random enemy — Regrowth on both allies is two rolls', () => {
+test('verdurous: every Renew Sylva grants Poisons a random enemy — Regrowth on both allies is two rolls', () => {
   const state = withPassive(
     createFightState(
       5,
@@ -180,8 +181,7 @@ test('verdurous: every Renew Sylva grants rolls Poison 5 onto a random enemy —
   const poisons = r.events.filter((e) => e.type === 'StatusApplied' && e.statusId === 'Poison');
   assert.strictEqual(poisons.length, 2, 'one roll a grant, two grants');
   for (const e of poisons) assert.ok(e.type === 'StatusApplied' && ['b1', 'b2'].includes(e.combatantId), 'onto an enemy');
-  const total = statusMagnitude(r.state.combatants.b1, 'Poison') + statusMagnitude(r.state.combatants.b2, 'Poison');
-  assert.strictEqual(total, 10, 'two Poison 5s, wherever they landed');
+  assert.ok(hasStatus(r.state.combatants.b1, 'Poison') || hasStatus(r.state.combatants.b2, 'Poison'));
 });
 
 // --- The 2026-09-20 pass: five verbs the second wave of innates needed ---
@@ -203,19 +203,16 @@ function twoVTwo(seed: number, a1: string, a2: string, b1: string, b2: string): 
 const withStatus = (state: CombatState, id: string, statusId: string, magnitude?: number): CombatState =>
   withField(state, id, { statuses: { ...state.combatants[id].statuses, [statusId]: { statusId, ...(magnitude !== undefined ? { magnitude } : {}) } } });
 
-test('live wire: a StatusDetonated hook — Tempest cashing a Conduct with a Storm hit gains Shield 20; a partner cashing it does not', () => {
-  let state = withPassive(twoVTwo(11, 'tempest', 'stormRanger', 'ironWarden', 'crag'), 'a1', 'liveWire');
-  state = withStatus(state, 'b1', 'Conduct');
-  const r = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'jolt', declaredTarget: 'b1' }, ...restAll(state).filter((a) => a.combatantId !== 'a1')], config);
+test('live wire: when a Rune Tempest wrote goes off, Tempest gains Shield 20; a partner\'s Rune gives it nothing', () => {
+  const cast = (s: CombatState) => resolveRound(s, [{ kind: 'move', combatantId: 'b1', moveId: 'ironFist', declaredTarget: 'a2' }, ...restAll(s).filter((a) => a.combatantId !== 'b1')], config);
+  const base = withPassive(twoVTwo(11, 'tempest', 'stormRanger', 'ironWarden', 'crag'), 'a1', 'liveWire');
+  const r = cast(applyStatus(base, 1, 'b1', statuses.Rune, { sourceCombatantId: 'a1' }).state);
   const det = r.events.find((e) => e.type === 'StatusDetonated');
-  assert.ok(det && det.type === 'StatusDetonated' && det.sourceCombatantId === 'a1', 'the detonation names its striker');
+  assert.ok(det && det.type === 'StatusDetonated' && det.sourceCombatantId === 'a1', 'the Rune names its writer');
   assert.strictEqual(statusMagnitude(r.state.combatants.a1, 'Shield'), 20);
-
-  let other = withPassive(twoVTwo(12, 'tempest', 'stormRanger', 'ironWarden', 'crag'), 'a1', 'liveWire');
-  other = withStatus(other, 'b1', 'Conduct');
-  const r2 = resolveRound(other, [{ kind: 'move', combatantId: 'a2', moveId: 'thunderclap', declaredTarget: 'b1' }, ...restAll(other).filter((a) => a.combatantId !== 'a2')], config);
-  assert.ok(r2.events.some((e) => e.type === 'StatusDetonated'), 'the partner did cash it');
-  assert.strictEqual(statusMagnitude(r2.state.combatants.a1, 'Shield'), 0, 'source-role: not on a partner’s strike');
+  const r2 = cast(applyStatus(base, 1, 'b1', statuses.Rune, { sourceCombatantId: 'a2' }).state);
+  assert.ok(r2.events.some((e) => e.type === 'StatusDetonated'), 'the partner\'s Rune went off');
+  assert.strictEqual(statusMagnitude(r2.state.combatants.a1, 'Shield'), 0, 'source-role: not on a partner\'s Rune');
 });
 
 test('arcane repose: a Rested hook — the Shield equals the Mana the Rest restored, and a full pool grants nothing', () => {
@@ -433,15 +430,15 @@ test('foresight: a hit taken leaves Koan Poised; Satori adds Ambush 30 beside it
   assert.strictEqual(statusMagnitude(mastered, 'Ambush'), 30);
 });
 
-test('lament: Sorrow heals for what its echo dealt — the partner a Haunt drags in — and not for the hit on the Haunted one', () => {
+test('lament: Sorrow heals for half of what it deals to a Haunted foe, and nothing off a clean one', () => {
   const base = withField(withPassive(twoVTwo(25, 'sorrow', 'valor', 'ironWarden', 'crag'), 'a1', 'lament'), 'a1', { currentHp: 20 });
   const strike = (s: CombatState) =>
     resolveRound(s, [{ kind: 'move', combatantId: 'a1', moveId: 'phantomStrike', declaredTarget: 'b1' }, ...restAll(s).filter((a) => a.combatantId !== 'a1')], config);
-  const r = strike(withStatus(base, 'b1', 'Haunt'));
-  const echo = r.events.find((e) => e.type === 'DamageDealt' && e.sourceCombatantId === 'a1' && e.viaStatusId === 'Haunt');
-  assert.ok(echo && echo.type === 'DamageDealt' && echo.targetCombatantId === 'b2', 'the hit on the Haunted b1 spread to its partner');
-  assert.strictEqual(r.state.combatants.a1.currentHp, 20 + echo.amount);
-  assert.strictEqual(strike(base).state.combatants.a1.currentHp, 20, 'nothing Haunted, no echo: nothing');
+  const r = strike(applyStatus(base, 1, 'b1', statuses.Haunt, {}).state);
+  const hit = r.events.find((e) => e.type === 'DamageDealt' && e.sourceCombatantId === 'a1' && e.targetCombatantId === 'b1');
+  assert.ok(hit && hit.type === 'DamageDealt');
+  assert.strictEqual(r.state.combatants.a1.currentHp, 20 + Math.round(hit.amount * 0.5));
+  assert.strictEqual(strike(base).state.combatants.a1.currentHp, 20, 'nothing Haunted: nothing');
 });
 
 test('nightmare: at round end every Haunted active enemy loses 6% of its max HP, direct — past a Shield, never an unhaunted one', () => {
@@ -570,13 +567,13 @@ test('upkeep: the partner heals 12 healing power off Patch\'s Wisdom each round 
   assert.strictEqual(r.state.combatants.a2.currentHp, 50 + expected);
 });
 
-test('sporefall: both active enemies are Poisoned 5 each round end, the timer holding as the magnitude climbs', () => {
+test('sporefall: both active enemies are Poisoned at the round end, and the Poison rises as it runs', () => {
   let state = withPassive(twoVTwo(46, 'morel', 'valor', 'ironWarden', 'crag'), 'a1', 'sporefall');
   state = resolveRound(state, restAll(state), config).state;
-  assert.strictEqual(statusMagnitude(state.combatants.b1, 'Poison'), 5);
-  assert.strictEqual(statusMagnitude(state.combatants.b2, 'Poison'), 5);
+  assert.strictEqual(statusMagnitude(state.combatants.b1, 'Poison'), 4);
+  assert.strictEqual(statusMagnitude(state.combatants.b2, 'Poison'), 4);
   state = resolveRound(state, restAll(state), config).state;
-  assert.strictEqual(statusMagnitude(state.combatants.b1, 'Poison'), 10);
+  assert.strictEqual(statusMagnitude(state.combatants.b1, 'Poison'), 8, 'risen, not reset');
 });
 
 test('frostbite: an enemy loses a tenth of its max HP as it is Frozen — once a freeze, never on an enemy already Frozen', () => {
@@ -611,12 +608,12 @@ test('snowfall: a Rest Freezes one random enemy', () => {
   assert.strictEqual(frozen.length, 1);
 });
 
-test('stormveil: Skyshear gains Shield 20 at each round end while an enemy is Conducting, and none without', () => {
+test('stormveil: Skyshear gains Shield 20 at each round end while an enemy holds a Rune, and none without', () => {
   const base = withPassive(twoVTwo(48, 'skyshear', 'tempest', 'ironWarden', 'crag'), 'a1', 'stormveil');
-  const marked = resolveRound(withStatus(base, 'b1', 'Conduct'), restAll(base), config).state;
+  const marked = resolveRound(withStatus(base, 'b1', 'Rune'), restAll(base), config).state;
   assert.strictEqual(marked.combatants.a1.statuses.Shield?.magnitude, 20);
   const clean = resolveRound(base, restAll(base), config).state;
-  assert.ok(!clean.combatants.a1.statuses.Shield, 'no Conduct on the far side, no Shield');
+  assert.ok(!clean.combatants.a1.statuses.Shield, 'no Rune on the far side, no Shield');
 });
 
 test('the bell tolls: at the end of every third round Carillon sets Sanctuary and refills to its pool, never past it', () => {

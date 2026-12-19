@@ -28,10 +28,10 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   hailstrike: {
     id: 'hailstrike',
     name: 'Hailstrike',
-    description: 'When this hero sets off Conduct, its target is Frozen.',
+    description: "When this hero's Rune goes off, its target is Frozen.",
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Freeze' },
     },
   },
@@ -46,14 +46,14 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
     },
   },
-  // Nimbus's Sunshower: a partner's Conduct counts too; Anvil Cloud's own does not, a passive never chaining.
+  // Nimbus's Sunshower: a partner's Rune counts too; Anvil Cloud's own does not, a passive never chaining.
   sunbreak: {
     id: 'sunbreak',
     name: 'Sunbreak',
-    description: "When an enemy becomes Conducting, this hero's partner heals 10% of its max HP.",
+    description: "When an enemy is Runed, this hero's partner heals 10% of its max HP.",
     reactive: {
       hook: 'StatusApplied',
-      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'heal', target: 'ally', amount: { kind: 'percentMaxHp', value: 0.1 } },
     },
   },
@@ -116,11 +116,11 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   returnStroke: {
     id: 'returnStroke',
     name: 'Return Stroke',
-    description: 'When this hero sets off Conduct, a random enemy starts Conducting. Up to 3 times a fight.',
+    description: "When this hero's Rune goes off, a random enemy is Runed. Up to 3 times a fight.",
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
-      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Conduct' },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
+      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Rune' },
       maxFiresPerFight: 3,
     },
   },
@@ -128,10 +128,10 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   afterimage: {
     id: 'afterimage',
     name: 'Afterimage',
-    description: "When an enemy's Conduct is set off, that enemy is Haunted.",
+    description: "When an enemy's Rune goes off, that enemy is Haunted.",
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Haunt' },
     },
   },
@@ -139,22 +139,22 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   staticRain: {
     id: 'staticRain',
     name: 'Static Rain',
-    description: 'When Downpour is set, both active enemies start Conducting.',
+    description: 'When Downpour is set, both active enemies are Runed.',
     reactive: {
       hook: 'FieldEffectSet',
       condition: { relativeTo: 'self', eventFieldEquals: { fieldEffectId: 'downpour' } },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Rune' },
     },
   },
   // Kite's Seedwind: every arrival is sown and slowed, which is what Outpace wants.
   windsown: {
     id: 'windsown',
     name: 'Windsown',
-    description: 'When an enemy enters the battlefield, it gains Poison 10 and loses SPD ▼.',
+    description: 'When an enemy enters the battlefield, it is Poisoned and loses SPD ▼.',
     reactive: {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'enemy' },
-      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Poison' },
       alsoEffect: { kind: 'statDelta', target: 'triggerSubject', stat: 'speed', stages: -1 },
     },
   },

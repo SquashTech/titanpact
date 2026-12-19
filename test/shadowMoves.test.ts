@@ -321,22 +321,14 @@ test('shadow: no move in the GAME authors two sides of conditionalPower', () => 
   }
 });
 
-test('shadow: every Poison the slate applies is chanced, and every one runs the standard 3-round timer', () => {
-  // Shadow accumulates Poison as a side effect; a guaranteed applier would make it a second Nature.
-  const poisoners = Object.values(moves).filter((m) => m.type === 'Shadow' && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Poison');
-  assert.deepStrictEqual(poisoners.map((m) => m.id).sort(), ['umbraBolt', 'umbralBeam', 'umbralWave']);
-  for (const move of poisoners) {
-    // CHANCED, not a fixed 20%: the rule this test exists for is that no Shadow row applies Poison
-    // for certain, and pinning the exact figure made a balance pass fail a design assertion.
-    const chance = firstStatusApplication(move)!.chance;
-    assert.ok(chance != null && chance < 1, `${move.id} applies Poison for certain — that is Nature's job`);
-    assert.strictEqual(firstStatusApplication(move)!.duration, 3, `${move.id} authors a non-standard Poison timer`);
-  }
+test('shadow: the slate applies no Poison — Bleed is Shadow\'s mark', () => {
+  const poisoners = Object.values(moves).filter((m) => m.type === 'Shadow' && !(signatureMoves[m.id] || itemMoves[m.id]) && statusApplicationsOf(m).some((a) => a.statusId === 'Poison'));
+  assert.deepStrictEqual(poisoners.map((m) => m.id), []);
 });
 
 test('shadow: Dusk Blade is the only guaranteed Bleed, and Bleed is the type flat attrition', () => {
   const bleeders = Object.values(moves).filter((m) => m.type === 'Shadow' && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Bleed');
-  assert.deepStrictEqual(bleeders.map((m) => m.id).sort(), ['backstab', 'duskBlade', 'knifeFan', 'shadowSlice', 'shadowsweep']);
+  assert.deepStrictEqual(bleeders.map((m) => m.id).sort(), ['backstab', 'duskBlade', 'knifeFan', 'shadowSlice', 'shadowsweep', 'umbraBolt', 'umbralBeam', 'umbralWave']);
   assert.strictEqual(firstStatusApplication(moves.knifeFan)!.chance, 0.3);
   assert.strictEqual(firstStatusApplication(moves.shadowsweep)!.chance, 0.3);
   assert.strictEqual(firstStatusApplication(moves.duskBlade)!.chance, undefined);

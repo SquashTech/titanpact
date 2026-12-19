@@ -2,7 +2,7 @@
 // generically; the catalog's one remaining literal-id check is Freeze's Speed
 // hook in state.ts.
 
-import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatusDefinition, StatusId, StatusRemovalReason, TargetMode, TypeId } from '../content';
+import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatKey, StatusDefinition, StatusId, StatusRemovalReason, TargetMode, TypeId } from '../content';
 import type { CombatState, Combatant, StatusInstance } from '../state';
 import { hasStatus } from '../state';
 import type { CombatEvent } from '../events';
@@ -29,8 +29,10 @@ export function removeStatus(state: CombatState, round: number, combatantId: str
   const held = combatant.statuses[statusId].magnitude;
   const nextStatuses = { ...combatant.statuses };
   delete nextStatuses[statusId];
+  const next = { ...combatant, statuses: nextStatuses };
+  if (combatant.raisesBlockedBy === statusId) delete next.raisesBlockedBy;
   return {
-    state: { ...state, combatants: { ...state.combatants, [combatantId]: { ...combatant, statuses: nextStatuses } } },
+    state: { ...state, combatants: { ...state.combatants, [combatantId]: next } },
     events: [{ type: 'StatusRemoved', round, combatantId, statusId, reason, ...(held === undefined ? {} : { magnitude: held }) }],
   };
 }
@@ -208,6 +210,24 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
       events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, duration }],
     };
   }
+  // A fixed run of rounds: every application lands it whole, a fresh one setting the rounds back.
+  if (def.fixedDuration) {
+    const duration = def.fixedDuration;
+    const source = params.sourceCombatantId ? { sourceCombatantId: params.sourceCombatantId } : {};
+    return {
+      state: setStatus(state, combatantId, def.id, { statusId: def.id, duration, ...source }),
+      events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, duration }],
+    };
+  }
+  // A rising status starts at its first step; a second one while it runs does nothing.
+  if (def.rising) {
+    if (existing) return { state, events: [] };
+    const magnitude = def.rising.stepPercent;
+    return {
+      state: setStatus(state, combatantId, def.id, { statusId: def.id, magnitude }),
+      events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, magnitude }],
+    };
+  }
   let magnitude = params.magnitude;
   let duration = params.duration;
   let capped = false;
@@ -237,22 +257,35 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
     capped = true;
   }
 
-  const nextState = setStatus(state, combatantId, def.id, { statusId: def.id, magnitude, duration });
-  return {
-    state: nextState,
-    events: [
-      {
-        type: 'StatusApplied',
-        round,
-        combatantId,
-        sourceCombatantId: params.sourceCombatantId,
-        statusId: def.id,
-        magnitude,
-        duration,
-        ...(capped ? { capped: true } : {}),
+  let nextState = setStatus(state, combatantId, def.id, { statusId: def.id, magnitude, duration });
+  const events: CombatEvent[] = [
+    {
+      type: 'StatusApplied',
+      round,
+      combatantId,
+      sourceCombatantId: params.sourceCombatantId,
+      statusId: def.id,
+      magnitude,
+      duration,
+      ...(capped ? { capped: true } : {}),
+    },
+  ];
+  // Sunder: the holder's raised stages are gone, and none rise while it holds.
+  if (def.blocksRaises) {
+    const holder = nextState.combatants[combatantId];
+    const raised = Object.entries(holder.statStages ?? {}).filter(([, n]) => (n ?? 0) > 0) as [StatKey, number][];
+    nextState = {
+      ...nextState,
+      combatants: {
+        ...nextState.combatants,
+        [combatantId]: { ...holder, raisesBlockedBy: def.id, statStages: { ...holder.statStages, ...Object.fromEntries(raised.map(([stat]) => [stat, 0])) } },
       },
-    ],
-  };
+    };
+    for (const [stat, n] of raised) {
+      events.push({ type: 'StatChanged', round, combatantId, sourceCombatantId: params.sourceCombatantId, stat, delta: -n, stages: true, newValue: 0 });
+    }
+  }
+  return { state: nextState, events };
 }
 
 /**
@@ -331,7 +364,20 @@ export function tickEndOfRound(
         continue;
       }
 
-      if (def.pipeline === 'timer') {
+      if (def.rising) {
+        // Rising (Poison): this round's step, then one step higher, held at the cap.
+        const maxHp = maxHpOf(combatantId);
+        const percent = instance.magnitude ?? def.rising.stepPercent;
+        const amount = Math.ceil((maxHp * percent) / 100);
+        const newMagnitude = Math.min(def.rising.capPercent, percent + def.rising.stepPercent);
+        events.push({ type: 'StatusTicked', round, combatantId, statusId, kind: 'damage', amount, newMagnitude });
+        const hpResult = applyHpDelta(working, round, combatantId, -amount, maxHp);
+        working = hpResult.state;
+        events.push(...hpResult.events);
+        if (working.combatants[combatantId].statuses[statusId]) {
+          working = setStatus(working, combatantId, statusId, { ...working.combatants[combatantId].statuses[statusId], magnitude: newMagnitude });
+        }
+      } else if (def.pipeline === 'timer') {
         const newDuration = (instance.duration ?? 0) - 1;
         if (newDuration <= 0) {
           const maxHp = maxHpOf(combatantId);
@@ -400,7 +446,7 @@ export function tickEndOfRound(
           }
         }
       } else if (def.shape === 'duration') {
-        const newDuration = (instance.duration ?? 0) - 1;
+        const newDuration = (instance.duration ?? def.fixedDuration ?? 0) - 1;
         events.push({ type: 'StatusTicked', round, combatantId, statusId, kind: 'duration', amount: 0, newDuration });
         if (newDuration <= 0) {
           const rm = removeStatus(working, round, combatantId, statusId, 'expired');
@@ -472,42 +518,33 @@ export function cleanseStatuses(
 }
 
 /**
- * Conduct's hook, generic over `triggerTypes`: a damage hit of a matching type detonates
- * a held status (bonus damage, then removal 'consumed'). Detonate-only — a clean hit
- * never plants the status; that is a move-authored statusApplication like any other.
+ * The Rune's hook (detonatesOnManaSpent): a holder that has just spent Mana takes
+ * detonateBonusPercentMaxHp of its max HP, consumed, its writer named as the source.
  */
-export function detonateTriggeredStatuses(
+export function detonateOnManaSpent(
   state: CombatState,
   round: number,
-  targetId: string,
-  moveType: TypeId,
+  holderId: string,
   maxHp: number,
-  statusDefs: Record<string, StatusDefinition>,
-  sourceCombatantId?: string,
-  /** Statuses the source's passives let this hit set off beyond their own triggerTypes (PassiveDefinition.setsOffStatus). */
-  extraTriggers: ReadonlySet<StatusId> = new Set()
-): { state: CombatState; bonusDamage: number; events: CombatEvent[] } {
+  statusDefs: Record<string, StatusDefinition>
+): { state: CombatState; bonusDamage: number; sourceCombatantId?: string; events: CombatEvent[] } {
   let working = state;
   const events: CombatEvent[] = [];
   let bonusDamage = 0;
-
+  let sourceCombatantId: string | undefined;
   for (const def of Object.values(statusDefs)) {
-    if (!def.triggerTypes) continue;
-    if (!def.triggerTypes.includes(moveType) && !extraTriggers.has(def.id)) continue;
-    const target = working.combatants[targetId];
-    if (!target || target.fainted) continue;
-    if (!hasStatus(target, def.id)) continue;
-
+    if (!def.detonatesOnManaSpent) continue;
+    const holder = working.combatants[holderId];
+    if (!holder || holder.fainted || !hasStatus(holder, def.id)) continue;
     const bonus = Math.ceil(maxHp * (def.detonateBonusPercentMaxHp ?? 0));
     bonusDamage += bonus;
-    // Own event so the view presents the detonation as a separate beat.
-    events.push({ type: 'StatusDetonated', round, combatantId: targetId, sourceCombatantId, statusId: def.id, amount: bonus });
-    const rm = removeStatus(working, round, targetId, def.id, 'consumed');
+    sourceCombatantId = holder.statuses[def.id].sourceCombatantId;
+    events.push({ type: 'StatusDetonated', round, combatantId: holderId, sourceCombatantId, statusId: def.id, amount: bonus });
+    const rm = removeStatus(working, round, holderId, def.id, 'consumed');
     working = rm.state;
     events.push(...rm.events);
   }
-
-  return { state: working, bonusDamage, events };
+  return { state: working, bonusDamage, sourceCombatantId, events };
 }
 
 /**

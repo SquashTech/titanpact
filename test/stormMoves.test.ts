@@ -101,14 +101,6 @@ test('storm: the four priority-bracket moves are the ones the table marks, and n
   assert.strictEqual(moves.electricBurst.conditionalPriority?.bonus, 1);
 });
 
-test('storm: every damage move in the slate carries Conduct detonation for free — the type-keyed hook, not an authored field', () => {
-  const detonators = statuses.Conduct.triggerTypes ?? [];
-  assert.ok(detonators.includes('Arcane'));
-  const damage = Object.values(moves).filter((m) => inLegacySlate('Storm', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && !m.tags?.includes('arrow') && m.kind === 'damage');
-  assert.strictEqual(damage.length, 16); // Ionize deals damage since 2026-09-29
-  assert.strictEqual(damage.some((m) => firstStatusApplication(m)?.statusId === 'Conduct' && m.id === 'thunderbolt'), true);
-});
-
 // --- Random targeting ---
 
 test('storm: Rising Static gives both allies a Charge back on every spent move and marks ONE enemy — no Speed', () => {
@@ -128,7 +120,7 @@ test('storm: Rising Static gives both allies a Charge back on every spent move a
   assert.deepStrictEqual(next.combatants.a2.chargesSpent, { stormArrow: 2, pinningShot: 0 });
   assert.strictEqual(events.filter((e) => e.type === 'ChargeRestored').length, 3, 'one event a move');
   assert.ok(['a1', 'a2'].every((id) => !next.combatants[id].statModifiers.speed), 'no Speed any more');
-  const marked = ['b1', 'b2'].filter((id) => hasStatus(next.combatants[id], 'Conduct'));
+  const marked = ['b1', 'b2'].filter((id) => hasStatus(next.combatants[id], 'Rune'));
   assert.strictEqual(marked.length, 1, 'exactly one enemy is marked');
 });
 
@@ -136,7 +128,7 @@ test('storm: random targeting is SEEDED — the same seed marks the same enemy, 
   const run = (seed: number) => {
     const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'risingStatic', declaredTarget: null }];
     const { state } = resolveRound(withDeepPools(stormFixture(seed)), actions, config);
-    return ['b1', 'b2'].find((id) => hasStatus(state.combatants[id], 'Conduct'));
+    return ['b1', 'b2'].find((id) => hasStatus(state.combatants[id], 'Rune'));
   };
   assert.strictEqual(run(401), run(401));
   const spread = [401, 402, 403, 404, 405, 406, 407, 408].map(run);
@@ -156,7 +148,7 @@ test('storm: a NON-random move draws no targeting RNG at all — every fight aut
 
 test('storm: Electric Burst jumps a bracket against a marked target, and stays in bracket 0 against a clean one', () => {
   const clean = withDeepPools(stormFixture(420));
-  const marked = afflict(clean, 'b1', 'Conduct');
+  const marked = afflict(clean, 'b1', 'Rune');
   const action: Action = { kind: 'move', combatantId: 'a1', moveId: 'electricBurst', declaredTarget: 'b1' };
 
   const bracketOf = (state: CombatState) => {
@@ -172,7 +164,7 @@ test('storm: Electric Burst jumps a bracket against a marked target, and stays i
 test('storm: conditional priority reads the board as the round is ORDERED — a mark planted this same round is too late', () => {
   const state = outspeeds(withDeepPools(stormFixture(421)), 'a2');
   const actions: Action[] = [
-    { kind: 'move', combatantId: 'a2', moveId: 'stormLash', declaredTarget: 'b1' }, // plants Conduct, resolves first
+    { kind: 'move', combatantId: 'a2', moveId: 'stormLash', declaredTarget: 'b1' }, // plants Rune, resolves first
     { kind: 'move', combatantId: 'a1', moveId: 'electricBurst', declaredTarget: 'b1' },
   ];
   const { ordered } = orderActions(state, heroes, actions, moves, state.rngState, fieldEffects);
@@ -184,17 +176,17 @@ test('storm: conditional priority reads the board as the round is ORDERED — a 
 
 // --- Conditional mana cost ---
 
-test('storm: Overcharge is free only while BOTH enemies carry Conduct — one mark is not enough', () => {
+test('storm: Overcharge is free only while BOTH enemies carry Rune — one mark is not enough', () => {
   const base = withDeepPools(stormFixture(430));
   assert.strictEqual(resolveManaCost(base, 'a1', moves.overcharge), moves.overcharge.manaCost);
-  const one = afflict(base, 'b1', 'Conduct');
+  const one = afflict(base, 'b1', 'Rune');
   assert.strictEqual(resolveManaCost(one, 'a1', moves.overcharge), moves.overcharge.manaCost);
-  const both = afflict(one, 'b2', 'Conduct');
+  const both = afflict(one, 'b2', 'Rune');
   assert.strictEqual(resolveManaCost(both, 'a1', moves.overcharge), 0);
 });
 
 test('storm: the conditional price is what the engine actually CHARGES, not just what the view prints', () => {
-  const state = afflict(afflict(withDeepPools(stormFixture(431)), 'b1', 'Conduct'), 'b2', 'Conduct');
+  const state = afflict(afflict(withDeepPools(stormFixture(431)), 'b1', 'Rune'), 'b2', 'Rune');
   const actions: Action[] = [{ kind: 'move', combatantId: 'a2', moveId: 'overcharge', declaredTarget: 'b1' }];
   const { events } = resolveRound(state, actions, config);
 
@@ -204,9 +196,9 @@ test('storm: the conditional price is what the engine actually CHARGES, not just
 });
 
 test('storm: conditional cost reads the LIVE board, so a mark planted earlier this round already pays for it', () => {
-  const state = outspeeds(afflict(withDeepPools(stormFixture(432)), 'b2', 'Conduct'), 'a1');
+  const state = outspeeds(afflict(withDeepPools(stormFixture(432)), 'b2', 'Rune'), 'a1');
   const actions: Action[] = [
-    { kind: 'move', combatantId: 'a1', moveId: 'ionize', declaredTarget: null }, // spread Conduct, resolves first
+    { kind: 'move', combatantId: 'a1', moveId: 'ionize', declaredTarget: null }, // spread Rune, resolves first
     { kind: 'move', combatantId: 'a2', moveId: 'overcharge', declaredTarget: 'b1' },
   ];
   const { events } = resolveRound(state, actions, config);
@@ -261,30 +253,25 @@ test('storm: a pivot with no declared replacement still delivers its buff, and s
 
 // --- Riders ---
 
-test('storm: Jolt\'s Conduct is chance-gated but its damage is not — no accuracy stat', () => {
+test('storm: Jolt\'s Rune is chance-gated but its damage is not — no accuracy stat', () => {
   const state = withDeepPools(stormFixture(450));
   const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'jolt', declaredTarget: 'b1' }];
   let sawMark = 0;
   for (let seed = 0; seed < 20; seed++) {
     const { state: next, events } = resolveRound({ ...state, rngState: stormFixture(450 + seed).rngState }, actions, config);
     assert.ok(events.some((e) => e.type === 'DamageDealt' && e.moveId === 'jolt'), 'a chance rider suppressed the damage');
-    if (hasStatus(next.combatants.b1, 'Conduct')) sawMark++;
+    if (hasStatus(next.combatants.b1, 'Rune')) sawMark++;
   }
   assert.ok(sawMark > 0 && sawMark < 20, `a 20% rider landed ${sawMark}/20 times — it is not actually gated`);
 });
 
-test('storm: Storm Lash plants a mark on a clean target and detonates one it finds, without authoring the detonation', () => {
+test('storm: Storm Lash writes a Rune, and a hit never sets one off', () => {
   const clean = withDeepPools(stormFixture(451));
   const actions: Action[] = [{ kind: 'move', combatantId: 'a2', moveId: 'stormLash', declaredTarget: 'b1' }];
-
   const plain = resolveRound(clean, actions, config);
-  assert.ok(hasStatus(plain.state.combatants.b1, 'Conduct'), 'the mark was not planted');
-  assert.strictEqual(plain.events.some((e) => e.type === 'StatusDetonated'), false);
-
-  const marked = resolveRound(afflict(clean, 'b1', 'Conduct'), actions, config);
-  assert.ok(marked.events.some((e) => e.type === 'StatusDetonated'));
-  // Detonated, then re-planted by the same move's own rider.
-  assert.ok(hasStatus(marked.state.combatants.b1, 'Conduct'));
+  assert.ok(hasStatus(plain.state.combatants.b1, 'Rune'), 'the mark was not written');
+  const marked = resolveRound(afflict(clean, 'b1', 'Rune'), actions, config);
+  assert.strictEqual(marked.events.some((e) => e.type === 'StatusDetonated'), false, 'only its holder spending Mana sets it off');
 });
 
 test('storm: Storm Surge buffs both allies and nobody else', () => {
@@ -341,9 +328,9 @@ test('storm: every Storm hero attacks off its better stat — the "no trap pick"
   }
 });
 
-test('storm: every hero that can be offered Overcharge can also reach Conduct — the discount and its condition ship together', () => {
+test('storm: every hero that can be offered Overcharge can also reach Rune — the discount and its condition ship together', () => {
   const { progressionTable } = require('../src/data/progression') as typeof import('../src/data/progression');
-  const marks = (moveId: string) => firstStatusApplication(moves[moveId])?.statusId === 'Conduct';
+  const marks = (moveId: string) => firstStatusApplication(moves[moveId])?.statusId === 'Rune';
   for (const [heroId, hero] of Object.entries(heroes)) {
     const reachable = [...hero.moveIds, ...(progressionTable.moveTiers[heroId] ?? [])];
     // Status-gated costs only; requiresPartnerType (Beast) keys off a partner's TYPE, which no movepool can reach.
@@ -355,6 +342,6 @@ test('storm: every hero that can be offered Overcharge can also reach Conduct �
     if (conditional.length === 0) continue;
     const pool = hero.baseStats.manaPool;
     if (conditional.every((id) => moves[id].manaCost <= pool)) continue; // affordable outright, no pairing needed
-    assert.ok(reachable.some(marks), `${heroId} can only afford ${conditional[0]} at its conditional price but can never apply Conduct`);
+    assert.ok(reachable.some(marks), `${heroId} can only afford ${conditional[0]} at its conditional price but can never apply Rune`);
   }
 });

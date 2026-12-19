@@ -1,6 +1,7 @@
 # Element verbs: goals, statuses and fields
 
-**Status: PROPOSED (2026-12-18).** Nothing here is built. It is the "next design pass" that
+**Status: DECIDED; phase 1, the marks, BUILT (2026-12-19, per user direction, §7a).** Fields, copy and
+measurement (§7, phases 2–4) wait. It is the "next design pass" that
 `docs/campaign.md` §4 names: each element's identity written down as the verbs its kits carry, then
 the statuses and fields re-cut to match. Decisions go in §6 with a date and "per user direction".
 
@@ -52,14 +53,14 @@ a Nature move Poisons. The rule binds moves and innates, not heroes.
 | **Fire** | Pressure. Hurt now, then hit harder while it burns. | **Burn**: 15 → 8 → 4% and out | Force, ATK ▲ | **Scorched Land** (kept) |
 | **Water** | Control. Slow them, outlast them. | **Freeze**: Speed halved, cleared by switching | Shield, heals | **Downpour** (reworked, §5) |
 | **Nature** | Growth and rot. Heal your side slowly, kill theirs slowly. | **Poison**: rises each round (§3b) | Renew | **Verdant Earth** (kept) |
-| **Arcane** | Mana. Cast the most, and starve them of theirs. | **Mana Burn**: loses Mana each round (§3b) | Mana, INT ▲ SPD ▲ | **Magical Surge** (kept) |
+| **Arcane** | Mana. Cast the most, and make theirs cost them. | **Rune**: goes off when it spends Mana (§3b) | Mana, INT ▲ SPD ▲ | **Magical Surge** (kept) |
 | **Spirit** | Tempo. Own the turn order. | **Haunt**: acts last (§3b) | INT ▼ WIS ▼, Haunt readers | **Stasis Field** (kept) |
 | **Steel** | Armour and grind. Guard the partner, strip the enemy's buffs. | **Sunder** (new, §4) | Shield, Provoke, ATK ▲ DEF ▲ | **Cold Iron** (new, §5) |
 | **Light** | Mend and dazzle. Keep the team up, steal enemy turns. | **Daze**: can't attack this round | heals, Grace | **Sanctuary** (kept) |
 | **Shadow** | Ambush and bleed. Strike from cover, leave wounds that won't close. | **Bleed**: 6% a round | Ambush, ATK ▼ DEF ▼ | **Blood Moon** (moved from Nature) |
 
 **The three damage-over-time marks differ in shape**, so the player learns the shape along with the
-element: Burn is front-loaded (Fire), Poison is delayed (Nature) and Bleed is steady (Shadow).
+element: Burn is front-loaded (Fire), Poison rises (Nature) and Bleed is steady (Shadow).
 
 **Renew is Nature's tool, not its mark.** It is the growth half of Nature's goal and Sprig's whole
 kit. Light and Water heal directly instead; their two Renew moves each would turn into direct heals.
@@ -75,20 +76,22 @@ already doubles everyone's MP Regen.
 
 **Arcane's mark is the Rune** (decided 2026-12-19, per user direction, over Mana Burn, Tithe and
 Backlash). The user didn't want a mark that takes Mana away; a Rune pays off a foe *using* it.
-- **The Rune tag:** some Arcane moves carry it, as Slice and Arrow are tags. A Rune move hits as
-  usual and **writes a Rune on the foe**.
-- **The Rune:** "The next time it spends Mana, the Rune goes off." It goes off as a hit of the
-  writing move's power, at the writer's Intelligence when it was written.
+- **Rune moves:** Arcane moves with a Rune rider. A Rune move hits as usual and **writes a Rune on
+  the foe**. There is no Rune tag (built 2026-12-19): a rider says it already.
+- **The Rune:** "The next time it spends Mana, the Rune goes off for 15% of its max HP." As built it
+  takes Conduct's figure, not the writing move's power: one number the player can read off the badge,
+  with no snapshot of the writer to carry. It goes off after the cast lands, as a hit (a Shield takes
+  it), and names its writer for the passives that read it (Live Wire). An item's free payoff spends no
+  Mana and never sets it off.
 - **The anchor:** Magic: The Gathering's punisher cards (Pain's Reward, Manabarbs) and Pokémon's
   Destiny Bond read as a trap. The foe sees the Rune and chooses whether to cast into it.
 - **Why it fits:** Mana is the game's main balance lever, so the element that turns Mana spent into a
   cost reads at once. Its counterplay is the decision it makes: cast through it, Rest, or switch.
-- **About a third of Arcane** carries the tag. Arcane's seven Conduct moves are the first candidates;
-  the rest stay plain hits, Surge setters and ▲ moves.
+- **Arcane's seven Conduct moves** write it now; the rest stay plain hits, Surge setters and ▲ moves.
 
 **Drafted with the decision, flagged** (the design named no value for these; each follows a
 precedent and is the designer's to move):
-- **If the foe never casts**, the Rune fades unfired at the end of next round, Haunt's draft
+- **If the foe never casts**, the Rune fades unfired at the end of next round, Haunt's
   duration. Resting it off costs a turn, so it still pays.
 - **One Rune a foe.** A new one replaces the old; Runes never stack.
 - **Switching clears it**, as Haunt and Conduct.
@@ -110,12 +113,12 @@ the turn order**, beside its field, Stasis Field.
     priority".
   - **Spread setters:** Haunting both foes is a round in which your whole side moves first, a small
     Trick Room.
-- **Open, first pass:**
-  - **How long it lasts.** Landed mid-round on a foe that has already moved, it does nothing. The
-    draft is "until the end of next round", so every Haunt covers one whole round of turn order.
-  - **Under Stasis Field**, which reverses turn order: the draft is that a Haunted hero still moves
-    last.
-  - **Switching clears it**, as today.
+- **Decided with the five drafts (2026-12-19, per user direction):**
+  - **It lasts until the end of next round**, so every Haunt covers one whole round of turn order,
+    even landed on a foe that has already moved.
+  - **Under Stasis Field**, which reverses turn order, a Haunted hero still moves last.
+  - **Switching clears it**, as before.
+  - The splash to the partner and the pass on a knockout are gone.
 
 **Nature: Poison is reworked to rise.** Today Poison is a three-round timer that only counts while
 its holder is on the field, then bursts, and a second Poison raises the burst without resetting the
@@ -132,8 +135,8 @@ timer. It is the hardest status in the game to read.
 
 - **Each shape has its own answer**, which is the lesson: wait out a Burn, out-heal a Bleed, switch
   off a Poison.
-- **The numbers are a first pass:** a cap (say 20%) and whether a second Poison does anything are
-  open.
+- **Decided (2026-12-19, per user direction):** it caps at 20%, a second Poison does nothing while
+  one runs, and switching out cures it. The figures are first-pass dials.
 - **Sprig and the Poison innates** (Hollowbark, Morel, Sylva, Mordrax) keep working: they apply
   "Poison" and the new rule takes over.
 
@@ -278,6 +281,10 @@ the only field that touches damage.
   Backlash. Conduct is cut.
 - **2026-12-19, per user direction:** Downpour is "Burn can't take hold, and Freeze lasts through a
   switch" (§5); the rain damage option is dropped.
+- **2026-12-19, per user direction:** the five drafts stand: Bleed goes to Shadow; Sunder is
+  Steel's mark; Cold Iron is Steel's field; Poison rises 4 → 8 → 12% to a 20% cap and a second does
+  nothing; Haunt lasts until the end of next round and still moves last under Stasis Field.
+- **2026-12-19, per user direction:** build the marks (phase 1, §7a).
 - **2026-12-18, per user direction:** Quill wears the Scribe sprite (`art/heroes/apprentice/`), and
   Quill's attacks are Ink and Basic (§3c). Quillstroke is Ink at 45 power: 2× on every element
   lands about what the old 75 with STAB did.
@@ -290,6 +297,39 @@ the only field that touches damage.
    setters.
 3. **Copy:** How to Play's status and field pages, and each element's line on the type chart.
 4. **Measure:** the tutorial and first-dungeon sims for every starter, as a fault check only.
+
+## 7a. Phase 1 as built (2026-12-19)
+
+**Engine:** Conduct, `triggerTypes` and `setsOffStatus` are deleted. Four status verbs replace them:
+`detonatesOnManaSpent` (the Rune), `actsLast` (Haunt, a bracket under every move), `rising` (Poison)
+and `blocksRaises` (Sunder). Two verbs are dead and left in place: `spreadTriggerTypes` and
+`passesOnFaint`, Haunt's old rules. `conditionalManaCost.requiresAnyEnemyStatus` lost its one
+holder (Metallic Blade).
+
+**Data:** the §4 table, about 45 moves. Every Slice lands its element's mark half the time; Holy
+Slice's Daze went from 0.3 to 0.5 so a Light Slice is still a Burner move. Three items changed mark
+with their element (Umbral Orb Bleeds, Mesmer Pendulum Haunts, Wolf Fang Poisons), and Coolant
+Flask fills on its holder hurting itself, since no Steel move Burns its caster any more.
+
+**Innates re-authored:** Ferra Sunders on entry; Marrow reads Bleed; Tixwick's Slices Poison;
+Sorrow's Lament heals for half of what it deals a Haunted foe; Nimbus, Raiju, Skyshear and Tempest
+read the Rune. Poison innates (Morel, Sylva) apply plain Poison, and their "Poison N" text is gone.
+
+**Classes:** a Burner now lands any element's mark (`MARKS`, `run/evolutionClasses.ts`). Water,
+Light and Steel have no damage over time left, so their Burner paths would have had nothing to pay.
+Wyvern and Windshear became Hexers, and Kamaitachi a Blaster on Thrash, since Basic has no mark.
+
+**Flagged, the designer's to move:**
+- **The Rune is 15% of max HP**, not the writing move's power (§3b).
+- **Widow keeps Poison** beside Bleed (Black Widow Poison, Lethal Bite, Widowbite): Widow's
+  identity is both, and "innates bind" says keep. Shadow otherwise applies no Poison.
+- **Gash keeps Bleed** as Blood Moon's setter until phase 2 moves Blood Moon to Shadow.
+- **Malfunction, Perfect Creation and Crossed Path** stay random-status outliers.
+- **Renew on Water and Light signatures** (Lizard Rush, Sealskin Cloak, Daybreak, Antler Crown) is
+  left alone: signatures are one hero's.
+- **Marrow's Necrosis now overlaps Vex's Sanguine**: both read Bleed.
+- **Sunder's figures are first-pass:** the recoil shares (0.25 to 0.33) and Metallic Blade at 35 Mana,
+  Whirling Blades at 55, in place of the Conduct discounts.
 
 ## 8. Tensions
 

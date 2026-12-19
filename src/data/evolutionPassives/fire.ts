@@ -34,22 +34,22 @@ export const firePathPassives: Record<string, PassiveDefinition> = {
   hexfume: {
     id: 'hexfume',
     name: 'Hexfume',
-    description: 'Both foes gain Poison 10.',
+    description: 'Both foes are Poisoned.',
     reactive: {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
   // Brimstone's Rotflame: the fire feeds the rot Grim Harvest reaps.
   witchsBrew: {
     id: 'witchsBrew',
     name: "Witch's Brew",
-    description: 'When an enemy takes Burn damage, it gains Poison 5.',
+    description: 'When an enemy takes Burn damage, it is Poisoned.',
     reactive: {
       hook: 'StatusTicked',
       condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Burn', kind: 'damage' } },
-      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Poison', magnitude: 5, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Poison' },
     },
   },
   // Ashwing's Firebird.
@@ -109,13 +109,6 @@ export const firePathPassives: Record<string, PassiveDefinition> = {
       condition: { relativeTo: 'self' },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'LightForce', magnitude: 15 },
     },
-  },
-  // Cinder's Thunderblaze: Storm Lash plants the mark, and his fire sets it off.
-  stormfire: {
-    id: 'stormfire',
-    name: 'Stormfire',
-    description: "This hero's Fire attacks also set off Conduct.",
-    setsOffStatus: { statusId: 'Conduct', moveTypes: ['Fire'] },
   },
   // Crimson's Emberweave: every enemy fire feeds the weave Arc Pulse spends.
   spellfire: {

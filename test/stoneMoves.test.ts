@@ -174,7 +174,10 @@ test('stone: damage taken accumulates from every source, at the one choke point'
   const after = resolveRound(state, [{ kind: 'move', combatantId: 'b1', moveId: 'vineLash', declaredTarget: 'a1' }], config);
   const hit = after.events.find((e) => e.type === 'DamageDealt') as any;
   assert.ok(hit.amount > 0);
-  assert.strictEqual(after.state.combatants.a1.damageTakenSinceLastTurn, hit.amount);
+  // The hit and the Poison's round-end tick both count.
+  const lost = state.combatants.a1.currentHp - after.state.combatants.a1.currentHp;
+  assert.ok(lost > hit.amount);
+  assert.strictEqual(after.state.combatants.a1.damageTakenSinceLastTurn, lost);
 });
 
 test('stone: taking a turn resets the counter; being blocked does not', () => {
@@ -378,10 +381,6 @@ test('stone: the slate sets one field — Bedrock, off Dig In — and authors no
   // and reader (docs/status-ladders-and-fields.md §5).
   assert.strictEqual(stone.length, 22);
 
-  for (const def of Object.values(statuses)) {
-    assert.ok(!def.triggerTypes?.includes('Nature'), `${def.id} would detonate off every Stone damage move`);
-    assert.ok(!def.spreadTriggerTypes?.includes('Nature'), `${def.id} would spread every Stone single-target move`);
-  }
   assert.deepStrictEqual(stone.filter((m) => m.fieldEffectApplication).map((m) => [m.id, m.fieldEffectApplication]), [['digIn', 'bedrock']]);
 });
 

@@ -6,7 +6,7 @@
 import type { ItemTrigger, MoveDefinition, StatKey, TargetMode, TypeId } from '../engine/content';
 import type { EquipmentFamilyId, ItemTier } from '../run/equipment';
 import {
-  applies, burnsItself, finishingBlow, foeFalls, heals, hitsBothFoes, inflicts, landsHit, lowersFoe, raisesOwn, spendsMana, switchesIn, takesHit,
+  applies, finishingBlow, hurtsItself, foeFalls, heals, hitsBothFoes, inflicts, landsHit, lowersFoe, raisesOwn, spendsMana, switchesIn, takesHit,
 } from './itemTriggers';
 
 /** A hitting payoff's power for a count of 2, by tier; a row may name its own. */
@@ -40,9 +40,9 @@ const row = (type: TypeId, tier: ItemTier, itemId: string, name: string, kind: E
 const rider = (statusId: string, chance?: number) => ({ statusId, target: 'moveTarget' as const, ...(chance ? { chance } : {}) });
 const burn = (chance?: number) => ({ statusApplication: rider('Burn', chance) });
 const bleed = { statusApplication: rider('Bleed') };
-const conduct = { statusApplication: rider('Conduct') };
+const rune = { statusApplication: rider('Rune') };
 const daze = (chance?: number) => ({ statusApplication: rider('Daze', chance) });
-const poison = { statusApplication: { statusId: 'Poison', magnitude: 10, duration: 3, target: 'moveTarget' as const } };
+const poison = { statusApplication: { statusId: 'Poison', target: 'moveTarget' as const } };
 const down = (stat: StatKey, stages = 1) => ({ statDeltas: [{ stat, stages: -stages }] });
 const power = (basePower: number) => ({ basePower });
 const shield = (magnitude: number) => ({ kind: 'buff' as const, statusApplication: { statusId: 'Shield', magnitude, target: 'moveTarget' as const } });
@@ -70,9 +70,9 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   }),
   row('Water', L, 'wintersCrown', "Winter's Crown", 'crest', inflicts('Freeze', 1), 'Absolute', 'singleEnemy'),
   // --- Storm ---
-  row('Arcane', E, 'sparkWand', 'Spark Wand', 'wand', inflicts('Conduct', 1), 'Static Snap', 'singleEnemy'),
+  row('Arcane', E, 'sparkWand', 'Spark Wand', 'wand', inflicts('Rune', 1), 'Static Snap', 'singleEnemy'),
   row('Arcane', E, 'galeBoots', 'Gale Boots', 'boots', switchesIn(1), 'Tailwind', 'singleAlly', raise('speed')),
-  row('Arcane', M, 'thunderSpear', 'Thunder Spear', 'spear', landsHit('physical', 2), 'Bolt Thrust', 'singleEnemy', conduct),
+  row('Arcane', M, 'thunderSpear', 'Thunder Spear', 'spear', landsHit('physical', 2), 'Bolt Thrust', 'singleEnemy', rune),
   row('Arcane', L, 'skyHammer', 'Sky Hammer', 'greataxe', landsHit('physical', 3), 'Skybreaker', 'singleEnemy', power(120)),
   // --- Stone ---
   row('Nature', E, 'pebbleSling', 'Pebble Sling', 'bow', hitsBothFoes(1), 'Rockslide', 'bothEnemies', power(40)),
@@ -80,7 +80,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Nature', M, 'quarryMaul', 'Quarry Maul', 'greataxe', takesHit(2), 'Rebound', 'singleEnemy'),
   row('Nature', L, 'mountainHeart', 'Mountain Heart', 'ring', raisesOwn('defense', 2), "Mountain's Heart", 'bothAllies', shield(60)),
   // --- Nature ---
-  row('Nature', E, 'thornwhip', 'Thornwhip', 'spear', inflicts('Poison', 2), 'Thornlash', 'singleEnemy', poison),
+  row('Nature', E, 'thornwhip', 'Thornwhip', 'spear', inflicts('Poison', 1), 'Thornlash', 'singleEnemy', poison),
   row('Nature', E, 'seedPouch', 'Seed Pouch', 'ring', applies(['Renew'], 2), 'Bloom', 'singleAlly', heal(40)),
   row('Nature', M, 'verdantStaff', 'Verdant Staff', 'staff', heals(2), 'Verdant Lash', 'singleEnemy'),
   row('Nature', L, 'worldroot', 'Worldroot', 'ring', applies(['Renew'], 3), 'Worldroot', 'bothAllies', { ...renewBoth, fieldEffectApplication: 'verdantEarth' }),
@@ -91,7 +91,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   // --- Shadow ---
   row('Shadow', E, 'nightKnife', 'Night Knife', 'dagger', inflicts('Bleed', 1), 'Cutthroat', 'singleEnemy'),
   row('Shadow', E, 'hexDoll', 'Hex Doll', 'ring', lowersFoe(2), 'Hex', 'singleEnemy', hex('defense', 2)),
-  row('Shadow', M, 'umbralOrb', 'Umbral Orb', 'orb', landsHit('magical', 2), 'Umbral Beam', 'singleEnemy', poison),
+  row('Shadow', M, 'umbralOrb', 'Umbral Orb', 'orb', landsHit('magical', 2), 'Umbral Beam', 'singleEnemy', bleed),
   row('Shadow', L, 'eclipseBlade', 'Eclipse Blade', 'sword', finishingBlow(1), 'Eclipse', 'singleEnemy'),
   // --- Arcane ---
   row('Arcane', E, 'manaPrism', 'Mana Prism', 'orb', spendsMana(50), 'Arcane Bolt', 'singleEnemy'),
@@ -99,7 +99,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Arcane', L, 'archonsStaff', "Archon's Staff", 'staff', spendsMana(100), 'Archon Blast', 'singleEnemy', power(120)),
   // --- Mind ---
   row('Spirit', E, 'focusRing', 'Focus Ring', 'wand', lowersFoe(2, 'wisdom'), 'Psyshock', 'singleEnemy'),
-  row('Spirit', E, 'mesmerPendulum', 'Mesmer Pendulum', 'ring', lowersFoe(1), 'Mesmerise', 'singleEnemy', { kind: 'buff', ...daze() }),
+  row('Spirit', E, 'mesmerPendulum', 'Mesmer Pendulum', 'ring', lowersFoe(1), 'Mesmerise', 'singleEnemy', { kind: 'buff', statusApplication: rider('Haunt') }),
   row('Spirit', M, 'psiBlade', 'Psi Blade', 'sword', landsHit('physical', 2), 'Mind Cleave', 'singleEnemy', down('wisdom')),
   row('Spirit', L, 'crownOfThought', 'Crown of Thought', 'crest', landsHit('magical', 3), 'Psychokinesis', 'singleEnemy', power(120)),
   // --- Spirit ---
@@ -114,11 +114,11 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Steel', L, 'juggernautPlate', 'Juggernaut Plate', 'plate', raisesOwn('defense', 2), 'Juggernaut', 'self', raise('attack', 2)),
   // --- Mech ---
   row('Steel', E, 'cogWrench', 'Cog Wrench', 'sword', hitsBothFoes(1), 'Cog Spin', 'bothEnemies', power(40)),
-  row('Steel', E, 'coolantFlask', 'Coolant Flask', 'ring', burnsItself(1), 'Coolant', 'self', { ...heal(30), cleanses: true }),
-  row('Steel', M, 'teslaCoil', 'Tesla Coil', 'orb', inflicts('Conduct', 1), 'Overload', 'singleEnemy'),
+  row('Steel', E, 'coolantFlask', 'Coolant Flask', 'ring', hurtsItself(1), 'Coolant', 'self', { ...heal(30), cleanses: true }),
+  row('Steel', M, 'teslaCoil', 'Tesla Coil', 'orb', inflicts('Sunder', 1), 'Overload', 'singleEnemy'),
   row('Steel', L, 'railCannon', 'Rail Cannon', 'bow', spendsMana(80), 'Railgun', 'singleEnemy', power(120)),
   // --- Beast ---
-  row('Nature', E, 'wolfFang', 'Wolf Fang', 'dagger', landsHit('physical', 2), 'Fang', 'singleEnemy', bleed),
+  row('Nature', E, 'wolfFang', 'Wolf Fang', 'dagger', landsHit('physical', 2), 'Fang', 'singleEnemy', poison),
   row('Nature', E, 'warDrum', 'War Drum', 'crest', raisesOwn('attack', 1), 'War Beat', 'singleAlly', raise('attack')),
   row('Nature', M, 'huntersBow', "Hunter's Bow", 'bow', inflicts('Bleed', 1), 'Piercing Shot', 'singleEnemy'),
   row('Nature', L, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', finishingBlow(1), 'Blood Moon Rite', 'self', { ...heal(50), fieldEffectApplication: 'bloodMoon' }),

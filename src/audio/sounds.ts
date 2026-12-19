@@ -869,7 +869,7 @@ export const sounds: Record<SfxId, SoundSpec> = {
     ],
   },
 
-  /** Conduct going off: a pop and a quick flurry of blocks. */
+  /** A Rune going off: a pop and a quick flurry of blocks. */
   detonate: {
     gain: 0.64,
     jitter: 0.05,

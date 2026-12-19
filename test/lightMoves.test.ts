@@ -318,11 +318,11 @@ test('light: every hero that can be offered Smite can also reach the field effec
 
 // --- Vigil: a Shield and a Renew on one card, each half off its own stat (docs/shield.md §3.5) ---
 
-test('light: Vigil shields one ally off the caster\'s Defense and Renews it as authored', () => {
+test('light: Vigil heals one ally and shields it off the caster\'s Defense', () => {
   const state = withDeepPools(lightFixture(1260));
-  const [shieldApp, renewApp] = statusApplicationsOf(moves.vigil);
+  const [shieldApp] = statusApplicationsOf(moves.vigil);
   assert.strictEqual(shieldApp.statusId, 'Shield');
-  assert.strictEqual(renewApp.statusId, 'Renew');
+  assert.strictEqual(moves.vigil.kind, 'heal');
   assert.strictEqual(moves.vigil.tier, 'early');
   assert.strictEqual(moves.vigil.target, 'singleAlly');
 
@@ -331,10 +331,7 @@ test('light: Vigil shields one ally off the caster\'s Defense and Renews it as a
   const { state: next, events } = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'vigil', declaredTarget: 'a2' }], config);
 
   assert.strictEqual(statusMagnitude(next.combatants.a2, 'Shield'), expectedShield);
-  assert.ok(
-    events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Renew' && e.combatantId === 'a2' && e.duration === 3 && e.magnitude === undefined),
-    'the Renew landed as an ordinary three rounds — no Wisdom scaling'
-  );
+  assert.ok(!events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Renew'), 'a direct heal, no Renew');
   assert.strictEqual(statusMagnitude(next.combatants.a1, 'Shield'), 0, 'single ally');
 });
 

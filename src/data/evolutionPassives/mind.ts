@@ -46,11 +46,11 @@ export const mindPathPassives: Record<string, PassiveDefinition> = {
   stingingCells: {
     id: 'stingingCells',
     name: 'Stinging Cells',
-    description: 'Both foes gain Poison 5.',
+    description: 'Both foes are Poisoned.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', magnitude: 5, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
   moonglow: {
@@ -109,10 +109,10 @@ export const mindPathPassives: Record<string, PassiveDefinition> = {
   clockworkMind: {
     id: 'clockworkMind',
     name: 'Clockwork Mind',
-    description: 'When this hero sets off Conduct, it gains ATK ▲ and DEF ▲.',
+    description: "When this hero's Rune goes off, it gains ATK ▲ and DEF ▲.",
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'statDelta', target: 'self', stat: ['attack', 'defense'], stages: 1 },
     },
   },

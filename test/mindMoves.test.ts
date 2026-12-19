@@ -233,8 +233,7 @@ test('mind: buffing the caster Wisdom actually makes Mind Shatter hit harder', (
 
 // --- Mind is one of Haunt's spreadTriggerTypes ---
 
-test('mind: every single-target Mind damage move carries the Haunt spread for free', () => {
-  assert.deepStrictEqual(statuses.Haunt.spreadTriggerTypes, ['Spirit']);
+test('mind: ten single-target Mind damage moves, and two Haunts', () => {
   const singleTargetMindDamage = Object.values(moves).filter(
     (m) => inLegacySlate('Mind', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && m.kind === 'damage' && m.target === 'singleEnemy'
   );
@@ -242,14 +241,7 @@ test('mind: every single-target Mind damage move carries the Haunt spread for fr
   const haunters = Object.values(moves).filter(
     (m) => inLegacySlate('Mind', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Haunt'
   );
-  assert.deepStrictEqual(haunters.map((m) => m.id), ['wickedFear']);
-});
-
-test('mind: Cerebral Shock plants a mark no Mind move can cash in', () => {
-  // Intended: Mind sets Conduct, a Storm, Iron or Mech partner detonates it.
-  assert.strictEqual(firstStatusApplication(moves.cerebralShock)?.statusId, 'Conduct');
-  assert.deepStrictEqual(statuses.Conduct.triggerTypes, ['Arcane', 'Steel']);
-  assert.strictEqual((statuses.Conduct.triggerTypes as readonly string[]).includes('Spirit'), false);
+  assert.deepStrictEqual(haunters.map((m) => m.id).sort(), ['cerebralShock', 'wickedFear']);
 });
 
 // --- Distribution ---

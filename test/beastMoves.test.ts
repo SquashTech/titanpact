@@ -78,17 +78,15 @@ function damageOf(events: readonly { type: string }[]) {
 
 // --- statusApplication as a list ---
 
-test('beast: Toxic Fangs lands BOTH of its statuses in one cast', () => {
+test('beast: Toxic Fangs Poisons, and the Poison has risen by the round end', () => {
   const state = withDeepPools(beastFixture(700, 'cinderKnight'));
   const { state: after } = resolveRound(
     state,
     [{ kind: 'move', combatantId: 'a1', moveId: 'toxicFangs', declaredTarget: 'b1' }],
     config
   );
-  assert.ok(hasStatus(after.combatants.b1, 'Bleed'), 'the Bleed half landed');
-  assert.ok(hasStatus(after.combatants.b1, 'Poison'), 'and so did the Poison half');
-  // Poison does not decay, so the authored 10 survives the end-of-round tick.
-  assert.strictEqual(statusMagnitude(after.combatants.b1, 'Poison'), 10);
+  assert.ok(!hasStatus(after.combatants.b1, 'Bleed'), 'Bleed is Shadow\'s now');
+  assert.strictEqual(statusMagnitude(after.combatants.b1, 'Poison'), 8);
 });
 
 test('beast: a rider LIST draws no more RNG than a single rider — the determinism rule the field was widened under', () => {
@@ -242,24 +240,6 @@ test('beast: Apex Predator on a lowered Attack climbs ▲▲ from where it is, n
 
 // --- Bleed as a currency ---
 
-test('beast: Maul and Eviscerate double against a Bleeding target and never spend the mark', () => {
-  for (const moveId of ['maul', 'eviscerate']) {
-    const clean = withDeepPools(beastFixture(730, 'cinderKnight'));
-    const bleeding = withStatus(clean, 'b1', 'Bleed');
-
-    const bare = damageOf(
-      resolveRound(clean, [{ kind: 'move', combatantId: 'a1', moveId, declaredTarget: 'b1' }], config).events
-    );
-    const cashed = resolveRound(bleeding, [{ kind: 'move', combatantId: 'a1', moveId, declaredTarget: 'b1' }], config);
-    const boosted = damageOf(cashed.events);
-    assert.ok(bare && boosted);
-    assert.strictEqual(bare.basePowerMultiplier, 1, `${moveId} pays nothing on a clean target`);
-    assert.strictEqual(boosted.basePowerMultiplier, 2, `${moveId} doubles on a Bleeding one`);
-    assert.ok(hasStatus(cashed.state.combatants.b1, 'Bleed'), `${moveId} must not consume the mark`);
-    assert.strictEqual(moves[moveId].conditionalPower?.consumesStatus, undefined);
-  }
-});
-
 test('beast: Rampage bills a quarter of the damage it actually dealt back to its own caster', () => {
   const state = withDeepPools(beastFixture(731, 'cinderKnight'));
   const { state: after, events } = resolveRound(
@@ -285,17 +265,14 @@ test('beast: the slate is fifteen moves plus the four 2026-09-15 additions, Prim
   }
 });
 
-test('beast: seven rows plant Bleed, two cash it, and one move applies two statuses at once', () => {
+test('beast: only Gash plants Bleed, for Blood Moon, and nothing cashes it', () => {
   const beast = Object.values(moves).filter((m) => inLegacySlate('Beast', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   const planters = beast.filter((m) => statusApplicationsOf(m).some((a) => a.statusId === 'Bleed'));
-  assert.deepStrictEqual(planters.map((m) => m.id).sort(), ['bloodTrail', 'claw', 'gash', 'lacerate', 'primalRoar', 'rendingLeap', 'toxicFangs']);
+  assert.deepStrictEqual(planters.map((m) => m.id).sort(), ['gash']);
 
   const cashers = beast.filter((m) => m.conditionalPower?.requiresTargetStatus === 'Bleed');
-  assert.deepStrictEqual(cashers.map((m) => m.id).sort(), ['eviscerate', 'maul']);
-
-  const multi = beast.filter((m) => statusApplicationsOf(m).length > 1);
-  assert.deepStrictEqual(multi.map((m) => m.id), ['toxicFangs']);
-  assert.strictEqual(statusApplicationsOf(moves.toxicFangs).length, 2);
+  assert.deepStrictEqual(cashers.map((m) => m.id), []);
+  assert.deepStrictEqual(beast.filter((m) => statusApplicationsOf(m).length > 1).map((m) => m.id), []);
 });
 
 test('beast: three rows read the partner, and none of them reads anything else', () => {
@@ -316,18 +293,10 @@ test('beast: three rows read the partner, and none of them reads anything else',
   }
 });
 
-test('beast: no damage row carries a free type-keyed rider — Beast triggers nothing', () => {
-  for (const def of Object.values(statuses)) {
-    assert.ok(!(def.triggerTypes ?? []).includes('Basic'), `${def.id} would fire off every Beast damage move`);
-    assert.ok(!(def.spreadTriggerTypes ?? []).includes('Basic'), `${def.id} would spread off every Beast damage move`);
-  }
-});
-
 test('beast: only positive bracket rows, two magical rows, one field (Blood Moon), and no heal, cleanse or debuff', () => {
   const beast = Object.values(moves).filter((m) => inLegacySlate('Beast', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
-  assert.deepStrictEqual(beast.filter((m) => m.priority !== 0).map((m) => m.id).sort(), ['pounce', 'rendingLeap']);
+  assert.deepStrictEqual(beast.filter((m) => m.priority !== 0).map((m) => m.id).sort(), ['bloodTrail', 'pounce', 'rendingLeap']);
   for (const move of beast) assert.ok(move.priority >= 0, `${move.id} swings slow — the type buys speed, never trades it`);
-  assert.ok(moves.bloodTrail.conditionalPriority && moves.bloodTrail.conditionalPriority.bonus > 0, 'Blood Trail buys speed against a bleeding foe');
 
   // Two since 2026-09-29 (per user direction): Primal Roar gives an Intelligence Beast (Coil) an early hand of its own type.
   assert.deepStrictEqual(beast.filter((m) => m.category === 'magical').map((m) => m.id).sort(), ['animalSpirit', 'primalRoar']);

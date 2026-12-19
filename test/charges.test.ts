@@ -140,12 +140,12 @@ test('charges: Retrieve — an Arrow that knocks a foe out gets its Charge back;
 
 test('charges: Retrieve never gives back a Charge for a move that is not an Arrow', () => {
   let state = squall(12, 'retrieve');
-  state = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, chargesSpent: { shieldBash: 1 } } } };
+  state = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, chargesSpent: { wallStrike: 1 } } } };
   state = setHp(state, 'b2', 1);
-  const kill = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'shieldBash', declaredTarget: 'b2' } as Action], config);
+  const kill = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'wallStrike', declaredTarget: 'b2' } as Action], config);
   assert.ok(kill.state.combatants.b2.fainted);
   assert.ok(!kill.events.some((e) => e.type === 'ChargeRestored'));
-  assert.strictEqual(chargesLeft(kill.state.combatants.a1, moves.shieldBash), 0);
+  assert.strictEqual(chargesLeft(kill.state.combatants.a1, moves.wallStrike), moves.wallStrike.chargesPerFight! - 2);
 });
 
 test('charges: Retrieve+ — Restock refills every Arrow on a Rest', () => {

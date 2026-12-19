@@ -860,13 +860,13 @@ export function buildBeats(
         const absorbed = e.absorbed ?? 0;
         const through = e.amount - absorbed;
         // Its own tap, never a rider on the hit that set it off: the detonation is the payoff the
-        // Conduct was planted for. A KO it causes is held on it, as on a blow.
+        // Rune was written for. A KO it causes is held on it, as on a blow.
         push(
           faintEvent ? [...applied, faintEvent] : applied,
           absorbed > 0
             ? `${targetName}'s ${e.statusId} detonates for ${e.amount} — the Shield takes ${absorbed}!`
             : `${targetName}'s ${e.statusId} detonates for ${e.amount} damage!`,
-          [{ combatantId: e.combatantId, text: absorbed > 0 && through > 0 ? `-${absorbed} · -${through}` : `-${e.amount}`, className: 'popup-conduct', glyph: 'Conduct' }],
+          [{ combatantId: e.combatantId, text: absorbed > 0 && through > 0 ? `-${absorbed} · -${through}` : `-${e.amount}`, className: 'popup-rune', glyph: 'Rune' }],
           {
             bannerLead: `${targetName}'s ${e.statusId} detonates`,
             bannerFocus: `${e.amount} damage`,
@@ -1384,9 +1384,18 @@ export function buildBeats(
         break;
       }
 
-      // Unshakeable: a drop that never lands, named by the passive that refused it.
+      // A raise Sunder refuses, or a drop Unshakeable does.
       case 'StatRefused': {
-        const label = passives[e.passiveId]?.name ?? e.passiveId;
+        if (e.statusId) {
+          push([e], `${name(e.combatantId)} is Sundered: its ${statLabel(e.stat)} can't rise!`, [{ combatantId: e.combatantId, text: 'Sundered', className: 'popup-status' }], {
+            bannerLead: `Sunder · ${name(e.combatantId)}`,
+            bannerFocus: `${statLabel(e.stat)} held`,
+            bannerFocusKind: 'debuff',
+          });
+          i++;
+          break;
+        }
+        const label = passives[e.passiveId ?? '']?.name ?? e.passiveId ?? '';
         push(
           [e],
           `${label}: ${name(e.combatantId)}'s ${statLabel(e.stat)} can't be lowered!`,

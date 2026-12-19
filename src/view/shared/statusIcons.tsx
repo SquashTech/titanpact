@@ -87,8 +87,10 @@ export const STATUS_PATHS: Record<string, ReactNode> = {
       d="M12 21.6 3.7 13.1a5.3 5.3 0 0 1 7.5-7.5l.8.8.8-.8a5.3 5.3 0 0 1 7.5 7.5ZM12 9.6 7.4 14.2l1.8 1.8L12 13.2l2.8 2.8 1.8-1.8Z"
     />
   ),
-  // Bare bolt; the Storm element carries a cloud so the two stay apart on one card.
-  Conduct: <path d="M13.8 1.8 5.6 13.4h4.8L8.8 22.6 18.4 10.2h-5.2Z" />,
+  // A diamond rune with an eye at its heart.
+  Rune: <path fillRule="evenodd" d="M12 1.5 21.5 12 12 22.5 2.5 12ZM12 6.2 6.9 12 12 17.8 17.1 12ZM12 9.6 14.2 12 12 14.4 9.8 12Z" />,
+  // A shield split by a crack.
+  Sunder: <path fillRule="evenodd" d="M12 1.8 20.5 5v6.2c0 5.6-3.6 9.6-8.5 11-4.9-1.4-8.5-5.4-8.5-11V5ZM12.9 4.6 9.6 11.4h2.8l-1.9 7.2 4.6-8.4h-2.8l2-5.6Z" />,
   // Trefoil (skull = Guardian, flask = Statuses header).
   Poison: (
     <>
@@ -205,7 +207,7 @@ export function StatusGlyph({ statusId, className }: { statusId: string; classNa
   );
 }
 
-/** Identity colour per status; Renew/Conduct match the --hp-high/--conduct tokens. */
+/** Identity colour per status; Renew/Rune match the --hp-high/--rune tokens. */
 const STATUS_COLOR: Record<string, string> = {
   Burn: '#e2683c',
   Bleed: '#c0392b',
@@ -215,7 +217,8 @@ const STATUS_COLOR: Record<string, string> = {
   IceShell: '#a9e4ec',
   Daze: '#c9a0f5',
   Renew: '#4caf6a',
-  Conduct: '#f5d90a',
+  Rune: '#5aa9ff',
+  Sunder: '#9aa7b8',
   Poison: '#8bc34a',
   Haunt: '#7a5fc4',
   Ambush: '#a8577a',
@@ -245,12 +248,6 @@ export function statusTint(statusId: string, alpha: number): string {
   return hexTint(statusColor(statusId), alpha);
 }
 
-/** Poison counts 3 -> 2 -> 1 -> detonate and never resets; the pip meter fills one more each round. */
-export function poisonTier(duration: number | undefined): 1 | 2 | 3 {
-  if (duration === undefined || duration >= 3) return 1;
-  if (duration === 2) return 2;
-  return 3;
-}
 
 const PIPELINE_LABELS: Record<StatusDefinition['pipeline'], string> = {
   dot: 'Damage over time',
@@ -276,14 +273,17 @@ export function statusClearText(def: StatusDefinition): string {
 }
 
 /**
- * The clock beside a badge: Poison's three pips fill toward detonation; a timed status (Burn,
- * Renew) shows one pip a round it has left, emptying as it runs down. Anything else draws nothing.
+ * The clock beside a badge: a rising status (Poison) fills a pip a step as it climbs; a timed or
+ * fixed-run status (Burn, Renew, Haunt, the Rune) shows a pip a round it has left. Anything else draws nothing.
  */
-export function StatusPips({ instance }: { instance: { statusId: string; duration?: number } }) {
-  const timed = statuses[instance.statusId]?.timed;
-  const total = instance.statusId === 'Poison' ? 3 : timed?.tickPercents.length;
+export function StatusPips({ instance }: { instance: { statusId: string; duration?: number; magnitude?: number } }) {
+  const def = statuses[instance.statusId];
+  const rising = def?.rising;
+  const total = rising ? Math.round(rising.capPercent / rising.stepPercent) : (def?.timed?.tickPercents.length ?? def?.fixedDuration);
   if (!total) return null;
-  const filled = instance.statusId === 'Poison' ? poisonTier(instance.duration) : Math.max(0, Math.min(total, instance.duration ?? total));
+  const filled = rising
+    ? Math.max(1, Math.min(total, Math.round((instance.magnitude ?? rising.stepPercent) / rising.stepPercent)))
+    : Math.max(0, Math.min(total, instance.duration ?? total));
   return (
     <span className="status-pips" style={{ color: statusColor(instance.statusId) }} aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (

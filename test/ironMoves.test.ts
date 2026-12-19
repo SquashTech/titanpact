@@ -1,4 +1,4 @@
-// Iron slate: conditionalManaCost.requiresAnyEnemyStatus, the permanent Attack ramp, Conduct detonation with zero planting. Hand-off findings: docs/authoring-moves.md §10.
+// Iron slate: conditionalManaCost.requiresAnyEnemyStatus, the permanent Attack ramp, Rune detonation with zero planting. Hand-off findings: docs/authoring-moves.md §10.
 
 import { firstStatusApplication } from '../src/engine/content';
 import { inLegacySlate } from './legacySlates';
@@ -62,93 +62,11 @@ function modifiersOf(state: CombatState, combatantId: string) {
   return (state.combatants[combatantId].statStages ?? {}) as Record<string, number>;
 }
 
-// --- conditionalManaCost.requiresAnyEnemyStatus ---
-
-test('iron: Metallic Blade is free while ANY enemy carries Conduct, and full price on a clean board', () => {
-  const state = withDeepPools(ironFixture(600));
-  const move = moves.metallicBlade;
-
-  assert.strictEqual(resolveManaCost(state, 'a1', move), 40, 'clean board pays the authored price');
-
-  // Marked foe is deliberately the one a1 is NOT obliged to hit.
-  const oneMarked = withStatus(state, 'b2', 'Conduct');
-  assert.strictEqual(resolveManaCost(oneMarked, 'a1', move), 0);
-
-  const bothMarked = withStatus(oneMarked, 'b1', 'Conduct');
-  assert.strictEqual(resolveManaCost(bothMarked, 'a1', move), 0);
-});
-
-test('iron: the two sides of conditionalManaCost are genuinely different — one mark frees Metallic Blade, not Overcharge', () => {
-  const state = withDeepPools(ironFixture(601));
-  const oneMarked = withStatus(state, 'b2', 'Conduct');
-
-  assert.strictEqual(resolveManaCost(oneMarked, 'a1', moves.metallicBlade), 0, 'any-side fires on one mark');
-  assert.strictEqual(
-    resolveManaCost(oneMarked, 'a1', moves.overcharge),
-    moves.overcharge.manaCost,
-    'all-side does not'
-  );
-});
-
-test('iron: a mark on the CASTER\'s own side never makes Metallic Blade free', () => {
-  const state = withDeepPools(ironFixture(602));
-  const allyMarked = withStatus(state, 'a2', 'Conduct');
-  assert.strictEqual(resolveManaCost(allyMarked, 'a1', moves.metallicBlade), 40);
-});
-
-test('iron: a wiped enemy side satisfies NEITHER side of conditionalManaCost', () => {
-  // The empty-side guard is what stops the `every` side answering true vacuously.
-  const base = withDeepPools(ironFixture(603));
-  const empty = {
-    ...base,
-    active: { ...base.active, B: [null, null] },
-  } as CombatState;
-
-  assert.strictEqual(resolveManaCost(empty, 'a1', moves.metallicBlade), 40);
-  assert.strictEqual(resolveManaCost(empty, 'a1', moves.overcharge), moves.overcharge.manaCost);
-});
-
-test('iron: the free cast actually spends 0 mana in a live round, not just in the price function', () => {
-  const state = withStatus(withDeepPools(ironFixture(604)), 'b1', 'Conduct');
-  const before = state.combatants.a1.currentMana;
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'metallicBlade', declaredTarget: 'b2' }];
-  const { state: next, events } = resolveRound(state, actions, config);
-
-  assert.ok(events.some((e) => e.type === 'MoveUsed' && e.combatantId === 'a1'));
-  // Mana only moves by the round's regen tick, never by the cast.
-  const spent = before - next.combatants.a1.currentMana;
-  assert.ok(spent <= 0, `expected no mana spent, saw ${spent}`);
-});
-
-test('iron: swinging Metallic Blade at the MARKED foe cashes the mark; at the other foe it banks it', () => {
-  const state = withStatus(withDeepPools(ironFixture(605)), 'b1', 'Conduct');
-
-  const cashed = resolveRound(
-    state,
-    [{ kind: 'move', combatantId: 'a1', moveId: 'metallicBlade', declaredTarget: 'b1' }],
-    config
-  );
-  assert.strictEqual(hasStatus(cashed.state.combatants.b1, 'Conduct'), false, 'hitting the mark consumes it');
-  assert.ok(cashed.events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Conduct'));
-  assert.strictEqual(resolveManaCost(cashed.state, 'a1', moves.metallicBlade), 40, 'and the discount is gone');
-
-  const banked = resolveRound(
-    state,
-    [{ kind: 'move', combatantId: 'a1', moveId: 'metallicBlade', declaredTarget: 'b2' }],
-    config
-  );
-  assert.ok(hasStatus(banked.state.combatants.b1, 'Conduct'), 'hitting the other foe leaves the mark');
-  assert.strictEqual(resolveManaCost(banked.state, 'a1', moves.metallicBlade), 0, 'so it is still free');
-});
-
-test('iron: effectiveManaCost stays the board-free answer — the conditional price is resolveManaCost\'s alone', () => {
-  assert.strictEqual(effectiveManaCost(moves.metallicBlade), 40);
-});
 
 test('iron: every conditionalManaCost in the game authors exactly one side', () => {
   // Both fields are optional; a move authoring neither is a silent dud.
   const conditional = Object.values(moves).filter((m) => m.conditionalManaCost);
-  assert.ok(conditional.length >= 3, 'expected Overcharge, Metallic Blade and Pack Leader');
+  assert.ok(conditional.length >= 2, 'expected Overcharge and Pack Leader');
   for (const move of conditional) {
     const c = move.conditionalManaCost!;
     const sides = [c.requiresAllEnemiesStatus, c.requiresAnyEnemyStatus, c.requiresPartnerType].filter((s) => s != null);
@@ -227,39 +145,7 @@ test('iron: Reinforce pays BOTH allies, including the caster', () => {
   assert.strictEqual(modifiersOf(next, 'b1').attack ?? 0, 0, 'and nothing on the enemy side');
 });
 
-// --- Conduct: Iron cashes, never plants ---
-
-test('iron: every damage row detonates Conduct for free, and the slate plants it zero times', () => {
-  // Quiver wears Iron but is never cast as itself (docs/archers.md): not a slate row.
-  const ironMoves = Object.values(moves).filter((m) => inLegacySlate('Iron', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && !m.metamorphic);
-  const damage = ironMoves.filter((m) => m.kind === 'damage');
-  const planters = ironMoves.filter((m) => firstStatusApplication(m)?.statusId === 'Conduct');
-
-  assert.strictEqual(ironMoves.length, 22, 'the authored slate is fifteen rows (Swift Blow cut 2026-10-15), the two Shield cards (docs/shield.md §3.5), the two 2026-09-15 additions, the Call’s Shrapnel, Iron Arrow (docs/charges.md) and Hone (docs/edge-and-aim.md)');
-  assert.strictEqual(damage.length, 13, 'thirteen of them detonate Conduct for free');
-  assert.strictEqual(planters.length, 0, 'and none of them plants it');
-  assert.ok(statuses.Conduct.triggerTypes?.includes('Steel'));
-});
-
-test('iron: an Iron hit on a marked foe is worth 15% max HP more than the same hit unmarked', () => {
-  const state = withDeepPools(ironFixture(620));
-  const marked = withStatus(state, 'b1', 'Conduct');
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'heavyBlow', declaredTarget: 'b1' }];
-
-  const plain = resolveRound(state, actions, config);
-  const cashed = resolveRound(marked, actions, config);
-
-  const maxHp = getMaxHp(heroes[state.combatants.b1.heroId], state.combatants.b1);
-  const expectedBonus = Math.ceil(maxHp * 0.15);
-  const plainDamage = state.combatants.b1.currentHp - plain.state.combatants.b1.currentHp;
-  const cashedDamage = marked.combatants.b1.currentHp - cashed.state.combatants.b1.currentHp;
-
-  // heavyBlow rolls a 30% crit, so assert the detonation amount rather than the hit difference.
-  const detonated = cashed.events.find((e) => e.type === 'StatusDetonated') as any;
-  assert.ok(detonated, 'no detonation');
-  assert.strictEqual(detonated.amount, expectedBonus);
-  assert.ok(cashedDamage > 0 && plainDamage > 0);
-});
+// --- Rune: Iron cashes, never plants ---
 
 // --- What the slate does NOT have ---
 
@@ -281,10 +167,10 @@ test('iron: every priority row is a POSITIVE bracket, and the slate has no heal,
   }
   // Seven riders, all named: the type still does not scatter statuses.
   const riders = ironMoves.filter((m) => firstStatusApplication(m));
-  assert.deepStrictEqual(riders.map((m) => m.id).sort(), ['fortify', 'hone', 'ironSkin', 'livingWall', 'parry', 'serratedSlice', 'shieldBash']);
+  assert.deepStrictEqual(riders.map((m) => m.id).sort(), ['fortify', 'hone', 'ironSkin', 'livingWall', 'metallicBlade', 'parry', 'serratedSlice', 'shieldBash']);
   assert.strictEqual(firstStatusApplication(moves.ironSkin)?.statusId, 'Shield');
   assert.strictEqual(firstStatusApplication(moves.livingWall)?.statusId, 'Shield');
-  assert.strictEqual(firstStatusApplication(moves.serratedSlice)?.statusId, 'Bleed');
+  assert.strictEqual(firstStatusApplication(moves.serratedSlice)?.statusId, 'Sunder');
   assert.strictEqual(firstStatusApplication(moves.serratedSlice)?.chance, 0.5);
   // Fortify's is the Ambush the guard turn now pays (docs/conditions.md "Ambush").
   assert.strictEqual(firstStatusApplication(moves.fortify)?.statusId, 'Ambush');
@@ -321,21 +207,6 @@ test('iron: the re-authored Fortify is a guard buff only, and Wisdom is grantabl
     !Object.values(progressionTable.moveTiers).some((pool) => pool.includes('archonBlast')),
     'Archon Blast is in a level-up pool — it is a Wisdom grant a player can now learn'
   );
-});
-
-test('iron: Swift Blow lands its Conduct detonation ABOVE bracket 0 — the one thing no other Iron row can do', () => {
-  const state = withStatus(withDeepPools(ironFixture(630)), 'b1', 'Conduct');
-  const { events } = resolveRound(
-    state,
-    [
-      { kind: 'move', combatantId: 'b1', moveId: 'openingStrike', declaredTarget: 'a1' },
-      { kind: 'move', combatantId: 'a1', moveId: 'openingStrike', declaredTarget: 'b1' },
-    ],
-    config
-  );
-  const order = events.filter((e) => e.type === 'MoveUsed').map((e: any) => e.combatantId);
-  assert.strictEqual(order[0], 'a1');
-  assert.ok(events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Conduct'));
 });
 
 test('iron: Conjured Sword is the one magical row, and no Iron hero holds it', () => {

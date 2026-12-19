@@ -12,9 +12,8 @@ import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { resolveRound } from '../src/engine/combat/resolveRound';
-import { applyForcedReplacement } from '../src/engine/combat/switching';
 import type { Action } from '../src/engine/combat/actions';
-import { getEffectiveStat, hasStatus } from '../src/engine/state';
+import { applyStageDelta, getEffectiveStat, hasStatus } from '../src/engine/state';
 import { applyStatus, cleanseStatuses, selectableTargets } from '../src/engine/combat/statusEngine';
 import { resolveStatusMagnitudeFor, scaleStatusMagnitude } from '../src/engine/status/statusMagnitude';
 
@@ -213,172 +212,91 @@ test('status: cleanseStatuses strips every non-positive status, leaving Renew (p
   assert.strictEqual(hasStatus(cleansed.combatants.a1, 'Renew'), true);
 });
 
-// --- Conduct: apply-vs-detonate split off Storm/Iron/Mech hits ---
+// --- The Rune: goes off when its holder spends Mana ---
 
-test('status: Conduct is only applied by its dedicated move, not any Storm/Iron/Mech hit', () => {
+test('status: Storm Lash writes a Rune, and a Steel hit with no rider writes none', () => {
   const state = twoVTwoFixture(200);
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'ironFist', declaredTarget: 'b1' }]; // Iron-typed, no statusApplication
-  const { state: next, events } = resolveRound(state, actions, config);
-
-  assert.strictEqual(hasStatus(next.combatants.b1, 'Conduct'), false);
-  assert.strictEqual(events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Conduct'), false);
+  const lash = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'stormLash', declaredTarget: 'b1' }], config);
+  assert.ok(hasStatus(lash.state.combatants.b1, 'Rune'));
+  const fist = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'ironFist', declaredTarget: 'b1' }], config);
+  assert.ok(!hasStatus(fist.state.combatants.b1, 'Rune'));
 });
 
-test('status: Conduct applies via a move that names it (stormLash) — no bonus damage yet', () => {
-  const state = twoVTwoFixture(200);
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'stormLash', declaredTarget: 'b1' }];
-  const { state: next, events } = resolveRound(state, actions, config);
-
-  assert.ok(hasStatus(next.combatants.b1, 'Conduct'));
-  assert.ok(events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Conduct' && e.combatantId === 'b1'));
-});
-
-test('status: Conduct detonates on the next Storm/Iron/Mech hit — bonus damage, then consumed', () => {
-  const state = twoVTwoFixture(201);
-  const marked = withStatus(state, 'b1', 'Conduct', {});
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'ironFist', declaredTarget: 'b1' }];
-
-  const plainResult = resolveRound(state, actions, config);
-  const markedResult = resolveRound(marked, actions, config);
-
+test('status: a Rune goes off for 15% of max HP the next time its holder spends Mana, and is spent', () => {
+  const state = deepMana(applyStatus(twoVTwoFixture(201), 1, 'b1', statuses.Rune, { sourceCombatantId: 'a1' }).state);
+  const { state: next, events } = resolveRound(state, [{ kind: 'move', combatantId: 'b1', moveId: 'fortify', declaredTarget: 'b1' }], config);
   const maxHp = fixtureMaxHp('ironWarden');
-  const plainDamage = maxHp - plainResult.state.combatants.b1.currentHp;
-  const markedDamage = maxHp - markedResult.state.combatants.b1.currentHp;
-  const expectedBonus = Math.ceil(maxHp * 0.15);
-
-  assert.strictEqual(markedDamage - plainDamage, expectedBonus);
-  assert.strictEqual(hasStatus(markedResult.state.combatants.b1, 'Conduct'), false);
-  assert.ok(markedResult.events.some((e) => e.type === 'StatusRemoved' && e.statusId === 'Conduct' && e.reason === 'consumed'));
+  assert.strictEqual(next.combatants.b1.currentHp, maxHp - Math.ceil(maxHp * 0.15));
+  assert.ok(!hasStatus(next.combatants.b1, 'Rune'));
+  assert.ok(events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Rune' && e.sourceCombatantId === 'a1'));
 });
 
-// --- Poison: active-only timer, then delayed detonation ---
+test('status: a Rest spends no Mana, so the Rune waits, and it fades after the next round', () => {
+  const state = applyStatus(twoVTwoFixture(202), 1, 'b1', statuses.Rune, {}).state;
+  const rest: Action[] = [{ kind: 'rest', combatantId: 'b1' }];
+  const once = resolveRound(state, rest, config).state;
+  assert.ok(hasStatus(once.combatants.b1, 'Rune'), 'still there after a Rest');
+  assert.strictEqual(once.combatants.b1.currentHp, fixtureMaxHp('ironWarden'));
+  const twice = resolveRound(once, rest, config).state;
+  assert.ok(!hasStatus(twice.combatants.b1, 'Rune'), 'gone at the end of the next round');
+});
 
-test('status: Poison counts down while active without dealing damage until the timer hits zero', () => {
-  const state = twoVTwoFixture(210);
-  const poisoned = withStatus(state, 'b1', 'Poison', { magnitude: 20, duration: 2 });
+// --- Poison: rises every round ---
+
+test('status: Poison deals 4% then 8% then 12%, rising to 20% and no further', () => {
+  let state = applyStatus(twoVTwoFixture(210), 1, 'b1', statuses.Poison, {}).state;
   const maxHp = fixtureMaxHp('ironWarden');
-
-  const { state: afterRound1 } = resolveRound(poisoned, [], config);
-  assert.strictEqual(afterRound1.combatants.b1.statuses.Poison.duration, 1);
-  assert.strictEqual(afterRound1.combatants.b1.currentHp, maxHp);
-
-  const { state: afterRound2, events } = resolveRound(afterRound1, [], config);
-  const expectedDmg = Math.ceil((maxHp * 20) / 100);
-  assert.strictEqual(afterRound2.combatants.b1.currentHp, maxHp - expectedDmg);
-  assert.strictEqual(hasStatus(afterRound2.combatants.b1, 'Poison'), false);
-  assert.ok(events.some((e) => e.type === 'StatusRemoved' && e.statusId === 'Poison' && e.reason === 'expired'));
+  let hp = maxHp;
+  for (const pct of [4, 8, 12, 16, 20, 20]) {
+    state = resolveRound(state, [], config).state;
+    hp -= Math.ceil((maxHp * pct) / 100);
+    assert.strictEqual(state.combatants.b1.currentHp, Math.max(0, hp), `the ${pct}% tick`);
+    if (state.combatants.b1.fainted) break;
+  }
 });
 
-test('status: Poison does not tick while benched — switching stalls the timer instead of clearing it', () => {
-  const state = createFightState(
-    211,
-    [{ combatantId: 'a1', heroId: 'cinderKnight', side: 'A' }],
-    [
-      { combatantId: 'b1', heroId: 'ironWarden', side: 'B' },
-      { combatantId: 'b2', heroId: 'wildOracle', side: 'B' },
-      { combatantId: 'b3', heroId: 'wildOracle', side: 'B' }, // benched
-    ]
-  );
-  const poisoned = withStatus(state, 'b3', 'Poison', { magnitude: 20, duration: 2 });
-  const { state: next } = resolveRound(poisoned, [], config);
-
-  assert.strictEqual(next.combatants.b3.statuses.Poison.duration, 2);
+test('status: a second Poison does nothing while one runs', () => {
+  const state = applyStatus(twoVTwoFixture(212), 1, 'b1', statuses.Poison, {}).state;
+  const risen = resolveRound(state, [], config).state;
+  assert.strictEqual(risen.combatants.b1.statuses.Poison.magnitude, 8);
+  const again = applyStatus(risen, 2, 'b1', statuses.Poison, {});
+  assert.strictEqual(again.state.combatants.b1.statuses.Poison.magnitude, 8, 'not reset, not raised');
 });
 
-test('status: reapplying Poison mid-timer adds to magnitude without resetting the duration', () => {
-  const state = twoVTwoFixture(212);
-  const poisoned = withStatus(state, 'b1', 'Poison', { magnitude: 10, duration: 2 });
-  const { state: reapplied } = applyStatus(poisoned, 1, 'b1', statuses.Poison, { magnitude: 15, duration: 3 });
+// --- Haunt: moves last ---
 
-  assert.strictEqual(reapplied.combatants.b1.statuses.Poison.magnitude, 25);
-  assert.strictEqual(reapplied.combatants.b1.statuses.Poison.duration, 2); // held, not reset to 3
+test('status: a Haunted hero moves after everyone, however fast it is, for this round and the next', () => {
+  const actions: Action[] = [
+    { kind: 'move', combatantId: 'a1', moveId: 'singe', declaredTarget: 'b1' },
+    { kind: 'move', combatantId: 'b2', moveId: 'seedShot', declaredTarget: 'a1' },
+  ];
+  const order = (events: readonly { type: string; combatantId?: string }[]) =>
+    events.filter((e) => e.type === 'MoveUsed').map((e) => e.combatantId);
+  const state = deepMana(twoVTwoFixture(220));
+  assert.deepStrictEqual(order(resolveRound(state, actions, config).events), ['b2', 'a1'], 'the faster one first');
+  const haunted = applyStatus(state, 1, 'b2', statuses.Haunt, {}).state;
+  const first = resolveRound(haunted, actions, config);
+  assert.deepStrictEqual(order(first.events), ['a1', 'b2']);
+  assert.ok(hasStatus(first.state.combatants.b2, 'Haunt'), 'still Haunted next round');
+  const second = resolveRound(deepMana(first.state), actions, config);
+  assert.deepStrictEqual(order(second.events), ['a1', 'b2']);
+  assert.ok(!hasStatus(second.state.combatants.b2, 'Haunt'), 'gone after the second round');
 });
 
-// --- Haunt: singleEnemy Spirit/Mind attacks become spread ---
+// --- Sunder: raised stats gone, none can rise this round ---
 
-test('status: Haunt turns a singleEnemy Spirit/Mind attack ON the Haunted hero into a spread hit on its partner', () => {
-  const state = twoVTwoFixture(220);
-  const haunted = withStatus(state, 'b1', 'Haunt', {});
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'soulRend', declaredTarget: 'b1' }]; // Spirit-typed
-
-  const { state: next, events } = resolveRound(haunted, actions, config);
-
-  assert.ok(events.some((e) => e.type === 'DamageDealt' && e.targetCombatantId === 'b1' && !e.viaStatusId));
-  assert.ok(events.some((e) => e.type === 'DamageDealt' && e.targetCombatantId === 'b2' && e.viaStatusId === 'Haunt'));
-  assert.ok(next.combatants.b2.currentHp < fixtureMaxHp('wildOracle'));
-});
-
-test('status: a hit on the Haunted hero\'s PARTNER does not spread — the echo follows the hit on the Haunted one', () => {
-  const state = twoVTwoFixture(222);
-  const haunted = withStatus(state, 'b2', 'Haunt', {});
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'soulRend', declaredTarget: 'b1' }];
-
-  const { state: next, events } = resolveRound(haunted, actions, config);
-  assert.ok(!events.some((e) => e.type === 'DamageDealt' && e.viaStatusId === 'Haunt'));
-  assert.strictEqual(next.combatants.b2.currentHp, fixtureMaxHp('wildOracle'));
-});
-
-test('status: a non-Spirit/Mind attack does not trigger Haunt spread', () => {
-  const state = twoVTwoFixture(221);
-  const haunted = withStatus(state, 'b1', 'Haunt', {});
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'singe', declaredTarget: 'b1' }]; // Fire-typed
-
-  const { state: next } = resolveRound(haunted, actions, config);
-  assert.strictEqual(next.combatants.b2.currentHp, fixtureMaxHp('wildOracle'));
-});
-
-// --- Haunt passes on a knockout (passesOnFaint) ---
-
-function hauntBenchFixture(seed: number) {
-  return deepMana(
-    createFightState(
-      seed,
-      [
-        { combatantId: 'a1', heroId: 'cinderKnight', side: 'A' },
-        { combatantId: 'a2', heroId: 'tidecaller', side: 'A' },
-      ],
-      [
-        { combatantId: 'b1', heroId: 'ironWarden', side: 'B' },
-        { combatantId: 'b2', heroId: 'wildOracle', side: 'B' },
-        { combatantId: 'b3', heroId: 'crag', side: 'B' },
-      ]
-    )
-  );
-}
-
-const koB1: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'singe', declaredTarget: 'b1' }];
-
-test('status: a Haunted hero knocked out passes its Haunt to its partner, the same round', () => {
-  let state = withStatus(hauntBenchFixture(230), 'b1', 'Haunt', {});
-  state = { ...state, combatants: { ...state.combatants, b1: { ...state.combatants.b1, currentHp: 1 } } };
-  const { state: next, events } = resolveRound(state, koB1, config);
-  assert.ok(next.combatants.b1.fainted);
-  assert.ok(hasStatus(next.combatants.b2, 'Haunt'), 'the partner took it');
-  assert.ok(!hasStatus(next.combatants.b1, 'Haunt'), 'and the fallen no longer holds it');
-  assert.ok(events.some((e) => e.type === 'StatusRemoved' && e.combatantId === 'b1' && e.statusId === 'Haunt' && e.reason === 'passed'));
-  assert.ok(events.some((e) => e.type === 'StatusApplied' && e.combatantId === 'b2' && e.statusId === 'Haunt'));
-});
-
-test('status: with its partner already Haunted, a fallen Haunt waits for the next hero in — one pass, never two', () => {
-  let state = withStatus(withStatus(hauntBenchFixture(231), 'b1', 'Haunt', {}), 'b2', 'Haunt', {});
-  state = { ...state, combatants: { ...state.combatants, b1: { ...state.combatants.b1, currentHp: 1 } } };
-  const r = resolveRound(state, koB1, config);
-  assert.deepStrictEqual(r.state.pendingSideStatuses?.B, ['Haunt']);
-  assert.ok(!hasStatus(r.state.combatants.b3, 'Haunt'), 'still on the bench');
-  const slot = r.state.active.B[0] === null ? 0 : 1;
-  const replaced = applyForcedReplacement(r.state, r.state.round, 'B', slot, 'b3', statuses);
-  assert.ok(hasStatus(replaced.state.combatants.b3, 'Haunt'), 'the hero taking the fallen one\'s place is Haunted');
-  assert.deepStrictEqual(replaced.state.pendingSideStatuses?.B, []);
-  assert.ok(replaced.events.some((e) => e.type === 'StatusApplied' && e.combatantId === 'b3' && e.statusId === 'Haunt'));
-});
-
-test('status: a status without passesOnFaint dies with its holder', () => {
-  let state = withStatus(hauntBenchFixture(232), 'b1', 'Bleed', {});
-  state = { ...state, combatants: { ...state.combatants, b1: { ...state.combatants.b1, currentHp: 1 } } };
-  const { state: next } = resolveRound(state, koB1, config);
-  assert.ok(next.combatants.b1.fainted);
-  assert.ok(!hasStatus(next.combatants.b2, 'Bleed'));
-  assert.strictEqual(next.pendingSideStatuses, undefined);
+test('status: Sunder takes away raised stats, refuses a raise, and is gone with the round', () => {
+  let state = twoVTwoFixture(230);
+  state = { ...state, combatants: { ...state.combatants, b1: { ...state.combatants.b1, statStages: { attack: 2, defense: -1 } } } };
+  const sundered = applyStatus(state, 1, 'b1', statuses.Sunder, {});
+  const b1 = sundered.state.combatants.b1;
+  assert.strictEqual(b1.statStages?.attack ?? 0, 0, 'the raise is gone');
+  assert.strictEqual(b1.statStages?.defense, -1, 'a drop stays');
+  assert.ok(applyStageDelta(b1, 'speed', 1).refused, 'nothing rises');
+  assert.ok(!applyStageDelta(b1, 'speed', -1).refused, 'a drop still lands');
+  const next = resolveRound(sundered.state, [], config).state;
+  assert.ok(!hasStatus(next.combatants.b1, 'Sunder'));
+  assert.ok(!applyStageDelta(next.combatants.b1, 'speed', 1).refused, 'raises land again next round');
 });
 
 // --- Ambush: a typeless Force, spent on the next attack ---
@@ -557,14 +475,10 @@ test('status: a Renew lands as three rounds and no number, whoever casts it', ()
   assert.strictEqual(applied.type === 'StatusApplied' ? applied.duration : null, 3);
 });
 
-test('status: the formula is gated on the pipeline — a timer status is scaled by nothing', () => {
-  for (const def of Object.values(statuses)) {
-    if (def.pipeline === 'hot' || def.pipeline === 'dot') continue;
-    assert.notStrictEqual(def.pipeline, undefined, `${def.id} has no pipeline to gate on`);
-  }
-  // Poison is the one magnitude-carrying status outside both, and its magnitude is a
-  // PERCENTAGE of max HP — it already tracks the HP pool and must not be scaled again.
-  assert.strictEqual(statuses.Poison.pipeline, 'timer');
+test('status: the formula is gated on the pipeline — a rising Poison is scaled by nothing', () => {
+  for (const def of Object.values(statuses)) assert.notStrictEqual(def.pipeline, undefined, `${def.id} has no pipeline to gate on`);
+  // Its magnitude is a PERCENTAGE of max HP: it already tracks the HP pool and must not be scaled again.
+  assert.ok(statuses.Poison.rising && statuses.Poison.fixedMagnitude);
 });
 
 // The out-of-combat entry point exists so a level-up screen or a hero sheet can print the figure

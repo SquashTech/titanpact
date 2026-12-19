@@ -225,7 +225,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'staticCharge',
       'rideTheLightning',
     ],
-    // The mixed pool: Storm's physical column (Thunderclap 45 -> Storm Lash 55 + Conduct ->
+    // The mixed pool: Storm's physical column (Thunderclap 45 -> Storm Lash 55 + Rune ->
     // Overcharge 80, free once both foes are marked) alongside the magical one, because 70/70
     // means picking whichever of the target's Defense and Wisdom is lower. Ten, not eight —
     // two columns need the room.
@@ -1201,7 +1201,7 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   cinderKnight: [['Explosive', 'striker', null, 'immolate'], ['Ironclad', 'hexer', 'Steel', 'shieldBash'], ['Thunderblaze', 'trickster', 'Arcane', 'rideTheLightning']],
   crimson: [['Pyroclasm', 'burner', null, 'blazingRetreat'], ['Cinderveil', 'striker', 'Spirit', 'vengeance'], ['Emberweave', 'blaster', 'Arcane', 'arcPulse']],
   brimstone: [['Rotflame', 'burner', null, 'scorch'], ['Ashguard', 'blaster', 'Nature', 'rockfall'], ['Hexfume', 'hexer', 'Nature', 'corrode']],
-  drake: [['Hoardwyrm', 'trickster', null, 'blazingRetreat'], ['Wyvern', 'burner', 'Arcane', 'shockSlice'], ['Cinderscale', 'striker', 'Nature', 'faultLine']],
+  drake: [['Hoardwyrm', 'trickster', null, 'blazingRetreat'], ['Wyvern', 'hexer', 'Arcane', 'shockSlice'], ['Cinderscale', 'striker', 'Nature', 'faultLine']],
   tidecaller: [['Tidecaller', 'blaster', null, 'maelstrom'], ['Salamander', 'hexer', 'Fire', 'moltenLash'], ['Marshrunner', 'burner', 'Nature', 'corrode']],
   pincer: [['Tideclaw', 'striker', null, 'torrent'], ['Ironshell', 'hexer', 'Steel', 'shieldBash'], ['Reefshell', 'bulwark', 'Nature', 'bastion']],
   leviathan: [['Tidebreaker', 'striker', null, 'crest'], ['Deepfrost', 'hexer', null, 'blindingSnow'], ['Stormwyrm', 'blaster', 'Arcane', 'chainLightning']],
@@ -1209,7 +1209,7 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   glacialWarden: [['Avalanche', 'hexer', null, 'iceShatter'], ['Blizzard', 'blaster', 'Arcane', 'chainLightning'], ['Snow Spirit', 'striker', 'Spirit', 'vengeance']],
   rime: [['Snowbound', 'striker', null, 'glaciate'], ['Hoarsteel', 'hexer', 'Steel', 'rendArmor'], ['Hydrofreeze', 'burner', null, 'aquaSlice']],
   cube: [['Shatterframe', 'bulwark', null, 'iceShell'], ['Icebreaker', 'hexer', 'Steel', 'shockCoil'], ['Cryolattice', 'striker', 'Arcane', 'arcaneBlast']],
-  stormRanger: [['Windshear', 'burner', null, 'shockSlice'], ['Dust Devil', 'trickster', 'Nature', 'stoneheart'], ['Turbine', 'striker', 'Steel', 'cogSlam']],
+  stormRanger: [['Windshear', 'hexer', null, 'shockSlice'], ['Dust Devil', 'trickster', 'Nature', 'stoneheart'], ['Turbine', 'striker', 'Steel', 'cogSlam']],
   tempest: [['Lightning Rod', 'burner', 'Steel', 'serratedSlice'], ['Ionosphere', 'blaster', null, 'arcPulse'], ['Forked', 'striker', null, 'rideTheLightning']],
   skyshear: [['Stormeye', 'blaster', null, 'chainLightning'], ['Rimewing', 'hexer', 'Water', 'permafrost'], ['Farsight', 'striker', 'Spirit', 'psyshock']],
   crag: [['Stonebreaker', 'blaster', null, 'rockfall'], ['Snowcap', 'striker', 'Water', 'glaciate'], ['Rootwarden', 'burner', null, 'corrode']],
@@ -1272,7 +1272,7 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   sprig: [['Blossom', 'mender', null, 'wildBloom'], ['Thornback', 'blaster', null, 'rockfall'], ['Sunleaf', 'hexer', 'Light', 'blindingFlash']],
   nimbus: [['Anvilhead', 'trickster', null, 'rideTheLightning'], ['Raincloud', 'striker', 'Water', 'crest'], ['Sunshower', 'mender', 'Light', 'benediction']],
   kite: [['Highflyer', 'blaster', null, 'chainLightning'], ['Seedwind', 'hexer', 'Nature', 'corrode'], ['Lantern Kite', 'burner', 'Spirit', 'spookySlice']],
-  raiju: [['Kaminari', 'striker', null, 'electricBurst'], ['Kamaitachi', 'burner', 'Basic', 'lacerate'], ['Heat Lightning', 'trickster', 'Fire', 'blazingRetreat']],
+  raiju: [['Kaminari', 'striker', null, 'electricBurst'], ['Kamaitachi', 'blaster', 'Basic', 'thrash'], ['Heat Lightning', 'trickster', 'Fire', 'blazingRetreat']],
   dune: [['Worldworm', 'berserker', null, 'rubbleRush'], ['Shimmer', 'striker', 'Spirit', 'psyshock'], ['Sandstorm', 'blaster', 'Arcane', 'chainLightning']],
   cairn: [['Menhir', 'striker', null, 'faultLine'], ['Riverbed', 'bulwark', 'Water', 'seawall'], ['Barrow', 'burner', 'Spirit', 'spookySlice']],
   murk: [['Lurker', 'trickster', null, 'shadowstrike'], ['Bog Iron', 'striker', 'Steel', 'momentumSwing'], ['Drowner', 'burner', 'Water', 'aquaSlice']],

@@ -63,7 +63,7 @@ export const warbands: Record<string, WarbandDefinition> = {
   },
   conductors: {
     id: 'conductors',
-    name: 'Conductors',
+    name: 'Runecasters',
     slots: [
       { moveIds: ['risingStatic', 'jolt', 'arcFlash', 'sparkPlug', 'shockBubble', 'ionize', 'stunningBolt'] },
       { moveIds: ['electricBurst', 'ionCascade', 'overcharge', 'metallicBlade', 'whirlingBlades'] },

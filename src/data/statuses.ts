@@ -144,52 +144,67 @@ export const statuses: Record<string, StatusDefinition> = {
     description:
       'Heals 10% of max HP at the end of each round for 3 rounds. Another Renew sets it back to 3. Persists through switching and Cleanse.',
   },
-  Conduct: {
-    id: 'Conduct',
-    name: 'Conduct',
-    adjective: 'Conducting',
-    shape: 'boolean',
-    ticksAtEndOfRound: false,
+  // Arcane's mark: a trap the holder sees, set off by its own next cast.
+  Rune: {
+    id: 'Rune',
+    name: 'Rune',
+    adjective: 'Runed',
+    shape: 'duration',
+    ticksAtEndOfRound: true,
     decay: 'none',
     stacking: 'none',
-    // Persists through switch — provisional; treated as a mark to cash in later.
-    clearsOnSwitch: false,
-    // Detonate-only: `triggerTypes` never auto-applies Conduct. It is planted by a move's own
-    // statusApplication, or by a passive that plants it (Storm Drinker) — never by the detonation
-    // pass itself (statusEngine.ts detonateTriggeredStatuses).
-    triggerTypes: ['Arcane', 'Steel'],
+    fixedDuration: 2,
+    clearsOnSwitch: true,
+    detonatesOnManaSpent: true,
     detonateBonusPercentMaxHp: 0.15,
     pipeline: 'trigger',
     description:
-      "The next Arcane or Steel hit on this target deals an extra 15% of the target's max HP and consumes the mark.",
+      'The next time this hero spends Mana, the Rune goes off for 15% of its max HP. It fades at the end of next round, and switching out rubs it away.',
   },
+  // Nature's mark: Toxic's shape, rising each round until the holder leaves the field.
   Poison: {
     id: 'Poison',
     name: 'Poison',
     adjective: 'Poisoned',
-    shape: 'timer',
+    shape: 'magnitude',
     ticksAtEndOfRound: true,
     decay: 'none',
-    stacking: 'additiveMagnitudeFixedDuration',
-    clearsOnSwitch: false,
-    activeOnly: true,
-    pipeline: 'timer',
-    description:
-      "Starts a 3-round timer, then deals X% max HP damage. Only counts down while the hero is active. Reapplying raises the X% without resetting the timer.",
+    stacking: 'none',
+    clearsOnSwitch: true,
+    fixedMagnitude: true,
+    rising: { stepPercent: 4, capPercent: 20 },
+    pipeline: 'dot',
+    description: 'Loses 4% of max HP at the end of the round, then 8%, then 12%, rising each round up to 20%. Switching out cures it.',
   },
+  // Spirit's mark: Quash, one whole round of turn order.
   Haunt: {
     id: 'Haunt',
     name: 'Haunt',
     adjective: 'Haunted',
+    shape: 'duration',
+    ticksAtEndOfRound: true,
+    decay: 'none',
+    stacking: 'none',
+    fixedDuration: 2,
+    clearsOnSwitch: true,
+    actsLast: true,
+    pipeline: 'control',
+    description: 'Moves last, whatever its Speed or priority. Gone at the end of next round, or when it switches out.',
+  },
+  // Steel's mark: cold iron breaks enchantments.
+  Sunder: {
+    id: 'Sunder',
+    name: 'Sunder',
+    adjective: 'Sundered',
     shape: 'boolean',
     ticksAtEndOfRound: false,
     decay: 'none',
     stacking: 'none',
     clearsOnSwitch: true,
-    spreadTriggerTypes: ['Spirit'],
-    passesOnFaint: true,
-    pipeline: 'target',
-    description: 'A Spirit attack on this hero also strikes its partner. When this hero falls, the Haunt passes to its partner. Cleared by switching.',
+    clearsAtEndOfRound: true,
+    blocksRaises: true,
+    pipeline: 'control',
+    description: 'Its raised stats are gone, and it can\'t raise any until the round ends.',
   },
   // Broadside's magazine (docs/innate-passives.md §7, Scallywag): one loaded a round on the bench, all
   // fired on the way in. A counter and nothing else — no tick, no decay, spent by the firing.

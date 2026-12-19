@@ -219,16 +219,17 @@ test('mech: Malfunction lands exactly one of its three faces, and reaches all th
   const landed = new Set<string>();
   for (let seed = 0; seed < 40; seed++) {
     const state = withDeepPools(mechFixture(seed));
-    const { state: after } = resolveRound(
+    const { events } = resolveRound(
       state,
       [{ kind: 'move', combatantId: 'a1', moveId: 'malfunction', declaredTarget: 'b1' }],
       config
     );
-    const on = statusesOn(after, 'b1');
+    // Read off the events: a Sunder is gone by the round's end.
+    const on = events.filter((e) => e.type === 'StatusApplied' && e.combatantId === 'b1').map((e) => (e.type === 'StatusApplied' ? e.statusId : ''));
     assert.strictEqual(on.length, 1, `seed ${seed}: Malfunction applied ${on.length} statuses`);
     landed.add(on[0]);
   }
-  assert.deepStrictEqual([...landed].sort(), ['Burn', 'Conduct', 'Poison'], 'the reel never reached all three faces');
+  assert.deepStrictEqual([...landed].sort(), ['Burn', 'Poison', 'Sunder'], 'the reel never reached all three faces');
 });
 
 test('mech: Malfunction still deals its damage whichever face comes up', () => {
@@ -243,19 +244,18 @@ test('mech: Malfunction still deals its damage whichever face comes up', () => {
   }
 });
 
-test("mech: Poison from a reel carries the catalog's duration, like every other Poison row", () => {
+test('mech: no Poison row authors a number or a timer — the Poison rises on its own', () => {
   const poisonRows = Object.values(moves).flatMap((m) => [
     ...statusApplicationsOf(m),
     ...(m.randomStatusApplication ?? []),
   ]).filter((app) => app.statusId === 'Poison');
   assert.ok(poisonRows.length >= 12);
-  for (const app of poisonRows) assert.strictEqual(app.duration, 3, 'a Poison row disagrees with the catalog duration');
+  for (const app of poisonRows) assert.ok(app.duration === undefined && app.magnitude === undefined, 'a Poison row authors its own figure');
 });
 
 // --- The two-status rows ---
 
-test('mech: Backfire and Overheat Burn the target AND the caster', () => {
-  // A Burn is timed and carries no number (docs/timed-statuses.md): both land as three rounds.
+test('mech: Backfire and Overheat Sunder the target and cost the caster HP', () => {
   for (const id of ['backfire', 'overheat']) {
     const state = withDeepPools(mechFixture(805));
     const { state: after } = resolveRound(
@@ -263,32 +263,32 @@ test('mech: Backfire and Overheat Burn the target AND the caster', () => {
       [{ kind: 'move', combatantId: 'a1', moveId: id, declaredTarget: 'b1' }],
       config
     );
-    // One round spent at the round's end.
-    assert.strictEqual(after.combatants.b1.statuses.Burn?.duration, 2, `${id}: target not Burned`);
-    assert.strictEqual(after.combatants.a1.statuses.Burn?.duration, 2, `${id}: caster not Burned`);
+    assert.ok(moves[id].recoilPercent, `${id}: no recoil`);
+    assert.ok(after.combatants.a1.currentHp < state.combatants.a1.currentHp, `${id}: caster paid nothing`);
+    assert.ok(!after.combatants.a1.statuses.Burn, `${id}: caster Burned`);
   }
 });
 
-test('mech: Meltdown burns only the CASTER, and hits both enemies', () => {
+test('mech: Meltdown costs its caster HP and hits both enemies', () => {
   const state = withDeepPools(mechFixture(806));
   const { state: after } = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'meltdown' }], config);
   assert.ok(after.combatants.b1.currentHp < state.combatants.b1.currentHp);
   assert.ok(after.combatants.b2.currentHp < state.combatants.b2.currentHp);
-  assert.strictEqual(after.combatants.a1.statuses.Burn?.duration, 2, 'caster not Burned');
+  assert.ok(after.combatants.a1.currentHp < state.combatants.a1.currentHp, 'the caster paid');
   assert.strictEqual(after.combatants.b1.statuses.Burn, undefined, 'Meltdown burned its targets');
 });
 
-test('mech: Perfect Creation applies all six of its riders in one cast', () => {
+test('mech: Perfect Creation applies all seven of its riders in one cast', () => {
   const state = withDeepPools(mechFixture(807));
   const { state: after } = resolveRound(
     state,
     [{ kind: 'move', combatantId: 'a1', moveId: 'perfectCreation', declaredTarget: 'b1' }],
     config
   );
-  // Daze clears at end of round, so five of six survive; that is the sixth working.
-  assert.deepStrictEqual(statusesOn(after, 'b1'), ['Bleed', 'Burn', 'Conduct', 'Haunt', 'Poison']);
+  // Daze and Sunder clear at the round's end, so five of seven survive.
+  assert.deepStrictEqual([...statusesOn(after, 'b1')].sort(), ['Bleed', 'Burn', 'Haunt', 'Poison', 'Rune']);
   assert.strictEqual(after.combatants.b1.statuses.Burn?.duration, 2, 'Burn should have ticked once');
-  assert.strictEqual(after.combatants.b1.statuses.Poison?.duration, 2, 'Poison should have ticked once');
+  assert.strictEqual(after.combatants.b1.statuses.Poison?.magnitude, 8, 'Poison should have ticked once');
 });
 
 test('mech: Perfect Creation is single-target and reads as a Debuff', () => {
@@ -304,7 +304,7 @@ test('mech: Perfect Creation is single-target and reads as a Debuff', () => {
   // rather than importing the view, which this build does not compile.
   assert.strictEqual(moves.perfectCreation.kind, 'buff');
   const riders = statusApplicationsOf(moves.perfectCreation);
-  assert.strictEqual(riders.length, 6);
+  assert.strictEqual(riders.length, 7);
   assert.ok(
     riders.every((app) => app.target !== 'self' && !statuses[app.statusId]?.positive),
     'a rider would make Perfect Creation read as a Buff'
@@ -312,20 +312,6 @@ test('mech: Perfect Creation is single-target and reads as a Debuff', () => {
 });
 
 // --- The type's shape ---
-
-test('mech: the slate cashes the Conduct it plants and plants a Haunt it cannot spread', () => {
-  // Iron's arrangement half-inverted: Mech plants Conduct and Haunt, and cashes only Conduct.
-  assert.ok(statuses.Conduct.triggerTypes?.includes('Steel'), 'Mech can no longer detonate Conduct');
-  assert.ok(!statuses.Haunt.spreadTriggerTypes?.includes('Steel'), 'Mech can now spread Haunt');
-
-  const mechMoves = Object.values(moves).filter((m) => inLegacySlate('Mech', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
-  const allRiders = mechMoves.flatMap((m) => [...statusApplicationsOf(m), ...(m.randomStatusApplication ?? [])]);
-  assert.strictEqual(allRiders.filter((a) => a.statusId === 'Conduct').length, 6, 'Conduct planters');
-  // Its own read of the mark, beside Storm's four and Iron's one: Whirling Blades at half price.
-  assert.deepStrictEqual(moves.whirlingBlades.conditionalManaCost, { requiresAnyEnemyStatus: 'Conduct', manaCost: 30 });
-  assert.strictEqual(moves.sparkPlug.tier, 'early', 'the guaranteed planter is reachable from the draft');
-  assert.strictEqual(allRiders.filter((a) => a.statusId === 'Haunt').length, 1, 'Haunt planters');
-});
 
 test("mech: the slate is fifteen rows with the authored shape, plus the four 2026-09-15 additions, Spark Plug, the three Charge kits and Patch's two Wisdom planters", () => {
   const mechMoves = Object.values(moves).filter((m) => inLegacySlate('Mech', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
@@ -348,12 +334,11 @@ test("mech: the slate is fifteen rows with the authored shape, plus the four 202
   for (const move of mechMoves) {
     assert.ok(!move.cleanses, `${move.id} cleanses`);
     assert.ok(!move.fieldEffectApplication, `${move.id} sets a field`);
-    assert.ok(move.drainPercent == null && move.recoilPercent == null && move.selfHpCost == null, `${move.id} bills HP`);
+    assert.ok(move.drainPercent == null && move.selfHpCost == null, `${move.id} bills HP`);
   }
-  const selfBurn = mechMoves.filter((m) =>
-    statusApplicationsOf(m).some((a) => a.statusId === 'Burn' && a.target === 'self')
-  );
-  assert.strictEqual(selfBurn.length, 4, 'four rows Burn their own caster');
+  const selfBurn = mechMoves.filter((m) => statusApplicationsOf(m).some((a) => a.statusId === 'Burn' && a.target === 'self'));
+  assert.strictEqual(selfBurn.length, 0, 'no row Burns its own caster: recoil is the price');
+  assert.deepStrictEqual(mechMoves.filter((m) => m.recoilPercent).map((m) => m.id).sort(), ['backfire', 'meltdown', 'overheat', 'steamVent']);
 });
 
 // --- Distribution ---

@@ -348,12 +348,12 @@ test('passives: the rolled target draws RNG only when a passive asks for one', (
 
 const waterHitByOwner: Action = { kind: 'move', combatantId: 'a2', moveId: 'splash', declaredTarget: 'b1' };
 
-test('passives: Storm Drinker plants Conduct on the hero its owner just hit with a Water move, and not on the owner', () => {
+test('passives: Storm Drinker plants Rune on the hero its owner just hit with a Water move, and not on the owner', () => {
   const state = withPassive(twoVTwoFixture(340), 'a2', 'stormDrinker');
   const { state: next, events } = resolveRound(state, [waterHitByOwner], config);
 
-  assert.ok(hasStatus(next.combatants.b1, 'Conduct'), 'the defender is left conducting');
-  assert.ok(!hasStatus(next.combatants.a2, 'Conduct'), 'triggerTarget, not triggerSubject — the source role must not mark itself');
+  assert.ok(hasStatus(next.combatants.b1, 'Rune'), 'the defender is left Runed');
+  assert.ok(!hasStatus(next.combatants.a2, 'Rune'), 'triggerTarget, not triggerSubject — the source role must not mark itself');
   assert.ok(events.some((e) => e.type === 'PassiveTriggered' && e.combatantId === 'a2' && e.passiveId === 'stormDrinker'));
 });
 
@@ -361,22 +361,22 @@ test('passives: Storm Drinker reads the move TYPE — a Fire hit from the same o
   const state = withPassive(twoVTwoFixture(341), 'a1', 'stormDrinker');
   const { state: next } = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'setAlight', declaredTarget: 'b1' }], config);
 
-  assert.ok(!hasStatus(next.combatants.b1, 'Conduct'));
+  assert.ok(!hasStatus(next.combatants.b1, 'Rune'));
 });
 
 test('passives: Storm Drinker is attribution, not proximity — an ALLY\'s Water move does not plant it', () => {
   const state = withPassive(twoVTwoFixture(342), 'a1', 'stormDrinker'); // a1 holds it, a2 does the hitting
   const { state: next } = resolveRound(state, [waterHitByOwner], config);
 
-  assert.ok(!hasStatus(next.combatants.b1, 'Conduct'));
+  assert.ok(!hasStatus(next.combatants.b1, 'Rune'));
 });
 
 test('passives: Storm Drinker marks EVERY target of a spread Water move — one DamageDealt each', () => {
   const state = withPassive(twoVTwoFixture(343), 'a2', 'stormDrinker');
   const { state: next } = resolveRound(state, [{ kind: 'move', combatantId: 'a2', moveId: 'deluge', declaredTarget: 'b1' }], config);
 
-  assert.ok(hasStatus(next.combatants.b1, 'Conduct'));
-  assert.ok(hasStatus(next.combatants.b2, 'Conduct'));
+  assert.ok(hasStatus(next.combatants.b1, 'Rune'));
+  assert.ok(hasStatus(next.combatants.b2, 'Rune'));
 });
 
 test('passives: Bloodthirsty is OFF with no Bleeding enemy and ON the moment one appears', () => {
@@ -541,7 +541,7 @@ test('passives: Restorative Toxin lands a Renew on its owner for the Poison it j
   );
   assert.ok(events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Renew' && e.combatantId === 'a1' && e.duration === 3));
 
-  assert.strictEqual(next.combatants.b1.statuses.Poison?.magnitude, 10);
+  assert.strictEqual(next.combatants.b1.statuses.Poison?.magnitude, 8);
   // A timed Renew heals at round ends (docs/timed-statuses.md): it ticked once this round and holds two more.
   assert.strictEqual(next.combatants.a1.statuses.Renew?.duration, 2);
 });
@@ -653,7 +653,7 @@ test('passives: Bloodmeal pays Renew on the Bleed Vex applies, and nothing on a 
 });
 
 
-test("passives: Charged Air is Bloodthirsty on Conduct — OFF on a clean board, ON while a foe holds Skyshear's mark", () => {
+test("passives: Charged Air is Bloodthirsty on Rune — OFF on a clean board, ON while a foe holds Skyshear's mark", () => {
   const base = createFightState(
     367,
     [
@@ -669,7 +669,7 @@ test("passives: Charged Air is Bloodthirsty on Conduct — OFF on a clean board,
   const hero = heroes.skyshear;
   assert.strictEqual(getEffectiveStat(hero, held.combatants.a1, 'intelligence', boardOf(held)), hero.baseStats.intelligence);
 
-  const marked = withStatus(held, 'b2', 'Conduct', {});
+  const marked = withStatus(held, 'b2', 'Rune', {});
   assert.strictEqual(getEffectiveStat(hero, marked.combatants.a1, 'intelligence', boardOf(marked)), hero.baseStats.intelligence + 20);
   assert.strictEqual(getEffectiveStat(hero, marked.combatants.a1, 'speed', boardOf(marked)), hero.baseStats.speed + 20);
 });
@@ -920,12 +920,12 @@ test('passives: Thick Hide shields Ursa every time it is hit, and the pool is fl
   assert.strictEqual(statusMagnitude(twice.state.combatants.a1, 'Shield'), 20, 'and the hide is back for the third');
 });
 
-test('passives: Combustion turns Clockwork\'s own Meltdown backfire into Attack', () => {
+test('passives: Combustion turns a Burn on its holder into Attack', () => {
   const state = withPassive(pairFixture(606, 'forgewright', 'crag'), 'a1', 'combustion');
-  const { state: next } = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'meltdown' } as Action], config);
+  const { state: next } = resolveRound(state, [{ kind: 'move', combatantId: 'b1', moveId: 'setAlight', declaredTarget: 'a1' } as Action], config);
 
-  assert.ok(hasStatus(next.combatants.a1, 'Burn'), 'Meltdown burns its own caster');
-  assert.strictEqual(next.combatants.a1.statStages?.attack, 1, 'and that is the point');
+  assert.ok(hasStatus(next.combatants.a1, 'Burn'));
+  assert.strictEqual(next.combatants.a1.statStages?.attack, 1);
 });
 
 test('passives: Combustion reads the ROLE — burning a FOE with a clean Fire move pays nothing', () => {
@@ -969,16 +969,6 @@ test('passives: Ember Veil Haunts what its Fire hits, and only that', () => {
   assert.ok(!hasStatus(next.combatants.b2, 'Haunt'));
   const watered = resolveRound(withPassive(riptideFixture(704), 'a1', 'emberVeil'), [waterHit], config).state;
   assert.ok(!hasStatus(watered.combatants.b1, 'Haunt'), 'it reads the move TYPE');
-});
-
-test('passives: a planted Haunt is cashed by the GRAFT — a Mind move then hits both', () => {
-  const state = withPassive(riptideFixture(701), 'a1', 'emberVeil');
-  const marked = resolveRound(state, [fireHit], config).state;
-  const { events } = resolveRound(marked, [{ kind: 'move', combatantId: 'a1', moveId: 'psyshock', declaredTarget: 'b1' } as Action], config);
-
-  const hits = (events.filter((e) => e.type === 'DamageDealt') as any[]).filter((h) => h.sourceCombatantId === 'a1');
-  assert.deepStrictEqual(hits.map((h) => h.targetCombatantId).sort(), ['b1', 'b2']);
-  assert.strictEqual(hits.find((h) => h.targetCombatantId === 'b2').viaStatusId, 'Haunt');
 });
 
 test('passives: planting and cashing stay SEPARATE columns — a Fire hit never spreads off its own mark', () => {
@@ -1068,20 +1058,6 @@ test('passives: Cinderguard — a hit taken sets a random enemy Burning, and nev
   assert.ok(!events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Burn'), 'a Burn already lit is left as it is');
 });
 
-test('passives: Stormfire — the holder\'s Fire hit sets off Conduct, and the same hit without it does not', () => {
-  const base = deepFixture(806, ['cinderKnight', 'aegis'], ['crag', 'sentinel']);
-  const marked: CombatState = {
-    ...base,
-    combatants: { ...base.combatants, b1: { ...base.combatants.b1, statuses: { ...base.combatants.b1.statuses, Conduct: { statusId: 'Conduct' } } } },
-  };
-  const hit = [{ kind: 'move', combatantId: 'a1', moveId: 'singe', declaredTarget: 'b1' } as Action];
-  const plain = resolveRound(marked, hit, config);
-  assert.ok(!plain.events.some((e) => e.type === 'StatusDetonated'), 'a Fire hit leaves Conduct alone');
-  const fired = resolveRound(withPassive(marked, 'a1', 'stormfire'), hit, config);
-  assert.ok(fired.events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Conduct' && e.combatantId === 'b1'));
-  assert.ok(!hasStatus(fired.state.combatants.b1, 'Conduct'), 'and the mark is spent');
-});
-
 test('passives: Flameproof — an active holder\'s side refuses Burn, and a Burn already held does not tick', () => {
   const base = deepFixture(801, ['crimson', 'aegis'], ['crag', 'sentinel']);
   const state: CombatState = {
@@ -1167,7 +1143,7 @@ test("passives: Widow's Kiss reads a Bleed IT applied and Poisons the same targe
   const state = withPassive(deepFixture(801, ['widow', 'aegis'], ['crag', 'sentinel']), 'a1', 'widowsKiss');
   const { state: next } = resolveRound(
     state,
-    [{ kind: 'move', combatantId: 'a1', moveId: 'lacerate', declaredTarget: 'b1' } as Action],
+    [{ kind: 'move', combatantId: 'a1', moveId: 'duskBlade', declaredTarget: 'b1' } as Action],
     config
   );
 
@@ -1176,11 +1152,7 @@ test("passives: Widow's Kiss reads a Bleed IT applied and Poisons the same targe
   assert.ok(!hasStatus(next.combatants.a1, 'Poison'), 'the rider lands on the bleeder, not the biter');
   assert.ok(!hasStatus(next.combatants.b2, 'Poison'));
 
-  // Poison's 3-round timer is authored per APPLICATION, not defaulted by the catalog. Omit it and
-  // the timer starts at 0, so the payload fires at the end of the round it landed in — which is a
-  // burst, not a clock. It survived this round, which is the assertion that catches that.
-  assert.strictEqual(next.combatants.b1.statuses.Poison?.duration, 2, 'one round off a 3-round timer');
-  assert.strictEqual(next.combatants.b1.statuses.Poison?.magnitude, 10);
+  assert.strictEqual(next.combatants.b1.statuses.Poison?.magnitude, 8, 'it has ticked once and rises');
 });
 
 test('passives: Constrict takes WIS off the hero its magical hit landed on, and reads the category', () => {

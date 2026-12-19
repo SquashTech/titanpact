@@ -147,14 +147,14 @@ test('evolution passives: Mimicry copies the stat an enemy raises, by as many st
 
 test('evolution passives: Salt Tears lifts Intelligence and Wisdom on whoever its Renew lands on', () => {
   const base = withPassive(threeVThree(725), 'a2', 'saltTears');
-  const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'refresh', declaredTarget: 'a1' } as Action], config);
+  const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'sow', declaredTarget: 'a1' } as Action], config);
   assert.strictEqual(state.combatants.a1.statStages?.intelligence, 1);
   assert.strictEqual(state.combatants.a1.statStages?.wisdom, 1);
 });
 
 test('evolution passives: Salt Tears is unbraked — a two-target Renew lifts both receivers', () => {
   const base = withPassive(threeVThree(726), 'a2', 'saltTears');
-  const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'highTide', declaredTarget: 'a1' } as Action], config);
+  const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'regrowth', declaredTarget: 'a1' } as Action], config);
   for (const id of ['a1', 'a2']) {
     assert.strictEqual(state.combatants[id].statStages?.intelligence, 1, id);
     assert.strictEqual(state.combatants[id].statStages?.wisdom, 1, id);
@@ -193,7 +193,7 @@ test('innate: Slumbering arrives groggy and wakes over two rounds on the field; 
 test('evolution passives: Drowned Gift fills the Mana of whoever its Renew lands on', () => {
   let base = withPassive(threeVThree(728), 'a2', 'drownedGift');
   base = { ...base, combatants: { ...base.combatants, a1: { ...base.combatants.a1, currentMana: 0 } } };
-  const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'refresh', declaredTarget: 'a1' } as Action], config);
+  const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'sow', declaredTarget: 'a1' } as Action], config);
   assert.ok(state.combatants.a1.currentMana >= heroes.cinderKnight.baseStats.manaPool, 'filled, not just regenerated');
 });
 
@@ -208,13 +208,13 @@ function staged(state: CombatState, id: string, stat: string, steps: number): Co
   return { ...state, combatants: { ...state.combatants, [id]: { ...c, statStages: { ...c.statStages, [stat]: steps } } } };
 }
 
-test('evolution passives: Thundersnow and Wraithfrost mark whoever is Frozen — Conduct and Haunt', () => {
+test('evolution passives: Thundersnow and Wraithfrost mark whoever is Frozen — Rune and Haunt', () => {
   let base = withPassive(withPassive(threeVThree(730), 'a1', 'thundersnow'), 'a1', 'wraithfrost');
   const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'deepChill', declaredTarget: 'b1' } as Action], config);
   assert.ok(hasStatus(state.combatants.b1, 'Freeze'));
-  assert.ok(hasStatus(state.combatants.b1, 'Conduct'));
+  assert.ok(hasStatus(state.combatants.b1, 'Rune'));
   assert.ok(hasStatus(state.combatants.b1, 'Haunt'));
-  assert.ok(!hasStatus(state.combatants.b2, 'Conduct'));
+  assert.ok(!hasStatus(state.combatants.b2, 'Rune'));
 });
 
 test('evolution passives: Cold Iron raises Defense on a hit against a Frozen foe; Black Ice freezes on the first Water hit only', () => {
@@ -308,10 +308,10 @@ test('evolution passives: Stored Charge pays Storm Force at a round\'s start onl
 test('evolution passives: Anvil Cloud marks a foe the first time Nimbus is hit, and only the first', () => {
   const base = withPassive(side(743, ['nimbus', 'kite'], ['ironWarden', 'crag']), 'a1', 'anvilCloud');
   const hit = (s: CombatState) => resolveRound(s, [cast('b1', 'ironFist', 'a1')], config);
-  const conducts = (r: ReturnType<typeof hit>) => r.events.filter((e) => e.type === 'StatusApplied' && e.statusId === 'Conduct').length;
+  const runes = (r: ReturnType<typeof hit>) => r.events.filter((e) => e.type === 'StatusApplied' && e.statusId === 'Rune').length;
   const first = hit(base);
-  assert.strictEqual(conducts(first), 1);
-  assert.strictEqual(conducts(hit(first.state)), 0);
+  assert.strictEqual(runes(first), 1);
+  assert.strictEqual(runes(hit(first.state)), 0);
 });
 
 test('evolution passives: Outpace lifts both allies when they outspeed both enemies', () => {
@@ -361,13 +361,6 @@ test('stone: Scale Edges Bleeds whoever hits Scree, and not whoever hits its par
   const { state } = resolveRound(base, [cast('b1', 'ironFist', 'a1'), cast('b2', 'rockToss', 'a2')], config);
   assert.ok(hasStatus(state.combatants.b1, 'Bleed'));
   assert.ok(!hasStatus(state.combatants.b2, 'Bleed'));
-});
-
-test('stone: Static Sand — a Stone hit sets off Conduct', () => {
-  let base = withPassive(side(753, ['dune', 'crag'], ['ironWarden', 'sentinel']), 'a1', 'staticSand');
-  base = applyStatus(base, 1, 'b1', statuses.Conduct, {}).state;
-  const { events } = resolveRound(base, [cast('a1', 'rockToss', 'b1')], config);
-  assert.ok(events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Conduct'));
 });
 
 test('stone: Mirage Step arrives Barriered; Standing Stone sets Bedrock on entry', () => {
@@ -428,10 +421,10 @@ test('evolution passives: Dead Leaf Haunts whatever a Slice lands on, and nothin
   assert.ok(!hasStatus(resolveRound(base, [cut('a1', 'singe', 'b1')], config).state.combatants.b1, 'Haunt'), 'Singe is no Slice');
 });
 
-test('nature: Twin Scythes makes every Slice Bleed; Twin Scythes+ strikes a Slice an extra time and nothing else', () => {
+test('nature: Twin Scythes makes every Slice Poison; Twin Scythes+ strikes a Slice an extra time and nothing else', () => {
   for (const seed of [731, 732, 733, 734]) {
     const base = withMana(withPassive(threeVThree(seed), 'a1', 'twinScythes'), 'a1');
-    assert.ok(hasStatus(resolveRound(base, [cut('a1', 'leafSlice', 'b1')], config).state.combatants.b1, 'Bleed'), `seed ${seed}`);
+    assert.ok(hasStatus(resolveRound(base, [cut('a1', 'leafSlice', 'b1')], config).state.combatants.b1, 'Poison'), `seed ${seed}`);
   }
   const mastered = withMana(withPassive(threeVThree(735), 'a1', 'twinScythesPlus'), 'a1');
   assert.strictEqual(hitsOn(resolveRound(mastered, [cut('a1', 'leafSlice', 'b1')], config).events, 'a1', 'b1'), 2);
@@ -638,18 +631,6 @@ test('arcane: Crescendo lands at the end of the fifth round on the field and las
   assert.strictEqual(resolveElementalForceBonus(state.combatants.a1, moves.magicBolt, statuses), 100);
   state = resolveRound({ ...state, round: 6 }, [], config).state;
   assert.ok(!state.combatants.a1.statuses.Crescendo, 'gone when the next round ends');
-});
-
-test('arcane: Stormrune marks each foe once — the first Arcane hit on it, never the second — and Arcane cashes the mark at once', () => {
-  const marked = (events: readonly { type: string }[], target: string) =>
-    events.some((e) => e.type === 'StatusApplied' && (e as { statusId?: string }).statusId === 'Conduct' && (e as { combatantId?: string }).combatantId === target);
-  const state = withMana(withPassive(threeVThree(781), 'a1', 'stormrune'), 'a1');
-  const first = resolveRound(state, [cut('a1', 'magicBolt', 'b1')], config);
-  assert.ok(marked(first.events, 'b1'));
-  assert.ok(first.events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Conduct'), 'Arcane is a Conduct trigger since the wheel');
-  const next = { ...first.state, round: 2 };
-  assert.ok(!marked(resolveRound(next, [cut('a1', 'magicBolt', 'b1')], config).events, 'b1'), 'b1 has had its mark');
-  assert.ok(marked(resolveRound(next, [cut('a1', 'magicBolt', 'b2')], config).events, 'b2'), 'b2 has not');
 });
 
 test('arcane: Foreordained sets Stasis Field on entry; Sunspot pays 10 Mana for a Burn it lays', () => {

@@ -142,13 +142,13 @@ test('beats: the arena shakes only for a one-shot or a stat buffed to its top st
   assert.ok(recoil.every((b) => b.impact === undefined), 'a hero paying its own price shakes nothing');
 });
 
-test('beats: Conduct going off is its own beat after the hit that set it off, holding any KO it causes', () => {
+test('beats: Rune going off is its own beat after the hit that set it off, holding any KO it causes', () => {
   const beats = beatsOf([
     ...declared,
     hit('b1', 60),
     { type: 'HpChanged', round: 1, combatantId: 'b1', previousHp: 200, newHp: 140, maxHp: 200 },
-    { type: 'StatusDetonated', round: 1, combatantId: 'b1', sourceCombatantId: 'a1', statusId: 'Conduct', amount: 140 },
-    { type: 'StatusRemoved', round: 1, combatantId: 'b1', statusId: 'Conduct', reason: 'consumed' },
+    { type: 'StatusDetonated', round: 1, combatantId: 'b1', sourceCombatantId: 'a1', statusId: 'Rune', amount: 140 },
+    { type: 'StatusRemoved', round: 1, combatantId: 'b1', statusId: 'Rune', reason: 'consumed' },
     { type: 'HpChanged', round: 1, combatantId: 'b1', previousHp: 140, newHp: 0, maxHp: 200 },
     { type: 'Fainted', round: 1, combatantId: 'b1', side: 'B', koCount: 1 },
   ]);

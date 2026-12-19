@@ -146,83 +146,18 @@ test('nature: neither user-side move consumes the Renew it read', () => {
   assert.ok(hasStatus(after.combatants.a1, 'Renew'), 'the caster keeps it');
 });
 
-// --- detonatesStatus ---
+// --- Miasma: doubles into a Poisoned foe ---
 
-test('nature: Miasma detonates the accumulated Poison, its own application included', () => {
-  const state = withPoison(withDeepPools(natureFixture(201)), 'b1', 20);
-  const maxHp = getMaxHp(heroes[state.combatants.b1.heroId], state.combatants.b1);
-
-  const { events, state: after } = resolveRound(
-    state,
-    [{ kind: 'move', combatantId: 'a1', moveId: 'miasma', declaredTarget: 'b1' }],
-    config
-  );
-
-  const detonation = events.find((e) => e.type === 'StatusDetonated');
-  assert.ok(detonation && detonation.type === 'StatusDetonated');
-  // 20 standing + the 10 Miasma plants: the detonation resolves AFTER its own statusApplication.
-  assert.strictEqual(detonation.amount, Math.ceil((maxHp * 30) / 100));
-  assert.strictEqual(hasStatus(after.combatants.b1, 'Poison'), false, 'the stack is spent, not left ticking');
-});
-
-test('nature: Miasma into a clean target is worth only the Poison it brought with it', () => {
-  const state = withDeepPools(natureFixture(202));
-  const maxHp = getMaxHp(heroes[state.combatants.b1.heroId], state.combatants.b1);
-  const { events } = resolveRound(
-    state,
-    [{ kind: 'move', combatantId: 'a1', moveId: 'miasma', declaredTarget: 'b1' }],
-    config
-  );
-  const detonation = events.find((e) => e.type === 'StatusDetonated');
-  assert.ok(detonation && detonation.type === 'StatusDetonated');
-  assert.strictEqual(detonation.amount, Math.ceil((maxHp * 10) / 100));
-});
-
-test('nature: a forced detonation is worth exactly what the timer expiry would have been', () => {
-  const state = withPoison(withDeepPools(natureFixture(203)), 'b1', 30);
-  const maxHp = getMaxHp(heroes[state.combatants.b1.heroId], state.combatants.b1);
-
-  const forced = detonateStatusNow(state, 1, 'b1', 'Poison', statuses, maxHp);
-
-  let waited = state;
-  let expiryAmount = 0;
-  for (let i = 0; i < 3; i++) {
-    const round = resolveRound(waited, [], config);
-    waited = round.state;
-    const tick = round.events.find((e) => e.type === 'StatusTicked' && e.statusId === 'Poison' && e.kind === 'damage');
-    if (tick && tick.type === 'StatusTicked') expiryAmount = tick.amount;
-  }
-
-  assert.ok(expiryAmount > 0, 'the timer did run out on its own');
-  assert.strictEqual(forced.amount, expiryAmount);
-});
-
-test('nature: the detonation emits Detonated / Removed / HpChanged, in the order the view bundles', () => {
-  const state = withPoison(withDeepPools(natureFixture(204)), 'b1', 20);
-  const { events } = resolveRound(
-    state,
-    [{ kind: 'move', combatantId: 'a1', moveId: 'miasma', declaredTarget: 'b1' }],
-    config
-  );
-  const from = events.findIndex((e) => e.type === 'StatusDetonated');
-  assert.ok(from >= 0);
-  assert.strictEqual(events[from + 1].type, 'StatusRemoved');
-  assert.strictEqual((events[from + 1] as { reason?: string }).reason, 'consumed', 'spent, not expired');
-  assert.strictEqual(events[from + 2].type, 'HpChanged');
-});
-
-test('nature: detonatesStatus is gated on the timer SHAPE, not on a status id', () => {
-  const state = withRenew(withDeepPools(natureFixture(205)), 'b1');
-  const maxHp = getMaxHp(heroes[state.combatants.b1.heroId], state.combatants.b1);
-
-  const renew = detonateStatusNow(state, 1, 'b1', 'Renew', statuses, maxHp);
-  assert.strictEqual(renew.amount, 0);
-  assert.deepStrictEqual(renew.events, []);
-  assert.ok(hasStatus(renew.state.combatants.b1, 'Renew'), 'a HoT is untouched');
-
-  const absent = detonateStatusNow(state, 1, 'b1', 'Poison', statuses, maxHp);
-  assert.strictEqual(absent.amount, 0, 'and nothing happens with no timer running');
-  assert.deepStrictEqual(absent.events, []);
+test('nature: Miasma hits twice as hard into a Poisoned foe and keeps the Poison running', () => {
+  const clean = withDeepPools(natureFixture(201));
+  const poisoned = withPoison(clean, 'b1', 4);
+  const cast = [{ kind: 'move', combatantId: 'a1', moveId: 'miasma', declaredTarget: 'b1' } as const];
+  const hitOf = (events: readonly any[]) => events.find((e) => e.type === 'DamageDealt' && e.targetCombatantId === 'b1');
+  assert.strictEqual(hitOf(resolveRound(clean, cast, config).events).basePowerMultiplier, 1);
+  const after = resolveRound(poisoned, cast, config);
+  assert.strictEqual(hitOf(after.events).basePowerMultiplier, 2);
+  assert.ok(!after.events.some((e) => e.type === 'StatusDetonated'), 'nothing is spent');
+  assert.strictEqual(after.state.combatants.b1.statuses.Poison?.magnitude, 8, 'the running Poison rose, not reset');
 });
 
 // --- The slate's own shape ---
@@ -253,18 +188,6 @@ test("nature: Ivy Spike is the slate's one bracket play — every other Nature m
   for (const move of Object.values(moves)) {
     if (!inLegacySlate('Nature', move.id) || (signatureMoves[move.id] || itemMoves[move.id])) continue;
     assert.strictEqual(move.priority, move.id === 'ivySpike' ? 1 : 0, `${move.id} has an unexpected priority bracket`);
-  }
-});
-
-test('nature: every Poison applier authors the timer duration the shape requires', () => {
-  // A timer-shape status with no duration sits at 0 and detonates on the next tick.
-  for (const move of Object.values(moves)) {
-    const app = firstStatusApplication(move);
-    if (app?.statusId !== 'Poison') continue;
-    assert.ok(
-      (app.duration ?? 0) > 0,
-      `${move.id} applies Poison with no timer`
-    );
   }
 });
 

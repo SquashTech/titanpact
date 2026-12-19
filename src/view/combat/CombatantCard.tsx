@@ -80,7 +80,7 @@ const HEAVY_HIT = 0.25;
 const POPUP_HIT_CLASS: Record<string, string> = {
   'popup-damage': 'hit-struck',
   'popup-haunt': 'hit-struck',
-  'popup-conduct': 'hit-struck',
+  'popup-rune': 'hit-struck',
   'popup-shield': 'hit-struck',
   'popup-shield-broken': 'hit-crit',
   'popup-poison': 'hit-struck',
@@ -130,7 +130,7 @@ const POPUP_FLASH_CLASS: Record<string, string> = {
   'popup-damage': 'impact-hit',
   'popup-crit': 'crit-hit',
   'popup-heal': 'heal-hit',
-  'popup-conduct': 'zap-hit',
+  'popup-rune': 'zap-hit',
   'popup-burn': 'burn-hit',
   'popup-bleed': 'bleed-hit',
   'popup-poison': 'poison-hit',
@@ -212,11 +212,12 @@ function ForecastChip({ forecast }: { forecast: MoveForecast }) {
 /** Icon + bare number (magnitude, falling back to duration); a timed status (Burn, Renew) wears its pips instead. A ~500ms hold opens StatusDetailOverlay; a tap only stops propagation. */
 function StatusChip({ instance, onInspect }: { instance: StatusInstance; onInspect: () => void }) {
   const longPress = useLongPress(onInspect);
-  const n = statuses[instance.statusId]?.timed ? undefined : (instance.magnitude ?? instance.duration);
+  const def = statuses[instance.statusId];
+  const n = def?.timed || def?.fixedDuration || def?.rising ? undefined : (instance.magnitude ?? instance.duration);
   const color = statusColor(instance.statusId);
   return (
     <span
-      className={`status-badge${n !== undefined ? ' status-badge-has-count' : ''}${instance.statusId === 'Conduct' ? ' status-badge-conduct' : ''}`}
+      className={`status-badge${n !== undefined ? ' status-badge-has-count' : ''}${instance.statusId === 'Rune' ? ' status-badge-rune' : ''}`}
       style={{ color, background: statusTint(instance.statusId, 0.16), borderColor: statusTint(instance.statusId, 0.55) }}
       title={`${instance.statusId}${n !== undefined ? ` ${statusHeldText(instance.statusId, n)}` : ''} — hold for details`}
       {...longPress}

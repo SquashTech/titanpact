@@ -213,7 +213,7 @@ export function formatEvents(
         lines.push({
           key,
           text: `${name(e.combatantId)}'s ${e.statusId} detonates for ${e.amount} dmg!${e.absorbed ? ` (${e.absorbed} absorbed by Shield)` : ''}`,
-          className: 'log-conduct',
+          className: 'log-rune',
         });
         break;
       case 'PassiveTriggered':
@@ -230,7 +230,11 @@ export function formatEvents(
         });
         break;
       case 'StatRefused':
-        lines.push({ key, text: `${passives[e.passiveId]?.name ?? e.passiveId} keeps ${name(e.combatantId)}'s ${e.stat} from dropping`, className: 'log-heal' });
+        lines.push(
+          e.statusId
+            ? { key, text: `Sunder keeps ${name(e.combatantId)}'s ${e.stat} from rising`, className: 'log-damage' }
+            : { key, text: `${passives[e.passiveId ?? '']?.name ?? e.passiveId} keeps ${name(e.combatantId)}'s ${e.stat} from dropping`, className: 'log-heal' }
+        );
         break;
       case 'StatusRefused':
         lines.push({

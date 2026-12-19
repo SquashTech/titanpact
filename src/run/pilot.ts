@@ -433,6 +433,13 @@ function riderValue(
         const gain = timedRemainingAmount(def, undefined, maxHp, field) - timedRemainingAmount(def, holder.statuses[def.id]?.duration ?? 0, maxHp, field);
         return Math.min(gain * 0.75, holder.currentHp);
       }
+      // A rising Poison: its steps over the horizon, discounted because a switch cures it; a held one adds nothing.
+      if (def.rising) {
+        if (holder.statuses[def.id]) return 0;
+        let total = 0;
+        for (let k = 1; k <= HORIZON; k++) total += (Math.min(def.rising.capPercent, def.rising.stepPercent * k) / 100) * maxHp;
+        return Math.min(total * 0.6, holder.currentHp);
+      }
       const perTick = def.flatPercentOfMaxHp != null ? def.flatPercentOfMaxHp * maxHp : magnitude;
       const total = def.decay === 'halve' ? perTick * 2 : perTick * Math.min(duration, HORIZON);
       return Math.min(total, holder.currentHp);
@@ -449,19 +456,21 @@ function riderValue(
       return Math.min(total, missingHp(state, holderId) + perTick);
     }
     case 'control':
+      // Moving last or losing its raises costs the holder a slice of a round, not the round.
+      if (def.actsLast) return holder.statuses[def.id] ? 0 : threatOf(state, ctx, holderId, cache) * 0.2;
+      if (def.blocksRaises) {
+        const raised = Object.values(holder.statStages ?? {}).reduce((sum, n) => sum + Math.max(0, n ?? 0), 0);
+        return threatOf(state, ctx, holderId, cache) * (0.05 + 0.15 * raised);
+      }
       // A turn taken off the holder is a round of its output.
       return threatOf(state, ctx, holderId, cache) * Math.min(duration, HORIZON);
     case 'basePower':
       // Elemental Force / Ambush: flat BasePower on the holder's casts, priced off the pipeline.
       return basePowerGrantValue(state, ctx, holderId, def, magnitude);
     case 'trigger': {
-      // Conduct: worth its burst only if our side can cash it, and a mark already there adds nothing.
-      // Discounted because the cash-in is a later turn the target may not wait for.
-      if (!def.triggerTypes || !def.detonateBonusPercentMaxHp || holder.statuses[def.id]) return 0;
-      const cashers = aliveActiveIdsOn(state, otherSide(holder.side)).filter((id) => castableOfTypes(state, ctx, id, def.triggerTypes!).length > 0);
-      if (cashers.length === 0) return 0;
-      const burst = Math.min(def.detonateBonusPercentMaxHp * getMaxHp(allCombatants[holder.heroId], holder), holder.currentHp);
-      return burst * (cashers.length > 1 ? 0.85 : 0.7);
+      // The Rune: its burst, discounted because the holder may Rest or switch rather than cast into it.
+      if (!def.detonatesOnManaSpent || !def.detonateBonusPercentMaxHp || holder.statuses[def.id]) return 0;
+      return Math.min(def.detonateBonusPercentMaxHp * getMaxHp(allCombatants[holder.heroId], holder), holder.currentHp) * 0.7;
     }
     case 'target': {
       // Haunt: one echo of our best Spirit or Mind hit onto the holder's partner, halved because a switch clears it.

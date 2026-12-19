@@ -5,10 +5,10 @@ export const mechPathPassives: Record<string, PassiveDefinition> = {
   ignition: {
     id: 'ignition',
     name: 'Ignition',
-    description: 'When this hero sets off a Conduct, its target is Burned.',
+    description: 'When this hero sets off a Rune, its target is Burned.',
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Burn' },
     },
   },
@@ -144,12 +144,12 @@ export const mechPathPassives: Record<string, PassiveDefinition> = {
   arcJump: {
     id: 'arcJump',
     name: 'Arc Jump',
-    description: 'When this hero sets off a Conduct, a random enemy starts Conducting. Up to 3 times a fight.',
+    description: 'When this hero sets off a Rune, a random enemy is Runed. Up to 3 times a fight.',
     reactive: {
       maxFiresPerFight: 3,
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
-      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Conduct' },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
+      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Rune' },
     },
   },
 };

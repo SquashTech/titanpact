@@ -119,20 +119,6 @@ test('spirit: the user-HP multiplier lands on BasePower, never on multiplierTerm
   assert.strictEqual(hit.basePower, moves.spite.basePower);
 });
 
-test('spirit: the user-HP form is asked ONCE PER CAST — a Haunted pair is doubled on both hits or neither', () => {
-  const wounded30 = wounded(withDeepPools(spiritFixture(15)), 'a1', 0.3);
-  const haunted = withStatus(wounded30, 'b1', 'Haunt', {});
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'spite', declaredTarget: 'b1' }];
-  const { events } = resolveRound(haunted, actions, config);
-
-  const hits = events.filter((e) => e.type === 'DamageDealt' && e.sourceCombatantId === 'a1');
-  assert.strictEqual(hits.length, 2, 'Haunt should have spread this single-target move onto the partner');
-  for (const hit of hits) {
-    assert.ok(hit.type === 'DamageDealt');
-    assert.strictEqual(hit.basePowerMultiplier, 2, 'every hit in one cast gets the same answer');
-  }
-});
-
 test('spirit: consumesStatus is inert on the user-HP form — there is no status to strip', () => {
   for (const id of ['spite', 'vengeance']) {
     assert.strictEqual(moves[id].conditionalPower?.requiresTargetStatus, undefined);
@@ -239,7 +225,7 @@ test('spirit: no move authors a selfHpCost the engine cannot price', () => {
 
 // --- The Haunt hook ---
 
-test('spirit: every damage move in the slate is single-target, and Haunt is what makes them spread', () => {
+test('spirit: every damage move in the slate is single-target', () => {
   const spirit = Object.values(moves).filter((m) => inLegacySlate('Spirit', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   const damage = spirit.filter((m) => m.kind === 'damage');
   assert.strictEqual(spirit.length, 22);
@@ -248,18 +234,17 @@ test('spirit: every damage move in the slate is single-target, and Haunt is what
     // Will-o'-Wisp, Unquiet and Requiem roll their one target — still one foe, still no spread.
     assert.ok(move.target === 'singleEnemy' || move.target === 'randomEnemy', `${move.id} is a spread move in a slate that has none`);
   }
-  assert.ok(statuses.Haunt.spreadTriggerTypes?.includes('Spirit'));
 });
 
-test('spirit: five moves plant Haunt and all seventeen damage moves cash it in', () => {
+test('spirit: six moves plant Haunt', () => {
   const planters = Object.values(moves)
     .filter((m) => inLegacySlate('Spirit', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Haunt')
     .map((m) => m.id)
     .sort();
-  assert.deepStrictEqual(planters, ['lanternLight', 'poltergeist', 'torment', 'willOWisp', 'wisp']);
+  assert.deepStrictEqual(planters, ['lanternLight', 'poltergeist', 'spookySlice', 'torment', 'willOWisp', 'wisp']);
   // All three are certain since the Haunt pass (docs/blessings-and-statuses.md §2.2): a coin flip on
   // the Early delivery was the finickiness, so no planter rolls for it.
-  for (const id of planters) assert.strictEqual(firstStatusApplication(moves[id])?.chance, undefined, `${id} rolls for its Haunt`);
+  for (const id of planters) if (!moves[id].tags?.includes('slice')) assert.strictEqual(firstStatusApplication(moves[id])?.chance, undefined, `${id} rolls for its Haunt`);
 });
 
 test('spirit: Flicker is the slate only bracket play — everything else resolves at priority 0', () => {

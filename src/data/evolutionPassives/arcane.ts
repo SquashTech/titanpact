@@ -1,15 +1,15 @@
 import type { PassiveDefinition } from '../../engine/content';
 
 export const arcanePathPassives: Record<string, PassiveDefinition> = {
-  // Glyph's Machinist: the Rest its innate already pays for sets a Conduct for the Mech line to cash.
+  // Glyph's Machinist: the Rest its innate already pays for sets a Rune for the Mech line to cash.
   capacitor: {
     id: 'capacitor',
     name: 'Capacitor',
-    description: 'A random enemy starts Conducting.',
+    description: 'A random enemy is Runed.',
     reactive: {
       hook: 'Rested',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Rune' },
     },
   },
   // Zenith's Apex: a knockout refunds most of the cast that made it, so one Singularity can open the next.
@@ -91,12 +91,12 @@ export const arcanePathPassives: Record<string, PassiveDefinition> = {
   stormrune: {
     id: 'stormrune',
     name: 'Stormrune',
-    description: 'The first on each foe leaves it Conducting.',
+    description: 'The first on each foe leaves it Runed.',
     reactive: {
       oncePerTarget: true,
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Arcane' } },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Rune' },
     },
   },
   // Trove's Bottomless Chest: a 45 pool cannot reach Font of Power's 100 without it.

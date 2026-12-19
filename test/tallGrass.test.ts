@@ -80,7 +80,7 @@ test("tall grass: Ink is silent when Nautilus switches IN, and when its partner 
   assert.ok(!partner.events.some((e) => e.type === 'PassiveTriggered' && e.passiveId === 'ink'), 'the partner leaving is not Nautilus leaving');
 });
 
-test('tall grass: Ink Blast on the lead turn Dazes both foes first, spends every drop of Mana, and retreats through Ink', () => {
+test('tall grass: Ink Blast on the lead turn Freezes both foes, spends every drop of Mana, and retreats through Ink', () => {
   const state = patch(fixture(404), 'a1', { currentMana: 75 });
   assert.strictEqual(resolveManaCost(state, 'a1', moves.inkBlast), 75, 'the whole pool, overflow included');
   const { state: next, events } = resolveRound(
@@ -92,11 +92,11 @@ test('tall grass: Ink Blast on the lead turn Dazes both foes first, spends every
     ],
     config
   );
-  const dazed = events.filter((e) => e.type === 'ActionBlocked' && e.reason === 'dazed').map((e) => (e.type === 'ActionBlocked' ? e.combatantId : ''));
-  assert.deepStrictEqual(dazed.sort(), ['b1', 'b2'], 'both foes flinch');
+  const frozen = events.filter((e) => e.type === 'StatusApplied' && e.statusId === 'Freeze').map((e) => (e.type === 'StatusApplied' ? e.combatantId : ''));
+  assert.deepStrictEqual(frozen.sort(), ['b1', 'b2'], 'both foes Frozen');
   assert.strictEqual(events.find((e) => e.type === 'MoveUsed' && e.combatantId === 'a1' && e.type === 'MoveUsed')?.type, 'MoveUsed');
   assert.ok(next.bench.A.includes('a1'), 'and Nautilus is gone behind it');
-  assert.strictEqual(next.combatants.b1.statStages?.attack, -1, 'the retreat fired Ink');
+  assert.ok(events.some((e) => e.type === 'StatChanged' && e.combatantId === 'b1' && e.stat === 'attack' && e.delta < 0), 'the retreat fired Ink');
   assert.deepStrictEqual(next.combatants.a1.chargesSpent, { inkBlast: 1 });
 });
 

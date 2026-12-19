@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 // One glyph per type, 24x24 grid, `currentColor` only, nothing finer than ~2 units. Each draws the
 // domain the type's power comes from (CLAUDE.md), not a material: Iron is an anvil, Mind a profile.
 // FLAME is shared with the Burn status on purpose; the Force chip's up-arrow is what says "boosted".
-// Storm carries a cloud so Conduct can keep the bare bolt.
+// Storm carries a cloud to keep apart from a bare bolt.
 
 export const FLAME = (
   <path

@@ -14,6 +14,8 @@ export interface StatusInstance {
   statusId: StatusId;
   magnitude?: number;
   duration?: number;
+  /** Who laid it — a Rune going off names its writer. */
+  sourceCombatantId?: string;
 }
 
 /** A held Passive. `stacks` = independent grants held; N stacks always resolve N times. */
@@ -93,6 +95,8 @@ export interface Combatant {
   sideStatusImmunities?: Partial<Record<StatusId, PassiveId>>;
   /** Unshakeable (Crag): the passive by which this combatant's stats can't be lowered, by anyone. Stamped at fight build. */
   refusesStatDrops?: PassiveId;
+  /** A held blocksRaises status (Sunder): none of this combatant's stats can be raised while it holds. */
+  raisesBlockedBy?: StatusId;
   /** Unshakeable+: the passive by which this combatant refuses every non-positive status. Stamped at fight build. */
   refusesAfflictions?: PassiveId;
   /** Stat gains a `permanent` passive statDelta banked this fight, for the roster to keep (run/runProgress.ts recordPermanentStatGains). */
@@ -641,6 +645,7 @@ export function stageMultiplier(stages: number): number {
 export function applyStageDelta(combatant: Combatant, stat: StatKey, steps: number): { newValue: number; landed: number; capped: boolean; refused?: true } {
   const current = combatant.statStages?.[stat] ?? 0;
   if (steps < 0 && combatant.refusesStatDrops) return { newValue: current, landed: 0, capped: false, refused: true };
+  if (steps > 0 && combatant.raisesBlockedBy) return { newValue: current, landed: 0, capped: false, refused: true };
   const newValue = Math.min(STAGE_LIMIT, Math.max(-STAGE_LIMIT, current + steps));
   return { newValue, landed: newValue - current, capped: newValue !== current + steps };
 }

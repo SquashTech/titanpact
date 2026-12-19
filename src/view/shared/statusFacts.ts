@@ -13,7 +13,9 @@ export function statusAmountText(_statusId: string, amount: number): string {
 
 /** What a hero HOLDS, as the player reads it: its number, or a timed status's rounds left. */
 export function statusHeldText(statusId: string, amount: number): string {
-  if (statuses[statusId]?.timed) return `${amount} ${amount === 1 ? 'round' : 'rounds'} left`;
+  const def = statuses[statusId];
+  if (def?.timed || def?.fixedDuration) return `${amount} ${amount === 1 ? 'round' : 'rounds'} left`;
+  if (def?.rising) return `${amount}% next`;
   return `${amount}`;
 }
 
@@ -54,6 +56,8 @@ function tickText(def: StatusDefinition): string | null {
   if (def.flatPercentOfMaxHp != null) return `Deals ${Math.round(def.flatPercentOfMaxHp * 100)}% of max HP`;
   if (def.shape === 'timer') return 'Counts down — at 0, deals its magnitude in % of max HP';
   if (!def.ticksAtEndOfRound) return null;
+  if (def.rising) return `Deals ${def.rising.stepPercent}% of max HP, ${def.rising.stepPercent}% more each round, up to ${def.rising.capPercent}%`;
+  if (def.fixedDuration) return null;
   if (def.pipeline === 'dot') return def.timed ? `Deals ${timedText(def.timed)}, then goes out` : 'Deals its magnitude';
   if (def.pipeline === 'hot') return def.timed ? `Heals ${timedText(def.timed)}` : 'Heals its magnitude';
   if (def.shape === 'duration') return 'Counts down one round';
@@ -74,12 +78,11 @@ function effectFacts(def: StatusDefinition): StatusFact[] {
   }
   if (def.onShieldBroken) rows.push({ label: 'Broken', text: `The hit that breaks this hero's Shield ${def.onShieldBroken.statusId}s the striker — then spent` });
   if (def.redirectsSingleTargetEnemyMoves) rows.push({ label: 'Pull', text: 'Single-target enemy moves at either ally land here instead' });
-  if (def.triggerTypes && def.detonateBonusPercentMaxHp != null) {
-    rows.push({
-      label: 'Detonates',
-      text: `A ${typeList(def.triggerTypes)} hit: +${Math.round(def.detonateBonusPercentMaxHp * 100)}% of max HP, then spent`,
-    });
+  if (def.detonatesOnManaSpent && def.detonateBonusPercentMaxHp != null) {
+    rows.push({ label: 'Goes off', text: `When it spends Mana: ${Math.round(def.detonateBonusPercentMaxHp * 100)}% of max HP, then spent` });
   }
+  if (def.actsLast) rows.push({ label: 'Turn', text: 'Moves after everyone else' });
+  if (def.blocksRaises) rows.push({ label: 'Raises', text: "Gone, and can't rise again" });
   if (def.spreadTriggerTypes) rows.push({ label: 'Spread', text: `A ${typeList(def.spreadTriggerTypes)} hit here also strikes the partner` });
   if (def.passesOnFaint) rows.push({ label: 'Passes on', text: 'When this hero falls, it passes to the partner' });
   if (def.forceType) rows.push({ label: 'Base Power', text: `+magnitude on every ${def.forceType} move` });
@@ -98,6 +101,7 @@ export function statusSaysItself(def: StatusDefinition): boolean {
 export function statusFacts(def: StatusDefinition): StatusFact[] {
   const rows = effectFacts(def);
   if (def.timed) rows.push({ label: 'Lasts', text: `${def.timed.tickPercents.length} rounds` });
+  if (def.fixedDuration) rows.push({ label: 'Lasts', text: 'This round and the next' });
   if (def.clearsAtEndOfRound) rows.push({ label: 'Ends', text: 'When this round ends' });
   if (def.clearsOnRest) rows.push({ label: 'Rest', text: 'Puts it out' });
   if (def.clearsOnSwitch) rows.push({ label: 'Switch', text: 'Clears it' });
@@ -115,9 +119,9 @@ export function statusFactsLine(def: StatusDefinition): string {
   if (def.pipeline === 'shield') parts.push('blocks hits');
   if (def.onShieldBroken) parts.push(`${def.onShieldBroken.statusId}s whoever breaks the Shield`);
   if (def.redirectsSingleTargetEnemyMoves) parts.push('pulls single-target enemy moves');
-  if (def.triggerTypes && def.detonateBonusPercentMaxHp != null) {
-    parts.push(`${typeList(def.triggerTypes)} hit detonates it for ${Math.round(def.detonateBonusPercentMaxHp * 100)}% max HP`);
-  }
+  if (def.detonatesOnManaSpent && def.detonateBonusPercentMaxHp != null) parts.push(`goes off for ${Math.round(def.detonateBonusPercentMaxHp * 100)}% max HP when it spends Mana`);
+  if (def.actsLast) parts.push('moves last');
+  if (def.blocksRaises) parts.push("clears raises, and they can't rise");
   if (def.spreadTriggerTypes) parts.push(`${typeList(def.spreadTriggerTypes)} hits here spread to the partner`);
   if (def.passesOnFaint) parts.push('passes to the partner on a knockout');
   if (def.forceType) parts.push(`+Power on ${def.forceType} moves`);

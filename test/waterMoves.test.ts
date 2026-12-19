@@ -333,17 +333,6 @@ test('water: an unchanced bothAllies rider draws no RNG — same rngState as the
   assert.deepStrictEqual(rush.state.rngState, plain.state.rngState);
 });
 
-test('water: Shock Bubble plants Conduct for a Storm partner to cash — Water itself never detonates it', () => {
-  const state = withDeepPools(waterFixture(732));
-  const { state: next } = resolveRound(
-    state,
-    [{ kind: 'move', combatantId: 'a1', moveId: 'shockBubble', declaredTarget: 'b1' }],
-    config
-  );
-  assert.ok(next.combatants.b1.statuses.Conduct, 'the mark is left standing');
-  assert.ok(!statuses.Conduct.triggerTypes?.includes('Water'));
-});
-
 // --- Tide Guard: a Shield, not Defense (docs/shield.md §3.5) ---
 
 test('water: Tide Guard shields both allies off the CASTER\'s Defense with Water STAB, and grants no Defense', () => {

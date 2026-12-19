@@ -461,7 +461,7 @@ function resolveEffectOn(
         for (const stat of stats) {
           const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, effect.stages);
           if (refused) {
-            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, passiveId: target.refusesStatDrops! });
+            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...(effect.stages > 0 ? { statusId: target.raisesBlockedBy } : { passiveId: target.refusesStatDrops }) });
             continue;
           }
           if (landed === 0) continue;
@@ -492,7 +492,7 @@ function resolveEffectOn(
         for (const stat of stats) {
           const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, amount);
           if (refused) {
-            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, passiveId: target.refusesStatDrops! });
+            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...(amount > 0 ? { statusId: target.raisesBlockedBy } : { passiveId: target.refusesStatDrops }) });
             continue;
           }
           stages = { ...stages, [stat]: newValue };

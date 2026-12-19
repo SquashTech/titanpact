@@ -69,21 +69,21 @@ export const ironPathPassives: Record<string, PassiveDefinition> = {
   ironFilings: {
     id: 'ironFilings',
     name: 'Iron Filings',
-    description: 'Target is left Conducting.',
+    description: 'Target is left Runed.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Arcane' } },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Rune' },
     },
   },
   // Read off the mark, not the striker: a partner's Storm or Mech hit feeds it too.
   induction: {
     id: 'induction',
     name: 'Induction',
-    description: "When an enemy\'s Conduct mark is set off, this hero gains INT ▲.",
+    description: "When an enemy\'s Rune goes off, this hero gains INT ▲.",
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
     },
   },
@@ -121,10 +121,10 @@ export const ironPathPassives: Record<string, PassiveDefinition> = {
   powderRun: {
     id: 'powderRun',
     name: 'Powder Run',
-    description: 'When this hero sets off a Conduct mark, it loads a cannonball (up to 4).',
+    description: "When this hero's Rune goes off, it loads a cannonball (up to 4).",
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Cannonball', magnitude: 1, maxMagnitude: 4 },
     },
   },
@@ -143,10 +143,10 @@ export const ironPathPassives: Record<string, PassiveDefinition> = {
   coilGun: {
     id: 'coilGun',
     name: 'Coil Gun',
-    description: 'When this hero sets off a Conduct mark, it gains Steel Force 10. Up to 3 times a fight.',
+    description: "When this hero's Rune goes off, it gains Steel Force 10. Up to 3 times a fight.",
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'SteelForce', magnitude: 10 },
       maxFiresPerFight: 3,
     },

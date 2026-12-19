@@ -56,11 +56,11 @@ export const waterPathPassives: Record<string, PassiveDefinition> = {
   stormDrinker: {
     id: 'stormDrinker',
     name: 'Storm Drinker',
-    description: 'Leaves its target Conducting.',
+    description: 'Leaves its target Runed.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Water' } },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Rune' },
     },
   },
   // Nautilus's Inkmind: every arrival clouds the water.
@@ -155,12 +155,12 @@ export const waterPathPassives: Record<string, PassiveDefinition> = {
   mire: {
     id: 'mire',
     name: 'Mire',
-    description: "When an enemy's Speed is lowered, it suffers Poison 10.",
+    description: "When an enemy's Speed is lowered, it is Poisoned.",
     reactive: {
       hearsPassives: true,
       hook: 'StatChanged',
       condition: { relativeTo: 'enemy', eventFieldEquals: { stat: 'speed' }, eventFieldNegative: 'delta' },
-      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Poison' },
     },
   },
   // Pincer's Tideclaw: the shell breaks into the foe.

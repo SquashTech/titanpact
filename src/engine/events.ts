@@ -191,11 +191,11 @@ export interface StatusRemovedEvent extends BaseEvent {
   sourceCombatantId?: string;
 }
 
-/** A triggered status (Conduct) detonating — after the base hit's HpChanged, always followed by StatusRemoved 'consumed' and its own HpChanged/Fainted. */
+/** A mark cashed in (a Rune going off, a timer set off) — always followed by StatusRemoved 'consumed' and its own HpChanged/Fainted. */
 export interface StatusDetonatedEvent extends BaseEvent {
   type: 'StatusDetonated';
   combatantId: string;
-  /** The striker whose hit cashed the mark in; absent on a detonation nobody struck. A source-role passive reads it. */
+  /** Who cashed the mark in — a Rune's writer; absent when nobody did. A source-role passive reads it. */
   sourceCombatantId?: string;
   statusId: StatusId;
   amount: number;
@@ -222,12 +222,13 @@ export interface MoveGuardedEvent extends BaseEvent {
 }
 
 /** A status a side immunity turned away (PassiveDefinition.sideRefusesStatuses — Flameproof): refused on landing, or a held one kept from ticking. */
-/** A stat drop refused outright (Unshakeable): nothing moved, and the passive is why. */
+/** A stat change refused outright: a drop by Unshakeable (passiveId), a raise by Sunder (statusId). */
 export interface StatRefusedEvent extends BaseEvent {
   type: 'StatRefused';
   combatantId: string;
   stat: string;
-  passiveId: PassiveId;
+  passiveId?: PassiveId;
+  statusId?: StatusId;
 }
 
 export interface StatusRefusedEvent extends BaseEvent {

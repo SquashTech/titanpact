@@ -624,7 +624,7 @@ export const heroes: Record<string, HeroDefinition> = {
     name: 'Clockwork',
     types: ['Steel'],
     baseStats: { hp: 230, attack: 60, defense: 70, intelligence: 45, wisdom: 40, speed: 55, manaPool: 50, mpRegen: 10 },
-    // Spark Plug plants the mark and Piston Punch cashes it — the Conduct loop from the draft.
+    // Spark Plug plants the mark and Piston Punch cashes it — the Rune loop from the draft.
     moveIds: ['pistonPunch', 'kickstart'],
     growthGrades: { hp: 'B', attack: 'S', defense: 'A', intelligence: 'A', wisdom: 'C', speed: 'B', manaPool: 'E' },
     schedule: { offerLevels: [5, 8, 11, 17, 21], midLevel: 10, lateLevel: 20, signatureLevel: 18 },

@@ -141,11 +141,11 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
     name: 'Impale',
     // The Spear's Awakening. Sunder's trigger with a DoT payload instead of a debuff, so the two
     // Attack families that both fire on landing a hit still read differently.
-    description: 'Target suffers Poison 5.',
+    description: 'Target is Poisoned.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source' },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison', magnitude: 5, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison' },
     },
   },
   marksman: {
@@ -175,11 +175,11 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
     // The Leathers'. A true counter-attack is not expressible — there is no `damage` effect, and a
     // target-role DamageDealt cannot reach its attacker (triggerTarget is the DEFENDER whatever the
     // condition read) — so this hits activeEnemies instead. Impale's 5, on both.
-    description: 'Both foes suffer Poison 5.',
+    description: 'Both foes are Poisoned.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', magnitude: 5, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
   manaWard: {
@@ -539,10 +539,7 @@ export const evolutionPassives: Record<string, PassiveDefinition> = {
     id: 'combustion',
     name: 'Combustion',
     description: 'When this hero is Burned, it gains ATK ▲.',
-    // Target-role StatusApplied: "I caught fire". Mech's whole Burn line burns its OWN caster —
-    // Backfire, Overheat and Meltdown each apply Burn to the target AND to self — so the drawback
-    // written into the type becomes the fuel, and an enemy burning Clockwork is a mistake.
-    // Burn is stacking additive, so every re-application pays again.
+    // Target-role StatusApplied: an enemy burning this hero is a mistake.
     reactive: {
       hook: 'StatusApplied',
       condition: { relativeTo: 'self', eventFieldEquals: { statusId: 'Burn' } },
@@ -781,14 +778,14 @@ export const evolutionPassives: Record<string, PassiveDefinition> = {
   widowsKiss: {
     id: 'widowsKiss',
     name: "Widow's Kiss",
-    description: 'When this hero applies Bleed, that target also gains Poison 10.',
+    description: 'When this hero applies Bleed, that target is also Poisoned.',
     // Source-role StatusApplied landing on triggerTarget — the hero that RECEIVED the Bleed,
     // which is the only way a source-role passive reaches it. Widow's two damage-over-time
     // columns collapse into one: every Bleed is also a Poison, and Toxic Fangs is both twice.
     reactive: {
       hook: 'StatusApplied',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Bleed' } },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison' },
     },
   },
   snare: {
@@ -883,12 +880,12 @@ export const evolutionPassives: Record<string, PassiveDefinition> = {
   chargedAir: {
     id: 'chargedAir',
     name: 'Charged Air',
-    description: 'This hero has +20 Intelligence and +20 Speed while an enemy on the field is Conducting.',
-    // Bloodthirsty's shape on Conduct: Skyshear plants the mark (Jolt, Ionize, Stunning Bolt,
+    description: 'This hero has +20 Intelligence and +20 Speed while an enemy on the field is Runed.',
+    // Bloodthirsty's shape on Rune: Skyshear plants the mark (Jolt, Ionize, Stunning Bolt,
     // Thunderbolt, Stoop) and is a bigger, faster caster for as long as it holds. A live grant,
     // so it switches off when the marked foe is detonated, switches out or faints.
     conditionalStatGrants: {
-      requiresEnemyStatus: 'Conduct',
+      requiresEnemyStatus: 'Rune',
       statGrants: { intelligence: 20, speed: 20 },
     },
   },
@@ -1065,22 +1062,22 @@ const innatePassives: Record<string, PassiveDefinition> = {
   sporefall: {
     id: 'sporefall',
     name: 'Sporefall',
-    description: 'Both foes are Poisoned 5.',
+    description: 'Both foes are Poisoned.',
     // Poison's timer does not reset on reapply, so a standing Morel loads a 15% burst every three rounds on both.
     reactive: {
       hook: 'RoundEnded',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', magnitude: 5, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
   // Skyshear: a frail body kept alive by the storm it has marked on the far side.
   stormveil: {
     id: 'stormveil',
     name: 'Stormveil',
-    description: 'If an enemy is Conducting, this hero gains Shield 20.',
+    description: 'If an enemy is Runed, this hero gains Shield 20.',
     reactive: {
       hook: 'RoundEnded',
-      condition: { relativeTo: 'self', anyEnemyHasStatus: 'Conduct' },
+      condition: { relativeTo: 'self', anyEnemyHasStatus: 'Rune' },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 20 },
     },
   },
@@ -1122,11 +1119,11 @@ const innatePassives: Record<string, PassiveDefinition> = {
   twinScythes: {
     id: 'twinScythes',
     name: 'Twin Scythes',
-    description: 'A Slice leaves its target Bleeding.',
+    description: 'A Slice leaves its target Poisoned.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', moveTag: 'slice' },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Bleed' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison' },
     },
   },
   sulphur: {
@@ -1203,11 +1200,11 @@ const innatePassives: Record<string, PassiveDefinition> = {
   liveWire: {
     id: 'liveWire',
     name: 'Live Wire',
-    description: 'When this hero sets off Conduct, it gains Shield 20.',
+    description: "When this hero's Rune goes off, it gains Shield 20.",
     // Rising Static plants the mark and Jolt cashes it: the starting kit fires this on its own.
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 20 },
     },
   },
@@ -1242,14 +1239,14 @@ const innatePassives: Record<string, PassiveDefinition> = {
   verdurous: {
     id: 'verdurous',
     name: 'Verdurous',
-    description: 'When this hero grants Renew, a random enemy suffers Poison 5.',
+    description: 'When this hero grants Renew, a random enemy is Poisoned.',
     // Per GRANT, not per cast (2026-09-20, per user direction): Regrowth on both allies is two
     // StatusApplied events and so two rolls, which may land on one enemy and stack. It replaced
     // Verdure ("whenever this hero heals an ally"), which no move in Sylva's starting kit could fire.
     reactive: {
       hook: 'StatusApplied',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Renew' } },
-      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Poison', magnitude: 5, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Poison' },
     },
   },
   anointed: {
@@ -1283,10 +1280,10 @@ const innatePassives: Record<string, PassiveDefinition> = {
   necrosis: {
     id: 'necrosis',
     name: 'Necrosis',
-    description: 'When an enemy takes Poison damage, this hero heals for the same amount.',
+    description: 'When an enemy takes Bleed damage, this hero heals for the same amount.',
     reactive: {
       hook: 'StatusTicked',
-      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Poison', kind: 'damage' } },
+      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Bleed', kind: 'damage' } },
       effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount' } },
     },
   },
@@ -1335,13 +1332,11 @@ const innatePassives: Record<string, PassiveDefinition> = {
   lament: {
     id: 'lament',
     name: 'Lament',
-    description: "When this hero's attack spreads through a Haunt, it heals for what the echo dealt.",
-    // The echo alone (DamageDealt.viaStatusId): since the flip every hit on the Haunted target spreads, and
-    // healing off all of them would be a drain on every attack (docs/blessings-and-statuses.md §2.3).
+    description: 'Hits on a Haunted foe heal this hero for half the damage.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { viaStatusId: 'Haunt' } },
-      effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventTargetHasStatus: 'Haunt' },
+      effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount', multiplier: 0.5 } },
     },
   },
   nightmare: {
@@ -1727,22 +1722,22 @@ const innatePassives: Record<string, PassiveDefinition> = {
   anvilCloud: {
     id: 'anvilCloud',
     name: 'Anvil Cloud',
-    description: 'A random enemy becomes Conducting.',
+    description: 'A random enemy is Runed.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
       oncePerFight: true,
-      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Rune' },
     },
   },
   staticWake: {
     id: 'staticWake',
     name: 'Static Wake',
-    description: 'A random enemy becomes Conducting.',
+    description: 'A random enemy is Runed.',
     reactive: {
       hook: 'SwitchedOut',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Rune' },
     },
   },
   undermine: {
@@ -1838,11 +1833,11 @@ const innatePassives: Record<string, PassiveDefinition> = {
   lodestone: {
     id: 'lodestone',
     name: 'Lodestone',
-    description: 'Both foes are left Conducting.',
+    description: 'Both foes are Sundered.',
     reactive: {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Sunder' },
     },
   },
   tally: {
@@ -1968,20 +1963,20 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   sporefallPlus: {
     id: 'sporefallPlus',
     name: 'Sporefall+',
-    description: 'Both foes are Poisoned 10.',
+    description: 'Both foes are Poisoned.',
     reactive: {
       hook: 'RoundEnded',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
   stormveilPlus: {
     id: 'stormveilPlus',
     name: 'Stormveil+',
-    description: 'If an enemy is Conducting, this hero gains Shield 40.',
+    description: 'If an enemy is Runed, this hero gains Shield 40.',
     reactive: {
       hook: 'RoundEnded',
-      condition: { relativeTo: 'self', anyEnemyHasStatus: 'Conduct' },
+      condition: { relativeTo: 'self', anyEnemyHasStatus: 'Rune' },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 40 },
     },
   },
@@ -2096,10 +2091,10 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   thunderhead: {
     id: 'thunderhead',
     name: 'Live Wire+',
-    description: 'When this hero sets off Conduct, it gains Shield 50.',
+    description: "When this hero's Rune goes off, it gains Shield 50.",
     reactive: {
       hook: 'StatusDetonated',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Conduct' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 50 },
     },
   },
@@ -2137,32 +2132,32 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   rampantBloom: {
     id: 'rampantBloom',
     name: 'Verdurous+',
-    description: 'When this hero grants Renew, both active enemies suffer Poison 10.',
+    description: 'When this hero grants Renew, both active enemies are Poisoned.',
     // Verdurous's one random enemy at 5, widened to the whole far side and doubled.
     reactive: {
       hook: 'StatusApplied',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Renew' } },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
   skewer: {
     id: 'skewer',
     name: 'Impale+',
-    description: 'Target suffers Poison 12.',
+    description: 'Target is Poisoned.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source' },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison', magnitude: 12, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison' },
     },
   },
   thornmail: {
     id: 'thornmail',
     name: 'Barbs+',
-    description: 'Both foes suffer Poison 10.',
+    description: 'Both foes are Poisoned.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
 
@@ -2205,10 +2200,10 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   lichsDraught: {
     id: 'lichsDraught',
     name: 'Necrosis+',
-    description: 'When an enemy takes Poison damage, this hero heals for twice that amount.',
+    description: 'When an enemy takes Bleed damage, this hero heals for twice that amount.',
     reactive: {
       hook: 'StatusTicked',
-      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Poison', kind: 'damage' } },
+      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Bleed', kind: 'damage' } },
       effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount', multiplier: 2 } },
     },
   },
@@ -2279,10 +2274,10 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   keening: {
     id: 'keening',
     name: 'Lament+',
-    description: "When this hero's attack spreads through a Haunt, it heals for what the echo dealt, and its partner for half of it.",
+    description: 'Hits on a Haunted foe heal this hero for the damage, and its partner for half of it.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { viaStatusId: 'Haunt' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventTargetHasStatus: 'Haunt' },
       effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount' } },
       alsoEffect: { kind: 'heal', target: 'ally', amount: { kind: 'matchTriggerAmount', multiplier: 0.5 } },
     },
@@ -2455,11 +2450,11 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   twinScythesPlus: {
     id: 'twinScythesPlus',
     name: 'Twin Scythes+',
-    description: 'A Slice leaves its target Bleeding, and every Slice strikes an extra time.',
+    description: 'A Slice leaves its target Poisoned, and every Slice strikes an extra time.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', moveTag: 'slice' },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Bleed' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison' },
     },
     extraHits: { moveTag: 'slice', hits: 1 },
   },
@@ -2690,23 +2685,23 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   cumulonimbus: {
     id: 'cumulonimbus',
     name: 'Anvil Cloud+',
-    description: 'Both foes become Conducting.',
+    description: 'Both foes are Runed.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
       oncePerFight: true,
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Rune' },
     },
   },
-  // Conduct carries no figure to double, so the mastered wake widens its reach to both.
+  // Rune carries no figure to double, so the mastered wake widens its reach to both.
   ballLightning: {
     id: 'ballLightning',
     name: 'Static Wake+',
-    description: 'Both foes become Conducting.',
+    description: 'Both foes are Runed.',
     reactive: {
       hook: 'SwitchedOut',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Rune' },
     },
   },
   sinkhole: {
@@ -2804,11 +2799,11 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   lodestorm: {
     id: 'lodestorm',
     name: 'Lodestone+',
-    description: 'Both foes are left Conducting and lose DEF ▼.',
+    description: 'Both foes are Sundered and lose DEF ▼.',
     reactive: {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Sunder' },
       alsoEffect: { kind: 'statDelta', target: 'activeEnemies', stat: 'defense', stages: -1 },
     },
   },
@@ -2967,22 +2962,22 @@ const rolePassives: Record<string, PassiveDefinition> = {
   static: {
     id: 'static',
     name: 'Static',
-    description: 'Target gains Conduct.',
+    description: 'Target is Runed.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source' },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Rune' },
     },
   },
   // The Blighted Shrine's Hexer: its mark is Poison, for Grim Harvest to read.
   taint: {
     id: 'taint',
     name: 'Taint',
-    description: 'Target suffers Poison 10.',
+    description: 'Target is Poisoned.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source' },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison', magnitude: 10, duration: 3 },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison' },
     },
   },
   // The Blighted Shrine's Popper: its fall leaves both foes open to a Mind partner's spread.

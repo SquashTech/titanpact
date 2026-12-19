@@ -137,11 +137,11 @@ export const lightPathPassives: Record<string, PassiveDefinition> = {
   chargedPlumes: {
     id: 'chargedPlumes',
     name: 'Charged Plumes',
-    description: 'Both foes start Conducting.',
+    description: 'Both foes are Runed.',
     reactive: {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Conduct' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Rune' },
     },
   },
   // Carillon's Bellfounder: the bell rings at the start of the round The Bell Tolls closes.

@@ -78,13 +78,6 @@ export const stonePathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'defense', stages: 1 },
     },
   },
-  // Dune's Sandstorm: Storm Lash marks, and every Stone hit after it cashes the mark.
-  staticSand: {
-    id: 'staticSand',
-    name: 'Static Sand',
-    description: "This hero's Nature attacks also set off Conduct.",
-    setsOffStatus: { statusId: 'Conduct', moveTypes: ['Nature'] },
-  },
   // Cairn's Menhir: the stone is raised and the ground answers — its partner's blows ride the higher of Attack and Defense.
   standingStone: {
     id: 'standingStone',
