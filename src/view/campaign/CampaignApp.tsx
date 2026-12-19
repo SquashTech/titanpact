@@ -436,7 +436,10 @@ function TutorialIntro({ state, again, onFight }: { state: CampaignState; again:
           : `“Doodles, right on the path. ${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`}
       </p>
       <div className="cmp-actions">
-        <PlateButton className="cmp-coach-go" onClick={onFight}>Fight</PlateButton>
+        <PlateButton className="cmp-coach-go" onClick={onFight}>
+          <PlateIcon kind="fight" />
+          Fight
+        </PlateButton>
       </div>
     </div>
   );
@@ -677,6 +680,10 @@ function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignSta
 
 const FLOOR_ART = { fight: campaignIcon('fight'), rest: campaignIcon('rest'), boss: campaignIcon('boss') } as const;
 
+function PlateIcon({ kind }: { kind: keyof typeof FLOOR_ART }) {
+  return <img className="cmp-plate-icon" src={FLOOR_ART[kind]} alt="" draggable={false} />;
+}
+
 function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignState; dungeon: Dungeon; onFight: () => void; onRest: () => void }) {
   const expedition = state.expedition!;
   const location = locations[dungeon.locationId];
@@ -720,10 +727,12 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
       <div className="cmp-actions">
         {floor === 'rest' ? (
           <PlateButton className="cmp-coach-go" onClick={onRest}>
+            <PlateIcon kind="rest" />
             Rest
           </PlateButton>
         ) : (
           <PlateButton className="cmp-coach-go" onClick={onFight}>
+            <PlateIcon kind={floor === 'boss' ? 'boss' : 'fight'} />
             {floor === 'boss' ? 'Face the Guardian' : 'Fight'}
           </PlateButton>
         )}

@@ -1136,3 +1136,11 @@
 .fight-result .cmp-haul-hero.is-plain .fight-result-figure::before {
   content: none;
 }
+
+.cmp-plate-icon {
+  width: 36px;
+  height: 36px;
+  margin: -10px -2px -10px -4px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
