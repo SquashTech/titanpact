@@ -717,6 +717,10 @@ Wisdom or into a Water coverage move for a Fire hero.
 Library's shelf for good, and every compatible hero learns it free after that. Essence pays to fill
 the shelf, a collection goal, and a free re-teach lets the player try builds.
 
+**Decided (2026-12-19, per user direction): essence is drawn as a crystal**, one per element and
+Basic, the element's mark glowing inside (`art/campaign/icons/essence/`). **A sigil gets an icon of its
+own**, never the essence's, so the drop that opens an Evolution never reads as a pile of stat currency.
+
 **Proposed:**
 - **Stats are poured on the hero sheet**, never on a screen of their own: hold a stat and essence
   flows into it, a step landing with a burst. Only that hero's element is shown there; the camp shows
