@@ -260,8 +260,8 @@ const spriteFiles = import.meta.glob<string>('../../../art/heroes/**/*.png', {
 
 // The Titanspawn, one sprite each at art/heroes/titanspawn/<id>.png (64px for a Late, drawn at 2x like a Guardian).
 for (const id of Object.keys(titanspawn)) heroArt[id] = spriteFiles[`../../../art/heroes/titanspawn/${id}.png`];
-// The Rival wears a stand-in until the apprentice is drawn (docs/guardian-pairs.md).
-for (const id of Object.keys(apprentices)) heroArt[id] = heroArt.scallywag;
+// Quill, the Rival and the guide: one sprite in every chapter's element.
+for (const id of Object.keys(apprentices)) heroArt[id] = spriteFiles[`../../../art/heroes/apprentice/quill.png`];
 // The role Doodles, one sprite a line at art/heroes/doodles/<line id>.png, worn by every tier.
 for (const id of Object.keys(doodles)) heroArt[id] = spriteFiles[`../../../art/heroes/doodles/${doodleLineOf(id)!.id}.png`];
 

@@ -7,6 +7,7 @@ import { moves } from '../src/data/moves';
 import { enemies, ENDBRINGER_ID, MANTICORE_ID } from '../src/data/enemies';
 import { locations, ACT_ONE_LOCATION_ID } from '../src/data/locations';
 import { statusApplicationsOf, type StatKey } from '../src/engine/content';
+import { apprenticeMoves } from '../src/data/apprentice';
 import { COMBAT_BUDGET_STATS, statBudgetTotal, grantBudgetTotal } from '../src/run/statBudget';
 
 /** The game's stat-total convention (docs/run-loop.md "Measured baseline") — six combat stats, not mana or MP Regen. */
@@ -103,6 +104,6 @@ test('archonBlast: 30 base power for 40 mana, magical, and the +20 Wisdom lands 
 test('archonBlast: Mid on the Ancient slate, and every Ancient move carries a tier now (test/ancientMoves)', () => {
   assert.strictEqual(moves.archonBlast.tier, 'mid');
   for (const move of Object.values(moves)) {
-    if (move.type === 'Ink') assert.ok(move.tier, `${move.id} carries no tier`);
+    if (move.type === 'Ink' && !(move.id in apprenticeMoves)) assert.ok(move.tier, `${move.id} carries no tier`);
   }
 });

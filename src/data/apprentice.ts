@@ -14,15 +14,14 @@ export const APPRENTICE_SIGNATURE_ID = 'quillstroke';
 export const APPRENTICE_TYPES: readonly TypeId[] = TYPES.filter((type) => type !== 'Ink');
 
 export const apprenticeMoves: Record<string, MoveDefinition> = {
-  // Takes the chapter's type, as its holder does.
+  // Ink lands 2x on every element, so its power is set to what the old STAB'd hit dealt.
   [APPRENTICE_SIGNATURE_ID]: {
     id: APPRENTICE_SIGNATURE_ID,
     name: 'Quillstroke',
-    type: 'Arcane',
-    typeFollowsUser: true,
+    type: 'Ink',
     category: 'magical',
     kind: 'damage',
-    basePower: 75,
+    basePower: 45,
     manaCost: 45,
     priority: 0,
     target: 'singleEnemy',

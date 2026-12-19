@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quill concepts</title>
+<style>
+  body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background: linear-gradient(#9fdcf0, #d9f2e2 55%, #9bd486); color: #233041; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .col h2 { font-size: 15px; margin: 0; }
+  .col.is-current h2 { color: #6b7380; }
+  img { image-rendering: pixelated; }
+  .big { width: 192px; max-width: 100%; height: 192px; background: #fffdf6; border: 3px solid #233041; border-radius: 14px; }
+  .row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 3px solid #233041; border-radius: 12px; background: #fffdf6; box-sizing: border-box; }
+  .row img { width: 56px; height: 56px; }
+  .row b { font-size: 14px; }
+  .trio { display: flex; gap: 4px; padding: 8px; border: 3px solid #233041; border-radius: 12px; background: #fffdf6; }
+  .trio img { width: 60px; height: 60px; }
+  .note { font-size: 12px; text-align: center; max-width: 190px; }
+</style>
+</head>
+<body>
+<h1>Quill: pick a direction</h1>
+<div class="grid">
+  <div class="col"><h2>A · Scribe</h2><img class="big" src="a-scribe.png" alt=""><div class="row"><img src="a-scribe.png" alt=""><b>Quill</b></div><div class="trio"><img src="crag.png" alt=""><img src="fang.png" alt=""><img src="a-scribe.png" alt=""></div><p class="note">Long coat, a giant quill held like a spear.</p></div>
+  <div class="col"><h2>B · Duelist</h2><img class="big" src="b-duelist.png" alt=""><div class="row"><img src="b-duelist.png" alt=""><b>Quill</b></div><div class="trio"><img src="crag.png" alt=""><img src="fang.png" alt=""><img src="b-duelist.png" alt=""></div><p class="note">Fencer with a quill-rapier and a book on the hip.</p></div>
+  <div class="col"><h2>C · Hooded</h2><img class="big" src="c-hooded.png" alt=""><div class="row"><img src="c-hooded.png" alt=""><b>Quill</b></div><div class="trio"><img src="crag.png" alt=""><img src="fang.png" alt=""><img src="c-hooded.png" alt=""></div><p class="note">Hooded cloak, writing in the air beside an open book.</p></div>
+  <div class="col"><h2>D · Calligrapher</h2><img class="big" src="d-calligrapher.png" alt=""><div class="row"><img src="d-calligrapher.png" alt=""><b>Quill</b></div><div class="trio"><img src="crag.png" alt=""><img src="fang.png" alt=""><img src="d-calligrapher.png" alt=""></div><p class="note">A brush as tall as they are, scholar's cap.</p></div>
+  <div class="col is-current"><h2>Today · Scallywag</h2><img class="big" src="current.png" alt=""><div class="row"><img src="current.png" alt=""><b>Quill</b></div><div class="trio"><img src="crag.png" alt=""><img src="fang.png" alt=""><img src="current.png" alt=""></div><p class="note">The stand-in.</p></div>
+</div>
+</body>
+</html>
