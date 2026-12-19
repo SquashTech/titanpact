@@ -5,6 +5,7 @@
 // test/tips.test.ts checks every id here and every multiplier a scene promises.
 
 import type { StatKey } from '../engine/content';
+import { fieldEffects } from './fieldEffects';
 import type { Gem } from '../run/gems';
 
 /** A fighter in a scene. */
@@ -230,6 +231,7 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   'tutorial.move': [{ foes: [{ heroId: 'sproutling', level: 4 }], fixedRolls: true, hero: { heroId: 'cinderKnight' }, moves: ['singe'], callouts: ['mana', 'type', 'kind', 'power', 'matchup'] }],
   'tutorial.rest': [{ fixedRolls: true, hero: { heroId: 'cinderKnight', mana: 0.2 }, moves: ['singe', 'setAlight'], callouts: ['mana'] }],
   'howto.field': [{ hero: { heroId: 'cinderKnight' }, field: 'scorchedLand', focus: ['field'] }],
+  ...Object.fromEntries(Object.keys(fieldEffects).map((id) => [`howto.field.${id}`, [{ hero: { heroId: 'cinderKnight' }, field: id, focus: ['field'] }]])),
   'howto.ancient': [
     { ...INK_CAST, moves: [], focus: ['foeTypes'] },
     { ...INK_CAST, focus: ['matchups'], expect: { siphon: [1], jolt: [1] } },

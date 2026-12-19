@@ -12170,6 +12170,20 @@ button.star-shop-bundle-face {
   opacity: 0.85;
 }
 
+.type-readout-line {
+  margin: 0 0 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.type-readout-value {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--text);
+}
+
 .type-readout-types {
   display: flex;
   flex-wrap: wrap;

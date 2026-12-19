@@ -1,7 +1,7 @@
 # Element verbs: goals, statuses and fields
 
-**Status: DECIDED; phase 1, the marks, and phase 2, the fields, BUILT (2026-12-19, per user direction,
-§7a, §7b).** Copy and measurement (§7, phases 3–4) wait. It is the "next design pass" that
+**Status: DECIDED; phases 1–3, the marks, the fields and the copy, BUILT (2026-12-19, per user
+direction, §7a–§7c).** Measurement (§7, phase 4) waits. It is the "next design pass" that
 `docs/campaign.md` §4 names: each element's identity written down as the verbs its kits carry, then
 the statuses and fields re-cut to match. Decisions go in §6 with a date and "per user direction".
 
@@ -358,6 +358,27 @@ Shadow's as Blood Moon.
   so moving it to Shadow needs a swap in the item list.
 - **Dig In keeps its Shield** for the Nature walls and Doodles, setting nothing.
 - **The Elite's opening field for Nature** is Verdant Earth alone now.
+
+## 7c. Phase 3 as built (2026-12-19)
+
+**The type chart:** tapping an element on the dial now opens with its line, its mark and its field
+above the matchups (`ELEMENT_LINES`, `src/data/elementLines.ts`). Basic says it hits nothing hard and
+nothing hits it hard; Ink says it is the Inkmaster's and names Spilled Ink.
+
+**How to Play:**
+- Every mark's page opens "*Fire*'s mark: only its moves put it on a foe." and wears its element.
+- The marks name the field that bends them: Burn under Scorched Land and Downpour, Freeze under
+  Downpour, Bleed under Blood Moon, Renew under Verdant Earth, Haunt under Stasis Field. Sunder says
+  lowered stats stay lowered.
+- A page per field, "*Steel*'s field." then its rule, each with the field drawn on a hero.
+- A **Marks** page: one mark an element, Basic has none, and Shield, heals and buffs are everyone's.
+
+**Reworded to name the consequence:** Stasis Field ("Slower heroes move first. A move with priority
+still goes ahead."), Sanctuary ("Heals go first, and heal half again as much.") and Bleed ("Loses 6%
+of max HP at the end of every round. Switching doesn't stop it.").
+
+A test binds the lines: every wheel element has one mark and one field, none shared, each with its
+page, and every field's owner is its flavour type.
 
 ## 8. Tensions
 

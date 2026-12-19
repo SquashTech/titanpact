@@ -5,7 +5,8 @@ import { statuses } from '../src/data/statuses';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { passives } from '../src/data/passives';
 import { MAP_NODE_TYPES } from '../src/run/map';
-import { TYPES } from '../src/data/typechart';
+import { TYPES, WHEEL_ELEMENTS } from '../src/data/typechart';
+import { ELEMENT_LINES, fieldOwner } from '../src/data/elementLines';
 import { decodeProfile } from '../src/run/profile';
 
 const EMBLEM_KINDS = ['node', 'status', 'kind', 'stat', 'resource', 'arrow', 'type', 'field', 'passive', 'glyph'];
@@ -48,4 +49,15 @@ test('manual: a status has a page, and every page sits in a chapter or among the
 test('manual: a profile from when runs filed pages still decodes', () => {
   const old = decodeProfile({ version: 3, manualPages: ['howto.status.Poison'], manualUnshown: ['howto.status.Poison'], manualComplete: true });
   assert.ok(!('manualPages' in old) && !('manualUnshown' in old) && !('manualComplete' in old));
+});
+
+test('manual: every wheel element has one mark and one field, none shared, each with its page', () => {
+  const marks = WHEEL_ELEMENTS.map((t) => ELEMENT_LINES[t]?.mark);
+  const fields = WHEEL_ELEMENTS.map((t) => ELEMENT_LINES[t]?.field);
+  for (const id of marks) assert.ok(id && statuses[id] && MANUAL_PAGES.some((p) => p.id === `howto.status.${id}`), `mark ${id}`);
+  for (const id of fields) assert.ok(id && fieldEffects[id] && MANUAL_PAGES.some((p) => p.id === `howto.field.${id}`), `field ${id}`);
+  assert.strictEqual(new Set(marks).size, marks.length);
+  assert.strictEqual(new Set(fields).size, fields.length);
+  for (const field of Object.values(fieldEffects)) assert.strictEqual(fieldOwner(field.id), field.flavorType, field.id);
+  assert.strictEqual(ELEMENT_LINES.Basic?.mark, undefined);
 });

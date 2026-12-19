@@ -25,14 +25,14 @@ export const fieldEffects: Record<string, FieldEffectDefinition> = {
   stasisBubble: {
     id: 'stasisBubble',
     name: 'Stasis Field',
-    description: 'Reverse the move order in each priority bracket.',
+    description: 'Slower heroes move first. A move with priority still goes ahead.',
     flavorType: 'Spirit',
     reversesSpeedOrder: true,
   },
   sanctuary: {
     id: 'sanctuary',
     name: 'Sanctuary',
-    description: 'Healing moves gain +1 priority and heal half again as much.',
+    description: 'Heals go first, and heal half again as much.',
     flavorType: 'Light',
     healPriorityBonus: 1,
     healMultiplier: 1.5,

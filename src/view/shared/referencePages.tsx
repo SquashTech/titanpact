@@ -1,5 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import { TYPES, typeChart } from '../../data/typechart';
+import { ELEMENT_LINES } from '../../data/elementLines';
+import { fieldEffects } from '../../data/fieldEffects';
+import { statuses } from '../../data/statuses';
 import { equipment, EQUIPMENT_DROP_POOL } from '../../data/equipment';
 import type { TypeId } from '../../engine/content';
 import type { EquipmentDefinition, EquipmentRarity } from '../../run/equipment';
@@ -80,6 +83,7 @@ export function TypeDial() {
             </span>
             <span className="type-readout-name">{selected}</span>
           </div>
+          <ElementLineRows type={selected} />
           <div className="type-readout-side">Attacking</div>
           <ReadoutRow label="Strikes 2×" types={strikes} onPick={setSelected} />
           <ReadoutRow label="Only ½×" types={glances} onPick={setSelected} />
@@ -91,6 +95,29 @@ export function TypeDial() {
         <p className="type-chart-hint">Tap a type to read its matchups. Every line is a 2× hit, running from the striker to the struck.</p>
       )}
     </div>
+  );
+}
+
+/** What the element does, then its mark and its field. */
+function ElementLineRows({ type }: { type: TypeId }) {
+  const entry = ELEMENT_LINES[type];
+  if (!entry) return null;
+  return (
+    <>
+      <p className="type-readout-line">{entry.line}</p>
+      {entry.mark && (
+        <div className="type-readout-row">
+          <span className="type-readout-label">Mark</span>
+          <span className="type-readout-value">{statuses[entry.mark]?.name ?? entry.mark}</span>
+        </div>
+      )}
+      {entry.field && (
+        <div className="type-readout-row">
+          <span className="type-readout-label">Field</span>
+          <span className="type-readout-value">{fieldEffects[entry.field]?.name ?? entry.field}</span>
+        </div>
+      )}
+    </>
   );
 }
 

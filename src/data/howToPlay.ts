@@ -5,6 +5,8 @@
 
 import type { ManualPage } from '../run/manual';
 import { statuses } from './statuses';
+import { fieldEffects } from './fieldEffects';
+import { fieldOwner, markOwner } from './elementLines';
 
 const MOVE = 'chapter.move';
 const MANA = 'chapter.mana';
@@ -33,18 +35,25 @@ const TAUGHT_BY: Readonly<Record<string, string>> = { Burn: BURN };
 const STATUS_WORDS: Readonly<Record<string, readonly string[]>> = {
   Burn: [
     '- At each round end: *15%* of max HP, then *8%*, then *4%*, then out.\n- Another Burn lights it again.\n- *Rest*, *switching* or *Cleanse* puts it out.',
+    "- Under *Scorched Land* it doesn't fade.\n- Under *Downpour* it goes out, and can't be lit again.",
   ],
   Poison: [
     '- At each round end: *4%* of max HP, then *8%*, then *12%*, rising up to *20%*.\n- Another Poison does nothing while one runs.',
     '- *Switching out* cures it.',
   ],
-  Bleed: ['- Loses *6%* of max HP at every round end.\n- It lasts until something clears it. Switching doesn\'t.'],
-  Freeze: ['- *Halves* the hero\'s Speed.\n- Switching out clears it.'],
+  Bleed: [
+    "- Loses *6%* of max HP at every round end.\n- It lasts until something clears it. Switching doesn't.",
+    "- Under *Blood Moon* a Bleeding hero can't be healed, and hits on it heal the attacker.",
+  ],
+  Freeze: ["- *Halves* the hero's Speed.\n- Switching out clears it.", '- Under *Downpour* it stays through a switch.'],
   Daze: [
     "- A *Dazed* hero can't attack for the rest of the round.\n- It can still *switch* or *Rest*.",
     '- It only lands if it comes *before* the hero moves: the faster hero dazes.',
   ],
-  Renew: ['- Heals *10%* of max HP at each round end, for *3 rounds*.\n- Another Renew sets it back to 3.\n- It stays through switching and Cleanse.'],
+  Renew: [
+    '- Heals *10%* of max HP at each round end, for *3 rounds*.\n- Another Renew sets it back to 3.\n- It stays through switching and Cleanse.',
+    '- Under *Verdant Earth* it heals twice as much.',
+  ],
   Shield: [
     "- *Extra health* that takes a move's hits before HP does.\n- A hit that empties it *breaks* it.\n- It can't hold more than the hero's max HP.",
     "- *Burn*, *Bleed* and a move's own cost go *straight through* it.",
@@ -53,10 +62,13 @@ const STATUS_WORDS: Readonly<Record<string, readonly string[]>> = {
     '- *Write* a Rune on a foe [rune].\n- The next time it *spends Mana*, the Rune goes off for *15%* of its max HP.',
     '- It fades at the end of the *next round*, and switching out rubs it away.\n- A Rest spends no Mana, so a foe may wait it out.',
   ],
-  Sunder: ['- Its *raised stats* are gone.\n- None of its stats can *rise* until the round ends.'],
+  Sunder: ['- Its *raised stats* are gone.\n- None of its stats can *rise* until the round ends.', '- Its lowered stats stay lowered.'],
   Barrier: ['- Every move the *other side* aims at this hero turns away, for the rest of the round.\n- Its partner can still reach it.'],
   Provoke: ['- *Single-target* moves aimed at either hero on its side hit this hero instead.\n- *Spread* moves are not pulled in.\n- It lasts until the round ends.'],
-  Haunt: ['- A Haunted hero *moves last*, whatever its Speed or priority.\n- It lasts this round and the next.\n- Switching clears it.'],
+  Haunt: [
+    '- A Haunted hero *moves last*, whatever its Speed or priority.\n- It lasts this round and the next.\n- Switching clears it.',
+    '- Under *Stasis Field* it still moves last.',
+  ],
   IceShell: ["- Whoever's hit *breaks* this hero's Shield is *Frozen*.\n- It is spent when it fires."],
   Beheld: ["- The Inkmaster has underlined this hero: a *Strike Through* is coming.\n- Switching out rubs the line away. A Shield takes the hit first."],
   Poised: ["- The hero's *next attack* goes ahead of moves it would otherwise follow.\n- Then it's spent.\n- It waits until used, but switching clears it."],
@@ -78,14 +90,35 @@ function asBullets(description: string): string {
 
 function statusPage(statusId: string): ManualPage {
   const status = statuses[statusId];
+  const owner = markOwner(statusId);
   return {
     id: `howto.status.${statusId}`,
     title: status.name,
     ...(TAUGHT_BY[statusId] ? { lesson: TAUGHT_BY[statusId] } : {}),
-    emblem: [`status:${statusId}`],
-    pages: STATUS_WORDS[statusId] ?? [asBullets(status.description ?? '')],
+    emblem: owner ? [`status:${statusId}`, `type:${owner}`] : [`status:${statusId}`],
+    pages: withLead(owner ? `*${owner}*'s mark: only its moves put it on a foe.` : null, STATUS_WORDS[statusId] ?? [asBullets(status.description ?? '')]),
   };
 }
+
+/** A field's page: whose it is, then its rule. */
+function fieldPage(fieldId: string): ManualPage {
+  const field = fieldEffects[fieldId];
+  const owner = fieldOwner(fieldId);
+  const whose = owner === 'Ink' ? "The *Inkmaster*'s field." : owner ? `*${owner}*'s field.` : null;
+  return {
+    id: `howto.field.${fieldId}`,
+    title: field.name,
+    emblem: owner ? [`field:${fieldId}`, `type:${owner}`] : [`field:${fieldId}`],
+    pages: withLead(whose, [asBullets(field.description)]),
+  };
+}
+
+/** A lead line on top of the first page, so each page keeps its picture. */
+function withLead(lead: string | null, pages: readonly string[]): string[] {
+  return lead ? [`${lead}\n${pages[0]}`, ...pages.slice(1)] : [...pages];
+}
+
+const FIELD_PAGES = Object.keys(fieldEffects).map(fieldPage);
 
 /** Every status a fighter can carry, an Elemental Force aside: those are an item's, read on the item. */
 const STATUS_PAGES = Object.values(statuses)
@@ -299,7 +332,16 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     RUN,
     ['field:scorchedLand'],
     '- A *Field Effect* changes the rules for everyone until its pips run out.\n- Tap it to read it.',
-    '- Only one is up at a time.\n- A different one replaces it.'
+    '- Only one is up at a time.\n- A different one replaces it.\n- Each element sets *one*.'
+  ),
+  ...FIELD_PAGES,
+  page(
+    'marks',
+    'Marks',
+    RUN,
+    ['status:Burn', 'status:Bleed'],
+    '- Each element has one *mark*: a status only its moves put on a foe.\n- See the mark, and you know which element is at work.',
+    '- *Basic* has no mark.\n- Shield, heals and buffs belong to every element.'
   ),
   page(
     'inkmaster',

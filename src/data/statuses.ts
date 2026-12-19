@@ -50,7 +50,7 @@ export const statuses: Record<string, StatusDefinition> = {
     clearsOnSwitch: false,
     pipeline: 'dot',
     flatPercentOfMaxHp: 0.06,
-    description: "End of round: deal 6% of the target's max HP.",
+    description: "Loses 6% of max HP at the end of every round. Switching doesn't stop it.",
   },
   Freeze: {
     id: 'Freeze',
