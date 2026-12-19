@@ -4,8 +4,11 @@ import coins from '../../../art/campaign/icons/coins.png';
 import fight from '../../../art/campaign/icons/fight.png';
 import rest from '../../../art/campaign/icons/rest.png';
 import boss from '../../../art/campaign/icons/boss.png';
+import tabParty from '../../../art/campaign/icons/tabs/party.png';
+import tabCamp from '../../../art/campaign/icons/tabs/camp.png';
+import tabExpeditions from '../../../art/campaign/icons/tabs/expeditions.png';
 
-const ICONS = { coins, fight, rest, boss } as const;
+const ICONS = { coins, fight, rest, boss, tabParty, tabCamp, tabExpeditions } as const;
 
 export type CampaignIconId = keyof typeof ICONS;
 

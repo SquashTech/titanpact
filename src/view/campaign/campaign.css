@@ -88,26 +88,90 @@
 
 .cmp-tabs {
   display: flex;
+  flex: none;
   width: 100%;
+  height: 64px;
   border-top: 3px solid #233041;
-  background: #fdf8ec;
+  background: #2b3a55;
 }
 
 .cmp-tab {
+  position: relative;
   flex: 1;
-  padding: 12px 0 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: none;
+  border-left: 2px solid #1c273b;
   background: none;
-  font-weight: 800;
-  font-size: 13px;
-  color: #5b6672;
+  transition: flex 160ms ease-out;
 }
-.cmp-tab.is-centre {
-  flex: 1.3;
+.cmp-tab:first-child {
+  border-left: none;
 }
+.cmp-tab img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  opacity: 0.6;
+  filter: saturate(0.6);
+  transition: transform 80ms;
+}
+.cmp-tab:active img {
+  transform: translateY(3px) scale(0.92);
+}
+
 .cmp-tab.is-on {
-  color: #233041;
-  background: #ffe7a6;
+  flex: 1.5;
+}
+.cmp-tab.is-on::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: -18px;
+  bottom: 0;
+  border: 3px solid #233041;
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(#6fb6ff, #3f86e0);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.4);
+}
+.cmp-tab.is-on img {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin-top: -28px;
+  opacity: 1;
+  filter: drop-shadow(0 2px 0 rgba(35, 48, 65, 0.5));
+  animation: cmp-tab-pop 280ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.cmp-tab-label {
+  position: relative;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 0 #233041, 2px 0 0 #233041, -2px 0 0 #233041, 0 -2px 0 #233041;
+}
+
+@keyframes cmp-tab-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-tab.is-on img {
+    animation: none;
+  }
 }
 
 /* --- Hero rows --- */

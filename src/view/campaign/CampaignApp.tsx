@@ -52,7 +52,8 @@ import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
 import campArt from '../../../art/campaign/camp.png';
-import { campaignIcon } from './campaignIcons';
+import { campaignIcon, type CampaignIconId } from './campaignIcons';
+import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { SigilIcon, sigilName } from './SigilIcon';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
@@ -66,10 +67,10 @@ import './campaign.css';
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 
 type Tab = 'party' | 'base' | 'expeditions';
-const TABS: readonly { id: Tab; label: string }[] = [
-  { id: 'party', label: 'Party' },
-  { id: 'base', label: 'Camp' },
-  { id: 'expeditions', label: 'Expeditions' },
+const TABS: readonly { id: Tab; label: string; icon: CampaignIconId }[] = [
+  { id: 'party', label: 'Party', icon: 'tabParty' },
+  { id: 'base', label: 'Camp', icon: 'tabCamp' },
+  { id: 'expeditions', label: 'Expeditions', icon: 'tabExpeditions' },
 ];
 
 type View =
@@ -347,8 +348,19 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       </div>
       <nav className="cmp-tabs">
         {TABS.map((t) => (
-          <button key={t.id} data-tab={t.id} className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.id === 'base' ? ' is-centre' : ''}`} onClick={() => setView({ kind: 'home', tab: t.id })}>
-            {t.label}
+          <button
+            key={t.id}
+            data-tab={t.id}
+            className={`cmp-tab${t.id === tab ? ' is-on' : ''}`}
+            aria-label={t.label}
+            onClick={() => {
+              if (t.id === tab) return;
+              playSfx('ui.tab');
+              setView({ kind: 'home', tab: t.id });
+            }}
+          >
+            <img key={t.id === tab ? 'on' : 'off'} src={campaignIcon(t.icon)} alt="" draggable={false} />
+            {t.id === tab && <span className="cmp-tab-label">{t.label}</span>}
           </button>
         ))}
       </nav>
