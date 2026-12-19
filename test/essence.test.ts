@@ -5,7 +5,7 @@ import { moves } from '../src/data/moves';
 import { progressionTable } from '../src/data/progression';
 import { equipment } from '../src/data/equipment';
 import { passives } from '../src/data/passives';
-import { createCampaign, type CampaignState } from '../src/run/campaign';
+import { createCampaign, ERASER_PRICE, erasersOnSale, type CampaignState } from '../src/run/campaign';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { entryPassiveCounts, entryStatModifiers } from '../src/run/entryStats';
 import { innatePassiveIdsFor } from '../src/run/innate';
@@ -17,7 +17,7 @@ import { TYPES } from '../src/data/typechart';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
-import { canPourAny, nextStepCost, pour, pourRefusal, STAT_STEP_CAP, stepsOpen, STEP_BASE_COST, STEP_COST_RISE } from '../src/run/essence';
+import { canPourAny, erase, essencePoured, nextStepCost, pour, pourRefusal, STAT_STEP_CAP, stepsOpen, STEP_BASE_COST, STEP_COST_RISE } from '../src/run/essence';
 
 const content = { heroes, moves, progression: progressionTable };
 const cinder = heroes.cinderKnight;
@@ -63,10 +63,33 @@ test('essence: the level opens the steps, a stat takes twelve, and a pour it can
   assert.strictEqual(pourRefusal({ ...poor, essence: { Nature: 999 } }, poor.roster[0], cinder, 'attack'), 'short', 'another element never pays');
 });
 
-test('essence: poured steps survive a save', () => {
-  const state = pour(atLevel(40, 1000), atLevel(40, 1000).roster[0].rosterId, cinder, 'defense');
+test('essence: poured steps, erasers and lessons survive a save', () => {
+  const state = { ...pour(atLevel(40, 1000), atLevel(40, 1000).roster[0].rosterId, cinder, 'defense'), erasers: 2, lessons: ['essence'] };
   const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
   const read = decodeCampaign(encodeCampaign(state), index, new Set(Object.keys(dungeons)));
   assert.ok(read.ok, read.ok ? '' : read.reason);
   assert.deepStrictEqual(read.ok && read.state.roster[0].essenceSteps, { defense: 1 });
+  assert.strictEqual(read.ok && read.state.erasers, 2);
+  assert.deepStrictEqual(read.ok && read.state.lessons, ['essence']);
+});
+
+test('essence: an eraser rubs out every step and hands back what they cost, once the second dungeon\'s Rank II is cleared', () => {
+  let state = atLevel(40, 1000);
+  const id = state.roster[0].rosterId;
+  for (let i = 0; i < 5; i++) state = pour(state, id, cinder, 'attack');
+  assert.strictEqual(essencePoured(state.roster[0]), 1000 - state.essence.Fire);
+  assert.strictEqual(erase({ ...state, coins: 999 }, id, cinder).roster[0].essenceSteps?.attack, 5, 'not on sale before the clear');
+
+  const open = { ...state, cleared: { [state.order[1]]: 2 }, coins: 999, erasers: 1 };
+  assert.ok(erasersOnSale(open));
+  const used = erase(open, id, cinder);
+  assert.strictEqual(used.essence.Fire, 1000);
+  assert.strictEqual(used.erasers, 0);
+  assert.strictEqual(used.coins, 999, 'a held eraser is spent before coins');
+  assert.strictEqual(used.roster[0].essenceSteps, undefined);
+
+  const bought = erase({ ...open, erasers: 0 }, id, cinder);
+  assert.strictEqual(bought.coins, 999 - ERASER_PRICE);
+  const broke = { ...open, erasers: 0, coins: ERASER_PRICE - 1 };
+  assert.strictEqual(erase(broke, id, cinder), broke);
 });

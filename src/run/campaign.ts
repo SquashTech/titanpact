@@ -90,6 +90,10 @@ export interface CampaignState {
   hires: number;
   /** The opening fight is still to win. */
   tutorial: boolean;
+  /** Erasers held: each rubs out one hero's pours (essence.ts). */
+  erasers: number;
+  /** Lessons already taught, by id (campaignLessons.ts). */
+  lessons: string[];
 }
 
 export interface CampaignContent {
@@ -131,7 +135,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [] };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -165,6 +169,16 @@ export function winTutorial(state: CampaignState, content: CampaignContent, figh
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const { state: grown, report } = awardXp(state, content, levels, false, state.seed + 11);
   return { state: { ...grown, coins: grown.coins + TUTORIAL_COINS, tutorial: false }, report, coins: TUTORIAL_COINS };
+}
+
+/** Erasers turn up at the second dungeon's Rank II, and are sold from then on (docs/campaign.md §15). */
+export const ERASER_DUNGEON_INDEX = 1;
+export const ERASER_RANK = 2;
+export const ERASER_PRICE = 150;
+
+export function erasersOnSale(state: CampaignState): boolean {
+  const id = state.order[ERASER_DUNGEON_INDEX];
+  return !!id && (state.cleared[id] ?? 0) >= ERASER_RANK;
 }
 
 export function hirePrice(state: CampaignState): number {
@@ -384,6 +398,8 @@ export interface FloorWon {
   met: string | null;
   /** This clear sent the guide on its way. */
   guideLeft: boolean;
+  /** This clear found the first eraser. */
+  eraser: boolean;
 }
 
 /** Each foe's own element, Ink paying nothing. */
@@ -418,10 +434,11 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const key = `${dungeon.id}:${rank.rank}`;
     const clearsBefore = grown.clears[key] ?? 0;
     const sigil = bossSigil(dungeon.drops, rank.rank, clearsBefore);
-    const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 } });
-    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home) };
+    const eraser = !erasersOnSale(grown) && erasersOnSale({ ...grown, cleared });
+    const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0) });
+    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser };
   }
-  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false };
+  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false };
 }
 
 /** A Rest heals the party and banks what was found. */

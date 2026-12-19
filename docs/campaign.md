@@ -742,11 +742,18 @@ so a build is two stats raised and the rest left bare. Mock: `art/concepts/campa
   is banked and whose cap has room. Three layouts are in the mock: hold a stat column, a row a stat
   with a crystal button, or a pour mode switched on from the crystal.
 - **A pour is permanent.** A tap is one step, a hold repeats, slow at first, so a slip costs a step.
-- **Built as proposed**, numbers and all (`src/run/essence.ts`); the glint and the held count are in. The respec below is not built.
-- **Respec unlocks later, at a camp building**, after the second dungeon's Rank II: it hands back
-  every step a hero holds as essence, in full, for coins scaled by the steps returned. Coins build
-  the camp and essence grows heroes (§10), so the service is paid in coins; a full refund keeps
-  trying a build cheap in essence. Pokémon's EV-lowering berries, a late find, are the anchor.
+- **Built as proposed**, numbers and all (`src/run/essence.ts`); the glint and the held count are in.
+- **The respec is an ERASER, an item, not a building** (2026-12-19, per user direction, BUILT). The first
+  one drops on the first clear of the second dungeon's Rank II; from then on the sheet's Erase button
+  spends one held or buys one on the spot for `ERASER_PRICE` = 150 coins (**first-pass, flagged**). It
+  rubs out every step the hero holds and hands back all the essence they cost. Coins pay for it and
+  essence comes back whole, so trying a build stays cheap in essence. Pokémon's EV-lowering berries,
+  a late find, are the anchor. Open: whether erasers want a shop of their own once there is one.
+- **A system teaches itself the first time it has something to do** (2026-12-19, per user direction,
+  BUILT, `src/view/campaign/lessons.tsx`): Quill and the glove walk the taps one at a time, the rest of
+  the screen held, and the lesson ends on its last tap, once an account (`CampaignState.lessons`).
+  **Essence**: once a party hero can pour, Party → the hero → Info → a pour button. **The eraser**: once
+  one is held and a hero has poured, Party → the hero → Info → Erase.
 
 **Proposed:**
 - **Stats are poured on the hero sheet**, never on a screen of their own: hold a stat and essence

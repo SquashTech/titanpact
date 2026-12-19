@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import { rosterHeroes } from '../../data/content';
+import { erasersOnSale, isGuided, partyEntries, type CampaignState } from '../../run/campaign';
+import { canPourAny, essenceTypeOf, stepsHeld } from '../../run/essence';
+import { Coach, type CoachStep } from './Coach';
+
+// A system's first lesson (docs/campaign.md §15): the glove walks one tap at a time, raised the first
+// time the system has something to do, and taught once.
+
+interface Lesson {
+  id: string;
+  /** Whether the lesson has something to show now. */
+  ready: (state: CampaignState) => boolean;
+  /** Deepest first: the glove takes the first whose point is on screen, and the first one's tap ends the lesson. */
+  steps: (state: CampaignState) => CoachStep[];
+}
+
+const pourable = (state: CampaignState) => partyEntries(state).find((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
+const poured = (state: CampaignState) => partyEntries(state).find((e) => stepsHeld(e) > 0);
+const nameOf = (rosterId: string | undefined, state: CampaignState) => {
+  const entry = state.roster.find((e) => e.rosterId === rosterId);
+  return entry ? rosterHeroes[entry.heroId].name : 'this hero';
+};
+
+const LESSONS: readonly Lesson[] = [
+  {
+    id: 'essence',
+    ready: (state) => state.roster.every((e) => stepsHeld(e) === 0) && !!pourable(state),
+    steps: (state) => {
+      const entry = pourable(state);
+      const name = nameOf(entry?.rosterId, state);
+      const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
+      return [
+        { point: '.cmp-pour-button:not(.is-off)', line: `Each tap pours ${type} essence into a stat, for good. Hold to keep pouring.`, lineAtTop: true },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, line: `Info opens ${name}'s sheet.` },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `That crystal means ${name} can grow stronger with ${type} essence. Tap ${name}.` },
+        { point: '.cmp-tab[data-tab="party"]', line: "You've found essence! Let me show you what it's for." },
+      ];
+    },
+  },
+  {
+    id: 'eraser',
+    ready: (state) => erasersOnSale(state) && state.erasers > 0 && !!poured(state),
+    steps: (state) => {
+      const entry = poured(state);
+      const name = nameOf(entry?.rosterId, state);
+      return [
+        { point: '.cmp-erase-button', line: 'An eraser rubs out every step poured into a hero and gives all the essence back.', lineAtTop: true },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Want to rebuild ${name}? Open their sheet.` },
+        { point: '.cmp-tab[data-tab="party"]', line: 'You found an eraser! It lets you redo a hero.' },
+      ];
+    },
+  },
+];
+
+/** The lesson to teach now, if any: never inside the guided opening. */
+export function lessonFor(state: CampaignState): Lesson | null {
+  if (isGuided(state)) return null;
+  return LESSONS.find((l) => !state.lessons.includes(l.id) && l.ready(state)) ?? null;
+}
+
+/** Runs one lesson: re-finds its step as the screen changes, and calls `onTaught` on the last tap. */
+export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Lesson; state: CampaignState; speaker: string; onTaught: () => void }) {
+  const steps = lesson.steps(state);
+  const [at, setAt] = useState(steps.length - 1);
+  const key = steps.map((s) => s.point).join('|');
+
+  useEffect(() => {
+    const find = () => {
+      const i = steps.findIndex((s) => document.querySelector(s.point));
+      setAt(i < 0 ? steps.length - 1 : i);
+    };
+    find();
+    const timer = window.setInterval(find, 150);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  useEffect(() => {
+    const last = steps[0].allow ?? steps[0].point;
+    const done = (e: Event) => {
+      // After the tap's own work lands, so a pour and the lesson's end don't write over each other.
+      if ((e.target as Element | null)?.closest?.(last)) window.setTimeout(onTaught, 0);
+    };
+    document.addEventListener('pointerdown', done, true);
+    return () => document.removeEventListener('pointerdown', done, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return <Coach step={steps[at]} guideHeroId={speaker} />;
+}

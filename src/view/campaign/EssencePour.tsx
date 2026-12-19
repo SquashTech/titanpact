@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { HeroDefinition, StatKey } from '../../engine/content';
-import type { CampaignState } from '../../run/campaign';
-import { essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, stepsHeld, stepSize, stepsOpen, STEPS_PER_LEVEL, type PourRefusal } from '../../run/essence';
+import { ERASER_PRICE, erasersOnSale, type CampaignState } from '../../run/campaign';
+import { erase, essencePoured, essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, stepsHeld, stepSize, stepsOpen, STEPS_PER_LEVEL, type PourRefusal } from '../../run/essence';
 import { MAX_LEVEL } from '../../run/growth';
 import type { RosterEntry } from '../../run/state';
 import { playSfx } from '../../audio/sfx';
 import { STAT_COLORS, STAT_LABELS, StatGlyph, statFraction } from '../shared/StatBars';
-import { essenceIcon } from './campaignIcons';
+import { campaignIcon, essenceIcon } from './campaignIcons';
 
 const FIRST_REPEAT_MS = 420;
 const FASTEST_REPEAT_MS = 110;
@@ -24,6 +24,7 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
   const timer = useRef<number | null>(null);
   const streak = useRef(0);
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
+  const [erasing, setErasing] = useState(false);
   const [landed, setLanded] = useState<{ stat: StatKey; key: number } | null>(null);
   const type = essenceTypeOf(hero);
   const held = stepsHeld(entry);
@@ -82,7 +83,14 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
           <img src={essenceIcon(type)} alt="" draggable={false} />
           {state.essence[type] ?? 0}
         </span>
+        {erasersOnSale(state) && held > 0 && (
+          <button className="cmp-erase-button" aria-label="Erase" onClick={() => setErasing(true)}>
+            <img src={campaignIcon('eraser')} alt="" draggable={false} />
+            {state.erasers > 0 ? `×${state.erasers}` : <><img src={campaignIcon('coins')} alt="" draggable={false} />{ERASER_PRICE}</>}
+          </button>
+        )}
       </div>
+      {erasing && <EraseConfirm state={state} entry={entry} hero={hero} onChange={onChange} onClose={() => setErasing(false)} />}
       {POUR_STATS.map((stat) => {
         const poured = (entry.essenceSteps?.[stat] ?? 0) * stepSize(stat);
         const total = stats[stat];
@@ -123,6 +131,39 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
           {toast.text}
         </span>
       )}
+    </div>
+  );
+}
+
+/** The eraser's one question: rub out every step, the essence handed back. */
+function EraseConfirm({ state, entry, hero, onChange, onClose }: { state: CampaignState; entry: RosterEntry; hero: HeroDefinition; onChange: (next: CampaignState) => void; onClose: () => void }) {
+  const type = essenceTypeOf(hero);
+  const held = state.erasers > 0;
+  const afford = held || state.coins >= ERASER_PRICE;
+  return (
+    <div className="cmp-erase">
+      <p className="cmp-erase-line">
+        Rub out every step poured into {hero.name}? <img src={essenceIcon(type)} alt="" draggable={false} />
+        {essencePoured(entry)} {type} essence comes back.
+      </p>
+      <div className="cmp-erase-actions">
+        <button className="cmp-quiet-button" onClick={onClose}>
+          Keep
+        </button>
+        <button
+          className="cmp-erase-go"
+          disabled={!afford}
+          onClick={() => {
+            const next = erase(state, entry.rosterId, hero);
+            if (next === state) return;
+            playSfx('loot.twinkle', { pitch: 0.7 });
+            onChange(next);
+            onClose();
+          }}
+        >
+          {held ? 'Use an eraser' : afford ? `Buy one · ${ERASER_PRICE} coins` : 'Not enough coins'}
+        </button>
+      </div>
     </div>
   );
 }

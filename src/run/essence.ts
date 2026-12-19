@@ -3,7 +3,7 @@
 import type { StatKey } from '../engine/content';
 import type { StatModifiers } from '../engine/state';
 import type { HeroDefinition } from '../engine/content';
-import type { CampaignState } from './campaign';
+import { ERASER_PRICE, erasersOnSale, type CampaignState } from './campaign';
 import { levelOf } from './growth';
 import type { RosterEntry } from './state';
 
@@ -73,4 +73,25 @@ export function essenceStatModifiers(entry: RosterEntry): StatModifiers {
   const out: StatModifiers = {};
   for (const [stat, steps] of Object.entries(entry.essenceSteps ?? {})) if (steps) out[stat as StatKey] = steps * stepSize(stat as StatKey);
   return out;
+}
+
+/** Everything the hero's steps cost: what an eraser hands back. */
+export function essencePoured(entry: RosterEntry): number {
+  const n = stepsHeld(entry);
+  return STEP_BASE_COST * n + (STEP_COST_RISE * n * (n - 1)) / 2;
+}
+
+/** Rubs out every step the hero holds and hands the essence back, spending an eraser held or buying one; the state unchanged when it can't. */
+export function erase(state: CampaignState, rosterId: string, hero: HeroDefinition): CampaignState {
+  const entry = state.roster.find((e) => e.rosterId === rosterId);
+  if (!entry || stepsHeld(entry) === 0 || !erasersOnSale(state)) return state;
+  const paid = state.erasers > 0 ? { erasers: state.erasers - 1 } : state.coins >= ERASER_PRICE ? { coins: state.coins - ERASER_PRICE } : null;
+  if (!paid) return state;
+  const type = essenceTypeOf(hero);
+  return {
+    ...state,
+    ...paid,
+    essence: { ...state.essence, [type]: (state.essence[type] ?? 0) + essencePoured(entry) },
+    roster: state.roster.map((e) => (e === entry ? { ...e, essenceSteps: undefined } : e)),
+  };
 }

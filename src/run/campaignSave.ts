@@ -57,6 +57,9 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before recruiting: nobody met, nobody hired.
     met: decodeMet(value.met, index),
     hires: value.hires === undefined ? 0 : isInt(value.hires, 0) ? (value.hires as number) : reject('hires is not a count'),
+    // Absent on a file written before erasers and lessons: none held, none taught.
+    erasers: value.erasers === undefined ? 0 : isInt(value.erasers, 0) ? (value.erasers as number) : reject('erasers is not a count'),
+    lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),
   };
 }
 
