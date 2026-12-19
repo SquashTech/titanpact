@@ -867,9 +867,13 @@ export function FightScreen({
   const inkDue = inkSince !== undefined && (combat.reinforcements?.[AI_SIDE]?.length ?? 0) > 0 ? REINFORCE_EVERY - ((combat.round - 1 - inkSince) % REINFORCE_EVERY) : null;
 
   const winner: Side | null = fightWinner(combat);
+  // A Guardian beaten falls on its own beat before the result.
+  const fallenGuardian = winner === PLAYER_SIDE ? (Object.values(combat.combatants).find((c) => c.side === AI_SIDE && isGuardianId(c.heroId)) ?? null) : null;
+  const [bossFallDone, setBossFallDone] = useState(false);
+  const bossFalling = fallenGuardian !== null && !resolving && !bossFallDone;
   // A cinematic win skips the result overlay: the hand-off IS the overlay's continue, fired once
   // the last beat has played (`resolving` false) so the KO lands on screen before the cut.
-  const skipResult = cinematicWin && winner === PLAYER_SIDE && !resolving;
+  const skipResult = cinematicWin && winner === PLAYER_SIDE && !resolving && !bossFalling;
   const handoff = useRef(onResolved);
   handoff.current = onResolved;
   useEffect(() => {
@@ -879,10 +883,6 @@ export function FightScreen({
     }, 650);
     return () => window.clearTimeout(t);
   }, [skipResult]);
-  // A Guardian beaten falls on its own beat before the result.
-  const fallenGuardian = winner === PLAYER_SIDE ? (Object.values(combat.combatants).find((c) => c.side === AI_SIDE && isGuardianId(c.heroId)) ?? null) : null;
-  const [bossFallDone, setBossFallDone] = useState(false);
-  const bossFalling = fallenGuardian !== null && !resolving && !skipResult && !bossFallDone;
   const resultRoster = playerRun.roster;
   // Read once the fight is won; a hero the fight took off the roster cannot take the pip.
   const mvp = useMemo(() => {

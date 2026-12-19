@@ -52,10 +52,8 @@ import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
 import campArt from '../../../art/campaign/camp.png';
-import fightArt from '../../../art/map-nodes/fight.png';
-import bossArt from '../../../art/map-nodes/boss.png';
-import restArt from '../../../art/map-nodes/icons/restReward.png';
-import coinArt from '../../../art/map-nodes/icons/currencyReward.png';
+import { campaignIcon } from './campaignIcons';
+import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { Coach, CoachLine, type CoachStep } from './Coach';
 import { QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
@@ -176,6 +174,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          cinematicWin
           story={guide.script}
           storyCues={guide.cues}
           onResolved={(outcome) => {
@@ -191,7 +190,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return coached(<FloorReport state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} met={null} guideLeft={false} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />);
+    return coached(<CampaignHaul state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} met={null} guideLeft={false} guideHeroId={null} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />);
   }
 
   if (view.kind === 'fight' && dungeon && location) {
@@ -206,6 +205,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          cinematicWin
           story={lesson?.script}
           storyCues={lesson?.cues}
           onResolved={(outcome, combat: CombatState) => {
@@ -231,7 +231,20 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
 
   if (view.kind === 'floorWon') {
-    return coached(<FloorReport state={state} report={view.report} coins={view.coins} cleared={view.cleared} sigil={view.sigil} met={view.met} guideLeft={view.guideLeft} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />);
+    return coached(
+      <CampaignHaul
+        state={state}
+        report={view.report}
+        coins={view.coins}
+        cleared={view.cleared}
+        sigil={view.sigil}
+        met={view.met}
+        guideLeft={view.guideLeft}
+        guideHeroId={guideEntry(state, content, 0).heroId}
+        continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
+        onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })}
+      />
+    );
   }
   if (view.kind === 'shrine') {
     return <Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />;
@@ -266,7 +279,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   if (view.kind === 'rested') {
     return coached(
       <div className="cmp-screen cmp-result">
-        <img className="cmp-result-icon" src={restArt} alt="" draggable={false} />
+        <img className="cmp-result-icon" src={campaignIcon('rest')} alt="" draggable={false} />
         <h2 className="cmp-title">Rested</h2>
         <p className="cmp-line">The party is whole again{view.banked > 0 ? `, and ${view.banked} coins are safe` : ''}.</p>
         <div className="cmp-actions">
@@ -543,7 +556,7 @@ function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; o
   return (
     <div className="cmp-tab-page cmp-camp">
       <div className="cmp-coins">
-        <img src={coinArt} alt="" draggable={false} />
+        <img src={campaignIcon('coins')} alt="" draggable={false} />
         {state.coins}
       </div>
       <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
@@ -649,7 +662,7 @@ function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignSta
   );
 }
 
-const FLOOR_ART = { fight: fightArt, rest: restArt, boss: bossArt } as const;
+const FLOOR_ART = { fight: campaignIcon('fight'), rest: campaignIcon('rest'), boss: campaignIcon('boss') } as const;
 
 function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignState; dungeon: Dungeon; onFight: () => void; onRest: () => void }) {
   const expedition = state.expedition!;
@@ -687,7 +700,7 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
       </div>
       {expedition.unsecuredCoins > 0 && (
         <div className="cmp-coins is-carried">
-          <img src={coinArt} alt="" draggable={false} />
+          <img src={campaignIcon('coins')} alt="" draggable={false} />
           {expedition.unsecuredCoins}
         </div>
       )}
@@ -701,89 +714,6 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
             {floor === 'boss' ? 'Face the Guardian' : 'Fight'}
           </PlateButton>
         )}
-      </div>
-    </div>
-  );
-}
-
-function FloorReport({
-  state,
-  report,
-  coins,
-  cleared,
-  sigil,
-  met,
-  guideLeft,
-  continueLabel,
-  onContinue,
-}: {
-  state: CampaignState;
-  report: HeroGrowth[];
-  coins: number;
-  cleared: boolean;
-  sigil: Sigil | null;
-  met: string | null;
-  guideLeft: boolean;
-  continueLabel?: string;
-  onContinue: () => void;
-}) {
-  const formOf = (rosterId: string) => {
-    const entry = state.roster.find((e) => e.rosterId === rosterId);
-    return entry ? formIdFor(entry) : null;
-  };
-  return (
-    <div className="cmp-screen cmp-result">
-      {cleared && <h2 className="cmp-title">Dungeon cleared</h2>}
-      <div className="cmp-coins">
-        <img src={coinArt} alt="" draggable={false} />+{coins}
-      </div>
-      {sigil && <SigilChip sigil={sigil} />}
-      {cleared && <p className="cmp-line">Everything you found is safe at camp.</p>}
-      {met && (
-        <div className="cmp-list">
-          <div className="cmp-hero-row is-static is-met">
-            <HeroPortrait heroId={met} className="cmp-row-portrait" />
-            <span className="cmp-row-body">
-              <span className="cmp-name">{rosterHeroes[met].name}</span>
-              <span className="cmp-line">Can now be hired at camp.</span>
-            </span>
-          </div>
-        </div>
-      )}
-      <div className="cmp-list">
-        {report.map((line) => (
-          <div key={line.rosterId} className="cmp-hero-row is-static">
-            <HeroPortrait heroId={line.heroId} pathId={formOf(line.rosterId)} className="cmp-row-portrait" />
-            <span className="cmp-row-body">
-              <span className="cmp-name">{rosterHeroes[line.heroId].name}</span>
-              <span className="cmp-row-meta">
-                <span className="cmp-level">{line.toLevel > line.fromLevel ? `Lv ${line.fromLevel} → ${line.toLevel}` : `Lv ${line.toLevel}`}</span>
-                <span className="cmp-xp-gain">+{line.xp} XP</span>
-              </span>
-              {line.learned.map((id) => (
-                <span key={id} className="cmp-learned">
-                  Learned {moves[id]?.name ?? id}
-                </span>
-              ))}
-            </span>
-          </div>
-        ))}
-      </div>
-      {guideLeft && (
-        <div className="cmp-list">
-          <div className="cmp-hero-row is-static is-met">
-            <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-row-portrait" />
-            <span className="cmp-row-body">
-              <span className="cmp-name">{APPRENTICE_NAME}</span>
-              <span className="cmp-line">“You don't need me any more. Next time we meet, it's across the field.”</span>
-            </span>
-          </div>
-        </div>
-      )}
-      <div className="cmp-actions">
-        <PlateButton className="cmp-coach-go" onClick={onContinue}>
-          {continueLabel ?? (cleared ? 'Back to camp' : 'Go on')}
-        </PlateButton>
       </div>
     </div>
   );
@@ -901,7 +831,7 @@ function RecruitBoard({ state, onHire, onBack }: { state: CampaignState; onHire:
     <div className="cmp-screen cmp-board">
       <h2 className="cmp-title">Recruit Board</h2>
       <div className="cmp-coins">
-        <img src={coinArt} alt="" draggable={false} />
+        <img src={campaignIcon('coins')} alt="" draggable={false} />
         {state.coins}
       </div>
       <div className="cmp-list">
@@ -920,7 +850,7 @@ function RecruitBoard({ state, onHire, onBack }: { state: CampaignState; onHire:
                 </span>
               </span>
               <button className="cmp-hire" disabled={state.coins < price} onClick={() => onHire(heroId)}>
-                <img src={coinArt} alt="" draggable={false} />
+                <img src={campaignIcon('coins')} alt="" draggable={false} />
                 {price}
               </button>
             </div>

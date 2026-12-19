@@ -50,7 +50,7 @@ const STAGE_LEDGER = 4;
 const NO_GEMS: readonly Gem[] = [];
 
 /** Whether the whole sequence has landed, played out or tapped through — read by the loot pile. */
-const LandedContext = createContext(false);
+export const LandedContext = createContext(false);
 
 export interface FightResultProps {
   outcome: 'win' | 'loss';
@@ -300,7 +300,7 @@ function StatGainsSheet({ report, roster, onClose }: { report: ReturnType<typeof
   );
 }
 
-interface MemberProps {
+export interface MemberProps {
   entry: RosterEntry;
   index: number;
   /** A riser levelled and comes forward; a mini did not and stands in the strip. */
@@ -315,7 +315,7 @@ interface MemberProps {
 }
 
 /** Three risers a row at full size; four sit two by two, and five or six come down a size. */
-function riserGrid(count: number): CSSProperties {
+export function riserGrid(count: number): CSSProperties {
   return { '--riser-cols': count === 4 ? 2 : Math.min(count, 3), '--riser-size': count <= 4 ? '96px' : '82px' } as CSSProperties;
 }
 
@@ -330,7 +330,7 @@ function levelsCrossed(entry: RosterEntry, xp: number): number {
  * a level, ticking the badge on exactly the frame it does (shared/xpBar.ts). A grant that lands
  * no level still moves the bar; that partial IS the information.
  */
-function PartyMember({ entry, index, variant, xp, fielded, filling, landed, hpAfter }: MemberProps) {
+export function PartyMember({ entry, index, variant, xp, fielded, filling, landed, hpAfter }: MemberProps) {
   const definition = rosterHeroes[entry.heroId];
   const [fills, setFills] = useState(0);
   const fillRef = useRef<HTMLElement>(null);
@@ -489,12 +489,14 @@ const GEM_STAT_SHORT: Record<Gem['stat'], string> = { hp: 'HP', manaPool: 'Mana'
 
 const BURST_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
 
-interface LootPiece {
+export interface LootPiece {
   key: string;
   /** The glow behind the piece and the burst it pops with. */
   color: string;
   art: ReactNode;
   label: string;
+  /** Drawn in place of the label, which stays the accessible name. */
+  labelNode?: ReactNode;
   sub?: string;
   /** The item opens its readout; nothing else here does. */
   onInspect?: () => void;
@@ -536,7 +538,7 @@ function lootPieces(
  * The drops, spilled out one after another — each popping up with a burst and a twinkle, the pitch
  * climbing as the pile grows. A tap through the overlay lands the rest at once, silently.
  */
-function LootPile({ pieces, shown }: { pieces: LootPiece[]; shown: boolean }) {
+export function LootPile({ pieces, shown }: { pieces: LootPiece[]; shown: boolean }) {
   const [popped, setPopped] = useState(() => (prefersReducedMotion() ? pieces.length : 0));
   const landed = useContext(LandedContext);
 
@@ -587,7 +589,7 @@ function LootPile({ pieces, shown }: { pieces: LootPiece[]; shown: boolean }) {
               <i className="fight-result-loot-star" aria-hidden="true" />
               <i className="fight-result-loot-star is-second" aria-hidden="true" />
             </span>
-            <span className="fight-result-loot-label">{piece.label}</span>
+            <span className="fight-result-loot-label">{piece.labelNode ?? piece.label}</span>
             {piece.sub && <span className="fight-result-loot-sub">{piece.sub}</span>}
           </>
         );
