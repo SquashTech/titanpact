@@ -18,6 +18,10 @@ import { MoveButtonReplica } from '../shared/MoveTile';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
 import { EssencePour } from './EssencePour';
+import { TabStrip, type TabSpec } from '../shared/TabStrip';
+import { useTabSwipe } from '../shared/useTabSwipe';
+
+type SheetTab = 'moves' | 'essence' | 'passive' | 'matchups';
 
 /** A hero's sheet at camp: who it is, how it grows, and its moves, a known one swapped in the deck's way. */
 export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void }) {
@@ -34,6 +38,21 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
   const [detail, setDetail] = useState<string | null>(null);
   const [using, setUsing] = useState<string | null>(null);
   const roomy = entry.unlockedMoveIds.length < MOVE_CAP;
+  const [tab, setTab] = useState<SheetTab>('moves');
+  const tabs: TabSpec<SheetTab>[] = [
+    { id: 'moves', label: 'Moves', glyph: 'moves' },
+    { id: 'essence', label: 'Essence', glyph: 'essence' },
+    ...(innate.length > 0 ? [{ id: 'passive' as const, label: 'Passive', glyph: 'passives' as const }] : []),
+    { id: 'matchups', label: 'Matchups', glyph: 'matchups' },
+  ];
+  const { pageRef, select, pageClass, swipeHandlers } = useTabSwipe(
+    tabs.map((t) => t.id),
+    tab,
+    (next) => {
+      setUsing(null);
+      setTab(next);
+    }
+  );
 
   return (
     <div className="detail-overlay is-sheet" onClick={onClose}>
@@ -53,77 +72,80 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
         />
         <span className="cmp-sheet-xp" style={{ '--xp': xpProgress(entry.xp) } as CSSProperties} />
 
-        <div className="cmp-sheet-body">
-          <div className="tab-subhead">Moves</div>
-          <div className={`cmp-sheet-kit${using ? ' is-choosing' : ''}`}>
-            {entry.unlockedMoveIds.map((id) => (
-              <MoveButtonReplica
-                key={id}
-                move={moves[id]}
-                caster={caster}
-                onClick={() => {
-                  if (!using) return setDetail(id);
-                  onChange(swapMove(state, rosterId, id, using));
-                  setUsing(null);
-                }}
-              />
-            ))}
-          </div>
-
-          {using ? (
-            <div className="cmp-sheet-using">
-              <MoveButtonReplica move={moves[using]} caster={caster} selected onClick={() => setDetail(using)} />
-              <span className="cmp-sheet-using-actions">
-                {roomy && (
-                  <button
-                    className="cmp-sheet-add"
+        <div key={tab} ref={pageRef} className={`cmp-sheet-body detail-tab-body${pageClass}`} role="tabpanel" {...swipeHandlers}>
+          {tab === 'moves' && (
+            <>
+              <div className={`cmp-sheet-kit${using ? ' is-choosing' : ''}`}>
+                {entry.unlockedMoveIds.map((id) => (
+                  <MoveButtonReplica
+                    key={id}
+                    move={moves[id]}
+                    caster={caster}
                     onClick={() => {
-                      onChange(swapMove(state, rosterId, null, using));
+                      if (!using) return setDetail(id);
+                      onChange(swapMove(state, rosterId, id, using));
                       setUsing(null);
                     }}
-                  >
-                    Add
-                  </button>
-                )}
-                <button className="cmp-quiet-button" onClick={() => setDetail(using)}>
-                  Info
-                </button>
-                <button className="cmp-quiet-button" onClick={() => setUsing(null)}>
-                  Cancel
-                </button>
-              </span>
-            </div>
-          ) : (
-            entry.spareMoveIds.length > 0 && (
-              <>
-                <div className="tab-subhead">Known</div>
-                <div className="cmp-sheet-known">
-                  {entry.spareMoveIds.map((id) => (
-                    <MoveButtonReplica key={id} move={moves[id]} caster={caster} onClick={() => setUsing(id)} />
-                  ))}
-                </div>
-              </>
-            )
-          )}
-
-          <div className="tab-subhead">Essence</div>
-          <EssencePour state={state} entry={entry} hero={hero} stats={stats} onChange={onChange} />
-
-          {innate.length > 0 && (
-            <>
-              <div className="tab-subhead">Passive</div>
-              <div className="tab-readout-list">
-                {innate.map((id) => (
-                  <PassiveReadout key={id} passive={passives[id]} />
+                  />
                 ))}
               </div>
+
+              {using ? (
+                <div className="cmp-sheet-using">
+                  <MoveButtonReplica move={moves[using]} caster={caster} selected onClick={() => setDetail(using)} />
+                  <span className="cmp-sheet-using-actions">
+                    {roomy && (
+                      <button
+                        className="cmp-sheet-add"
+                        onClick={() => {
+                          onChange(swapMove(state, rosterId, null, using));
+                          setUsing(null);
+                        }}
+                      >
+                        Add
+                      </button>
+                    )}
+                    <button className="cmp-quiet-button" onClick={() => setDetail(using)}>
+                      Info
+                    </button>
+                    <button className="cmp-quiet-button" onClick={() => setUsing(null)}>
+                      Cancel
+                    </button>
+                  </span>
+                </div>
+              ) : (
+                entry.spareMoveIds.length > 0 && (
+                  <>
+                    <div className="tab-subhead">Known</div>
+                    <div className="cmp-sheet-known">
+                      {entry.spareMoveIds.map((id) => (
+                        <MoveButtonReplica key={id} move={moves[id]} caster={caster} onClick={() => setUsing(id)} />
+                      ))}
+                    </div>
+                  </>
+                )
+              )}
             </>
           )}
 
-          <div className="cmp-sheet-matchups">
-            <TypeMatchups types={types} />
-          </div>
+          {tab === 'essence' && <EssencePour state={state} entry={entry} hero={hero} stats={stats} onChange={onChange} />}
+
+          {tab === 'passive' && (
+            <div className="tab-readout-list">
+              {innate.map((id) => (
+                <PassiveReadout key={id} passive={passives[id]} />
+              ))}
+            </div>
+          )}
+
+          {tab === 'matchups' && (
+            <div className="cmp-sheet-matchups">
+              <TypeMatchups types={types} />
+            </div>
+          )}
         </div>
+
+        <TabStrip tabs={tabs} active={tab} onSelect={select} />
       </div>
 
       <div className="sheet-footer" onClick={(e) => e.stopPropagation()}>

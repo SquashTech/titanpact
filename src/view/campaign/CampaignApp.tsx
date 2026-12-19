@@ -141,7 +141,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   useEffect(() => setTrack(track), [track]);
 
   const coach = state ? coachStep(state, view) : null;
-  const lesson = state && !coach && view.kind === 'home' ? lessonFor(state) : null;
+  const lesson = state && !coach && (view.kind === 'home' || view.kind === 'shrine') ? lessonFor(state) : null;
   const coached = (screen: ReactElement) =>
     coach && state ? (
       <>
@@ -259,7 +259,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'shrine') {
-    return <Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />;
+    return coached(<Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />);
   }
   if (view.kind === 'board') {
     return coached(
@@ -603,7 +603,7 @@ function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; o
       {(shrine || board) && (
         <div className="cmp-camp-doors">
           {board && <CampDoor className="cmp-coach-board" icon="board" label="Recruits" onClick={onBoard} />}
-          {shrine && <CampDoor icon="shrine" label="Shrine" onClick={onShrine} />}
+          {shrine && <CampDoor className="cmp-door-shrine" icon="shrine" label="Shrine" onClick={onShrine} />}
         </div>
       )}
     </div>
@@ -826,7 +826,7 @@ function Shrine({ state, onChange, onBack }: { state: CampaignState; onChange: (
         {state.roster.map((entry) => {
           const hero = rosterHeroes[entry.heroId];
           return (
-            <div key={entry.rosterId} className="cmp-shrine-hero">
+            <div key={entry.rosterId} className="cmp-shrine-hero" data-roster={entry.rosterId}>
               <span className="cmp-name">
                 {hero.name} <span className="cmp-level">Lv {levelOf(entry)}</span>
               </span>

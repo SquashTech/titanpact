@@ -263,6 +263,11 @@
 
 /* --- The hero sheet --- */
 
+/* One height for every page, so the tab strip never moves under the thumb. */
+.detail-overlay .detail-panel.cmp-sheet {
+  height: 85%;
+}
+
 .cmp-sheet-xp {
   display: block;
   height: 6px;

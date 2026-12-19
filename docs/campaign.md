@@ -752,8 +752,12 @@ so a build is two stats raised and the rest left bare. Mock: `art/concepts/campa
 - **A system teaches itself the first time it has something to do** (2026-12-19, per user direction,
   BUILT, `src/view/campaign/lessons.tsx`): Quill and the glove walk the taps one at a time, the rest of
   the screen held, and the lesson ends on its last tap, once an account (`CampaignState.lessons`).
-  **Essence**: once a party hero can pour, Party → the hero → Info → a pour button. **The eraser**: once
-  one is held and a hero has poured, Party → the hero → Info → Erase.
+  **Essence**: once a party hero can pour, Party → the hero → Info → Essence → a pour button. **The eraser**: once
+  one is held and a hero has poured, Party → the hero → Info → Essence → Erase. **The Shrine**: once a
+  hero can evolve, Camp → Shrine → either ready form. **Moves**: once a party hero knows a move past
+  its four, Party → the hero → Info → the known move → the one it replaces.
+- **The hero sheet is four tabs** (2026-12-19, per user direction, BUILT): Moves, Essence, Passive and
+  Matchups under one banner of stats, the strip at the foot, swiped or tapped, one height for every page.
 
 **Proposed:**
 - **Stats are poured on the hero sheet**, never on a screen of their own: hold a stat and essence

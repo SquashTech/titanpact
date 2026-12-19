@@ -40,6 +40,8 @@ export const SECTION_PATHS = {
       d="M12 1.8 20.6 4.9v7.2c0 4.9-3.5 8.4-8.6 10.1-5.1-1.7-8.6-5.2-8.6-10.1V4.9ZM12.9 6.4 8.6 12.9h2.6l-0.8 5 4.3-6.6h-2.6Z"
     />
   ),
+  // A cut crystal: the campaign sheet's Essence page.
+  essence: <path d="M8 2.5h8l5 6.5-9 12.5L3 9Z" />,
   passives: <path d="M12 1.6 14.7 8.9 22.5 9.2 16.4 14 18.5 21.5 12 17.2 5.5 21.5 7.6 14 1.5 9.2 9.3 8.9Z" />,
   // The same five points: the Observatory's Stars page.
   stars: <path d="M12 1.6 14.7 8.9 22.5 9.2 16.4 14 18.5 21.5 12 17.2 5.5 21.5 7.6 14 1.5 9.2 9.3 8.9Z" />,

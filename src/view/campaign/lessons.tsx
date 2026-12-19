@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { rosterHeroes } from '../../data/content';
 import { erasersOnSale, isGuided, partyEntries, type CampaignState } from '../../run/campaign';
 import { canPourAny, essenceTypeOf, stepsHeld } from '../../run/essence';
+import { formStatus, formsFor } from '../../run/campaignForms';
+import { moves } from '../../data/moves';
 import { Coach, type CoachStep } from './Coach';
 
 // A system's first lesson (docs/campaign.md §15): the glove walks one tap at a time, raised the first
@@ -17,6 +19,8 @@ interface Lesson {
 
 const pourable = (state: CampaignState) => partyEntries(state).find((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
 const poured = (state: CampaignState) => partyEntries(state).find((e) => stepsHeld(e) > 0);
+const evolvable = (state: CampaignState) => state.roster.find((e) => formsFor(e.heroId).some((f) => formStatus(state, e, f.id).kind === 'ready'));
+const spare = (state: CampaignState) => partyEntries(state).find((e) => e.spareMoveIds.length > 0);
 const nameOf = (rosterId: string | undefined, state: CampaignState) => {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   return entry ? rosterHeroes[entry.heroId].name : 'this hero';
@@ -32,6 +36,7 @@ const LESSONS: readonly Lesson[] = [
       const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
       return [
         { point: '.cmp-pour-button:not(.is-off)', line: `Each tap pours ${type} essence into a stat, for good. Hold to keep pouring.`, lineAtTop: true },
+        { point: '.cmp-sheet .tab-button[data-tab="essence"]', line: 'Essence has its own page.', lineAtTop: true },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, line: `Info opens ${name}'s sheet.` },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `That crystal means ${name} can grow stronger with ${type} essence. Tap ${name}.` },
         { point: '.cmp-tab[data-tab="party"]', line: "You've found essence! Let me show you what it's for." },
@@ -46,9 +51,40 @@ const LESSONS: readonly Lesson[] = [
       const name = nameOf(entry?.rosterId, state);
       return [
         { point: '.cmp-erase-button', line: 'An eraser rubs out every step poured into a hero and gives all the essence back.', lineAtTop: true },
+        { point: '.cmp-sheet .tab-button[data-tab="essence"]', line: 'The eraser is on the Essence page.', lineAtTop: true },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Want to rebuild ${name}? Open their sheet.` },
         { point: '.cmp-tab[data-tab="party"]', line: 'You found an eraser! It lets you redo a hero.' },
+      ];
+    },
+  },
+  {
+    id: 'shrine',
+    ready: (state) => !!evolvable(state),
+    steps: (state) => {
+      const entry = evolvable(state);
+      const name = nameOf(entry?.rosterId, state);
+      return [
+        { point: `.cmp-shrine-hero[data-roster="${entry?.rosterId}"] .cmp-form.is-ready`, line: `Pick a form for ${name}. It spends the sigil, and once a form is open, switching to it is free.` },
+        { point: '.cmp-door-shrine', line: `${name} can evolve! A Guardian's sigil opens a new form at the Shrine.`, lineAtTop: true },
+        { point: '.cmp-tab[data-tab="base"]', line: `${name} can evolve! Let me show you how.` },
+      ];
+    },
+  },
+  {
+    id: 'moves',
+    ready: (state) => !!spare(state),
+    steps: (state) => {
+      const entry = spare(state);
+      const name = nameOf(entry?.rosterId, state);
+      const move = entry ? moves[entry.spareMoveIds[0]]?.name ?? 'It' : 'It';
+      return [
+        { point: '.cmp-sheet-kit.is-choosing > *', allow: '.cmp-sheet-kit.is-choosing > *, .cmp-sheet-add', line: 'Now tap the move to put away. It stays known, so you can swap it back any time.', lineAtTop: true },
+        { point: '.cmp-sheet-known > *', line: `A hero carries four moves. Tap ${move} to bring it in.`, lineAtTop: true },
+        { point: '.cmp-sheet .tab-button[data-tab="moves"]' },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Open ${name}'s sheet.` },
+        { point: '.cmp-tab[data-tab="party"]', line: `${name} learned a new move! Let me show you how to use it.` },
       ];
     },
   },
@@ -68,8 +104,7 @@ export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Less
 
   useEffect(() => {
     const find = () => {
-      const i = steps.findIndex((s) => document.querySelector(s.point));
-      setAt(i < 0 ? steps.length - 1 : i);
+      setAt(steps.findIndex((s) => document.querySelector(s.point)));
     };
     find();
     const timer = window.setInterval(find, 150);
@@ -88,5 +123,6 @@ export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Less
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return <Coach step={steps[at]} guideHeroId={speaker} />;
+  // Nothing of it on this screen: no glove and no line.
+  return at < 0 ? null : <Coach step={steps[at]} guideHeroId={speaker} />;
 }
