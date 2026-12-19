@@ -254,7 +254,7 @@ element's mark in its place. The list is pulled in phase 1, not here.
 | Sanctuary | Light | kept: heals +1 priority and ×1.5 |
 | **Blood Moon** | **Shadow** | moved from Nature, rules unchanged; its setters (Gash, Blood Frenzy) move with Bleed |
 | **Bedrock** | — | **cut** (Nature's third field; Stone's walls lean on Shield and Provoke instead) |
-| **Downpour** | Water | **reworked**, two options below |
+| **Downpour** | Water | **reworked**: Burn can't take hold, Freeze lasts through a switch |
 | **Cold Iron** | Steel | **new**: "No hero's stats can be raised or lowered." |
 
 **Cold Iron** is Steel's "mode" field, as Stasis is Spirit's. It shuts off every stage, which
@@ -262,12 +262,13 @@ punishes the ▲ engines Steel was built to break. It also stops the debuffs Spi
 Anchored in Pokémon's Magic Room and Wonder Room. Its three setters (a Herald, an Early rider, a
 reader) are authored in phase 2 as for every field.
 
-**Downpour, two options:**
-- **A (recommended): "Burn can't take hold, and Freeze lasts through a switch."** It turns Water's
-  mark up and puts out Fire's, so it teaches "water puts out fire" without a damage term.
-- **B: "Water attacks deal half again as much; Fire attacks deal half."** This is Pokémon's rain and
-  the plainest read. But it is a type-restricted damage modifier, which CLAUDE.md lists as an open
-  question, and it would be the only field that touches damage.
+**Downpour: "Burn can't take hold, and Freeze lasts through a switch"** (decided 2026-12-19, per
+user direction). It turns Water's mark up and puts out Fire's, so it teaches "water puts out fire"
+without a damage term. The other option, Pokémon's rain (Water hits ×1.5, Fire ×0.5), was dropped:
+it was a type-restricted damage modifier, still an open question in CLAUDE.md, and would have been
+the only field that touches damage.
+- **Drafted with it, flagged:** a Burn already on a hero when the rain starts is put out, since
+  "can't take hold" would otherwise leave a lit Burn running under the rain.
 
 ## 6. Decisions
 
@@ -275,6 +276,8 @@ reader) are authored in phase 2 as for every field.
   Spirit's payoffs reading it (§3b).
 - **2026-12-19, per user direction:** Arcane's mark is the Rune (§3b), over Mana Burn, Tithe and
   Backlash. Conduct is cut.
+- **2026-12-19, per user direction:** Downpour is "Burn can't take hold, and Freeze lasts through a
+  switch" (§5); the rain damage option is dropped.
 - **2026-12-18, per user direction:** Quill wears the Scribe sprite (`art/heroes/apprentice/`), and
   Quill's attacks are Ink and Basic (§3c). Quillstroke is Ink at 45 power: 2× on every element
   lands about what the old 75 with STAB did.
