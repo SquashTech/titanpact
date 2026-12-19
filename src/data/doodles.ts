@@ -34,7 +34,7 @@ export const doodleLines: readonly DoodleLine[] = [
   {
     id: 'rivetWarden', name: 'Rivet Warden', type: 'Steel', role: 'bodyguard', passiveIds: ['rivet'],
     stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
-    moveIds: tiers(['provoke', 'ironSkin', 'ironFist'], ['provoke', 'ironSkin', 'shieldBash', 'heavyBlow'], ['provoke', 'ironSkin', 'shieldBash', 'momentumSwing']),
+    moveIds: tiers(['provoke', 'quench', 'ironFist'], ['provoke', 'quench', 'shieldBash', 'heavyBlow'], ['provoke', 'quench', 'shieldBash', 'momentumSwing']),
     growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
   },
   {

@@ -277,6 +277,8 @@ the only field that touches damage.
 
 - **2026-12-18, per user direction:** Haunt is kept by name and reworked to "acts last", with
   Spirit's payoffs reading it (§3b).
+- **2026-12-19, per user direction:** the Rivet Warden holds Quench in Iron Skin's seat at every tier,
+  so the Foundry sets Cold Iron as its Kindler sets Scorched Land (§7d).
 - **2026-12-19, per user direction:** Arcane's mark is the Rune (§3b), over Mana Burn, Tithe and
   Backlash. Conduct is cut.
 - **2026-12-19, per user direction:** Downpour is "Burn can't take hold, and Freeze lasts through a
@@ -390,8 +392,9 @@ element's kit meets a fight. 900 runs:
 - **No crash, no fight that ran out its rounds, no NaN.** Every starter won the tutorial, Cinder in
   1.1 tries on average.
 - **Every mark landed**, both ways; the Rune went off 765 times; Burn was refused under Downpour.
-- **Every field was set but Cold Iron.** Nobody holds Quench below level 20 and no Doodle carries
-  it, where every other field has a Doodle setter or a hero who learns one by level 10.
+- **Every field was set but Cold Iron.** Nobody held Quench below level 20 and no Doodle carried
+  it. The Rivet Warden now holds it in Iron Skin's seat (per user direction), and a rerun set Cold
+  Iron 249 times on Riptide's walks through the Foundry, with nothing else moved.
 - Directional only: Cinder's Forest boss fell 41% of the time and 13 of 300 Cinder walks had not
   cleared after twelve expeditions (the starter plateaus near level 8, and the sim hires once);
   Riptide's Foundry boss ran 12.8 rounds on average; Sprig's Coast fell 97%.
