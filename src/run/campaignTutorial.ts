@@ -5,7 +5,13 @@ import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
 import { resolveTypeMult } from '../engine/damage/typeMult';
 import { APPRENTICE_ROSTER_ID } from '../data/apprentice';
 import { typeChart } from '../data/typechart';
-import type { FloorEncounter } from './campaign';
+import { dungeons, type Dungeon } from '../data/dungeons';
+import { doodleAtTier, doodles } from '../data/doodles';
+import { titanspawn } from '../data/titanspawn';
+import { floorLevel, rankOf, type CampaignState, type FloorEncounter } from './campaign';
+import { spawnTierFor } from './difficulty';
+import { generateFixedEncounter } from './enemyGen';
+import { withSpawnBodies } from './spawn';
 import type { RosterEntry } from './state';
 import { STORY_ENEMY_SIDE, type StoryCommand, type StoryCue, type StoryScript } from './story';
 
@@ -52,4 +58,61 @@ export function tutorialGuide(fight: FloorEncounter, heroes: Record<string, Hero
     { round: 2, lines: [{ by: speaker, text: 'Your call now. Finish them.' }] },
   ];
   return { script: { seed, enemyScript: [], guide: [round1] }, cues };
+}
+
+/** The worst a foe's element does to a hero of `types`, and that element. */
+function threatTo(types: readonly TypeId[], foes: readonly HeroDefinition[]): { mult: number; type: TypeId | null } {
+  let worst = { mult: 0, type: null as TypeId | null };
+  for (const foe of foes) {
+    const mult = resolveTypeMult(typeChart, foe.types[0], types);
+    if (mult > worst.mult) worst = { mult, type: foe.types[0] };
+  }
+  return worst;
+}
+
+/**
+ * The first dungeon's first fight: the lead hero and the one these Doodles hit hardest go in, then
+ * that one swaps for the bench hero who takes them best. Null when no swap would help.
+ */
+export function switchLesson(fight: FloorEncounter, leadId: string, heroes: Record<string, HeroDefinition>, moves: Record<string, MoveDefinition>, seed: number): TutorialGuide | null {
+  const roster = fight.player.run.roster.filter((e) => !e.down);
+  const lead = roster.find((e) => e.rosterId === leadId);
+  if (!lead || roster.length < 3) return null;
+  const foes = fight.ai.run.roster.map((e) => heroes[e.heroId]).filter((h): h is HeroDefinition => !!h);
+  const threat = (e: RosterEntry) => threatTo(heroes[e.heroId].types, foes);
+  const others = roster.filter((e) => e !== lead).sort((a, b) => threat(b).mult - threat(a).mult || (b.rosterId === APPRENTICE_ROSTER_ID ? 1 : 0) - (a.rosterId === APPRENTICE_ROSTER_ID ? 1 : 0));
+  const out = others[0];
+  const into = others[others.length - 1];
+  const hit = threat(out);
+  if (!hit.type || threat(into).mult >= hit.mult) return null;
+
+  const target = fight.ai.squad.activeIds[0];
+  const targetTypes = target ? heroes[fight.ai.run.roster.find((e) => e.rosterId === target)!.heroId]?.types ?? [] : [];
+  const leadMove = target ? leadMoveOf(lead, heroes[lead.heroId], targetTypes, moves) : null;
+  const round1: StoryCommand[] = [{ actor: out.rosterId, switchTo: into.rosterId }];
+  if (target && leadMove) round1.unshift({ actor: lead.rosterId, moveId: leadMove.id, target: { side: STORY_ENEMY_SIDE, rosterId: target } });
+
+  const speaker = out.rosterId === APPRENTICE_ROSTER_ID ? out.rosterId : lead.rosterId;
+  const intoName = heroes[into.heroId].name;
+  const text =
+    out.rosterId === speaker
+      ? `${hit.type} hits me hard. Swap me out for ${intoName}, who takes it better.`
+      : `${hit.type} hits ${heroes[out.heroId].name} hard. Swap in ${intoName}, who takes it better.`;
+  return {
+    script: { seed, enemyScript: [], guide: [round1], guidedLeads: [lead.rosterId, out.rosterId] },
+    cues: [
+      { round: 0, at: 'leads', point: true },
+      { round: 1, point: true, lines: [{ by: speaker, text }] },
+    ],
+  };
+}
+
+/** The guided first floor fields the dungeon's own Doodles, so the matchup the lesson names is the one on the field. */
+export function guidedFirstFloor(state: CampaignState, dungeon: Dungeon, fight: FloorEncounter): FloorEncounter {
+  const expedition = state.expedition!;
+  const rank = rankOf(dungeon, expedition.rank);
+  const ids = dungeons[dungeon.id].tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(rank.act)));
+  const level = floorLevel(dungeon, rank, expedition.floor);
+  const ai = withSpawnBodies(generateFixedEncounter(expedition.seed * 31 + 7, ids, { ...titanspawn, ...doodles }, { level, mastery: 0 }), rank.act);
+  return { ...fight, ai };
 }

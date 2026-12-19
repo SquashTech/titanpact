@@ -26,6 +26,15 @@ player has done each thing once.
 - **The opening fight guides round 1 only**: the starter's best hit on the first Doodle by
   matchup, Quill's on the second, the glove on the move and then its target, Quill calling the
   plan over the field. From round 2 the fight is the player's (in practice the guided round wins it).
+- **The first dungeon's first fight teaches the lead pick and the switch** (2026-12-19, per user
+  direction). While the guide walks along, floor 0 fields the dungeon's own Doodles (its
+  `tutorialDoodles`, at the floor's level), so the matchup Quill names is the one on the field. The
+  glove leads with the starter and whichever hero those Doodles hit hardest (Quill, by the triangle),
+  and in round 1 the starter hits while that hero swaps for the bench hero who takes them best:
+  *"Nature hits me hard. Swap me out for Crimson, who takes it better."* The switch panel shows the
+  0.5× itself. From round 2 the fight is the player's. **When no swap helps, nothing is taught**:
+  the board recruit of the guide's own element (Water for Cinder, Nature for Riptide, Fire for
+  Sprig) leaves floor 0 an ordinary fight with the lead pick open.
 - **Quill speaks only where a step teaches something**: hiring, heading out, why Rank I, the first
   floor, the Rest keeping coins safe, the Guardian.
 
@@ -42,6 +51,8 @@ player has done each thing once.
 | Party (or Camp) | the Expeditions tab | a party of two, head out |
 | Expeditions | the first dungeon's Rank I | each rank harder, pays more |
 | Lock-in | Set out | — |
+| First floor's lead pick | the starter, then the hero to swap out, then Battle | — |
+| First floor, round 1 | the starter's move and target, then Switch and the bench hero | who is weak, who takes it better |
 | A floor | Fight | the first floor: one at a time |
 | The Rest floor | Rest | it heals and keeps the coins safe |
 | The boss floor | Face the Guardian | hit it with what it's weak to |
@@ -52,7 +63,11 @@ The glove reaches down from above when its target is at the canvas's foot (the t
 ## 4. Open — for the designer
 
 1. **The victory screen of the opening fight has no glove.** It is the fight screen's own, one button.
-2. **Only round 1 is guided.** Switching, Rest and the bench are not taught by a forced tap; the
-   first dungeon's floors are the player's. A guided Rest or switch would need a scripted enemy.
-3. **The Shrine and Party management** (seating, the hero sheet) have no guided step; they come
+2. **Rest is still untaught.** It only matters once a hero can't pay for a move, which floor 0 never
+   reaches; a guided Rest would need a fight set up to drain a hero's Mana.
+3. **One recruit in three skips the switch lesson** (the one weak to the first dungeon, as Quill is).
+   Whether the board should steer away from it, or the lesson should swap someone else, is open.
+4. **The guided first floor repeats the opening fight's Doodles** (the Foundry's are two Kindlers in
+   both), at the floor's level.
+5. **The Shrine and Party management** (seating, the hero sheet) have no guided step; they come
    after the guide leaves.

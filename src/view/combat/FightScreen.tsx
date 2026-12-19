@@ -2601,7 +2601,7 @@ export function FightScreen({
             pickingLeads
               ? leadsReady
                 ? '.bottom-action-battle'
-                : '.lead-formation .lead-stander.is-guided'
+                : '.lead-formation .lead-card.is-guided'
               : '.switch-card.is-guided:not(.is-featured), .switch-send.is-guided .plate-cta'
           }
         />

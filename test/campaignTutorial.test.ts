@@ -6,8 +6,10 @@ import { typeChart } from '../src/data/typechart';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { APPRENTICE_ROSTER_ID } from '../src/data/apprentice';
 import { resolveTypeMult } from '../src/engine/damage/typeMult';
-import { STARTER_IDS, createCampaign, tutorialEncounter } from '../src/run/campaign';
-import { tutorialGuide } from '../src/run/campaignTutorial';
+import { locations } from '../src/data/locations';
+import { enemies } from '../src/data/enemies';
+import { BOARD_REGULARS, STARTER_IDS, campaignDungeon, createCampaign, floorEncounter, hire, hirePrice, startExpedition, tutorialEncounter } from '../src/run/campaign';
+import { guidedFirstFloor, switchLesson, tutorialGuide } from '../src/run/campaignTutorial';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 
@@ -31,3 +33,31 @@ for (const starterId of STARTER_IDS) {
     assert.deepStrictEqual(script.enemyScript, []);
   });
 }
+
+test('campaignTutorial: the first floor swaps the hero the Doodles hit hardest for one who takes them better, or teaches nothing', () => {
+  const skipped: string[] = [];
+  for (const starterId of STARTER_IDS) {
+    for (const recruitId of BOARD_REGULARS) {
+      for (const seed of [3, 11, 29]) {
+        let state = createCampaign(content, starterId, seed);
+        state = hire({ ...state, coins: hirePrice(state) }, content, recruitId, seed);
+        const dungeon = campaignDungeon(state, state.order[0]);
+        state = startExpedition(state, content, dungeon, 1);
+        const fight = guidedFirstFloor(state, dungeon, floorEncounter(state, content, dungeon, locations[dungeon.locationId], enemies));
+        const lesson = switchLesson(fight, state.party[0], allCombatants, moves, 1);
+        if (!lesson) {
+          skipped.push(`${starterId}+${recruitId}@${seed}`);
+          continue;
+        }
+        const [first, out] = lesson.script.guidedLeads!;
+        assert.strictEqual(first, state.party[0]);
+        const swap = lesson.script.guide[0].find((c) => 'switchTo' in c);
+        assert.ok(swap && 'switchTo' in swap && swap.actor === out, 'the second lead swaps out');
+        if (!swap || !('switchTo' in swap)) continue;
+        assert.ok(![first, out].includes(swap.switchTo), 'it swaps for the bench');
+        assert.ok(lesson.cues.some((c) => c.at === 'leads' && c.point));
+      }
+    }
+  }
+  console.log(`    (no swap helps, so no lesson: ${skipped.join(', ') || 'none'})`);
+});

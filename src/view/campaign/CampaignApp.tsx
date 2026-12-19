@@ -59,7 +59,7 @@ import coinArt from '../../../art/map-nodes/icons/currencyReward.png';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { Coach, type CoachStep } from './Coach';
 import { GuideHand } from '../story/GuideHand';
-import { tutorialGuide } from '../../run/campaignTutorial';
+import { guidedFirstFloor, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
 import { APPRENTICE_NAME, apprentices } from '../../data/apprentice';
 import './campaign.css';
 
@@ -192,6 +192,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
 
   if (view.kind === 'fight' && dungeon && location) {
     const fight = view.fight;
+    const lesson = isGuided(state) && state.expedition?.floor === 0 && !fight.boss ? switchLesson(fight, state.party[0], allCombatants, moves, state.expedition.seed + 17) : null;
     return (
       <LocationProvider location={location}>
         <FightScreen
@@ -201,6 +202,8 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          story={lesson?.script}
+          storyCues={lesson?.cues}
           onResolved={(outcome, combat: CombatState) => {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
@@ -303,7 +306,10 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       <DungeonFloors
         state={state}
         dungeon={dungeon}
-        onFight={() => setView({ kind: 'fight', fight: floorEncounter(state, content, dungeon, location, enemies) })}
+        onFight={() => {
+          const fight = floorEncounter(state, content, dungeon, location, enemies);
+          setView({ kind: 'fight', fight: isGuided(state) && state.expedition?.floor === 0 && !fight.boss ? guidedFirstFloor(state, dungeon, fight) : fight });
+        }}
         onRest={() => {
           const rested = restFloor(state);
           setState(rested.state);
