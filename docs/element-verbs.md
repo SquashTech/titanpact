@@ -1,7 +1,7 @@
 # Element verbs: goals, statuses and fields
 
-**Status: DECIDED; phases 1–3, the marks, the fields and the copy, BUILT (2026-12-19, per user
-direction, §7a–§7c).** Measurement (§7, phase 4) waits. It is the "next design pass" that
+**Status: DECIDED and BUILT in full (2026-12-19, per user direction, §7a–§7d):** the marks, the
+fields, the copy and the measurement. It is the "next design pass" that
 `docs/campaign.md` §4 names: each element's identity written down as the verbs its kits carry, then
 the statuses and fields re-cut to match. Decisions go in §6 with a date and "per user direction".
 
@@ -379,6 +379,22 @@ of max HP at the end of every round. Switching doesn't stop it.").
 
 A test binds the lines: every wheel element has one mark and one field, none shared, each with its
 page, and every field's owner is its flavour type.
+
+## 7d. Phase 4 as measured (2026-12-19)
+
+`scripts/sim/campaign.ts` (`node dist/scripts/sim/campaign.js --runs 300`, one process, about a
+second a hundred runs) walks each starter through the tutorial fight, one hire, and the first
+dungeon's Rank I until it falls, both sides on run/ai.ts. The hire cycles through every hero, so each
+element's kit meets a fight. 900 runs:
+
+- **No crash, no fight that ran out its rounds, no NaN.** Every starter won the tutorial, Cinder in
+  1.1 tries on average.
+- **Every mark landed**, both ways; the Rune went off 765 times; Burn was refused under Downpour.
+- **Every field was set but Cold Iron.** Nobody holds Quench below level 20 and no Doodle carries
+  it, where every other field has a Doodle setter or a hero who learns one by level 10.
+- Directional only: Cinder's Forest boss fell 41% of the time and 13 of 300 Cinder walks had not
+  cleared after twelve expeditions (the starter plateaus near level 8, and the sim hires once);
+  Riptide's Foundry boss ran 12.8 rounds on average; Sprig's Coast fell 97%.
 
 ## 8. Tensions
 
