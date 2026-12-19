@@ -27,6 +27,7 @@ const HAND = [
 const COLORS: Readonly<Record<string, string>> = { o: '#1b1206', w: '#fffaf0', s: '#d8c9a8', c: '#e0a63c', d: '#9c6a1e' };
 const PIXEL = 3;
 const TIP_X = 6.5 * PIXEL;
+const HEIGHT = HAND.length * PIXEL;
 
 const CELLS = HAND.flatMap((row, y) => [...row].flatMap((c, x) => (c === '.' ? [] : [{ x, y, c }])));
 
@@ -41,13 +42,15 @@ const AIM_Y = 0.42;
  */
 export function GuideHand({ selector, raised = false }: { /** Several: the first that finds something. */ selector: string | readonly string[]; /** Over the full-screen scenes too. */ raised?: boolean }) {
   const key = typeof selector === 'string' ? selector : selector.join('|');
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const [at, setAt] = useState<{ x: number; y: number; above: boolean } | null>(null);
   useEffect(() => {
     const find = () => {
       const el = (typeof selector === 'string' ? [selector] : selector).map((s) => document.querySelector(s)).find((found) => found !== null);
       const rect = el?.getBoundingClientRect();
       if (!rect || rect.width === 0) return setAt(null);
-      setAt(canvasPoint(rect.left + rect.width * AIM_X, rect.top + rect.height * AIM_Y));
+      const point = canvasPoint(rect.left + rect.width * AIM_X, rect.top + rect.height * AIM_Y);
+      // At the canvas's foot the hand would hang off it, so it reaches down from above instead.
+      setAt({ x: point.x, y: point.y, above: point.y + HEIGHT > overlayHost().offsetHeight });
     };
     find();
     // The panels slide in and the cards settle a beat after a tap: follow them rather than guess when.
@@ -59,8 +62,8 @@ export function GuideHand({ selector, raised = false }: { /** Several: the first
   return createPortal(
     <>
       <span className={`guide-hand-ring${raised ? ' is-raised' : ''}`} style={{ left: at.x, top: at.y }} aria-hidden="true" />
-      <div className={`guide-hand${raised ? ' is-raised' : ''}`} style={{ left: at.x - TIP_X, top: at.y }} aria-hidden="true">
-        <svg width={HAND[0].length * PIXEL} height={HAND.length * PIXEL} viewBox={`0 0 ${HAND[0].length} ${HAND.length}`} shapeRendering="crispEdges">
+      <div className={`guide-hand${raised ? ' is-raised' : ''}${at.above ? ' is-from-above' : ''}`} style={{ left: at.x - TIP_X, top: at.above ? at.y - HEIGHT : at.y }} aria-hidden="true">
+        <svg width={HAND[0].length * PIXEL} height={HEIGHT} viewBox={`0 0 ${HAND[0].length} ${HAND.length}`} shapeRendering="crispEdges">
           {CELLS.map(({ x, y, c }) => (
             <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={COLORS[c]} />
           ))}

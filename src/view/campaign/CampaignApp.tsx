@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import { rosterHeroes, allCombatants } from '../../data/content';
 import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
@@ -57,6 +57,9 @@ import bossArt from '../../../art/map-nodes/boss.png';
 import restArt from '../../../art/map-nodes/icons/restReward.png';
 import coinArt from '../../../art/map-nodes/icons/currencyReward.png';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
+import { Coach, type CoachStep } from './Coach';
+import { GuideHand } from '../story/GuideHand';
+import { tutorialGuide } from '../../run/campaignTutorial';
 import { APPRENTICE_NAME, apprentices } from '../../data/apprentice';
 import './campaign.css';
 
@@ -84,6 +87,40 @@ type View =
   | { kind: 'rested'; banked: number }
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number };
 
+const GO = '.cmp-coach-go .plate-cta';
+
+/** The guided opening, until the first dungeon's Rank I falls: the one tap each screen asks for (docs/campaign-tutorial.md). */
+function coachStep(state: CampaignState, view: View): CoachStep | null {
+  if (!isGuided(state)) return null;
+  switch (view.kind) {
+    case 'tutorial':
+    case 'tutorialWon':
+    case 'hired':
+    case 'lockIn':
+    case 'rested':
+    case 'floorWon':
+    case 'defeat':
+      return { point: GO };
+    case 'board':
+      return state.hires === 0 ? { point: '.cmp-hire:not(:disabled)', line: 'Anyone here will fight beside you for coins. Pick one.' } : null;
+    case 'home': {
+      if (state.hires === 0) return view.tab === 'base' ? { point: '.cmp-coach-board .plate-cta' } : { point: '.cmp-tab[data-tab="base"]' };
+      if (view.tab !== 'expeditions') return { point: '.cmp-tab[data-tab="expeditions"]', line: 'A party of two. Time to head out.', lineAtTop: view.tab === 'base' || undefined };
+      return { point: `.cmp-rank[data-rank="${state.order[0]}:1"]`, line: 'Rank I first. Every rank above it is harder, and pays more.' };
+    }
+    case 'dungeon': {
+      const expedition = state.expedition;
+      if (!expedition) return null;
+      const floor = currentFloor(state, campaignDungeon(state, expedition.dungeonId));
+      if (floor === 'rest') return { point: GO, line: 'Rest here. It heals everyone, and the coins you found are safe from then on.' };
+      if (floor === 'boss') return { point: GO, line: 'The Guardian. Hit it with what it is weak to.' };
+      return { point: GO, line: expedition.floor === 0 ? 'One floor at a time. The Guardian waits at the top.' : undefined };
+    }
+    default:
+      return null;
+  }
+}
+
 export function CampaignApp({ onExit }: { onExit: () => void }) {
   const [state, setState] = useState<CampaignState | null>(() => loadCampaign());
   const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : state?.tutorial ? { kind: 'tutorial', again: false } : { kind: 'home', tab: 'base' }));
@@ -98,6 +135,17 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   const track = view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' ? 'battle' : location && hasMusic(location.id) ? location.id : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
+  const coach = state ? coachStep(state, view) : null;
+  const coached = (screen: ReactElement) =>
+    coach && state ? (
+      <>
+        {screen}
+        <Coach step={coach} guideHeroId={guideEntry(state, content, 0).heroId} />
+      </>
+    ) : (
+      screen
+    );
+
   if (!state)
     return (
       <StarterPick
@@ -110,10 +158,11 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
 
   if (view.kind === 'tutorial') {
-    return <TutorialIntro state={state} again={view.again} onFight={() => setView({ kind: 'tutorialFight', fight: tutorialEncounter(state, content) })} />;
+    return coached(<TutorialIntro state={state} again={view.again} onFight={() => setView({ kind: 'tutorialFight', fight: tutorialEncounter(state, content) })} />);
   }
   if (view.kind === 'tutorialFight') {
     const fight = view.fight;
+    const guide = tutorialGuide(fight, allCombatants, moves, state.seed + 13);
     return (
       <LocationProvider location={locations[campaignDungeon(state, state.order[0]).locationId]}>
         <FightScreen
@@ -123,6 +172,8 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          story={guide.script}
+          storyCues={guide.cues}
           onResolved={(outcome) => {
             if (outcome !== 'win') return setView({ kind: 'tutorial', again: true });
             const won = winTutorial(state, content, fight);
@@ -136,7 +187,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return <FloorReport state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} met={null} guideLeft={false} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />;
+    return coached(<FloorReport state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} met={null} guideLeft={false} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />);
   }
 
   if (view.kind === 'fight' && dungeon && location) {
@@ -173,13 +224,13 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
 
   if (view.kind === 'floorWon') {
-    return <FloorReport state={state} report={view.report} coins={view.coins} cleared={view.cleared} sigil={view.sigil} met={view.met} guideLeft={view.guideLeft} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />;
+    return coached(<FloorReport state={state} report={view.report} coins={view.coins} cleared={view.cleared} sigil={view.sigil} met={view.met} guideLeft={view.guideLeft} onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })} />);
   }
   if (view.kind === 'shrine') {
     return <Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />;
   }
   if (view.kind === 'board') {
-    return (
+    return coached(
       <RecruitBoard
         state={state}
         onHire={(heroId) => {
@@ -194,31 +245,31 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'hired') {
     const hero = rosterHeroes[view.heroId];
-    return (
+    return coached(
       <div className="cmp-screen cmp-result">
         <HeroPortrait heroId={view.heroId} className="cmp-result-icon" />
         <h2 className="cmp-title">{hero.name} joins you</h2>
         {!view.seated && <p className="cmp-line">The party is full, so {hero.name} waits with the collection.</p>}
         <div className="cmp-actions">
-          <PlateButton onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
         </div>
       </div>
     );
   }
   if (view.kind === 'rested') {
-    return (
+    return coached(
       <div className="cmp-screen cmp-result">
         <img className="cmp-result-icon" src={restArt} alt="" draggable={false} />
         <h2 className="cmp-title">Rested</h2>
         <p className="cmp-line">The party is whole again{view.banked > 0 ? `, and ${view.banked} coins are safe` : ''}.</p>
         <div className="cmp-actions">
-          <PlateButton onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
         </div>
       </div>
     );
   }
   if (view.kind === 'defeat') {
-    return (
+    return coached(
       <div className="cmp-screen cmp-result is-defeat">
         <h2 className="cmp-title">Defeated</h2>
         <p className="cmp-line">
@@ -227,14 +278,14 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         </p>
         <p className="cmp-line is-quiet">Every hero keeps the experience they earned.</p>
         <div className="cmp-actions">
-          <PlateButton onClick={() => setView({ kind: 'home', tab: 'expeditions' })}>Back to camp</PlateButton>
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'expeditions' })}>Back to camp</PlateButton>
         </div>
       </div>
     );
   }
   if (view.kind === 'lockIn') {
     const target = campaignDungeon(state, view.dungeonId);
-    return (
+    return coached(
       <LockIn
         state={state}
         dungeon={target}
@@ -248,7 +299,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'dungeon' && dungeon && location && state.expedition) {
-    return (
+    return coached(
       <DungeonFloors
         state={state}
         dungeon={dungeon}
@@ -263,7 +314,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
 
   const tab = view.kind === 'home' ? view.tab : 'base';
-  return (
+  return coached(
     <div className="cmp-screen cmp-home">
       <div className="cmp-page">
         {tab === 'party' && <PartyTab state={state} onChange={setState} />}
@@ -272,7 +323,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       </div>
       <nav className="cmp-tabs">
         {TABS.map((t) => (
-          <button key={t.id} className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.id === 'base' ? ' is-centre' : ''}`} onClick={() => setView({ kind: 'home', tab: t.id })}>
+          <button key={t.id} data-tab={t.id} className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.id === 'base' ? ' is-centre' : ''}`} onClick={() => setView({ kind: 'home', tab: t.id })}>
             {t.label}
           </button>
         ))}
@@ -299,13 +350,14 @@ function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onE
         })}
       </div>
       <div className="cmp-actions">
-        <PlateButton disabled={!picked} onClick={() => picked && onPick(picked)}>
+        <PlateButton className="cmp-coach-go" disabled={!picked} onClick={() => picked && onPick(picked)}>
           {picked ? `Begin with ${rosterHeroes[picked].name}` : 'Begin'}
         </PlateButton>
         <button className="cmp-quiet-button" onClick={onExit}>
           Back
         </button>
       </div>
+      {picked && <GuideHand selector={GO} raised />}
     </div>
   );
 }
@@ -325,7 +377,7 @@ function TutorialIntro({ state, again, onFight }: { state: CampaignState; again:
           : `“Doodles, right on the path. ${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`}
       </p>
       <div className="cmp-actions">
-        <PlateButton onClick={onFight}>Fight</PlateButton>
+        <PlateButton className="cmp-coach-go" onClick={onFight}>Fight</PlateButton>
       </div>
     </div>
   );
@@ -464,7 +516,7 @@ function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; o
       <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
       {(shrine || board) && (
         <div className="cmp-shrine-door">
-          {board && <PlateButton onClick={onBoard}>Recruits</PlateButton>}
+          {board && <PlateButton className="cmp-coach-board" onClick={onBoard}>Recruits</PlateButton>}
           {shrine && <PlateButton onClick={onShrine}>Shrine</PlateButton>}
         </div>
       )}
@@ -508,7 +560,7 @@ function ExpeditionsTab({ state, onPick }: { state: CampaignState; onPick: (dung
               {dungeon.ranks.map((rank) => {
                 const open = rankOpen(state, dungeon, rank.rank);
                 return (
-                  <button key={rank.rank} className={`cmp-rank${open ? '' : ' is-locked'}${cleared >= rank.rank ? ' is-cleared' : ''}`} disabled={!open} onClick={() => onPick(id, rank.rank)}>
+                  <button key={rank.rank} data-rank={`${id}:${rank.rank}`} className={`cmp-rank${open ? '' : ' is-locked'}${cleared >= rank.rank ? ' is-cleared' : ''}`} disabled={!open} onClick={() => onPick(id, rank.rank)}>
                     <span className="cmp-rank-name">Rank {ROMAN[rank.rank]}</span>
                     <span className="cmp-rank-level">Lv {rank.recommendedLevel}</span>
                     {cleared >= rank.rank && <span className="cmp-rank-mark" aria-label="Cleared">★</span>}
@@ -555,7 +607,7 @@ function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignSta
         {isGuided(state) && <GuideRow state={state} />}
       </div>
       <div className="cmp-actions">
-        <PlateButton onClick={onSetOut}>Set out</PlateButton>
+        <PlateButton className="cmp-coach-go" onClick={onSetOut}>Set out</PlateButton>
         <button className="cmp-quiet-button" onClick={onBack}>
           Back
         </button>
@@ -607,7 +659,15 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
         </div>
       )}
       <div className="cmp-actions">
-        {floor === 'rest' ? <PlateButton onClick={onRest}>Rest</PlateButton> : <PlateButton onClick={onFight}>{floor === 'boss' ? 'Face the Guardian' : 'Fight'}</PlateButton>}
+        {floor === 'rest' ? (
+          <PlateButton className="cmp-coach-go" onClick={onRest}>
+            Rest
+          </PlateButton>
+        ) : (
+          <PlateButton className="cmp-coach-go" onClick={onFight}>
+            {floor === 'boss' ? 'Face the Guardian' : 'Fight'}
+          </PlateButton>
+        )}
       </div>
     </div>
   );
@@ -688,7 +748,9 @@ function FloorReport({
         </div>
       )}
       <div className="cmp-actions">
-        <PlateButton onClick={onContinue}>{continueLabel ?? (cleared ? 'Back to camp' : 'Go on')}</PlateButton>
+        <PlateButton className="cmp-coach-go" onClick={onContinue}>
+          {continueLabel ?? (cleared ? 'Back to camp' : 'Go on')}
+        </PlateButton>
       </div>
     </div>
   );

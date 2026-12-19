@@ -859,3 +859,51 @@
 .cmp-starter > :first-child {
   margin-top: auto;
 }
+
+/* --- The guided opening (Coach): the guide's line over the foot --- */
+.cmp-coach-line {
+  position: absolute;
+  left: 50%;
+  bottom: 118px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(340px, calc(100% - 28px));
+  padding: 8px 12px 8px 8px;
+  transform: translateX(-50%);
+  border: 3px solid #2b1d0e;
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: 0 4px 0 rgba(43, 29, 14, 0.35);
+  pointer-events: none;
+  animation: cmp-coach-in 0.22s ease-out;
+}
+.cmp-coach-line.is-top {
+  top: 64px;
+  bottom: auto;
+}
+@keyframes cmp-coach-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+.cmp-coach-portrait {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+.cmp-coach-text {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.25;
+  color: #2b1d0e;
+}
+.cmp-coach-name {
+  font-size: 12px;
+  color: #8a5a1c;
+}
