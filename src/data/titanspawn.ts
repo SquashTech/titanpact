@@ -135,7 +135,7 @@ export const titanspawnLines: readonly TitanspawnLine[] = [
 
   line('Nature', 'hp', ['Cubling', 'Ravager', 'Behemoth'],
     [st(76, 36, 32, 30, 30, 34, 40, 10), st(170, 95, 55, 30, 55, 80, 55, 12), st(380, 140, 100, 30, 60, 80, 80, 15)],
-    [['claw', 'venomBite', 'gash'], ['lacerate', 'maul', 'thrash', 'bloodTrail'], ['eviscerate', 'apexPredator', 'animalSpirit', 'rendingLeap']],
+    [['reedSlice', 'venomBite', 'ivySpike'], ['toxicFangs', 'thornWhip', 'spireClaw', 'verdantLash'], ['titanicCrush', 'branchSlam', 'bodyCrush', 'boulderSlam']],
     { hp: 'S', attack: 'S', defense: 'B', intelligence: 'F', wisdom: 'C', speed: 'A', manaPool: 'B' }),
 ];
 

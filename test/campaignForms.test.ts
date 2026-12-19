@@ -23,7 +23,7 @@ import { createCombatStateFromEncounters } from './campaignFixtures';
 
 const content = { heroes, moves, progression: progressionTable };
 const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
-const PRIMARIES = new Set(['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow']);
+const PRIMARIES = new Set(['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow', 'Basic']);
 
 test('forms: every hero holds two, each a path look, the primary first, two types at most, and FORM_POINTS', () => {
   const pathIds = new Set(Object.values(progressionTable.evolutions).flatMap((nodes) => nodes.flatMap((n) => n.paths.map((p) => p.id))));

@@ -276,7 +276,7 @@ test('gauntlet: the open run and the ledger survive a save, and an unreadable ru
 test('arena locations: every Trial stands in a Location holding its type; a Gauntlet fight in one of the rest, fixed by its seed', () => {
   for (const trial of TRIAL_LIST) {
     const id = locationForType(trial.type);
-    assert.ok(id && locations[id].spawnTypes?.includes(trial.type), `${trial.id} has no place`);
+    assert.ok(id && (trial.type === 'Basic' || locations[id].spawnTypes?.includes(trial.type)), `${trial.id} has no place`);
   }
   const ids = arenaLocationIds();
   assert.ok(!ids.includes(FINALE_LOCATION_ID));

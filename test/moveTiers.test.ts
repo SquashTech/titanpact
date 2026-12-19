@@ -47,7 +47,7 @@ import { MASTERY_EVOLUTION } from '../src/run/mastery';
 import type { MoveTier, TypeId } from '../src/engine/content';
 
 /** Every authored slate — all fifteen since the Ancient slate landed (2026-09-17). */
-const TIERED_TYPES: readonly TypeId[] = ['Ink', 'Fire', 'Water', 'Arcane', 'Nature', 'Light', 'Shadow', 'Spirit', 'Steel'];
+const TIERED_TYPES: readonly TypeId[] = ['Ink', 'Fire', 'Water', 'Arcane', 'Nature', 'Light', 'Shadow', 'Spirit', 'Steel', 'Basic'];
 
 /** The level at which band `rank` opens on the hero's own schedule: 1 for Early, midLevel for Mid, lateLevel for Late. */
 function levelForRank(heroId: string, rank: number): number {

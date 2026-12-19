@@ -14,7 +14,7 @@ import {
 } from '../src/run/tips';
 import { createProfile, decodeProfile, recordTipSeen, resetTips } from '../src/run/profile';
 import { isRollScene, isStatusScene, TIP_SCENES, TYPE_ROLL, type TipScene } from '../src/data/tipScenes';
-import { WHEEL_ELEMENTS } from '../src/data/typechart';
+import { TYPES } from '../src/data/typechart';
 import { equipment } from '../src/data/equipment';
 import { heroes } from '../src/data/heroes';
 import { itemReceiptFor } from '../src/run/runProgress';
@@ -114,7 +114,7 @@ const scenePages = allPictures.filter((p) => !isRollScene(p.scene) && !isStatusS
 
 test('tips: the type roll shows a hero of every draftable element', () => {
   const rolled = TYPE_ROLL.map((id) => allCombatants[id]?.types[0]);
-  assert.deepStrictEqual([...new Set(rolled)].sort(), [...WHEEL_ELEMENTS].sort());
+  assert.deepStrictEqual([...new Set(rolled)].sort(), TYPES.filter((type) => type !== 'Ink').sort());
 });
 
 test('tips: every scene belongs to a tip page that exists', () => {

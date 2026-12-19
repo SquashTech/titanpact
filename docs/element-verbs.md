@@ -130,6 +130,25 @@ timer. It is the hardest status in the game to read.
 the other two old Beasts, were already retyped to Spirit and Shadow. Tixwick, a mantis, was always
 Nature and stays.
 
+**Decided and built 2026-12-19, per user direction.** What was settled in the build:
+- **Moves:** the twenty old Beast moves are Basic (Claw, Howl, Prowl, Rampage, Thrash, Maul…), and so
+  are the four beasts' signatures. Venom Bite and Toxic Fangs stay Nature, since Poison is Nature's.
+  Their Bleed riders stay until the status pass (§4) decides who owns Bleed.
+- **The pack moves** (Pack Hunt, Pack Leader, Prowl) read a Basic partner now.
+- **Grafts:** every path that grafted the old Beast type grafts Basic (Rex's Primal, Vex's
+  Nightfeeder, Tusk's Matriarch, Aurum's Pride, Flicker's Wildcat, Raiju's Kamaitachi, Koan's Crane,
+  Trove's Mimic, Totem's Spirit Animal, Widow's Carapace, Gallant's Destrier). Kong's Stonefist and
+  Mellow's Meadow graft Nature instead, because their moves are Nature's.
+- **Nature paths that taught a beast move** took a Nature one: Sylva's Druid and Sprig's Thornback
+  teach Rockfall (it left Sylva's level pool), Scree's Pangolin Verdant Lash.
+- **Sigils:** a Basic hero's form takes **any element's sigil of the tier**, the one held most
+  (`campaignForms.ts`). The chip says "Any sigil". No boss drops a Basic one.
+- **Wandering:** a Basic hero can wander in every dungeon.
+- **The board:** Mordrax replaced Fang as its Nature regular. Fang wanders like the rest.
+- **The roguelike's pieces** (shelved) were kept working: the Manticore holds Reed Slice where Claw
+  was, the old Beast Doodle line (Cubling, Ravager, Behemoth) stays Nature with Nature moves, and the
+  Blood Trail Trial is Basic.
+
 **The anchor is Pokémon's Normal type:** Snorlax, Ursaring and Kangaskhan are plain animals with no
 element, big bodies and wide movepools. Ursa and Kong are already exactly that.
 
@@ -169,8 +188,8 @@ code and docs, are now its **regulars** (`BOARD_REGULARS`); nothing the player s
 
 **Built:** Basic is in `TYPES` with a colour, a badge (BSC), a ring for its icon and hit effects.
 `WHEEL_ELEMENTS` names the wheel's eight, which Basic and Ink both sit outside. Quill's
-**Nib Thrust** is Basic (physical, 50 power, 15 Mana), held beside Quillstroke. No hero is Basic
-yet: the beasts' move (§3a) is still a proposal.
+**Nib Thrust** is Basic (physical, 50 power, 15 Mana), held beside Quillstroke. Fang, Ursa, Kong and
+Mellow are Basic since 2026-12-19 (§3a).
 
 ## 4. The status pass
 

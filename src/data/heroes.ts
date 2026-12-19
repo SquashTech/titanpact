@@ -683,7 +683,7 @@ export const heroes: Record<string, HeroDefinition> = {
   packAlpha: {
     id: 'packAlpha',
     name: 'Fang',
-    types: ['Nature'],
+    types: ['Basic'],
     baseStats: { hp: 200, attack: 90, defense: 55, intelligence: 20, wisdom: 50, speed: 80, manaPool: 55, mpRegen: 10 },
     moveIds: ['claw', 'howl'],
     growthGrades: { hp: 'A', attack: 'S', defense: 'B', intelligence: 'F', wisdom: 'B', speed: 'A', manaPool: 'B' },
@@ -695,7 +695,7 @@ export const heroes: Record<string, HeroDefinition> = {
   ursa: {
     id: 'ursa',
     name: 'Ursa',
-    types: ['Nature'],
+    types: ['Basic'],
     // The roster's top Attack on its second-slowest body: a bear. Provoke is the Stone off-type
     // the kit telegraphs — it draws the hit Thick Hide and Stoneheart both want.
     baseStats: { hp: 235, attack: 115, defense: 70, intelligence: 15, wisdom: 45, speed: 20, manaPool: 50, mpRegen: 10 },
@@ -881,7 +881,7 @@ export const heroes: Record<string, HeroDefinition> = {
   kong: {
     id: 'kong',
     name: 'Kong',
-    types: ['Nature'],
+    types: ['Basic'],
     baseStats: { hp: 215, attack: 95, defense: 70, intelligence: 15, wisdom: 45, speed: 60, manaPool: 50, mpRegen: 10 },
     moveIds: ['claw', 'howl'],
     unlock: 'starfall',
@@ -1284,7 +1284,7 @@ export const heroes: Record<string, HeroDefinition> = {
   mellow: {
     id: 'mellow',
     name: 'Mellow',
-    types: ['Nature'],
+    types: ['Basic'],
     baseStats: { hp: 240, attack: 40, defense: 70, intelligence: 30, wisdom: 80, speed: 35, manaPool: 55, mpRegen: 10 },
     moveIds: ['mudBall', 'howl'],
     unlock: 'starfall',

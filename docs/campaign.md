@@ -866,7 +866,8 @@ with a few regulars.
   costs nothing and is played again. A win pays `TUTORIAL_COINS` = 50, exactly the first hire, and
   goes straight to the board (`CampaignState.tutorial`, true until won; false on an older save).
 - **The board opens with three regulars** (`BOARD_REGULARS`): Crimson (Fire caster), Kappa (Water
-  fighter; Riptide until it became a starter, 2026-12-18) and Fang (Nature fighter), at the starting level. They are on the board, never wanderers.
+  fighter; Riptide until it became a starter, 2026-12-18) and Mordrax (Nature fighter; Fang until he
+  became Basic, 2026-12-19), at the starting level. They are on the board, never wanderers.
 - **The guide stays until the first dungeon's Rank I boss falls** (`isGuided`), so that dungeon is
   walked three strong. The clear's report carries Quill's farewell (`FloorWon.guideLeft`).
 - **The second recruit** is that dungeon's guaranteed wanderer. Its Rank I walk pays 80 coins and the

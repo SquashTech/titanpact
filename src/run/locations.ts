@@ -22,6 +22,8 @@ export function arenaLocationIds(): string[] {
  * base five partition the fourteen (docs/titanspawn-overhaul.md §3). Null for Ink.
  */
 export function locationForType(type: TypeId): string | null {
+  // Basic belongs to no place, so it stands in the first.
+  if (type === 'Basic') return ACT_ONE_LOCATION_ID;
   const all = Object.values(locations);
   return (all.find((l) => l.spawnTypes?.[0] === type) ?? all.find((l) => !l.fromCycle && l.spawnTypes?.includes(type)))?.id ?? null;
 }

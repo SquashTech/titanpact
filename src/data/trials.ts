@@ -570,7 +570,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'totem',
           pathId: 'totem-spiritAnimal',
-          moveIds: ['ancestorsRise', 'landslide', 'torment', 'bastion'],
+          moveIds: ['ancestorsRise', 'animalSpirit', 'torment', 'bastion'],
           itemIds: ['robe.mythic', 'crest.mythic', 'ring.mythic'],
         },
         {
@@ -693,8 +693,7 @@ export const trials: Record<string, TrialDefinition> = {
 
   beast: {
     id: 'beast',
-    type: 'Nature',
-    uncovered: ['Fire'],
+    type: 'Basic',
     name: 'The Blood Trail',
     line: 'Once it bleeds, the pack has already decided.',
     gameplan: 'Open a Bleed on a foe and feed on it — Vex drinks every tick, Fang’s Bloodthirsty runs while one bleeds, Maul and Eviscerate hit double — behind Mellow’s Shields and Coil’s Dazes.',

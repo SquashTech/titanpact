@@ -766,7 +766,7 @@ const SIGIL_TIER = ['', 'I', 'II', 'III', 'IV'];
 
 function SigilChip({ sigil, count }: { sigil: Sigil; count?: number }) {
   return (
-    <span className="cmp-sigil" title={`${sigil.type} sigil ${SIGIL_TIER[sigil.tier]}`}>
+    <span className="cmp-sigil" title={`${sigil.type === 'Basic' ? 'Any' : sigil.type} sigil ${SIGIL_TIER[sigil.tier]}`}>
       <TypeBadge type={sigil.type} iconOnly />
       <span className="cmp-sigil-tier">{SIGIL_TIER[sigil.tier]}</span>
       {count !== undefined && <span className="cmp-sigil-count">×{count}</span>}

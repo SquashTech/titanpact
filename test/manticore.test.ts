@@ -59,7 +59,7 @@ test('manticore: the kit is four moves — the MOVE_CAP — spanning both damage
   const lord = enemies[MANTICORE_ID];
   // Claw sets Bleed (20%), Maul doubles into it — a setup the player can outpace, where the
   // Thrash/Momentum Swing kit it replaced simply killed a hero per round from turn one.
-  assert.deepStrictEqual([...lord.moveIds], ['claw', 'maul', 'enfeeble', 'archonBlast']);
+  assert.deepStrictEqual([...lord.moveIds], ['reedSlice', 'maul', 'enfeeble', 'archonBlast']);
   assert.strictEqual(moves.maul.conditionalPower!.requiresTargetStatus, statusApplicationsOf(moves.claw)[0].statusId);
   const categories = new Set(lord.moveIds.map((id) => moves[id].category));
   assert.ok(categories.has('physical') && categories.has('magical'));

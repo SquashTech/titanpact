@@ -41,7 +41,7 @@ export const WANDERER_ROSTER_ID = 'wanderer';
 export const HIRE_PRICE = 50;
 export const HIRE_PRICE_STEP = 25;
 /** On the Recruit Board from the start, never met in a dungeon: one of each triangle element. */
-export const BOARD_REGULARS: readonly string[] = ['crimson', 'kappa', 'packAlpha'];
+export const BOARD_REGULARS: readonly string[] = ['crimson', 'kappa', 'mordax'];
 /** The opening fight's Doodles stand here; winning it pays exactly the first hire. */
 export const TUTORIAL_LEVEL = 3;
 export const TUTORIAL_COINS = HIRE_PRICE;
@@ -181,11 +181,11 @@ export function hire(state: CampaignState, content: CampaignContent, heroId: str
   return { ...state, roster: [...state.roster, entry], party, coins: state.coins - price, met, hires: state.hires + 1 };
 }
 
-/** Heroes never met nor held whose element is one of the dungeon's; the starters wait for the Rival. */
+/** Heroes never met nor held whose element is one of the dungeon's, or Basic, which wanders everywhere; the starters wait for the Rival. */
 export function wandererPool(state: CampaignState, dungeon: DungeonDefinition, heroes: Record<string, HeroDefinition>): string[] {
   const held = new Set(state.roster.map((e) => e.heroId));
   return Object.values(heroes)
-    .filter((h) => dungeon.drops.includes(h.types[0]) && !held.has(h.id) && !(h.id in state.met) && !STARTER_IDS.includes(h.id) && !BOARD_REGULARS.includes(h.id))
+    .filter((h) => (dungeon.drops.includes(h.types[0]) || h.types[0] === 'Basic') && !held.has(h.id) && !(h.id in state.met) && !STARTER_IDS.includes(h.id) && !BOARD_REGULARS.includes(h.id))
     .map((h) => h.id);
 }
 

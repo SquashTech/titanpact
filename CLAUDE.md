@@ -20,6 +20,7 @@ don't silently override it.
 > **The roguelike is SHELVED** (2026-12-17, per user direction) until the campaign is complete;
 > phase 1 retypes the data in place.
 > **Phase 1 is IN** (2026-12-17): eight elements and Ink, the old types folded by `LEGACY_TYPE_FOLD`;
+> **Basic** joins outside the wheel, 1× both ways, holding the beasts (2026-12-19, `docs/element-verbs.md` §3a);
 > wherever a line below says fifteen types or names Frost, Storm, Stone, Beast, Mind, Iron or Mech, read the wheel.
 > **Phases 3–4 are IN** (2026-12-17): `MAX_LEVEL` = 100 on a 0.3× roll, learnsets off the pools, and the
 > app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and three dungeons at Ranks I–II, Forest → Foundry → Coast (2026-12-18).

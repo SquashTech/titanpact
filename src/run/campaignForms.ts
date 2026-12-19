@@ -42,13 +42,25 @@ export type FormStatus =
   | { kind: 'ready'; sigil: Sigil }
   | { kind: 'locked'; level: number; sigil: Sigil; haveLevel: boolean; haveSigil: boolean };
 
+/** A Basic hero takes any element's sigil of the tier, the one held most; held none, it asks for a Basic one, meaning any. */
+function sigilFor(state: CampaignState, type: TypeId, tier: number): Sigil {
+  if (type !== 'Basic') return { type, tier };
+  let best: Sigil = { type, tier };
+  for (const key of Object.keys(state.sigils)) {
+    const [held, heldTier] = key.split(':');
+    const sigil = { type: held, tier: Number(heldTier) };
+    if (sigil.tier === tier && sigilCount(state, sigil) > sigilCount(state, best)) best = sigil;
+  }
+  return best;
+}
+
 /** What the Shrine shows for a form: worn, open to switch to, ready to unlock, or what it still needs. */
 export function formStatus(state: CampaignState, entry: RosterEntry, formId: string): FormStatus {
   if (entry.formId === formId) return { kind: 'worn' };
   const open = unlockedForms(state, entry.rosterId);
   if (open.includes(formId)) return { kind: 'open' };
   const step = open.length;
-  const sigil: Sigil = { type: rosterHeroes[entry.heroId].types[0], tier: step + 1 };
+  const sigil = sigilFor(state, rosterHeroes[entry.heroId].types[0], step + 1);
   const level = FORM_LEVELS[step];
   const haveLevel = levelOf(entry) >= level;
   const haveSigil = sigilCount(state, sigil) > 0;

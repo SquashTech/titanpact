@@ -47,7 +47,7 @@ export const enemies: Record<string, HeroDefinition> = {
     // kit that has to set Bleed up with Claw before Maul pays out, rather than the spread damage
     // that was killing a hero per round (docs/run-loop.md).
     baseStats: { hp: 780, attack: 70, defense: 60, intelligence: 60, wisdom: 50, speed: 105, manaPool: 105, mpRegen: 20 },
-    moveIds: ['claw', 'maul', 'enfeeble', 'archonBlast'],
+    moveIds: ['reedSlice', 'maul', 'enfeeble', 'archonBlast'],
     growthGrades: CHAMPION_GRADES,
   },
 

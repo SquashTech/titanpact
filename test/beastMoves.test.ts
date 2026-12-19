@@ -123,17 +123,17 @@ test('beast: Pack Hunt doubles beside a Beast and is a plain 40 BP move otherwis
 
 test('beast: the pack multiplier is a BasePower-stage term, not a damage modifier', () => {
   // Two-pipeline separation (CLAUDE.md).
-  const doubled = calcDamage(moves.packHunt, 1, ['Nature'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 2);
+  const doubled = calcDamage(moves.packHunt, 1, ['Basic'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 2);
   assert.strictEqual(doubled.basePowerMultiplier, 2, 'the multiplier rides the BasePower input');
   assert.strictEqual(doubled.multiplierTerm, 1, 'and never becomes a multiplier on the finished hit');
 
-  const plain = calcDamage(moves.packHunt, 1, ['Nature'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 1);
+  const plain = calcDamage(moves.packHunt, 1, ['Basic'], ['Steel'], typeChart, 1, false, [], undefined, undefined, 0, 1);
   assert.strictEqual(doubled.damage, plain.damage * 2, 'BasePower is linear, so ×2 BasePower is ×2 damage');
 });
 
 test('beast: the pack condition reads the ACTIVE partner — a downed one counts for nothing', () => {
   const state = withDeepPools(beastFixture(711, 'packAlpha'));
-  assert.deepStrictEqual(activePartnerTypes(state, 'a1', heroes), ['Nature']);
+  assert.deepStrictEqual(activePartnerTypes(state, 'a1', heroes), ['Basic']);
 
   const downed = {
     ...state,
@@ -312,14 +312,14 @@ test('beast: three rows read the partner, and none of them reads anything else',
       move.conditionalPower?.requiresPartnerType ??
       move.conditionalManaCost?.requiresPartnerType ??
       move.conditionalStatDeltas?.requiresPartnerType;
-    assert.strictEqual(type, 'Nature', `${move.id} reads a partner type the slate did not author`);
+    assert.strictEqual(type, 'Basic', `${move.id} reads a partner type the slate did not author`);
   }
 });
 
 test('beast: no damage row carries a free type-keyed rider — Beast triggers nothing', () => {
   for (const def of Object.values(statuses)) {
-    assert.ok(!(def.triggerTypes ?? []).includes('Nature'), `${def.id} would fire off every Beast damage move`);
-    assert.ok(!(def.spreadTriggerTypes ?? []).includes('Nature'), `${def.id} would spread off every Beast damage move`);
+    assert.ok(!(def.triggerTypes ?? []).includes('Basic'), `${def.id} would fire off every Beast damage move`);
+    assert.ok(!(def.spreadTriggerTypes ?? []).includes('Basic'), `${def.id} would spread off every Beast damage move`);
   }
 });
 

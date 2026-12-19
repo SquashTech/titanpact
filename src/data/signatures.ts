@@ -668,7 +668,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   packCall: {
     id: 'packCall',
     name: 'Pack Call',
-    type: 'Nature',
+    type: 'Basic',
     category: 'physical',
     kind: 'damage',
     basePower: 65,
@@ -682,7 +682,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   overbear: {
     id: 'overbear',
     name: 'Overbear',
-    type: 'Nature',
+    type: 'Basic',
     category: 'physical',
     kind: 'damage',
     basePower: 105,
@@ -858,7 +858,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   groundPound: {
     id: 'groundPound',
     name: 'Ground Pound',
-    type: 'Nature',
+    type: 'Basic',
     category: 'physical',
     kind: 'damage',
     basePower: 65,
@@ -1261,7 +1261,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   allAboard: {
     id: 'allAboard',
     name: 'All Aboard',
-    type: 'Nature',
+    type: 'Basic',
     category: 'physical',
     kind: 'buff',
     statusApplication: [
