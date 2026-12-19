@@ -1386,6 +1386,12 @@ export function buildBeats(
 
       // A raise Sunder refuses, or a drop Unshakeable does.
       case 'StatRefused': {
+        if (e.fieldEffectId) {
+          const field = fieldEffects[e.fieldEffectId]?.name ?? e.fieldEffectId;
+          push([e], `Under ${field}, ${name(e.combatantId)}'s ${statLabel(e.stat)} can't change!`, [{ combatantId: e.combatantId, text: 'Held', className: 'popup-status' }]);
+          i++;
+          break;
+        }
         if (e.statusId) {
           push([e], `${name(e.combatantId)} is Sundered: its ${statLabel(e.stat)} can't rise!`, [{ combatantId: e.combatantId, text: 'Sundered', className: 'popup-status' }], {
             bannerLead: `Sunder · ${name(e.combatantId)}`,
@@ -1408,8 +1414,14 @@ export function buildBeats(
 
       // A side immunity is a passive answering on someone's behalf: a buff beat on the protected one.
       case 'StatusRefused': {
-        const label = passives[e.passiveId]?.name ?? e.passiveId;
         const status = statuses[e.statusId]?.name ?? e.statusId;
+        if (e.fieldEffectId || !e.passiveId || !e.holderCombatantId) {
+          const field = fieldEffects[e.fieldEffectId ?? '']?.name ?? 'The field';
+          push([e], `${status} can't take hold of ${name(e.combatantId)} under ${field}!`, [{ combatantId: e.combatantId, text: 'Immune', className: 'popup-status' }]);
+          i++;
+          break;
+        }
+        const label = passives[e.passiveId]?.name ?? e.passiveId;
         push(
           [e],
           `${label} shields ${name(e.combatantId)} from ${status}!`,

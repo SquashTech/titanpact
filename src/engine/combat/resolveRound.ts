@@ -5,7 +5,7 @@
 import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatDelta, StatKey, StatusDefinition, StatusId } from '../content';
 import { statusApplicationsOf } from '../content';
 import type { CombatState, HeroLookup } from '../state';
-import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemFull } from '../state';
+import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemFull, stagesFrozen, stageRefusalSource } from '../state';
 import type { CombatEvent } from '../events';
 import type { Action, ItemPayoff } from './actions';
 import { settleItems } from './itemTriggers';
@@ -477,7 +477,6 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
               basePower: rolledBasePower ?? move.basePower ?? 0,
               elementalForceBonus: rolled.basePowerBonus,
               basePowerMultiplier: rolled.basePowerMultiplier,
-              // The numerator the ratio actually read — Bedrock may have swung a physical hit with Defense.
               offStat: Math.round(ratio * getEffectiveStat(defenderHero, target, defKey, fieldEffectCtx)),
               defStat: getEffectiveStat(defenderHero, target, defKey, fieldEffectCtx),
               ratio: rolled.ratio,
@@ -766,9 +765,9 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
       // A stage is a stage, whoever casts it; held at ±5, and a change the limit swallowed whole still emits, so the player sees why nothing moved.
       for (const delta of staged) {
         const current = working.combatants[targetId];
-        const { newValue, landed, capped, refused } = applyStageDelta(current, delta.stat, delta.stages);
+        const { newValue, landed, capped, refused } = applyStageDelta(current, delta.stat, delta.stages, stagesFrozen(working));
         if (refused) {
-          events.push({ type: 'StatRefused', round, combatantId: targetId, stat: delta.stat, ...(delta.stages > 0 ? { statusId: current.raisesBlockedBy } : { passiveId: current.refusesStatDrops }) });
+          events.push({ type: 'StatRefused', round, combatantId: targetId, stat: delta.stat, ...stageRefusalSource(working, current, delta.stages) });
           continue;
         }
         working = {
@@ -824,7 +823,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     }
 
     if (move.fieldEffectApplication && fieldEffects[move.fieldEffectApplication]) {
-      const result = setFieldEffect(working, round, move.fieldEffectApplication);
+      const result = setFieldEffect(working, round, move.fieldEffectApplication, fieldEffects);
       working = result.state;
       events.push(...result.events);
       const fieldReactions = resolvePassiveReactions(working, round, result.events, heroes, statuses, passives, fieldEffects, moves);

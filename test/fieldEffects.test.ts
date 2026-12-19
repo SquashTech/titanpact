@@ -14,11 +14,10 @@ import { resolveRound } from '../src/engine/combat/resolveRound';
 import type { Action } from '../src/engine/combat/actions';
 import { setFieldEffect, tickFieldEffect, FIELD_EFFECT_DURATION_ROUNDS } from '../src/engine/combat/fieldEffectEngine';
 import { applyManaRegen } from '../src/engine/combat/manaRegen';
-import { tickEndOfRound, applyStatus } from '../src/engine/combat/statusEngine';
+import { tickEndOfRound, applyStatus, clearOnSwitch } from '../src/engine/combat/statusEngine';
 import { resolveBattleStartEntries } from '../src/engine/combat/passiveEngine';
 import { orderActions, previewOrder, bracketEffect } from '../src/engine/combat/priority';
-import { fieldTypeMultFloor, resolveStatRatio } from '../src/engine/damage/damagePipeline';
-import { getEffectiveStat, getMaxHp } from '../src/engine/state';
+import { applyStageDelta, getEffectiveStat, getMaxHp } from '../src/engine/state';
 import type { CombatState } from '../src/engine/state';
 
 const config = { typeChart, heroes, moves, statuses, passives, fieldEffects, benchHpRegenFlat: 5 };
@@ -43,7 +42,7 @@ test('fieldEffects: setFieldEffect activates a new effect for the full duration'
   const state = twoVTwoFixture(400);
   const { state: next, events } = setFieldEffect(state, 1, 'surgingMagic');
 
-  assert.deepStrictEqual(next.activeFieldEffect, { fieldEffectId: 'surgingMagic', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS });
+  assert.deepStrictEqual([next.activeFieldEffect?.fieldEffectId, next.activeFieldEffect?.roundsRemaining], ['surgingMagic', FIELD_EFFECT_DURATION_ROUNDS]);
   assert.ok(events.some((e) => e.type === 'FieldEffectSet' && e.fieldEffectId === 'surgingMagic' && e.previousFieldEffectId === null));
 });
 
@@ -62,7 +61,7 @@ test('fieldEffects: setting a different effect overrides the active one and rest
   const withFakeOther: typeof state = { ...state, activeFieldEffect: { fieldEffectId: 'scorchedLand', roundsRemaining: 1 } };
   const { state: next, events } = setFieldEffect(withFakeOther, 3, 'surgingMagic');
 
-  assert.deepStrictEqual(next.activeFieldEffect, { fieldEffectId: 'surgingMagic', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS });
+  assert.deepStrictEqual([next.activeFieldEffect?.fieldEffectId, next.activeFieldEffect?.roundsRemaining], ['surgingMagic', FIELD_EFFECT_DURATION_ROUNDS]);
   assert.ok(events.some((e) => e.type === 'FieldEffectSet' && e.fieldEffectId === 'surgingMagic' && e.previousFieldEffectId === 'scorchedLand'));
 });
 
@@ -140,7 +139,7 @@ test('fieldEffects: casting magicCloak sets Magical Surge, and the very next reg
   const { state: next, events } = resolveRound(state, actions, config);
 
   // The casting round's own end-of-round tick already fires, so the clock reads 4, not 5.
-  assert.deepStrictEqual(next.activeFieldEffect, { fieldEffectId: 'surgingMagic', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS - 1 });
+  assert.deepStrictEqual([next.activeFieldEffect?.fieldEffectId, next.activeFieldEffect?.roundsRemaining], ['surgingMagic', FIELD_EFFECT_DURATION_ROUNDS - 1]);
   assert.ok(events.some((e) => e.type === 'FieldEffectSet' && e.fieldEffectId === 'surgingMagic'));
 
   // Magical Surge takes effect the same round it's cast: the cast round's regen tick is already doubled.
@@ -496,7 +495,7 @@ test('previewOrder + bracketEffect: under Stasis Bubble the slower is the favour
 // --- Blood Moon, Downpour, Bedrock (docs/status-ladders-and-fields.md §3–5) ---
 
 function underField<T extends CombatState>(state: T, fieldEffectId: string): T {
-  return { ...state, activeFieldEffect: { fieldEffectId, roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } };
+  return setFieldEffect(state, 1, fieldEffectId, fieldEffects).state as T;
 }
 
 function withBleed(state: CombatState, id: string): CombatState {
@@ -537,53 +536,49 @@ test('fieldEffects: under Blood Moon a Bleeding attacker feeds on nothing', () =
   assert.ok(!events.some((e) => e.type === 'Healed' && e.targetCombatantId === 'a1'));
 });
 
-test('fieldEffects: under Downpour a Water attack on a Nature hero lands at ×1, not resisted', () => {
-  const state = createFightState(
-    473,
-    [{ combatantId: 'a1', heroId: 'tidecaller', side: 'A' }],
-    [{ combatantId: 'b1', heroId: 'wildOracle', side: 'B' }]
-  );
-  const deep = { ...state, combatants: { ...state.combatants, a1: { ...state.combatants.a1, currentMana: 999 } } };
-  const read = (s: CombatState) => {
-    const { events } = resolveRound(s, [{ kind: 'move', combatantId: 'a1', moveId: 'splash', declaredTarget: 'b1' }] as Action[], config);
-    const hit = events.find((e) => e.type === 'DamageDealt');
-    return hit && hit.type === 'DamageDealt' ? hit.typeMult : NaN;
-  };
-  assert.ok(read(deep) < 1, 'the fixture must be a resisted matchup');
-  assert.strictEqual(read(underField(deep, 'downpour')), 1);
+test('fieldEffects: under Downpour Burn can’t take hold, and setting the rain puts out a Burn already lit', () => {
+  const built = twoVTwoFixture(473);
+  const lit = applyStatus(built, 1, 'b1', statuses.Burn, {}).state;
+  assert.ok(lit.combatants.b1.statuses.Burn);
+  const rained = setFieldEffect(lit, 1, 'downpour', fieldEffects);
+  assert.ok(!rained.state.combatants.b1.statuses.Burn, 'the lit Burn goes out');
+  assert.ok(rained.events.some((e) => e.type === 'StatusRemoved' && e.statusId === 'Burn' && e.reason === 'field'));
+  const tried = applyStatus(rained.state, 2, 'b1', statuses.Burn, {});
+  assert.ok(!tried.state.combatants.b1.statuses.Burn);
+  assert.ok(tried.events.some((e) => e.type === 'StatusRefused' && e.fieldEffectId === 'downpour'));
 });
 
-test('fieldEffects: Downpour lifts only Water and Frost, and never lowers a super-effective hit', () => {
-  const ctx = (id: string | null) => ({ active: id ? { fieldEffectId: id, roundsRemaining: 5 } : null, defs: fieldEffects });
-  assert.strictEqual(fieldTypeMultFloor('Water', ctx('downpour')), 1);
-  assert.strictEqual(fieldTypeMultFloor('Water', ctx('downpour')), 1);
-  assert.strictEqual(fieldTypeMultFloor('Fire', ctx('downpour')), 0);
-  assert.strictEqual(fieldTypeMultFloor('Water', ctx(null)), 0);
-});
-
-test('fieldEffects: under Bedrock a physical hit swings with Defense when Defense is the higher', () => {
+test('fieldEffects: under Downpour Freeze lasts through a switch, and only Freeze', () => {
   const built = twoVTwoFixture(474);
-  const attacker = built.combatants.b1; // Iron Warden: Defense well above Attack
-  const defender = built.combatants.a1;
-  const hero = heroes[attacker.heroId];
-  assert.ok(getEffectiveStat(hero, attacker, 'defense') > getEffectiveStat(hero, attacker, 'attack'), 'the fixture must be a wall');
-  const plain = resolveStatRatio('physical', hero, attacker, heroes[defender.heroId], defender, { active: null, defs: fieldEffects });
-  const bedrock = resolveStatRatio('physical', hero, attacker, heroes[defender.heroId], defender, {
-    active: { fieldEffectId: 'bedrock', roundsRemaining: 5 },
-    defs: fieldEffects,
-  });
-  const defStat = getEffectiveStat(heroes[defender.heroId], defender, 'defense');
-  assert.strictEqual(plain, getEffectiveStat(hero, attacker, 'attack') / defStat);
-  assert.strictEqual(bedrock, getEffectiveStat(hero, attacker, 'defense') / defStat);
-  const magical = resolveStatRatio('magical', hero, attacker, heroes[defender.heroId], defender, { active: { fieldEffectId: 'bedrock', roundsRemaining: 5 }, defs: fieldEffects });
-  assert.strictEqual(magical, getEffectiveStat(hero, attacker, 'intelligence') / getEffectiveStat(heroes[defender.heroId], defender, 'wisdom'), 'a magical hit is untouched');
+  const marked = applyStatus(applyStatus(built, 1, 'b1', statuses.Freeze, {}).state, 1, 'b1', statuses.Daze, {}).state;
+  const dry = clearOnSwitch(marked, 1, 'b1', statuses).state;
+  assert.ok(!dry.combatants.b1.statuses.Freeze, 'a switch thaws a Freeze in the dry');
+  const wet = clearOnSwitch(setFieldEffect(marked, 1, 'downpour', fieldEffects).state, 1, 'b1', statuses).state;
+  assert.ok(wet.combatants.b1.statuses.Freeze, 'the rain keeps it');
+  assert.strictEqual(!!wet.combatants.b1.statuses.Daze, !!dry.combatants.b1.statuses.Daze, 'other statuses switch as they always do');
+});
+
+test('fieldEffects: under Cold Iron no stat rises or falls, and the refusal names the field', () => {
+  const built = createFightState(
+    475,
+    [{ combatantId: 'a1', heroId: 'cairn', side: 'A' }],
+    [{ combatantId: 'b1', heroId: 'ironWarden', side: 'B' }]
+  );
+  const deep = { ...built, combatants: { ...built.combatants, a1: { ...built.combatants.a1, currentMana: 999 } } };
+  const iron = setFieldEffect(deep, 1, 'coldIron', fieldEffects).state;
+  const { state: next, events } = resolveRound(iron, [{ kind: 'move', combatantId: 'a1', moveId: 'toughenUp', declaredTarget: 'a1' }] as Action[], config);
+  assert.deepStrictEqual(next.combatants.a1.statStages ?? {}, deep.combatants.a1.statStages ?? {});
+  assert.ok(events.some((e) => e.type === 'StatRefused' && e.fieldEffectId === 'coldIron'));
+  assert.ok(applyStageDelta(iron.combatants.a1, 'attack', -2, true).refused, 'a drop is held too');
+  const free = resolveRound(deep, [{ kind: 'move', combatantId: 'a1', moveId: 'toughenUp', declaredTarget: 'a1' }] as Action[], config).state;
+  assert.strictEqual(free.combatants.a1.statStages?.attack, 1, 'without the field it rises');
 });
 
 test('fieldEffects: every new field has its three routes — a Herald, an Early rider and a Mid reader, pooled together', () => {
   for (const [fieldEffectId, rider, reader] of [
     ['bloodMoon', 'gash', 'bloodFrenzy'],
     ['downpour', 'rainfall', 'drench'],
-    ['bedrock', 'digIn', 'tectonicSlam'],
+    ['coldIron', 'quench', 'coldSteel'],
   ] as const) {
     assert.strictEqual(moves[rider].fieldEffectApplication, fieldEffectId);
     assert.strictEqual(moves[rider].tier, 'early');
@@ -595,7 +590,7 @@ test('fieldEffects: every new field has its three routes — a Herald, an Early 
 test('fieldEffects: each new rider sets its field when cast, end to end', () => {
   for (const [moveId, fieldEffectId, target] of [
     ['rainfall', 'downpour', 'a2'],
-    ['digIn', 'bedrock', undefined],
+    ['quench', 'coldIron', undefined],
     ['gash', 'bloodMoon', 'b1'],
   ] as const) {
     const built = twoVTwoFixture(480);

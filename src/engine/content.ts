@@ -58,7 +58,7 @@ export type StatusStacking =
   | 'additiveRefreshDuration';
 
 /** Why a status left a combatant — carried on StatusRemovedEvent. */
-export type StatusRemovalReason = 'decay' | 'expired' | 'switch' | 'rest' | 'cleanse' | 'consumed' | 'broken' | 'passed';
+export type StatusRemovalReason = 'decay' | 'expired' | 'switch' | 'rest' | 'cleanse' | 'consumed' | 'broken' | 'passed' | 'field';
 
 /** One record per status (docs/conditions.md); statusEngine.ts reads these flags generically. */
 export interface StatusDefinition {
@@ -485,10 +485,14 @@ export interface FieldEffectDefinition {
   blocksHealingWhile?: StatusId;
   /** A hit on a target holding `statusId` heals the attacker `percent` of the HP it removed, as a drain (Blood Moon on Bleed). resolveRound.ts. */
   lifestealAgainst?: { statusId: StatusId; percent: number };
-  /** Moves of these types never land below ×1 on the chart — a resistance reads as neutral (Downpour: Water, Frost). damagePipeline.ts fieldTypeMultFloor. */
+  /** Moves of these types never land below ×1 on the chart (no holder since Downpour's rework). damagePipeline.ts fieldTypeMultFloor. */
   unresistedTypes?: readonly TypeId[];
-  /** A physical hit swings with the higher of the user's Attack and Defense (Bedrock). Stat pipeline — damagePipeline.ts resolveOffStatKey. */
-  physicalSwingsWithDefense?: true;
+  /** These statuses can't land while it holds, and setting it puts them out (Downpour on Burn). */
+  blocksStatuses?: readonly StatusId[];
+  /** These statuses survive a switch while it holds (Downpour on Freeze). */
+  holdsThroughSwitch?: readonly StatusId[];
+  /** No stage can rise or fall while it holds (Cold Iron). */
+  freezesStages?: true;
   /** A HoT's healing multiplied while active, and what passes max HP laid on as Shield (Verdant Earth on Renew). statusEngine.ts healFromStatus. */
   amplifiesStatusHealing?: { statusIds: readonly StatusId[]; multiplier: number; overflowToShield?: boolean };
   /** Within a priority bracket, resolve slowest-first (Stasis Bubble). Bracket separation untouched. priority.ts orderActions. */

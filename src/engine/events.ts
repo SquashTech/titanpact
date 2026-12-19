@@ -229,6 +229,8 @@ export interface StatRefusedEvent extends BaseEvent {
   stat: string;
   passiveId?: PassiveId;
   statusId?: StatusId;
+  /** Cold Iron: the field held it. */
+  fieldEffectId?: FieldEffectId;
 }
 
 export interface StatusRefusedEvent extends BaseEvent {
@@ -236,9 +238,11 @@ export interface StatusRefusedEvent extends BaseEvent {
   /** The protected combatant. */
   combatantId: string;
   statusId: StatusId;
-  /** The active ally whose passive refused it (may be the protected combatant itself). */
-  holderCombatantId: string;
-  passiveId: PassiveId;
+  /** The active ally whose passive refused it (may be the protected combatant itself); absent when a field did. */
+  holderCombatantId?: string;
+  passiveId?: PassiveId;
+  /** The field it can't land under (Downpour on Burn). */
+  fieldEffectId?: FieldEffectId;
 }
 
 export interface ActionBlockedEvent extends BaseEvent {

@@ -265,10 +265,10 @@ test('shadow: every Ambush grant in the game is self-targeted and carries a magn
 
 // --- The slate's own shape ---
 
-test('shadow: the slate is sixteen moves plus the three 2026-09-15 additions and the Call’s two, and every status and condition it names exists', () => {
+test('shadow: the slate is sixteen moves plus the three 2026-09-15 additions, the Call’s two and Blood Moon’s two, and every status and condition it names exists', () => {
   // The type's authored slate — a class move wears a type for flavour and is not a row of it.
   const shadow = Object.values(moves).filter((m) => m.type === 'Shadow' && !(signatureMoves[m.id] || itemMoves[m.id]));
-  assert.strictEqual(shadow.length, 21);
+  assert.strictEqual(shadow.length, 23);
   for (const move of shadow) {
     for (const app of statusApplicationsOf(move)) {
       assert.ok(statuses[app.statusId], `${move.id} applies unknown status ${app.statusId}`);
@@ -326,12 +326,13 @@ test('shadow: the slate applies no Poison — Bleed is Shadow\'s mark', () => {
   assert.deepStrictEqual(poisoners.map((m) => m.id), []);
 });
 
-test('shadow: Dusk Blade is the only guaranteed Bleed, and Bleed is the type flat attrition', () => {
+test('shadow: Dusk Blade and Gash are the guaranteed Bleeds, and Bleed is the type flat attrition', () => {
   const bleeders = Object.values(moves).filter((m) => m.type === 'Shadow' && !(signatureMoves[m.id] || itemMoves[m.id]) && firstStatusApplication(m)?.statusId === 'Bleed');
-  assert.deepStrictEqual(bleeders.map((m) => m.id).sort(), ['backstab', 'duskBlade', 'knifeFan', 'shadowSlice', 'shadowsweep', 'umbraBolt', 'umbralBeam', 'umbralWave']);
+  assert.deepStrictEqual(bleeders.map((m) => m.id).sort(), ['backstab', 'duskBlade', 'gash', 'knifeFan', 'shadowSlice', 'shadowsweep', 'umbraBolt', 'umbralBeam', 'umbralWave']);
   assert.strictEqual(firstStatusApplication(moves.knifeFan)!.chance, 0.3);
   assert.strictEqual(firstStatusApplication(moves.shadowsweep)!.chance, 0.3);
   assert.strictEqual(firstStatusApplication(moves.duskBlade)!.chance, undefined);
+  assert.strictEqual(firstStatusApplication(moves.gash)!.chance, undefined);
   assert.strictEqual(firstStatusApplication(moves.backstab)!.chance, 0.5);
   assert.strictEqual(firstStatusApplication(moves.shadowSlice)!.chance, 0.5);
   assert.strictEqual(statuses.Bleed.decay, 'none');

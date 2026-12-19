@@ -1,27 +1,43 @@
 // Field Effects (docs/field-effects.md): one global battlefield state, flat 5
 // rounds; re-setting the active effect is a no-op, a different one overrides.
 
-import type { CombatState, HeroLookup } from '../state';
+import type { ActiveFieldEffect, CombatState, Combatant, HeroLookup } from '../state';
 import { effectiveTypes } from '../state';
 import type { FieldEffectDefinition, FieldEffectId } from '../content';
 import type { CombatEvent } from '../events';
 import { applyHpDelta } from './faintHandling';
+import { removeStatus } from './statusEngine';
 
 export const FIELD_EFFECT_DURATION_ROUNDS = 5;
+
+/** The rules a field's holder state carries, so status and stage code reads them without the catalog. */
+export function fieldRules(def: FieldEffectDefinition | undefined): ActiveFieldEffect['rules'] {
+  return { blocksStatuses: def?.blocksStatuses, holdsThroughSwitch: def?.holdsThroughSwitch, freezesStages: def?.freezesStages };
+}
 
 /** Callers must check the id resolves in their FieldEffectDefinition lookup first. */
 export function setFieldEffect(
   state: CombatState,
   round: number,
-  fieldEffectId: FieldEffectId
+  fieldEffectId: FieldEffectId,
+  fieldEffectDefs: Record<string, FieldEffectDefinition> = {}
 ): { state: CombatState; events: CombatEvent[] } {
   const previousFieldEffectId = state.activeFieldEffect?.fieldEffectId ?? null;
   if (previousFieldEffectId === fieldEffectId) return { state, events: [] }; // never refreshes the clock
 
-  return {
-    state: { ...state, activeFieldEffect: { fieldEffectId, roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } },
-    events: [{ type: 'FieldEffectSet', round, fieldEffectId, previousFieldEffectId }],
-  };
+  const def = fieldEffectDefs[fieldEffectId];
+  let working: CombatState = { ...state, activeFieldEffect: { fieldEffectId, roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS, rules: fieldRules(def) } };
+  const events: CombatEvent[] = [{ type: 'FieldEffectSet', round, fieldEffectId, previousFieldEffectId }];
+  // A status the field refuses is put out where it already burns.
+  for (const statusId of def?.blocksStatuses ?? []) {
+    for (const combatant of Object.values(working.combatants) as Combatant[]) {
+      if (!combatant.statuses[statusId]) continue;
+      const removed = removeStatus(working, round, combatant.combatantId, statusId, 'field');
+      working = removed.state;
+      events.push(...removed.events);
+    }
+  }
+  return { state: working, events };
 }
 
 /**

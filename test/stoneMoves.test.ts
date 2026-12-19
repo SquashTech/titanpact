@@ -373,15 +373,14 @@ test('stone: the target picker narrows to the taunt, so the player never aims wh
 
 // --- Slate-wide ---
 
-test('stone: the slate sets one field — Bedrock, off Dig In — and authors no type-keyed status hook', () => {
+test('stone: the slate sets no field since Bedrock was cut, and authors no type-keyed status hook', () => {
   // If a status ever adds 'Nature' to triggerTypes, every number in this slate silently changes.
   const stone = Object.values(moves).filter((m) => inLegacySlate('Stone', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]));
   // The designed fifteen, the two Evolution moves — Fang's Spire Claw and Crag's Titanic Crush —
-  // Rampart, the Late Shield (docs/shield.md §3.5), the two 2026-09-15 additions, and Bedrock's rider
-  // and reader (docs/status-ladders-and-fields.md §5).
-  assert.strictEqual(stone.length, 22);
+  // Rampart, the Late Shield (docs/shield.md §3.5), the two 2026-09-15 additions, and Dig In (docs/element-verbs.md §7b).
+  assert.strictEqual(stone.length, 21);
 
-  assert.deepStrictEqual(stone.filter((m) => m.fieldEffectApplication).map((m) => [m.id, m.fieldEffectApplication]), [['digIn', 'bedrock']]);
+  assert.deepStrictEqual(stone.filter((m) => m.fieldEffectApplication), []);
 });
 
 test('stone: every retribution move authors no basePower, and every other damage move authors one', () => {

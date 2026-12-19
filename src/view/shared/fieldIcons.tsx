@@ -58,15 +58,12 @@ const FIELD_PATHS: Record<string, ReactNode> = {
       <path {...STROKED} strokeWidth={2.2} d="M7 14.4l-1.2 3M12 14.4l-1.2 3M17 14.4l-1.2 3" />
     </>
   ),
-  // Coursed stone, the ground built up.
-  bedrock: (
-    <>
-      <rect x="2.4" y="13.8" width="8.6" height="4.6" rx="1" />
-      <rect x="13" y="13.8" width="8.6" height="4.6" rx="1" />
-      <rect x="7.6" y="7.4" width="8.8" height="4.6" rx="1" />
-      <rect x="18.2" y="7.4" width="3.4" height="4.6" rx="1" />
-      <rect x="2.4" y="7.4" width="3.4" height="4.6" rx="1" />
-    </>
+  // A horseshoe, cold iron's old charm against enchantment.
+  coldIron: (
+    <path
+      fillRule="evenodd"
+      d="M4.6 3.4h4.2v8.4a3.2 3.2 0 0 0 6.4 0V3.4h4.2v8.4a7.4 7.4 0 0 1-14.8 0ZM4.6 5.6v1.8h4.2V5.6Zm10.6 0v1.8h4.2V5.6Z"
+    />
   ),
   witheringGaze: (
     <>

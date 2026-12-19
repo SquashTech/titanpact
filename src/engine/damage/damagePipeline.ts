@@ -131,7 +131,7 @@ function activeFieldDefOf(ctx: FieldEffectContext | undefined) {
   return ctx?.active ? ctx.defs[ctx.active.fieldEffectId] : undefined;
 }
 
-/** Downpour's floor: a move of an unresisted type never lands below ×1 on the chart; 0 (no floor) otherwise. */
+/** A field's floor: a move of an unresisted type never lands below ×1 on the chart; 0 (no floor) otherwise. */
 export function fieldTypeMultFloor(moveType: string, ctx: FieldEffectContext | undefined): number {
   return activeFieldDefOf(ctx)?.unresistedTypes?.includes(moveType) ? 1 : 0;
 }
@@ -149,11 +149,7 @@ export function resolveStatRatio(
 ): number {
   const [defaultOffKey, defKey] = statKeysForCategory(category);
   const offKey = offStatOverride ?? defaultOffKey;
-  let offStat = getEffectiveStat(attackerHero, attacker, offKey, fieldEffectCtx);
-  // Bedrock: a physical hit swings with the higher of Attack and Defense — which stat is read, never a multiplier.
-  if (category === 'physical' && offStatOverride === undefined && activeFieldDefOf(fieldEffectCtx)?.physicalSwingsWithDefense) {
-    offStat = Math.max(offStat, getEffectiveStat(attackerHero, attacker, 'defense', fieldEffectCtx));
-  }
+  const offStat = getEffectiveStat(attackerHero, attacker, offKey, fieldEffectCtx);
   const defStat = getEffectiveStat(defenderHero, defender, defKey, fieldEffectCtx);
   return offStat / defStat;
 }

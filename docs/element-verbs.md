@@ -1,7 +1,7 @@
 # Element verbs: goals, statuses and fields
 
-**Status: DECIDED; phase 1, the marks, BUILT (2026-12-19, per user direction, §7a).** Fields, copy and
-measurement (§7, phases 2–4) wait. It is the "next design pass" that
+**Status: DECIDED; phase 1, the marks, and phase 2, the fields, BUILT (2026-12-19, per user direction,
+§7a, §7b).** Copy and measurement (§7, phases 3–4) wait. It is the "next design pass" that
 `docs/campaign.md` §4 names: each element's identity written down as the verbs its kits carry, then
 the statuses and fields re-cut to match. Decisions go in §6 with a date and "per user direction".
 
@@ -330,6 +330,34 @@ Wyvern and Windshear became Hexers, and Kamaitachi a Blaster on Thrash, since Ba
 - **Marrow's Necrosis now overlaps Vex's Sanguine**: both read Bleed.
 - **Sunder's figures are first-pass:** the recoil shares (0.25 to 0.33) and Metallic Blade at 35 Mana,
   Whirling Blades at 55, in place of the Conduct discounts.
+
+## 7b. Phase 2 as built (2026-12-19)
+
+**Engine:** three field verbs. `blocksStatuses` refuses a status while the field holds (a
+`StatusRefused` naming the field) and puts out any already lit when it is set (`StatusRemoved`,
+reason `'field'`). `holdsThroughSwitch` keeps a status on a hero who switches out. `freezesStages`
+refuses every stage change both ways (a `StatRefused` naming the field), the Inkmaster's ink
+included. A set field carries these rules on `ActiveFieldEffect.rules`, so the status and stage
+code reads them without the catalog. `physicalSwingsWithDefense` (Bedrock) is deleted;
+`unresistedTypes` has no holder and is left in place.
+
+**Fields:** Blood Moon's flavour is Shadow, and Gash and Blood Frenzy are Shadow moves, so Vex's
+Gash now has STAB. Downpour is Burn can't take hold, Freeze lasts through a switch. Bedrock is cut
+with Tectonic Slam, the Herald of Stone and Cairn's retired Standing Stone. Cold Iron is set by the
+**Herald of Iron**, by **Quench** (Early Steel, Shield 30 on self, 5 Charges, the Dig In shape) and
+read by **Cold Steel** (Mid Steel, 50 power, ×2 under the field). Quench and Cold Steel are in
+Sentinel's, Iron Warden's and Gallant's pools. The finale writes Steel's chapter as Cold Iron and
+Shadow's as Blood Moon.
+
+**Flagged, the designer's to move:**
+- **Cold Iron holds stages only.** A flat passive delta and a loadout grant still land, since those
+  aren't stages; "stats can't be raised or lowered" reads as every stage on both sides.
+- **Gash and Blood Frenzy stay in the Basic beasts' pools** (Pack Alpha, Ursa, Kong, Mellow) and
+  Coil's and Flicker's, now as off-type Shadow moves.
+- **The Blood Moon Idol stays a Nature item.** The catalog pins each element's Early/Mid/Late count,
+  so moving it to Shadow needs a swap in the item list.
+- **Dig In keeps its Shield** for the Nature walls and Doodles, setting nothing.
+- **The Elite's opening field for Nature** is Verdant Earth alone now.
 
 ## 8. Tensions
 

@@ -241,7 +241,7 @@ const MOVE_FX: Record<string, Delivery> = {
   flareUp: 'erupt',
   volcanicSurge: 'erupt',
   faultLine: 'erupt',
-  tectonicSlam: 'erupt',
+  coldSteel: 'erupt',
   ivySpike: 'erupt',
   spireClaw: 'erupt',
   undertow: 'erupt',

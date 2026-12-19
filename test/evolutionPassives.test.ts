@@ -363,12 +363,10 @@ test('stone: Scale Edges Bleeds whoever hits Scree, and not whoever hits its par
   assert.ok(!hasStatus(state.combatants.b2, 'Bleed'));
 });
 
-test('stone: Mirage Step arrives Barriered; Standing Stone sets Bedrock on entry', () => {
+test('stone: Mirage Step arrives Barriered', () => {
   const dune = resolveBattleStartEntries(withPassive(side(754, ['dune', 'cairn'], ['ironWarden', 'sentinel']), 'a1', 'mirageStep'), 0, heroes, statuses, passives, fieldEffects).state;
   assert.ok(hasStatus(dune.combatants.a1, 'Barrier'));
   assert.ok(!hasStatus(dune.combatants.a1, 'Poised'), 'the Barrier alone');
-  const cairn = resolveBattleStartEntries(withPassive(side(755, ['cairn', 'dune'], ['ironWarden', 'sentinel']), 'a1', 'standingStone'), 0, heroes, statuses, passives, fieldEffects).state;
-  assert.strictEqual(cairn.activeFieldEffect?.fieldEffectId, 'bedrock');
 });
 
 test('innate: Unshakeable refuses every stat drop on Crag, and says so; a raise still lands', () => {

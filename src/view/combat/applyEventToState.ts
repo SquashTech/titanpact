@@ -3,7 +3,8 @@
 
 import type { CombatEvent } from '../../engine/events';
 import type { CombatState } from '../../engine/state';
-import { FIELD_EFFECT_DURATION_ROUNDS } from '../../engine/combat/fieldEffectEngine';
+import { FIELD_EFFECT_DURATION_ROUNDS, fieldRules } from '../../engine/combat/fieldEffectEngine';
+import { fieldEffects } from '../../data/fieldEffects';
 import { shieldStatusDef } from '../../engine/status/shield';
 import { statuses } from '../../data/statuses';
 
@@ -169,10 +170,10 @@ export function applyEventToState(state: CombatState, event: CombatEvent): Comba
     }
 
     case 'FieldEffectSet':
-      return { ...state, activeFieldEffect: { fieldEffectId: event.fieldEffectId, roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } };
+      return { ...state, activeFieldEffect: { fieldEffectId: event.fieldEffectId, roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS, rules: fieldRules(fieldEffects[event.fieldEffectId]) } };
 
     case 'FieldEffectTicked':
-      return { ...state, activeFieldEffect: { fieldEffectId: event.fieldEffectId, roundsRemaining: event.roundsRemaining } };
+      return { ...state, activeFieldEffect: { fieldEffectId: event.fieldEffectId, roundsRemaining: event.roundsRemaining, rules: fieldRules(fieldEffects[event.fieldEffectId]) } };
 
     case 'FieldEffectExpired':
       return { ...state, activeFieldEffect: null };

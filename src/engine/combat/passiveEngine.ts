@@ -4,7 +4,7 @@
 // (synchronous, evaluated before a hit is rolled).
 
 import type { HeroLookup, CombatState, Combatant, PassiveInstance, Side } from '../state';
-import { getMaxHp, getMaxMana, applyStatModifierDelta, applyStageDelta, getEffectiveStat } from '../state';
+import { getMaxHp, getMaxMana, applyStatModifierDelta, applyStageDelta, getEffectiveStat, stagesFrozen, stageRefusalSource } from '../state';
 import type { FieldEffectDefinition, PassiveDefinition, PassiveId, PassiveEffect, PassiveEffectTarget, PassiveTriggerCondition, PassiveAmount, StatKey, StatusDefinition, MoveDefinition } from '../content';
 import type { CombatEvent } from '../events';
 import type { DamageModifier } from '../damage/damagePipeline';
@@ -193,7 +193,7 @@ function writeLine(state: CombatState, round: number, ownerId: string, fieldEffe
   let next: CombatState = { ...state, combatants: { ...state.combatants, [ownerId]: { ...owner, linesWritten: written + 1, inkType: line.type, grantedTypes: [line.type] } } };
   const events: CombatEvent[] = [{ type: 'LineWritten', round, combatantId: ownerId, line }];
   if (line.fieldEffectId && fieldEffectDefs[line.fieldEffectId]) {
-    const set = setFieldEffect(next, round, line.fieldEffectId);
+    const set = setFieldEffect(next, round, line.fieldEffectId, fieldEffectDefs);
     next = set.state;
     events.push(...set.events);
   }
@@ -218,7 +218,7 @@ function resolveEffect(
 ): { state: CombatState; events: CombatEvent[]; touched: string[] } {
   if (effect.kind === 'setFieldEffect') {
     if (!fieldEffectDefs[effect.fieldEffectId]) return { state, events: [], touched: [] };
-    return { ...setFieldEffect(state, round, effect.fieldEffectId), touched: [] };
+    return { ...setFieldEffect(state, round, effect.fieldEffectId, fieldEffectDefs), touched: [] };
   }
   if (effect.kind === 'writeLine') return { ...writeLine(state, round, ownerId, fieldEffectDefs), touched: [] };
 
@@ -459,9 +459,9 @@ function resolveEffectOn(
         let stages = target.statStages ?? {};
         const stepped: CombatEvent[] = [];
         for (const stat of stats) {
-          const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, effect.stages);
+          const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, effect.stages, stagesFrozen(state));
           if (refused) {
-            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...(effect.stages > 0 ? { statusId: target.raisesBlockedBy } : { passiveId: target.refusesStatDrops }) });
+            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...stageRefusalSource(state, target, effect.stages) });
             continue;
           }
           if (landed === 0) continue;
@@ -490,9 +490,9 @@ function resolveEffectOn(
         let stages = target.statStages ?? {};
         const stepped: CombatEvent[] = [];
         for (const stat of stats) {
-          const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, amount);
+          const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, amount, stagesFrozen(state));
           if (refused) {
-            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...(amount > 0 ? { statusId: target.raisesBlockedBy } : { passiveId: target.refusesStatDrops }) });
+            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...stageRefusalSource(state, target, amount) });
             continue;
           }
           stages = { ...stages, [stat]: newValue };

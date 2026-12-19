@@ -31,7 +31,9 @@ function effectFacts(def: FieldEffectDefinition): FieldEffectFact[] {
     rows.push({ label: 'Lifesteal', text: `A hit on a ${statuses[statusId]?.adjective ?? statusNames([statusId])} hero heals the attacker ${Math.round(percent * 100)}% of the damage` });
   }
   if (def.unresistedTypes) rows.push({ label: 'Chart', text: `${def.unresistedTypes.join(' and ')} attacks never land below ×1` });
-  if (def.physicalSwingsWithDefense) rows.push({ label: 'Physical', text: 'Hits with the higher of Attack and Defense, both sides' });
+  if (def.blocksStatuses) rows.push({ label: 'Put out', text: `${statusNames(def.blocksStatuses)} can't take hold, and any already lit goes out` });
+  if (def.holdsThroughSwitch) rows.push({ label: 'Lasting', text: `${statusNames(def.holdsThroughSwitch)} stays through a switch` });
+  if (def.freezesStages) rows.push({ label: 'Stats', text: 'Nothing rises or falls, on either side' });
   if (def.amplifiesStatusHealing) {
     const amp = def.amplifiesStatusHealing;
     rows.push({ label: 'Healing', text: `${statusNames(amp.statusIds)} heals ×${amp.multiplier}${amp.overflowToShield ? '; past max HP it becomes Shield' : ''}` });

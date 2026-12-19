@@ -196,6 +196,9 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
   if (!combatant || combatant.fainted) return { state, events: [] };
   const refused = sideRefuses(state, round, combatantId, def.id);
   if (refused) return { state, events: [refused] };
+  if (state.activeFieldEffect?.rules?.blocksStatuses?.includes(def.id)) {
+    return { state, events: [{ type: 'StatusRefused', round, combatantId, statusId: def.id, fieldEffectId: state.activeFieldEffect.fieldEffectId }] };
+  }
   // Unshakeable+: the holder refuses every affliction another hand lays on it; its own Provoke and costs still land.
   if (!def.positive && combatant.refusesAfflictions && params.sourceCombatantId !== combatantId) {
     return { state, events: [{ type: 'StatusRefused', round, combatantId, statusId: def.id, holderCombatantId: combatantId, passiveId: combatant.refusesAfflictions }] };
@@ -478,7 +481,8 @@ export function clearOnRest(state: CombatState, round: number, combatantId: stri
 
 /** docs/conditions.md §4: switching to bench clears every status with clearsOnSwitch. */
 export function clearOnSwitch(state: CombatState, round: number, combatantId: string, statusDefs: Record<string, StatusDefinition>): StatusResult {
-  return removeStatusesWhere(state, round, combatantId, statusDefs, (def) => def.clearsOnSwitch, 'switch');
+  const held = state.activeFieldEffect?.rules?.holdsThroughSwitch ?? [];
+  return removeStatusesWhere(state, round, combatantId, statusDefs, (def) => def.clearsOnSwitch && !held.includes(def.id), 'switch');
 }
 
 /** Cleanse strips every status not flagged `positive`; `limit` picks that many at random (draws RNG only when it must choose). */

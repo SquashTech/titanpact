@@ -457,7 +457,7 @@ const FIELD_HERALD_NAMES: Record<string, { id: string; name: string }> = {
   verdantEarth: { id: 'heraldOfBloom', name: 'Herald of Bloom' },
   bloodMoon: { id: 'heraldOfTheHunt', name: 'Herald of the Hunt' },
   downpour: { id: 'heraldOfRain', name: 'Herald of Rain' },
-  bedrock: { id: 'heraldOfStone', name: 'Herald of Stone' },
+  coldIron: { id: 'heraldOfIron', name: 'Herald of Iron' },
 };
 
 const fieldHeraldPassives: Record<string, PassiveDefinition> = Object.fromEntries(

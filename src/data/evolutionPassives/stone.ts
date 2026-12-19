@@ -78,17 +78,6 @@ export const stonePathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'defense', stages: 1 },
     },
   },
-  // Cairn's Menhir: the stone is raised and the ground answers — its partner's blows ride the higher of Attack and Defense.
-  standingStone: {
-    id: 'standingStone',
-    name: 'Standing Stone',
-    description: 'Sets Bedrock.',
-    reactive: {
-      hook: 'SwitchedIn',
-      condition: { relativeTo: 'self' },
-      effect: { kind: 'setFieldEffect', fieldEffectId: 'bedrock' },
-    },
-  },
   // Cairn's Barrow: whoever strikes the one it shelters is marked by the barrow's dead, and Soul Rend reaches its partner.
   graveWatch: {
     id: 'graveWatch',

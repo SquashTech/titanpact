@@ -119,9 +119,12 @@ Magic Growth and Force of Nature, Light's Consecrate, Arcane's Mana Font and Mag
 | Stasis Field | Mind | Reverses same-bracket Speed order | `stasis` (Reverie), `distort` |
 | Sanctuary | Light | Heal-kind moves get +1 priority and heal ×1.5 (2026-09-15) | `consecrate` (Solace), `hallow` |
 | Verdant Earth | Nature | Renew heals ×2, and healing past max HP becomes Shield (2026-09-28; it was +Atk/+Int equal to Renew, `blessings-and-statuses.md` §5) | `magicGrowth`, `forceOfNature` (Sylva), `sow` |
-| Blood Moon | Beast | Bleeding heroes can't be healed; a hit on one heals the attacker 25% of the damage (2026-10-06, `status-ladders-and-fields.md` §3) | `gash` |
-| Downpour | Water | Water and Frost attacks never land below ×1 (§4) | `rainfall` |
-| Bedrock | Stone | Physical attacks hit with the higher of Attack and Defense (§5) | `digIn` |
+| Blood Moon | Shadow (Beast until 2026-12-19, `element-verbs.md` §7b) | Bleeding heroes can't be healed; a hit on one heals the attacker 25% of the damage (2026-10-06, `status-ladders-and-fields.md` §3) | `gash` |
+| Downpour | Water | Burn can't take hold and a lit one goes out; Freeze lasts through a switch (2026-12-19, `element-verbs.md` §5; it was "Water attacks never land below ×1") | `rainfall`, `rainmaker` |
+| Cold Iron | Steel | No hero's stats can be raised or lowered (2026-12-19, `element-verbs.md` §5) | `quench` |
+
+Bedrock (Stone, "physical attacks hit with the higher of Attack and Defense") was cut 2026-12-19, per
+user direction (`element-verbs.md` §5); Dig In stays a Shield and sets nothing.
 
 ### A field effect set by a PASSIVE (2026-09-01, Fire)
 

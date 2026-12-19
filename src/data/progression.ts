@@ -291,7 +291,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'stoneheart',
       'rampart',
       'eviscerate',
-      'gravelSpray', 'digIn', 'tectonicSlam',
+      'gravelSpray', 'digIn',
     ],
     sentinel: [
       'fortify',
@@ -313,7 +313,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'gravelSpray',
       'bodyguard',
       'hallow',
-      'sunlance', 'digIn', 'tectonicSlam',
+      'sunlance', 'quench', 'coldSteel',
     ],
     // Both of Stone's columns, since the line swings both. Ember, Singe and Magic Bolt telegraph
     // the grafts; Titanic Crush is Quakebringer's grant, so it is not here.
@@ -321,7 +321,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'rockToss',
       'focus', 'mudBall', 'gravelSpray', 'ember', 'singe', 'magicBolt',
       'faultLine',  'rubbleRush', 'spireClaw', 'bodyBlow', 'retribution',
-      'landslide', 'boulderSlam', 'stoneheart', 'bodyCrush', 'digIn', 'tectonicSlam',
+      'landslide', 'boulderSlam', 'stoneheart', 'bodyCrush', 'digIn',
     ],
     // --- Nature ---
     wildOracle: [
@@ -655,7 +655,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'onslaught',
       'deityBlade',
       'shieldBash',
-      'parry',
+      'parry', 'quench', 'coldSteel',
     ],
     gallant: [
       'ironArrow',
@@ -701,7 +701,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'onslaught',
       'juggernaut',
       'boulderSlam',
-      'duskBlade',
+      'duskBlade', 'quench', 'coldSteel',
     ],
     // --- Mech ---
     forgewright: [
@@ -953,7 +953,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'fortify',
       'rockToss', 'toughenUp', 'mudBall', 'gravelSpray', 'openingStrike', 'pinDown',
       'spireClaw', 'bastion', 'retribution', 'bodyguard', 'faultLine', 'reinforce',
-      'bodyCrush', 'stoneheart', 'boulderSlam', 'landslide', 'digIn', 'tectonicSlam',
+      'bodyCrush', 'stoneheart', 'boulderSlam', 'landslide', 'digIn',
     ],
     // Aurum: Light's physical column and Iron's weight behind it. Deity Blade is Sunlord's grant.
     aurum: [
@@ -1067,7 +1067,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'toughenUp',
       'mudBall', 'gravelSpray', 'openingStrike', 'pinDown', 'fortify', 'heavyBlow', 'thunderclap',
       'faultLine',  'spireClaw', 'rendArmor', 'momentumSwing', 'retribution',
-      'boulderSlam', 'titanicCrush', 'stoneheart', 'swingingChain', 'digIn', 'tectonicSlam',
+      'boulderSlam', 'titanicCrush', 'stoneheart', 'swingingChain', 'digIn',
     ],
     // Cairn: Stone's guard column, Light's mending beside it, and Stone's magical spread. Body Blow is Menhir's grant.
     cairn: [

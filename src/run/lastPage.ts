@@ -12,6 +12,8 @@ export const LINE_FIELDS: Readonly<Partial<Record<TypeId, FieldEffectId>>> = {
   Light: 'sanctuary',
   Arcane: 'surgingMagic',
   Spirit: 'stasisBubble',
+  Steel: 'coldIron',
+  Shadow: 'bloodMoon',
 };
 
 /** A run that reached the finale without seals (the Dev menu's jump) reads these. */

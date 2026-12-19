@@ -33,9 +33,10 @@ test('eliteAffixes: one affix in Acts 1-2 and two in Acts 3-4, distinct, the sam
 
 test('eliteAffixes: the field is one of the types the Elite fields, any field when none is, never the Titan\'s', () => {
   assert.deepStrictEqual(eliteFieldPool(['Fire', 'Water']).sort(), ['downpour', 'scorchedLand']);
-  const any = eliteFieldPool(['Steel' as TypeId]);
+  assert.deepStrictEqual(eliteFieldPool(['Steel', 'Shadow']).sort(), ['bloodMoon', 'coldIron']);
+  const any = eliteFieldPool(['Ink' as TypeId]);
   assert.ok(any.length > 2 && !any.includes('witheringGaze'));
-  for (let seed = 1; seed <= 20; seed++) assert.ok(['bedrock', 'bloodMoon', 'verdantEarth'].includes(rollEliteDressing(seed, 1, ['Nature']).fieldEffectId!));
+  for (let seed = 1; seed <= 20; seed++) assert.ok(['verdantEarth'].includes(rollEliteDressing(seed, 1, ['Nature']).fieldEffectId!));
 });
 
 test('eliteAffixes: an affix or an opening field is in no Boon pool', () => {
@@ -51,7 +52,7 @@ test('eliteAffixes: an affix or an opening field is in no Boon pool', () => {
 
 test('eliteAffixes: every enemy wears each affix, Marked gives each its own type\'s Mark, and only the lead opens the field', () => {
   const encounter = generateEncounter('elite', 5, heroes, { scaling: encounterScaling('elite', 3), progression: progressionTable });
-  const dressed = dressElite(encounter, { affixIds: ['warded', 'marked'], fieldEffectId: 'bedrock' }, heroes);
+  const dressed = dressElite(encounter, { affixIds: ['warded', 'marked'], fieldEffectId: 'coldIron' }, heroes);
   const leadId = encounter.squad.activeIds.find((id) => id !== null);
   for (const entry of dressed.run.roster) {
     const before = encounter.run.roster.find((e) => e.rosterId === entry.rosterId)!;
@@ -59,7 +60,7 @@ test('eliteAffixes: every enemy wears each affix, Marked gives each its own type
     assert.ok(added.includes('eliteWarded'));
     const mark = titansMarkFor[heroes[entry.heroId].types[0] as keyof typeof titansMarkFor];
     if (mark) assert.ok(added.includes(mark), `${entry.heroId} is not Marked`);
-    assert.strictEqual(added.includes(eliteOpeningFieldPassiveFor.bedrock), entry.rosterId === leadId);
+    assert.strictEqual(added.includes(eliteOpeningFieldPassiveFor.coldIron), entry.rosterId === leadId);
   }
 });
 

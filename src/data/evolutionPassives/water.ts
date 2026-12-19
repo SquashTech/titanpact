@@ -174,7 +174,7 @@ export const waterPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'activeEnemies', stat: 'defense', stages: -1 },
     },
   },
-  // Pincer's Reefshell: every Shield grows the reef, and under Bedrock the reef is what it hits with.
+  // Pincer's Reefshell: every Shield grows the reef.
   coralGrowth: {
     id: 'coralGrowth',
     name: 'Coral Growth',

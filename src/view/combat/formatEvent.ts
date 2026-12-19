@@ -231,7 +231,9 @@ export function formatEvents(
         break;
       case 'StatRefused':
         lines.push(
-          e.statusId
+          e.fieldEffectId
+            ? { key, text: `${fieldEffects[e.fieldEffectId]?.name ?? e.fieldEffectId} holds ${name(e.combatantId)}'s ${e.stat}`, className: 'log-damage' }
+            : e.statusId
             ? { key, text: `Sunder keeps ${name(e.combatantId)}'s ${e.stat} from rising`, className: 'log-damage' }
             : { key, text: `${passives[e.passiveId ?? '']?.name ?? e.passiveId} keeps ${name(e.combatantId)}'s ${e.stat} from dropping`, className: 'log-heal' }
         );
@@ -239,7 +241,7 @@ export function formatEvents(
       case 'StatusRefused':
         lines.push({
           key,
-          text: `${passives[e.passiveId]?.name ?? e.passiveId} keeps ${statuses[e.statusId]?.name ?? e.statusId} off ${name(e.combatantId)}`,
+          text: `${e.fieldEffectId ? fieldEffects[e.fieldEffectId]?.name ?? e.fieldEffectId : passives[e.passiveId ?? '']?.name ?? e.passiveId} keeps ${statuses[e.statusId]?.name ?? e.statusId} off ${name(e.combatantId)}`,
           className: 'log-heal',
         });
         break;
