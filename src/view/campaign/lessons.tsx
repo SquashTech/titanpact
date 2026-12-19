@@ -65,7 +65,9 @@ const LESSONS: readonly Lesson[] = [
       const entry = evolvable(state);
       const name = nameOf(entry?.rosterId, state);
       return [
-        { point: `.cmp-shrine-hero[data-roster="${entry?.rosterId}"] .cmp-form.is-ready`, line: `Pick a form for ${name}. It spends the sigil, and once a form is open, switching to it is free.` },
+        { point: '.cmp-altar-go', line: 'Tap to evolve!', lineAtTop: true },
+        { point: '.cmp-altar .cmp-form.is-ready', line: 'Pick a form. It spends the sigil, and once a form is open, switching to it is free.', lineAtTop: true },
+        { point: `.cmp-shrine-ready[data-roster="${entry?.rosterId}"]`, line: `See that glow? ${name} is ready. Tap ${name}.`, lineAtTop: true },
         { point: '.cmp-door-shrine', line: `${name} can evolve! A Guardian's sigil opens a new form at the Shrine.`, lineAtTop: true },
         { point: '.cmp-tab[data-tab="base"]', line: `${name} can evolve! Let me show you how.` },
       ];

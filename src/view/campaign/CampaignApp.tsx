@@ -8,9 +8,7 @@ import type { Dungeon } from '../../data/dungeons';
 import type { CombatState } from '../../engine/state';
 import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
-import { formStatus, formsFor, sigilKey, switchForm, unlockForm, type Sigil } from '../../run/campaignForms';
-import { STAT_LABELS } from '../shared/StatBars';
-import type { StatKey } from '../../engine/content';
+import type { Sigil } from '../../run/campaignForms';
 import {
   PARTY_SIZE,
   STARTER_IDS,
@@ -56,8 +54,8 @@ import { canPourAny, essenceTypeOf } from '../../run/essence';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
-import { SigilIcon, sigilName } from './SigilIcon';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
+import { Shrine } from './Shrine';
 import { Coach, CoachLine, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
@@ -790,88 +788,6 @@ function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignSta
             {floor === 'boss' ? 'Face the Guardian' : 'Fight'}
           </PlateButton>
         )}
-      </div>
-    </div>
-  );
-}
-
-function SigilChip({ sigil, count }: { sigil: Sigil; count?: number }) {
-  return (
-    <span className="cmp-sigil" title={sigilName(sigil)}>
-      <SigilIcon sigil={sigil} />
-      {count !== undefined && <span className="cmp-sigil-count">×{count}</span>}
-    </span>
-  );
-}
-
-/** Every hero's two forms: worn, open to switch to, ready to evolve, or what each still needs. */
-function Shrine({ state, onChange, onBack }: { state: CampaignState; onChange: (next: CampaignState) => void; onBack: () => void }) {
-  const held = Object.entries(state.sigils)
-    .filter(([, n]) => n > 0)
-    .map(([key, n]) => {
-      const [type, tier] = key.split(':');
-      return { sigil: { type, tier: Number(tier) }, n };
-    });
-  return (
-    <div className="cmp-screen cmp-shrine">
-      <h2 className="cmp-title">Shrine</h2>
-      {held.length > 0 && (
-        <div className="cmp-sigil-row">
-          {held.map(({ sigil, n }) => (
-            <SigilChip key={sigilKey(sigil)} sigil={sigil} count={n} />
-          ))}
-        </div>
-      )}
-      <div className="cmp-list">
-        {state.roster.map((entry) => {
-          const hero = rosterHeroes[entry.heroId];
-          return (
-            <div key={entry.rosterId} className="cmp-shrine-hero" data-roster={entry.rosterId}>
-              <span className="cmp-name">
-                {hero.name} <span className="cmp-level">Lv {levelOf(entry)}</span>
-              </span>
-              <div className="cmp-form-pair">
-                {formsFor(entry.heroId).map((form) => {
-                  const status = formStatus(state, entry, form.id);
-                  const tap =
-                    status.kind === 'ready' ? () => onChange(unlockForm(state, entry.rosterId, form.id)) : status.kind === 'open' ? () => onChange(switchForm(state, entry.rosterId, form.id)) : undefined;
-                  return (
-                    <button key={form.id} className={`cmp-form is-${status.kind}`} onClick={tap} disabled={!tap}>
-                      <HeroPortrait heroId={hero.id} pathId={form.id} className="cmp-form-portrait" />
-                      <span className="cmp-form-name">{form.name}</span>
-                      <span className="cmp-row-meta">
-                        {form.types.map((t) => (
-                          <TypeBadge key={t} type={t} iconOnly />
-                        ))}
-                      </span>
-                      <span className="cmp-form-stats">
-                        {Object.entries(form.statGrants).map(([stat, n]) => (
-                          <span key={stat}>
-                            +{n} {STAT_LABELS[stat as StatKey]}
-                          </span>
-                        ))}
-                      </span>
-                      {status.kind === 'ready' && <span className="cmp-form-act">Evolve</span>}
-                      {status.kind === 'locked' && (
-                        <span className="cmp-form-needs">
-                          <span className={status.haveLevel ? 'is-met' : undefined}>Lv {status.level}</span>
-                          <span className={status.haveSigil ? 'is-met' : undefined}>
-                            <SigilChip sigil={status.sigil} />
-                          </span>
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <div className="cmp-actions">
-        <button className="cmp-quiet-button" onClick={onBack}>
-          Back to camp
-        </button>
       </div>
     </div>
   );

@@ -21,7 +21,7 @@ import { EssencePour } from './EssencePour';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { useTabSwipe } from '../shared/useTabSwipe';
 
-type SheetTab = 'moves' | 'essence' | 'passive' | 'matchups';
+type SheetTab = 'moves' | 'essence' | 'traits';
 
 /** A hero's sheet at camp: who it is, how it grows, and its moves, a known one swapped in the deck's way. */
 export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void }) {
@@ -42,8 +42,7 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
   const tabs: TabSpec<SheetTab>[] = [
     { id: 'moves', label: 'Moves', glyph: 'moves' },
     { id: 'essence', label: 'Essence', glyph: 'essence' },
-    ...(innate.length > 0 ? [{ id: 'passive' as const, label: 'Passive', glyph: 'passives' as const }] : []),
-    { id: 'matchups', label: 'Matchups', glyph: 'matchups' },
+    { id: 'traits', label: 'Traits', glyph: 'passives' },
   ];
   const { pageRef, select, pageClass, swipeHandlers } = useTabSwipe(
     tabs.map((t) => t.id),
@@ -130,18 +129,23 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
 
           {tab === 'essence' && <EssencePour state={state} entry={entry} hero={hero} stats={stats} onChange={onChange} />}
 
-          {tab === 'passive' && (
-            <div className="tab-readout-list">
-              {innate.map((id) => (
-                <PassiveReadout key={id} passive={passives[id]} />
-              ))}
-            </div>
-          )}
-
-          {tab === 'matchups' && (
-            <div className="cmp-sheet-matchups">
-              <TypeMatchups types={types} />
-            </div>
+          {tab === 'traits' && (
+            <>
+              {innate.length > 0 && (
+                <>
+                  <div className="tab-subhead">Passive</div>
+                  <div className="tab-readout-list">
+                    {innate.map((id) => (
+                      <PassiveReadout key={id} passive={passives[id]} />
+                    ))}
+                  </div>
+                </>
+              )}
+              <div className="tab-subhead">Matchups</div>
+              <div className="cmp-sheet-matchups">
+                <TypeMatchups types={types} />
+              </div>
+            </>
           )}
         </div>
 
