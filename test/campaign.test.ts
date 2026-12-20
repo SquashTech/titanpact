@@ -538,6 +538,18 @@ test('campaign: a hero holds one item, the one it held going back to the stash',
   assert.strictEqual(holdItem(held, id, 'moonLockett'), held, 'an item not in the stash is refused');
 });
 
+test('campaign: an item another hero holds moves over, leaving that hero with nothing', () => {
+  const base = createCampaign(content, 'cinderKnight', 5);
+  const kappa = campaignHero(content, 'kappa', 'kappa', 5, () => 0.5);
+  const state = { ...base, roster: [base.roster[0], { ...kappa, equipment: [FIRST_ITEM_ID] }], items: ['moonLocket'] };
+  const cinder = base.roster[0].rosterId;
+  const held = holdItem(holdItem(state, cinder, 'moonLocket'), cinder, FIRST_ITEM_ID);
+  assert.deepStrictEqual(held.roster[0].equipment, [FIRST_ITEM_ID]);
+  assert.deepStrictEqual(held.roster[1].equipment, []);
+  assert.deepStrictEqual(held.items, ['moonLocket'], 'the item Cinder held goes back to the stash');
+  assert.strictEqual(holdItem(held, cinder, FIRST_ITEM_ID), held, 'an item already held is a no-op');
+});
+
 test('campaign: a held item goes into the fight with its hero', () => {
   const base = createCampaign(content, 'cinderKnight', 5);
   const held = holdItem({ ...base, items: [FIRST_ITEM_ID] }, base.roster[0].rosterId, FIRST_ITEM_ID);

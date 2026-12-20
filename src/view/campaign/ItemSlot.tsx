@@ -36,14 +36,18 @@ export function ItemSlot({ state, rosterId, onChange, withName = false }: { stat
   const entry = state.roster.find((e) => e.rosterId === rosterId)!;
   const held = entry.equipment[0] ? equipment[entry.equipment[0]] ?? null : null;
   const stash = [...new Set(state.items)].map((id) => equipment[id]).filter(Boolean);
-  const elements = TYPES.filter((t) => stash.some((item) => elementOf(item) === t));
+  const pool: { item: EquipmentDefinition; holder?: RosterEntry }[] = [
+    ...stash.map((item) => ({ item })),
+    ...state.roster.filter((e) => e.rosterId !== rosterId && equipment[e.equipment[0]]).map((e) => ({ item: equipment[e.equipment[0]], holder: e })),
+  ];
+  const elements = TYPES.filter((t) => pool.some(({ item }) => elementOf(item) === t));
   const own = rosterHeroes[entry.heroId].types[0];
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
   const [filter, setFilter] = useState<string | null>(null);
   const shown = elements.length > 1 ? filter ?? (elements.includes(own as (typeof TYPES)[number]) ? own : 'all') : 'all';
   const name = rosterHeroes[entry.heroId].name;
-  const pick = chosen ? equipment[chosen] : undefined;
+  const pick = pool.find(({ item }) => item.id === chosen);
   const close = () => {
     setOpen(false);
     setChosen(null);
@@ -89,21 +93,28 @@ export function ItemSlot({ state, rosterId, onChange, withName = false }: { stat
                 ))}
               </div>
             )}
-            {stash.length > 0 && (
+            {pool.length > 0 && (
               <div className="cmp-item-grid">
-                {stash
-                  .filter((item) => shown === 'all' || elementOf(item) === shown)
-                  .map((item) => (
+                {pool
+                  .filter(({ item }) => shown === 'all' || elementOf(item) === shown)
+                  .map(({ item, holder }) => (
                     <button key={item.id} className={`cmp-item-tile${chosen === item.id ? ' is-on' : ''}`} data-item={item.id} style={bandOf(item)} aria-label={item.name} onClick={() => setChosen(chosen === item.id ? null : item.id)}>
                       <EquipmentIcon item={item} />
+                      {holder && <HeroPortrait heroId={holder.heroId} pathId={formIdFor(holder)} className="cmp-item-holder" />}
                     </button>
                   ))}
               </div>
             )}
             {pick ? (
-              <div className="cmp-item-chosen" key={pick.id}>
-                <ItemCard item={pick} />
-                <PlateButton className="cmp-item-give" onClick={() => give(pick.id)}>
+              <div className="cmp-item-chosen" key={pick.item.id}>
+                <ItemCard item={pick.item} />
+                {pick.holder && (
+                  <span className="cmp-item-from">
+                    <HeroPortrait heroId={pick.holder.heroId} pathId={formIdFor(pick.holder)} className="cmp-item-from-face" />
+                    {rosterHeroes[pick.holder.heroId].name} will have no item.
+                  </span>
+                )}
+                <PlateButton className="cmp-item-give" onClick={() => give(pick.item.id)}>
                   Give to {name}
                 </PlateButton>
               </div>
@@ -115,7 +126,7 @@ export function ItemSlot({ state, rosterId, onChange, withName = false }: { stat
                 </button>
               </div>
             ) : (
-              stash.length === 0 && <p className="cmp-line">No items yet.</p>
+              pool.length === 0 && <p className="cmp-line">No items yet.</p>
             )}
             <button className="cmp-quiet-button" onClick={close}>
               Back

@@ -310,14 +310,18 @@ export const FIRST_ITEM_ID = 'heartLocket';
 /** A hero holds one item (docs/campaign.md §14). */
 export const ITEM_SLOTS = 1;
 
-/** Gives a hero an item from the stash, the one it held going back; null takes it off. */
+/** Gives a hero an item from the stash or off another hero, the one it held going back to the stash; null takes it off. */
 export function holdItem(state: CampaignState, rosterId: string, itemId: string | null): CampaignState {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
-  if (!entry || state.expedition || (itemId !== null && !state.items.includes(itemId))) return state;
+  const donor = itemId === null ? undefined : state.roster.find((e) => e.rosterId !== rosterId && e.equipment.includes(itemId));
+  if (!entry || state.expedition || (itemId !== null && !state.items.includes(itemId) && !donor)) return state;
+  if (itemId !== null && entry.equipment.includes(itemId)) return state;
   const stash = [...state.items];
-  if (itemId !== null) stash.splice(stash.indexOf(itemId), 1);
+  if (itemId !== null && !donor) stash.splice(stash.indexOf(itemId), 1);
   const items = [...stash, ...entry.equipment];
-  const roster = state.roster.map((e) => (e.rosterId === rosterId ? { ...e, equipment: itemId === null ? [] : [itemId] } : e));
+  const roster = state.roster.map((e) =>
+    e.rosterId === rosterId ? { ...e, equipment: itemId === null ? [] : [itemId] } : e === donor ? { ...e, equipment: e.equipment.filter((id) => id !== itemId) } : e,
+  );
   return { ...state, roster, items };
 }
 
