@@ -299,6 +299,27 @@ const songTable = {
     drums: { kick: 'x...............', snare: REST, hat: '..x...x...x...x.' },
   },
 
+  // A music box in a locked room, and a clock under it.
+  clockworkVault: {
+    bpm: 108,
+    lead: 'pulse25',
+    chords: ['Am', 'E', 'Am', 'G', 'F', 'C', 'Dm', 'E'],
+    melody: [
+      'A5 - - - C6 - - - E6 - - - D6 - C6 -',
+      'B5 - - - - - - - G#5 - - - E5 - - -',
+      'A5 - - - C6 - - - E6 - - - A6 - - -',
+      'G6 - - - - - - - D6 - - - B5 - - -',
+      'C6 - - - A5 - - - F5 - - - A5 - C6 -',
+      'E6 - - - - - - - C6 - - - G5 - - -',
+      'F5 - - - A5 - - - D6 - - - C6 - B5 -',
+      'B5 - - - - - - - - - - - . . . .',
+    ],
+    arp: '0 . 2 . 1 . 2 . 0 . 2 . 1 . 2 .',
+    arpOctave: 5,
+    bass: 'R - - - 5 - - - R - - - 5 - - -',
+    drums: { kick: 'x.......x.......', snare: REST, hat: 'x...x...x...x...' },
+  },
+
   theThreshold: threshold,
 
   /** Every ordinary fight. */

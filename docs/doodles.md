@@ -406,6 +406,39 @@ chapters 4 and 5 (`THROUGH_FIVE`). Arcane and Nature, drawn on the Shrine's reci
   Menhir's moss is too dull to keep, so it reads all grey.
 - **Not measured.** Art: 75 generations for the Doodles, 26 for the reframe.
 
+### 5i. The Clockwork Vault slice (built 2026-12-20, per user direction)
+
+The campaign's eighth dungeon (`docs/campaign.md` "The Clockwork Vault"), walked at chapter 5 (`THROUGH_FIVE`).
+Steel and Shadow: three Shadow lines and two Steel, since Shadow was the thin one.
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Keyhole | Shadow | Kindler | Gash (Blood Moon), Umbra Bolt, Weaken → Gash, Eclipse, Blood Frenzy | — |
+| Lockjaw | Steel | Bodyguard | Provoke, Iron Skin, Piston Punch → Provoke, Living Wall, Metallic Blade | Rivet |
+| Tocklet | Steel | Swelling | Backfire, Jumper Cable, Iron Skin → Meltdown, Conjured Sword, Iron Skin | **Wound Up**: gains INT ▲ each round |
+| Nibbit | Shadow | Hexer | Weaken, Backstab, Hamstring → Enfeeble, Thousand Cuts, Dusk Blade | Barbed |
+| Gloomspring | Shadow | Popper | Fade Strike, Umbra Bolt → Dusk Blade, Eclipse | **Jumpscare**: Sunders both foes when knocked out |
+
+| Encounter | Doodles | Plan |
+|---|---|---|
+| Night Latch | Lockjaw, Keyhole | The lock holds while the keyhole raises the Blood Moon |
+| Blood Ledger | Keyhole, Nibbit | Blood Moon and Bleeds: a Bleeding hero can't be healed |
+| Wound Tight | Tocklet, Cogling | The clock winds up while the cog chips |
+| Strongroom | Lockjaw, Tocklet | The guard covers the clock until its spells outgrow you |
+| Jack in the Box | Gloomspring, Nibbit | Pop the box and every raise you held is gone |
+| Pickpocket | Nibbit, Duskling | Two fast shadows |
+| Blotted Ledger | Scribble, Tocklet | The sketch's Ink hit beside a clock that keeps winding |
+
+- **The first magical Swelling.** Wound Up is Temper's shape on INT; the Tocklet swings with Steel's magical
+  hand. Thermal grew Speed, Temper and Sediment the physical stats.
+- **Keyhole is a Shadow Kindler.** Gash sets Blood Moon in every tier, and Blood Frenzy reads it at ×2.
+- **Jumpscare answers the boss's own lesson backwards:** the Automaton winds itself up, and the jack-in-the-box
+  takes the player's winding away when it falls.
+- **Accents**: brass and gold (the Keyhole's rim, Nibbit's key and eyes, Gloomspring's bells and eyes), the
+  Tocklet's violet sparks. Its brass body would keep its colour whole under a gold accent, so it keeps violet.
+- **Not measured.** Art: 60 generations for the Doodles and their frames, 15 for the Automaton, 26 for the
+  arena and trail drafts.
+
 ## 6. Open questions
 
 1. ~~**The Guardians** under Ink~~: decided 2026-12-03, mono-element with HP doubled (§4a).

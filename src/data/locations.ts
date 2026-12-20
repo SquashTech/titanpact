@@ -3,7 +3,7 @@
 // the presentation fields feed locationArt/ActIntroScreen.
 
 import type { TypeId } from '../engine/content';
-import { ELDER_BOUGH_ID, ENDBRINGER_ID, MANTICORE_ID, DRAGON_ID, KRAKEN_ID, ROC_ID, SERAPH_ID, SKELETON_KING_ID, SPHINX_ID, WENDIGO_ID, YUGZULACH_ID } from './enemies';
+import { ELDER_BOUGH_ID, ENDBRINGER_ID, MANTICORE_ID, DRAGON_ID, KRAKEN_ID, ROC_ID, SERAPH_ID, SKELETON_KING_ID, SPHINX_ID, WENDIGO_ID, YUGZULACH_ID, AUTOMATON_ID } from './enemies';
 
 /** Particle-field motion (docs/locations.md §4). */
 export type AmbienceKind = 'fireflies' | 'embers' | 'snow' | 'rain' | 'spores' | 'sigils' | 'radiance' | 'drift' | 'lightning' | 'blizzard';
@@ -44,6 +44,8 @@ export interface LocationDefinition {
   lostFromCycle?: number;
   /** The Cycle from which Act 1 always stands here instead of Wild's Edge (docs/cycles.md §3): the Frozen Reach, the Long Winter's opening. */
   actOneFromCycle?: number;
+  /** A campaign dungeon only (docs/campaign.md): no roguelike run stands here. */
+  campaignOnly?: true;
 }
 
 /** Act 1 is always this one (docs/locations.md §1). */
@@ -205,6 +207,20 @@ export const locations: Record<string, LocationDefinition> = {
     fromCycle: 3,
     actOneFromCycle: 3,
   },
+
+  // The campaign's eighth dungeon (2026-12-20, per user direction): Steel's boss, Shadow beside it.
+  clockworkVault: {
+    id: 'clockworkVault',
+    name: 'Clockwork Vault',
+    omen: 'Every door in the vault is a clock, and every clock is still counting.',
+    spawnTypes: ['Steel', 'Shadow'],
+    affinity: ['Steel', 'Shadow'],
+    exclusiveHeroIds: [],
+    guardianFinalEnemyId: AUTOMATON_ID,
+    tintRgb: '222, 178, 96',
+    ambience: 'drift',
+    campaignOnly: true,
+  },
 };
 
 /**
@@ -212,7 +228,7 @@ export const locations: Record<string, LocationDefinition> = {
  * a Cycle grants (`fromCycle`). A run's actual pool is `locationPool` (run/locations.ts).
  */
 export const ITINERARY_POOL_IDS: readonly string[] = Object.keys(locations).filter(
-  (id) => id !== ACT_ONE_LOCATION_ID && id !== FINALE_LOCATION_ID && !locations[id].fromCycle
+  (id) => id !== ACT_ONE_LOCATION_ID && id !== FINALE_LOCATION_ID && !locations[id].fromCycle && !locations[id].campaignOnly
 );
 
 /**

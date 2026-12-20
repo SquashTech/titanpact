@@ -1,4 +1,4 @@
-// Non-recruitable AUTHORED enemies: the ten Guardian champions and the Endbringer. Same shape as
+// Non-recruitable AUTHORED enemies: the eleven Guardian champions and the Endbringer. Same shape as
 // HeroDefinition but a separate pool from heroes.ts, which is what lets isRecruitable exclude it —
 // a KO'd champion never produces a Recruit Contract offer.
 //
@@ -197,6 +197,18 @@ export const enemies: Record<string, HeroDefinition> = {
     growthGrades: CHAMPION_GRADES,
   },
 
+  // The Clockwork Vault's Guardian (2026-12-20). A wind-up knight: Juggernaut winds it (ATK ▲▲ DEF ▲▲,
+  // SPD ▼), Onslaught climbs on every swing, Swinging Chain takes both heroes, and Overheat Sunders
+  // whoever wound themselves up in reply. Strip the winding (Sunder, Cold Iron) or outlast it.
+  automaton: {
+    id: 'automaton',
+    name: 'Automaton',
+    types: ['Steel'],
+    baseStats: { hp: 720, attack: 100, defense: 100, intelligence: 70, wisdom: 60, speed: 40, manaPool: 150, mpRegen: 20 },
+    moveIds: ['juggernaut', 'onslaught', 'swingingChain', 'overheat'],
+    growthGrades: CHAMPION_GRADES,
+  },
+
   // --- The Threshold — the Titan's Herald, what walks out when five seals are broken (docs/lore.md §7) ---
   // The finale's last combatant, and an Ink body. It enters LAST,
   // after five unsealed champions, so it is authored as the fight's ending rather than its
@@ -278,6 +290,7 @@ export const SERAPH_ID = 'seraph';
 export const SPHINX_ID = 'sphinx';
 export const ROC_ID = 'roc';
 export const WENDIGO_ID = 'wendigo';
+export const AUTOMATON_ID = 'automaton';
 
 /** The Threshold's Herald, an Ink body (docs/doodles.md §4). */
 export const ENDBRINGER_ID = 'endbringer';
@@ -294,6 +307,7 @@ export const CHAMPION_IDS: readonly string[] = [
   SPHINX_ID,
   ROC_ID,
   WENDIGO_ID,
+  AUTOMATON_ID,
 ];
 
 // A champion carries NO Mark (docs/innate-passives.md §3, §8): its escorts do, and the seal keeps

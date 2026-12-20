@@ -83,4 +83,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   featherfall:  { id: 'featherfall',  name: 'Featherfall',   locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['runepuff', 'rocklet'] },
   highPasture:  { id: 'highPasture',  name: 'High Pasture',  locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['edelweiss', 'runepuff'] },
   scrawledRunes:{ id: 'scrawledRunes',name: 'Scrawled Runes',locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['scribble', 'rocklet'] },
+
+  // The Clockwork Vault (docs/doodles.md "The Clockwork Vault slice").
+  nightLatch:   { id: 'nightLatch',   name: 'Night Latch',   locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['lockjaw', 'keyhole'] },
+  bloodLedger:  { id: 'bloodLedger',  name: 'Blood Ledger',  locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['keyhole', 'nibbit'] },
+  woundTight:   { id: 'woundTight',   name: 'Wound Tight',   locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['tocklet', 'cogling'] },
+  strongroom:   { id: 'strongroom',   name: 'Strongroom',    locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['lockjaw', 'tocklet'] },
+  jackInTheBox: { id: 'jackInTheBox', name: 'Jack in the Box', locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['gloomspring', 'nibbit'] },
+  pickpocket:   { id: 'pickpocket',   name: 'Pickpocket',    locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['nibbit', 'duskling'] },
+  blottedLedger:{ id: 'blottedLedger',name: 'Blotted Ledger',locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['scribble', 'tocklet'] },
 };

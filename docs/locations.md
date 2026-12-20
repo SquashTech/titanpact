@@ -200,6 +200,10 @@ glob in `src/view/shared/locationBackdrops.ts`, generated with PixelLab:
 > Storm folded into Arcane, the mana element, so the peak's storm became floating rune-stones. The id
 > stays `thunderAerie`.
 
+> **The Clockwork Vault joins as a campaign-only place** (2026-12-20, per user direction, `docs/campaign.md`
+> "The Clockwork Vault"): Steel and Shadow, the Automaton its Guardian. `campaignOnly` keeps it out of
+> every roguelike pool.
+
 Four places the Constellation sells (`docs/constellation.md` §11 phase 5 has each one's kit and
 look), each with a warden of a type no base Guardian covers — the Seraph (Light), Sphinx (Mind),
 Roc (Storm) and Wendigo (Frost). `LocationDefinition.unlock` names its offer, and it is in a

@@ -99,6 +99,7 @@ import seraphGuardianArt from '../../../art/heroes/guardians/seraph.png';
 import sphinxGuardianArt from '../../../art/heroes/guardians/sphinx.png';
 import rocGuardianArt from '../../../art/heroes/guardians/roc.png';
 import wendigoGuardianArt from '../../../art/heroes/guardians/wendigo.png';
+import automatonGuardianArt from '../../../art/heroes/guardians/automaton.png';
 import { unsealedIdFor } from '../../data/enemies';
 import { titanspawn } from '../../data/titanspawn';
 import { doodleLineOf, doodles } from '../../data/doodles';
@@ -226,6 +227,7 @@ const guardianArt: Record<string, string> = {
   seraph: seraphGuardianArt,
   sphinx: sphinxGuardianArt,
   roc: rocGuardianArt,
+  automaton: automatonGuardianArt,
   wendigo: wendigoGuardianArt,
 };
 for (const [id, url] of Object.entries(guardianArt)) heroArt[id] = heroArt[unsealedIdFor(id)] = url;

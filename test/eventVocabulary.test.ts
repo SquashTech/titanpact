@@ -133,7 +133,7 @@ test('event vocabulary: below the cap a recruit simply joins; at it, someone has
 
 test('event slate: every Location a run can visit before the finale holds at least one event of its own', () => {
   const bare = Object.keys(locations).filter(
-    (id) => id !== FINALE_LOCATION_ID && !Object.values(runEvents).some((e) => e.locationIds?.includes(id))
+    (id) => id !== FINALE_LOCATION_ID && !locations[id].campaignOnly && !Object.values(runEvents).some((e) => e.locationIds?.includes(id))
   );
   assert.deepStrictEqual(bare, []);
 });

@@ -1219,3 +1219,39 @@ cover lines that call the column Storm.
 head and ragged edges. The new one keeps his black hair, cream coat, red scarf and giant white quill, drawn
 flat and low-detail with a clear face. Picked from simpler drafts after detailed redraws read as too busy;
 the rounds are in `art/concepts/redraws/`.
+
+**The Roc's entrance line** lost its storm the same day: "The thunder was never the storm" is now "Every
+rune on the peak turns to face you."
+
+### The Clockwork Vault, the eighth dungeon
+
+**Decided (2026-12-20, per user direction): a Steel boss comes next.** Steel was the one wheel element no
+boss held, and the three Guardians left (the Wendigo, the Sphinx, the Manticore) each repeat one, so it is a
+**new place with a new Guardian**: the Clockwork Vault, a sealed vault of clocks and gears, and the
+**Automaton**, a wind-up knight. **Its second element is Shadow**, by the rule "the element with the least
+representation otherwise": Fire has the fewest Doodle lines, but Steel and Fire is exactly the Molten Foundry's
+pair, so the next-fewest, Shadow (two Doodle lines and one boss), was taken. **Its boss drops Steel, then Shadow.**
+
+**Built (2026-12-20), every figure a first pass:**
+
+- **A campaign-only place.** `LocationDefinition.campaignOnly` keeps it out of every roguelike pool
+  (`locationPool`, the itinerary, the Trials' and Gauntlet's arenas, `locationForType`), so the shelved
+  run needs no road scenery, events or hall for it. It has a song of its own (a music box over a ticking clock).
+- **Its place.** Eighth in every order; it opens on a Runepeak Rank I clear.
+- **Its ranks** (`DUNGEON_SLOTS`, eighth row): Rank I fights at 43–46, the Automaton and its Rival at 45,
+  recommended 44; Rank II at 53–56, boss 55, recommended 54. Both are chapter 5's Late Doodles, the first
+  Rank I that is. Coins 45 / 180 and 60 / 240; essence 10 / 40 and 13 / 52.
+- **The Automaton** (`enemies.ts`): Steel, HP 720, ATK 100, DEF 100, INT 70, WIS 60, SPD 40, on the champion
+  line. Its kit is the wind-up: **Juggernaut** (ATK ▲▲ DEF ▲▲, SPD ▼), **Onslaught** (100, ATK ▲▲ on the hit),
+  **Swinging Chain** (70 on both heroes) and **Overheat** (70 magical, Sunders its target, recoil), the one
+  magical move the champion rule asks for, which strips whatever the player wound up in answer. The answer is
+  to strip the winding first: Sunder, Cold Iron, or a hard magical hit into its Wisdom.
+- **Its Rank I kit** is Warding Sigil, Abide, Metallic Blade and Cog Slam: two Mid hits, **both physical**,
+  where the bosses before it hit once on each side. Its Int is its weak hand, so a magical Mid would be a dud.
+- **Its Rival** is the Shadow apprentice, the only own type left once Steel is the Guardian's.
+- **Art:** the Automaton is a brass-and-steel knight with a clock in its chest, a wind-up key and a chain
+  flail; the arena is the vault's hall with the great clock door, and the trail painting is built out of
+  the arena (a taller view of the same hall), so the two match. Drafts are in `art/concepts/vault/`.
+- **Its Doodles and its seven hallway fights** are in `docs/doodles.md` §5i.
+
+**Not measured.** The sim hasn't walked it.

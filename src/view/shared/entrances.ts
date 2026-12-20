@@ -4,7 +4,7 @@
 // Presentation data only; the engine never reads it. Kept scarce: the six Guardian champions and the
 // Endbringer, so a run sees exactly one an act and a routine bench pivot never spends it.
 
-import { ELDER_BOUGH_ID, ENDBRINGER_ID, MANTICORE_ID, DRAGON_ID, KRAKEN_ID, ROC_ID, SERAPH_ID, SKELETON_KING_ID, SPHINX_ID, WENDIGO_ID, YUGZULACH_ID, LEFT_EYE_ID, RIGHT_EYE_ID } from '../../data/enemies';
+import { ELDER_BOUGH_ID, ENDBRINGER_ID, MANTICORE_ID, DRAGON_ID, KRAKEN_ID, ROC_ID, SERAPH_ID, SKELETON_KING_ID, SPHINX_ID, WENDIGO_ID, YUGZULACH_ID, AUTOMATON_ID, LEFT_EYE_ID, RIGHT_EYE_ID } from '../../data/enemies';
 
 /** Arrival copy for the reveal beat: the lead is the room noticing, the meta is what follows it. */
 export interface DramaticEntrance {
@@ -26,8 +26,9 @@ const DRAMATIC_ENTRANCES: Readonly<Record<string, DramaticEntrance>> = {
   [SKELETON_KING_ID]: { lead: 'The city gets to its feet', meta: 'Its citizens are watching.' },
   [SERAPH_ID]: { lead: 'The light comes down', meta: 'Nothing in the sanctum casts a shadow now.' },
   [SPHINX_ID]: { lead: 'The riddle stands up', meta: 'It has been waiting for you to get it wrong.' },
-  [ROC_ID]: { lead: 'The sky folds its wings', meta: 'The thunder was never the storm.' },
+  [ROC_ID]: { lead: 'The sky folds its wings', meta: 'Every rune on the peak turns to face you.' },
   [WENDIGO_ID]: { lead: 'Something comes over the ice', meta: 'It is thinner than the cold should allow.' },
+  [AUTOMATON_ID]: { lead: 'Every clock in the vault strikes at once', meta: 'Something has been wound for this.' },
   [ENDBRINGER_ID]: { lead: 'The last page turns', meta: 'It was never in a hurry.' },
   // The Inkmaster's Hands, rising off the page as the Herald falls (docs/titan-eyes.md §10).
   [LEFT_EYE_ID]: { lead: 'A hand reaches out of the page', meta: 'The glove drips ink.' },

@@ -3057,6 +3057,28 @@ const rolePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Rune' },
     },
   },
+  // The Clockwork Vault's Swelling: a magical one, wound tighter every round.
+  woundUp: {
+    id: 'woundUp',
+    name: 'Wound Up',
+    description: 'Gains INT ▲.',
+    reactive: {
+      hook: 'RoundEnded',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
+    },
+  },
+  // The Clockwork Vault's Popper: its fall scares both foes out of every raise they held.
+  jumpscare: {
+    id: 'jumpscare',
+    name: 'Jumpscare',
+    description: 'Both foes are Sundered.',
+    reactive: {
+      hook: 'Fainted',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Sunder' },
+    },
+  },
   // The Storm Coast's Swelling: its walls rise, and Body Blow swings with them.
   sediment: {
     id: 'sediment',

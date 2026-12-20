@@ -46,6 +46,11 @@ const ACCENTS = {
   runepuff: [265, 300],
   arctail: [260, 300],
   aether: [260, 300],
+  keyhole: [35, 60],
+  lockjaw: [35, 60],
+  tocklet: [260, 300],
+  nibbit: [35, 60],
+  gloomspring: [40, 65],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;

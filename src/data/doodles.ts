@@ -248,6 +248,38 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
   },
 
+  // --- The Clockwork Vault (Steel, Shadow) ---
+  {
+    id: 'keyhole', name: 'Keyhole', type: 'Shadow', role: 'kindler', passiveIds: [],
+    stats: tiers(st(64, 22, 32, 42, 42, 30, 60, 10), st(140, 40, 70, 90, 80, 50, 90, 12), st(220, 50, 110, 140, 120, 70, 120, 15)),
+    moveIds: tiers(['gash', 'umbraBolt', 'weaken'], ['gash', 'umbralBeam', 'bloodFrenzy'], ['gash', 'eclipse', 'bloodFrenzy']),
+    growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'B', manaPool: 'A' },
+  },
+  {
+    id: 'lockjaw', name: 'Lockjaw', type: 'Steel', role: 'bodyguard', passiveIds: ['rivet'],
+    stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
+    moveIds: tiers(['provoke', 'ironSkin', 'pistonPunch'], ['provoke', 'livingWall', 'shieldBash'], ['provoke', 'livingWall', 'metallicBlade']),
+    growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
+  },
+  {
+    id: 'tocklet', name: 'Tocklet', type: 'Steel', role: 'swelling', passiveIds: ['woundUp'],
+    stats: tiers(st(76, 20, 45, 38, 32, 27, 50, 10), st(170, 20, 95, 85, 65, 50, 70, 12), st(260, 20, 140, 125, 100, 85, 100, 15)),
+    moveIds: tiers(['backfire', 'jumperCable', 'ironSkin'], ['malfunction', 'overheat', 'ironSkin'], ['meltdown', 'conjuredSword', 'ironSkin']),
+    growthGrades: { hp: 'A', attack: 'F', defense: 'S', intelligence: 'S', wisdom: 'B', speed: 'C', manaPool: 'B' },
+  },
+  {
+    id: 'nibbit', name: 'Nibbit', type: 'Shadow', role: 'hexer', passiveIds: ['barbed'],
+    stats: tiers(st(50, 40, 25, 20, 30, 60, 50, 10), st(110, 85, 50, 20, 70, 120, 70, 12), st(170, 130, 80, 20, 105, 180, 100, 15)),
+    moveIds: tiers(['weaken', 'backstab', 'hamstring'], ['smokeBomb', 'cutthroat', 'shadowstrike'], ['enfeeble', 'thousandCuts', 'duskBlade']),
+    growthGrades: { hp: 'C', attack: 'A', defense: 'B', intelligence: 'F', wisdom: 'A', speed: 'S', manaPool: 'A' },
+  },
+  {
+    id: 'gloomspring', name: 'Gloomspring', type: 'Shadow', role: 'popper', passiveIds: ['jumpscare'],
+    stats: tiers(st(50, 38, 25, 42, 25, 45, 50, 10), st(110, 80, 50, 90, 50, 75, 70, 12), st(170, 120, 80, 135, 80, 100, 100, 15)),
+    moveIds: tiers(['fadeStrike', 'umbraBolt'], ['shadowSlice', 'umbralBeam'], ['duskBlade', 'eclipse']),
+    growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
+  },
+
   // --- The Inkmaster's sketches, in every Location ---
   {
     id: 'scribble', name: 'Scribble', type: 'Ink', role: 'scribble', passiveIds: [],

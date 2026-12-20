@@ -13,7 +13,7 @@ import { SEAL_ACTS, type RunState } from './state';
  * backdrop and music only. Every Location but the Threshold, which is the finale's.
  */
 export function arenaLocationIds(): string[] {
-  return Object.keys(locations).filter((id) => id !== FINALE_LOCATION_ID);
+  return Object.keys(locations).filter((id) => id !== FINALE_LOCATION_ID && !locations[id].campaignOnly);
 }
 
 /**
@@ -24,7 +24,7 @@ export function arenaLocationIds(): string[] {
 export function locationForType(type: TypeId): string | null {
   // Basic belongs to no place, so it stands in the first.
   if (type === 'Basic') return ACT_ONE_LOCATION_ID;
-  const all = Object.values(locations);
+  const all = Object.values(locations).filter((l) => !l.campaignOnly);
   return (all.find((l) => l.spawnTypes?.[0] === type) ?? all.find((l) => !l.fromCycle && l.spawnTypes?.includes(type)))?.id ?? null;
 }
 
@@ -45,8 +45,8 @@ export function locationDue(run: RunState): boolean {
  */
 export function locationPool(cycle = 1): string[] {
   return Object.keys(locations).filter((id) => {
-    const { fromCycle, lostFromCycle } = locations[id];
-    return id !== FINALE_LOCATION_ID && (!fromCycle || fromCycle <= cycle) && (!lostFromCycle || cycle < lostFromCycle);
+    const { fromCycle, lostFromCycle, campaignOnly } = locations[id];
+    return id !== FINALE_LOCATION_ID && !campaignOnly && (!fromCycle || fromCycle <= cycle) && (!lostFromCycle || cycle < lostFromCycle);
   });
 }
 

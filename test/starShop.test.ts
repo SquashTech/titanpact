@@ -117,7 +117,7 @@ test('star shop: a Cycle grants its Location from that Cycle on, and nothing is 
     [['holySanctum', 2], ['dreamingSpires', 3], ['thunderAerie', 4], ['frozenReach', 3]]
   );
   const last = locationPool(5);
-  assert.strictEqual(last.length, Object.keys(locations).length - 2, 'by Cycle V every place but the Threshold and the lost Wild’s Edge');
+  assert.strictEqual(last.length, Object.values(locations).filter((l) => !l.campaignOnly).length - 2, 'by Cycle V every place but the Threshold and the lost Wild’s Edge');
   for (const id of base) if (id !== 'wildsEdge') assert.ok(last.includes(id));
   assert.ok(locationPool(3).includes('holySanctum'), 'a granted place stays in every later Cycle');
   assert.ok(unvisitedLocationIds(['wildsEdge', 'holySanctum'], second).every((id) => id !== 'holySanctum'), 'a granted place is still visited once');
