@@ -96,6 +96,8 @@ export interface CampaignState {
   lessons: string[];
   /** Interlude bosses beaten, by id (docs/campaign.md §17). */
   interludes: string[];
+  /** Items owned and held by nobody (docs/campaign.md §14); a held one is on its hero's `equipment`. */
+  items: string[];
 }
 
 export interface CampaignContent {
@@ -137,7 +139,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [] };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [] };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -242,6 +244,23 @@ export function swapMove(state: CampaignState, rosterId: string, outId: string |
     };
   });
   return { ...state, roster };
+}
+
+/** The first boss clear always drops this: one heal, once a fight, that suits any hero. */
+export const FIRST_ITEM_ID = 'heartLocket';
+
+/** A hero holds one item (docs/campaign.md §14). */
+export const ITEM_SLOTS = 1;
+
+/** Gives a hero an item from the stash, the one it held going back; null takes it off. */
+export function holdItem(state: CampaignState, rosterId: string, itemId: string | null): CampaignState {
+  const entry = state.roster.find((e) => e.rosterId === rosterId);
+  if (!entry || state.expedition || (itemId !== null && !state.items.includes(itemId))) return state;
+  const stash = [...state.items];
+  if (itemId !== null) stash.splice(stash.indexOf(itemId), 1);
+  const items = [...stash, ...entry.equipment];
+  const roster = state.roster.map((e) => (e.rosterId === rosterId ? { ...e, equipment: itemId === null ? [] : [itemId] } : e));
+  return { ...state, roster, items };
 }
 
 export function rankOf(dungeon: Dungeon, rank: number): DungeonRank {
@@ -404,6 +423,8 @@ export interface FloorWon {
   guideLeft: boolean;
   /** This clear found the first eraser. */
   eraser: boolean;
+  /** An item found, now in the stash. */
+  item: string | null;
 }
 
 /** Each foe's own element, Ink paying nothing. */
@@ -439,10 +460,11 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const clearsBefore = grown.clears[key] ?? 0;
     const sigil = bossSigil(dungeon.drops, rank.rank, clearsBefore);
     const eraser = !erasersOnSale(grown) && erasersOnSale({ ...grown, cleared });
-    const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0) });
-    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser };
+    const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : null;
+    const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
+    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item };
   }
-  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false };
+  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null };
 }
 
 /** A Rest heals the party and banks what was found. */

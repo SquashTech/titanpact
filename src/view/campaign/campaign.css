@@ -254,11 +254,51 @@
   color: #3c8f3c;
 }
 
-.cmp-gear-slot {
-  width: 30px;
-  height: 30px;
+/* --- A hero's one item --- */
+
+.cmp-item-slot-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.cmp-item-slot.item-box.empty {
   border: 3px dashed #9aa4ae;
-  border-radius: 8px;
+  border-image: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.cmp-item-slot-name {
+  font-weight: 800;
+  font-size: 15px;
+  color: #233041;
+}
+.cmp-sheet-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px 0;
+}
+.cmp-item-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cmp-item-held,
+.cmp-item-stash {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cmp-item-pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.cmp-item-pick:active {
+  transform: translateY(2px);
+}
+.cmp-item-off {
+  align-self: flex-end;
 }
 
 /* --- The hero sheet --- */

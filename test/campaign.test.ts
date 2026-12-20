@@ -54,6 +54,8 @@ import {
   startExpedition,
   swapMove,
   winFloor,
+  FIRST_ITEM_ID,
+  holdItem,
 } from '../src/run/campaign';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
@@ -399,6 +401,61 @@ test('campaign: the save round-trips, mid-expedition included', () => {
   const { order: _order, ...old } = state;
   const legacy = decodeCampaign(JSON.stringify(old), index, new Set(Object.keys(dungeons)));
   assert.deepStrictEqual(legacy.ok && legacy.state.order, [...DUNGEON_ORDER], 'a save from before the starter chose keeps the Forest first');
+});
+
+test('campaign: the first boss clear drops the first item, and no clear after it does', () => {
+  const clearForest = (from: CampaignState) => {
+    let state = startExpedition(from, content, forest, 1);
+    state = { ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } };
+    const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
+    return winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
+  };
+  const first = clearForest(createCampaign(content, 'cinderKnight', 5));
+  assert.strictEqual(first.item, FIRST_ITEM_ID);
+  assert.deepStrictEqual(first.state.items, [FIRST_ITEM_ID]);
+  const again = clearForest(first.state);
+  assert.strictEqual(again.item, null);
+  assert.deepStrictEqual(again.state.items, [FIRST_ITEM_ID]);
+});
+
+test('campaign: a hero holds one item, the one it held going back to the stash', () => {
+  const base = createCampaign(content, 'rime', 8);
+  const id = base.roster[0].rosterId;
+  const state = { ...base, items: [FIRST_ITEM_ID, 'moonLocket'] };
+  const held = holdItem(state, id, FIRST_ITEM_ID);
+  assert.deepStrictEqual(held.roster[0].equipment, [FIRST_ITEM_ID]);
+  assert.deepStrictEqual(held.items, ['moonLocket']);
+  const swapped = holdItem(held, id, 'moonLocket');
+  assert.deepStrictEqual(swapped.roster[0].equipment, ['moonLocket']);
+  assert.deepStrictEqual(swapped.items, [FIRST_ITEM_ID]);
+  const off = holdItem(swapped, id, null);
+  assert.deepStrictEqual(off.roster[0].equipment, []);
+  assert.deepStrictEqual([...off.items].sort(), [FIRST_ITEM_ID, 'moonLocket'].sort());
+  assert.strictEqual(holdItem(held, id, 'moonLockett'), held, 'an item not in the stash is refused');
+});
+
+test('campaign: a held item goes into the fight with its hero', () => {
+  const base = createCampaign(content, 'cinderKnight', 5);
+  const held = holdItem({ ...base, items: [FIRST_ITEM_ID] }, base.roster[0].rosterId, FIRST_ITEM_ID);
+  const state = startExpedition(held, content, forest, 1);
+  const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
+  const combat = createCombatStateFromEncounters(fight, {});
+  const cinder = Object.values(combat.combatants).find((c) => c.side === 'A' && c.heroId === 'cinderKnight')!;
+  assert.ok(Object.values(cinder.passives).some((p) => p.passiveId === 'rally'), 'the Heart Locket brings Rally');
+});
+
+test('campaign: a save from before items hands the first item to a player who has cleared a boss', () => {
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
+  const ids = new Set(Object.keys(dungeons));
+  const { items: _items, ...fresh } = createCampaign(content, 'rime', 7);
+  const read = (value: object) => {
+    const r = decodeCampaign(JSON.stringify(value), index, ids);
+    assert.ok(r.ok, r.ok ? '' : r.reason);
+    return r.ok ? r.state.items : [];
+  };
+  assert.deepStrictEqual(read(fresh), []);
+  assert.deepStrictEqual(read({ ...fresh, cleared: { forbiddenForest: 1 } }), [FIRST_ITEM_ID]);
+  assert.ok(!decodeCampaign(JSON.stringify({ ...fresh, items: ['nothingAtAll'] }), index, ids).ok);
 });
 
 test('campaign: a known move swaps into the kit in place of the one tapped, or joins a kit with room', () => {

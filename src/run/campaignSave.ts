@@ -1,6 +1,7 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { INTERLUDES, type CampaignState, type Expedition } from './campaign';
+import { FIRST_ITEM_ID, INTERLUDES, type CampaignState, type Expedition } from './campaign';
+import type { RosterEntry } from './state';
 import { DUNGEON_ORDER } from '../data/dungeons';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 
@@ -62,7 +63,16 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     erasers: value.erasers === undefined ? 0 : isInt(value.erasers, 0) ? (value.erasers as number) : reject('erasers is not a count'),
     lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),
     interludes: decodeInterludes(value.interludes, order, cleared),
+    items: decodeItems(value.items, roster, cleared, index),
   };
+}
+
+/** Absent on a file written before items: the first clear's item, if a boss has fallen and nobody holds it. */
+function decodeItems(value: unknown, roster: readonly RosterEntry[], cleared: Record<string, number>, index: SaveContentIndex): string[] {
+  if (value === undefined) return Object.keys(cleared).length > 0 && !roster.some((e) => e.equipment.includes(FIRST_ITEM_ID)) ? [FIRST_ITEM_ID] : [];
+  if (!isStringArray(value)) reject('items is not a list');
+  for (const id of value as string[]) if (!index.equipmentIds.has(id)) reject(`items holds an unknown item ${id}`);
+  return [...(value as string[])];
 }
 
 /** Absent on a file written before the interlude: counted won if the dungeon it guards was already walked. */

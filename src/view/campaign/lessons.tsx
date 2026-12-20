@@ -4,6 +4,7 @@ import { erasersOnSale, isGuided, partyEntries, type CampaignState } from '../..
 import { canPourAny, essenceTypeOf, stepsHeld } from '../../run/essence';
 import { formStatus, formsFor } from '../../run/campaignForms';
 import { moves } from '../../data/moves';
+import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
 
 // A system's first lesson (docs/campaign.md §15): the glove walks one tap at a time, raised the first
@@ -27,6 +28,22 @@ const nameOf = (rosterId: string | undefined, state: CampaignState) => {
 };
 
 const LESSONS: readonly Lesson[] = [
+  {
+    id: 'items',
+    ready: (state) => state.items.length > 0 && state.roster.every((e) => e.equipment.length === 0),
+    steps: (state) => {
+      const entry = partyEntries(state)[0];
+      const name = nameOf(entry?.rosterId, state);
+      const item = equipment[state.items[0]]?.name ?? 'it';
+      return [
+        { point: '.cmp-item-pick', line: `Items work on their own in a fight. Tap the ${item} to give it to ${name}.`, lineAtTop: true },
+        { point: '.cmp-sheet-item .cmp-item-slot', line: 'Each hero holds one item. You can change it here, or just before you set out. Tap the slot.', lineAtTop: true },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Open ${name}'s sheet.` },
+        { point: '.cmp-tab[data-tab="party"]', line: `You found a ${item}! Let me show you how items work.` },
+      ];
+    },
+  },
   {
     id: 'essence',
     ready: (state) => state.roster.every((e) => stepsHeld(e) === 0) && !!pourable(state),

@@ -63,6 +63,7 @@ import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { Shrine } from './Shrine';
+import { ItemSlot } from './ItemSlot';
 import { Coach, CoachLine, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTERLUDE, QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
@@ -88,7 +89,7 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean; item: string | null }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
   | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
@@ -282,7 +283,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft, eraser: won.eraser });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft, eraser: won.eraser, item: won.item });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -312,6 +313,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         met={view.met}
         guideLeft={view.guideLeft}
         eraser={view.eraser}
+        item={view.item}
         guideHeroId={guideEntry(state, content, 0).heroId}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
         onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })}
@@ -382,6 +384,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         state={state}
         dungeon={target}
         rank={view.rank}
+        onChange={setState}
         onBack={() => setView({ kind: 'home', tab: 'expeditions' })}
         onSetOut={() => {
           setState(startExpedition(state, content, target, view.rank));
@@ -848,7 +851,7 @@ function ChallengeIntro({ state, interlude, again, onFight, onBack }: { state: C
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
-function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignState; dungeon: Dungeon; rank: number; onBack: () => void; onSetOut: () => void }) {
+function LockIn({ state, dungeon, rank, onChange, onBack, onSetOut }: { state: CampaignState; dungeon: Dungeon; rank: number; onChange: (next: CampaignState) => void; onBack: () => void; onSetOut: () => void }) {
   const location = locations[dungeon.locationId];
   return (
     <div className="cmp-screen cmp-lockin">
@@ -870,7 +873,7 @@ function LockIn({ state, dungeon, rank, onBack, onSetOut }: { state: CampaignSta
                   <span className="cmp-level">Lv {levelOf(entry)}</span>
                 </span>
               </span>
-              <span className="cmp-gear-slot" aria-label="No item" />
+              <ItemSlot state={state} rosterId={entry.rosterId} onChange={onChange} />
             </div>
           );
         })}

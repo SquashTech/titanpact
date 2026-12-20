@@ -17,6 +17,8 @@ import { entryHp } from '../shared/WoundBar';
 import { xpBarSegments, xpBarTickTimes, xpBarTotalMs } from '../shared/xpBar';
 import { campaignIcon, essenceIcon } from './campaignIcons';
 import { SigilIcon, sigilName } from './SigilIcon';
+import { equipment } from '../../data/equipment';
+import { EquipmentIcon } from '../shared/EquipmentBox';
 
 const TITLE_HOLD_MS = 520;
 const LOOT_STAGGER_MS = 190;
@@ -43,6 +45,8 @@ export interface HaulProps {
   guideLeft: boolean;
   /** The first eraser turned up. */
   eraser: boolean;
+  /** An item found. */
+  item?: string | null;
   guideHeroId: string | null;
   continueLabel: string;
   onContinue: () => void;
@@ -57,7 +61,7 @@ interface HaulRow {
  * A won floor, as a sequence: the strike, the haul popping out, every hero's bar sweeping its XP
  * through each level it lands, then what the fight taught and who it met. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, sigil, essence, met, guideLeft, eraser, guideHeroId, continueLabel, onContinue }: HaulProps) {
+export function CampaignHaul({ state, report, coins, cleared, sigil, essence, met, guideLeft, eraser, item = null, guideHeroId, continueLabel, onContinue }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -102,6 +106,17 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, essence, me
       art: <img className="cmp-haul-loot-art" src={campaignIcon('eraser')} alt="" draggable={false} />,
       label: 'An eraser',
       sub: "Redo a hero's essence",
+    });
+  }
+
+  const found = item ? equipment[item] : null;
+  if (found) {
+    loot.push({
+      key: 'item',
+      color: '#e8657a',
+      art: <EquipmentIcon item={found} className="cmp-haul-loot-art" />,
+      label: found.name,
+      sub: 'An item to hold',
     });
   }
 

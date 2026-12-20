@@ -18,6 +18,7 @@ import { MoveButtonReplica } from '../shared/MoveTile';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
 import { EssencePour } from './EssencePour';
+import { ItemSlot } from './ItemSlot';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { useTabSwipe } from '../shared/useTabSwipe';
 
@@ -70,6 +71,9 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
           stats={<StatColumns baseStats={hero.baseStats} totals={stats} grades={entryGradesFor(hero, entry)} withRegen compact />}
         />
         <span className="cmp-sheet-xp" style={{ '--xp': xpProgress(entry.xp) } as CSSProperties} />
+        <div className="cmp-sheet-item">
+          <ItemSlot state={state} rosterId={rosterId} onChange={onChange} withName />
+        </div>
 
         <div key={tab} ref={pageRef} className={`cmp-sheet-body detail-tab-body${pageClass}`} role="tabpanel" {...swipeHandlers}>
           {tab === 'moves' && (

@@ -674,6 +674,14 @@ the catalog needs no Early/Mid/Late versions of one idea, and **coins raise an i
 the highest rank the player has cleared** — the ceiling stays a reward for clearing, and coins get a
 second sink beside the base's buildings (§10). Monster Sanctuary's +1 to +5 is the precedent.
 
+**The first item is BUILT (2026-12-20, per user direction).** The first boss clear always drops a
+**Heart Locket** (`FIRST_ITEM_ID`: once a fight, under half HP, heal a fifth), the plainest item
+that suits any hero. Items wait in a stash (`CampaignState.items`); a hero holds one in its slot,
+set from the hero sheet or the lock-in (`holdItem`, `ItemSlot.tsx`), the one it held going back.
+Quill's **items** lesson walks Party → the card → Info → the slot → the locket. A save from before
+items that has cleared a boss is handed the locket. Levels, a catalog drop table and the rest of
+this section are still proposed.
+
 **One item a hero**, Pokémon's held item: six decisions at the base, all readable. **A second slot
 is a candidate payoff for mastery**, which lost its trigger with copies (§9).
 
