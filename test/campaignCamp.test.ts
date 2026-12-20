@@ -12,6 +12,7 @@ import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
 import { CAMP_VISITORS } from '../src/data/campVisitors';
+import { doodles } from '../src/data/doodles';
 import { buildContentIndex } from '../src/run/save';
 import { campaignDungeon, campaignHero, candyCap, createCampaign, feedCandy, loseExpedition, startExpedition } from '../src/run/campaign';
 import { GIFT_PAINT, residents, takeGift, welcomeHome } from '../src/run/campaignCamp';
@@ -25,6 +26,7 @@ test('camp: every visitor brings a known gift, and every resident lives in a rea
     assert.ok(['box', 'candy', 'paint', 'eraser'].includes(v.gift), v.id);
     assert.ok(v.home === null || dungeons[v.home], `${v.id} lives nowhere`);
     assert.ok(v.lines.length > 0 && v.idle.length > 0, `${v.id} has nothing to say`);
+    if (v.home) assert.ok(doodles[v.id] && v.hello, `${v.id} is a Doodle that says hello when it moves in`);
   }
 });
 
@@ -46,11 +48,11 @@ test('camp: nobody visits until the party comes home, then one visitor with one 
 
 test('camp: a resident moves in on its chapter\'s first clear and comes first, then nobody visits twice running', () => {
   const base = { ...createCampaign(content, 'cinderKnight', 5), cleared: { forbiddenForest: 1 } };
-  assert.deepStrictEqual(residents(base), ['huntress']);
+  assert.deepStrictEqual(residents(base), ['burrfox']);
   const first = welcomeHome({ ...base, camp: { ...base.camp, homecoming: true } });
-  assert.strictEqual(first.camp.visitor, 'huntress');
+  assert.strictEqual(first.camp.visitor, 'burrfox');
   assert.strictEqual(first.camp.gift?.kind, 'box');
-  if (first.camp.gift?.kind === 'box') assert.ok(Object.keys(first.camp.gift.essence).every((t) => dungeons.forbiddenForest.drops.includes(t as never)), 'a box weighted to her chapter');
+  if (first.camp.gift?.kind === 'box') assert.ok(Object.keys(first.camp.gift.essence).every((t) => dungeons.forbiddenForest.drops.includes(t as never)), 'a box weighted to its chapter');
   let state = first;
   for (let i = 0; i < 12; i++) {
     const last = state.camp.visitor;

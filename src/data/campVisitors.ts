@@ -1,5 +1,6 @@
-// Who comes to the camp between expeditions (docs/campaign.md §8b). A resident moves in once its
-// chapter's Rank I falls; Quill is always about. Each brings one kind of gift, every time.
+// Who comes to the camp between expeditions (docs/campaign.md §8b). A resident is a Doodle that
+// followed the party home once its chapter's Rank I fell; Quill is always about. Each brings one kind
+// of gift, every time. A resident's id is its Doodle line's, which is also its art.
 
 export type GiftKind = 'box' | 'candy' | 'paint' | 'eraser';
 
@@ -27,40 +28,40 @@ export const CAMP_VISITORS: readonly CampVisitorDefinition[] = [
     idle: "I'll be here when you get back.",
   },
   {
-    id: 'huntress',
-    name: 'Hazel',
+    id: 'burrfox',
+    name: 'Burrfox',
     gift: 'box',
     home: 'forbiddenForest',
-    hello: "You cleared the Forest, so I followed you out. Mind if I stay?",
-    lines: ['Found this under a root. It hums when you shake it.', 'The Forest keeps dropping these. Take it before it grows moss.', 'Picked it up on my rounds. Smells like rain.'],
-    idle: 'Quiet tonight. I like it.',
+    hello: "You beat me fair! The Forest is lonely without its Guardian. Can I live here?",
+    lines: ['This got stuck in my fur on the way back. It hums!', 'Found it under a root. Finders keepers, so now it is yours.', 'I sniffed it out all by myself. Open it!'],
+    idle: 'Your fire is nicer than the Forest.',
   },
   {
-    id: 'forgemistress',
-    name: 'Brenna',
+    id: 'boilerpop',
+    name: 'Boilerpop',
     gift: 'candy',
     home: 'moltenFoundry',
-    hello: 'The Foundry went cold the day you won. Your fire looked warmer.',
-    lines: ['Forge-baked. One bite and a hero catches up with the rest.', 'I made too many again. Feed one to whoever is lagging.', 'Still warm. Give it to someone who needs a hand up.'],
-    idle: "Fire's good. Don't let it go out.",
+    hello: 'Nobody stokes me at the Foundry any more. Your fire is warm. I am staying.',
+    lines: ['I baked a candy in my belly! One bite and a hero catches up.', 'Hot from the boiler. Give it to whoever is lagging.', 'Too many candies again. Here, before I pop.'],
+    idle: 'Hiss. That means happy.',
   },
   {
-    id: 'archmage',
-    name: 'Corvin',
+    id: 'staticrab',
+    name: 'Staticrab',
     gift: 'box',
     home: 'stormCoast',
-    hello: 'The tide washed me up at your tent. I shall consider it fate.',
-    lines: ['Salvaged from a wreck. Arcane, mostly. Possibly fish.', 'The storm left this on the shore. I have no use for it.', 'A gift. Do not ask where it came from.'],
-    idle: 'Hm. The stars are crooked tonight.',
+    hello: 'Snip snap! You won the Coast, so I scuttled after you. I live here now.',
+    lines: ['Washed up on the beach. I grabbed it before the gulls did.', 'Salvage! Mostly sparkly. A bit fishy.', 'The storm dropped this. My claws are too small to open it.'],
+    idle: 'Snip. Snap. Zzzt.',
   },
   {
-    id: 'hexwright',
-    name: 'Nyx',
+    id: 'peekaboo',
+    name: 'Peekaboo',
     gift: 'eraser',
     home: 'blightedShrine',
-    hello: 'The Shrine is quieter without me. Your camp is noisier. Good.',
-    lines: ['An eraser. Rub out what you poured, and pour it again.', 'Everyone changes their mind. This makes it cheap.', 'Take it. Mistakes should come off clean.'],
-    idle: 'I can wait.',
+    hello: "Boo! Sorry. You weren't scared of me at the Shrine, so I followed you.",
+    lines: ['Take this eraser away, please. It keeps looking at me.', 'An eraser! Rub out a hero and draw them again. Not me, though.', 'I hid it from the Inkmaster. Use it before he notices.'],
+    idle: '...peekaboo.',
   },
 ];
 

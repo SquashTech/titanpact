@@ -438,9 +438,9 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **A couple of characters between expeditions, never a crowd.** The starter keeps a spot by the fire;
   beside it, at most one visitor a return: a resident or Quill, chosen by what just happened (a chapter
   cleared, a Guardian down, a sigil waiting). Hades' house is the reference: the people are just there.
-- **Residents move in one a chapter cleared**, someone from that chapter's world, each with a spot of
-  their own. The camp's look grows the same way: a trophy from each Guardian beaten. The shelved
-  roguelike's patrons are candidates.
+- **Residents move in one a chapter cleared**, each with a spot of their own. **A resident is one of that
+  chapter's Doodles**, beaten and following the party home (per user direction, same day: the enemy who
+  becomes a friend). The camp's look grows the same way: a trophy from each Guardian beaten.
 - **A visitor brings a gift, at most one a return and only after an expedition**, raised on screen the
   moment the party is home: nothing waits to be collected. **Each resident has one kind of gift**, which
   is how the player learns who they are (show, don't tell). The kinds:
@@ -450,7 +450,7 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
     pushes anyone ahead. The roguelike's Ichor was this aimed-XP verb, retired for Mastery rather than
     for failing. **One level a candy is first-pass, flagged;**
   - a **cosmetic itself**, now and then, from a tailor or painter type;
-  - an **eraser**, from Nyx (the Shrine's resident);
+  - an **eraser**, from Peekaboo (the Shrine's), who is glad to be rid of it;
   - **Paint Drops**, from Quill, who mixes them from the Inkmaster's spills.
 - **Gold never buys a cosmetic.** This reverses §8's coins-for-a-look (`LOOK_PRICE`): cosmetics get
   their own currency, earned free. Converting gold into it later is open; gold straight to a skin is
@@ -458,11 +458,11 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 
 **Built** (`src/data/campVisitors.ts`, `src/run/campaignCamp.ts`, `CampScene.tsx`): the camp painting at
 twice the size with its fire animated (four flame frames, sparks, smoke, a pulsing glow), the starter by
-the fire (a tap makes it hop), and the visitor beside it (a tap is a line). Quill always; Hazel (Forest,
-boxes), Brenna (Foundry, candy), Corvin (Coast, boxes), Nyx (Shrine, erasers). A newcomer comes first,
+the fire (a tap makes it hop), and the visitor beside it (a tap is a line). Quill always; Burrfox (Forest,
+boxes), Boilerpop (Foundry, candy), Staticrab (Coast, boxes), Peekaboo (Shrine, erasers). A newcomer comes first,
 with a hello; otherwise anyone but the last visitor. Candy is fed from a button beside a hero's XP bar.
-Nothing visits during the guided opening, and no lesson starts while a gift is waiting. Resident art is
-the shelved patrons' placeholders, awaiting storybook redraws.
+Nothing visits during the guided opening, and no lesson starts while a gift is waiting. A resident is drawn
+as its Doodle sprite.
 
 **Flagged first-pass values, the designer's to set:** a Palette costs **30** Paint Drops (`PALETTE_PRICE`), a rank's first boss clear pays **15** (`FIRST_CLEAR_PAINT`, per user direction the same day),
 Quill brings **10** (`GIFT_PAINT`), a candy is **one level**, and every homecoming brings a gift, a

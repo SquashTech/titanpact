@@ -11,12 +11,11 @@ import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { campaignIcon } from './campaignIcons';
 import campArt from '../../../art/campaign/camp.png';
 import quill from '../../../art/heroes/apprentice/quill.png';
-import huntress from '../../../art/npc/patron-huntress.png';
-import forgemistress from '../../../art/npc/patron-forgemistress.png';
-import archmage from '../../../art/npc/patron-archmage.png';
-import hexwright from '../../../art/npc/patron-hexwright.png';
 
-const VISITOR_ART: Record<string, string> = { quill, huntress, forgemistress, archmage, hexwright };
+/** Quill's own sprite; a resident is drawn as its Doodle. */
+function VisitorArt({ id, className }: { id: string; className: string }) {
+  return id === 'quill' ? <img className={className} src={quill} alt="" draggable={false} /> : <HeroPortrait heroId={id} className={className} />;
+}
 
 // The fire's flames, in camp.png's own pixels: a column x 57–62, rows y 83–90, four frames.
 const FLAME_X = 57;
@@ -129,7 +128,7 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
             }}
           >
             <span className="cmp-camp-body">
-              <img className="cmp-camp-sprite" src={VISITOR_ART[visitor.id]} alt="" draggable={false} />
+              <VisitorArt id={visitor.id} className="cmp-camp-sprite" />
             </span>
             {said?.who === 'visitor' && (
               <span key={said.n} className="cmp-camp-bubble">
@@ -143,7 +142,7 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
       {visitor && camp.gift && arrived && (
         <div className="cmp-gift-overlay">
           <div className="cmp-gift-card">
-            <img className="cmp-gift-visitor" src={VISITOR_ART[visitor.id]} alt="" draggable={false} />
+            <VisitorArt id={visitor.id} className="cmp-gift-visitor" />
             <span className="cmp-gift-name">{visitor.name}</span>
             <p className="cmp-gift-line">{line}</p>
             <GiftFace gift={camp.gift} />
