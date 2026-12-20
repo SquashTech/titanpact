@@ -167,3 +167,92 @@ export function ItemCard({ item }: { item: EquipmentDefinition }) {
     </span>
   );
 }
+
+/** Every item the account owns, by element, a holder's face on its corner; a tapped item rises as its card, the heroes beneath to give it to. */
+export function ItemsTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
+  const owned: { item: EquipmentDefinition; holder?: RosterEntry }[] = [
+    ...[...new Set(state.items)].map((id) => equipment[id]).filter(Boolean).map((item) => ({ item })),
+    ...state.roster.filter((e) => equipment[e.equipment[0]]).map((e) => ({ item: equipment[e.equipment[0]], holder: e })),
+  ];
+  const elements = TYPES.filter((t) => owned.some(({ item }) => elementOf(item) === t));
+  const [filter, setFilter] = useState<string>('all');
+  const [chosen, setChosen] = useState<string | null>(null);
+  const pick = owned.find(({ item }) => item.id === chosen);
+  const heroes = [...state.party.map((id) => state.roster.find((e) => e.rosterId === id)!), ...state.roster.filter((e) => !state.party.includes(e.rosterId))];
+  const give = (rosterId: string | null) => {
+    playSfx('equip');
+    onChange(rosterId === null ? holdItem(state, pick!.holder!.rosterId, null) : holdItem(state, rosterId, pick!.item.id));
+    setChosen(null);
+  };
+
+  return (
+    <div className="cmp-tab-page cmp-items-page">
+      <h2 className="cmp-title">Items</h2>
+      {elements.length > 1 && (
+        <div className="cmp-item-chips">
+          <button className={`cmp-item-chip is-all${filter === 'all' ? ' is-on' : ''}`} onClick={() => setFilter('all')}>
+            All
+          </button>
+          {elements.map((t) => (
+            <button key={t} className={`cmp-item-chip${filter === t ? ' is-on' : ''}`} aria-label={t} onClick={() => setFilter(t)}>
+              <img src={essenceIcon(t)} alt="" draggable={false} />
+            </button>
+          ))}
+        </div>
+      )}
+      {elements
+        .filter((t) => filter === 'all' || filter === t)
+        .map((t) => (
+          <section key={t} className="cmp-items-group">
+            <h3 className="cmp-items-head">
+              <img src={essenceIcon(t)} alt="" draggable={false} />
+              {t}
+            </h3>
+            <div className="cmp-item-grid">
+              {owned
+                .filter(({ item }) => elementOf(item) === t)
+                .map(({ item, holder }) => (
+                  <button key={item.id} className="cmp-item-tile" data-item={item.id} style={bandOf(item)} aria-label={item.name} onClick={() => setChosen(item.id)}>
+                    <EquipmentIcon item={item} />
+                    {holder && <HeroPortrait heroId={holder.heroId} pathId={formIdFor(holder)} className="cmp-item-holder" />}
+                  </button>
+                ))}
+            </div>
+          </section>
+        ))}
+      {owned.length === 0 && <p className="cmp-line">No items yet.</p>}
+      {pick && (
+        <div className="log-overlay cmp-item-picker-veil" onClick={() => setChosen(null)}>
+          <div className="cmp-item-picker" onClick={(e) => e.stopPropagation()}>
+            <ItemCard item={pick.item} />
+            <h3 className="cmp-items-give-head">Give to</h3>
+            <div className="cmp-items-heroes">
+              {heroes.map((e) => {
+                const theirs = e.equipment[0] ? equipment[e.equipment[0]] : undefined;
+                const holds = e === pick.holder;
+                return (
+                  <button key={e.rosterId} className={`cmp-items-hero${holds ? ' is-holder' : ''}`} data-roster={e.rosterId} disabled={holds} aria-label={rosterHeroes[e.heroId].name} onClick={() => give(e.rosterId)}>
+                    <HeroPortrait heroId={e.heroId} pathId={formIdFor(e)} className="cmp-items-hero-face" />
+                    {theirs && (
+                      <span className="cmp-items-hero-item" style={bandOf(theirs)}>
+                        <EquipmentIcon item={theirs} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {pick.holder && (
+              <button className="cmp-quiet-button cmp-item-off" onClick={() => give(null)}>
+                Take it off {rosterHeroes[pick.holder.heroId].name}
+              </button>
+            )}
+            <button className="cmp-quiet-button" onClick={() => setChosen(null)}>
+              Back
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -2361,3 +2361,83 @@
   align-self: center;
   min-width: 140px;
 }
+
+/* --- The Items tab: every owned item by element, a tapped one raising its card over the heroes to give it to --- */
+
+.cmp-items-page {
+  gap: 10px;
+}
+.cmp-items-page > .cmp-item-chips {
+  align-self: stretch;
+}
+.cmp-items-group {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cmp-items-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #233041;
+}
+.cmp-items-head img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+.cmp-items-page .cmp-item-grid {
+  max-height: none;
+  overflow: visible;
+}
+.cmp-items-give-head {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #233041;
+  text-align: center;
+}
+.cmp-items-heroes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.cmp-items-hero {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: #f3e6c8;
+  box-shadow: 0 3px 0 #233041;
+}
+.cmp-items-hero:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.cmp-items-hero.is-holder {
+  border-color: #e8902a;
+  box-shadow: 0 0 0 2px #e8902a;
+}
+.cmp-items-hero-face {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.cmp-items-hero-item {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #233041;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--item-band) 30%, #fffaf0);
+  font-size: 13px;
+}

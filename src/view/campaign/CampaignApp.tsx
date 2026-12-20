@@ -64,7 +64,7 @@ import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { Shrine } from './Shrine';
-import { HeldMark, ItemCard, ItemSlot } from './ItemSlot';
+import { HeldMark, ItemCard, ItemSlot, ItemsTab } from './ItemSlot';
 import { DungeonTrail } from './DungeonTrail';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
@@ -80,9 +80,13 @@ import './campaign.css';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 
-type Tab = 'party' | 'base' | 'expeditions';
+/** The Items tab stands once the account owns an item. */
+const ownsItem = (state: CampaignState) => state.items.length > 0 || state.roster.some((e) => e.equipment.length > 0);
+
+type Tab = 'party' | 'items' | 'base' | 'expeditions';
 const TABS: readonly { id: Tab; label: string; icon: CampaignIconId }[] = [
   { id: 'party', label: 'Party', icon: 'tabParty' },
+  { id: 'items', label: 'Items', icon: 'tabItems' },
   { id: 'base', label: 'Camp', icon: 'tabCamp' },
   { id: 'expeditions', label: 'Expeditions', icon: 'tabExpeditions' },
 ];
@@ -466,11 +470,12 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     <div className="cmp-screen cmp-home">
       <div className="cmp-page">
         {tab === 'party' && <PartyTab state={state} onChange={setState} />}
+        {tab === 'items' && <ItemsTab state={state} onChange={setState} />}
         {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onBoard={() => setView({ kind: 'board' })} />}
         {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={(interlude) => setView({ kind: 'challenge', interlude, again: false })} />}
       </div>
       <nav className="cmp-tabs">
-        {TABS.map((t) => (
+        {TABS.filter((t) => t.id !== 'items' || ownsItem(state)).map((t) => (
           <button
             key={t.id}
             data-tab={t.id}

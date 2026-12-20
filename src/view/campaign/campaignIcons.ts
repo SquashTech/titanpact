@@ -10,10 +10,11 @@ import eraser from '../../../art/campaign/icons/eraser.png';
 import elite from '../../../art/campaign/icons/elite.png';
 import essenceBox from '../../../art/campaign/icons/essenceBox.png';
 import tabParty from '../../../art/campaign/icons/tabs/party.png';
+import tabItems from '../../../art/campaign/icons/tabs/items.png';
 import tabCamp from '../../../art/campaign/icons/tabs/camp.png';
 import tabExpeditions from '../../../art/campaign/icons/tabs/expeditions.png';
 
-const ICONS = { coins, fight, rest, boss, elite, essenceBox, board, shrine, eraser, tabParty, tabCamp, tabExpeditions } as const;
+const ICONS = { coins, fight, rest, boss, elite, essenceBox, board, shrine, eraser, tabParty, tabItems, tabCamp, tabExpeditions } as const;
 
 export type CampaignIconId = keyof typeof ICONS;
 

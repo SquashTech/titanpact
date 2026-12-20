@@ -728,7 +728,11 @@ the stash has something to give. The picker is a grid of medallions with element
 hero's own element; a tapped one rises as its card with *Give to …*. An Items tab was mocked and held
 back: the picker is raised at the decision, a tab is a screen to remember. **An item another hero holds
 is in the grid too** (same day, per user direction), wearing that hero's face; giving it leaves that hero
-with nothing, and the card says so first.
+with nothing, and the card says so first. **The Party medallion opens that hero's picker** (same day, per user
+direction), and the empty ring shows whenever any item could be given. **The Items tab is built after all**
+(same day, per user direction): a fourth tab, a treasure chest, standing once the account owns an item —
+every item by element with its holder's face, a tapped one raising its card over the heroes' faces to give
+it to, or *Take it off* its holder.
 
 **One item a hero**, Pokémon's held item: six decisions at the base, all readable. **A second slot
 is a candidate payoff for mastery**, which lost its trigger with copies (§9).
