@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import { rosterHeroes, allCombatants } from '../../data/content';
 import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
@@ -22,6 +22,9 @@ import {
   campaignDungeon,
   createCampaign,
   currentFloor,
+  currentStops,
+  openBox,
+  takeItem,
   floorEncounter,
   guideEntry,
   hire,
@@ -32,7 +35,6 @@ import {
   wandererPool,
   loseExpedition,
   partyEntries,
-  rankOf,
   dungeonBefore,
   dungeonOpen,
   rankOpen,
@@ -52,7 +54,6 @@ import { PlateButton } from '../shared/PlateButton';
 import { getTypeColor } from '../combat/typeColors';
 import { TYPES, WHEEL_ELEMENTS } from '../../data/typechart';
 import type { RosterEntry } from '../../run/state';
-import { WoundBar, entryHp } from '../shared/WoundBar';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
@@ -63,7 +64,9 @@ import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { Shrine } from './Shrine';
-import { ItemSlot } from './ItemSlot';
+import { ItemCard, ItemSlot } from './ItemSlot';
+import { DungeonTrail } from './DungeonTrail';
+import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTERLUDE, QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
@@ -101,6 +104,8 @@ type View =
   | { kind: 'board' }
   | { kind: 'hired'; heroId: string; seated: boolean }
   | { kind: 'rested'; banked: number }
+  | { kind: 'opened'; essence: Record<string, number> }
+  | { kind: 'found'; itemId: string }
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number };
 
 const GO = '.cmp-coach-go .plate-cta';
@@ -114,6 +119,8 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
     case 'hired':
     case 'lockIn':
     case 'rested':
+    case 'opened':
+    case 'found':
     case 'floorWon':
     case 'defeat':
       return { point: GO };
@@ -126,7 +133,8 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
     }
     case 'dungeon': {
       const expedition = state.expedition;
-      if (!expedition) return null;
+      // A fork is the player's to choose: the coach lets go of the screen.
+      if (!expedition || currentStops(state).length > 1) return null;
       const floor = currentFloor(state, campaignDungeon(state, expedition.dungeonId));
       if (floor === 'rest') return { point: GO, line: 'Rest here. It heals everyone, and the coins you found are safe from then on.' };
       if (floor === 'boss') return { point: GO, line: 'The Guardian. Hit it with what it is weak to.' };
@@ -393,19 +401,63 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       />
     );
   }
+  if (view.kind === 'opened') {
+    return coached(
+      <div className="cmp-screen cmp-result">
+        <img className="cmp-result-icon cmp-box-pop" src={campaignIcon('essenceBox')} alt="" draggable={false} />
+        <h2 className="cmp-title">Essence Box</h2>
+        <div className="cmp-box-piles">
+          {Object.entries(view.essence).map(([type, n], i) => (
+            <span key={type} className="cmp-box-pile" style={{ '--pile': i } as CSSProperties}>
+              <img src={essenceIcon(type)} alt="" draggable={false} />+{n}
+            </span>
+          ))}
+        </div>
+        <div className="cmp-actions">
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
+        </div>
+      </div>
+    );
+  }
+  if (view.kind === 'found') {
+    const item = equipment[view.itemId];
+    return coached(
+      <div className="cmp-screen cmp-result">
+        <h2 className="cmp-title">You found {item?.name ?? 'an item'}</h2>
+        {item && <ItemCard item={item} />}
+        <p className="cmp-line">Give it to a hero back at camp.</p>
+        <div className="cmp-actions">
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
+        </div>
+      </div>
+    );
+  }
   if (view.kind === 'dungeon' && dungeon && location && state.expedition) {
     return coached(
-      <DungeonFloors
+      <DungeonTrail
+        key={state.expedition.floor}
         state={state}
         dungeon={dungeon}
-        onFight={() => {
-          const fight = floorEncounter(state, content, dungeon, location, enemies);
+        onTake={(stopIndex) => {
+          const stop = currentStops(state)[stopIndex];
+          if (!stop) return;
+          if (stop.kind === 'rest') {
+            const rested = restFloor(state);
+            setState(rested.state);
+            return setView({ kind: 'rested', banked: rested.banked });
+          }
+          if (stop.kind === 'box') {
+            const opened = openBox(state, dungeon, content, stopIndex);
+            setState(opened.state);
+            return setView({ kind: 'opened', essence: opened.essence });
+          }
+          if (stop.kind === 'item') {
+            const taken = takeItem(state, stopIndex);
+            setState(taken.state);
+            return setView(taken.itemId ? { kind: 'found', itemId: taken.itemId } : { kind: 'dungeon' });
+          }
+          const fight = floorEncounter(state, content, dungeon, location, enemies, stopIndex);
           setView({ kind: 'fight', fight: isGuided(state) && state.expedition?.floor === 0 && !fight.boss ? guidedFirstFloor(state, dungeon, fight) : fight });
-        }}
-        onRest={() => {
-          const rested = restFloor(state);
-          setState(rested.state);
-          setView({ kind: 'rested', banked: rested.banked });
         }}
       />
     );
@@ -889,67 +941,8 @@ function LockIn({ state, dungeon, rank, onChange, onBack, onSetOut }: { state: C
   );
 }
 
-const FLOOR_ART = { fight: campaignIcon('fight'), rest: campaignIcon('rest'), boss: campaignIcon('boss') } as const;
-
-function PlateIcon({ kind }: { kind: keyof typeof FLOOR_ART }) {
-  return <img className="cmp-plate-icon" src={FLOOR_ART[kind]} alt="" draggable={false} />;
-}
-
-function DungeonFloors({ state, dungeon, onFight, onRest }: { state: CampaignState; dungeon: Dungeon; onFight: () => void; onRest: () => void }) {
-  const expedition = state.expedition!;
-  const location = locations[dungeon.locationId];
-  const floor = currentFloor(state, dungeon);
-  const floors = useMemo(() => dungeon.floors.map((kind, i) => ({ kind, i })).reverse(), [dungeon]);
-  return (
-    <div className="cmp-screen cmp-dungeon" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
-      <h2 className="cmp-title">
-        {location.name} · Rank {ROMAN[rankOf(dungeon, expedition.rank).rank]}
-      </h2>
-      <ol className="cmp-floors">
-        {floors.map(({ kind, i }) => (
-          <li key={i} className={`cmp-floor${i === expedition.floor ? ' is-here' : i < expedition.floor ? ' is-past' : ''}${expedition.wanderer?.floor === i ? ' is-wanderer' : ''}`}>
-            {expedition.wanderer?.floor === i ? <HeroPortrait heroId={expedition.wanderer.heroId} className="cmp-floor-hero" /> : <img src={FLOOR_ART[kind]} alt={kind} draggable={false} />}
-          </li>
-        ))}
-      </ol>
-      <div className="cmp-party-strip">
-        {partyEntries(state).map((entry) => {
-          const hero = rosterHeroes[entry.heroId];
-          const { hp, maxHp } = entryHp(hero, entry, []);
-          return (
-            <div key={entry.rosterId} className={`cmp-strip-hero${entry.down ? ' is-down' : ''}`}>
-              <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-strip-portrait" />
-              <WoundBar hp={hp} maxHp={maxHp} />
-            </div>
-          );
-        })}
-        {isGuided(state) && (
-          <div className="cmp-strip-hero is-guide">
-            <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-strip-portrait" />
-          </div>
-        )}
-      </div>
-      {expedition.unsecuredCoins > 0 && (
-        <div className="cmp-coins is-carried">
-          <img src={campaignIcon('coins')} alt="" draggable={false} />
-          {expedition.unsecuredCoins}
-        </div>
-      )}
-      <div className="cmp-actions">
-        {floor === 'rest' ? (
-          <PlateButton className="cmp-coach-go" onClick={onRest}>
-            <PlateIcon kind="rest" />
-            Rest
-          </PlateButton>
-        ) : (
-          <PlateButton className="cmp-coach-go" onClick={onFight}>
-            <PlateIcon kind={floor === 'boss' ? 'boss' : 'fight'} />
-            {floor === 'boss' ? 'Face the Guardian' : 'Fight'}
-          </PlateButton>
-        )}
-      </div>
-    </div>
-  );
+function PlateIcon({ kind }: { kind: 'fight' | 'rest' | 'boss' }) {
+  return <img className="cmp-plate-icon" src={campaignIcon(kind)} alt="" draggable={false} />;
 }
 
 /** The Rival beside a lone starter, on the lock-in: it goes too, and it earns nothing. */

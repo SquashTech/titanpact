@@ -6,7 +6,7 @@ import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
 import type { LocationDefinition } from '../data/locations';
 import { DUNGEON_ORDER, DUNGEON_SLOTS, dungeons, type Dungeon, type DungeonDefinition, type DungeonRank, type FloorKind } from '../data/dungeons';
-import { typeChart } from '../data/typechart';
+import { typeChart, WHEEL_ELEMENTS } from '../data/typechart';
 import { resolveTypeMult } from '../engine/damage/typeMult';
 import { createRosterEntry, createRunState, type RosterEntry } from './state';
 import { gapScaledXp, grantXp, levelOf, xpForLevel } from './growth';
@@ -23,6 +23,9 @@ import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type
 import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices } from '../data/apprentice';
 import { addSigil, bossSigil, type Sigil } from './campaignForms';
+import { ITEM_CATALOG } from '../data/itemCatalog';
+import { ELITE_AFFIXES } from '../data/eliteAffixes';
+import { dressElite } from './eliteAffixes';
 
 export const PARTY_SIZE = 6;
 export const STARTING_LEVEL = 5;
@@ -50,6 +53,28 @@ export const TUTORIAL_COINS = HIRE_PRICE;
 export const XP_PER_ENEMY_LEVEL = 4;
 export const BOSS_XP_MULTIPLIER = 2;
 
+/** What stands at one place on a floor (docs/campaign.md §7a). */
+export type StopKind = 'fight' | 'elite' | 'wanderer' | 'box' | 'item' | 'rest' | 'boss';
+
+export interface Stop {
+  kind: StopKind;
+  /** The wanderer standing here. */
+  heroId?: string;
+  /** The item lying here. */
+  itemId?: string;
+  /** The Elite's affix. */
+  affixId?: string;
+}
+
+/** An Elite stands this many levels over the floor and pays this many times its coins and essence. */
+export const ELITE_LEVEL_BONUS = 2;
+export const ELITE_REWARD = 2;
+/** Once any boss has fallen, the odds a fork's treat is an item rather than an Essence Box. */
+export const ITEM_CHANCE = 1 / 3;
+/** An Essence Box opens into this many piles, each worth this many foes of the rank's essence. */
+export const BOX_PILES = 3;
+export const BOX_PILE_FOES: readonly number[] = [2, 3, 4];
+
 export interface Expedition {
   dungeonId: string;
   rank: number;
@@ -57,8 +82,10 @@ export interface Expedition {
   /** Coins found since the last Rest: lost with the fight that ends the expedition. */
   unsecuredCoins: number;
   seed: number;
-  /** The hero waiting on one fight floor, drawn when the expedition sets out. */
-  wanderer: { floor: number; heroId: string } | null;
+  /** The stops on each floor, drawn when the expedition sets out; a floor of two is a fork. */
+  stops: Stop[][];
+  /** The stop taken on each floor passed. */
+  taken: number[];
 }
 
 export interface CampaignState {
@@ -209,18 +236,49 @@ export function wandererPool(state: CampaignState, dungeon: DungeonDefinition, h
     .map((h) => h.id);
 }
 
-function drawWanderer(state: CampaignState, dungeon: Dungeon, heroes: Record<string, HeroDefinition>, seed: number): Expedition['wanderer'] {
-  const random = seeded(seed);
+function drawWanderer(state: CampaignState, dungeon: Dungeon, heroes: Record<string, HeroDefinition>, random: () => number): string | null {
   const uncleared = (state.cleared[dungeon.id] ?? 0) === 0;
   if (!uncleared && random() >= WANDERER_CHANCE) return null;
   const pool = wandererPool(state, dungeon, heroes);
   const weight = (id: string) => (RARE_ELEMENTS.includes(heroes[id].types[0]) ? RARE_WEIGHT : 1);
   let roll = random() * pool.reduce((sum, id) => sum + weight(id), 0);
-  const heroId = pool.find((id) => (roll -= weight(id)) < 0) ?? pool[pool.length - 1];
-  // Never the opening floor: the first fight is the party's own.
-  const floors = dungeon.floors.map((kind, i) => (kind === 'fight' && i > 0 ? i : -1)).filter((i) => i >= 0);
-  if (!heroId || floors.length === 0) return null;
-  return { floor: floors[Math.floor(random() * floors.length)], heroId };
+  return pool.find((id) => (roll -= weight(id)) < 0) ?? pool[pool.length - 1] ?? null;
+}
+
+/** Early items of the dungeon's elements that the player holds nowhere yet; never the first clear's. */
+export function itemPool(state: CampaignState, dungeon: DungeonDefinition): string[] {
+  const owned = new Set([...state.items, ...state.roster.flatMap((e) => e.equipment), FIRST_ITEM_ID]);
+  return ITEM_CATALOG.filter((item) => item.tier === 'early' && !!item.requiresType && dungeon.drops.includes(item.requiresType) && !owned.has(item.id)).map((item) => item.id);
+}
+
+/**
+ * The walk's stops. The spine's opening fight, Rest and boss stand alone. Of the three later fight
+ * floors one is a fork of a treat (a box or an item) against the wanderer, or against a fight when
+ * none wanders; one an Elite beside a fight; one a plain fight. Every walk keeps three fights.
+ */
+export function drawStops(state: CampaignState, dungeon: Dungeon, heroes: Record<string, HeroDefinition>, seed: number): Stop[][] {
+  const random = seeded(seed);
+  const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)];
+  const wanderer = drawWanderer(state, dungeon, heroes, random);
+  const items = Object.keys(state.cleared).length > 0 ? itemPool(state, dungeon) : [];
+  const treat: Stop = items.length > 0 && random() < ITEM_CHANCE ? { kind: 'item', itemId: pick(items) } : { kind: 'box' };
+  const forks = dungeon.floors.map((kind, i) => (kind === 'fight' && i > 0 ? i : -1)).filter((i) => i >= 0);
+  for (let i = forks.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [forks[i], forks[j]] = [forks[j], forks[i]];
+  }
+  const [treatFloor, eliteFloor] = forks;
+  return dungeon.floors.map((kind, i): Stop[] => {
+    if (kind !== 'fight') return [{ kind }];
+    if (i === treatFloor) return [wanderer ? { kind: 'wanderer', heroId: wanderer } : { kind: 'fight' }, treat];
+    if (i === eliteFloor) return [{ kind: 'fight' }, { kind: 'elite', affixId: pick(ELITE_AFFIXES).id }];
+    return [{ kind: 'fight' }];
+  });
+}
+
+/** One stop a floor, the spine as it stands: what a walk saved before forks resumes on. */
+export function spineStops(floors: readonly FloorKind[], wanderer: { floor: number; heroId: string } | null): Stop[][] {
+  return floors.map((kind, i) => [wanderer?.floor === i ? { kind: 'wanderer', heroId: wanderer.heroId } : { kind }]);
 }
 
 export function setParty(state: CampaignState, rosterIds: readonly string[]): CampaignState {
@@ -298,13 +356,24 @@ export function startExpedition(state: CampaignState, content: CampaignContent, 
   return {
     ...state,
     roster,
-    expedition: { dungeonId: dungeon.id, rank, floor: 0, unsecuredCoins: 0, seed, wanderer: drawWanderer(state, dungeon, content.heroes, seed + 17) },
+    expedition: { dungeonId: dungeon.id, rank, floor: 0, unsecuredCoins: 0, seed, stops: drawStops(state, dungeon, content.heroes, seed + 17), taken: [] },
     expeditions: state.expeditions + 1,
   };
 }
 
 export function currentFloor(state: CampaignState, dungeon: Dungeon): FloorKind | null {
   return state.expedition ? dungeon.floors[state.expedition.floor] ?? null : null;
+}
+
+/** The stops on the floor the party stands at. */
+export function currentStops(state: CampaignState): Stop[] {
+  const expedition = state.expedition;
+  return expedition ? expedition.stops[expedition.floor] ?? [] : [];
+}
+
+/** Up a floor, the stop taken recorded. */
+function advance(expedition: Expedition, stopIndex: number, coins: number): Expedition {
+  return { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins, taken: [...expedition.taken, stopIndex] };
 }
 
 /** How many fight floors stand before `floor`: the index into the rank's levels. */
@@ -316,6 +385,8 @@ export interface FloorEncounter {
   player: Encounter;
   ai: Encounter;
   boss: boolean;
+  /** The stop fought, by its place on the floor. */
+  stopIndex?: number;
 }
 
 /** The level of a fight floor. */
@@ -330,29 +401,32 @@ export function guideEntry(state: CampaignState, content: CampaignContent, seed:
   return growTo(createRosterEntry(APPRENTICE_ROSTER_ID, build.heroId, build.moveIds), apprentices[build.heroId], levelOf(starter), createRng(seed)).entry;
 }
 
-/** The fight on the expedition's current floor: the party (and the guide) against Doodles, a wanderer beside one, or the boss. */
+/** The fight at a stop on the expedition's current floor: the party (and the guide) against Doodles, an Elite, a wanderer beside one, or the boss. */
 export function floorEncounter(
   state: CampaignState,
   content: CampaignContent,
   dungeon: Dungeon,
   location: LocationDefinition,
-  enemies: HeroLookup
+  enemies: HeroLookup,
+  stopIndex = 0
 ): FloorEncounter {
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
-  const floor = dungeon.floors[expedition.floor];
-  const seed = expedition.seed * 31 + expedition.floor;
+  const stop = expedition.stops[expedition.floor]?.[stopIndex] ?? { kind: dungeon.floors[expedition.floor] };
+  // The fork's first stop keeps the floor's old seed, so a plain fight draws what it always drew.
+  const seed = expedition.seed * 31 + expedition.floor + stopIndex * 7;
   const guided = isGuided(state);
   const party = guided ? [...partyEntries(state), guideEntry(state, content, seed + 3)] : partyEntries(state);
   const playerRun = { ...createRunState(), roster: party };
   const player: Encounter = { run: playerRun, squad: openingSquad(party) };
-  if (floor === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided, dungeon.bossKits[rank.rank]), boss: true };
-  const level = floorLevel(dungeon, rank, expedition.floor);
+  if (stop.kind === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided, dungeon.bossKits[rank.rank]), boss: true, stopIndex };
+  const level = floorLevel(dungeon, rank, expedition.floor) + (stop.kind === 'elite' ? ELITE_LEVEL_BONUS : 0);
   const ai = hallwayEncounter(location, rank.act, seed, 1, { level, mastery: 0 });
-  if (expedition.wanderer?.floor !== expedition.floor) return { player, ai, boss: false };
-  const wanderer = campaignHero(content, expedition.wanderer.heroId, WANDERER_ROSTER_ID, level, seeded(seed + 5));
+  if (stop.kind === 'elite') return { player, ai: dressElite(ai, { affixIds: stop.affixId ? [stop.affixId] : [], fieldEffectId: '' }, enemies), boss: false, stopIndex };
+  if (stop.kind !== 'wanderer' || !stop.heroId) return { player, ai, boss: false, stopIndex };
+  const wanderer = campaignHero(content, stop.heroId, WANDERER_ROSTER_ID, level, seeded(seed + 5));
   const roster = [wanderer, ...ai.run.roster.slice(0, 1)];
-  return { player, ai: { run: { ...ai.run, roster }, squad: { activeIds: [roster[0].rosterId, roster[1]?.rosterId ?? null], benchIds: [] } }, boss: false };
+  return { player, ai: { run: { ...ai.run, roster }, squad: { activeIds: [roster[0].rosterId, roster[1]?.rosterId ?? null], benchIds: [] } }, boss: false, stopIndex };
 }
 
 function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withRival: boolean, kit?: readonly string[]): Encounter {
@@ -448,11 +522,14 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const rank = rankOf(dungeon, expedition.rank);
   const wounded = recordWounds({ ...createRunState(), roster: state.roster }, combat, 'A', heroes).roster;
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
-  const met = expedition.wanderer?.floor === expedition.floor && !fight.boss ? expedition.wanderer.heroId : null;
+  const stopIndex = fight.stopIndex ?? 0;
+  const stop = expedition.stops[expedition.floor]?.[stopIndex];
+  const met = stop?.kind === 'wanderer' && stop.heroId && !fight.boss ? stop.heroId : null;
   const meeting = met ? { ...state.met, [met]: floorLevel(dungeon, rank, expedition.floor) } : state.met;
-  const essence = foeEssence(fight, heroes, fight.boss ? rank.bossEssencePerFoe : rank.essencePerFoe);
+  const reward = stop?.kind === 'elite' ? ELITE_REWARD : 1;
+  const essence = foeEssence(fight, heroes, (fight.boss ? rank.bossEssencePerFoe : rank.essencePerFoe) * reward);
   const { state: grown, report } = awardXp({ ...state, roster: wounded, met: meeting, essence: addCounts(state.essence, essence) }, content, levels, fight.boss, expedition.seed + expedition.floor * 101);
-  const coins = fight.boss ? rank.bossCoins : rank.coinsPerFight;
+  const coins = fight.boss ? rank.bossCoins : rank.coinsPerFight * reward;
   if (fight.boss) {
     const banked = grown.coins + expedition.unsecuredCoins + coins;
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
@@ -464,7 +541,7 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
     return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item };
   }
-  return { state: { ...grown, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins } }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null };
+  return { state: { ...grown, expedition: advance(expedition, stopIndex, coins) }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null };
 }
 
 /** A Rest heals the party and banks what was found. */
@@ -472,9 +549,37 @@ export function restFloor(state: CampaignState): { state: CampaignState; banked:
   const expedition = state.expedition!;
   const roster = mendRoster({ ...createRunState(), roster: state.roster }).roster;
   return {
-    state: { ...state, roster, coins: state.coins + expedition.unsecuredCoins, expedition: { ...expedition, floor: expedition.floor + 1, unsecuredCoins: 0 } },
+    state: { ...state, roster, coins: state.coins + expedition.unsecuredCoins, expedition: { ...advance(expedition, 0, 0), unsecuredCoins: 0 } },
     banked: expedition.unsecuredCoins,
   };
+}
+
+/** The piles an Essence Box at this stop holds: the first of a party hero's element, the rest off the wheel; seeded, so the box opens to what it always held. */
+export function boxPiles(state: CampaignState, dungeon: Dungeon, content: CampaignContent, stopIndex: number): Record<string, number> {
+  const expedition = state.expedition!;
+  const rank = rankOf(dungeon, expedition.rank);
+  const random = seeded(expedition.seed * 31 + expedition.floor * 13 + stopIndex);
+  const own = [...new Set(partyEntries(state).map((e) => content.heroes[e.heroId].types[0]))].filter((t) => (WHEEL_ELEMENTS as readonly TypeId[]).includes(t));
+  const piles: Record<string, number> = {};
+  for (let i = 0; i < BOX_PILES; i++) {
+    const from: readonly TypeId[] = i === 0 && own.length > 0 ? own : WHEEL_ELEMENTS;
+    const element = from[Math.floor(random() * from.length)];
+    piles[element] = (piles[element] ?? 0) + rank.essencePerFoe * BOX_PILE_FOES[Math.floor(random() * BOX_PILE_FOES.length)];
+  }
+  return piles;
+}
+
+/** An Essence Box opened: its piles banked at once, and the party goes on up. */
+export function openBox(state: CampaignState, dungeon: Dungeon, content: CampaignContent, stopIndex: number): { state: CampaignState; essence: Record<string, number> } {
+  const essence = boxPiles(state, dungeon, content, stopIndex);
+  return { state: { ...state, essence: addCounts(state.essence, essence), expedition: advance(state.expedition!, stopIndex, 0) }, essence };
+}
+
+/** An item picked up: into the stash, and the party goes on up. */
+export function takeItem(state: CampaignState, stopIndex: number): { state: CampaignState; itemId: string | null } {
+  const expedition = state.expedition!;
+  const itemId = expedition.stops[expedition.floor]?.[stopIndex]?.itemId ?? null;
+  return { state: { ...state, items: itemId ? [...state.items, itemId] : state.items, expedition: advance(expedition, stopIndex, 0) }, itemId };
 }
 
 export interface Defeat {

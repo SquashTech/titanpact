@@ -280,6 +280,41 @@ the node that heals and banks loot (§10), and the Guardian and the Rival as the
 - How long a dungeon run is. About 10 minutes is the working figure in §9's farming estimate.
 - Where the Rival appears: a dungeon's boss, an ambush partway in, campaign beats between dungeons.
 
+### 7a. The trail (BUILT 2026-12-20, per user direction)
+
+**The walk is a trail up the Location's painting** (Mario World's overworld): every floor is drawn
+at once, from the opening fight at the foot to the Guardian standing at the top, joined by a dotted
+path; the walked path turns solid and a passed fork's other side fades. **A tapped stop shows what it
+holds on a card** under the trail (the roguelike map's preview): the foes, the coins and essence they
+pay, a box's piles, an item's face. Any stop ahead can be read; only the next floor's has a button.
+Mocks: `art/concepts/expedition-look/` (A with B's card was the pick).
+
+**Floors fork.** The spine stays fight, fight, Rest, fight, fight, boss, so levels and the Rest hold.
+Of the three later fight floors (`drawStops`, seeded per walk):
+- one forks **a treat against the wanderer**, or against a fight when none wanders;
+- one forks **an Elite beside a fight**: two levels up, one affix, double coins and essence;
+- one is a plain fight.
+
+So **every path keeps three fights before the boss**, and the guided first walk's coach lets go of a fork.
+
+**Recruits are meet-or-pass** (per user direction): a wanderer is one side of a fork, never forced, so
+meeting a hero costs the treat beside it. The first dungeon still always holds one; the Recruit Board's
+regulars keep a second hire certain either way.
+
+**The treats:**
+- **The Essence Box** (§15's idea, placed here): no fight, three piles, each 2–4 foes' worth of
+  the rank's essence; the first pile is of a party hero's element (the starter dry spell), the rest
+  off the wheel. The card shows the piles exactly; the box opens to what it showed.
+- **An item**, a third of the time once any boss has fallen: an Early item of the dungeon's elements
+  held nowhere yet (`itemPool`), into the stash.
+
+**First-pass figures, flagged for the designer:** `ELITE_LEVEL_BONUS` 2, `ELITE_REWARD` ×2,
+`ITEM_CHANCE` ⅓, `BOX_PILES` 3 of 2–4 foes. Item levels (§14) are still proposed, so an item drops
+as it stands.
+
+**Not built:** the **Event** stop (the roguelike's event engine runs on `RunState` and needs porting).
+A walk saved before forks resumes on its old line, the wanderer where it stood.
+
 ## 8. Home base and expeditions
 
 **Decided (2026-12-16):** **a home base** where the player sets the party, movesets and
@@ -802,8 +837,8 @@ so a build is two stats raised and the rest left bare. Mock: `art/concepts/campa
   (§14), leaving coins to build the camp.
 - **The Essence Box** (2026-12-18, per user direction, filed as an idea): a reward that pops open
   into a few piles of different elements, of different sizes, a burst moment of its own. It also
-  eases the starter dry spell below. Open: where it drops (a boss, a rare floor, a first clear),
-  how many piles, and whether the elements are random or weighted toward the party's.
+  eases the starter dry spell below. **Placed 2026-12-20 (§7a):** a treat on a fork, three piles, the
+  first of a party element.
 
 **Open:**
 - The size of the cap, what a step of a stat costs, and whether the cap is per stat, per hero or both.

@@ -56,6 +56,16 @@ import {
   winFloor,
   FIRST_ITEM_ID,
   holdItem,
+  ELITE_LEVEL_BONUS,
+  ELITE_REWARD,
+  BOX_PILES,
+  boxPiles,
+  openBox,
+  itemPool,
+  takeItem,
+  partyEntries,
+  type Expedition,
+  type Stop,
 } from '../src/run/campaign';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
@@ -161,12 +171,12 @@ test('campaign: the guide fights beside the starter in the element that beats it
 
 test('campaign: an uncleared dungeon always holds a wanderer of its elements; beating it puts it on the board', () => {
   let state = startExpedition(createCampaign(content, 'cinderKnight', 11), content, forest, 1);
-  const wanderer = state.expedition!.wanderer!;
+  const wanderer = wandererOf(state.expedition!)!;
   assert.ok(wanderer && wanderer.floor > 0 && forest.floors[wanderer.floor] === 'fight');
   assert.ok(forest.drops.includes(heroes[wanderer.heroId].types[0]));
   assert.ok(!STARTER_IDS.includes(wanderer.heroId));
   state = { ...state, expedition: { ...state.expedition!, floor: wanderer.floor } };
-  const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
+  const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies, wanderer.stopIndex);
   assert.strictEqual(fight.ai.run.roster[0].heroId, wanderer.heroId);
   assert.strictEqual(fight.ai.squad.activeIds[0], WANDERER_ROSTER_ID);
   const won = winFloor(state, content, forest, fight, createCombatStateFromEncounters(fight, {}), allCombatants);
@@ -192,7 +202,7 @@ test('campaign: every foe beaten leaves essence of its own element, banked at on
 });
 
 test('campaign: two campaigns meet different wanderers on their first walk', () => {
-  const first = new Set(Array.from({ length: 20 }, (_, i) => startExpedition(createCampaign(content, 'cinderKnight', 100 + i), content, forest, 1).expedition!.wanderer!.heroId));
+  const first = new Set(Array.from({ length: 20 }, (_, i) => wandererOf(startExpedition(createCampaign(content, 'cinderKnight', 100 + i), content, forest, 1).expedition!)!.heroId));
   assert.ok(first.size > 5, `${first.size} different of 20`);
 });
 
@@ -202,12 +212,93 @@ test('campaign: a cleared dungeon holds a wanderer on some walks, never a hero a
   let found = 0;
   for (let walk = 0; walk < 40; walk++) {
     const state = startExpedition({ ...held, expeditions: walk }, content, forest, 1);
-    const w = state.expedition!.wanderer;
+    const w = wandererOf(state.expedition!);
     if (!w) continue;
     found++;
     assert.ok(!state.roster.some((e) => e.heroId === w.heroId));
   }
   assert.ok(found > 5 && found < 35, `${found} of 40`);
+});
+
+/** Where the walk's wanderer stands, if one does. */
+function wandererOf(expedition: Expedition): { floor: number; stopIndex: number; heroId: string } | null {
+  for (const [floor, stops] of expedition.stops.entries()) {
+    const stopIndex = stops.findIndex((s) => s.kind === 'wanderer');
+    if (stopIndex >= 0) return { floor, stopIndex, heroId: stops[stopIndex].heroId! };
+  }
+  return null;
+}
+
+test('campaign: a walk forks, keeps three fights whatever is picked, and never makes the wanderer the only way on', () => {
+  for (let seed = 0; seed < 40; seed++) {
+    const cleared: Record<string, number> = seed % 2 === 0 ? {} : { forbiddenForest: 1 };
+    const state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 300 + seed)), cleared }, content, forest, 1);
+    const stops = state.expedition!.stops;
+    assert.strictEqual(stops.length, forest.floors.length);
+    stops.forEach((floor, i) => assert.strictEqual(floor.length === 1 ? floor[0].kind : 'fork', i === 0 || forest.floors[i] !== 'fight' ? forest.floors[i] : floor.length === 1 ? 'fight' : 'fork'));
+    const fights = (floor: Stop[]) => floor.every((s) => s.kind === 'fight' || s.kind === 'elite' || s.kind === 'wanderer');
+    assert.ok(stops.filter((floor) => fights(floor)).length >= 3, 'three fights before the boss on any path');
+    for (const floor of stops) if (floor.some((s) => s.kind === 'wanderer')) assert.strictEqual(floor.length, 2, 'the wanderer is one side of a fork');
+    assert.ok(stops.flat().some((s) => s.kind === 'elite'));
+    assert.ok(stops.flat().some((s) => s.kind === 'box' || s.kind === 'item'));
+  }
+});
+
+test('campaign: an Elite stands two levels up with an affix and pays double', () => {
+  let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 21)), content, forest, 1);
+  const floor = state.expedition!.stops.findIndex((f) => f.some((s) => s.kind === 'elite'));
+  const stopIndex = state.expedition!.stops[floor].findIndex((s) => s.kind === 'elite');
+  state = { ...state, expedition: { ...state.expedition!, floor } };
+  const plain = floorEncounter(state, content, forest, locations.forbiddenForest, enemies, 1 - stopIndex);
+  const elite = floorEncounter(state, content, forest, locations.forbiddenForest, enemies, stopIndex);
+  assert.strictEqual(levelOf(elite.ai.run.roster[0]), floorLevel(forest, forest.ranks[0], floor) + ELITE_LEVEL_BONUS);
+  assert.ok(elite.ai.run.roster.every((e) => e.bonusPassiveGrants.length > 0), 'every foe wears the affix');
+  const won = winFloor(state, content, forest, elite, createCombatStateFromEncounters(elite, {}), allCombatants);
+  assert.strictEqual(won.coins, forest.ranks[0].coinsPerFight * ELITE_REWARD);
+  assert.deepStrictEqual(won.state.expedition!.taken[won.state.expedition!.taken.length - 1], stopIndex);
+  assert.strictEqual(won.state.expedition!.floor, floor + 1);
+  assert.ok(plain.ai.run.roster.every((e) => e.bonusPassiveGrants.length === 0));
+});
+
+test('campaign: an Essence Box opens into its piles, one of a party element, and the walk goes on', () => {
+  for (let seed = 0; seed < 20; seed++) {
+    let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 500 + seed)), content, forest, 1);
+    const floor = state.expedition!.stops.findIndex((f) => f.some((s) => s.kind === 'box'));
+    if (floor < 0) continue;
+    const stopIndex = state.expedition!.stops[floor].findIndex((s) => s.kind === 'box');
+    state = { ...state, expedition: { ...state.expedition!, floor } };
+    const shown = boxPiles(state, forest, content, stopIndex);
+    const opened = openBox(state, forest, content, stopIndex);
+    assert.deepStrictEqual(opened.essence, shown, 'it opens to what it showed');
+    const total = Object.values(opened.essence).reduce((a, b) => a + b, 0);
+    assert.ok(total >= BOX_PILES * 2 * forest.ranks[0].essencePerFoe && total <= BOX_PILES * 4 * forest.ranks[0].essencePerFoe);
+    const party = partyEntries(state).map((e) => heroes[e.heroId].types[0]);
+    assert.ok(Object.keys(opened.essence).some((t) => party.includes(t as never)));
+    assert.strictEqual(opened.state.expedition!.floor, floor + 1);
+    for (const [t, n] of Object.entries(opened.essence)) assert.strictEqual(opened.state.essence[t], n);
+  }
+});
+
+test('campaign: items lie on the road only once a boss has fallen, never one already owned, and go to the stash', () => {
+  const fresh = withSecond(createCampaign(content, 'cinderKnight', 40));
+  for (let walk = 0; walk < 30; walk++) assert.ok(!startExpedition({ ...fresh, expeditions: walk }, content, forest, 1).expedition!.stops.flat().some((s) => s.kind === 'item'));
+  const later = { ...fresh, cleared: { forbiddenForest: 1 }, items: [FIRST_ITEM_ID] };
+  let found = 0;
+  for (let walk = 0; walk < 60; walk++) {
+    let state = startExpedition({ ...later, expeditions: walk }, content, forest, 1);
+    const floor = state.expedition!.stops.findIndex((f) => f.some((s) => s.kind === 'item'));
+    if (floor < 0) continue;
+    found++;
+    const stopIndex = state.expedition!.stops[floor].findIndex((s) => s.kind === 'item');
+    const itemId = state.expedition!.stops[floor][stopIndex].itemId!;
+    assert.ok(itemPool(later, forest).includes(itemId));
+    state = { ...state, expedition: { ...state.expedition!, floor } };
+    const taken = takeItem(state, stopIndex);
+    assert.strictEqual(taken.itemId, itemId);
+    assert.deepStrictEqual(taken.state.items, [FIRST_ITEM_ID, itemId]);
+    assert.ok(!itemPool(taken.state, forest).includes(itemId));
+  }
+  assert.ok(found > 5 && found < 50, `${found} of 60`);
 });
 
 test('campaign: a hire costs the board price, which climbs, and joins at the level met', () => {
@@ -407,6 +498,13 @@ test('campaign: the save round-trips, mid-expedition included', () => {
   const { order: _order, ...old } = state;
   const legacy = decodeCampaign(JSON.stringify(old), index, new Set(Object.keys(dungeons)));
   assert.deepStrictEqual(legacy.ok && legacy.state.order, [...DUNGEON_ORDER], 'a save from before the starter chose keeps the Forest first');
+  const walking = startExpedition(createCampaign(content, 'cinderKnight', 7), content, forest, 1);
+  const { stops: _stops, taken: _taken, ...unforked } = walking.expedition!;
+  const line = decodeCampaign(JSON.stringify({ ...walking, expedition: { ...unforked, floor: 2, wanderer: { floor: 3, heroId: 'kettle' } } }), index, new Set(Object.keys(dungeons)));
+  assert.ok(line.ok, line.ok ? '' : line.reason);
+  const walk = line.ok ? line.state.expedition! : null;
+  assert.deepStrictEqual(walk?.stops.map((f) => f.map((s) => s.kind)), forest.floors.map((kind, i) => [i === 3 ? 'wanderer' : kind]), 'a walk from before forks resumes on its old line');
+  assert.deepStrictEqual(walk?.taken, [0, 0]);
 });
 
 test('campaign: the first boss clear drops the first item, and no clear after it does', () => {

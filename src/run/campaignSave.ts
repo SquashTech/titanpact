@@ -1,8 +1,8 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { FIRST_ITEM_ID, INTERLUDES, type CampaignState, type Expedition } from './campaign';
+import { FIRST_ITEM_ID, INTERLUDES, spineStops, type CampaignState, type Expedition, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
-import { DUNGEON_ORDER } from '../data/dungeons';
+import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 
 export const CAMPAIGN_SAVE_VERSION = 1;
@@ -118,22 +118,47 @@ function decodeCounts(value: unknown, name: string): Record<string, number> {
   return out;
 }
 
+const STOP_KINDS: ReadonlySet<StopKind> = new Set(['fight', 'elite', 'wanderer', 'box', 'item', 'rest', 'boss']);
+
 function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>, index: SaveContentIndex): Expedition | null {
   if (value === null || value === undefined) return null;
   if (!isObject(value)) reject('expedition is not an object');
   if (typeof value.dungeonId !== 'string' || !dungeonIds.has(value.dungeonId)) reject('expedition names no known dungeon');
   if (!isInt(value.rank, 1) || !isInt(value.floor, 0) || !isInt(value.unsecuredCoins, 0) || !isInt(value.seed, 0)) reject('expedition has a bad count');
+  // A walk saved before forks stands on its old line, the wanderer where it was.
+  const stops = value.stops === undefined ? spineStops(dungeons[value.dungeonId].floors, decodeWanderer(value.wanderer, index)) : decodeStops(value.stops, index);
+  const taken = value.taken === undefined ? Array.from({ length: value.floor as number }, () => 0) : value.taken;
+  if (!Array.isArray(taken) || taken.some((i) => !isInt(i, 0))) reject('expedition.taken is not a list of stops');
   return {
     dungeonId: value.dungeonId,
     rank: value.rank as number,
     floor: value.floor as number,
     unsecuredCoins: value.unsecuredCoins as number,
     seed: value.seed as number,
-    wanderer: decodeWanderer(value.wanderer, index),
+    stops,
+    taken: taken as number[],
   };
 }
 
-function decodeWanderer(value: unknown, index: SaveContentIndex): Expedition['wanderer'] {
+function decodeStops(value: unknown, index: SaveContentIndex): Stop[][] {
+  if (!Array.isArray(value)) reject('expedition.stops is not a list of floors');
+  return value.map((floor) => {
+    if (!Array.isArray(floor) || floor.length === 0) reject('expedition.stops holds an empty floor');
+    return floor.map((stop): Stop => {
+      if (!isObject(stop) || typeof stop.kind !== 'string' || !STOP_KINDS.has(stop.kind as StopKind)) reject('expedition.stops holds an unknown stop');
+      if (stop.heroId !== undefined && (typeof stop.heroId !== 'string' || !index.heroIds.has(stop.heroId))) reject('expedition.stops names an unknown hero');
+      if (stop.itemId !== undefined && (typeof stop.itemId !== 'string' || !index.equipmentIds.has(stop.itemId))) reject('expedition.stops names an unknown item');
+      if (stop.affixId !== undefined && typeof stop.affixId !== 'string') reject('expedition.stops holds a bad affix');
+      const out: Stop = { kind: stop.kind as StopKind };
+      if (stop.heroId !== undefined) out.heroId = stop.heroId as string;
+      if (stop.itemId !== undefined) out.itemId = stop.itemId as string;
+      if (stop.affixId !== undefined) out.affixId = stop.affixId as string;
+      return out;
+    });
+  });
+}
+
+function decodeWanderer(value: unknown, index: SaveContentIndex): { floor: number; heroId: string } | null {
   if (value === null || value === undefined) return null;
   if (!isObject(value) || !isInt(value.floor, 0) || typeof value.heroId !== 'string' || !index.heroIds.has(value.heroId)) reject('expedition.wanderer is not a hero on a floor');
   return { floor: value.floor as number, heroId: value.heroId as string };

@@ -29,6 +29,9 @@ import {
   winTutorial,
   type CampaignState,
   type FloorEncounter,
+  currentStops,
+  openBox,
+  takeItem,
 } from '../../src/run/campaign';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
 import { levelOf } from '../../src/run/growth';
@@ -50,6 +53,7 @@ interface Tally {
   expeditions: number[];
   neverCleared: number;
   floorFights: Record<string, { fought: number; won: number; rounds: number }>;
+  stops: Record<string, number>;
   levelAtClear: number[];
   marks: Record<string, number>;
   enemyMarks: Record<string, number>;
@@ -59,7 +63,7 @@ interface Tally {
 }
 
 function emptyTally(): Tally {
-  return { runs: 0, crashes: [], stalemates: [], nans: [], tutorialTries: [], tutorialFailed: 0, expeditions: [], neverCleared: 0, floorFights: {}, levelAtClear: [], marks: {}, enemyMarks: {}, detonations: {}, fields: {}, refusals: {} };
+  return { runs: 0, crashes: [], stalemates: [], nans: [], tutorialTries: [], tutorialFailed: 0, expeditions: [], neverCleared: 0, floorFights: {}, stops: {}, levelAtClear: [], marks: {}, enemyMarks: {}, detonations: {}, fields: {}, refusals: {} };
 }
 
 const bump = (rec: Record<string, number>, key: string) => (rec[key] = (rec[key] ?? 0) + 1);
@@ -130,12 +134,24 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
     if (!state.expedition) throw new Error(`${starterId}@${seed}: expedition refused`);
     while (state.expedition) {
       const floor = state.expedition.floor;
-      const kind = dungeon.floors[floor];
+      // A fork is taken at random, so every kind of stop meets the engine.
+      const stops = currentStops(state);
+      const stopIndex = (seed * 31 + expeditions * 7 + floor) % stops.length;
+      const kind = stops[stopIndex].kind;
+      tally.stops[kind] = (tally.stops[kind] ?? 0) + 1;
       if (kind === 'rest') {
         state = restFloor(state).state;
         continue;
       }
-      let encounter = floorEncounter(state, content, dungeon, location, enemies);
+      if (kind === 'box') {
+        state = openBox(state, dungeon, content, stopIndex).state;
+        continue;
+      }
+      if (kind === 'item') {
+        state = takeItem(state, stopIndex).state;
+        continue;
+      }
+      let encounter = floorEncounter(state, content, dungeon, location, enemies, stopIndex);
       if (isGuided(state) && floor === 0 && !encounter.boss) encounter = guidedFirstFloor(state, dungeon, encounter);
       const outcome = fight(encounter, seed * 7919 + expeditions * 97 + floor);
       const label = `${starterId}@${seed} exp${expeditions} floor${floor} ${kind}`;
@@ -172,6 +188,7 @@ function report(starterId: string, tally: Tally): string {
   lines.push(`Rank I expeditions to clear mean ${mean(tally.expeditions)}, never cleared in ${MAX_EXPEDITIONS}: ${tally.neverCleared}, starter level at clear mean ${mean(tally.levelAtClear)}`);
   for (const [key, f] of Object.entries(tally.floorFights).sort()) lines.push(`  floor ${key}: won ${f.won}/${f.fought} (${((100 * f.won) / f.fought).toFixed(0)}%), rounds mean ${(f.rounds / f.fought).toFixed(1)}`);
   const fmt = (rec: Record<string, number>) => Object.entries(rec).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ') || 'none';
+  lines.push(`stops taken: ${fmt(tally.stops)}`);
   lines.push(`player marks on foes: ${fmt(tally.marks)}`);
   lines.push(`enemy marks on the party: ${fmt(tally.enemyMarks)}`);
   lines.push(`detonations: ${fmt(tally.detonations)}`);
