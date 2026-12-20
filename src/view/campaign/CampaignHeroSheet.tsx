@@ -73,7 +73,7 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
         <span className="cmp-sheet-xp" style={{ '--xp': xpProgress(entry.xp) } as CSSProperties} />
         <div className="cmp-coach-dock" />
         <div className="cmp-sheet-item">
-          <ItemSlot state={state} rosterId={rosterId} onChange={onChange} withName />
+          <ItemSlot state={state} rosterId={rosterId} onChange={onChange} />
         </div>
 
         <div key={tab} ref={pageRef} className={`cmp-sheet-body detail-tab-body${pageClass}`} role="tabpanel" {...swipeHandlers}>

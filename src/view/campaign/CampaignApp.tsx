@@ -925,7 +925,7 @@ function LockIn({ state, dungeon, rank, onChange, onBack, onSetOut }: { state: C
                   <span className="cmp-level">Lv {levelOf(entry)}</span>
                 </span>
               </span>
-              <ItemSlot state={state} rosterId={entry.rosterId} onChange={onChange} medal />
+              <ItemSlot state={state} rosterId={entry.rosterId} onChange={onChange} />
             </div>
           );
         })}

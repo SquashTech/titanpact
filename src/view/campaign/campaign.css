@@ -256,23 +256,12 @@
 
 /* --- A hero's one item --- */
 
-.cmp-item-slot-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-.cmp-item-slot.item-box.empty {
-  border: 3px dashed #9aa4ae;
-  border-image: none;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.6);
-}
 .cmp-item-slot-name {
   font-weight: 800;
   font-size: 15px;
   color: #233041;
 }
-/* On the lock-in the item is the Party card's medallion, its name beside it. */
+/* A hero's item as the Party card's medallion, its name beside it: name first on the lock-in's row, medallion first on the sheet. */
 .cmp-item-medal-slot {
   display: flex;
   align-items: center;
@@ -284,6 +273,11 @@
   background: none;
   font: inherit;
   text-align: right;
+}
+.cmp-sheet-item .cmp-item-medal-slot {
+  flex-direction: row-reverse;
+  max-width: none;
+  text-align: left;
 }
 .cmp-item-medal-slot .cmp-item-slot-name {
   font-size: 14px;

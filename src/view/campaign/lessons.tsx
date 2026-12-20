@@ -38,7 +38,7 @@ const LESSONS: readonly Lesson[] = [
       return [
         { point: '.cmp-item-give', line: `Give it to ${name}.` },
         { point: '.cmp-item-tile', line: 'Items work on their own in a fight. Tap one to see it.' },
-        { point: '.cmp-sheet-item .cmp-item-slot', line: 'Each hero holds one item. You can change it here, or just before you set out. Tap the slot.' },
+        { point: '.cmp-sheet-item .cmp-item-medal-slot', line: 'Each hero holds one item. You can change it here, or just before you set out. Tap the slot.' },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Open ${name}'s sheet.` },
         { point: '.cmp-tab[data-tab="party"]', line: `You found a ${item}! Let me show you how items work.` },
