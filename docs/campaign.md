@@ -453,7 +453,7 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   - an **eraser**, from Quill.
 - **Gold never buys a cosmetic.** This reverses §8's coins-for-a-look (`LOOK_PRICE`): cosmetics get
   their own currency, earned free. Converting gold into it later is open; gold straight to a skin is
-  not. **Looks are renamed** (the name, and the currency's, are open).
+  not. **Looks are renamed Palettes, and their currency is Paint Drops.**
 
 ## 9. Evolution and mastery
 
