@@ -71,6 +71,16 @@ test("doodles: Martyr Renews its partner when its holder is knocked out, and no 
   assert.deepStrictEqual(renewed, ['b2']);
 });
 
+test('doodles: Runeburst writes a Rune on both foes when its holder is knocked out', () => {
+  const base = fight();
+  const c = base.combatants.b1;
+  const doomed = { ...base, combatants: { ...base.combatants, b1: { ...c, currentHp: 1, passives: { runeburst: { passiveId: 'runeburst', stacks: 1 } } } } };
+  const { state, events } = resolveRound(doomed, [{ kind: 'move', combatantId: 'a1', moveId: 'ember', declaredTarget: 'b1' } as Action], config);
+  assert.ok(state.combatants.b1.fainted);
+  const runed = events.flatMap((e) => (e.type === 'StatusApplied' && e.statusId === 'Rune' ? [e.combatantId] : []));
+  assert.deepStrictEqual([...runed].sort(), ['a1', 'a2']);
+});
+
 test("doodles: a knockout passive reads as the Knocked Out badge, and an ally's fall does not set it off", () => {
   assert.strictEqual(passiveKeywordOf(passives.fuse)?.id, 'fall');
   const state = withFuse(fight(), 'b2', 9999);
@@ -187,7 +197,7 @@ test('doodles: every line sits on the spawn totals by tier and the grade budget,
 test("doodles: every authored Location's pool covers its types, at least four roles and six fights", () => {
   const { doodleLineOf } = require('../src/data/doodles') as typeof import('../src/data/doodles');
   const authored = new Set(Object.values(doodleEncounters).flatMap((e) => (e.locationId ? [e.locationId] : [])));
-  for (const id of ['moltenFoundry', 'forbiddenForest', 'stormCoast', 'blightedShrine', 'necropolis', 'holySanctum']) assert.ok(authored.has(id), id);
+  for (const id of ['moltenFoundry', 'forbiddenForest', 'stormCoast', 'blightedShrine', 'necropolis', 'holySanctum', 'thunderAerie']) assert.ok(authored.has(id), id);
   for (const id of authored) {
     const pool = Object.values(doodleEncounters).filter((e) => e.locationId === id);
     const lines = pool.flatMap((e) => e.doodleIds.map((d) => doodleLineOf(d))).filter((l): l is NonNullable<typeof l> => l !== undefined);

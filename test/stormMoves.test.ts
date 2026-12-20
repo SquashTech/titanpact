@@ -265,7 +265,7 @@ test('storm: Jolt\'s Rune is chance-gated but its damage is not — no accuracy 
   assert.ok(sawMark > 0 && sawMark < 20, `a 20% rider landed ${sawMark}/20 times — it is not actually gated`);
 });
 
-test('storm: Storm Lash writes a Rune, and a hit never sets one off', () => {
+test('storm: Rune Lash writes a Rune, and a hit never sets one off', () => {
   const clean = withDeepPools(stormFixture(451));
   const actions: Action[] = [{ kind: 'move', combatantId: 'a2', moveId: 'stormLash', declaredTarget: 'b1' }];
   const plain = resolveRound(clean, actions, config);

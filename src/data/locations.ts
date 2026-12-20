@@ -181,14 +181,14 @@ export const locations: Record<string, LocationDefinition> = {
 
   thunderAerie: {
     id: 'thunderAerie',
-    name: 'Thunder Aerie',
-    omen: 'The storm does not pass over this peak. It lives here.',
+    name: 'Runepeak',
+    omen: 'Every stone on this peak is carved with runes, and the ones that are finished float.',
     spawnTypes: ['Arcane', 'Nature'],
     affinity: ['Arcane', 'Nature'],
     exclusiveHeroIds: [],
     guardianFinalEnemyId: ROC_ID,
     tintRgb: '180, 140, 245',
-    ambience: 'lightning',
+    ambience: 'sigils',
     fromCycle: 4,
   },
 

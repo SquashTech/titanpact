@@ -74,4 +74,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   pilgrimage:   { id: 'pilgrimage',   name: 'Pilgrimage',    locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['psalter', 'haloward'] },
   eveningPrayer:{ id: 'eveningPrayer',name: 'Evening Prayer',locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['hymnet', 'mothlight'] },
   marginalia:   { id: 'marginalia',   name: 'Marginalia',    locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['scribble', 'psalter'] },
+
+  // Runepeak (docs/doodles.md "The Runepeak slice").
+  runeCircle:   { id: 'runeCircle',   name: 'Rune Circle',   locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['glyphstone', 'runeling'] },
+  stoneCircle:  { id: 'stoneCircle',  name: 'Stone Circle',  locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['menhir', 'glyphstone'] },
+  thinAir:      { id: 'thinAir',      name: 'Thin Air',      locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['rocklet', 'arcling'] },
+  alpineMeadow: { id: 'alpineMeadow', name: 'Alpine Meadow', locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['edelweiss', 'menhir'] },
+  featherfall:  { id: 'featherfall',  name: 'Featherfall',   locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['runepuff', 'rocklet'] },
+  highPasture:  { id: 'highPasture',  name: 'High Pasture',  locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['edelweiss', 'runepuff'] },
+  scrawledRunes:{ id: 'scrawledRunes',name: 'Scrawled Runes',locationId: 'thunderAerie', acts: THROUGH_FIVE, doodleIds: ['scribble', 'rocklet'] },
 };

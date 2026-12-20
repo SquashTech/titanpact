@@ -39,6 +39,11 @@ const ACCENTS = {
   psalter: [30, 50],
   hymnet: [250, 280],
   mothlight: [260, 290],
+  glyphstone: [265, 295],
+  menhir: [80, 130],
+  rocklet: [260, 290],
+  edelweiss: [70, 120],
+  runepuff: [265, 300],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;

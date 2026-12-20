@@ -995,7 +995,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   ionize: {
     id: 'ionize',
-    name: 'Ionize',
+    name: 'Rune Scatter',
     tier: 'mid',
     type: 'Arcane',
     category: 'magical',
@@ -1046,7 +1046,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   stormLash: {
     id: 'stormLash',
-    name: 'Storm Lash',
+    name: 'Rune Lash',
     tier: 'mid',
     type: 'Arcane',
     category: 'physical',
@@ -1168,13 +1168,13 @@ export const moves: Record<string, MoveDefinition> = {
   },
   ionCascade: {
     id: 'ionCascade',
-    name: 'Ion Cascade',
+    name: 'Rune Cascade',
     tier: 'late',
     type: 'Arcane',
     category: 'magical',
     kind: 'damage',
     basePower: 50,
-    // Read per target: doubles on the marked foe only, and the Storm hit then detonates the mark as well.
+    // Read per target: doubles on the marked foe only, and the hit then detonates the mark as well.
     conditionalPower: { requiresTargetStatus: 'Rune', multiplier: 2 },
     manaCost: 60,
     priority: 0,

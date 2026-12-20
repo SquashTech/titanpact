@@ -374,6 +374,38 @@ Light and Spirit, drawn storybook-cute on the Shrine's recipe in gold, cream and
   robe, the Mothlight's violet wings.
 - **Not measured.** Art: 75 generations.
 
+### 5h. The Runepeak slice (built 2026-12-20, per user direction)
+
+The campaign's seventh dungeon, the Thunder Aerie reframed (`docs/campaign.md` "Runepeak"), walked at
+chapters 4 and 5 (`THROUGH_FIVE`). Arcane and Nature, drawn on the Shrine's recipe in violet, grey and green.
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Glyphstone | Arcane | Kindler | Mana Font (Magical Surge), Resonant Bolt, Zap → Magic Cloak, Overload, Twin Cast | — |
+| Menhir | Nature | Bodyguard | Provoke, Dig In, Rock Toss → Provoke, Rampart, Boulder Slam | Rivet |
+| Rocklet | Arcane | Swelling | Runeslash, Thunderclap, Charge → Stormpiercer, Wardblade, Overcharge | **Thermal**: gains SPD ▲ each round |
+| Edelweiss | Nature | Mender | Mend, Regrowth, Seed Shot → Greenwood, Overgrowth, Leech | Upkeep |
+| Runepuff | Arcane | Popper | Jolt, Zap → Thunderbolt, Overcharge | **Runeburst**: writes a Rune on both foes when knocked out |
+
+| Encounter | Doodles | Plan |
+|---|---|---|
+| Rune Circle | Glyphstone, Runeling | Magical Surge, and Resonant Bolt doubles under it |
+| Stone Circle | Menhir, Glyphstone | The stone holds while the rune-stone raises the Surge |
+| Thin Air | Rocklet, Arcling | Two fast hitters, and the bird only gets faster |
+| Alpine Meadow | Edelweiss, Menhir | The flower mends the stone that guards it |
+| Featherfall | Runepuff, Rocklet | Pop the chick, and every foe is Runed for the bird's free Overcharge |
+| High Pasture | Edelweiss, Runepuff | Kill the healer before the chick's Runes land |
+| Scrawled Runes | Scribble, Rocklet | The sketch's Ink hit beside a bird that outpaces you |
+
+- **The Swelling here grows Speed.** Thermal is Sediment and Temper's shape on SPD: a Rocklet left
+  standing acts first every round. Speed only orders turns, so the threat is tempo, not size.
+- **Runeburst feeds Overcharge**, which costs nothing when every foe bears a Rune. Featherfall is the
+  dungeon's hardest pairing.
+- **Edelweiss carries Light's Mend** at Early: Nature has no Early heal, and the Mender's rule reads a heal.
+- **Accents**: the Glyphstone's, Rocklet's and Runepuff's violet runes, the Edelweiss's leaves. The
+  Menhir's moss is too dull to keep, so it reads all grey.
+- **Not measured.** Art: 75 generations for the Doodles, 26 for the reframe.
+
 ## 6. Open questions
 
 1. ~~**The Guardians** under Ink~~: decided 2026-12-03, mono-element with HP doubled (§4a).

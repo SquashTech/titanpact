@@ -223,7 +223,7 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   'howto.status.Crescendo': [{ status: 'Crescendo', steps: [{ magnitude: 15, note: 'This round' }] }],
   'howto.status.Grace': [{ status: 'Grace', steps: [{ magnitude: 10, note: 'Every heal +10' }] }],
   'howto.status.Aim': [{ status: 'Aim', steps: [{ magnitude: 10, note: 'Every Arrow +10' }] }],
-  // Raiju's Storm Lash, its Rune named in place, against the Clearing's Slabback.
+  // Raiju's Rune Lash, its Rune named in place, against the Clearing's Slabback.
   'howto.status.Rune': [{ foes: [{ heroId: 'slabback', level: 12 }], hero: { heroId: 'raiju', level: 4 }, moves: ['stormLash'], callouts: ['rider'] }],
   // The tutorial's party; its arrows are the live lead pick's, lit behind the page (tipStaging.ts).
   'howto.leads': [{ roll: ['cinderKnight', 'raiju', 'cairn', 'dawnwarden'] }, null],

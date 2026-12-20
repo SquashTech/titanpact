@@ -214,7 +214,7 @@ test('status: cleanseStatuses strips every non-positive status, leaving Renew (p
 
 // --- The Rune: goes off when its holder spends Mana ---
 
-test('status: Storm Lash writes a Rune, and a Steel hit with no rider writes none', () => {
+test('status: Rune Lash writes a Rune, and a Steel hit with no rider writes none', () => {
   const state = twoVTwoFixture(200);
   const lash = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'stormLash', declaredTarget: 'b1' }], config);
   assert.ok(hasStatus(lash.state.combatants.b1, 'Rune'));

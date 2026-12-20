@@ -226,7 +226,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'staticCharge',
       'rideTheLightning',
     ],
-    // The mixed pool: Storm's physical column (Thunderclap 45 -> Storm Lash 55 + Rune ->
+    // The mixed pool: Storm's physical column (Thunderclap 45 -> Rune Lash 55 + Rune ->
     // Overcharge 80, free once both foes are marked) alongside the magical one, because 70/70
     // means picking whichever of the target's Defense and Wisdom is lower. Ten, not eight —
     // two columns need the room.

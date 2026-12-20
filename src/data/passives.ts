@@ -881,7 +881,7 @@ export const evolutionPassives: Record<string, PassiveDefinition> = {
     id: 'chargedAir',
     name: 'Charged Air',
     description: 'This hero has +20 Intelligence and +20 Speed while an enemy on the field is Runed.',
-    // Bloodthirsty's shape on Rune: Skyshear plants the mark (Jolt, Ionize, Stunning Bolt,
+    // Bloodthirsty's shape on Rune: Skyshear plants the mark (Jolt, Rune Scatter, Stunning Bolt,
     // Thunderbolt, Stoop) and is a bigger, faster caster for as long as it holds. A live grant,
     // so it switches off when the marked foe is detonated, switches out or faints.
     conditionalStatGrants: {
@@ -3033,6 +3033,28 @@ const rolePassives: Record<string, PassiveDefinition> = {
       hook: 'Fainted',
       condition: { relativeTo: 'self' },
       effect: { kind: 'applyStatus', target: 'ally', statusId: 'Renew' },
+    },
+  },
+  // Runepeak's Swelling: it rides the peak's wind, and is first to act the longer it stands.
+  thermal: {
+    id: 'thermal',
+    name: 'Thermal',
+    description: 'Gains SPD ▲.',
+    reactive: {
+      hook: 'RoundEnded',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'statDelta', target: 'self', stat: 'speed', stages: 1 },
+    },
+  },
+  // Runepeak's Popper: its fall writes a Rune on both foes, for its partner's Overcharge.
+  runeburst: {
+    id: 'runeburst',
+    name: 'Runeburst',
+    description: 'Both foes are Runed.',
+    reactive: {
+      hook: 'Fainted',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Rune' },
     },
   },
   // The Storm Coast's Swelling: its walls rise, and Body Blow swings with them.

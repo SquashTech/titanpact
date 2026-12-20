@@ -1096,7 +1096,7 @@ party re-drafts it, and the player can't out-pick it, only out-play it. Seeded, 
 same party meets the same team.
 
 **Open:**
-- ~~**The dungeons past it.**~~ The Necropolis, then the Holy Sanctum (both 2026-12-20, below). The rest of 30–50 is open.
+- ~~**The dungeons past it.**~~ The Necropolis, the Holy Sanctum and Runepeak (all 2026-12-20, below) fill 31–52.
 - **The rematch's reward**, past the five on the board.
 - **The ending at 50**, and whether a third interlude stands in front of it.
 - **Its own scene.** It fights on the fourth dungeon's ground with the boss music; an arena or a
@@ -1149,3 +1149,40 @@ drops its own two elements, Light then Spirit.**
 - **Its Doodles and its seven hallway fights** are in `docs/doodles.md` §5g.
 
 **Not measured.** The sim hasn't walked it.
+
+### Runepeak, the seventh dungeon
+
+**Decided (2026-12-20, per user direction): an Arcane boss comes next, and the Thunder Aerie is
+reframed as Runepeak.** Storm is no longer a type, and Arcane is the mana element (`docs/element-verbs.md`
+§3b), so the storm becomes magic: rune-stones float over the peak, and the Roc wears runes. Picked over
+the Wizard's Tower and the Mana Grotto, which would each have needed a new boss. **It keeps Nature as
+its second element, and its boss drops Arcane, then Nature.**
+
+**The reframe** (the id stays `thunderAerie`, so saves and tables are untouched):
+
+- **Name and omen:** Runepeak; "Every stone on this peak is carved with runes, and the ones that are
+  finished float." Its weather is drifting sigils, not lightning.
+- **The Roc's moves** lose their storm names: Storm Lash is **Rune Lash**, Ionize **Rune Scatter**, Ion
+  Cascade **Rune Cascade**. They already wrote and read Runes. Skyfall stays: the Roc dives. The names
+  change everywhere these moves appear, heroes included.
+- **Art:** the trail painting gains floating rune-stones (an inpaint of the sky alone, the rest
+  pixel-identical); the arena trades its storm clouds and lightning for a sunny sky and its nest for a
+  rune standing stone; the Roc gains violet rune markings on its wings. The arena rolls are in
+  `art/concepts/runepeak/` (A shipped). The old Guild Hall interior still shows lightning; the campaign
+  never draws it.
+
+**Built (2026-12-20), every figure a first pass:**
+
+- **Its place.** Seventh in every order; it opens on a Holy Sanctum Rank I clear.
+- **Its ranks** (`DUNGEON_SLOTS`, seventh row): Rank I fights at 39–42, the Roc and its Rival at 41,
+  recommended 40, chapter 4's Mid Doodles; Rank II at 49–52, boss 51, recommended 50, chapter 5's Late
+  Doodles. Coins 40 / 160 and 55 / 220; essence 9 / 36 and 12 / 48.
+- **The Roc's Rank I kit** is Warding Sigil, Abide, Shock Slice and Stunning Bolt: two Mid hits that
+  write Runes, one physical and one magical. Neither is in its own kit, which Rank II fields.
+- **Its Doodles and its seven hallway fights** are in `docs/doodles.md` §5h.
+
+**Not measured.** The sim hasn't walked it.
+
+**Open:** the rest of Arcane's slate still has storm names (Chain Lightning, Thunderbolt, Jolt, Zap, Shock
+Slice, Stormpiercer) and so does its Titanspawn line (Arcling, Voltail, Stormfront). Renaming them is a
+pass of its own.

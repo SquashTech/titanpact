@@ -169,9 +169,9 @@ export const enemies: Record<string, HeroDefinition> = {
     growthGrades: CHAMPION_GRADES,
   },
 
-  // The Thunder Aerie's Guardian (2026-09-19). The fastest champion — 90, the fastest authored
+  // Runepeak's Guardian (2026-09-19). The fastest champion — 90, the fastest authored
   // hero's number, so a Speed hero still ties it and every priority bracket beats it. The kit is
-  // the Rune engine: Storm Lash marks one hero, Ionize marks both, and Ion Cascade arcs across
+  // the Rune engine: Rune Lash marks one hero, Rune Scatter marks both, and Rune Cascade arcs across
   // the pair at ×2 on anything marked; Skyfall is the dive, 90 physical off 90 Attack. Glass
   // for a Guardian (320 HP, 65 Def — the King keeps the floor) — it is meant to be caught, not outlasted.
   roc: {
