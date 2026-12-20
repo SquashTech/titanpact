@@ -36,8 +36,8 @@ const LESSONS: readonly Lesson[] = [
       const name = nameOf(entry?.rosterId, state);
       const item = equipment[state.items[0]]?.name ?? 'it';
       return [
-        { point: '.cmp-item-pick .cmp-item-band', allow: '.cmp-item-pick', line: `Items work on their own in a fight. Tap the ${item} to give it to ${name}.`, lineAtTop: true },
-        { point: '.cmp-sheet-item .cmp-item-slot', line: 'Each hero holds one item. You can change it here, or just before you set out. Tap the slot.', lineAtTop: true },
+        { point: '.cmp-item-pick .cmp-item-band', allow: '.cmp-item-pick', line: `Items work on their own in a fight. Tap the ${item} to give it to ${name}.` },
+        { point: '.cmp-sheet-item .cmp-item-slot', line: 'Each hero holds one item. You can change it here, or just before you set out. Tap the slot.' },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Open ${name}'s sheet.` },
         { point: '.cmp-tab[data-tab="party"]', line: `You found a ${item}! Let me show you how items work.` },
@@ -52,8 +52,8 @@ const LESSONS: readonly Lesson[] = [
       const name = nameOf(entry?.rosterId, state);
       const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
       return [
-        { point: '.cmp-pour-button:not(.is-off)', line: `Each tap pours ${type} essence into a stat, for good. Hold to keep pouring.`, lineAtTop: true },
-        { point: '.cmp-sheet .tab-button[data-tab="essence"]', line: 'Essence has its own page.', lineAtTop: true },
+        { point: '.cmp-pour-button:not(.is-off)', line: `Each tap pours ${type} essence into a stat, for good. Hold to keep pouring.` },
+        { point: '.cmp-sheet .tab-button[data-tab="essence"]', line: 'Essence has its own page.' },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, line: `Info opens ${name}'s sheet.` },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `That crystal means ${name} can grow stronger with ${type} essence. Tap ${name}.` },
         { point: '.cmp-tab[data-tab="party"]', line: "You've found essence! Let me show you what it's for." },
@@ -67,8 +67,8 @@ const LESSONS: readonly Lesson[] = [
       const entry = poured(state);
       const name = nameOf(entry?.rosterId, state);
       return [
-        { point: '.cmp-erase-button', line: 'An eraser rubs out every step poured into a hero and gives all the essence back.', lineAtTop: true },
-        { point: '.cmp-sheet .tab-button[data-tab="essence"]', line: 'The eraser is on the Essence page.', lineAtTop: true },
+        { point: '.cmp-erase-button', line: 'An eraser rubs out every step poured into a hero and gives all the essence back.' },
+        { point: '.cmp-sheet .tab-button[data-tab="essence"]', line: 'The eraser is on the Essence page.' },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Want to rebuild ${name}? Open their sheet.` },
         { point: '.cmp-tab[data-tab="party"]', line: 'You found an eraser! It lets you redo a hero.' },
@@ -82,10 +82,10 @@ const LESSONS: readonly Lesson[] = [
       const entry = evolvable(state);
       const name = nameOf(entry?.rosterId, state);
       return [
-        { point: '.cmp-altar-go', line: 'Tap to evolve!', lineAtTop: true },
-        { point: '.cmp-altar .cmp-form.is-ready', line: 'Pick a form. It spends the sigil, and once a form is open, switching to it is free.', lineAtTop: true },
-        { point: `.cmp-shrine-ready[data-roster="${entry?.rosterId}"]`, line: `See that glow? ${name} is ready. Tap ${name}.`, lineAtTop: true },
-        { point: '.cmp-door-shrine', line: `${name} can evolve! A Guardian's sigil opens a new form at the Shrine.`, lineAtTop: true },
+        { point: '.cmp-altar-go', line: 'Tap to evolve!' },
+        { point: '.cmp-altar .cmp-form.is-ready', line: 'Pick a form. It spends the sigil, and once a form is open, switching to it is free.' },
+        { point: `.cmp-shrine-ready[data-roster="${entry?.rosterId}"]`, line: `See that glow? ${name} is ready. Tap ${name}.` },
+        { point: '.cmp-door-shrine', line: `${name} can evolve! A Guardian's sigil opens a new form at the Shrine.` },
         { point: '.cmp-tab[data-tab="base"]', line: `${name} can evolve! Let me show you how.` },
       ];
     },
@@ -98,8 +98,8 @@ const LESSONS: readonly Lesson[] = [
       const name = nameOf(entry?.rosterId, state);
       const move = entry ? moves[entry.spareMoveIds[0]]?.name ?? 'It' : 'It';
       return [
-        { point: '.cmp-sheet-kit.is-choosing > *', allow: '.cmp-sheet-kit.is-choosing > *, .cmp-sheet-add', line: 'Now tap the move to put away. It stays known, so you can swap it back any time.', lineAtTop: true },
-        { point: '.cmp-sheet-known > *', line: `A hero carries four moves. Tap ${move} to bring it in.`, lineAtTop: true },
+        { point: '.cmp-sheet-kit.is-choosing > *', allow: '.cmp-sheet-kit.is-choosing > *, .cmp-sheet-add', line: 'Now tap the move to put away. It stays known, so you can swap it back any time.' },
+        { point: '.cmp-sheet-known > *', line: `A hero carries four moves. Tap ${move} to bring it in.` },
         { point: '.cmp-sheet .tab-button[data-tab="moves"]' },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Open ${name}'s sheet.` },

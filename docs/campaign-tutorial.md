@@ -61,11 +61,16 @@ player has done each thing once.
 | First floor's lead pick | the starter, then the hero to swap out, then Battle | — |
 | First floor, round 1 | the starter's move and target, then Switch and the bench hero | who is weak, who takes it better |
 | A floor | Fight | the first floor: one at a time |
-| The Rest floor | Rest | it heals and keeps the coins safe |
+| The Rest floor | Rest | — (the stop card says it) |
 | The boss floor | Face the Guardian | hit it with what it's weak to |
 | Rested, floor won, defeat | the one button | — |
 
 The glove reaches down from above when its target is at the canvas's foot (the tab bar).
+
+**Quill's line never covers what the screen is showing** (2026-12-20, per user direction). A screen with a
+seat for it (`.cmp-coach-dock`: the trail, above the stop card; the hero sheet, under its stats) takes the
+line in its flow; anywhere else the bubble is set down where it covers the least that is tappable, worded
+or pictured, nearest the glove. A line that repeats the screen is cut: the Rest's was.
 
 ## 4. Open — for the designer
 

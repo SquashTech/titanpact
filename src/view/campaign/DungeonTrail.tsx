@@ -123,6 +123,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
           </span>
         )}
       </div>
+      <div className="cmp-coach-dock" />
       <StopCard state={state} dungeon={dungeon} floor={current.floor} index={current.index} onTake={onTake} />
       <div className="cmp-trail-foot">
         <div className="cmp-party-strip">

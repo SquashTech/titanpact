@@ -128,7 +128,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       return state.hires === 0 ? { point: '.cmp-hire:not(:disabled)', line: 'Anyone here will fight beside you for coins. Pick one.' } : null;
     case 'home': {
       if (state.hires === 0) return view.tab === 'base' ? { point: '.cmp-coach-board' } : { point: '.cmp-tab[data-tab="base"]' };
-      if (view.tab !== 'expeditions') return { point: '.cmp-tab[data-tab="expeditions"]', line: 'A party of two. Time to head out.', lineAtTop: view.tab === 'base' || undefined };
+      if (view.tab !== 'expeditions') return { point: '.cmp-tab[data-tab="expeditions"]', line: 'A party of two. Time to head out.' };
       return { point: `.cmp-rank[data-rank="${state.order[0]}:1"]`, line: 'Rank I first. Every rank above it is harder, and pays more.' };
     }
     case 'dungeon': {
@@ -136,7 +136,6 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       // A fork is the player's to choose: the coach lets go of the screen.
       if (!expedition || currentStops(state).length > 1) return null;
       const floor = currentFloor(state, campaignDungeon(state, expedition.dungeonId));
-      if (floor === 'rest') return { point: GO, line: 'Rest here. It heals everyone, and the coins you found are safe from then on.' };
       if (floor === 'boss') return { point: GO, line: 'The Guardian. Hit it with what it is weak to.' };
       return { point: GO, line: expedition.floor === 0 ? 'One floor at a time. The Guardian waits at the top.' : undefined };
     }

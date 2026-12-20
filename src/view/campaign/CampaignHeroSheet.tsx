@@ -71,6 +71,7 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
           stats={<StatColumns baseStats={hero.baseStats} totals={stats} grades={entryGradesFor(hero, entry)} withRegen compact />}
         />
         <span className="cmp-sheet-xp" style={{ '--xp': xpProgress(entry.xp) } as CSSProperties} />
+        <div className="cmp-coach-dock" />
         <div className="cmp-sheet-item">
           <ItemSlot state={state} rosterId={rosterId} onChange={onChange} withName />
         </div>

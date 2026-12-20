@@ -1667,28 +1667,43 @@
   margin-top: auto;
 }
 
-/* --- The guided opening (Coach): the guide's line over the foot --- */
+/* --- The guided opening (Coach): the guide’s line, set down where it covers least --- */
 .cmp-coach-line {
   position: absolute;
   left: 50%;
-  bottom: 118px;
   z-index: 50;
+  width: min(340px, calc(100% - 28px));
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: top 0.25s ease-out;
+}
+.cmp-coach-dock:empty {
+  display: none;
+}
+.cmp-coach-dock {
+  width: 100%;
+}
+.cmp-coach-line.is-docked {
+  position: static;
+  width: 100%;
+  transform: none;
+}
+.cmp-coach-bubble {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(340px, calc(100% - 28px));
   padding: 8px 12px 8px 8px;
-  transform: translateX(-50%);
   border: 3px solid #2b1d0e;
   border-radius: 12px;
   background: #fffaf0;
   box-shadow: 0 4px 0 rgba(43, 29, 14, 0.35);
-  pointer-events: none;
-  animation: cmp-coach-in 0.22s ease-out;
+  animation: cmp-coach-bubble-in 0.22s ease-out;
 }
-.cmp-coach-line.is-top {
-  top: 64px;
-  bottom: auto;
+@keyframes cmp-coach-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 @keyframes cmp-coach-in {
   from {
