@@ -342,6 +342,38 @@ run through act 5 (`THROUGH_FIVE`). Spirit and Water (ice), drawn spooky-cute on
   lantern, the Shivers' frost.
 - **Not measured.** Art: 75 generations.
 
+### 5g. The Holy Sanctum slice (built 2026-12-20, per user direction)
+
+The campaign's sixth dungeon (`docs/campaign.md` §17), walked at chapters 4 and 5 (`THROUGH_FIVE`).
+Light and Spirit, drawn storybook-cute on the Shrine's recipe in gold, cream and violet.
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Chimelet | Light | Kindler | Hallow (Sanctuary), Glimmer, Bless → Consecrate, Smite, Dawnsong | — |
+| Haloward | Light | Bodyguard | Provoke, Vigil, Holy Strike → Provoke, Benediction, Deity Blade | Rivet |
+| Psalter | Light | Swelling | Glimmer, Vigil, Bless → Solar Flare, Benediction, Dawnsong | **Chorus**: gains INT ▲ each round |
+| Hymnet | Spirit | Mender | Dopamine, Brain Ward, Wisp → Divine Grace, Mental Fortress, Séance | Upkeep |
+| Mothlight | Spirit | Popper | Wisp, Phantom Strike → Mind Shatter, Wailing Flight | **Martyr**: Renews its partner when knocked out |
+
+| Encounter | Doodles | Plan |
+|---|---|---|
+| Vespers | Chimelet, Gleamling | Sanctuary, and Smite doubles under it |
+| Choir Loft | Hymnet, Psalter | The choir mends the book while its hymn builds |
+| Altar Guard | Haloward, Chimelet | The guard holds while the bell rings Sanctuary up |
+| Candlemoth | Mothlight, Whimling | Kill the moth, and the Whimling stands Renewed |
+| Pilgrimage | Psalter, Haloward | Two walls; the book outgrows whoever stalls |
+| Evening Prayer | Hymnet, Mothlight | The moth dies into the mender's Renew |
+| Marginalia | Scribble, Psalter | The sketch's Ink hit beside a swelling caster |
+
+- **The Swelling here is a caster.** Psalter is the Anvil's line with its offence and defence swapped
+  (Int/Wis for Atk/Def), so Chorus feeds its Light casts the way Temper feeds the Anvil's swings.
+- **The Popper's fall helps its side**, where every other Popper's hurts the foes: Martyr Renews the
+  partner left standing (10% of its max HP at each of three round ends).
+- **Names.** The Forest already holds a Moth to Flame, so the Sanctum's moth fight is Candlemoth.
+- **Accents**: the Chimelet's and Haloward's gold, the Psalter's amber ribbon, the Hymnet's periwinkle
+  robe, the Mothlight's violet wings.
+- **Not measured.** Art: 75 generations.
+
 ## 6. Open questions
 
 1. ~~**The Guardians** under Ink~~: decided 2026-12-03, mono-element with HP doubled (§4a).

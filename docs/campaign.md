@@ -1096,7 +1096,7 @@ party re-drafts it, and the player can't out-pick it, only out-play it. Seeded, 
 same party meets the same team.
 
 **Open:**
-- ~~**The dungeons past it.**~~ The first is the Necropolis (2026-12-20, below). The rest of 30–50 is open.
+- ~~**The dungeons past it.**~~ The Necropolis, then the Holy Sanctum (both 2026-12-20, below). The rest of 30–50 is open.
 - **The rematch's reward**, past the five on the board.
 - **The ending at 50**, and whether a third interlude stands in front of it.
 - **Its own scene.** It fights on the fourth dungeon's ground with the boss music; an arena or a
@@ -1128,3 +1128,24 @@ player hero is Ink, so one would open nothing.
 
 **Not measured.** The sim hasn't walked it. It needs a level-30 party, and the rematch in front of it
 is the wall.
+
+### The Holy Sanctum, the sixth dungeon
+
+**Decided (2026-12-20, per user direction): the Holy Sanctum follows the Necropolis**, picked over the
+Thunder Aerie, the Frozen Reach and the Dreaming Spires, because no boss before it is Light. **Its boss
+drops its own two elements, Light then Spirit.**
+
+**Built (2026-12-20), every figure a first pass:**
+
+- **Its place.** Sixth in every order (`DUNGEON_ORDER`; no starter beats Light). No interlude guards
+  place 5, so `dungeonOpen` opens it on a Necropolis Rank I clear, as the first four open in turn.
+- **Its ranks** (`DUNGEON_SLOTS`, sixth row): Rank I fights at 35–38, the Seraph and its Rival at 37,
+  recommended 36, chapter 4's Mid Doodles; Rank II at 45–48, boss 47, recommended 46, chapter 5's Late
+  Doodles. Coins 35 / 140 and 50 / 200; essence 8 / 32 and 11 / 44. It closes the gap the Necropolis
+  left between 34 and 41, and Rank II runs past 44 toward 50.
+- **The Seraph's Rank I kit** is Warding Sigil, Abide, Holy Slice and Radiant Beam: two Mid hits, as the
+  Skeleton King's, one physical that can Daze and one magical that rarely does. Neither is in its own
+  kit (Hallow, Smite, Sunlance, Blinding Flash), which Rank II fields.
+- **Its Doodles and its seven hallway fights** are in `docs/doodles.md` §5g.
+
+**Not measured.** The sim hasn't walked it.

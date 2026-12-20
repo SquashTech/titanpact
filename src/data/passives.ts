@@ -3013,6 +3013,28 @@ const rolePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Freeze' },
     },
   },
+  // The Holy Sanctum's Swelling: its hymn builds, and every Light cast swings with it.
+  chorus: {
+    id: 'chorus',
+    name: 'Chorus',
+    description: 'Gains INT ▲.',
+    reactive: {
+      hook: 'RoundEnded',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
+    },
+  },
+  // The Holy Sanctum's Popper: its fall Renews the partner it leaves behind.
+  martyr: {
+    id: 'martyr',
+    name: 'Martyr',
+    description: 'Partner is Renewed.',
+    reactive: {
+      hook: 'Fainted',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'ally', statusId: 'Renew' },
+    },
+  },
   // The Storm Coast's Swelling: its walls rise, and Body Blow swings with them.
   sediment: {
     id: 'sediment',

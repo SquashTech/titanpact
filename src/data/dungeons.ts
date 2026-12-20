@@ -86,10 +86,18 @@ export const dungeons: Record<string, DungeonDefinition> = {
     bossKits: { 1: ['wardingSigil', 'abide', 'spookySlice', 'soulRend'] },
     tutorialDoodles: ['stopclock', 'wailette'],
   },
+  holySanctum: {
+    id: 'holySanctum',
+    locationId: 'holySanctum',
+    floors: SHORT_LINE,
+    drops: ['Light', 'Spirit'],
+    bossKits: { 1: ['wardingSigil', 'abide', 'holySlice', 'radiantBeam'] },
+    tutorialDoodles: ['chimelet', 'haloward'],
+  },
 };
 
 /** The order before the starter moves its dungeon to the front; an old save keeps it. */
-export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'blightedShrine', 'necropolis'];
+export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'blightedShrine', 'necropolis', 'holySanctum'];
 
 /** Ranks by place in the campaign: the first dungeon walked takes the first row, whichever it is. */
 export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
@@ -112,5 +120,9 @@ export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
   [
     { rank: 1, act: 4, fightLevels: [31, 32, 33, 34], bossLevel: 33, recommendedLevel: 32, coinsPerFight: 30, bossCoins: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.1, rival: true },
     { rank: 2, act: 5, fightLevels: [41, 42, 43, 44], bossLevel: 43, recommendedLevel: 42, coinsPerFight: 45, bossCoins: 180, essencePerFoe: 10, bossEssencePerFoe: 40, lossShare: 0.15, rival: true },
+  ],
+  [
+    { rank: 1, act: 4, fightLevels: [35, 36, 37, 38], bossLevel: 37, recommendedLevel: 36, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
+    { rank: 2, act: 5, fightLevels: [45, 46, 47, 48], bossLevel: 47, recommendedLevel: 46, coinsPerFight: 50, bossCoins: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.15, rival: true },
   ],
 ];

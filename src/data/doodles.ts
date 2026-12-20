@@ -184,6 +184,38 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
   },
 
+  // --- The Holy Sanctum (Light, Spirit) ---
+  {
+    id: 'chimelet', name: 'Chimelet', type: 'Light', role: 'kindler', passiveIds: [],
+    stats: tiers(st(64, 22, 32, 42, 42, 30, 60, 10), st(140, 40, 70, 90, 80, 50, 90, 12), st(220, 50, 110, 140, 120, 70, 120, 15)),
+    moveIds: tiers(['hallow', 'glimmer', 'bless'], ['consecrate', 'smite', 'radiantBeam'], ['consecrate', 'smite', 'dawnsong']),
+    growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'B', manaPool: 'A' },
+  },
+  {
+    id: 'haloward', name: 'Haloward', type: 'Light', role: 'bodyguard', passiveIds: ['rivet'],
+    stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
+    moveIds: tiers(['provoke', 'vigil', 'holyStrike'], ['provoke', 'benediction', 'holySlice'], ['provoke', 'benediction', 'deityBlade']),
+    growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
+  },
+  {
+    id: 'psalter', name: 'Psalter', type: 'Light', role: 'swelling', passiveIds: ['chorus'],
+    stats: tiers(st(76, 20, 32, 38, 45, 27, 50, 10), st(170, 20, 65, 85, 95, 50, 70, 12), st(260, 20, 100, 125, 140, 85, 100, 15)),
+    moveIds: tiers(['glimmer', 'vigil', 'bless'], ['radiantBeam', 'benediction', 'radiance'], ['solarFlare', 'benediction', 'dawnsong']),
+    growthGrades: { hp: 'A', attack: 'F', defense: 'B', intelligence: 'S', wisdom: 'S', speed: 'C', manaPool: 'B' },
+  },
+  {
+    id: 'hymnet', name: 'Hymnet', type: 'Spirit', role: 'mender', passiveIds: ['upkeep'],
+    stats: tiers(st(44, 28, 24, 30, 58, 38, 60, 12), st(100, 50, 50, 60, 130, 60, 90, 14), st(150, 70, 80, 90, 200, 85, 120, 16)),
+    moveIds: tiers(['dopamine', 'brainWard', 'wisp'], ['dopamine', 'mentalFortress', 'soulRend'], ['divineGrace', 'mentalFortress', 'seance']),
+    growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
+  },
+  {
+    id: 'mothlight', name: 'Mothlight', type: 'Spirit', role: 'popper', passiveIds: ['martyr'],
+    stats: tiers(st(50, 38, 25, 42, 25, 45, 50, 10), st(110, 80, 50, 90, 50, 75, 70, 12), st(170, 120, 80, 135, 80, 100, 100, 15)),
+    moveIds: tiers(['wisp', 'phantomStrike'], ['psyshock', 'spookySlice'], ['mindShatter', 'wailingFlight']),
+    growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
+  },
+
   // --- The Inkmaster's sketches, in every Location ---
   {
     id: 'scribble', name: 'Scribble', type: 'Ink', role: 'scribble', passiveIds: [],

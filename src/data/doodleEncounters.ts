@@ -65,4 +65,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   cryptGate:    { id: 'cryptGate',    name: 'Crypt Gate',    locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['frostbones', 'wailette'] },
   theWake:      { id: 'theWake',      name: 'The Wake',      locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['sorrowdrop', 'shivers'] },
   epitaph:      { id: 'epitaph',      name: 'Epitaph',       locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['scribble', 'wailette'] },
+
+  // The Holy Sanctum (docs/doodles.md "The Holy Sanctum slice").
+  vespers:      { id: 'vespers',      name: 'Vespers',       locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['chimelet', 'gleamling'] },
+  choirLoft:    { id: 'choirLoft',    name: 'Choir Loft',    locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['hymnet', 'psalter'] },
+  altarGuard:   { id: 'altarGuard',   name: 'Altar Guard',   locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['haloward', 'chimelet'] },
+  candlemoth:   { id: 'candlemoth',   name: 'Candlemoth',    locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['mothlight', 'whimling'] },
+  pilgrimage:   { id: 'pilgrimage',   name: 'Pilgrimage',    locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['psalter', 'haloward'] },
+  eveningPrayer:{ id: 'eveningPrayer',name: 'Evening Prayer',locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['hymnet', 'mothlight'] },
+  marginalia:   { id: 'marginalia',   name: 'Marginalia',    locationId: 'holySanctum', acts: THROUGH_FIVE, doodleIds: ['scribble', 'psalter'] },
 };

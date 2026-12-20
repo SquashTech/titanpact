@@ -34,6 +34,11 @@ const ACCENTS = {
   wailette: [120, 165],
   sorrowdrop: [200, 230],
   shivers: [180, 205],
+  chimelet: [40, 60],
+  haloward: [45, 65],
+  psalter: [30, 50],
+  hymnet: [250, 280],
+  mothlight: [260, 290],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;
