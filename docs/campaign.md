@@ -433,6 +433,28 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   *Both of your heroes*); each target is a card to tap with its forecast large, and a spread is one plate
   with a button at its foot.
 
+### 8b. The living camp (DECIDED, NOTHING BUILT, 2026-12-20, per user direction)
+
+- **A couple of characters between expeditions, never a crowd.** The starter keeps a spot by the fire;
+  beside it, at most one visitor a return: a resident or Quill, chosen by what just happened (a chapter
+  cleared, a Guardian down, a sigil waiting). Hades' house is the reference: the people are just there.
+- **Residents move in one a chapter cleared**, someone from that chapter's world, each with a spot of
+  their own. The camp's look grows the same way: a trophy from each Guardian beaten. The shelved
+  roguelike's patrons are candidates.
+- **A visitor brings a gift, at most one a return and only after an expedition**, raised on screen the
+  moment the party is home: nothing waits to be collected. **Each resident has one kind of gift**, which
+  is how the player learns who they are (show, don't tell). The kinds:
+  - an **Essence Box**, weighted to the resident's chapter, opening as the Shop's box does;
+  - **Exp. Candy** (Pokémon's Rare Candy), new: XP fed to one hero from the Party screen, and **only up to
+    the level of the player's highest hero**, so it catches a recruit or a benched hero up and never
+    pushes anyone ahead. The roguelike's Ichor was this aimed-XP verb, retired for Mastery rather than
+    for failing. **One level a candy is first-pass, flagged;**
+  - a **cosmetic itself**, now and then, from a tailor or painter type;
+  - an **eraser**, from Quill.
+- **Gold never buys a cosmetic.** This reverses §8's coins-for-a-look (`LOOK_PRICE`): cosmetics get
+  their own currency, earned free. Converting gold into it later is open; gold straight to a skin is
+  not. **Looks are renamed** (the name, and the currency's, are open).
+
 ## 9. Evolution and mastery
 
 **Decided (2026-12-15):** **an Evolution is two equally cool forms**, Monster Sanctuary-style,
