@@ -223,7 +223,7 @@ export function ItemsTab({ state, onChange }: { state: CampaignState; onChange: 
       {owned.length === 0 && <p className="cmp-line">No items yet.</p>}
       {pick && (
         <div className="log-overlay cmp-item-picker-veil" onClick={() => setChosen(null)}>
-          <div className="cmp-item-picker" onClick={(e) => e.stopPropagation()}>
+          <div className="cmp-item-picker" data-coach-keep onClick={(e) => e.stopPropagation()}>
             <ItemCard item={pick.item} />
             <h3 className="cmp-items-give-head">Give to</h3>
             <div className="cmp-items-heroes">
