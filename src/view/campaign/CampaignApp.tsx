@@ -170,7 +170,11 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   useEffect(() => setTrack(track), [track]);
 
   const coach = state ? coachStep(state, view) : null;
-  const lesson = state && !coach && (view.kind === 'home' || view.kind === 'shrine') ? lessonFor(state) : null;
+  const [taught, setTaught] = useState(false);
+  useEffect(() => {
+    if (view.kind === 'dungeon') setTaught(false);
+  }, [view.kind]);
+  const lesson = state && !coach && (view.kind === 'home' || view.kind === 'shrine') ? lessonFor(state, taught) : null;
   const coached = (screen: ReactElement) =>
     coach && state ? (
       <>
@@ -180,7 +184,10 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     ) : lesson && state ? (
       <>
         {screen}
-        <LessonCoach key={lesson.id} lesson={lesson} state={state} speaker={QUILL_PORTRAIT} onTaught={() => setState((s) => (s && !s.lessons.includes(lesson.id) ? { ...s, lessons: [...s.lessons, lesson.id] } : s))} />
+        <LessonCoach key={lesson.id} lesson={lesson} state={state} speaker={QUILL_PORTRAIT} onTaught={() => {
+            setTaught(true);
+            setState((s) => (s && !s.lessons.includes(lesson.id) ? { ...s, lessons: [...s.lessons, lesson.id] } : s));
+          }} />
       </>
     ) : (
       screen

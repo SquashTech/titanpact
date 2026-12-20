@@ -6,6 +6,7 @@ import { formStatus, formsFor } from '../../run/campaignForms';
 import { moves } from '../../data/moves';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
+import { LOOK_PRICE, shopOpen } from '../../run/campaignShop';
 
 // A system's first lesson (docs/campaign.md §15): the glove walks one tap at a time, raised the first
 // time the system has something to do, and taught once.
@@ -16,6 +17,8 @@ interface Lesson {
   ready: (state: CampaignState) => boolean;
   /** Deepest first: the glove takes the first whose point is on screen, and the first one's tap ends the lesson. */
   steps: (state: CampaignState) => CoachStep[];
+  /** Waits for the next visit to camp when another lesson was just taught. */
+  apart?: boolean;
 }
 
 const pourable = (state: CampaignState) => partyEntries(state).find((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
@@ -118,12 +121,36 @@ const LESSONS: readonly Lesson[] = [
       ];
     },
   },
+  {
+    id: 'shop',
+    ready: (state) => shopOpen(state),
+    steps: () => [
+      { point: '.cmp-shop-ware', line: 'Tap one to see it. What you buy goes with your items.' },
+      { point: '.cmp-tab[data-tab="shop"]', line: 'The Shop is open! Coins buy items there, and erasers once you find them.' },
+    ],
+  },
+  {
+    id: 'looks',
+    apart: true,
+    ready: (state) => state.lessons.includes('shop') && state.coins >= LOOK_PRICE && Object.keys(state.looks).length === 0,
+    steps: (state) => {
+      const entry = partyEntries(state)[0];
+      const name = nameOf(entry?.rosterId, state);
+      return [
+        { point: '.cmp-look.is-locked', line: `Tap a look to try it on. If you like it, buy it and ${name} keeps it.` },
+        { point: '.cmp-sheet .tab-button[data-tab="looks"]', line: 'Looks have their own page.' },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Open ${name}'s sheet.` },
+        { point: '.cmp-tab[data-tab="party"]', line: 'Your heroes can wear new looks! Let me show you.' },
+      ];
+    },
+  },
 ];
 
 /** The lesson to teach now, if any: never inside the guided opening. */
-export function lessonFor(state: CampaignState): Lesson | null {
+export function lessonFor(state: CampaignState, justTaught = false): Lesson | null {
   if (isGuided(state)) return null;
-  return LESSONS.find((l) => !state.lessons.includes(l.id) && l.ready(state)) ?? null;
+  return LESSONS.find((l) => !state.lessons.includes(l.id) && l.ready(state) && !(justTaught && l.apart)) ?? null;
 }
 
 /** Runs one lesson: re-finds its step as the screen changes, and calls `onTaught` on the last tap. */

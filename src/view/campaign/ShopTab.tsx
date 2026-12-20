@@ -27,7 +27,7 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
   return (
     <div className="cmp-tab-page cmp-shop-page">
       <h2 className="cmp-title">Shop</h2>
-      <div className="cmp-coins cmp-shop-coins">
+      <div className="cmp-coins cmp-shop-coins" data-coach-keep>
         <img src={campaignIcon('coins')} alt="" draggable={false} />
         {state.coins}
       </div>

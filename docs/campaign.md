@@ -378,6 +378,11 @@ off the eraser's 150 (`ITEM_PRICE`, `LOOK_PRICE`, `src/run/campaignShop.ts`). **
 only way to a look for now**: the cosmetics doc's sources (a find in a run, the cosmetic Starfall) were
 the roguelike's, and the campaign's own (a boss clear, a rank, an achievement) is open.
 
+Each has a lesson (same day, per user direction): the **Shop** when it first opens (the tab, then a ware
+to tap), and **Looks** once the player can afford one and owns none (the Party tab, a hero's sheet, its
+Looks tab, a look to try on). The Looks lesson is the one that waits for the next visit to camp when
+another has just been taught, so it never lands on top of the Shop's.
+
 A visit: the return screen (XP, drops, essence, coins banked) → the camp, where a building with
 something new wears a wordless glyph over its roof → spend → Party → Expeditions → lock-in. About
 30–60 seconds. **No real-time timers:** building is instant; coins and clears are the only gates.
@@ -695,6 +700,26 @@ optional**, and the designer is open to whatever packaging sells best on mobile.
 **Proposed:** a Guild and the Rival, with "twofold" as the hook: every hero's two forms.
 
 **Open:** the frame, and with it whether Ink and the Inkmaster stay as the enemy.
+
+**Decided (2026-12-20, per user direction): the opening cutscene is "The library"** (mock:
+`art/concepts/opening-cutscene/compare.html`, A2, about 35 seconds, no words but his). It plays once,
+before the starter pick, and ends on Quill's first line (`QUILL_INTRO`):
+1. **The library.** Endless shelves down an aisle; the camera pushes toward one lamp-lit desk.
+2. **The shelf.** His Hand takes one plum book from a full row, leaving a gap.
+3. **The carry.** Close on the desk: the Hand sets the book down beside the lamp.
+4. **The desk, from above.** The cover swings open on its spine. His writing hand, the nib on each
+   letter as it appears, writes inside the margins: *"Now what will I write about this time..."*,
+   then *"Ah. Someone is reading."* On the right page: *"Every hero worth a story is on my
+   shelves."* / *"There is room for one more."* / *"You."*, underlined.
+5. **The flood.** The underline comes off the page at the reader, the ink spreads, and the cut is
+   back to the library, pulling back while ink runs down both shelf walls and a tide rises with gold
+   letters lifting out of it. Pixel art on the painting's own grid.
+6. **White, then "Chapter One"** at the camp, and Quill: *"Ah, it seems the Inkmaster has trapped
+   you in here as well."*
+
+His face stays unseen (the finale keeps it); he is a Hand and his writing. The cutscene uses the
+Inkmaster frame, so if the frame above changes, it changes with it. It replaces the roguelike's
+six-card comic (`src/data/opening.ts`) for the campaign. Not built yet.
 
 ## 14. Equipment
 
