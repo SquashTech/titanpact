@@ -70,10 +70,18 @@ export const dungeons: Record<string, DungeonDefinition> = {
     bossKits: { 1: ['wardingSigil', 'abide', 'undertow', 'splash'] },
     tutorialDoodles: ['raincaller', 'tidekin'],
   },
+  blightedShrine: {
+    id: 'blightedShrine',
+    locationId: 'blightedShrine',
+    floors: SHORT_LINE,
+    drops: ['Shadow', 'Spirit'],
+    bossKits: { 1: ['wardingSigil', 'abide', 'umbraBolt', 'backstab'] },
+    tutorialDoodles: ['gloomcap', 'peekaboo'],
+  },
 };
 
 /** The order before the starter moves its dungeon to the front; an old save keeps it. */
-export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast'];
+export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'blightedShrine'];
 
 /** Ranks by place in the campaign: the first dungeon walked takes the first row, whichever it is. */
 export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
@@ -88,5 +96,9 @@ export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
   [
     { rank: 1, act: 2, fightLevels: [11, 12, 13, 14], bossLevel: 13, recommendedLevel: 12, coinsPerFight: 20, bossCoins: 80, essencePerFoe: 5, bossEssencePerFoe: 20, lossShare: 0.1, rival: true },
     { rank: 2, act: 4, fightLevels: [21, 22, 23, 24], bossLevel: 23, recommendedLevel: 22, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.15, rival: true },
+  ],
+  [
+    { rank: 1, act: 3, fightLevels: [15, 16, 17, 18], bossLevel: 17, recommendedLevel: 16, coinsPerFight: 25, bossCoins: 100, essencePerFoe: 6, bossEssencePerFoe: 24, lossShare: 0.1, rival: true },
+    { rank: 2, act: 4, fightLevels: [24, 25, 26, 27], bossLevel: 26, recommendedLevel: 25, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
   ],
 ];

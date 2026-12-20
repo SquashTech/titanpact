@@ -617,8 +617,10 @@ have left one of the Fire and Water starters unable to evolve.
 
 What it leaves open:
 
-- **Spirit, Shadow and Ink still can't evolve.** Dread (Spirit) waits on the Blighted Shrine, which
-  has its Doodles, fights and Guardian ready and is the cheap fourth dungeon.
+- **The Blighted Shrine is the fourth dungeon** (2026-12-19, per user direction): last in every
+  order, since no starter beats its elements; a fourth slot of ranks (Rank I at 16, fights 15–18;
+  Rank II at 25, fights 24–27); drops Shadow, then Spirit. Yugzulach's gentle Rank I kit is
+  Warding Sigil, Abide, Umbra Bolt and Backstab. Only Ink can't evolve now.
 - **The rank figures are first passes.** The Doodles still wear the roguelike chapter's bodies, and
   the Guardians' HP is uneven (at Rank I the Dragon stands 846 at level 12, the Kraken 709 at 15).
 - **Quill is a fellow prisoner** (2026-12-19, per user direction): trapped on the Inkmaster's pages
