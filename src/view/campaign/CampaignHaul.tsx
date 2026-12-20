@@ -9,7 +9,7 @@ import { MoveOfferOverlay } from '../run/MoveOfferOverlay';
 import type { Sigil } from '../../run/campaignForms';
 import type { RosterEntry } from '../../run/state';
 import { LandedContext, LootPile, PartyMember, type LootPiece } from '../combat/FightResultOverlay';
-import { getTypeColor } from '../combat/typeColors';
+import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { NODE_TINT_GOLD, NodeMotes } from '../shared/NodeStage';
 import { PlateButton } from '../shared/PlateButton';
@@ -129,13 +129,23 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, essence, me
     rows.push({
       key: 'met',
       render: () => (
-        <div className="fight-result-row cmp-haul-row">
-          <span className="fight-result-row-glyph">
-            <HeroPortrait heroId={met} className="fight-result-mvp-portrait" />
+        <div className="cmp-haul-met" style={{ '--met-rgb': getTypeColorRgb(rosterHeroes[met].types[0]) } as CSSProperties}>
+          <span className="cmp-haul-met-rays" aria-hidden="true" />
+          <span className="cmp-haul-met-ribbon">New recruit!</span>
+          <span className="cmp-haul-met-stage">
+            <HeroPortrait heroId={met} className="cmp-haul-met-hero" />
           </span>
-          <span className="fight-result-row-text">
-            <span className="fight-result-row-label">{rosterHeroes[met].name}</span>
-            <span className="fight-result-row-sub">Can now be hired at camp</span>
+          <span className="cmp-haul-met-text">
+            <span className="cmp-haul-met-name">
+              {rosterHeroes[met].types.map((t) => (
+                <TypeBadge key={t} type={t} iconOnly />
+              ))}
+              {rosterHeroes[met].name}
+            </span>
+            <span className="cmp-haul-met-sub">
+              <img src={campaignIcon('board')} alt="" draggable={false} />
+              Waiting on the Recruit Board
+            </span>
           </span>
         </div>
       ),
