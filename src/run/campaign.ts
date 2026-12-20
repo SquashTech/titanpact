@@ -125,6 +125,10 @@ export interface CampaignState {
   interludes: string[];
   /** Items owned and held by nobody (docs/campaign.md §14); a held one is on its hero's `equipment`. */
   items: string[];
+  /** Looks owned, by hero id (src/data/looks.ts). */
+  looks: Record<string, string[]>;
+  /** The look each hero wears, by hero id; absent wears its own colours. */
+  wearing: Record<string, string>;
 }
 
 export interface CampaignContent {
@@ -166,7 +170,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [] };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {} };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */

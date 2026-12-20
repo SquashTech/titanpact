@@ -65,6 +65,9 @@ import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { Shrine } from './Shrine';
 import { HeldMark, ItemCard, ItemSlot, ItemsTab } from './ItemSlot';
+import { useWearLooks } from '../shared/looks';
+import { ShopTab } from './ShopTab';
+import { shopOpen } from '../../run/campaignShop';
 import { DungeonTrail } from './DungeonTrail';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
@@ -83,11 +86,12 @@ const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 /** The Items tab stands once the account owns an item. */
 const ownsItem = (state: CampaignState) => state.items.length > 0 || state.roster.some((e) => e.equipment.length > 0);
 
-type Tab = 'party' | 'items' | 'base' | 'expeditions';
+type Tab = 'shop' | 'party' | 'items' | 'base' | 'expeditions';
 const TABS: readonly { id: Tab; label: string; icon: CampaignIconId }[] = [
+  { id: 'shop', label: 'Shop', icon: 'tabShop' },
   { id: 'party', label: 'Party', icon: 'tabParty' },
-  { id: 'items', label: 'Items', icon: 'tabItems' },
   { id: 'base', label: 'Camp', icon: 'tabCamp' },
+  { id: 'items', label: 'Items', icon: 'tabItems' },
   { id: 'expeditions', label: 'Expeditions', icon: 'tabExpeditions' },
 ];
 
@@ -157,6 +161,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (state) storeCampaign(state);
   }, [state]);
+  useWearLooks(state?.wearing);
 
   const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
@@ -471,11 +476,12 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       <div className="cmp-page">
         {tab === 'party' && <PartyTab state={state} onChange={setState} />}
         {tab === 'items' && <ItemsTab state={state} onChange={setState} />}
+        {tab === 'shop' && <ShopTab state={state} onChange={setState} />}
         {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onBoard={() => setView({ kind: 'board' })} />}
         {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={(interlude) => setView({ kind: 'challenge', interlude, again: false })} />}
       </div>
       <nav className="cmp-tabs">
-        {TABS.filter((t) => t.id !== 'items' || ownsItem(state)).map((t) => (
+        {TABS.filter((t) => (t.id !== 'items' || ownsItem(state)) && (t.id !== 'shop' || shopOpen(state))).map((t) => (
           <button
             key={t.id}
             data-tab={t.id}
@@ -609,6 +615,11 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
     .filter((e) => !inParty.has(e.rosterId))
     .sort((a, b) => (sort === 'element' ? element(a) - element(b) : 0) || xpOrder(b) - xpOrder(a) || rosterHeroes[a.heroId].name.localeCompare(rosterHeroes[b.heroId].name));
 
+  const held = new Set(state.roster.map((e) => e.heroId));
+  const notFound = Object.values(rosterHeroes)
+    .filter((h) => !held.has(h.id))
+    .sort((a, b) => TYPES.indexOf(a.types[0] as (typeof TYPES)[number]) - TYPES.indexOf(b.types[0] as (typeof TYPES)[number]) || Number(b.id in state.met) - Number(a.id in state.met) || a.name.localeCompare(b.name));
+
   const seat = (index: number) => {
     if (!using) return;
     const party = [...state.party];
@@ -693,6 +704,26 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
             </div>
           </>
         )
+      )}
+      {!using && notFound.length > 0 && (
+        <>
+          <h3 className="cmp-subtitle">Not found</h3>
+          <div className="cmp-collection cmp-not-found">
+            {notFound.map((h) => {
+              const beaten = h.id in state.met;
+              return (
+                <span key={h.id} className={`cmp-card ${beaten ? 'is-beaten' : 'is-unseen'}`} data-hero={h.id} style={{ '--card-el': getTypeColor(h.types[0]) } as CSSProperties}>
+                  {beaten && (
+                    <span className="cmp-card-types">
+                      <TypeBadge type={h.types[0]} iconOnly />
+                    </span>
+                  )}
+                  <HeroPortrait heroId={h.id} className="cmp-card-portrait" look={null} />
+                </span>
+              );
+            })}
+          </div>
+        </>
       )}
       {info && <CampaignHeroSheet state={state} rosterId={info} onChange={onChange} onClose={() => setInfo(null)} />}
     </div>

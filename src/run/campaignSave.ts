@@ -3,6 +3,7 @@
 import { FIRST_ITEM_ID, INTERLUDES, spineStops, type CampaignState, type Expedition, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
+import { looks } from '../data/looks';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 
 export const CAMPAIGN_SAVE_VERSION = 1;
@@ -64,7 +65,25 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),
     interludes: decodeInterludes(value.interludes, order, cleared),
     items: decodeItems(value.items, roster, cleared, index),
+    // Absent on a file written before looks: none owned, none worn.
+    ...decodeLooks(value.looks, value.wearing, index),
   };
+}
+
+function decodeLooks(owned: unknown, wearing: unknown, index: SaveContentIndex): Pick<CampaignState, 'looks' | 'wearing'> {
+  const out: Pick<CampaignState, 'looks' | 'wearing'> = { looks: {}, wearing: {} };
+  if (owned !== undefined) {
+    if (!isObject(owned)) reject('looks is not an object');
+    for (const [heroId, ids] of Object.entries(owned)) {
+      if (!index.heroIds.has(heroId) || !isStringArray(ids) || ids.some((id) => !looks[id])) reject(`looks.${heroId} is not a hero's looks`);
+      out.looks[heroId] = [...(ids as string[])];
+    }
+  }
+  if (wearing !== undefined) {
+    if (!isObject(wearing)) reject('wearing is not an object');
+    for (const [heroId, id] of Object.entries(wearing)) if (typeof id === 'string' && out.looks[heroId]?.includes(id)) out.wearing[heroId] = id;
+  }
+  return out;
 }
 
 /** Absent on a file written before items: the first clear's item, if a boss has fallen and nobody holds it. */

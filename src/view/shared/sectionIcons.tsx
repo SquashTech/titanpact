@@ -13,6 +13,8 @@ const SWORD_SLIM = (
 );
 
 export const SECTION_PATHS = {
+  // A painter's palette, its wells cut out: a hero's looks.
+  looks: <path fillRule="evenodd" d="M12 2.4c-5.5 0-9.6 4-9.6 9.1 0 4.8 3.7 8.6 8.2 8.6 1.5 0 2.2-.9 2.2-1.9 0-1.4-1.3-1.8-1.3-3.1 0-1 .8-1.8 2-1.8h2.7c3.5 0 6.2-2.4 6.2-5.6 0-3-4.2-5.3-10.4-5.3ZM7.2 12.6a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Zm2.6-4.4a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Zm4.6-.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z" />,
   stats: (
     <>
       <rect x="2.6" y="13.2" width="5" height="8.2" rx="1.2" />

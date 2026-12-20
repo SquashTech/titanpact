@@ -19,10 +19,11 @@ import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
 import { EssencePour } from './EssencePour';
 import { ItemSlot } from './ItemSlot';
+import { HeroLooks } from './HeroLooks';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { useTabSwipe } from '../shared/useTabSwipe';
 
-type SheetTab = 'moves' | 'essence' | 'traits';
+type SheetTab = 'moves' | 'essence' | 'traits' | 'looks';
 
 /** A hero's sheet at camp: who it is, how it grows, and its moves, a known one swapped in the deck's way. */
 export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void }) {
@@ -44,6 +45,7 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
     { id: 'moves', label: 'Moves', glyph: 'moves' },
     { id: 'essence', label: 'Essence', glyph: 'essence' },
     { id: 'traits', label: 'Traits', glyph: 'passives' },
+    { id: 'looks', label: 'Looks', glyph: 'looks' },
   ];
   const { pageRef, select, pageClass, swipeHandlers } = useTabSwipe(
     tabs.map((t) => t.id),
@@ -131,6 +133,8 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
               )}
             </>
           )}
+
+          {tab === 'looks' && <HeroLooks state={state} entry={entry} onChange={onChange} />}
 
           {tab === 'essence' && <EssencePour state={state} entry={entry} hero={hero} stats={stats} onChange={onChange} />}
 

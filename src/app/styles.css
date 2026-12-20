@@ -400,6 +400,11 @@ img {
   user-select: text;
 }
 
+/* A hero in a look (src/view/shared/looks.tsx); any rule that sets its own filter wins for its moment. */
+.has-look {
+  filter: var(--look);
+}
+
 /* Form controls, if this app ever grows one, must stay editable — an
    uneditable text field is a worse bug than a selectable label. */
 input,

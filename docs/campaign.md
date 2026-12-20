@@ -362,6 +362,22 @@ card below, sorted by level or element. A tap offers Use (then the seat it takes
 sheet, where a known move is lifted and dropped on the move it replaces. **The Heroes tab is folded
 into it**, so the bar is Party, Camp and Expeditions.
 
+**Decided (2026-12-20, per user direction): five tabs, Shop · Party · Camp · Items · Expeditions**, Camp
+in the centre as Clash Royale's Battle (the mocks are `art/concepts/fifth-tab/`). **This reverses the
+Shop folding into the Market (2026-12-17):** the Shop is a tab, standing once it has stock, and sells
+erasers once they turn up and the early items of every dungeon cleared that the player holds nowhere.
+The Market building is open: dropped, or kept for what a tab can't do. **A Collection tab was mocked
+and folded into Party** instead: under the heroes owned, a **Not found** section shows every other
+hero, a beaten one greyed (the Recruit board hires it), an unmet one a silhouette, Clash Royale's
+locked cards. **Looks** (`docs/cosmetics.md`'s gradient maps, its first four ramps in
+`src/data/looks.ts`) are a fourth tab on the hero sheet: the hero on a stage, a tap wearing an owned
+look or previewing another, which is bought there. A worn look draws everywhere the hero does.
+
+**Flagged first-pass values, the designer's to set:** an item costs **150** and a look **300**, both
+off the eraser's 150 (`ITEM_PRICE`, `LOOK_PRICE`, `src/run/campaignShop.ts`). **Coins are the
+only way to a look for now**: the cosmetics doc's sources (a find in a run, the cosmetic Starfall) were
+the roguelike's, and the campaign's own (a boss clear, a rank, an achievement) is open.
+
 A visit: the return screen (XP, drops, essence, coins banked) → the camp, where a building with
 something new wears a wordless glyph over its roof → spend → Party → Expeditions → lock-in. About
 30–60 seconds. **No real-time timers:** building is instant; coins and clears are the only gates.

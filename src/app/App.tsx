@@ -23,6 +23,7 @@ import {
 import { recordThoughtSeen, type ThoughtDefinition } from '../run/thoughts';
 import { FightScreen } from '../view/combat/FightScreen';
 import { CampaignApp } from '../view/campaign/CampaignApp';
+import { LookFilters } from '../view/shared/looks';
 import { TitleScreen } from '../view/run/TitleScreen';
 import { LaunchScreen } from '../view/run/LaunchScreen';
 import { DraftScreen } from '../view/run/DraftScreen';
@@ -1184,7 +1185,12 @@ export function App() {
     <LocationProvider location={ambientLocation}>
     <ProfileProvider profile={profile}>
     <div className="app-shell" ref={shellRef}>
-      {screen.kind === 'campaign' && launched && <CampaignApp onExit={() => setScreen({ kind: 'title' })} />}
+      {screen.kind === 'campaign' && launched && (
+        <>
+          <LookFilters />
+          <CampaignApp onExit={() => setScreen({ kind: 'title' })} />
+        </>
+      )}
 
       {screen.kind === 'title' && launched && (
         <TitleScreen

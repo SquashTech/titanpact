@@ -2441,3 +2441,176 @@
   background: color-mix(in srgb, var(--item-band) 30%, #fffaf0);
   font-size: 13px;
 }
+
+/* --- Not found: heroes beaten greyed, heroes unmet a silhouette --- */
+
+.cmp-card.is-beaten {
+  background: linear-gradient(#ece6d8, #d5ccb8);
+}
+.cmp-card.is-beaten .cmp-card-portrait {
+  filter: grayscale(1) opacity(0.65);
+}
+.cmp-card.is-unseen {
+  border-color: #6d6658;
+  background: #c7c0b0;
+}
+.cmp-card.is-unseen .cmp-card-portrait {
+  filter: brightness(0) opacity(0.28);
+}
+
+/* --- The Shop: supplies, then items, each a medallion over its price --- */
+
+.cmp-shop-page {
+  position: relative;
+}
+.cmp-shop-coins {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+}
+.cmp-shop-group {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cmp-shop-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+.cmp-shop-ware {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+}
+.cmp-shop-medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--item-band) 55%, #fff3cf));
+  box-shadow: 0 3px 0 #233041;
+  font-size: 40px;
+}
+.cmp-shop-ware:active .cmp-shop-medal {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.cmp-shop-icon {
+  width: 1.3em;
+  height: 1.3em;
+  image-rendering: pixelated;
+}
+.cmp-shop-count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border: 2px solid #233041;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cmp-shop-price {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 9px 1px 4px;
+  border: 2px solid #233041;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cmp-shop-price img {
+  width: 17px;
+  height: 17px;
+  image-rendering: pixelated;
+}
+.cmp-shop-price.is-short {
+  color: #b04a3a;
+}
+
+/* --- The hero sheet's Looks --- */
+
+.cmp-looks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px 8px;
+}
+.cmp-looks-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 128px;
+  border: 3px solid #233041;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 90%, #7fbf6a 0 28%, transparent 29%), linear-gradient(#bfe6f5, #e9f6e8);
+  box-shadow: 0 3px 0 #233041;
+}
+.cmp-looks-hero {
+  width: 116px;
+  height: 116px;
+  image-rendering: pixelated;
+}
+.cmp-looks-name {
+  margin-top: -2px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.cmp-looks-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.cmp-look {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: #fff8ea;
+  box-shadow: 0 3px 0 #233041;
+  overflow: hidden;
+}
+.cmp-look.is-on {
+  outline: 4px solid #ffb347;
+  outline-offset: 2px;
+}
+.cmp-look.is-locked {
+  border-style: dashed;
+  background: #e6dfcf;
+  box-shadow: none;
+}
+.cmp-look.is-locked .cmp-look-face {
+  opacity: 0.6;
+}
+.cmp-look-face {
+  width: 46px;
+  height: 46px;
+  image-rendering: pixelated;
+}
+.cmp-looks-buy img {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+  image-rendering: pixelated;
+}
