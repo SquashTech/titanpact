@@ -1,0 +1,192 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>A fifth tab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" />
+<style>
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  body { margin: 0; padding: 18px; background: #8fa0a8; font-family: Fredoka, system-ui, sans-serif; color: #2b2340; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .opt { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .opt > h2 { margin: 0; font-size: 18px; color: #fff; text-shadow: 0 2px 0 #2b2340; }
+  .opt > p { margin: 0; width: 340px; font-size: 13px; font-weight: 600; color: #fff; text-align: center; }
+  img { image-rendering: pixelated; }
+  .phone { position: relative; width: 340px; height: 640px; border: 4px solid #2b2340; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column;
+    background: linear-gradient(#a6dcef, #d6eedc 55%, #a9d898); }
+  .scroll { flex: 1; overflow: hidden; padding: 14px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+  .ttl { margin: 0; text-align: center; font-size: 22px; font-weight: 700; color: #fff;
+    text-shadow: -2px 0 #233041, 2px 0 #233041, 0 -2px #233041, 0 2px #233041, 0 3px 0 #233041; }
+  .sub { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: #233041; display: flex; align-items: center; gap: 6px; }
+  .sub img { width: 20px; height: 20px; }
+  .coins { position: absolute; right: 12px; top: 12px; display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 6px; border: 3px solid #233041; border-radius: 999px; background: #fff; font-weight: 700; font-size: 15px; }
+  .coins img { width: 22px; height: 22px; }
+
+  /* five tabs, the centre raised */
+  .tabs { display: flex; height: 58px; background: #2b3a55; border-top: 3px solid #233041; }
+  .tab { flex: 1; display: grid; place-items: center; border-left: 2px solid #1c273b; position: relative; }
+  .tab:first-child { border-left: none; }
+  .tab img { width: 34px; height: 34px; filter: saturate(0.55) brightness(0.8); }
+  .tab.on { flex: 1.5; background: linear-gradient(#6fb4ff, #3f86e0); border-radius: 14px 14px 0 0; margin-top: -10px; border: 3px solid #233041; border-bottom: none; }
+  .tab.on img { filter: none; width: 38px; height: 38px; margin-top: -10px; }
+  .tab.on span { position: absolute; bottom: 4px; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #233041; }
+  .tab.centre:not(.on)::after { content: ''; position: absolute; inset: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.06); }
+
+  /* segment: Heroes | Looks */
+  .seg { display: flex; align-self: center; border: 3px solid #233041; border-radius: 999px; background: #fff; overflow: hidden; }
+  .seg span { padding: 4px 18px; font-weight: 700; font-size: 14px; color: #6b6480; }
+  .seg span.on { background: #ffd36b; color: #233041; }
+
+  .chips { display: flex; gap: 6px; }
+  .chip { width: 25px; height: 25px; border-radius: 50%; border: 2px solid #233041; background: #fff; display: grid; place-items: center; }
+  .chip img { width: 16px; height: 16px; }
+  .chip.on { background: #ffd36b; box-shadow: 0 2px 0 #233041; }
+  .chip.all { width: auto; padding: 0 9px; border-radius: 15px; font-size: 12px; font-weight: 700; }
+
+  /* hero cards: owned, beaten, unseen */
+  .deck { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 7px; }
+  .card { position: relative; aspect-ratio: 3/4; border: 3px solid #233041; border-radius: 11px; box-shadow: 0 3px 0 #233041;
+    background: linear-gradient(color-mix(in srgb, var(--el) 35%, #fff), color-mix(in srgb, var(--el) 70%, #fff)); }
+  .card > .face { position: absolute; inset: 6% 4% 20%; width: 92%; height: 74%; object-fit: contain; }
+  .card .lv { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #233041, 1px 0 #233041, -1px 0 #233041, 0 -1px #233041; }
+  .card .el { position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; }
+  .card.beaten { background: linear-gradient(#ece6d8, #d5ccb8); }
+  .card.beaten > .face { filter: grayscale(1) opacity(0.65); }
+  .card.beaten .lv { display: none; }
+  .card.unseen { background: #c7c0b0; box-shadow: 0 3px 0 #233041; border-color: #6d6658; }
+  .card.unseen > .face { filter: brightness(0) opacity(0.28); }
+  .card.unseen .el { display: none; }
+  .card .glint { position: absolute; right: -5px; top: -5px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #233041; background: radial-gradient(circle at 40% 35%, #fff, #ffd36b); }
+
+  /* Looks */
+  .stage { position: relative; height: 190px; border: 3px solid #233041; border-radius: 16px; background: radial-gradient(ellipse at 50% 85%, #7fbf6a 0 30%, transparent 31%), linear-gradient(#bfe6f5, #e9f6e8); display: grid; place-items: center; box-shadow: 0 3px 0 #233041; }
+  .stage img { width: 150px; height: 150px; margin-top: -10px; }
+  .stage .who { position: absolute; left: 10px; top: 8px; font-size: 18px; font-weight: 700; }
+  .looks { display: flex; justify-content: space-between; }
+  .look { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #233041; background: #fff8ea; display: grid; place-items: center; box-shadow: 0 3px 0 #233041; overflow: hidden; }
+  .look img { width: 50px; height: 50px; }
+  .look.on { outline: 4px solid #ffb347; outline-offset: 2px; }
+  .look.locked { background: #d9d2c2; border-style: dashed; box-shadow: none; }
+  .look.locked img { filter: brightness(0) opacity(0.22); }
+  .ramp { height: 10px; border-radius: 5px; border: 2px solid #233041; }
+  .rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .row { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 3px solid #233041; border-radius: 12px; background: #fff8ea; }
+  .row img { width: 34px; height: 34px; }
+  .pips { display: flex; gap: 3px; }
+  .pip { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #233041; }
+  .pip.off { background: transparent; border-style: dashed; border-color: rgba(35,48,65,0.4); }
+
+  /* Shop */
+  .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+  .ware { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .ware .medal { position: relative; width: 78px; height: 78px; border-radius: 50%; border: 3px solid #233041; box-shadow: 0 3px 0 #233041;
+    background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--it) 60%, #fff3cf)); display: grid; place-items: center; }
+  .ware .medal img { width: 52px; height: 52px; }
+  .ware.on .medal { outline: 4px solid #ffb347; outline-offset: 2px; }
+  .ware.sold .medal { filter: grayscale(1); opacity: 0.5; }
+  .price { display: flex; align-items: center; gap: 3px; padding: 1px 9px 1px 4px; border: 2px solid #233041; border-radius: 999px; background: #fff; font-weight: 700; font-size: 13px; }
+  .price img { width: 17px; height: 17px; }
+  .price.short { color: #b04a3a; }
+  .ware .count { position: absolute; right: -4px; bottom: -4px; min-width: 24px; height: 24px; border: 2px solid #233041; border-radius: 12px; background: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+
+  /* a sticker card rising */
+  .veil { position: absolute; inset: 0; background: rgba(43,35,64,0.35); }
+  .sheet { position: absolute; left: 12px; right: 12px; bottom: 74px; border: 4px solid #2b2340; border-radius: 20px; background: #fff8ea; box-shadow: 0 6px 0 #2b2340; padding: 0 0 14px; overflow: hidden; }
+  .sheet .band { height: 40px; background: repeating-linear-gradient(-45deg, var(--it) 0 12px, color-mix(in srgb, var(--it) 80%, #000) 12px 24px); border-bottom: 3px solid #2b2340; }
+  .sheet .art { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); width: 66px; height: 66px; border: 3px solid #2b2340; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffbe6, #ffe39a); display: grid; place-items: center; box-shadow: 0 4px 0 #2b2340; }
+  .sheet .art img { width: 46px; height: 46px; }
+  .sheet .txt { padding: 34px 14px 0; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .sheet .name { font-size: 21px; font-weight: 700; }
+  .sheet .desc { font-size: 14px; font-weight: 500; color: #4a4160; line-height: 1.3; }
+  .gilt { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 700; font-size: 16px; color: #fff; padding: 8px 18px; border: 3px solid #2b2340; border-radius: 14px;
+    background: linear-gradient(#ffb347, #f07a2a); box-shadow: 0 4px 0 #2b2340; text-shadow: 0 2px 0 rgba(43,35,64,0.6); }
+  .gilt img { width: 20px; height: 20px; }
+  .quiet { font-weight: 700; font-size: 14px; text-decoration: underline; color: #233041; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" id="filters"></svg>
+<div class="wrap" id="wrap"></div>
+
+<script>
+const EL = { Fire: '#e8643a', Water: '#3d8fe0', Nature: '#4fae4a', Light: '#f0c53c', Shadow: '#7a5aae', Arcane: '#b45ad6', Spirit: '#6fc4bb', Steel: '#8d9aa8', Basic: '#c9a87a' };
+const H = (f) => `../../heroes/${f}.png`;
+const I = (id) => `../../equipment/${id}.png`;
+const E = (t) => `../../campaign/icons/essence/${t}.png`;
+const C = (id) => `../../campaign/icons/${id}.png`;
+const T = (id) => `../../campaign/icons/tabs/${id}.png`;
+
+// The ramps of docs/cosmetics.md's mock, as SVG gradient maps: brightness kept, hue repainted.
+const RAMPS = {
+  gilded: ['#1c1105', '#5a3a10', '#b8862b', '#f0cc6a', '#fff7dc'],
+  frostglass: ['#1a2f4a', '#4f7fa8', '#9cc9e6', '#d9f0fb', '#ffffff'],
+  obsidian: ['#060609', '#1a1d24', '#373e4b', '#77828f', '#d8dee6'],
+  verdigris: ['#0e1d19', '#1f4a40', '#3f8a72', '#8fd1b0', '#e6f6ea'],
+};
+const ch = (hex, i) => (parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255).toFixed(3);
+document.getElementById('filters').innerHTML = Object.entries(RAMPS).map(([id, s]) => `<filter id="r-${id}" color-interpolation-filters="sRGB">
+  <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" />
+  <feComponentTransfer>${['R', 'G', 'B'].map((c, i) => `<feFunc${c} type="table" tableValues="${s.map((h) => ch(h, i)).join(' ')}" />`).join('')}</feComponentTransfer></filter>`).join('');
+const rampBar = (id) => `linear-gradient(90deg, ${RAMPS[id].join(', ')})`;
+
+const tabs = (on, fifth) => `<div class="tabs">${[
+  ['party', T('party'), 'Party'],
+  ['items', T('items'), 'Items'],
+  ['camp', T('camp'), 'Camp'],
+  ['fifth', fifth === 'shop' ? C('coins') : I('tome'), fifth === 'shop' ? 'Shop' : 'Collection'],
+  ['exp', T('expeditions'), 'Expeditions'],
+].map(([id, src, label]) => `<div class="tab${id === on ? ' on' : ''}${id === 'camp' ? ' centre' : ''}"><img src="${src}">${id === on ? `<span>${label}</span>` : ''}</div>`).join('')}</div>`;
+
+const HEROES = [
+  ['cinder', 'Fire', 'own', 47], ['brimstone', 'Fire', 'beaten'], ['starters/crimson', 'Fire', 'unseen'], ['empyrean', 'Fire', 'unseen'],
+  ['starters/Tempest', 'Water', 'own', 45], ['leviathan', 'Water', 'beaten'], ['starters/riptide', 'Water', 'own', 22], ['flurry', 'Water', 'unseen'],
+  ['starters/Crag', 'Nature', 'own', 44], ['pixie', 'Nature', 'own', 30], ['starters/sprig', 'Nature', 'beaten'], ['starters/sylva', 'Nature', 'unseen'],
+  ['zenith', 'Light', 'own', 38], ['aegis', 'Light', 'beaten'], ['starters/solace', 'Light', 'unseen'], ['starters/valor', 'Light', 'unseen'],
+];
+const heroCard = ([face, el, state, lv]) => `<div class="card ${state === 'own' ? '' : state}" style="--el:${EL[el]}"><img class="el" src="${E(el)}"><img class="face" src="${H(face)}">${lv ? `<span class="lv">Lv ${lv}</span>` : ''}${face === 'cinder' ? '<span class="glint"></span>' : ''}</div>`;
+
+const collectionHeroes = `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Collection</h2>
+  <div class="seg"><span class="on">Heroes</span><span>Looks</span></div>
+  <div class="chips"><span class="chip all on">All</span>${['Fire', 'Water', 'Nature', 'Light', 'Shadow', 'Arcane', 'Spirit', 'Steel'].map((t) => `<span class="chip"><img src="${E(t)}"></span>`).join('')}</div>
+  <div class="deck">${HEROES.map(heroCard).join('')}</div>
+</div>${tabs('fifth', 'collection')}</div>`;
+
+const look = (id, on, locked) => `<span class="look${on ? ' on' : ''}${locked ? ' locked' : ''}"><img src="${H('cinder')}" style="${id && !locked ? `filter:url(#r-${id})` : ''}"></span>`;
+const pips = (n) => `<span class="pips">${['gilded', 'frostglass', 'obsidian', 'verdigris'].map((id, i) => `<span class="pip${i < n ? '' : ' off'}" style="${i < n ? `background:${rampBar(id)}` : ''}"></span>`).join('')}</span>`;
+const collectionLooks = `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Collection</h2>
+  <div class="seg"><span>Heroes</span><span class="on">Looks</span></div>
+  <div class="stage"><span class="who">Cinder</span><img src="${H('cinder')}" style="filter:url(#r-gilded)"></div>
+  <div class="looks">${look(null)}${look('gilded', true)}${look('frostglass')}${look('obsidian', false, true)}${look('verdigris', false, true)}</div>
+  <div class="ramp" style="background:${rampBar('gilded')}"></div>
+  <div class="rows">
+    <span class="row"><img src="${H('starters/Tempest')}">${pips(1)}</span>
+    <span class="row"><img src="${H('starters/Crag')}">${pips(0)}</span>
+    <span class="row"><img src="${H('zenith')}">${pips(3)}</span>
+    <span class="row"><img src="${H('pixie')}">${pips(0)}</span>
+  </div>
+</div>${tabs('fifth', 'collection')}</div>`;
+
+const ware = (src, el, price, opts = {}) => `<span class="ware${opts.on ? ' on' : ''}${opts.sold ? ' sold' : ''}"><span class="medal" style="--it:${EL[el]}"><img src="${src}">${opts.count ? `<span class="count">${opts.count}</span>` : ''}</span><span class="price${opts.short ? ' short' : ''}"><img src="${C('coins')}">${price}</span></span>`;
+const shopBody = (on) => `<div class="scroll">
+  <h2 class="ttl">Shop</h2>
+  <span class="coins"><img src="${C('coins')}">400</span>
+  <h3 class="sub">Supplies</h3>
+  <div class="shelf">${ware(C('eraser'), 'Basic', 150, { count: 1 })}${ware(I('tome'), 'Arcane', 300, { short: true })}${ware(I('repairKit'), 'Steel', 80)}</div>
+  <h3 class="sub">Items</h3>
+  <div class="shelf">${ware(I('flameBrand'), 'Fire', 250, { on: on === 'flameBrand' })}${ware(I('tideShell'), 'Water', 250)}${ware(I('seedOfSpring'), 'Nature', 250, { sold: true })}${ware(I('sunblade'), 'Light', 450, { short: true })}${ware(I('voidOrb'), 'Shadow', 450, { short: true })}${ware(I('mesmerRing'), 'Arcane', 250)}</div>
+</div>`;
+const shop = `<div class="phone">${shopBody()}${tabs('fifth', 'shop')}</div>`;
+const shopOpen = `<div class="phone">${shopBody('flameBrand')}${tabs('fifth', 'shop')}
+<div class="veil"></div>
+<div class="sheet" style="--it:${EL.Fire}"><div class="band"></div><span class="art"><img src="${I('flameBrand')}"></span>
+  <div class="txt"><span class="name">Flame Brand</span>
+  <span class="desc">Fires on its own once the hero lands 2 Fire hits: a 60-power Fire strike.</span>
+  <span class="gilt"><img src="${C('coins')}">Buy · 250</span><span class="quiet">Back</span></div></div></div>`;
+
+const OPTS = [
+  ['A · Collection, Heroes', 'Every hero in the game. Yours in colour with their level, beaten ones greyed (the Recruit board can hire them), unseen ones a shadow. A glint marks a hero with a new look.', collectionHeroes],
+  ['A · Collection, Looks', 'The optional side. A hero on a stage with its looks beneath; locked ones are dashed shadows. Each other hero shows a pip per look it owns. Tap a look to wear it.', collectionLooks],
+  ['B · Shop', 'What coins buy: erasers, tomes and supplies, then a shelf of items. Prices the player can\'t afford yet turn red; a sold-out piece greys. Stock widens as ranks are cleared.', shop],
+  ['B · Shop, buying', 'Tap a piece and its sticker card rises with the price on the button. A bought item goes to the Items tab.', shopOpen],
+];
+document.getElementById('wrap').innerHTML = OPTS.map(([h, p, body]) => `<div class="opt"><h2>${h}</h2>${body}<p>${p}</p></div>`).join('');
+</script>
