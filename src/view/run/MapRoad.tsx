@@ -63,12 +63,12 @@ function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 }
 
-function curve(x1: number, y1: number, x2: number, y2: number): string {
+export function curve(x1: number, y1: number, x2: number, y2: number): string {
   const dy = (y1 - y2) / 2;
   return `M${x1} ${y1}C${x1} ${y1 - dy} ${x2} ${y2 + dy} ${x2} ${y2}`;
 }
 
-function mulberry(seed: number) {
+export function mulberry(seed: number) {
   return () => {
     seed |= 0;
     seed = (seed + 0x6d2b79f5) | 0;
@@ -78,14 +78,14 @@ function mulberry(seed: number) {
   };
 }
 
-type Rgb = [number, number, number];
-const shade = ([r, g, b]: Rgb, k: number): string => {
+export type Rgb = [number, number, number];
+export const shade = ([r, g, b]: Rgb, k: number): string => {
   const f = (c: number) => Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k);
   return `rgb(${f(r)}, ${f(g)}, ${f(b)})`;
 };
 
 /** The painting's own ground colour, read where the painting fades into it, so the road's land continues it. */
-function useGroundColor(src: string | undefined): Rgb {
+export function useGroundColor(src: string | undefined): Rgb {
   const [rgb, setRgb] = useState<Rgb>([134, 201, 90]);
   useEffect(() => {
     if (!src) return;

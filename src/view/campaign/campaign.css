@@ -900,138 +900,6 @@
   overflow: hidden;
   gap: 8px;
 }
-.cmp-trail {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-}
-.cmp-trail-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 2px 0 rgba(35, 48, 65, 0.7));
-}
-.cmp-trail-lines path {
-  fill: none;
-  stroke: #fffdf6;
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-dasharray: 1 12;
-  opacity: 0.85;
-}
-.cmp-trail-lines path.is-walked {
-  stroke-dasharray: none;
-  stroke-width: 6;
-  opacity: 0.9;
-}
-.cmp-trail-lines path.is-next {
-  stroke-dasharray: 2 11;
-  stroke-width: 8;
-  opacity: 1;
-}
-.cmp-trail-lines path.is-passed {
-  opacity: 0.18;
-}
-
-.cmp-stop {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 3px solid #233041;
-  border-radius: 50%;
-  background: #fffdf6;
-  box-shadow: 0 4px 0 #233041;
-  color: inherit;
-}
-.cmp-stop img,
-.cmp-stop .cmp-stop-art {
-  width: 40px;
-  height: 40px;
-  image-rendering: pixelated;
-}
-.cmp-stop.is-wanderer {
-  border-color: #c4892b;
-  background: #fff1cf;
-}
-.cmp-stop.is-elite {
-  background: #ffd9cf;
-}
-.cmp-stop.is-boss {
-  width: 92px;
-  height: 92px;
-  border: none;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.cmp-stop .cmp-stop-guardian {
-  width: 92px;
-  height: 92px;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 4px 0 rgba(35, 48, 65, 0.5));
-}
-.cmp-stop.is-next {
-  background: #ffe7a6;
-  animation: cmp-stop-bob 1.1s ease-in-out infinite;
-}
-.cmp-stop.is-boss.is-next {
-  background: none;
-}
-.cmp-stop.is-ahead {
-  opacity: 0.9;
-}
-.cmp-stop.is-on {
-  box-shadow: 0 0 0 4px #fff, 0 4px 0 #233041;
-}
-.cmp-stop.is-next.is-on {
-  background: linear-gradient(#ffe07a, #ffc23c);
-}
-.cmp-stop.is-boss.is-on {
-  box-shadow: none;
-  filter: drop-shadow(0 0 6px #fff);
-}
-.cmp-stop.is-past {
-  background: #cfc6b3;
-  box-shadow: 0 2px 0 #233041;
-}
-.cmp-stop.is-past > * {
-  opacity: 0.55;
-  filter: saturate(0.3);
-}
-.cmp-stop.is-passed {
-  opacity: 0.3;
-  box-shadow: none;
-}
-@keyframes cmp-stop-bob {
-  0%,
-  100% {
-    transform: translate(-50%, -50%);
-  }
-  50% {
-    transform: translate(-50%, calc(-50% - 4px));
-  }
-}
-
-.cmp-trail-walker {
-  position: absolute;
-  transform: translate(-100%, -40%);
-  margin-left: -18px;
-  pointer-events: none;
-}
-.cmp-trail-walker-art {
-  width: 44px;
-  height: 44px;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 3px 0 rgba(35, 48, 65, 0.45));
-}
-
 .cmp-stop-card {
   width: 100%;
   display: flex;
@@ -3413,4 +3281,153 @@
   inset: -11px;
   width: calc(100% + 22px);
   height: calc(100% + 22px);
+}
+
+/* --- The trail as a road through the place (2026-12-20, per user direction): the roguelike's road,
+   fixed-size stops standing on raised ground, the card docked over the foot so nothing resizes. --- */
+.cmp-trail-screen {
+  padding: 0;
+  background: var(--road-ground);
+}
+.cmp-road-title {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.cmp-road-dock {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cmp-road .cmp-stop {
+  position: relative;
+  transform: none;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  opacity: 1;
+}
+.cmp-stop-mound {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 74px;
+  height: 26px;
+  transform: translateX(-50%);
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: var(--road-ground-light);
+  box-shadow: 0 5px 0 var(--road-ground-dark), 0 5px 0 3px #233041;
+}
+.cmp-stop-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 18px;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 #233041;
+}
+.cmp-road .cmp-stop img,
+.cmp-road .cmp-stop .cmp-stop-art {
+  width: 42px;
+  height: 42px;
+}
+.cmp-road .cmp-stop.is-wanderer .cmp-stop-face {
+  border-color: #c4892b;
+  background: #fff1cf;
+}
+.cmp-road .cmp-stop.is-elite .cmp-stop-face {
+  background: #ffd9cf;
+}
+.cmp-road .cmp-stop.is-next .cmp-stop-face {
+  background: #ffe7a6;
+  animation: cmp-road-bob 1.1s ease-in-out infinite;
+}
+.cmp-road .cmp-stop.is-on .cmp-stop-face {
+  background: linear-gradient(#ffe07a, #ffc23c);
+  box-shadow: 0 4px 0 #233041, 0 0 0 4px #fff, 0 0 16px 4px rgba(255, 211, 107, 0.9);
+}
+.cmp-road .cmp-stop.is-ahead.is-on .cmp-stop-face {
+  background: #fff;
+}
+.cmp-road .cmp-stop.is-done .cmp-stop-face,
+.cmp-road .cmp-stop.is-here .cmp-stop-face {
+  background: #cfc6b3;
+}
+.cmp-road .cmp-stop.is-done .cmp-stop-face > *,
+.cmp-road .cmp-stop.is-here .cmp-stop-face > * {
+  opacity: 0.55;
+  filter: saturate(0.3);
+}
+.cmp-road .cmp-stop.is-skipped {
+  opacity: 0.35;
+}
+.cmp-road .cmp-stop.is-boss {
+  width: 120px;
+  height: 120px;
+}
+.cmp-road .cmp-stop.is-boss .cmp-stop-mound {
+  width: 116px;
+  height: 34px;
+}
+.cmp-road .cmp-stop.is-boss .cmp-stop-face {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+.cmp-road .cmp-stop.is-boss .cmp-stop-guardian {
+  width: 112px;
+  height: 112px;
+  filter: drop-shadow(0 4px 0 rgba(35, 48, 65, 0.45));
+}
+.cmp-road .cmp-stop.is-boss.is-on .cmp-stop-face {
+  background: none;
+  box-shadow: none;
+}
+.cmp-road .cmp-stop.is-boss.is-on .cmp-stop-guardian {
+  filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #ffd36b);
+}
+.cmp-road .cmp-stop.is-boss.is-on .cmp-stop-mound {
+  background: #ffe7a6;
+}
+@keyframes cmp-road-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.cmp-road-at {
+  z-index: 2;
+}
+.cmp-road .road-token-at {
+  margin-top: -40px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-road .cmp-stop.is-next .cmp-stop-face {
+    animation: none;
+  }
 }

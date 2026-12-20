@@ -425,6 +425,10 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **An item's card reads as a recipe** (trigger, then the move, one chip) inside a ring of its trigger's
   steps; the chip opens the item's page, its rule written out in full.
 - **The field effect is a strip on the move console's top edge**, clear of every status row.
+- **The trail is the roguelike's road again**: a scroll up through the Location's own places to its
+  painting, the camp at the foot and the Guardian standing on the painting, no frame round it. Every stop
+  is a fixed size on its own raised ground, and the stop card is docked over the road, so tapping a stop
+  never resizes the map.
 - **The target panel says who a move reaches** (a banner: the move, and *Tap a foe*, *Hits both foes*,
   *Both of your heroes*); each target is a card to tap with its forecast large, and a spread is one plate
   with a button at its foot.
