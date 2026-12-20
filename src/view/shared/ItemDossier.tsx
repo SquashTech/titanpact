@@ -18,6 +18,7 @@ import { overlayHost } from './overlayHost';
 import { PassiveText } from './PassiveText';
 import { moves } from '../../data/moves';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
+import { triggerPhrase } from './itemTriggerText';
 
 /** The family noun, or what stands in for one on an item outside the ladder. */
 function familyLabel(item: EquipmentDefinition): string {
@@ -70,6 +71,16 @@ export function ItemDetailCard({ item }: { item: EquipmentDefinition }) {
         </div>
       </div>
 
+      {item.active && moves[item.active.moveId] && (
+        <div className="item-detail-howto">
+          <span className="item-detail-howto-head">How it works</span>
+          <p>
+            It starts empty every fight. Once its hero {triggerPhrase(item.active.trigger)}, it casts {moves[item.active.moveId].name} on its own, right after the
+            action that filled it. Then it empties and starts filling again.
+          </p>
+          <p>It casts at most once a round, and costs no Mana and no turn.</p>
+        </div>
+      )}
       {item.active && moves[item.active.moveId] && (
         <MoveDetailCard move={moves[item.active.moveId]} item={itemSourceOf(item)} />
       )}

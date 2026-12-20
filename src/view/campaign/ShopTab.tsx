@@ -1,20 +1,26 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { equipment } from '../../data/equipment';
 import { boxJackpotAt, ERASER_PRICE, erasersOnSale, type CampaignState } from '../../run/campaign';
-import { BOX_PRICE, boxPerFoe, buyBox, buyEraser, buyItem, ITEM_PRICE, rerollPrice, rerollShop, shopItems, shopStock } from '../../run/campaignShop';
+import { BOX_PRICE, shopOpen, boxPerFoe, buyBox, buyEraser, buyItem, ITEM_PRICE, rerollPrice, rerollShop, shopItems, shopStock } from '../../run/campaignShop';
 import { playSfx } from '../../audio/sfx';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 import { PlateButton } from '../shared/PlateButton';
 import { getTypeColor } from '../combat/typeColors';
 import { campaignIcon } from './campaignIcons';
 import { ItemCard } from './ItemSlot';
+import { rosterHeroes } from '../../data/content';
+import { hirePrice } from '../../run/campaign';
+import { HeroPortrait } from '../shared/HeroPortrait';
+import { TypeBadge } from '../shared/TypeBadge';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 
 const ERASER = 'eraser';
 const BOX = 'box';
 
 /** What coins buy: an Essence Box and supplies on the counter, a rotating shelf of items behind them. */
-export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
+export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onChange: (next: CampaignState) => void; onHire: (heroId: string) => void }) {
+  const hire = hirePrice(state);
+  const met = Object.entries(state.met).sort(([, a], [, b]) => b - a);
   const [chosen, setChosen] = useState<string | null>(null);
   const [opened, setOpened] = useState<Record<string, number> | null>(null);
   const items = shopStock(state).map((id) => equipment[id]).filter(Boolean);
@@ -41,6 +47,35 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
         <img src={campaignIcon('coins')} alt="" draggable={false} />
         {state.coins}
       </div>
+      {met.length > 0 && (
+        <section className="cmp-shop-group">
+          <h3 className="cmp-items-head">Recruits</h3>
+          <div className="cmp-list">
+            {met.map(([heroId, level]) => {
+              const hero = rosterHeroes[heroId];
+              return (
+                <div key={heroId} className="cmp-hero-row is-static">
+                  <HeroPortrait heroId={heroId} className="cmp-row-portrait" />
+                  <span className="cmp-row-body">
+                    <span className="cmp-name">{hero.name}</span>
+                    <span className="cmp-row-meta">
+                      {hero.types.map((t) => (
+                        <TypeBadge key={t} type={t} iconOnly />
+                      ))}
+                      <span className="cmp-level">Lv {level}</span>
+                    </span>
+                  </span>
+                  <button className="cmp-hire" disabled={state.coins < hire} onClick={() => onHire(heroId)}>
+                    <img src={campaignIcon('coins')} alt="" draggable={false} />
+                    {hire}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      {shopOpen(state) && (
       <section className="cmp-shop-group">
         <h3 className="cmp-items-head">Counter</h3>
         <div className="cmp-shop-shelf">
@@ -54,6 +89,7 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
           )}
         </div>
       </section>
+      )}
       {shopItems(state).length > 0 && (
         <section className="cmp-shop-group">
           <h3 className="cmp-items-head">Items</h3>

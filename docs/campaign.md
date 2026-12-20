@@ -415,6 +415,19 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   wheel element or Basic, 1–5 foes' worth each, 8% of piles ×3. In the Shop a box costs 100 and draws at
   the richest rank cleared. **All first-pass, flagged** (`BOX_PILE_COUNTS`, `BOX_PILE_FOES`,
   `BOX_JACKPOT_CHANCE`, `BOX_PRICE`). The starter dry spell the first pile used to ease is back open.
+- **Recruits are in the Shop** (same day, per user direction): the Recruit Board and its Camp door are
+  gone; every hero met waits at the top of the Shop, and the Shop tab stands once anyone is met. The Camp is
+  bare for now, its life a later conversation.
+- **Essence has its own tab** (picked from the comparison page, B with A's counts): a crystal a held
+  element, the heroes who take it as a carousel, and a tube a stat whose notches count the pours, each pour
+  a stream of crystals, a splash and the figure. **The Items tab is cut**: a party hero's item hangs under
+  its card on a clip, an empty ring when it holds none. Tabs read Party, Essence, Camp, Shop.
+- **An item's card reads as a recipe** (trigger, then the move, one chip) inside a ring of its trigger's
+  steps; the chip opens the item's page, its rule written out in full.
+- **The field effect is a strip on the move console's top edge**, clear of every status row.
+- **The target panel says who a move reaches** (a banner: the move, and *Tap a foe*, *Hits both foes*,
+  *Both of your heroes*); each target is a card to tap with its forecast large, and a spread is one plate
+  with a button at its foot.
 
 ## 9. Evolution and mastery
 

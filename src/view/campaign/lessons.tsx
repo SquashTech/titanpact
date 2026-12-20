@@ -39,22 +39,10 @@ const LESSONS: readonly Lesson[] = [
       return [
         { point: '.cmp-item-give', line: `Give it to ${name}.` },
         { point: '.cmp-item-tile', line: 'Items work on their own in a fight. Tap one to see it.' },
-        { point: '.cmp-sheet-item .cmp-item-medal-slot', line: 'Each hero holds one item. You can change it here, or just before you set out. Tap the slot.' },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Open ${name}'s sheet.` },
+        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-held-sticker`, line: 'Each hero holds one item, hanging under its card. Tap the empty ring.' },
         { point: '.cmp-tab[data-tab="party"]', line: `You found a ${item}! Let me show you how items work.` },
       ];
     },
-  },
-  {
-    id: 'itemsTab',
-    ready: (state) => state.lessons.includes('items') && state.items.length + state.roster.filter((e) => e.equipment.length > 0).length > 1,
-    steps: () => [
-      { point: '.cmp-items-hero:not(:disabled):not(:has(.cmp-items-hero-item))', allow: '.cmp-items-hero:not(:disabled), .cmp-item-picker .cmp-quiet-button', line: 'Tap a hero to give it to them. What they held comes back here.' },
-      { point: '.cmp-items-hero:not(:disabled)', line: 'Tap a hero to give it to them. What they held comes back here.' },
-      { point: '.cmp-items-page .cmp-item-tile', line: 'They sort by element, and a face means a hero holds one. Tap one.' },
-      { point: '.cmp-tab[data-tab="items"]', line: 'Another item! Every item you own is kept here.' },
-    ],
   },
   {
     id: 'essence',
@@ -64,11 +52,8 @@ const LESSONS: readonly Lesson[] = [
       const name = nameOf(entry?.rosterId, state);
       const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
       return [
-        { point: '.cmp-pour-button:not(.is-off)', free: true, line: `Each tap pours ${type} essence into a stat, for good. Pick whichever you like, or save it for later.` },
-        { point: '.cmp-sheet .tab-button[data-tab="essence"]', line: 'Essence has its own page.' },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, line: `Info opens ${name}'s sheet.` },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `That crystal means ${name} can grow stronger with ${type} essence. Tap ${name}.` },
-        { point: '.cmp-tab[data-tab="party"]', line: "You've found essence! Let me show you what it's for." },
+        { point: '.cmp-ess-tube:not(.is-off)', free: true, line: `Each tap pours ${type} essence into one of ${name}'s stats, for good. Pick whichever you like, or save it for later.` },
+        { point: '.cmp-tab[data-tab="essence"]', line: "You've found essence! It makes heroes of its element stronger." },
       ];
     },
   },

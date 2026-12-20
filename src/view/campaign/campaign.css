@@ -2937,3 +2937,480 @@
   vertical-align: -4px;
   image-rendering: pixelated;
 }
+.cmp-item-card .cmp-item-medal {
+  position: absolute;
+  top: 14px;
+}
+.cmp-item-card .cmp-item-text {
+  padding-top: 52px;
+}
+
+/* The Essence tab (2026-12-20, per user direction): crystals, a hero carousel, a tube a stat. */
+.cmp-essence-page {
+  position: relative;
+  min-height: 100%;
+}
+.cmp-ess-rail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+.cmp-ess-crystal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 52px;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--chip-color) 22%, #fffaf0);
+  box-shadow: 0 3px 0 #233041;
+  font: inherit;
+}
+.cmp-ess-crystal img {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+.cmp-ess-crystal.is-on {
+  background: color-mix(in srgb, var(--chip-color) 60%, #fff);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 #233041, 0 0 14px color-mix(in srgb, var(--chip-color) 70%, transparent);
+}
+.cmp-ess-crystal.is-on img {
+  animation: cmp-ess-bob 1.6s ease-in-out infinite alternate;
+}
+@keyframes cmp-ess-bob {
+  to {
+    transform: translateY(-3px) scale(1.08);
+  }
+}
+.cmp-ess-count {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 26px;
+  padding: 0 5px;
+  border: 2px solid #233041;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 16px;
+}
+.cmp-ess-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+.cmp-ess-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  touch-action: pan-y;
+}
+.cmp-ess-arrow {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 3px 0 #233041;
+  font-size: 15px;
+  color: #233041;
+}
+.cmp-ess-arrow:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.cmp-ess-who {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 170px;
+}
+.cmp-ess-who.is-from-left {
+  animation: cmp-ess-in-left 260ms ease-out;
+}
+.cmp-ess-who.is-from-right {
+  animation: cmp-ess-in-right 260ms ease-out;
+}
+@keyframes cmp-ess-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+}
+@keyframes cmp-ess-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+}
+.cmp-ess-pedestal {
+  position: absolute;
+  top: 96px;
+  width: 130px;
+  height: 26px;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ess-color) 55%, #fff);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ess-color) 70%, transparent);
+}
+.cmp-ess-face {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  image-rendering: pixelated;
+}
+.cmp-ess-name {
+  margin-top: 8px;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cmp-ess-level {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.65;
+}
+.cmp-ess-dots {
+  display: flex;
+  gap: 5px;
+}
+.cmp-ess-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(35, 48, 65, 0.25);
+}
+.cmp-ess-dots i.is-on {
+  background: #233041;
+}
+.cmp-ess-budget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.cmp-ess-open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+}
+.cmp-ess-open i {
+  width: 8px;
+  height: 12px;
+  border: 2px solid #233041;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ess-color) 70%, #fff);
+}
+.cmp-ess-open i.is-used {
+  background: rgba(35, 48, 65, 0.2);
+}
+.cmp-ess-price {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 900;
+}
+.cmp-ess-price img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+.cmp-ess-tubes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  width: 100%;
+  padding-bottom: 6px;
+}
+.cmp-ess-tube {
+  --tube-h: 150px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  touch-action: none;
+}
+.cmp-ess-value {
+  font-size: 14px;
+  font-weight: 900;
+}
+.cmp-ess-value.is-landed {
+  animation: cmp-ess-value-pop 380ms ease-out;
+}
+@keyframes cmp-ess-value-pop {
+  40% {
+    transform: scale(1.45);
+    color: var(--stat-color);
+  }
+}
+.cmp-ess-glass {
+  position: relative;
+  width: 30px;
+  height: var(--tube-h);
+  border: 3px solid #233041;
+  border-radius: 15px 15px 12px 12px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+  overflow: hidden;
+  box-shadow: 0 3px 0 #233041;
+}
+.cmp-ess-tube:active .cmp-ess-glass {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-ess-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255, 255, 255, 0.22) 6px 12px),
+    linear-gradient(90deg, var(--stat-color), color-mix(in srgb, var(--stat-color) 70%, #fff));
+  transition: height 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.cmp-ess-notch {
+  position: absolute;
+  left: 0;
+  width: 7px;
+  height: 2px;
+  margin-bottom: -1px;
+  background: rgba(35, 48, 65, 0.35);
+}
+.cmp-ess-notch.is-full {
+  background: rgba(255, 255, 255, 0.8);
+}
+.cmp-ess-splash {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, var(--stat-color) 26% 45%, transparent 46%);
+  animation: cmp-ess-splash 420ms ease-out forwards;
+}
+@keyframes cmp-ess-splash {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.cmp-ess-times {
+  min-height: 15px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--stat-color);
+  -webkit-text-stroke: 3px #233041;
+  paint-order: stroke fill;
+}
+.cmp-ess-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 900;
+}
+.cmp-ess-stat .stat-glyph {
+  width: 16px;
+  height: 16px;
+}
+.cmp-ess-tube.is-off .cmp-ess-glass {
+  opacity: 0.55;
+}
+.cmp-ess-plus {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 3;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  -webkit-text-stroke: 5px #233041;
+  paint-order: stroke fill;
+  pointer-events: none;
+  animation: cmp-ess-plus 800ms ease-out forwards;
+}
+@keyframes cmp-ess-plus {
+  0% {
+    transform: translate(-50%, 20px) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(-50%, -6px) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -40px) scale(1);
+    opacity: 0;
+  }
+}
+.cmp-ess-stream {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.cmp-ess-stream img {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: cmp-ess-fly 420ms cubic-bezier(0.5, 0, 0.8, 0.6) forwards;
+  animation-delay: calc(var(--n) * 45ms);
+}
+@keyframes cmp-ess-fly {
+  0% {
+    left: 50%;
+    top: -70px;
+    opacity: 1;
+    transform: scale(1.3) rotate(0deg);
+  }
+  45% {
+    top: -96px;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    left: calc((var(--to) + 0.5) / 7 * 100%);
+    top: 40px;
+    opacity: 0;
+    transform: scale(0.6) rotate(200deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-ess-stream,
+  .cmp-ess-plus,
+  .cmp-ess-splash {
+    display: none;
+  }
+}
+
+/* A party hero's item hangs under its card on a clip (2026-12-20, per user direction). */
+.cmp-deck {
+  row-gap: 66px;
+  padding-bottom: 68px;
+}
+.cmp-held-hang {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.cmp-held-string {
+  position: relative;
+  width: 3px;
+  height: 10px;
+  background: #233041;
+}
+.cmp-held-string::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 13px;
+  height: 7px;
+  border: 2px solid #233041;
+  border-radius: 4px;
+  background: #c99a5a;
+}
+.cmp-held-sticker {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--item-band) 55%, #fff3cf));
+  box-shadow: 0 3px 0 #233041;
+  font-size: 26px;
+  pointer-events: auto;
+  animation: cmp-held-sway 3.2s ease-in-out infinite alternate;
+  transform-origin: 50% -10px;
+}
+.cmp-held-sticker:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-held-sticker .item-sticker-ring-svg {
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+}
+.cmp-held-sticker.is-empty {
+  border: 3px dashed rgba(35, 48, 65, 0.45);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+  animation: none;
+}
+.cmp-held-sticker.is-ready {
+  border-color: #c98a1b;
+  animation: cmp-held-ready 1.4s ease-in-out infinite;
+}
+@keyframes cmp-held-sway {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+@keyframes cmp-held-ready {
+  50% {
+    box-shadow: 0 0 0 4px rgba(255, 211, 107, 0.6), 0 0 14px rgba(255, 211, 107, 0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-held-sticker {
+    animation: none;
+  }
+}
+.cmp-held-sticker .item-sticker-ring {
+  width: 100%;
+  height: 100%;
+}
+.cmp-held-sticker .item-sticker-ring-svg {
+  inset: -11px;
+  width: calc(100% + 22px);
+  height: calc(100% + 22px);
+}

@@ -475,6 +475,18 @@ interface PendingAction {
   switchToCombatantId?: string | null;
 }
 
+/** Who a move reaches, said on the target panel; `go` is a spread's confirm. */
+const REACH: Partial<Record<string, { side: 'foe' | 'ally'; words: string; go?: string }>> = {
+  singleEnemy: { side: 'foe', words: 'Tap a foe' },
+  bothEnemies: { side: 'foe', words: 'Hits both foes', go: 'Hit both!' },
+  randomEnemy: { side: 'foe', words: 'Hits a foe at random', go: 'Go!' },
+  singleAlly: { side: 'ally', words: 'Tap an ally' },
+  bothAllies: { side: 'ally', words: 'Both of your heroes', go: 'Cast on both!' },
+  randomAlly: { side: 'ally', words: 'An ally at random', go: 'Go!' },
+  allOthers: { side: 'foe', words: 'Hits everyone else', go: 'Hit everyone!' },
+  self: { side: 'ally', words: 'Only itself' },
+};
+
 // The command crest: one socket per active slot, mirrored to the arena (left hero reports from the left end).
 // The same element renders for move selection and targeting; only the acting slot's label changes.
 function ConsoleCrest({
@@ -1905,29 +1917,6 @@ export function FightScreen({
 
         <div className="battlefield-divider">
           <span className="battlefield-vs">VS</span>
-          {/* The field, on the horizon between the two sides. */}
-          {combat.activeFieldEffect && (
-            /* Keyed by effect id so an override remounts and replays the arrival. */
-            <span
-              key={combat.activeFieldEffect.fieldEffectId}
-              className="field-effect-badge"
-              title={`${fieldEffects[combat.activeFieldEffect.fieldEffectId]?.description ?? ''} — tap for details`}
-              {...fieldEffectPress}
-            >
-              <FieldGlyph fieldEffectId={combat.activeFieldEffect.fieldEffectId} className="field-effect-glyph" />
-              <span className="field-effect-name">
-                {fieldEffects[combat.activeFieldEffect.fieldEffectId]?.name ?? combat.activeFieldEffect.fieldEffectId}
-              </span>
-              <span className="field-effect-pips" aria-label={`${combat.activeFieldEffect.roundsRemaining} rounds remaining`}>
-                {Array.from({ length: FIELD_EFFECT_DURATION_ROUNDS }, (_, i) => (
-                  <span
-                    key={i}
-                    className={`field-effect-pip${i < combat.activeFieldEffect!.roundsRemaining ? '' : ' spent'}`}
-                  />
-                ))}
-              </span>
-            </span>
-          )}
         </div>
         {inspectingFieldEffect && combat.activeFieldEffect && (
           <FieldEffectDetailOverlay active={combat.activeFieldEffect} onClose={() => setInspectingFieldEffect(false)} />
@@ -1970,7 +1959,25 @@ export function FightScreen({
 
       </div>
 
-      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}`} style={consoleStyle}>
+      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}${combat.activeFieldEffect ? ' has-field' : ''}`} style={consoleStyle}>
+        {/* The field, docked on the console's top edge: clear of every hero's status row. Keyed so an override replays the arrival. */}
+        {combat.activeFieldEffect && (
+          <span
+            key={combat.activeFieldEffect.fieldEffectId}
+            className="field-effect-strip"
+            style={{ '--field-effect-rgb': getTypeColorRgb(fieldEffects[combat.activeFieldEffect.fieldEffectId]?.flavorType ?? 'Arcane') } as CSSProperties}
+            title={`${fieldEffects[combat.activeFieldEffect.fieldEffectId]?.description ?? ''} — tap for details`}
+            {...fieldEffectPress}
+          >
+            <FieldGlyph fieldEffectId={combat.activeFieldEffect.fieldEffectId} className="field-effect-glyph" />
+            <span className="field-effect-name">{fieldEffects[combat.activeFieldEffect.fieldEffectId]?.name ?? combat.activeFieldEffect.fieldEffectId}</span>
+            <span className="field-effect-pips" aria-label={`${combat.activeFieldEffect.roundsRemaining} rounds remaining`}>
+              {Array.from({ length: FIELD_EFFECT_DURATION_ROUNDS }, (_, i) => (
+                <span key={i} className={`field-effect-pip${i < combat.activeFieldEffect!.roundsRemaining ? '' : ' spent'}`} />
+              ))}
+            </span>
+          </span>
+        )}
         <TurnClock left={clockLeft} total={clockSeconds} className="vs-fight-clock" />
         {resolving && beat && !vsHeld && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */
@@ -2118,9 +2125,16 @@ export function FightScreen({
                     combatants={combat.combatants}
                     pending={pending}
                     isComplete={isPendingComplete}
-                    label={move.name}
+                    label={hero.name}
                     labelRgb={getTypeColorRgb(move.type)}
                   />
+                  <div className={`target-reach is-${REACH[selectingMode!]?.side ?? 'foe'}${spread ? ' is-spread' : ''}`} style={{ '--move-type-rgb': getTypeColorRgb(move.type) } as CSSProperties}>
+                    <span className="target-reach-move">
+                      <ElementGlyph type={move.type} />
+                      {move.name}
+                    </span>
+                    <span className="target-reach-words">{REACH[selectingMode!]?.words ?? 'Pick a target'}</span>
+                  </div>
                   {/* A spread move's whole target row doubles as the confirm control. */}
                   <div
                     className={`target-row${spread ? ' target-row-spread' : ''}${spread && targetableIds.length >= 3 ? ' target-row-compact' : ''}`}
@@ -2128,11 +2142,11 @@ export function FightScreen({
                     role={spread ? 'button' : undefined}
                     data-sfx={spread ? 'ui.target' : undefined}
                     aria-label={spread ? `Confirm — hits ${spreadTargetLabel(selectingMode!)}` : undefined}
-                    style={{ '--move-type-rgb': getTypeColorRgb(move.type) } as CSSProperties}
+                    style={{ '--move-type-rgb': getTypeColorRgb(move.type), '--targets': targetableIds.length } as CSSProperties}
                   >
                     {spread && (
                       <span className="target-row-spread-label" aria-hidden="true">
-                        <span className="target-row-spread-word">{TARGET_MODE_LABELS[selectingMode!] ?? 'Everyone'}</span>
+                        <span className="target-row-spread-word">{REACH[selectingMode!]?.go ?? TARGET_MODE_LABELS[selectingMode!] ?? 'Go'}</span>
                       </span>
                     )}
                     {targetableIds.map((tid) => {

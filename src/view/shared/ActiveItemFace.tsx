@@ -5,6 +5,7 @@ import { triggerPhrase } from './itemTriggerText';
 import { moves } from '../../data/moves';
 import { ItemMoveRow } from './ItemMoveRow';
 import { ItemTriggerLine } from './ItemTriggerBadge';
+import { ItemRecipe } from './ItemRecipe';
 import '../combat/activeItems.css';
 
 /** An active item's move as authored, or nothing for a stat or reactive piece. */
@@ -29,10 +30,11 @@ export function activeItemLine(item: EquipmentDefinition): string | null {
   return `${move.name} (${move.type}${power ? `, ${power.word} ${power.value}` : ''}), fires on its own once the hero ${triggerPhrase(item.active.trigger)}`;
 }
 
-/** What an active item does: what fills it, then its move. `explained` adds the trigger in words, for the item's own dossier. */
-export function ActiveItemFace({ item, explained = false }: { item: EquipmentDefinition; explained?: boolean }) {
+/** What an active item does: what fills it, then its move. `recipe` draws it as one tappable chip, its rule written out a tap away. */
+export function ActiveItemFace({ item, explained = false, recipe = false }: { item: EquipmentDefinition; explained?: boolean; recipe?: boolean }) {
   const move = activeMoveOf(item);
   if (!move || !item.active) return null;
+  if (recipe) return <ItemRecipe item={item} />;
   return (
     <span className="active-item-face">
       <ItemTriggerLine trigger={item.active.trigger}>

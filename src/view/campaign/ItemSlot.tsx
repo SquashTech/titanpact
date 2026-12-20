@@ -15,17 +15,36 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { PassiveText } from '../shared/PassiveText';
 import { ActiveItemFace } from '../shared/ActiveItemFace';
 import { LocketFace } from '../shared/ItemTriggerBadge';
+import { ItemStickerRing } from '../shared/ItemRecipe';
 import { getTypeColor } from '../combat/typeColors';
 
 const elementOf = (item: EquipmentDefinition): string => item.requiresType ?? 'Basic';
 const bandOf = (item: EquipmentDefinition) => ({ '--item-band': getTypeColor(item.requiresType ?? 'Light') }) as CSSProperties;
 
 /** The item a hero holds, as a medallion on its card's corner, or an empty ring while any item could be given; tapped, the picker. */
-export function HeldMark({ state, entry, onChange }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void }) {
+export function HeldMark({ state, entry, onChange, hanging = false }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void; hanging?: boolean }) {
   const [open, setOpen] = useState(false);
   const item = entry.equipment[0] ? equipment[entry.equipment[0]] : undefined;
   const giveable = state.items.length > 0 || state.roster.some((e) => e.rosterId !== entry.rosterId && e.equipment.length > 0);
   if (!item && !giveable) return null;
+  if (hanging) {
+    return (
+      <>
+        <span className="cmp-held-hang">
+          <span className="cmp-held-string" aria-hidden="true" />
+          <button
+            className={`cmp-held-sticker${item ? '' : ' is-empty'}${!item && state.items.length > 0 ? ' is-ready' : ''}`}
+            style={item ? bandOf(item) : undefined}
+            aria-label={item ? item.name : 'No item'}
+            onClick={() => setOpen(true)}
+          >
+            {item && <ItemStickerRing item={item} />}
+          </button>
+        </span>
+        {open && <ItemPicker state={state} rosterId={entry.rosterId} onChange={onChange} onClose={() => setOpen(false)} />}
+      </>
+    );
+  }
   return (
     <>
       <button className={`cmp-held-mark${item ? '' : ' is-empty'}`} style={item ? bandOf(item) : undefined} aria-label={item ? item.name : 'No item'} onClick={() => setOpen(true)}>
@@ -152,9 +171,7 @@ export function ItemCard({ item }: { item: EquipmentDefinition }) {
   return (
     <span className="cmp-item-card" style={bandOf(item)}>
       <span className="cmp-item-band" />
-      <span className="cmp-item-medal">
-        <EquipmentIcon item={item} />
-      </span>
+      <ItemStickerRing item={item} className="cmp-item-medal" />
       <span className="cmp-item-text">
         <span className="cmp-item-name">{item.name}</span>
         {passive && (
@@ -162,97 +179,9 @@ export function ItemCard({ item }: { item: EquipmentDefinition }) {
             <PassiveText passive={passive} />
           </span>
         )}
-        {item.active ? <ActiveItemFace item={item} explained /> : <LocketFace item={item} />}
+        {item.active ? <ActiveItemFace item={item} recipe /> : <LocketFace item={item} />}
       </span>
     </span>
   );
 }
 
-/** Every item the account owns, by element, a holder's face on its corner; a tapped item rises as its card, the heroes beneath to give it to. */
-export function ItemsTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
-  const owned: { item: EquipmentDefinition; holder?: RosterEntry }[] = [
-    ...[...new Set(state.items)].map((id) => equipment[id]).filter(Boolean).map((item) => ({ item })),
-    ...state.roster.filter((e) => equipment[e.equipment[0]]).map((e) => ({ item: equipment[e.equipment[0]], holder: e })),
-  ];
-  const elements = TYPES.filter((t) => owned.some(({ item }) => elementOf(item) === t));
-  const [filter, setFilter] = useState<string>('all');
-  const [chosen, setChosen] = useState<string | null>(null);
-  const pick = owned.find(({ item }) => item.id === chosen);
-  const heroes = [...state.party.map((id) => state.roster.find((e) => e.rosterId === id)!), ...state.roster.filter((e) => !state.party.includes(e.rosterId))];
-  const give = (rosterId: string | null) => {
-    playSfx('equip');
-    onChange(rosterId === null ? holdItem(state, pick!.holder!.rosterId, null) : holdItem(state, rosterId, pick!.item.id));
-    setChosen(null);
-  };
-
-  return (
-    <div className="cmp-tab-page cmp-items-page">
-      <h2 className="cmp-title">Items</h2>
-      {elements.length > 1 && (
-        <div className="cmp-item-chips">
-          <button className={`cmp-item-chip is-all${filter === 'all' ? ' is-on' : ''}`} onClick={() => setFilter('all')}>
-            All
-          </button>
-          {elements.map((t) => (
-            <button key={t} className={`cmp-item-chip${filter === t ? ' is-on' : ''}`} aria-label={t} onClick={() => setFilter(t)}>
-              <img src={essenceIcon(t)} alt="" draggable={false} />
-            </button>
-          ))}
-        </div>
-      )}
-      {elements
-        .filter((t) => filter === 'all' || filter === t)
-        .map((t) => (
-          <section key={t} className="cmp-items-group">
-            <h3 className="cmp-items-head">
-              <img src={essenceIcon(t)} alt="" draggable={false} />
-              {t}
-            </h3>
-            <div className="cmp-item-grid">
-              {owned
-                .filter(({ item }) => elementOf(item) === t)
-                .map(({ item, holder }) => (
-                  <button key={item.id} className="cmp-item-tile" data-item={item.id} style={bandOf(item)} aria-label={item.name} onClick={() => setChosen(item.id)}>
-                    <EquipmentIcon item={item} />
-                    {holder && <HeroPortrait heroId={holder.heroId} pathId={formIdFor(holder)} className="cmp-item-holder" />}
-                  </button>
-                ))}
-            </div>
-          </section>
-        ))}
-      {owned.length === 0 && <p className="cmp-line">No items yet.</p>}
-      {pick && (
-        <div className="log-overlay cmp-item-picker-veil" onClick={() => setChosen(null)}>
-          <div className="cmp-item-picker" data-coach-keep onClick={(e) => e.stopPropagation()}>
-            <ItemCard item={pick.item} />
-            <h3 className="cmp-items-give-head">Give to</h3>
-            <div className="cmp-items-heroes">
-              {heroes.map((e) => {
-                const theirs = e.equipment[0] ? equipment[e.equipment[0]] : undefined;
-                const holds = e === pick.holder;
-                return (
-                  <button key={e.rosterId} className={`cmp-items-hero${holds ? ' is-holder' : ''}`} data-roster={e.rosterId} disabled={holds} aria-label={rosterHeroes[e.heroId].name} onClick={() => give(e.rosterId)}>
-                    <HeroPortrait heroId={e.heroId} pathId={formIdFor(e)} className="cmp-items-hero-face" />
-                    {theirs && (
-                      <span className="cmp-items-hero-item" style={bandOf(theirs)}>
-                        <EquipmentIcon item={theirs} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            {pick.holder && (
-              <button className="cmp-quiet-button cmp-item-off" onClick={() => give(null)}>
-                Take it off {rosterHeroes[pick.holder.heroId].name}
-              </button>
-            )}
-            <button className="cmp-quiet-button" onClick={() => setChosen(null)}>
-              Back
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
