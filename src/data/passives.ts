@@ -667,7 +667,7 @@ export const evolutionPassives: Record<string, PassiveDefinition> = {
     description: 'Gains 10 Mana.',
     // Overspill's uncapped grant metered out a hit at a time instead of an arrival at a time
     // (docs/mana.md "Overflow"). Scallywag's late column is expensive and its Attack is not, so
-    // the aggression funds itself — and the overflow is what reaches Overcharge without a Rest.
+    // the aggression funds itself — and the overflow is what reaches Overwrite without a Rest.
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source' },
@@ -881,8 +881,8 @@ export const evolutionPassives: Record<string, PassiveDefinition> = {
     id: 'chargedAir',
     name: 'Charged Air',
     description: 'This hero has +20 Intelligence and +20 Speed while an enemy on the field is Runed.',
-    // Bloodthirsty's shape on Rune: Skyshear plants the mark (Jolt, Rune Scatter, Stunning Bolt,
-    // Thunderbolt, Stoop) and is a bigger, faster caster for as long as it holds. A live grant,
+    // Bloodthirsty's shape on Rune: Skyshear plants the mark (Rune Dart, Rune Scatter, Binding Bolt,
+    // Runebolt, Stoop) and is a bigger, faster caster for as long as it holds. A live grant,
     // so it switches off when the marked foe is detonated, switches out or faints.
     conditionalStatGrants: {
       requiresEnemyStatus: 'Rune',
@@ -1201,7 +1201,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
     id: 'liveWire',
     name: 'Live Wire',
     description: "When this hero's Rune goes off, it gains Shield 20.",
-    // Rising Static plants the mark and Jolt cashes it: the starting kit fires this on its own.
+    // Rising Runes plants the mark and Rune Dart cashes it: the starting kit fires this on its own.
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
@@ -3046,7 +3046,7 @@ const rolePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'speed', stages: 1 },
     },
   },
-  // Runepeak's Popper: its fall writes a Rune on both foes, for its partner's Overcharge.
+  // Runepeak's Popper: its fall writes a Rune on both foes, for its partner's Overwrite.
   runeburst: {
     id: 'runeburst',
     name: 'Runeburst',

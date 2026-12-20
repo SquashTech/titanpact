@@ -674,7 +674,7 @@ export interface MoveDefinition {
   manaCost: number;
   /** A REPLACEMENT price while the condition holds; composes with manaDiscountOnUse by taking the lower. Author exactly ONE side (test/ironMoves.test.ts); neither = a silent dud. Enemy sides read ACTIVE unfainted enemies; an empty enemy side satisfies neither. */
   conditionalManaCost?: {
-    /** Every active enemy carries it (Overcharge). */
+    /** Every active enemy carries it (Overwrite). */
     requiresAllEnemiesStatus?: StatusId;
     /** At least one active enemy carries it (Metallic Blade). */
     requiresAnyEnemyStatus?: StatusId;
@@ -691,7 +691,7 @@ export interface MoveDefinition {
    * opens full. Absent = unlimited. state.ts isMoveUsable / chargesLeft.
    */
   chargesPerFight?: number;
-  /** Gives each target spent Charges back, per move, never past its count (Rising Static). engine/combat/charges.ts. */
+  /** Gives each target spent Charges back, per move, never past its count (Rising Runes). engine/combat/charges.ts. */
   restoresCharges?: { amount: number | 'all'; moveTag?: MoveTag };
   /** Family labels a passive reads (`moveTag` condition, `restoreCharge`). */
   tags?: readonly MoveTag[];

@@ -586,7 +586,7 @@ export const moves: Record<string, MoveDefinition> = {
     target: 'singleAlly',
   },
   // Frost's early single-target bolt (2026-09-29, per user direction): the slate had only the two
-  // spreads, one of which catches the partner. Jolt's shape, with Freeze as the chance rider.
+  // spreads, one of which catches the partner. Rune Dart's shape, with Freeze as the chance rider.
   frostBolt: {
     id: 'frostBolt',
     name: 'Frost Bolt',
@@ -839,7 +839,7 @@ export const moves: Record<string, MoveDefinition> = {
   // --- Storm ---
   risingStatic: {
     id: 'risingStatic',
-    name: 'Rising Static',
+    name: 'Rising Runes',
     tier: 'early',
     type: 'Arcane',
     category: 'magical',
@@ -854,7 +854,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   jolt: {
     id: 'jolt',
-    name: 'Jolt',
+    name: 'Rune Dart',
     tier: 'early',
     type: 'Arcane',
     category: 'magical',
@@ -867,7 +867,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   charge: {
     id: 'charge',
-    name: 'Charge',
+    name: 'Quicken',
     tier: 'early',
     type: 'Arcane',
     category: 'magical',
@@ -882,7 +882,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   zap: {
     id: 'zap',
-    name: 'Zap',
+    name: 'Mote',
     tier: 'early',
     type: 'Arcane',
     category: 'magical',
@@ -924,7 +924,7 @@ export const moves: Record<string, MoveDefinition> = {
   // Retrieve and Restock, his innate, are what give them back. First-pass figures.
   stormArrow: {
     id: 'stormArrow',
-    name: 'Storm Arrow',
+    name: 'Rune Arrow',
     tier: 'early',
     type: 'Arcane',
     category: 'physical',
@@ -953,7 +953,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   stormpiercer: {
     id: 'stormpiercer',
-    name: 'Stormpiercer',
+    name: 'Spellpiercer',
     tier: 'late',
     type: 'Arcane',
     category: 'physical',
@@ -983,7 +983,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   thunderclap: {
     id: 'thunderclap',
-    name: 'Thunderclap',
+    name: 'Sigil Strike',
     tier: 'early',
     type: 'Arcane',
     category: 'physical',
@@ -1008,7 +1008,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   chainLightning: {
     id: 'chainLightning',
-    name: 'Chain Lightning',
+    name: 'Spellchain',
     tier: 'mid',
     type: 'Arcane',
     category: 'magical',
@@ -1033,7 +1033,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   electricBurst: {
     id: 'electricBurst',
-    name: 'Electric Burst',
+    name: 'Spellburst',
     tier: 'mid',
     type: 'Arcane',
     category: 'magical',
@@ -1059,7 +1059,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   shockSlice: {
     id: 'shockSlice',
-    name: 'Shock Slice',
+    name: 'Sigil Slice',
     tier: 'mid',
     type: 'Arcane',
     category: 'physical',
@@ -1073,7 +1073,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   overcharge: {
     id: 'overcharge',
-    name: 'Overcharge',
+    name: 'Overwrite',
     tier: 'late',
     type: 'Arcane',
     category: 'physical',
@@ -1086,7 +1086,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   thunderbolt: {
     id: 'thunderbolt',
-    name: 'Thunderbolt',
+    name: 'Runebolt',
     tier: 'late',
     type: 'Arcane',
     category: 'magical',
@@ -1099,7 +1099,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   stormSurge: {
     id: 'stormSurge',
-    name: 'Storm Surge',
+    name: 'Battle Runes',
     tier: 'late',
     type: 'Arcane',
     category: 'physical',
@@ -1114,7 +1114,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   ionicZap: {
     id: 'ionicZap',
-    name: 'Ionic Zap',
+    name: 'Quickspell',
     tier: 'late',
     type: 'Arcane',
     category: 'magical',
@@ -1128,7 +1128,7 @@ export const moves: Record<string, MoveDefinition> = {
   // 2026-09-15 additions (docs/authoring-moves.md §11)
   staticCharge: {
     id: 'staticCharge',
-    name: 'Static Charge',
+    name: 'Attune',
     tier: 'early',
     type: 'Arcane',
     category: 'magical',
@@ -1140,7 +1140,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   stunningBolt: {
     id: 'stunningBolt',
-    name: 'Stunning Bolt',
+    name: 'Binding Bolt',
     tier: 'mid',
     type: 'Arcane',
     category: 'magical',
@@ -1155,7 +1155,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   rideTheLightning: {
     id: 'rideTheLightning',
-    name: 'Ride the Lightning',
+    name: 'Phase Strike',
     tier: 'mid',
     type: 'Arcane',
     category: 'physical',

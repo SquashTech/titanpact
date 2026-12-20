@@ -133,7 +133,7 @@ export const lightPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'attack', stages: 2 },
     },
   },
-  // Empyrean's Stormwing: arrives with the marks its Electric Burst jumps the queue on.
+  // Empyrean's Stormwing: arrives with the marks its Spellburst jumps the queue on.
   chargedPlumes: {
     id: 'chargedPlumes',
     name: 'Charged Plumes',

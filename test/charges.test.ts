@@ -117,7 +117,7 @@ function squall(seed: number, passiveId: string): CombatState {
 const arrow = (target: string): Action => ({ kind: 'move', combatantId: 'a1', moveId: 'stormArrow', declaredTarget: target }) as Action;
 const setHp = (state: CombatState, id: string, hp: number): CombatState => ({ ...state, combatants: { ...state.combatants, [id]: { ...state.combatants[id], currentHp: hp } } });
 
-test('charges: Squall opens with Quiver, holds Storm Arrow in his offers, and holds Retrieve', () => {
+test('charges: Squall opens with Quiver, holds Rune Arrow in his offers, and holds Retrieve', () => {
   assert.ok(heroes.stormRanger.moveIds.includes('quiver'));
   const { progressionTable } = require('../src/data/progression') as typeof import('../src/data/progression');
   assert.ok(progressionTable.moveTiers.stormRanger.includes('stormArrow'));
@@ -225,7 +225,7 @@ test('charges: a refill Boon is offered only to a roster that holds something it
 
 // --- Phase 5: Last Shot (a move that reads its own Charges) ---
 
-test('charges: Last Shot — Stormpiercer hits ×1.5 on its last Charge, read off the count as the cast began', () => {
+test('charges: Last Shot — Spellpiercer hits ×1.5 on its last Charge, read off the count as the cast began', () => {
   const m = moves.stormpiercer;
   assert.strictEqual(m.conditionalPower?.requiresLastCharge, true);
   const c = squall(31, 'retrieve').combatants.a1;

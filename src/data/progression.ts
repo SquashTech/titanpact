@@ -131,7 +131,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'undercurrent',
       'cleansingRain', 'rainfall', 'drench',
     ],
-    // Water's whole magical column, minus Tsunami (Tidebreaker's grant). Deep Chill and Jolt
+    // Water's whole magical column, minus Tsunami (Tidebreaker's grant). Deep Chill and Rune Dart
     // telegraph the two grafts; Tsunami is what the mono path pays with.
     leviathan: [
       // Trimmed so a Downpour setter is likely (2026-10-08): Early 3 and Mid 4, one setter in each —
@@ -226,8 +226,8 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'staticCharge',
       'rideTheLightning',
     ],
-    // The mixed pool: Storm's physical column (Thunderclap 45 -> Rune Lash 55 + Rune ->
-    // Overcharge 80, free once both foes are marked) alongside the magical one, because 70/70
+    // The mixed pool: Storm's physical column (Sigil Strike 45 -> Rune Lash 55 + Rune ->
+    // Overwrite 80, free once both foes are marked) alongside the magical one, because 70/70
     // means picking whichever of the target's Defense and Wisdom is lower. Ten, not eight —
     // two columns need the room.
     tempest: [
@@ -443,8 +443,8 @@ const moveTiers: ProgressionTable['moveTiers'] = {
     aegis: [
       'prayer',
     'secondWind','holySlice', 'blind', 'purify', 'bless', 'vigil', 'exalt', 'consecrate', 'benediction', 'divineGrace', 'reinforce', 'pistonPunch', 'vineLash', 'toughenUp', 'rockToss', 'radiantBeam', 'radiance', 'smite', 'solarFlare', 'judgment', 'hallow', 'sunlance', 'bodyguard'],
-    // Light's magical attacks and the Daze riders, minus Solar Flare (Sunborne's grant). Jolt and
-    // Stunning Bolt telegraph Storm, Wisp telegraphs Spirit; Thunderbolt is the Late off-type.
+    // Light's magical attacks and the Daze riders, minus Solar Flare (Sunborne's grant). Rune Dart and
+    // Binding Bolt telegraph Storm, Wisp telegraphs Spirit; Runebolt is the Late off-type.
     empyrean: [
       'blind',
       'bless', 'purify', 'vigil', 'jolt', 'wisp', 'magicBolt',
@@ -1039,7 +1039,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'corrode', 'blight', 'magicGrowth', 'rootbind', 'leech', 'radiantBeam',
       'miasma', 'overgrowth', 'solarFlare', 'greenwood',
     ],
-    // Nimbus: Storm's magical column, with Water's rain as the off-type. Ionic Zap is Anvilhead's grant.
+    // Nimbus: Storm's magical column, with Water's rain as the off-type. Quickspell is Anvilhead's grant.
     nimbus: [
       'charge',
       'risingStatic', 'staticCharge', 'zap', 'tideGuard', 'splash', 'undercurrent',
@@ -1047,7 +1047,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'chainLightning', 'stunningBolt', 'ionize', 'electricBurst', 'shockBubble', 'cleansingRain', 'torrent',
       'thunderbolt', 'ionCascade', 'tsunami', 'highTide',
     ],
-    // Kite: Storm's marks and tailwinds, with the Beast howl, Water's ink and the Frost and Mind guards beside them. Chain Lightning is Highflyer's grant.
+    // Kite: Storm's marks and tailwinds, with the Beast howl, Water's ink and the Frost and Mind guards beside them. Spellchain is Highflyer's grant.
     kite: [
       'batteryPack',
       'zap',
@@ -1055,14 +1055,14 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'tailwind', 'ionize', 'stunningBolt', 'blindingSnow', 'electricBurst', 'mentalFortress',
       'stormSurge', 'thunderbolt', 'ionCascade', 'ionicZap',
     ],
-    // Raiju: Storm's physical column and every pivot on the table, with Iron's and Shadow's quick blades. Shock Slice is Kaminari's grant.
+    // Raiju: Storm's physical column and every pivot on the table, with Iron's and Shadow's quick blades. Sigil Slice is Kaminari's grant.
     raiju: [
       'prowl',
       'openingStrike', 'hamstring', 'sharpen', 'mudBall', 'heavyBlow',
       'rideTheLightning', 'stormLash', 'tailwind', 'livingWall', 'rendArmor', 'shadowstrike',
       'skyfall', 'overcharge', 'stormSurge', 'juggernaut',
     ],
-    // Dune: Stone's physical column, with Iron's pins and weight, and Thunderclap — the one Storm
+    // Dune: Stone's physical column, with Iron's pins and weight, and Sigil Strike — the one Storm
     // move a Stone hero can learn, Stone's answer to Iron. Body Crush is Worldworm's grant.
     dune: [
       'toughenUp',
@@ -1145,7 +1145,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'overheat', 'malfunction', 'salvage', 'hindsight', 'cerebralShock', 'stasis', 'psyshock',
       'meltdown', 'psionicWave', 'brainFlay', 'mindShatter',
     ],
-    // Whirr: Mech's physical column with Storm's darting and Iron's quick blows; Spark Plug plants what Overcharge and Whirling Blades run on. Overdrive is Gyre's grant.
+    // Whirr: Mech's physical column with Storm's darting and Iron's quick blows; Spark Plug plants what Overwrite and Whirling Blades run on. Overdrive is Gyre's grant.
     whirr: [
       'ironArrow',
       'rocketPod',

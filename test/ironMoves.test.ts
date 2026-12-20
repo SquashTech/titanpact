@@ -66,7 +66,7 @@ function modifiersOf(state: CombatState, combatantId: string) {
 test('iron: every conditionalManaCost in the game authors exactly one side', () => {
   // Both fields are optional; a move authoring neither is a silent dud.
   const conditional = Object.values(moves).filter((m) => m.conditionalManaCost);
-  assert.ok(conditional.length >= 2, 'expected Overcharge and Pack Leader');
+  assert.ok(conditional.length >= 2, 'expected Overwrite and Pack Leader');
   for (const move of conditional) {
     const c = move.conditionalManaCost!;
     const sides = [c.requiresAllEnemiesStatus, c.requiresAnyEnemyStatus, c.requiresPartnerType].filter((s) => s != null);

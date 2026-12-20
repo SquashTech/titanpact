@@ -1183,6 +1183,27 @@ its second element, and its boss drops Arcane, then Nature.**
 
 **Not measured.** The sim hasn't walked it.
 
-**Open:** the rest of Arcane's slate still has storm names (Chain Lightning, Thunderbolt, Jolt, Zap, Shock
-Slice, Stormpiercer) and so does its Titanspawn line (Arcling, Voltail, Stormfront). Renaming them is a
-pass of its own.
+**Arcane loses its storm names (2026-12-20, per user direction).** Every Arcane move that read as weather or
+electricity is renamed for runes and spells. Only the names change: ids, numbers and pools are untouched, so
+saves are unaffected.
+
+| Was | Now | | Was | Now |
+|---|---|---|---|---|
+| Rising Static | Rising Runes | | Shock Slice | Sigil Slice |
+| Jolt | Rune Dart | | Overcharge | Overwrite |
+| Charge | Quicken | | Thunderbolt | Runebolt |
+| Zap | Mote | | Storm Surge | Battle Runes |
+| Storm Arrow | Rune Arrow | | Ionic Zap | Quickspell |
+| Stormpiercer | Spellpiercer | | Static Charge | Attune |
+| Thunderclap | Sigil Strike | | Stunning Bolt | Binding Bolt |
+| Chain Lightning | Spellchain | | Ride the Lightning | Phase Strike |
+| Electric Burst | Spellburst | | | |
+
+Quicken also clears a collision: Charge was a move and the name of the Charges mechanic. Binding Bolt never
+stunned. Kept: Rune Lash, Rune Scatter, Rune Cascade, Skyfall, Tailwind (wind, and the Gale Boots' move too).
+**The Doodle line** is Arcling, **Arctail** and **Aether** (were Voltail and Stormfront; Arcling's *arc* is
+Arcane's already). Its ids follow its names, so the sprites were renamed with it; a Doodle fought is kept by
+type, so no save loses one. **The sprites still look electric** (a lightning tail, a thundercloud): a redraw is
+open. **Still storm-named:** the heroes Tempest, Squall, Raiju and Skyshear, their passives and signatures
+(Stormveil, Static Wake, Charged Air, Stormkite…), the Staticrab and the Storm Coast, and the shelved Trials'
+cover lines that call the column Storm.

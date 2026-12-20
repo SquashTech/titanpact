@@ -82,7 +82,7 @@ export const titanspawnLines: readonly TitanspawnLine[] = [
     [['rimeCoat', 'deepChill', 'snowBlast'], ['iceShell', 'glaciate', 'blindingSnow', 'frigidAir'], ['avalanche', 'absoluteZero', 'iceShatter', 'frostWall']],
     { hp: 'S', attack: 'F', defense: 'B', intelligence: 'S', wisdom: 'B', speed: 'C', manaPool: 'A' }),
 
-  line('Arcane', 'speed', ['Arcling', 'Voltail', 'Stormfront'],
+  line('Arcane', 'speed', ['Arcling', 'Arctail', 'Aether'],
     [st(60, 30, 30, 36, 36, 38, 40, 10), st(110, 50, 50, 85, 60, 100, 60, 12), st(180, 60, 70, 130, 90, 160, 90, 15)],
     [['jolt', 'zap', 'charge'], ['chainLightning', 'stunningBolt', 'ionize', 'stormLash'], ['thunderbolt', 'ionCascade', 'overcharge', 'stormSurge']],
     { hp: 'C', attack: 'E', defense: 'C', intelligence: 'S', wisdom: 'B', speed: 'S', manaPool: 'A' }),

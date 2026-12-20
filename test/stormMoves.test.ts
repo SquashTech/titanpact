@@ -96,14 +96,14 @@ test('storm: the four priority-bracket moves are the ones the table marks, and n
     .map((m) => m.id)
     .sort();
   assert.deepStrictEqual(fast, ['ionicZap', 'ionize', 'zap']);
-  // Electric Burst is authored at 0 and only reaches +1 conditionally, so it is deliberately not in the list above.
+  // Spellburst is authored at 0 and only reaches +1 conditionally, so it is deliberately not in the list above.
   assert.strictEqual(moves.electricBurst.priority, 0);
   assert.strictEqual(moves.electricBurst.conditionalPriority?.bonus, 1);
 });
 
 // --- Random targeting ---
 
-test('storm: Rising Static gives both allies a Charge back on every spent move and marks ONE enemy — no Speed', () => {
+test('storm: Rising Runes gives both allies a Charge back on every spent move and marks ONE enemy — no Speed', () => {
   let state = withDeepPools(stormFixture(400));
   state = {
     ...state,
@@ -140,13 +140,13 @@ test('storm: a NON-random move draws no targeting RNG at all — every fight aut
   const before = state.rngState;
   const buffOnly: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'charge', declaredTarget: null }];
   const { state: next } = resolveRound(state, buffOnly, config);
-  // Charge: self-target buff, no damage roll, no chance rider, and a single action draws no ordering tiebreak.
+  // Quicken: self-target buff, no damage roll, no chance rider, and a single action draws no ordering tiebreak.
   assert.deepStrictEqual(next.rngState, before);
 });
 
 // --- Conditional priority ---
 
-test('storm: Electric Burst jumps a bracket against a marked target, and stays in bracket 0 against a clean one', () => {
+test('storm: Spellburst jumps a bracket against a marked target, and stays in bracket 0 against a clean one', () => {
   const clean = withDeepPools(stormFixture(420));
   const marked = afflict(clean, 'b1', 'Rune');
   const action: Action = { kind: 'move', combatantId: 'a1', moveId: 'electricBurst', declaredTarget: 'b1' };
@@ -156,7 +156,7 @@ test('storm: Electric Burst jumps a bracket against a marked target, and stays i
     const { ordered } = orderActions(state, heroes, [rival, action], moves, state.rngState, fieldEffects);
     return ordered[0];
   };
-  // Zap is priority 1: a clean Electric Burst (0) loses the bracket; a marked one ties at 1, so Speed is forced to decide.
+  // Mote is priority 1: a clean Spellburst (0) loses the bracket; a marked one ties at 1, so Speed is forced to decide.
   assert.strictEqual((bracketOf(clean) as { moveId: string }).moveId, 'zap');
   assert.strictEqual((bracketOf(outspeeds(marked, 'a1')) as { moveId: string }).moveId, 'electricBurst');
 });
@@ -176,7 +176,7 @@ test('storm: conditional priority reads the board as the round is ORDERED — a 
 
 // --- Conditional mana cost ---
 
-test('storm: Overcharge is free only while BOTH enemies carry Rune — one mark is not enough', () => {
+test('storm: Overwrite is free only while BOTH enemies carry Rune — one mark is not enough', () => {
   const base = withDeepPools(stormFixture(430));
   assert.strictEqual(resolveManaCost(base, 'a1', moves.overcharge), moves.overcharge.manaCost);
   const one = afflict(base, 'b1', 'Rune');
@@ -192,7 +192,7 @@ test('storm: the conditional price is what the engine actually CHARGES, not just
 
   // Asserted off MoveUsed, not a before/after currentMana read: the regen tick moves the balance either way.
   const used = events.find((e) => e.type === 'MoveUsed' && e.moveId === 'overcharge') as { manaSpent: number } | undefined;
-  assert.strictEqual(used?.manaSpent, 0, 'a free Overcharge was charged anyway');
+  assert.strictEqual(used?.manaSpent, 0, 'a free Overwrite was charged anyway');
 });
 
 test('storm: conditional cost reads the LIVE board, so a mark planted earlier this round already pays for it', () => {
@@ -203,7 +203,7 @@ test('storm: conditional cost reads the LIVE board, so a mark planted earlier th
   ];
   const { events } = resolveRound(state, actions, config);
   const used = events.find((e) => e.type === 'MoveUsed' && e.moveId === 'overcharge') as { manaSpent: number } | undefined;
-  assert.strictEqual(used?.manaSpent, 0, 'the mark planted earlier this round did not pay for Overcharge');
+  assert.strictEqual(used?.manaSpent, 0, 'the mark planted earlier this round did not pay for Overwrite');
 });
 
 test('storm: a wiped enemy side does not vacuously satisfy "both enemies are marked"', () => {
@@ -253,7 +253,7 @@ test('storm: a pivot with no declared replacement still delivers its buff, and s
 
 // --- Riders ---
 
-test('storm: Jolt\'s Rune is chance-gated but its damage is not — no accuracy stat', () => {
+test('storm: Rune Dart\'s Rune is chance-gated but its damage is not — no accuracy stat', () => {
   const state = withDeepPools(stormFixture(450));
   const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'jolt', declaredTarget: 'b1' }];
   let sawMark = 0;
@@ -274,7 +274,7 @@ test('storm: Rune Lash writes a Rune, and a hit never sets one off', () => {
   assert.strictEqual(marked.events.some((e) => e.type === 'StatusDetonated'), false, 'only its holder spending Mana sets it off');
 });
 
-test('storm: Storm Surge buffs both allies and nobody else', () => {
+test('storm: Battle Runes buffs both allies and nobody else', () => {
   const state = withDeepPools(stormFixture(452));
   const actions: Action[] = [{ kind: 'move', combatantId: 'a1', moveId: 'stormSurge', declaredTarget: null }];
   const { state: next } = resolveRound(state, actions, config);
@@ -328,7 +328,7 @@ test('storm: every Storm hero attacks off its better stat — the "no trap pick"
   }
 });
 
-test('storm: every hero that can be offered Overcharge can also reach Rune — the discount and its condition ship together', () => {
+test('storm: every hero that can be offered Overwrite can also reach Rune — the discount and its condition ship together', () => {
   const { progressionTable } = require('../src/data/progression') as typeof import('../src/data/progression');
   const marks = (moveId: string) => firstStatusApplication(moves[moveId])?.statusId === 'Rune';
   for (const [heroId, hero] of Object.entries(heroes)) {

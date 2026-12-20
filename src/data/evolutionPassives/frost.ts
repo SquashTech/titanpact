@@ -1,7 +1,7 @@
 import type { PassiveDefinition } from '../../engine/content';
 
 export const frostPathPassives: Record<string, PassiveDefinition> = {
-  // Flurry's Blizzard: the ice plants the mark, Chain Lightning's spread cashes it on both.
+  // Flurry's Blizzard: the ice plants the mark, Spellchain's spread cashes it on both.
   thundersnow: {
     id: 'thundersnow',
     name: 'Thundersnow',

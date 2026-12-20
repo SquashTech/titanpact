@@ -127,7 +127,7 @@ export const trials: Record<string, TrialDefinition> = {
     name: 'The White Hold',
     line: 'The ice thickens with every blow, and the cold comes off it.',
     gameplan: 'Every Defense raise is a weapon: Frost Wall, Spire Claw and Second Skin set off Floe’s Speed drain and Rime’s Freeze, and Flurry’s Frostbite takes a fifth of every Frozen foe each round.',
-    cover: 'Rime’s Spire Claw and Flurry’s Torrent hit Fire; Hush’s Umbral Beam is Shadow into Light; Rime’s Thunderclap and Floe’s Cog Bop are Storm and Mech into Iron.',
+    cover: 'Rime’s Spire Claw and Flurry’s Torrent hit Fire; Hush’s Umbral Beam is Shadow into Light; Rime’s Sigil Strike and Floe’s Cog Bop are Storm and Mech into Iron.',
     leads: ['cube', 'glacialWarden'],
     team: {
       name: 'The White Hold',
@@ -178,7 +178,7 @@ export const trials: Record<string, TrialDefinition> = {
     uncovered: ['Steel'],
     name: 'The Front',
     line: 'By the time the thunder reaches you, the round is over.',
-    gameplan: 'Move first every round: Squall’s Tailwind and Storm Surge carry the line past the foe, Kite’s Stormkite drags them back and its Outpace stacks Intelligence while both allies lead, and priority strikes close before the other side acts.',
+    gameplan: 'Move first every round: Squall’s Tailwind and Battle Runes carry the line past the foe, Kite’s Stormkite drags them back and its Outpace stacks Intelligence while both allies lead, and priority strikes close before the other side acts.',
     cover: 'Nimbus’s Tsunami and Squall’s and Raiju’s Heavy Blow hit Stone; Tempest’s Metallic Blade is Iron into Stone; Raiju’s Rending Leap is Beast into Arcane.',
     leads: ['stormRanger', 'kite'],
     team: {
@@ -230,7 +230,7 @@ export const trials: Record<string, TrialDefinition> = {
     name: 'The Return',
     line: 'Every blow thrown at the mountain comes back down the mountain.',
     gameplan: 'Invite the hits and send them back: Provoke pulls every blow onto walls that harden with each one, and Stoneheart, Retribution and the Defense-swung blows return it all.',
-    cover: 'Sentinel’s Ice Shard is Frost into Water and Nature; Crag’s Claw is Beast into Nature; Dune’s Thunderclap is Storm into Iron.',
+    cover: 'Sentinel’s Ice Shard is Frost into Water and Nature; Crag’s Claw is Beast into Nature; Dune’s Sigil Strike is Storm into Iron.',
     leads: ['scree', 'crag'],
     team: {
       name: 'The Return',
@@ -281,7 +281,7 @@ export const trials: Record<string, TrialDefinition> = {
     name: 'The Undergrowth',
     line: 'Nothing here strikes twice. It only has to touch you once.',
     gameplan: 'Smother both foes in Poison from every angle at once — Morel’s spores each round, Sylva’s Renew, Hollowbark’s bark, Mordax’s and Tixwick’s blades — and let the ticks bring them under half for Guillotine.',
-    cover: 'Hollowbark’s Rock Toss, Mordax’s Body Blow, Sylva’s Tremor and Lotus’s Torrent answer Fire; Mordax’s Iron Fist and Sylva’s Glimmer answer Frost; Sylva’s Glimmer answers Shadow; Hollowbark’s Ice Shard, Mordax’s Thunderclap and Tixwick’s Whirling Blades answer Beast.',
+    cover: 'Hollowbark’s Rock Toss, Mordax’s Body Blow, Sylva’s Tremor and Lotus’s Torrent answer Fire; Mordax’s Iron Fist and Sylva’s Glimmer answer Frost; Sylva’s Glimmer answers Shadow; Hollowbark’s Ice Shard, Mordax’s Sigil Strike and Tixwick’s Whirling Blades answer Beast.',
     leads: ['morel', 'wildOracle'],
     team: {
       name: 'The Undergrowth',
@@ -435,7 +435,7 @@ export const trials: Record<string, TrialDefinition> = {
     name: 'The Wellspring Court',
     line: 'Every drop of mana in the room ends up in one mind.',
     gameplan: 'Win the mana war: Pixie, Glyph and Trove pour mana into Zenith, whose every gained point becomes twice as much Intelligence for Singularity, while Trove’s Hoard makes every foe’s move dearer.',
-    cover: 'Glyph’s Jolt and Thane’s Rune Lash are Storm into Beast; every Arcane strike on the team hits Mech, Scrawl’s Rune Volley and Zenith’s Culmination first among them.',
+    cover: 'Glyph’s Rune Dart and Thane’s Rune Lash are Storm into Beast; every Arcane strike on the team hits Mech, Scrawl’s Rune Volley and Zenith’s Culmination first among them.',
     leads: ['zenith', 'pixie'],
     team: {
       name: 'The Wellspring Court',
@@ -642,7 +642,7 @@ export const trials: Record<string, TrialDefinition> = {
     name: 'The Wound Spring',
     line: 'Nothing here is at full strength yet. Give it time and it will be.',
     gameplan: 'Wind up and outlast: every machine grows while the fight runs — Bellows each round, Rex each hit taken, Abacus each enemy swing, Clockwork Burning itself into Attack, Overwind each cast — while Patch mends whoever stands beside it.',
-    cover: 'Thunderclap off Whirr and Bellows is Storm into Water; every Mech blow hits Arcane; Abacus’s Arcane Blast and Rex’s Pounce answer Mind.',
+    cover: 'Sigil Strike off Whirr and Bellows is Storm into Water; every Mech blow hits Arcane; Abacus’s Arcane Blast and Rex’s Pounce answer Mind.',
     leads: ['steamColossus', 'patch'],
     team: {
       name: 'The Wound Spring',
