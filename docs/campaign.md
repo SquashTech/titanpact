@@ -798,6 +798,25 @@ His face stays unseen (the finale keeps it); he is a Hand and his writing. The c
 Inkmaster frame, so if the frame above changes, it changes with it. It replaces the roguelike's
 six-card comic (`src/data/opening.ts`) for the campaign. Not built yet.
 
+**Decided (2026-12-20, per user direction): the book ends in the Inkmaster's Library.** After one more
+dungeon (Chapter 10; the camp is Chapter 1, the eight dungeons so far Chapters 2–9), the last chapter is
+**"The End of the Book"**, and its dungeon is the Inkmaster's Library, the room the opening cutscene
+starts in. This settles the frame left open above: the Inkmaster stays, and Ink is his.
+
+**Decided (same day, per user direction): a postgame follows the credits.** The book ends around level
+63–65, and `MAX_LEVEL` stays 100; the climb from there is the postgame's (the Pokémon shape: the Elite
+Four near 60, the Battle Tower after). Its shape is open.
+
+**Proposed, not decided:**
+- **The last fight is The Last Page** (`docs/the-last-page.md`): the two Hands, writing in each chapter
+  the player crossed (its Guardian's type inks their attacks and sets its field), with his face shown at last.
+- **Ink stays his.** An all-Ink hallway would hit every hero at double with no answer, so the halls hold the
+  old chapters' Doodles re-inked, or the eight Guardians as shelved books in the Elite Four's shape.
+- **One rank.** A book ending twice reads oddly; replays belong to the postgame.
+- **The postgame is a second volume**: a Rank III in each dungeon, Quill's rematches, the Library replayable.
+- **Open: Quill's ending.** He is a fellow prisoner; whether he gets out with the party, turns on the
+  Inkmaster at the end, or stays behind as the next apprentice is the designer's call.
+
 ## 14. Equipment
 
 **Proposed (2026-12-16):** keep the item's shape and rebuild the economy around it. Asked whether
