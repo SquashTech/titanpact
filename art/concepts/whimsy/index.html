@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whimsical Cards</title>
+<style>
+:root { --ink: #2b2340; --paper: #fffaf0; --tan: #e3cfa4; --lip: #d8bd87; }
+html, body { margin: 0; background: #fbf3df; color: var(--ink); font: 13px/1.35 system-ui, -apple-system, Segoe UI, sans-serif; }
+.page { max-width: 880px; margin: 0 auto; padding: 14px 12px 40px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.sub { color: #675b78; margin: 0 0 14px; max-width: 640px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px; }
+section { background: #fff6e2; border-radius: 14px; padding: 12px 12px 16px; }
+h2 { font-size: 15px; margin: 0 0 2px; }
+section p { margin: 0 0 12px; color: #675b78; font-size: 12px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.card { position: relative; padding: 10px 8px 9px; text-align: center; }
+.card img { width: 64px; height: 64px; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
+.card b { display: block; font-size: 13px; }
+.chip { display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: .06em; padding: 1px 6px; border-radius: 99px; color: #fff; margin: 2px 0 6px; }
+.bar { height: 7px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px var(--ink); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 72%; background: #3fcf6a; }
+.sockets { display: flex; gap: 10px; justify-content: center; }
+.sock { width: 40px; height: 40px; display: grid; place-items: center; }
+.sock img { width: 26px; height: 26px; image-rendering: pixelated; }
+.fire { --t: #ff7a3d; } .water { --t: #3d8bff; } .nature { --t: #46b85a; }
+.card .chip { background: var(--t); }
+
+/* Today: the plain rectangles, for reference. */
+.v0 .card { background: var(--paper); border: 3px solid #6a5844; }
+.v0 .sock { background: #fff3d8; outline: 1.5px solid #c9a96b; transform: rotate(45deg) scale(.8); }
+.v0 .sock img { transform: rotate(-45deg); }
+
+/* A · Stickers: a thick white rim and an ink line, rounded, each card a little askew. */
+.v1 .card {
+  background: radial-gradient(120% 80% at 20% 0%, color-mix(in srgb, var(--t) 22%, transparent), transparent 70%), var(--paper);
+  border-radius: 18px; border: 2.5px solid var(--ink);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--ink), 0 7px 0 2px rgba(43, 35, 64, .18);
+}
+.v1 .card:nth-child(1) { transform: rotate(-2deg); }
+.v1 .card:nth-child(3) { transform: rotate(1.6deg); }
+.v1 .sock { border-radius: 50%; background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 rgba(43,35,64,.2); }
+.v1 .sock:nth-child(2) { transform: rotate(-6deg); }
+
+/* B · Storybook page: deckled paper edges and a wobbly hand-inked frame. */
+.v2 .card {
+  background: radial-gradient(120% 80% at 20% 0%, color-mix(in srgb, var(--t) 16%, transparent), transparent 70%), #fffdf6;
+  border: 7px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M4 5 C14 3 22 6 30 4 S48 3 56 5 C57 14 55 22 57 30 S55 47 56 55 C46 57 38 54 30 56 S12 57 4 55 C3 46 5 38 3 30 S5 13 4 5 Z' fill='none' stroke='%232b2340' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") 14 stretch;
+  filter: drop-shadow(0 4px 0 rgba(120, 90, 40, .22));
+}
+.v2 .card::after { content: ''; position: absolute; inset: -4px; border-radius: 6px; pointer-events: none;
+  background: radial-gradient(circle at 10% 0, transparent 3px, transparent 0) ; }
+.v2 .sock { background: #fffdf6; border: 2px solid var(--ink); border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%; }
+
+/* C · Bubbly: very round, a puffy highlight, a chunky lip in the hero's own colour. */
+.v3 .card {
+  background: linear-gradient(180deg, #fff 0%, color-mix(in srgb, var(--t) 14%, #fffaf0) 100%);
+  border-radius: 26px; border: 3px solid color-mix(in srgb, var(--t) 70%, var(--ink));
+  box-shadow: inset 0 4px 0 #fff, inset 0 -6px 0 color-mix(in srgb, var(--t) 22%, #fffaf0), 0 5px 0 color-mix(in srgb, var(--t) 60%, var(--ink));
+}
+.v3 .sock { border-radius: 14px; background: linear-gradient(#fff, #fff1d2); border: 3px solid #e7b35a; box-shadow: 0 3px 0 #c98a2a; }
+
+/* D · Stamps: scalloped edges like a collectible, slightly tilted. */
+.v4 .card {
+  background: radial-gradient(120% 80% at 20% 0%, color-mix(in srgb, var(--t) 22%, transparent), transparent 70%), var(--paper);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 6px 6px, transparent 4px, #000 4.5px) -6px -6px / 12px 12px;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 6px 6px, transparent 4px, #000 4.5px) -6px -6px / 12px 12px;
+  padding: 14px 10px 12px;
+  box-sizing: border-box;
+}
+.v4 .card::before { content: ''; position: absolute; inset: 8px; border: 1.5px dashed color-mix(in srgb, var(--t) 60%, var(--ink)); border-radius: 4px; pointer-events: none; }
+.v4 .card:nth-child(2) { transform: rotate(-1.5deg); }
+.v4 .sock { background: #fff; border-radius: 50%; border: 2px dashed #c9a96b; }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Whimsical cards</h1>
+<p class="sub">The same three hero cards and a row of gear sockets in four treatments, with today's plain rectangles first for reference.</p>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const heroes = [['cinderKnight', 'Cinder', 'fire', 'FIR'], ['crimson', 'Crimson', 'fire', 'FIR'], ['tidecaller', 'Riptide', 'water', 'WTR']];
+const variants = [
+  ['v0', 'Today', 'Square paper cards and diamond sockets.'],
+  ['v1', 'A · Stickers', 'A thick white rim inside an ink line, rounded, each card a little askew, like stickers on a page.'],
+  ['v2', 'B · Storybook page', 'A wobbly hand-inked frame, as if drawn into the book; sockets are hand-drawn circles.'],
+  ['v3', 'C · Bubbly', 'Very round with a puffy highlight and a chunky lip in the hero’s own colour; candy-like.'],
+  ['v4', 'D · Stamps', 'Scalloped edges and a dashed inner line, like collectible stamps; one sits tilted.'],
+];
+const card = ([id, name, t, code]) => `<div class="card ${t}"><img src="../cartoony/picks/${id}.png"><b>${name}</b><span class="chip">${code}</span><div class="bar"><i></i></div></div>`;
+const sockets = `<div class="sockets"><div class="sock"><img src="../../equipment/sword.png"></div><div class="sock"></div><div class="sock"></div></div>`;
+document.getElementById('grid').innerHTML = variants.map(([cls, title, note]) => `<section class="${cls}"><h2>${title}</h2><p>${note}</p><div class="cards">${heroes.map(card).join('')}</div>${sockets}</section>`).join('');
+</script>
+</body>
+</html>

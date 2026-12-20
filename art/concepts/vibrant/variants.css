@@ -1,0 +1,133 @@
+/* Variants, scoped by the frame's class. */
+
+/* --- shared: the sunny arena, undimmed ------------------------------------------------- */
+.v-sun .location-backdrop,
+.v-day .location-backdrop,
+.v-jewel .location-backdrop { content: url('./wildsEdge-sun-1.png'); filter: none !important; }
+.v-sun .battlefield-location.has-backdrop::after,
+.v-day .battlefield-location.has-backdrop::after,
+.v-jewel .battlefield-location.has-backdrop::after {
+  background: linear-gradient(180deg, transparent 80%, rgba(30, 40, 20, 0.18) 100%);
+}
+
+/* --- shared: cartoony heroes ------------------------------------------------------------ */
+.v-day img[src$='/valor.png'], .v-jewel img[src$='/valor.png'] { content: url('./valor-c1.png'); }
+.v-day img[src$='/ursa.png'], .v-jewel img[src$='/ursa.png'] { content: url('./ursa-c1.png'); }
+.v-day img[src$='/kong.png'], .v-jewel img[src$='/kong.png'] { content: url('./kong-c1.png'); }
+.v-day img[src$='/Crag.png'], .v-jewel img[src$='/Crag.png'] { content: url('./crag-c1.png'); }
+.v-day img[src$="/kitsu.png"] { content: url("./kitsu-c1.png"); }
+
+/* --- 3 · storybook day: cream console, ink text ---------------------------------------- */
+.v-day {
+  --bg: #fbf3df;
+  --panel: #fffaf0;
+  --panel-alt: #fff4dc;
+  --border: #e3cfa4;
+  --border-strong: #c9a96b;
+  --border-sunken: #ead9b4;
+  --text: #2b2340;
+  --text-dim: #7b6f8c;
+  --well: #f3e6c6;
+  --accent: #ff8a3d;
+  --mana: #3d8bff;
+  --ally: #3d8bff;
+  --enemy: #ff5a5f;
+  --hp-high: #3fcf6a;
+  --console-face: #fff6e2;
+  --elev-1: 0 1px 2px rgba(120, 90, 40, 0.18), 0 2px 8px rgba(120, 90, 40, 0.12);
+  --elev-2: 0 2px 4px rgba(120, 90, 40, 0.2), 0 8px 20px rgba(120, 90, 40, 0.15);
+  --surface-raised: linear-gradient(165deg, #fffdf6, #fff3d8 72%);
+  --surface-sunken: linear-gradient(180deg, #f4e7c8, #efdfba);
+  background: var(--bg);
+}
+.v-day .app-shell { background: var(--bg); }
+.v-day .action-area {
+  background: linear-gradient(180deg, #fff4da, #fbecc8) !important;
+}
+.v-day .action-area::before {
+  background: linear-gradient(180deg, #ffd27a, #f6b54a) !important;
+  box-shadow: 0 3px 0 #d88f2a, 0 6px 12px rgba(120, 80, 20, 0.18) !important;
+  border-radius: 0 0 14px 14px;
+}
+.v-day .bottom-bar { background: #f7e4b9 !important; }
+.v-day .move-list .move-button {
+  border-image: none !important;
+  border: 3px solid #e7c98c !important;
+  border-radius: 14px;
+  background: #fffdf5 !important;
+  color: var(--text) !important;
+  box-shadow: 0 3px 0 #e2c07e;
+}
+.v-day .move-list .move-button.selected { border-color: #ff8a3d !important; box-shadow: 0 3px 0 #e36d1f; }
+.v-day .move-list .move-button * { color: inherit; }
+
+/* --- 4 · jewel night: the console stays dark, but in saturated indigo with candy accents - */
+.v-jewel {
+  --bg: #1b1440;
+  --panel: #2a2063;
+  --panel-alt: #352a7a;
+  --border: #5a4bb0;
+  --border-strong: #7d6cff;
+  --text: #ffffff;
+  --text-dim: #c3b8ff;
+  --well: #140f33;
+  --accent: #ffc23d;
+  --mana: #4fc3ff;
+  --ally: #4fc3ff;
+  --enemy: #ff5d8f;
+  --hp-high: #4dea7a;
+  --console-face: #2a2063;
+}
+.v-jewel .app-shell { background: var(--bg); }
+.v-jewel .action-area {
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0, rgba(125, 108, 255, 0.45), transparent 70%),
+    linear-gradient(180deg, #2c2170, #1b1440) !important;
+}
+.v-jewel .action-area::before {
+  background: linear-gradient(180deg, #7d6cff, #5a45e0) !important;
+  box-shadow: 0 3px 0 #3b2bb0, 0 6px 14px rgba(20, 10, 60, 0.5) !important;
+  border-radius: 0 0 14px 14px;
+}
+.v-jewel .bottom-bar { background: #160f38 !important; }
+.v-jewel .move-list .move-button {
+  border-image: none !important;
+  border: 3px solid #6b5ce6 !important;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #3b2f8f, #2e2475) !important;
+  box-shadow: 0 3px 0 #1f1757;
+}
+.v-jewel .move-list .move-button.selected { border-color: #ffc23d !important; box-shadow: 0 3px 0 #c78a00; }
+
+/* Names over the bright arena: white with an ink rim. */
+.v-sun .battlefield .combatant-name,
+.v-day .battlefield .combatant-name,
+.v-jewel .battlefield .combatant-name {
+  color: #fff !important;
+  text-shadow: -1px 0 #2b2340, 1px 0 #2b2340, 0 -1px #2b2340, 0 1px #2b2340, 0 2px 0 #2b2340;
+}
+.v-sun .battlefield .combatant-name *,
+.v-day .battlefield .combatant-name *,
+.v-jewel .battlefield .combatant-name * { color: inherit !important; }
+
+/* --- storybook day, the rest of the console ------------------------------------------ */
+.v-day .move-stub {
+  background: #ffeccb !important;
+  border-left: 2px dashed #e7c98c !important;
+  border-radius: 0 11px 11px 0;
+  color: #2b2340 !important;
+  box-shadow: none !important;
+}
+.v-day .move-stub * { color: #2b2340 !important; text-shadow: none !important; }
+.v-day .move-list .move-button { overflow: hidden; }
+.v-day .bottom-action { color: #7b5a2a !important; }
+.v-day .bottom-action * { text-shadow: none !important; }
+.v-day .bottom-action-glyph {
+  background: radial-gradient(circle at 50% 35%, #ffffff, #fff1d2 70%) !important;
+  border: 3px solid #f3b95a !important;
+  box-shadow: 0 3px 0 #d88f2a !important;
+  color: #c76a12 !important;
+}
+.v-day .bottom-action-glyph * { color: inherit !important; filter: none !important; }
+.v-day .bottom-action-primary .bottom-action-glyph { border-color: #6aa8ff !important; box-shadow: 0 3px 0 #3d74d6 !important; }
+.v-day .bottom-bar { border-top: 3px solid #f0d49b; }

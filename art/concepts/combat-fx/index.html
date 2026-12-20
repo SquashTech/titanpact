@@ -1,0 +1,275 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Combat FX pass</title>
+<!-- the real game CSS, so "Today" plays the shipped .type-fx bursts -->
+<link rel="stylesheet" href="../../../src/app/styles.css">
+<style>
+  html, body.cfx { background: #e9e2cf !important; color: #332; font: 13px system-ui; margin: 0; overflow: auto !important; height: auto !important; }
+  .cfx .wrap { display: flex; gap: 16px; padding: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .cfx .field { position: relative; width: 390px; height: 560px; overflow: hidden; border-radius: 10px;
+    background: #20263a url('../../locations/battle/moltenFoundry.png') center / cover; flex: none; }
+  .cfx .field::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0000 0 60%, #0004); pointer-events: none; }
+  .cfx .row { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 40px; }
+  .cfx .row.enemy { top: 70px; }
+  .cfx .row.ally { top: 330px; }
+  .cfx .fig { position: relative; width: 110px; height: 130px; display: flex; align-items: flex-end; justify-content: center; }
+  .cfx .fig::before { content: ''; position: absolute; bottom: -4px; left: 50%; width: 96px; height: 24px; translate: -50% 0; border-radius: 50%;
+    background: radial-gradient(ellipse, #fff5 0, #fff1 55%, #0000 72%); }
+  .cfx .fig img { position: relative; width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 3px 5px #000a); }
+  .cfx .row.enemy .fig img { transform: scaleX(-1); }
+  .cfx .fig .today { position: absolute; left: 0; right: 0; top: 0; height: 130px; }
+  .cfx .fig .today .type-fx { --cy: 70px; --ground: 112px; }
+  .cfx .fx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .cfx .fx > * { position: absolute; pointer-events: none; }
+  .cfx .pop { font: 900 22px system-ui; color: #fff; -webkit-text-stroke: 4px #1a1220; paint-order: stroke; z-index: 6; }
+  .cfx .pop.big { font-size: 30px; color: #ffe27a; }
+  .cfx .menu { flex: 1; min-width: 300px; max-width: 560px; }
+  .cfx .menu section { border-bottom: 1px solid #cbbf9f; padding: 8px 0 10px; }
+  .cfx .menu h3 { margin: 0 0 2px; font-size: 15px; }
+  .cfx .menu p { margin: 2px 0 6px; color: #665; }
+  .cfx .menu button { font: 600 13px system-ui; padding: 6px 12px; margin-right: 6px; border-radius: 6px; border: 2px solid #5a4a2c; background: #f6efd9; cursor: pointer; }
+  .cfx .menu button.new { background: #ffd66b; }
+  .cfx .menu button:disabled { opacity: .5; }
+  .cfx .slow { margin: 6px 0; }
+</style>
+<body class="cfx">
+<div class="wrap">
+  <div class="field" id="field">
+    <div class="row enemy"><div class="fig" id="e1"><img></div><div class="fig" id="e2"><img></div></div>
+    <div class="row ally"><div class="fig" id="a1"><img></div><div class="fig" id="a2"><img></div></div>
+    <div class="fx" id="fx"></div>
+  </div>
+  <div class="menu" id="menu">
+    <label class="slow"><input type="checkbox" id="slow"> half speed</label>
+  </div>
+</div>
+<script>
+const H = '../../heroes/';
+const SPR = {
+  cinder: 'cinder', raiju: 'unlocks/raiju', crag: 'starters/Crag', nautilus: 'unlocks/nautilus', rex: 'rex', solace: 'starters/solace', thane: 'unlocks/thane',
+  pyro: 'titanspawn/pyroclast', mono: 'titanspawn/monolith',
+};
+const RGB = { Fire: '226,104,60', Water: '74,144,217', Storm: '180,140,245', Stone: '168,148,104', Light: '232,209,106', Beast: '181,119,47' };
+const $ = (id) => document.getElementById(id);
+const field = $('field'), fxl = $('fx');
+const figs = { e1: $('e1'), e2: $('e2'), a1: $('a1'), a2: $('a2') };
+let speed = 1;
+$('slow').onchange = (e) => { speed = e.target.checked ? 2 : 1; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms * speed));
+const anim = (el, kf, o) => el.animate(kf, { fill: 'both', ...o, duration: o.duration * speed, delay: (o.delay || 0) * speed }).finished;
+function setSprite(fig, key, pose = '') { fig.dataset.key = key; fig.querySelector('img').src = H + SPR[key] + pose + '.png'; }
+function reset(cast = 'cinder', ally2 = 'raiju') {
+  setSprite(figs.a1, cast); setSprite(figs.a2, ally2); setSprite(figs.e1, 'pyro'); setSprite(figs.e2, 'mono');
+  fxl.innerHTML = '';
+  for (const f of Object.values(figs)) { f.querySelector('.today')?.remove(); f.getAnimations({ subtree: true }).forEach((a) => a.cancel()); }
+  field.getAnimations().forEach((a) => a.cancel());
+}
+function ctr(fig, dy = -10) {
+  const f = field.getBoundingClientRect(), r = fig.querySelector('img').getBoundingClientRect();
+  return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2 + dy };
+}
+function rowBox(side) {
+  const f = field.getBoundingClientRect();
+  const a = (side === 'enemy' ? figs.e1 : figs.a1).getBoundingClientRect(), b = (side === 'enemy' ? figs.e2 : figs.a2).getBoundingClientRect();
+  return { left: a.left - f.left - 30, right: b.right - f.left + 30, top: a.top - f.top, bottom: a.bottom - f.top };
+}
+function el(css, html = '') { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; fxl.appendChild(d); return d; }
+function shake(px, ms) {
+  const k = []; for (let i = 0; i < 8; i++) { const s = px * (1 - i / 8); k.push({ transform: `translate(${(i % 2 ? -1 : 1) * s}px, ${(i % 3 - 1) * s * 0.6}px)` }); }
+  k.push({ transform: 'none' });
+  return anim(field, k, { duration: ms, easing: 'linear' });
+}
+function popup(fig, n, big) {
+  const c = ctr(fig, -40);
+  const p = el(`left:${c.x}px;top:${c.y}px;translate:-50% -50%`, n); p.className = 'pop' + (big ? ' big' : '');
+  anim(p, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: 0.2 }, { transform: 'translateY(-26px) scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translateY(-34px)', opacity: 0 }], { duration: 900, easing: 'ease-out' });
+}
+/* today's figure motion: the lean, held; the target's snap-back */
+async function todayStrike(fig) { setSprite(fig, fig.dataset.key, 'attack'); return anim(fig.querySelector('img'), [{ filter: 'brightness(3)' }, { transform: 'translateY(-7px) scale(.98,1.03)', filter: 'brightness(1)' }], { duration: 220 }); }
+function release(fig) { setSprite(fig, fig.dataset.key); fig.querySelector('img').getAnimations().forEach((a) => a.cancel()); }
+function todayHit(fig) {
+  setSprite(fig, fig.dataset.key, 'damaged');
+  const dir = fig.parentElement.classList.contains('enemy') ? -1 : 1;
+  anim(fig.querySelector('img'), [{ transform: `scaleX(${fig.parentElement.classList.contains('enemy') ? -1 : 1})`, filter: 'brightness(3)' },
+    { transform: `translateY(${dir * 6}px) scaleX(${fig.parentElement.classList.contains('enemy') ? -1 : 1})`, filter: 'brightness(1)', offset: .3 },
+    { transform: `scaleX(${fig.parentElement.classList.contains('enemy') ? -1 : 1})` }], { duration: 380 });
+  setTimeout(() => setSprite(fig, fig.dataset.key), 700 * speed);
+}
+function todayBurst(fig, type, kind = 'element') {
+  const box = document.createElement('div'); box.className = 'today'; fig.appendChild(box);
+  const shape = kind === 'buff' ? 'buff' : type.toLowerCase();
+  const n = { Fire: 6, Water: 6, Storm: 5, Stone: 5, Light: 6, Beast: 3 }[type] || 5;
+  box.innerHTML = `<div class="type-fx type-fx-${shape}" style="--fx-rgb:${RGB[type]};--n:${kind === 'buff' ? 6 : n}">${Array.from({ length: kind === 'buff' ? 6 : n }, (_, i) => `<i style="--i:${i};--n:${n}"></i>`).join('')}</div>`;
+  setTimeout(() => box.remove(), 1500 * speed);
+}
+/* Today as shipped: declare (lean), then on the landing beat every target bursts at once. */
+async function today({ cast, type, targets, kind }) {
+  await todayStrike(figs.a1); await wait(450);
+  for (const t of targets) { todayBurst(figs[t], type, kind); if (kind !== 'buff') { todayHit(figs[t]); popup(figs[t], 40 + Math.round(Math.random() * 20)); } }
+  await wait(1400); release(figs.a1);
+}
+
+/* ── proposed building blocks ── */
+async function hitstopHit(fig, { heavy = false, n = 60 } = {}) {
+  const img = fig.querySelector('img'); const flip = fig.parentElement.classList.contains('enemy') ? -1 : 1;
+  const dir = fig.parentElement.classList.contains('enemy') ? -1 : 1;
+  setSprite(fig, fig.dataset.key, 'damaged');
+  popup(fig, n, heavy);
+  await anim(img, [{ transform: `scaleX(${flip})`, filter: 'brightness(4) saturate(0)' }, { transform: `scaleX(${flip})`, filter: 'brightness(4) saturate(0)' }], { duration: heavy ? 110 : 70 });
+  anim(img, [{ transform: `translate(0, ${dir * (heavy ? 14 : 8)}px) scaleX(${flip})`, filter: 'brightness(1.6)' },
+    { transform: `translate(4px, ${dir * 4}px) scaleX(${flip})`, offset: .4 }, { transform: `translate(-3px, 0) scaleX(${flip})`, offset: .7 }, { transform: `scaleX(${flip})`, filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
+  setTimeout(() => setSprite(fig, fig.dataset.key), 800 * speed);
+}
+async function windup(fig, rgb, ms = 420) {
+  setSprite(fig, fig.dataset.key, 'attack');
+  const c = ctr(fig);
+  const glow = el(`left:${c.x}px;top:${c.y}px;width:120px;height:120px;translate:-50% -50%;border-radius:50%;background:radial-gradient(rgba(${rgb},.85),rgba(${rgb},.25) 45%,#0000 70%);mix-blend-mode:screen`);
+  anim(glow, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'scale(.6)', opacity: 0 }], { duration: ms + 120 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2, d = 60;
+    const m = el(`left:${c.x}px;top:${c.y}px;width:6px;height:6px;background:rgb(${rgb});box-shadow:0 0 6px rgb(${rgb});translate:-50% -50%`);
+    anim(m, [{ transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'translate(0,0)', opacity: 0 }], { duration: ms, delay: i * 25, easing: 'ease-in' });
+  }
+  anim(fig.querySelector('img'), [{ transform: 'none' }, { transform: 'translateY(4px) scale(1.06,.94)' }, { transform: 'translateY(-8px) scale(.97,1.04)' }], { duration: ms, easing: 'ease-in' });
+  await wait(ms);
+}
+function bolt(x1, y1, x2, y2, rgb, ms = 320, jag = 14) {
+  const f = field.getBoundingClientRect();
+  const pts = []; const seg = 9;
+  for (let i = 0; i <= seg; i++) { const t = i / seg; const j = i === 0 || i === seg ? 0 : (Math.random() - .5) * jag * 2; const nx = -(y2 - y1), ny = x2 - x1, L = Math.hypot(nx, ny);
+    pts.push(`${x1 + (x2 - x1) * t + nx / L * j},${y1 + (y2 - y1) * t + ny / L * j}`); }
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', f.width); s.setAttribute('height', f.height); s.style.cssText = 'left:0;top:0;overflow:visible';
+  s.innerHTML = `<polyline points="${pts.join(' ')}" fill="none" stroke="rgb(${rgb})" stroke-width="9" stroke-linejoin="round" opacity=".55" style="filter:blur(3px)"/><polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>`;
+  fxl.appendChild(s);
+  anim(s, [{ opacity: 1 }, { opacity: .3, offset: .3 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: ms });
+}
+function flash(rgb, ms = 260, a = .45) {
+  const d = el(`inset:0;background:rgba(${rgb},${a});mix-blend-mode:screen`);
+  anim(d, [{ opacity: 1 }, { opacity: 0 }], { duration: ms });
+}
+function dim(ms, a = .5) { const d = el('inset:0;background:#0a0818'); anim(d, [{ opacity: 0 }, { opacity: a, offset: .2 }, { opacity: a, offset: .8 }, { opacity: 0 }], { duration: ms }); }
+function scorch(c, rgb) { const s = el(`left:${c.x}px;top:${c.y + 50}px;width:110px;height:26px;translate:-50% -50%;border-radius:50%;background:radial-gradient(rgba(${rgb},.7),#0000 70%)`); anim(s, [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 0 }], { duration: 1100 }); }
+
+const DEMOS = [
+  { title: 'Fireball · one foe, magical', cast: 'cinder', type: 'Fire', targets: ['e1'],
+    note: 'Proposed: the caster charges (embers gather), a fireball arcs across with a trail, the target freezes white for a hitstop frame, then the burst. About 1.5s.',
+    async proposed() {
+      const rgb = RGB.Fire; await windup(figs.a1, rgb, 420);
+      const a = ctr(figs.a1, -20), b = ctr(figs.e1);
+      const ball = el(`left:0;top:0;width:26px;height:26px;border-radius:50%;background:radial-gradient(#fff,#ffd36b 35%,rgb(${rgb}) 65%,#0000 72%);box-shadow:0 0 18px rgb(${rgb})`);
+      const path = [0, .25, .5, .75, 1].map((t) => ({ transform: `translate(${a.x + (b.x - a.x) * t - 13}px, ${a.y + (b.y - a.y) * t - 13 - Math.sin(t * Math.PI) * 50}px) scale(${.7 + t * .6})` }));
+      for (let i = 1; i <= 5; i++) { const tr = el(`left:0;top:0;width:16px;height:16px;border-radius:50%;background:rgba(${rgb},.6);filter:blur(2px)`); anim(tr, path.map((p) => ({ ...p, opacity: .8 - i * .14 })), { duration: 300, delay: i * 30, easing: 'ease-in' }).then(() => tr.remove()); }
+      await anim(ball, path, { duration: 300, easing: 'ease-in' }); ball.remove();
+      flash(rgb, 220, .35); hitstopHit(figs.e1, { n: 58 }); todayBurst(figs.e1, 'Fire'); scorch(b, rgb); shake(5, 260);
+      await wait(1100); release(figs.a1);
+    } },
+  { title: 'Rend · one foe, physical (melee)', cast: 'rex', type: 'Beast', targets: ['e1'],
+    note: 'Proposed: physical moves travel with the body. The hero dashes most of the way, three claw streaks rake the target, hitstop, knockback, and it springs back to its spot.',
+    async proposed() {
+      const rgb = RGB.Beast; const img = figs.a1.querySelector('img');
+      setSprite(figs.a1, 'rex', 'attack');
+      const a = ctr(figs.a1), b = ctr(figs.e1); const dx = (b.x - a.x) * .7, dy = (b.y - a.y) * .62;
+      await anim(img, [{ transform: 'none' }, { transform: 'translateY(6px) scale(1.08,.9)', offset: .5 }, { transform: `translate(${dx}px, ${dy}px) scale(.95,1.06)` }], { duration: 300, easing: 'cubic-bezier(.6,0,.9,.6)' });
+      for (let i = 0; i < 3; i++) {
+        const s = el(`left:${b.x - 34 + i * 16}px;top:${b.y - 40}px;width:7px;height:80px;border-radius:4px;background:linear-gradient(#fff0,#fff,rgb(${rgb}),#fff0);rotate:28deg;transform-origin:50% 0`);
+        anim(s, [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: .4 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: 380, delay: i * 45 });
+      }
+      await wait(60); flash('255,255,255', 120, .25); hitstopHit(figs.e1, { n: 64, heavy: true }); shake(7, 300);
+      await wait(260);
+      await anim(img, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translateY(-14px)', offset: .7 }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
+      await wait(200); release(figs.a1);
+    } },
+  { title: 'Firestorm · spread', cast: 'cinder', type: 'Fire', targets: ['e1', 'e2'],
+    note: 'Proposed: the screen dims while the caster charges, then one wall of flame rolls across the WHOLE enemy row left to right, each foe hit as the wave reaches it, and the ground stays scorched behind it.',
+    async proposed() {
+      const rgb = RGB.Fire; dim(1900, .4); await windup(figs.a1, rgb, 520);
+      const r = rowBox('enemy'); const y = r.bottom - 40;
+      const wall = el(`left:${r.left - 60}px;top:${y - 90}px;width:${r.right - r.left + 120}px;height:120px`);
+      for (let i = 0; i < 16; i++) {
+        const x = (i / 15) * (r.right - r.left + 60) + 10;
+        const f = document.createElement('div');
+        f.style.cssText = `position:absolute;left:${x}px;bottom:0;width:46px;height:${80 + Math.random() * 40}px;border-radius:50% 50% 40% 40%;translate:-50% 0;transform-origin:50% 100%;background:radial-gradient(ellipse at 50% 80%,#fff 0,#ffd36b 25%,rgb(${rgb}) 55%,#0000 72%);mix-blend-mode:screen`;
+        wall.appendChild(f);
+        anim(f, [{ transform: 'scale(.2,0)', opacity: 0 }, { transform: 'scale(1.1,1.15)', opacity: 1, offset: .35 }, { transform: 'scale(.9,1)', opacity: .9, offset: .7 }, { transform: 'scale(.6,.3)', opacity: 0 }], { duration: 760, delay: i * 38, easing: 'ease-out' });
+      }
+      const ground = el(`left:${r.left}px;top:${r.bottom - 14}px;width:${r.right - r.left}px;height:28px;border-radius:50%;background:radial-gradient(ellipse,rgba(${rgb},.6),#0000 70%)`);
+      anim(ground, [{ clipPath: 'inset(0 100% 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 1600 });
+      await wait(220); hitstopHit(figs.e1, { n: 44 }); shake(4, 220);
+      await wait(260); hitstopHit(figs.e2, { n: 41 }); shake(6, 320);
+      await wait(900); release(figs.a1);
+    } },
+  { title: 'Chain Lightning · spread', cast: 'raiju', ally2: 'cinder', type: 'Storm', targets: ['e1', 'e2'],
+    note: 'Proposed: a bolt cracks from the caster to the first foe, then JUMPS to the second, with a white flash on each strike. The spread reads as one bolt travelling the row.',
+    async proposed() {
+      const rgb = RGB.Storm; await windup(figs.a1, rgb, 380);
+      const a = ctr(figs.a1, -24), b = ctr(figs.e1), c = ctr(figs.e2);
+      bolt(a.x, a.y, b.x, b.y, rgb, 340); flash('255,255,255', 140, .5); hitstopHit(figs.e1, { n: 47 }); shake(4, 200);
+      await wait(200);
+      bolt(b.x, b.y, c.x, c.y, rgb, 340, 10); flash('255,255,255', 140, .4); hitstopHit(figs.e2, { n: 39 }); shake(4, 200);
+      await wait(160); bolt(a.x, a.y, b.x, b.y, rgb, 200, 20); bolt(b.x, b.y, c.x, c.y, rgb, 200, 18);
+      await wait(900); release(figs.a1);
+    } },
+  { title: 'Rockfall · spread', cast: 'crag', type: 'Stone', targets: ['e1', 'e2'],
+    note: 'Proposed: shadows spread across the enemy ground first (the warning), then a dozen rocks rain down across the whole row, a dust bank rolls along it, and the screen thuds.',
+    async proposed() {
+      const rgb = RGB.Stone; await windup(figs.a1, rgb, 360);
+      const r = rowBox('enemy'); const gy = r.bottom - 6; const rocks = 13;
+      for (let i = 0; i < rocks; i++) {
+        const x = r.left + 10 + (i / (rocks - 1)) * (r.right - r.left - 20) + (Math.random() - .5) * 16; const sz = 14 + Math.random() * 16; const dl = (i % 4) * 90 + Math.random() * 60;
+        const sh = el(`left:${x}px;top:${gy}px;width:${sz * 1.6}px;height:${sz * .5}px;translate:-50% -50%;border-radius:50%;background:#0007`);
+        anim(sh, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 420 + dl, delay: 0 });
+        const rk = el(`left:${x}px;top:0;width:${sz}px;height:${sz}px;translate:-50% -50%;border-radius:30% 45% 35% 50%;background:linear-gradient(135deg,#d8c79a,rgb(${rgb}) 50%,#5d4f33);box-shadow:inset -3px -3px 0 #0003`);
+        anim(rk, [{ transform: `translateY(-40px) rotate(0)` }, { transform: `translateY(${gy - 6}px) rotate(${(Math.random() - .5) * 200}deg)`, offset: .85 }, { transform: `translateY(${gy - 10}px) rotate(20deg)`, opacity: 1, offset: .9 }, { transform: `translateY(${gy - 2}px)`, opacity: 0 }], { duration: 520, delay: 200 + dl, easing: 'cubic-bezier(.5,0,1,1)' });
+      }
+      await wait(560); shake(8, 420);
+      const dust = el(`left:${r.left - 20}px;top:${gy - 34}px;width:${r.right - r.left + 40}px;height:60px;border-radius:50%;background:radial-gradient(ellipse,rgba(216,199,154,.75),#0000 70%);filter:blur(4px)`);
+      anim(dust, [{ transform: 'scale(.4,.2)', opacity: 0 }, { transform: 'scale(1,1)', opacity: 1, offset: .3 }, { transform: 'scale(1.1,1.2) translateY(-10px)', opacity: 0 }], { duration: 1100 });
+      hitstopHit(figs.e1, { n: 52, heavy: true }); await wait(120); hitstopHit(figs.e2, { n: 49, heavy: true });
+      await wait(1000); release(figs.a1);
+    } },
+  { title: 'Deluge · spread', cast: 'nautilus', type: 'Water', targets: ['e1', 'e2'],
+    note: 'Proposed: a single wave rises off the left edge and sweeps across the enemy row, cresting over each foe, and leaves spray behind it.',
+    async proposed() {
+      const rgb = RGB.Water; await windup(figs.a1, rgb, 400);
+      const r = rowBox('enemy'); const w = el(`left:-200px;top:${r.bottom - 110}px;width:200px;height:130px`);
+      w.innerHTML = `<div style="position:absolute;inset:0;border-radius:60% 40% 0 0/90% 60% 0 0;background:linear-gradient(180deg,#fff 0,#bfe3ff 10%,rgba(${rgb},.92) 40%,rgba(30,70,140,.85));box-shadow:inset 18px 10px 0 -6px #fff8"></div>`;
+      anim(w, [{ transform: 'translateX(0) scaleY(.4)', opacity: 1 }, { transform: `translateX(${r.left + 120}px) scaleY(1.05)`, offset: .3 }, { transform: `translateX(${r.right + 120}px) scaleY(1)`, opacity: 1, offset: .85 }, { transform: `translateX(${r.right + 240}px) scaleY(.5)`, opacity: 0 }], { duration: 1100, easing: 'ease-in-out' });
+      for (let i = 0; i < 18; i++) { const x = r.left + Math.random() * (r.right - r.left); const d = el(`left:${x}px;top:${r.bottom - 30}px;width:6px;height:9px;border-radius:50%;background:#dff1ff`);
+        anim(d, [{ transform: 'translate(0,0)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(${(Math.random() - .5) * 40}px, ${-50 - Math.random() * 50}px)`, opacity: 1, offset: .6 }, { transform: `translate(${(Math.random() - .5) * 60}px, 10px)`, opacity: 0 }], { duration: 800, delay: 300 + (x - r.left) * 1.6 }); }
+      await wait(360); hitstopHit(figs.e1, { n: 43 }); shake(4, 220);
+      await wait(320); hitstopHit(figs.e2, { n: 45 }); shake(4, 220);
+      await wait(900); release(figs.a1);
+    } },
+  { title: 'Sanctify · both allies (team buff)', cast: 'solace', ally2: 'cinder', type: 'Light', targets: ['a1', 'a2'], kind: 'buff',
+    note: 'Proposed: one ring of light expands across the whole ALLY row and a single column of light passes over both heroes together, instead of two separate buffs.',
+    async proposed() {
+      const rgb = RGB.Light; await windup(figs.a1, rgb, 380);
+      const r = rowBox('ally'); const cx = (r.left + r.right) / 2, gy = r.bottom - 6;
+      const ring = el(`left:${cx}px;top:${gy}px;width:${r.right - r.left}px;height:46px;translate:-50% -50%;border-radius:50%;border:4px solid rgba(${rgb},.95);box-shadow:0 0 16px rgb(${rgb}),inset 0 0 16px rgb(${rgb})`);
+      anim(ring, [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .4 }, { transform: 'scale(1.15)', opacity: 0 }], { duration: 1000, easing: 'ease-out' });
+      const col = el(`left:${r.left}px;top:0;width:${r.right - r.left}px;height:${gy}px;background:linear-gradient(90deg,#0000,rgba(${rgb},.5) 20%,rgba(255,250,220,.7) 50%,rgba(${rgb},.5) 80%,#0000);mix-blend-mode:screen;transform-origin:50% 100%`);
+      anim(col, [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1)', opacity: 1, offset: .35 }, { opacity: 0 }], { duration: 1100, easing: 'ease-out' });
+      await wait(320);
+      for (const t of ['a1', 'a2']) { todayBurst(figs[t], 'Light', 'buff'); anim(figs[t].querySelector('img'), [{ filter: 'brightness(1.8)' }, { filter: 'brightness(1)' }], { duration: 600 }); }
+      await wait(1200); release(figs.a1);
+    } },
+];
+
+let busy = false;
+const menu = $('menu');
+DEMOS.forEach((d, i) => {
+  const s = document.createElement('section');
+  s.innerHTML = `<h3>${d.title}</h3><p>${d.note}</p><button data-i="${i}" data-m="today">Today</button><button class="new" data-i="${i}" data-m="proposed">Proposed</button>`;
+  menu.appendChild(s);
+});
+menu.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  busy = true; menu.querySelectorAll('button').forEach((x) => (x.disabled = true));
+  const d = DEMOS[+b.dataset.i];
+  reset(d.cast, d.ally2); await wait(250);
+  try { if (b.dataset.m === 'today') await today(d); else await d.proposed(); } finally {
+    await wait(300); busy = false; menu.querySelectorAll('button').forEach((x) => (x.disabled = false));
+  }
+});
+reset();
+</script>

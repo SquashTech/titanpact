@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero Sheet Layouts</title>
+<style>
+:root {
+  --bg: #0f1117; --panel: #1b1e27; --panel-alt: #242833; --border: #353b4a; --border-strong: #4a5164;
+  --text: #edeff4; --text-dim: #99a0af; --well: #0a0c10; --accent: #e0a63c; --mana: #4a90d9;
+  --hp: #4caf6a; --weak: #e0605a; --resist: #4caf6a; --hero: #e2683c;
+  --hp-c: #4caf6a; --atk-c: #d9534f; --def-c: #8a94a8; --int-c: #c356d0; --wis-c: #7fd6e0; --spd-c: #e8d16a; --mp-c: #4a90d9; --mpr-c: #4cd9a0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #07080b; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+header.page { max-width: 1280px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { margin: 0 0 4px; font-size: 20px; }
+header.page p { margin: 0; color: var(--text-dim); font-size: 13px; max-width: 760px; line-height: 1.5; }
+.toggle { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.toggle button { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.toggle button.on { border-color: var(--accent); color: var(--accent); }
+.row { max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.col { width: 380px; max-width: 100%; }
+.col h2 { font-size: 15px; margin: 0 0 2px; color: var(--accent); }
+.col .why { font-size: 12px; color: var(--text-dim); margin: 0 0 10px; line-height: 1.45; min-height: 52px; }
+
+/* ---------- Shared chrome: one frame, lit from the top in the hero's colour ---------- */
+.sheet {
+  position: relative; height: 760px; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 16px; border: 1px solid rgba(224,166,60,.55);
+  background:
+    radial-gradient(120% 55% at 18% -8%, color-mix(in srgb, var(--hero) 30%, transparent), transparent 62%),
+    linear-gradient(180deg, #1a1d25, #121419 60%);
+  box-shadow: 0 0 0 1px #000, 0 18px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.sheet::after { /* thin gilt inner line, instead of a second boxed panel */
+  content: ''; position: absolute; inset: 4px; border-radius: 12px; border: 1px solid rgba(224,166,60,.14); pointer-events: none;
+}
+.hd { display: flex; gap: 12px; padding: 14px 14px 10px; align-items: center; position: relative; z-index: 1; }
+.portrait { width: 64px; height: 64px; flex: none; border-radius: 12px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--hero) 35%, #000), #0b0c10 75%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.portrait img { width: 56px; height: 56px; image-rendering: pixelated; }
+.name { font-size: 20px; font-weight: 800; letter-spacing: .2px; display: flex; align-items: baseline; gap: 8px; }
+.lv { font-size: 12px; font-weight: 700; color: var(--text-dim); }
+.lv b { color: var(--text); font-size: 14px; }
+.sub { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.type { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--hero); color: #fff; letter-spacing: .4px; }
+.pips { display: flex; gap: 3px; }
+.pips i { width: 7px; height: 7px; border-radius: 2px; background: #2a2f3a; box-shadow: inset 0 0 0 1px #3a4050; }
+.pips i.big { width: 9px; height: 9px; box-shadow: inset 0 0 0 1px #8a6a30; }
+.power { margin-left: auto; text-align: right; line-height: 1; }
+.power small { display: block; font-size: 9px; font-weight: 800; color: var(--text-dim); letter-spacing: 1px; }
+.power span { font-size: 24px; font-weight: 800; color: var(--accent); }
+.vitals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px 10px; position: relative; z-index: 1; }
+.vital { font-size: 10px; color: var(--text-dim); font-weight: 600; }
+.vital .t { height: 5px; border-radius: 3px; background: #0a0c10; overflow: hidden; margin-bottom: 3px; }
+.vital .t i { display: block; height: 100%; border-radius: 3px; }
+.vital b { color: var(--text); font-weight: 700; }
+
+/* Matchups as one line */
+.mu { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-top: 1px solid rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.05); background: rgba(0,0,0,.18); font-size: 10px; font-weight: 800; letter-spacing: .5px; }
+.mu .lab { color: var(--weak); }
+.mu .lab.r { color: var(--resist); margin-left: 8px; }
+.ty { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-size: 11px; }
+
+/* Tabs body: three pages side by side, translated by swipe */
+.body { flex: 1; overflow: hidden; position: relative; touch-action: pan-y; }
+.track { display: flex; height: 100%; transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.track.dragging { transition: none; }
+.page { flex: 0 0 100%; height: 100%; overflow-y: auto; padding: 12px 14px 16px; scrollbar-width: thin; }
+
+/* Segmented tabs with a sliding indicator */
+.tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 10px 10px; padding: 3px; border-radius: 12px; background: #0b0d11; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); z-index: 1; }
+.tabs .ind { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 9px; background: linear-gradient(180deg, #3a2a18, #2a1e12); box-shadow: inset 0 0 0 1px rgba(224,166,60,.6); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.tabs button { position: relative; background: none; border: 0; color: var(--text-dim); font-size: 11px; font-weight: 800; letter-spacing: .8px; padding: 9px 0; cursor: pointer; text-transform: uppercase; }
+.tabs button.on { color: var(--accent); }
+.tabs button sup { font-size: 9px; color: var(--text-dim); margin-left: 3px; }
+
+.close { margin-top: 10px; width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: #14161c; color: var(--text-dim); font-weight: 800; letter-spacing: 1.5px; }
+
+/* Passives: medallion + name + one sentence, source as a quiet tag */
+.sub-h { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; color: var(--text-dim); margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+.sub-h::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.07); }
+.pas { display: grid; grid-template-columns: 26px 1fr; gap: 2px 10px; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); margin-bottom: 6px; }
+.pas .md { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; }
+.pas .nm { font-size: 13px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; }
+.pas .src { margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .6px; color: var(--text-dim); text-transform: uppercase; }
+.pas .tx { font-size: 12px; color: #c4c9d4; line-height: 1.4; }
+.sheet.few .pas.extra { display: none; }
+
+/* ---------- A: Equaliser — eight columns ---------- */
+.eq { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; padding: 2px 0 0; }
+.eq .c { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.eq .v { font-size: 12px; font-weight: 800; }
+.eq .bar { position: relative; width: 14px; height: 92px; border-radius: 7px; background: #0a0c10; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); overflow: hidden; }
+.eq .bar i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 7px; }
+.eq .bar .par { position: absolute; left: -2px; right: -2px; height: 2px; background: rgba(255,255,255,.75); }
+.eq .g { width: 16px; height: 16px; }
+.eq .lb { font-size: 9px; font-weight: 800; color: var(--text-dim); letter-spacing: .4px; }
+.eq .gr { font-size: 10px; font-weight: 800; }
+.eq .c.best .v { color: var(--accent); }
+
+/* ---------- B: Banner — sprite large, columns beside it ---------- */
+.ban { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 12px 14px 12px; position: relative; z-index: 1; }
+.ban .big { width: 112px; height: 132px; border-radius: 14px; display: grid; place-items: center; background: radial-gradient(circle at 50% 65%, color-mix(in srgb, var(--hero) 40%, #000), #0b0c10 78%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); position: relative; }
+.ban .big img { width: 96px; height: 96px; image-rendering: pixelated; }
+.ban .big .lvb { position: absolute; left: 8px; top: 8px; font-size: 10px; font-weight: 800; color: var(--text-dim); }
+.ban .big .lvb b { color: var(--text); font-size: 13px; }
+.ban .eq .bar { height: 70px; width: 10px; }
+.ban .eq { gap: 3px; }
+.ban .eq .v { font-size: 11px; }
+.ban .eq .g { width: 13px; height: 13px; }
+.ban .eq .lb { display: none; }
+
+/* ---------- C: Tiles — liquid gauges, 4 × 2 ---------- */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tile { position: relative; height: 54px; border-radius: 10px; overflow: hidden; background: #0b0d11; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.tile i.fill { position: absolute; left: 0; right: 0; bottom: 0; opacity: .28; }
+.tile i.top { position: absolute; left: 0; right: 0; height: 2px; }
+.tile i.par { position: absolute; left: 0; width: 6px; height: 2px; background: rgba(255,255,255,.8); }
+.tile .tv { position: relative; font-size: 17px; font-weight: 800; line-height: 1; }
+.tile .tl { position: relative; display: flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 800; letter-spacing: .5px; color: var(--text-dim); margin-top: 3px; }
+.tile .tl svg { width: 11px; height: 11px; }
+.tile .tg { position: absolute; right: 6px; top: 4px; font-size: 9px; font-weight: 800; }
+.tile.best { box-shadow: inset 0 0 0 1px rgba(224,166,60,.7); }
+.tile.best .tv { color: var(--accent); }
+
+/* Moves / gear placeholders */
+.mv { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); margin-bottom: 8px; }
+.mv .ic { width: 30px; height: 30px; border-radius: 8px; background: var(--hero); display: grid; place-items: center; font-size: 14px; }
+.mv b { font-size: 14px; display: block; }
+.mv span { font-size: 11px; color: var(--text-dim); }
+.mv .cost { margin-left: auto; color: var(--mana); font-weight: 800; font-size: 13px; }
+.sock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sock div { height: 82px; border-radius: 10px; border: 1px dashed #3a4050; }
+.hint-swipe { text-align: center; font-size: 11px; color: var(--text-dim); margin-top: 16px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Hero sheet — three ways to shrink the stats</h1>
+  <p>All three share the new chrome: one frame lit from the top in the hero's colour, no boxed panel inside a boxed panel, matchups and Power folded into one line, a segmented tab bar with a sliding marker, and the pages swipe left and right (drag the body with a mouse to try it). Ashwing carries five passives here to show the crowded case.</p>
+  <div class="toggle"><button class="on" data-n="5">5 passives</button><button data-n="1">1 passive</button></div>
+</header>
+
+<div class="row" id="row"></div>
+
+<template id="tpl-pas">
+  <div class="sub-h">PASSIVES</div>
+  <div class="pas"><span class="md" style="background:#2c4a33;color:#7fe09a">♥</span><span class="nm">Smoulder<span class="src">Innate</span></span><span class="tx">The first time this hero would be knocked out each fight, it stands at 1 HP instead.</span></div>
+  <div class="pas extra"><span class="md" style="background:#4a3420;color:#f0a35c">✦</span><span class="nm">Cinder Wake<span class="src">Evolution</span></span><span class="tx">When this hero stands up from Smoulder, both foes Burn.</span></div>
+  <div class="pas extra"><span class="md" style="background:#3a2a4a;color:#c99cf0">⚑</span><span class="nm">Succor<span class="src">Class</span></span><span class="tx">After this hero hits, its partner heals a little.</span></div>
+  <div class="pas extra"><span class="md" style="background:#4a2a20;color:#ff8a5c">🔥</span><span class="nm">Fire Fury<span class="src">Boon</span></span><span class="tx">Fire moves deal 20% more damage.</span></div>
+  <div class="pas extra"><span class="md" style="background:#20344a;color:#7fc0ff">◆</span><span class="nm">Kindled Focus<span class="src">Ember Circlet</span></span><span class="tx">On entering, gains INT ▲.</span></div>
+</template>
+
+<script>
+const STATS = [
+  { k: 'HP', v: 190, f: .62, par: .58, c: 'var(--hp-c)', g: 'B', d: 'M12 21.6 3.7 13.1a5.3 5.3 0 0 1 7.5-7.5l.8.8.8-.8a5.3 5.3 0 0 1 7.5 7.5Z' },
+  { k: 'ATK', v: 25, f: .14, par: .4, c: 'var(--atk-c)', g: 'F', d: 'M12 1.4 14.5 6v8.4h-5V6ZM5.6 15.6h12.8v2.3H5.6ZM10.6 19.1h2.8v2.2h-2.8Z' },
+  { k: 'DEF', v: 45, f: .28, par: .36, c: 'var(--def-c)', g: 'D', d: 'M12 1.8 21 5v6.6c0 5.4-3.7 9.2-9 10.8-5.3-1.6-9-5.4-9-10.8V5Z' },
+  { k: 'INT', v: 85, f: .52, par: .4, c: 'var(--int-c)', g: 'A', d: 'M12 1c.8 6.6 4.4 10.2 11 11-6.6.8-10.2 4.4-11 11-.8-6.6-4.4-10.2-11-11 6.6-.8 10.2-4.4 11-11Z' },
+  { k: 'WIS', v: 70, f: .56, par: .42, c: 'var(--accent)', g: 'B', best: true, d: 'M4 16a8 8 0 0 1 16 0M8 16a4 4 0 0 1 8 0', stroke: true },
+  { k: 'SPD', v: 80, f: .54, par: .42, c: 'var(--spd-c)', g: 'B', d: 'M3.8 5 10.8 12l-7 7M13.2 5l7 7-7 7', stroke: true },
+  { k: 'MP', v: 55, f: .3, par: .36, c: 'var(--mp-c)', g: 'C', d: 'M12 1.6c4.8 5.7 7.3 9.6 7.3 12.7a7.3 7.3 0 0 1-14.6 0c0-3.1 2.5-7 7.3-12.7Z' },
+  { k: 'MPR', v: 10, f: .72, par: .72, c: 'var(--mpr-c)', g: '–', d: 'M12 4c3 4 5 6.6 5 9a5 5 0 0 1-10 0c0-2.4 2-5 5-9Z' },
+];
+const GRADE = { S: 'var(--accent)', A: 'var(--accent)', B: '#c8ccd6', C: '#99a0af', D: '#7a808c', E: '#5d636e', F: '#4a4f58', '–': '#4a4f58' };
+const glyph = (s, cls = 'g') => `<svg class="${cls}" viewBox="0 0 24 24" style="${s.stroke ? `fill:none;stroke:${s.c};stroke-width:2.6` : `fill:${s.c}`}"><path d="${s.d}"/></svg>`;
+
+const pips = () => `<span class="pips">${[0,1,2,3,4,5,6,7,8,9].map(i => `<i class="${i === 4 || i === 9 ? 'big' : ''}"></i>`).join('')}</span>`;
+const typeBadge = `<span class="type">🔥 FIRE</span>`;
+const matchups = (power = true) => `<div class="mu"><span class="lab">WEAK</span>
+  <span class="ty" style="background:#2f6fbf">≈</span><span class="ty" style="background:#8a7a5a">⬢</span>
+  <span class="lab r">RESISTS</span>
+  <span class="ty" style="background:#2b8fa8">❄</span><span class="ty" style="background:#4b9a3c">❦</span><span class="ty" style="background:#c9b23a">☀</span>
+  ${power ? `<span class="power"><small>POWER</small><span>550</span></span>` : ''}</div>`;
+const vitals = `<div class="vitals"><div class="vital"><div class="t"><i style="width:100%;background:var(--hp)"></i></div>HP <b>190</b>/190</div><div class="vital"><div class="t"><i style="width:100%;background:var(--mana)"></i></div>MP <b>55</b>/55</div></div>`;
+const head = (power) => `<div class="hd"><div class="portrait"><img src="data:image/png;base64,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" alt=""></div><div style="flex:1;min-width:0"><div class="name">Ashwing <span class="lv">Lv <b>1</b></span></div><div class="sub">${typeBadge}${pips()}</div></div>${power ? `<span class="power"><small>POWER</small><span>550</span></span>` : ''}</div>`;
+
+const eq = (labels = true) => `<div class="eq">${STATS.map(s => `<div class="c ${s.best ? 'best' : ''}"><span class="v">${s.v}</span><span class="bar"><i style="height:${s.f*100}%;background:${s.c}"></i><span class="par" style="bottom:${s.par*100}%"></span></span>${glyph(s)}${labels ? `<span class="lb">${s.k}</span>` : ''}<span class="gr" style="color:${GRADE[s.g]}">${s.g}</span></div>`).join('')}</div>`;
+const tiles = () => `<div class="tiles">${STATS.map(s => `<div class="tile ${s.best ? 'best' : ''}"><i class="fill" style="height:${s.f*100}%;background:${s.c}"></i><i class="top" style="bottom:${s.f*100}%;background:${s.c}"></i><i class="par" style="bottom:${s.par*100}%"></i><span class="tg" style="color:${GRADE[s.g]}">${s.g}</span><span class="tv">${s.v}</span><span class="tl">${glyph(s, '')}${s.k}</span></div>`).join('')}</div>`;
+
+const pas = document.getElementById('tpl-pas').innerHTML;
+const movesPage = `<div class="mv"><span class="ic">🔥</span><div><b>Ember Dart</b><span>Hit one foe · Burn</span></div><span class="cost">20</span></div><div class="mv"><span class="ic">✦</span><div><b>Heat Haze</b><span>Raise both allies' SPD ▲</span></div><span class="cost">30</span></div>`;
+const gearPage = `<div class="sock"><div></div><div></div><div></div></div>`;
+
+const OPTIONS = [
+  { id: 'A', title: 'A · Equaliser', why: 'The stats become eight columns in one band, value on top and growth letter under. Everything else keeps its place; the stat block goes from ~240px tall to ~150px.',
+    top: head(false) + vitals + matchups(true), overview: eq(true) + pas },
+  { id: 'B', title: 'B · Banner', why: 'The sprite gets big and the columns sit beside it, so the top of the page is the hero and its shape at one glance. The Overview page is all passives.',
+    top: `<div class="ban"><div class="big"><span class="lvb">Lv <b>1</b></span><img src="data:image/png;base64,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" alt=""></div><div><div class="name">Ashwing</div><div class="sub" style="margin-bottom:8px">${typeBadge}${pips()}</div>${eq(false)}</div></div>` + vitals + matchups(true), overview: pas.replace('<div class="sub-h">PASSIVES</div>', '<div class="sub-h" style="margin-top:2px">PASSIVES</div>') },
+  { id: 'C', title: 'C · Gauges', why: 'Four by two tiles, each filling from the bottom like a vial, with the number large inside. The most compact (~115px), and the number reads first rather than the bar.',
+    top: head(false) + vitals + matchups(true), overview: tiles() + pas },
+];
+
+const row = document.getElementById('row');
+row.innerHTML = OPTIONS.map(o => `<div class="col"><h2>${o.title}</h2><p class="why">${o.why}</p>
+  <div class="sheet" data-tab="0">${o.top}
+    <div class="body"><div class="track">
+      <div class="page">${o.overview}</div>
+      <div class="page">${movesPage}<div class="hint-swipe">← swipe →</div></div>
+      <div class="page">${gearPage}</div>
+    </div></div>
+    <div class="tabs"><span class="ind"></span><button class="on">Overview</button><button>Moves<sup>2</sup></button><button>Gear<sup>0</sup></button></div>
+  </div><button class="close">CLOSE</button></div>`).join('');
+
+document.querySelectorAll('.sheet').forEach(sheet => {
+  const track = sheet.querySelector('.track'), body = sheet.querySelector('.body'), ind = sheet.querySelector('.ind');
+  const btns = [...sheet.querySelectorAll('.tabs button')];
+  let tab = 0, start = null;
+  const go = (n, dx = 0) => {
+    tab = Math.max(0, Math.min(2, n));
+    track.style.transform = `translateX(calc(${-tab * 100}% + ${dx}px))`;
+    ind.style.transform = `translateX(calc(${tab * 100}% - ${dx / 3}px))`;
+    btns.forEach((b, i) => b.classList.toggle('on', i === tab));
+  };
+  btns.forEach((b, i) => b.onclick = () => go(i));
+  body.addEventListener('pointerdown', e => { start = { x: e.clientX, y: e.clientY, id: e.pointerId, axis: null }; });
+  body.addEventListener('pointermove', e => {
+    if (!start || e.pointerId !== start.id) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!start.axis && Math.hypot(dx, dy) > 8) { start.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (start.axis === 'x') { body.setPointerCapture(e.pointerId); track.classList.add('dragging'); } }
+    if (start.axis !== 'x') return;
+    const edge = (tab === 0 && dx > 0) || (tab === 2 && dx < 0);
+    go(tab, edge ? dx / 4 : dx);
+  });
+  const end = e => {
+    if (!start) return;
+    const dx = e.clientX - start.x, w = body.clientWidth;
+    track.classList.remove('dragging');
+    if (start.axis === 'x') go(tab + (dx < -w * .2 ? 1 : dx > w * .2 ? -1 : 0)); else go(tab);
+    start = null;
+  };
+  body.addEventListener('pointerup', end); body.addEventListener('pointercancel', end);
+});
+
+document.querySelectorAll('.toggle button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.toggle button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('few', b.dataset.n === '1'));
+});
+</script>
+</body>
+</html>

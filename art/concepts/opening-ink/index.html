@@ -1,0 +1,188 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Inkmaster opening</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--ink:#2b2340;--paper:#fbf3df;--paper2:#f3e6c4;--wood:#7a4a2a;--gold:#ffd27a}
+body{margin:0;padding:16px;background:#efe4c8;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto}
+h1{font:700 30px Fredoka,sans-serif;margin:4px 0 2px}
+h2{font:700 22px Fredoka,sans-serif;margin:34px 0 4px;border-top:3px solid var(--ink);padding-top:14px}
+h3{font:600 17px Fredoka,sans-serif;margin:0 0 6px}
+p.note{max-width:820px;margin:4px 0 12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-items:start}
+.opt{background:#fff8e6;border:3px solid var(--ink);border-radius:14px;padding:12px}
+.opt.rec{box-shadow:0 0 0 4px var(--gold)}
+.tag{display:inline-block;font:700 11px system-ui;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px;margin-bottom:6px}
+.opt.rec .tag{background:#c7861a}
+ol.beats{margin:0;padding-left:20px}
+ol.beats li{margin:0 0 8px}
+ol.beats i{display:block;color:#7b6a55;font-size:12.5px}
+.q{background:#fff;border-left:5px solid #c7861a;padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0;max-width:820px}
+/* comic strip mock */
+.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px}
+.panel{flex:0 0 170px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+.panel .pic{height:110px;position:relative;background:linear-gradient(#cdeaf7,#e9f6d8 70%,#9fd27a 70%);display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.panel .pic img{image-rendering:pixelated;height:64px}
+.panel .pic.inside{background:var(--paper2)}
+.panel .pic.dusk{background:linear-gradient(#f6d6a8,#f3e6c4)}
+.panel .pic .book{position:absolute;inset:auto 0 0 0;margin:auto}
+.panel p{margin:0;padding:7px 9px 9px;font:15px/1.35 Georgia,serif;text-align:center;min-height:62px}
+/* phones */
+.phones{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:240px}
+.phone .cap{font-size:13px;margin-top:6px}
+.screen{width:240px;height:475px;border:3px solid var(--ink);border-radius:18px;overflow:hidden;position:relative;background:var(--paper)}
+.screen>img.shot{width:100%;height:100%;object-fit:cover;object-position:top}
+.logo{display:flex;flex-direction:column;align-items:center;font-family:Fredoka,sans-serif;font-weight:700;line-height:1;color:#fff;text-shadow:0 3px 0 var(--ink),-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),-2px 2px var(--ink),2px 2px var(--ink),-2px -2px var(--ink),2px -2px var(--ink)}
+.logo b{font-size:42px;font-weight:700}
+.logo small{font-size:16px;letter-spacing:7px;color:var(--gold);margin-top:4px}
+.logo.sm b{font-size:34px}.logo.sm small{font-size:11px;letter-spacing:5px}
+.desk{background:url(../../title/book/desk.png) center/cover;image-rendering:pixelated}
+.plate{display:inline-block;font:700 14px Fredoka,sans-serif;color:#fff;background:#e08a2a;border:3px solid var(--ink);border-radius:12px;padding:6px 22px;box-shadow:0 3px 0 var(--ink)}
+.plate.big{font-size:19px;padding:9px 34px}
+.ghost{display:inline-block;font:600 12px Fredoka,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:10px;padding:4px 12px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--paper);border-top:3px solid var(--ink);display:flex;justify-content:space-around;align-items:center;font:600 10px Fredoka,sans-serif}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ink);background:#f0c060;display:block}
+.tabbar .play i{width:40px;height:40px;background:#e08a2a;margin-top:-22px}
+.corner{position:absolute;top:10px;width:30px;height:30px;border-radius:9px;border:2.5px solid var(--ink);background:var(--paper);font:700 15px Fredoka;display:grid;place-items:center}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+.dim{position:absolute;inset:0;background:rgba(43,35,64,.78)}
+</style></head><body><main>
+
+<h1>The Inkmaster opening</h1>
+<p class="note">Four pieces: the opening comic, the welcome over the first fight, the loading screen, and the main menu. Pick one option in each, mix and match, or rewrite any line. The art in the comic strips is a stand-in built from sprites we already have. Real panels would come after you pick a story.</p>
+
+<h2>1 · The opening comic</h2>
+<p class="note">Today it is six dark cards about the Titan. All three versions below keep the format (one line per card, plays on its own, tap to skip ahead) and move it onto paper, so it plays as the pages of a storybook rather than a film.</p>
+<div class="opt" style="max-width:200px"><span class="tag">Today</span><img src="today-comic.jpg" style="width:100%;border-radius:8px;border:2px solid var(--ink)"></div>
+
+<div class="row" style="margin-top:14px">
+  <div class="opt rec">
+    <span class="tag">A · Once upon a time (recommended)</span>
+    <h3>Told like a fairy tale</h3>
+    <ol class="beats">
+      <li>Once upon a time, the land was full of heroes.<i>Heroes of every type out in a sunny field.</i></li>
+      <li>Then the Inkmaster opened his book.<i>The top-hatted showman, quill raised, book open.</i></li>
+      <li>Page by page, he wrote them in.<i>Heroes pulled into the pages as ink lines.</i></li>
+      <li>Now every road ends in his story.<i>A storybook map with a road and an X at its end.</i></li>
+      <li>Beat him at the end of his book, and the heroes go free.<i>The last page glowing, heroes stepping out.</i></li>
+    </ol>
+  </div>
+  <div class="opt">
+    <span class="tag">B · The collector</span>
+    <h3>He's a thief, and the book is his trophy case</h3>
+    <ol class="beats">
+      <li>Every story needs heroes. The Inkmaster collects them.<i>The showman at a shelf of books.</i></li>
+      <li>Fire, water, frost… each one trapped on a page.<i>Three pages, a hero framed on each.</i></li>
+      <li>He sets a guard at the end of every chapter.<i>A stern Guardian in front of a page edge.</i></li>
+      <li>But a book can be read, page after page.<i>A small hand turning a page.</i></li>
+      <li>Read it to the end, and every hero goes home.<i>The book closing, heroes outside it.</i></li>
+    </ol>
+  </div>
+  <div class="opt">
+    <span class="tag">C · The heroes speak</span>
+    <h3>In the heroes' own voice, as the old comic was ("we")</h3>
+    <ol class="beats">
+      <li>We were heroes once, out in the wide world.<i>Heroes in a field.</i></li>
+      <li>Then a man with a quill wrote us into his book.<i>The showman writing; a hero turning to ink lines.</i></li>
+      <li>Now we fight on his pages, one after another.<i>A doubles fight drawn on paper.</i></li>
+      <li>He waits on the last page.<i>The book open to its end, his top hat peeking over it.</i></li>
+      <li>Beat him, and we walk out of the story.<i>Heroes stepping off a page into daylight.</i></li>
+    </ol>
+  </div>
+</div>
+
+<h3 style="margin-top:16px">How A could look, as page turns</h3>
+<div class="strip">
+  <div class="panel"><div class="pic"><img src="../../heroes/cinder.png"><img src="../../heroes/gallant.png"><img src="../../heroes/pixie.png"><img src="../../heroes/ursa.png"></div><p>Once upon a time, the land was full of heroes.</p></div>
+  <div class="panel"><div class="pic dusk"><img src="../spawn-redraw/inkmaster/showman.png" style="height:104px"></div><p>Then the Inkmaster opened his book.</p></div>
+  <div class="panel"><div class="pic inside"><img src="../../heroes/cinder.png" style="filter:grayscale(1) contrast(2) brightness(.6);opacity:.7"><img src="../../heroes/gallant.png" style="filter:grayscale(1) contrast(2) brightness(.6);opacity:.5"><img src="../../heroes/pixie.png" style="filter:grayscale(1) contrast(2) brightness(.6);opacity:.3"></div><p>Page by page, he wrote them in.</p></div>
+  <div class="panel"><div class="pic inside" style="align-items:center"><img src="../../title/book/story.png" style="height:100px"></div><p>Now every road ends in his story.</p></div>
+  <div class="panel"><div class="pic"><img src="../../heroes/cinder.png"><img src="../../heroes/gallant.png"><img src="../../heroes/pixie.png"><img src="../../heroes/ursa.png"></div><p>Beat him at the end of his book, and the heroes go free.</p></div>
+</div>
+
+<div class="q"><b>Questions this raises</b>
+<ul style="margin:4px 0 0 18px;padding:0">
+<li><b>The ending promises a fight with him.</b> Every version says you beat him at the end, but the finale is still the Herald and the Eyes. Do we leave that line vague for now ("reach the end of his book"), or is the Inkmaster the final boss (the showman / Hands options in <code>spawn-redraw/inkmaster/</code>)?</li>
+<li><b>Guardians.</b> B gives them a role ("a guard at the end of every chapter"), which matches a Guardian closing each act. A and C leave them out.</li>
+<li><b>Real panels.</b> Five new pictures, about 5 PixelLab generations each with a style reference (~25). I'll check the balance and ask before spending any. Until then the stand-ins above can ship, or the current paintings stay.</li>
+<li><b>Sounds.</b> Today's comic plays dread, seal-shatter and Titan-stir sounds. I'd change them to a page turn and a quill scratch, using sounds we already have.</li>
+</ul></div>
+
+<h2>2 · The welcome over the first fight</h2>
+<p class="note">Today the wordmark sits on top of the lead pick and the "Choose a lead below" chips, the scrim barely dims the meadow, and "Tap to begin" falls behind the panel header. The copy also names the Titan.</p>
+<div class="row">
+  <div class="opt rec"><span class="tag">Copy 1 (recommended)</span><p style="font:16px/1.45 Georgia,serif;margin:0">Every hero here is trapped in the Inkmaster's book. Win fight after fight to set them free. This first one shows you how.</p></div>
+  <div class="opt"><span class="tag">Copy 2</span><p style="font:16px/1.45 Georgia,serif;margin:0">A <b>run</b> is one trip through the Inkmaster's book, fight after fight. This first fight shows you how.</p></div>
+  <div class="opt"><span class="tag">Copy 3 · no lore</span><p style="font:16px/1.45 Georgia,serif;margin:0">A <b>run</b> is a road of fights, each one harder. This first fight shows you how.</p></div>
+</div>
+<div class="phones" style="margin-top:14px">
+  <div class="phone"><div class="screen"><img class="shot" src="today-welcome.jpg"></div><div class="cap"><b>Today.</b> Over the live fight.</div></div>
+  <div class="phone"><div class="screen" style="background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 20px;box-sizing:border-box">
+      <span style="font:700 11px system-ui;letter-spacing:.3em;color:#8a6a3a">WELCOME TO</span>
+      <div class="logo"><b>Twofold</b><small>HEROES</small></div>
+      <img src="../spawn-redraw/inkmaster/showman.png" style="image-rendering:pixelated;height:96px">
+      <p style="margin:0;text-align:center;font:15px/1.45 Georgia,serif">Every hero here is trapped in the Inkmaster's book. Win fight after fight to set them free. This first one shows you how.</p>
+      <span class="plate">Begin</span>
+    </div><div class="cap" ><b>A · Its own page (recommended).</b> A paper page before the fight, with a Begin button. The fight is behind it untouched, so nothing collides. Ink on paper reads cleanly.</div></div>
+  <div class="phone"><div class="screen"><img class="shot" src="today-welcome.jpg" style="filter:blur(1.5px)"><div class="dim"></div>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 18px">
+      <div class="logo"><b>Twofold</b><small>HEROES</small></div>
+      <div class="card" style="padding:12px 14px"><p style="margin:0;text-align:center;font:15px/1.45 Georgia,serif">Every hero here is trapped in the Inkmaster's book. Win fight after fight to set them free. This first one shows you how.</p></div>
+      <span style="font:700 10px system-ui;letter-spacing:.16em;color:#fff8">TAP TO BEGIN</span></div>
+    </div><div class="cap"><b>B · Over the fight, fixed.</b> The lead pick is hidden until you tap, the scrim is dark enough to read on, and the copy sits on a paper card.</div></div>
+</div>
+
+<h2>3 · The loading screen</h2>
+<p class="note">Today it is still the old game: a night sky, the type wheel, the Titan's ridge and "TITANPACT". It also hands off to the old title's Pact ring, which is gone.</p>
+<div class="phones">
+  <div class="phone"><div class="screen"><img class="shot" src="today-launch.jpg"></div><div class="cap"><b>Today.</b></div></div>
+  <div class="phone"><div class="screen desk" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="width:170px;height:230px;background:#b3412f;border:4px solid var(--ink);border-radius:8px 14px 14px 8px;box-shadow:inset 12px 0 0 #8c2f22,0 8px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
+        <div class="logo sm"><b>Twofold</b><small>HEROES</small></div>
+        <div style="width:60px;height:3px;background:var(--gold);border-radius:2px"></div>
+      </div>
+      <span style="margin-top:22px;font:600 13px Fredoka;color:#fff;text-shadow:0 2px 0 var(--ink)">Loading…</span>
+    </div><div class="cap"><b>A · The closed book (recommended).</b> The book from the title, closed on the desk, the wordmark on its cover. When loading finishes it swings open into the title, so the loading screen and the menu are one object.</div></div>
+  <div class="phone"><div class="screen" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px">
+      <div class="logo"><b>Twofold</b><small>HEROES</small></div>
+      <img src="../spread/blip-glasses.png" style="image-rendering:pixelated;height:70px">
+      <span style="font:600 13px Fredoka;color:#8a6a3a">Loading…</span>
+    </div><div class="cap"><b>B · Plain paper.</b> The wordmark large on a clean page, Blip reading under it. Simplest, and the logo gets the whole screen. A cross-fade to the title.</div></div>
+</div>
+
+<h2>4 · The main menu</h2>
+<p class="note">Today the wordmark is small and boxed in by the Records trophy, the two icon buttons and the DEV chip. "Your Story · Coming soon" takes half the book, there's a dead brown strip above the tab bar, and there are seven things to tap.</p>
+<div class="phones">
+  <div class="phone"><div class="screen"><img class="shot" src="today-title.jpg"></div><div class="cap"><b>Today.</b></div></div>
+  <div class="phone"><div class="screen desk">
+      <div style="position:absolute;top:26px;left:0;right:0;display:flex;justify-content:center"><div class="logo"><b>Twofold</b><small>HEROES</small></div></div>
+      <div class="corner" style="right:10px">≡</div>
+      <div class="card" style="position:absolute;left:18px;right:18px;top:128px;height:180px;overflow:hidden;display:flex;flex-direction:column;align-items:center">
+        <img src="../../title/book/library.png" style="width:100%;height:110px;object-fit:cover;image-rendering:pixelated">
+        <b style="font:700 18px Fredoka;margin-top:8px">How to Play</b>
+      </div>
+      <div style="position:absolute;top:322px;left:0;right:0;text-align:center"><span class="plate big">Begin</span></div>
+      <div style="position:absolute;top:376px;left:0;right:0;text-align:center"><span class="ghost" style="opacity:.75">Your Story · soon</span></div>
+      <div class="tabbar"><span><i></i>Collection</span><span class="play"><i></i>Play</span><span><i></i>Observatory</span></div>
+    </div><div class="cap"><b>A · Logo up top, one big button (recommended).</b> The wordmark stands alone at the top. Records, Reference and Options go into one ≡ menu (DEV inside it). One page card with one big button. Your Story shrinks to a small chip until it exists.</div></div>
+  <div class="phone"><div class="screen desk">
+      <div class="corner" style="right:10px">≡</div>
+      <div class="card" style="position:absolute;left:14px;right:14px;top:50px;bottom:72px;display:flex;flex-direction:column;align-items:center;padding-top:24px;gap:14px">
+        <div class="logo"><b>Twofold</b><small>HEROES</small></div>
+        <img src="../../title/book/library.png" style="width:150px;image-rendering:pixelated;border:2.5px solid var(--ink);border-radius:8px">
+        <span class="plate big">Begin</span>
+        <span class="ghost" style="opacity:.75">Your Story · soon</span>
+      </div>
+      <div class="tabbar"><span><i></i>Collection</span><span class="play"><i></i>Play</span><span><i></i>Observatory</span></div>
+    </div><div class="cap"><b>B · The logo on the page.</b> One open page carries the wordmark, the picture and the button, like a book's title page. Tidier, but it loses the two-page spread you picked on 11-24.</div></div>
+</div>
+<div class="q"><b>Questions this raises</b>
+<ul style="margin:4px 0 0 18px;padding:0">
+<li><b>The Gauntlet and Trials ribbons</b> (shown once unlocked) stay as ribbons on the book in A, just under the button.</li>
+<li><b>The install hint</b> still says "Install Titanpact". Rename it to Twofold Heroes while I'm here?</li>
+</ul></div>
+
+</main></body></html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Name Logos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+html,body{margin:0;background:#f6f4ef}
+.page{max-width:1400px;margin:0 auto;padding:20px 16px 48px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1c1a}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#6b675f;margin:0 0 16px;max-width:900px}
+.grid{display:flex;flex-wrap:wrap;gap:16px}
+.col{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:12px;width:394px}
+.col h2{font-size:16px;margin:0 0 2px}
+.col p{color:#8a8376;font-size:12px;margin:0 0 10px;min-height:34px}
+.phone{position:relative;width:394px;height:500px;border-radius:12px;overflow:hidden}
+.phone img.bg{position:absolute;left:0;top:0;width:394px;image-rendering:pixelated}
+.logo{position:absolute;left:0;right:0;top:46px;display:flex;flex-direction:column;align-items:center;font-family:Fredoka,system-ui,sans-serif;font-weight:700;color:#fff;line-height:1;
+  --ink:#2b2340;text-shadow:0 4px 0 var(--ink),-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),-2px 2px var(--ink),2px 2px var(--ink),0 7px 10px rgba(43,35,64,.35)}
+.logo .big{font-size:58px;letter-spacing:.5px}
+.logo .small{font-size:19px;letter-spacing:7px;margin-top:8px;color:#ffd27a}
+.play{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:20px;color:#7a3e05;white-space:nowrap;
+  background:linear-gradient(180deg,#fff7e6,#ffe3a8);border:3px solid #f3b95a;border-radius:16px;padding:10px 34px;box-shadow:0 4px 0 #d88f2a}
+.row{display:flex;align-items:flex-end;gap:6px}
+.bookend{width:20px;height:50px;position:relative;margin-bottom:4px}
+.bookend::before,.bookend::after{content:'';position:absolute;background:#ffd27a;border:3px solid #2b2340;box-shadow:0 4px 0 #2b2340}
+.bookend::before{left:0;bottom:0;width:8px;height:44px;border-radius:3px 3px 0 0}
+.bookend.r::before{left:auto;right:0}
+.bookend::after{left:0;bottom:0;width:20px;height:8px;border-radius:0 0 3px 3px}
+.dogear{position:relative;display:inline-block}
+.dogear .fold{position:absolute;right:-16px;top:-10px;width:22px;height:22px;background:linear-gradient(225deg,#f6b54a 50%,#fff7e6 50%);border:3px solid #2b2340;border-radius:0 0 0 6px;box-shadow:0 3px 0 #2b2340}
+.off .big span{display:inline-block}
+.off .big .lift{transform:translateY(-10px) rotate(-6deg)}
+.kerf .big{font-size:54px;transform:rotate(-4deg)}
+.kerf .big span:nth-child(odd){display:inline-block;transform:translateY(-4px) rotate(-5deg)}
+.kerf .big span:nth-child(even){display:inline-block;transform:translateY(3px) rotate(5deg)}
+.vell .big{font-size:60px;letter-spacing:3px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Names as logos</h1>
+<p class="sub">Six names on the same Storybook title painting, in the same rounded font and ink rim, each with only the small touch its idea suggests.</p>
+<div class="grid">
+
+<section class="col">
+  <h2>Twofold Heroes</h2>
+  <p>The brand is one word; HEROES sits under it, the way Fire Emblem Heroes stacks.</p>
+  <div class="phone"><img class="bg" src="../frames/title-book-1.png"><div class="logo"><div class="big">Twofold</div><div class="small">HEROES</div></div><div class="play">Open the book</div></div>
+</section>
+
+<section class="col">
+  <h2>Offpage</h2>
+  <p>Heroes stepping off the page: the last letters lift.</p>
+  <div class="phone"><img class="bg" src="../frames/title-book-1.png"><div class="logo off"><div class="big"><span>Off</span><span>pa</span><span class="lift">ge</span></div></div><div class="play">Open the book</div></div>
+</section>
+
+<section class="col">
+  <h2>Bookenders</h2>
+  <p>A bookend at each end, so the object reads before the verb.</p>
+  <div class="phone"><img class="bg" src="../frames/title-book-1.png"><div class="logo"><div class="row"><span class="bookend"></span><span class="big" style="font-size:50px">Bookenders</span><span class="bookend r"></span></div></div><div class="play">Open the book</div></div>
+</section>
+
+<section class="col">
+  <h2>Kerfuffle</h2>
+  <p>A cheerful squabble: the letters jostle.</p>
+  <div class="phone"><img class="bg" src="../frames/title-book-1.png"><div class="logo kerf"><div class="big"><span>K</span><span>e</span><span>r</span><span>f</span><span>u</span><span>f</span><span>f</span><span>l</span><span>e</span></div></div><div class="play">Open the book</div></div>
+</section>
+
+<section class="col">
+  <h2>Dog-Ear</h2>
+  <p>A folded corner on the last letter.</p>
+  <div class="phone"><img class="bg" src="../frames/title-book-1.png"><div class="logo"><div class="big"><span class="dogear">Dog-Ear<span class="fold"></span></span></div></div><div class="play">Open the book</div></div>
+</section>
+
+<section class="col">
+  <h2>Vellum</h2>
+  <p>The page itself: quieter, wider spacing.</p>
+  <div class="phone"><img class="bg" src="../frames/title-book-1.png"><div class="logo vell"><div class="big">Vellum</div></div><div class="play">Open the book</div></div>
+</section>
+
+</div>
+</div>
+</body>
+</html>

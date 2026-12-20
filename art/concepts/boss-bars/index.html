@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big Figures, Bars</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.ref{font-size:12px;color:var(--mute)}
+
+/* The field at its real size (394 wide), shrunk to fit the card. */
+.wrap{width:100%;aspect-ratio:394/470;overflow:hidden;border-radius:8px;position:relative}
+.field{position:absolute;left:0;top:0;width:394px;height:470px;transform-origin:0 0;background:linear-gradient(180deg,#141826 0%,#1a1f30 46%,#22283b 50%,#171b29 100%);font-family:system-ui,sans-serif;image-rendering:pixelated}
+.track{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:center;align-items:center;gap:6px}
+.track i{width:22px;height:22px;border-radius:6px;background:#2a2f44;box-shadow:inset 0 0 0 1px #4a5170}
+.seam{position:absolute;left:0;right:0;top:212px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent)}
+.seam::after{content:'VS';position:absolute;left:50%;top:-8px;transform:translateX(-50%);font:800 10px/1 sans-serif;letter-spacing:.2em;color:rgba(255,255,255,.25)}
+.row{position:absolute;left:0;right:0;display:flex}
+.row.enemy{top:34px;height:173px}
+.row.ally{top:218px;height:200px}
+.col{flex:1;position:relative;display:flex;flex-direction:column;align-items:center}
+.enemy .col{justify-content:flex-end;flex-direction:column-reverse}
+.ally .col{justify-content:flex-start}
+.stage{position:relative;height:104px;width:100%;display:flex;justify-content:center;align-items:flex-end}
+.stage::before{content:'';position:absolute;bottom:2px;left:50%;width:96px;height:16px;margin-left:-48px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.fig{width:96px;height:96px;margin-bottom:8px;position:relative;z-index:1}
+.fig.big{width:128px;height:128px;margin:-24px -16px 8px}
+
+/* The plate as shipped: name, then HP, then MP, 146 wide, 13px bars cut in quarters. */
+.plate{width:146px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;position:relative;z-index:2}
+.name{font:700 12px/16px sans-serif;color:#f3ecda;text-shadow:0 1px 2px #000;white-space:nowrap}
+.name small{font-size:9px;color:#9aa0b8;margin-right:4px}
+.bar{width:146px;height:13px;border-radius:2px;position:relative;font:800 9px/13px sans-serif;color:#fff;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.7);background:repeating-linear-gradient(90deg,transparent 0 35px,rgba(0,0,0,.35) 35px 36px),var(--f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.hp{--f:linear-gradient(#5fbf72,#3a9a51)}
+.mp{--f:linear-gradient(#6da4e6,#3f78c4)}
+.boss .hp{--f:linear-gradient(#d4579a,#a3306d);box-shadow:0 0 0 1.5px #d6b25a,inset 0 0 0 1px rgba(0,0,0,.4)}
+.boss .mp{visibility:hidden}
+
+/* 1 · Under the feet: the enemy plate turns over to sit below its figure, as an ally's does. */
+.v-feet .enemy .col{flex-direction:column;justify-content:flex-end}
+.v-feet .enemy .stage{height:auto;flex:1}
+.v-feet .fig.big{margin:0 -16px 8px}
+.v-feet .boss .mp{visibility:visible}
+
+/* 2 · Slim plate: the name rides inside the HP bar, MP is a thread under it. */
+.v-slim .plate{gap:2px}
+.v-slim .name{display:none}
+.v-slim .bar.hp{height:15px;line-height:15px;text-align:left;padding:0 5px;box-sizing:border-box;display:flex;justify-content:space-between}
+.v-slim .bar.mp{height:4px;font-size:0;background:var(--f)}
+.v-slim .boss .mp{visibility:visible}
+.v-slim .enemy .stage{height:128px}
+.v-slim .fig.big{margin:0 -16px 8px}
+
+/* 3 · Flank: the plate stands beside the figure, on the outer side. */
+.v-flank .col{flex-direction:row!important;align-items:flex-end;justify-content:center}
+.v-flank .row .col:first-child{flex-direction:row-reverse!important}
+.v-flank .stage{width:auto;flex:none;height:auto}
+.v-flank .stage::before{width:80px;margin-left:-40px}
+.v-flank .plate{width:72px;gap:2px;margin-bottom:12px;align-items:stretch}
+.v-flank .name{font-size:11px;text-align:inherit}
+.v-flank .row .col:first-child .plate{text-align:right}
+.v-flank .bar{width:72px;font-size:8px;background:var(--f)}
+.v-flank .fig{width:84px;height:84px}
+.v-flank .fig.big{width:104px;height:104px;margin:0 -4px 8px}
+.v-flank .boss .mp{visibility:visible}
+.v-flank .enemy .col{padding-bottom:0}
+.v-flank .ally .col{padding-top:20px;align-items:flex-start}
+
+/* 4 · Ground gauge: HP and MP drawn round the shadow at the feet; the name under it. */
+.v-ring .plate{display:none}
+.v-ring .stage{height:auto;flex:1}
+.v-ring .enemy .col{flex-direction:column;justify-content:flex-end}
+.v-ring .fig.big{margin:0 -16px 6px}
+.v-ring .stage::before{display:none}
+.v-ring .gauge{position:relative;width:130px;height:30px;margin-top:-22px;z-index:0}
+.v-ring .gauge svg{width:100%;height:100%;overflow:visible}
+.v-ring .tag{font:700 11px/14px sans-serif;color:#f3ecda;text-shadow:0 1px 2px #000;margin-top:2px}
+.v-ring .tag b{font-weight:800;color:#8fe39f;margin-left:5px}
+.gauge,.tag{display:none}
+.v-ring .gauge,.v-ring .tag{display:block}
+
+/* 5 · Fit the frame: every figure inside the same box; size is the shadow, the base and the eye. */
+.v-fit .fig.big{width:112px;height:112px;margin:-8px -8px 8px}
+.v-fit .boss .stage::before{width:150px;margin-left:-75px;height:22px;background:radial-gradient(closest-side,rgba(214,87,154,.35),rgba(0,0,0,.5) 60%,transparent)}
+.v-fit .boss .stage::after{content:'';position:absolute;bottom:4px;left:50%;width:132px;height:14px;margin-left:-66px;border-radius:50%;box-shadow:0 0 0 1.5px #d6b25a,0 0 10px rgba(214,178,90,.5)}
+</style>
+</head>
+<body>
+<main>
+<h1>Big figures and their bars</h1>
+<p class="sub">Five new ways to keep a Guardian or a Late Titanspawn off its own HP and MP, each laid out at the fight's real size (the 146px plate, the 13px bars, the 104px stage). Dragon (a Guardian) and Pyroclast (a Late spawn) on top, Ursa and Crag below.</p>
+<div class="grid" id="grid"></div>
+<p class="ref">Earlier set: art/concepts/boss-stage/ (taller row, wider column, raid bar, stepping nearer).</p>
+</main>
+<script>
+const V = [
+  ['today', 'Today', 'The plate sits over the enemy’s head. A Guardian runs up behind its HP bar; a Late spawn’s MP bar crosses its face.'],
+  ['v-feet', '1 · Under the feet', 'An enemy’s plate turns over and sits below its figure, the way an ally’s does. Every figure stands on its own bars and can grow up into the open sky. The two rows’ plates meet at the VS line.'],
+  ['v-slim', '2 · Slim plate', 'The name rides inside the HP bar and MP becomes a thread under it. The plate drops from 45px to 21, and that frees the 24px a big figure needs. Applies to every hero.'],
+  ['v-flank', '3 · Flank', 'The plate stands beside the figure, on the outer edge, so nothing is ever above a head. The bars narrow to 72px and the figures shrink a little to share the column.'],
+  ['v-ring', '4 · Ground gauge', 'HP and MP are drawn around the shadow at the figure’s feet, and the name sits under it. Nothing is above or beside a figure, however tall.'],
+  ['v-fit', '5 · Fit the frame', 'Big figures are drawn inside the same box as everyone else. Their size shows in a wider shadow and a gilt base ring instead of height, and their bars stay clear.'],
+];
+const ART = '../../heroes/';
+const foes = [{ n: 'Dragon', src: 'guardians/dragon.png', big: true, boss: true, hp: '420/420', mp: '120/120' }, { n: 'Pyroclast', src: 'titanspawn/pyroclast.png', big: true, hp: '240/240', mp: '90/90' }];
+const allies = [{ n: 'Ursa', src: 'ursa.png', hp: '235/235', mp: '50/50' }, { n: 'Crag', src: 'starters/Crag.png', hp: '240/240', mp: '50/50' }];
+function ring(boss) {
+  const c = boss ? '#d4579a' : '#5fbf72';
+  return `<div class="gauge"><svg viewBox="0 0 130 30"><ellipse cx="65" cy="15" rx="62" ry="13" fill="rgba(0,0,0,.5)"/><ellipse cx="65" cy="15" rx="62" ry="13" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/><ellipse cx="65" cy="15" rx="62" ry="13" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="300 400" pathLength="400" transform="rotate(180 65 15)"/><ellipse cx="65" cy="15" rx="52" ry="9" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2.5"/><ellipse cx="65" cy="15" rx="52" ry="9" fill="none" stroke="#6da4e6" stroke-width="2.5" stroke-dasharray="260 400" pathLength="400" transform="rotate(180 65 15)"/></svg></div>`;
+}
+function col(h) {
+  const hpText = h.hp.split('/')[0];
+  return `<div class="col${h.boss ? ' boss' : ''}">
+    <div class="stage"><img class="fig${h.big ? ' big' : ''}" src="${ART + h.src}" alt=""></div>
+    ${ring(h.boss)}<div class="tag">${h.n}<b>${hpText}</b></div>
+    <div class="plate"><div class="name"><small>Lv 20</small>${h.n}</div>
+    <div class="bar hp"><span class="slim-name" hidden>${h.n}</span>HP ${h.hp}</div><div class="bar mp">MP ${h.mp}</div></div>
+  </div>`;
+}
+const g = document.getElementById('grid');
+for (const [cls, name, note] of V) {
+  const s = document.createElement('section');
+  s.innerHTML = `<h2>${name}</h2><p>${note}</p><div class="wrap"><div class="field ${cls}">
+    <div class="track"><i></i><i></i><i></i><i></i></div>
+    <div class="row enemy">${foes.map(col).join('')}</div>
+    <div class="seam"></div>
+    <div class="row ally">${allies.map(col).join('')}</div>
+  </div></div>`;
+  g.appendChild(s);
+}
+// Slim plate shows the name inside the HP bar.
+document.querySelectorAll('.v-slim .bar.hp').forEach((b) => { const n = b.querySelector('.slim-name').textContent; b.innerHTML = `<span>${n}</span><span>${b.textContent.replace(n, '').replace('HP ', '').split('/')[0]}</span>`; });
+const fit = () => document.querySelectorAll('.wrap').forEach((w) => { w.firstElementChild.style.transform = `scale(${w.clientWidth / 394})`; });
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

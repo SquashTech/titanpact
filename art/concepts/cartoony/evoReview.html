@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Evo Review</title>
+<style>body{margin:0;background:#f6f4ef;font:11px system-ui,sans-serif;color:#1d1c1a}
+.r{display:flex;gap:3px;padding:2px 4px;align-items:flex-start;flex-wrap:wrap}.r b{width:100%}
+img{width:128px;height:128px;image-rendering:pixelated;display:block}
+.o{background:#2a2d24}.n{background:#fbf3df}</style></head>
+<body><div id="g"></div>
+<script src="./evoList.js"></script>
+<script>
+// ?from=<index>&n=3&s=s11  or  ?ids=name:s29:s11,name2:s11
+const q = new URLSearchParams(location.search);
+let rows;
+if (q.get('ids')) rows = q.get('ids').split(',').map((x) => { const [id, ...s] = x.split(':'); return [id, s.length ? s : ['s11']]; });
+else { const f = Number(q.get('from') || 0), n = Number(q.get('n') || 3); rows = window.EVO.slice(f, f + n).map((id) => [id, [q.get('s') || 's11']]); }
+document.getElementById('g').innerHTML = rows.map(([id, s]) => `<div class="r"><b>${id} ${s.join(' ')}</b><img class="o" src="./evo/${id}-0.png">${s.map((x) => `<img class="n" src="./evo/${id}-${x}.png">`).join('')}</div>`).join('');
+</script></body></html>

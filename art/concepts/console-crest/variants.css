@@ -1,0 +1,80 @@
+/* B: two pills, one a hero. Round portrait coin in the hero's type, the acting pill raised and white,
+   the other flat and quiet. The orange band stays as the shelf they sit on. */
+.crest-b .console-crest { gap: 8px; padding: 0 8px; }
+.crest-b .console-slot {
+  flex: 1 1 0;
+  gap: 6px;
+  padding: 3px 12px 3px 3px;
+  border-radius: 22px;
+  background: rgba(255, 250, 240, 0.55);
+  border: 2.5px solid rgba(43, 35, 64, 0.25);
+}
+.crest-b .console-slot.right { padding: 3px 3px 3px 12px; }
+.crest-b .console-slot:has(.console-socket.acting) {
+  background: #fffaf0;
+  border-color: #2b2340;
+  box-shadow: 0 3px 0 #2b2340;
+}
+.crest-b .console-socket {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 2.5px rgb(var(--socket-rgb)) !important;
+  opacity: 0.7;
+  overflow: hidden;
+}
+.crest-b .console-socket.acting { opacity: 1; filter: none; box-shadow: 0 0 0 3px rgb(var(--socket-rgb)), 0 0 0 5px #2b2340 !important; }
+.crest-b .console-commander-text { color: #2b2340 !important; text-shadow: none !important; font-size: 12px; letter-spacing: 0.04em; text-transform: none; font-weight: 900; }
+.crest-b .console-commander:not(.acting) .console-commander-text { color: rgba(43, 35, 64, 0.55) !important; }
+.crest-b .console-rule { display: none; }
+
+/* C: coins on the ribbon. The band stays, a little taller; each hero is a round coin rimmed in its type,
+   the acting one larger, names in plain case beside them. */
+.crest-c .console-crest { padding: 0 10px; height: 46px !important; }
+.crest-c .console-socket {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 50% 35%, #fff, #fff1d2) !important;
+  box-shadow: 0 0 0 3px rgb(var(--socket-rgb)), 0 0 0 5.5px #2b2340, 0 4px 0 2px #2b2340 !important;
+  opacity: 0.75;
+  overflow: hidden;
+}
+.crest-c .console-socket.acting {
+  width: 46px !important;
+  height: 46px !important;
+
+  opacity: 1;
+  filter: none;
+}
+.crest-c .console-commander-text { font-size: 14px; letter-spacing: 0.02em; text-transform: none; }
+.crest-c .console-commander:not(.acting) .console-commander-text { opacity: 0.75; font-size: 12px; }
+
+/* D: one name plate. The acting hero gets a cream plate with its portrait standing on it; the other
+   is a small round coin at the far end, ringed when it has already chosen. */
+.crest-d .console-crest { padding: 0 10px; }
+.crest-d .console-slot:has(.console-socket.acting) {
+  flex: 1 1 auto;
+  padding: 2px 16px 2px 4px;
+  border-radius: 12px 12px 0 0;
+  background: #fffaf0;
+  border: 2.5px solid #2b2340;
+  border-bottom: 0;
+  margin-bottom: -12px;
+  padding-bottom: 12px;
+}
+.crest-d .console-slot.right:has(.console-socket.acting) { padding: 2px 4px 12px 16px; }
+.crest-d .console-slot:not(:has(.console-socket.acting)) { flex: none; }
+.crest-d .console-slot:not(:has(.console-socket.acting)) .console-commander { display: none; }
+.crest-d .console-socket {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 2.5px rgb(var(--socket-rgb)), 0 0 0 4.5px #2b2340 !important;
+  overflow: hidden;
+}
+.crest-d .console-socket.acting { width: 38px !important; height: 38px !important; opacity: 1; filter: none; margin-top: -10px; }
+.crest-d .console-commander.acting .console-commander-text { color: #2b2340 !important; text-shadow: none !important; font-size: 15px; letter-spacing: 0.02em; text-transform: none; font-weight: 900; }
+.crest-d .console-rule { display: none; }

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Item Presence</title>
+<style>
+:root { --ink: #2b2340; --bg: #f6ead0; --card: #fffaf0;
+  --common: #8c96a8; --rare: #4a90e2; --epic: #a45ee5; --legendary: #f0a020; --mythic: #e8455f; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 18px 16px 48px; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1 { margin: 0 0 4px; font-size: 22px; }
+h2 { margin: 26px 0 10px; font-size: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px; }
+figure { margin: 0; padding: 14px; background: #f1e2c2; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
+figcaption { margin-top: 12px; font-size: 14px; }
+figcaption b { display: block; font-size: 16px; }
+.row { display: flex; gap: 10px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+img.px { image-rendering: pixelated; display: block; }
+
+/* The shop tile, as built */
+.tile { position: relative; width: 150px; min-height: 128px; padding: 12px 8px 10px; border: 3px solid var(--ink); border-radius: 14px; background: var(--card); box-shadow: 0 3px 0 var(--ink); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.name { font: 900 13px/1.1 system-ui; text-align: center; }
+.rar { font: 900 10px system-ui; letter-spacing: .08em; text-transform: uppercase; }
+.price { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 7px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); font: 900 14px system-ui; }
+.price i { width: 13px; height: 16px; border: 2px solid var(--ink); border-radius: 3px; background: #fffdf5; }
+.ware { display: flex; flex-direction: column; align-items: center; }
+
+/* Now: the bevelled chit, the sticker at half its size */
+.now-chit { width: 54px; height: 54px; display: grid; place-items: center; clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  background: linear-gradient(152deg, color-mix(in srgb, var(--r) 52%, #cdd5e2), color-mix(in srgb, var(--r) 40%, #39404f) 44%, color-mix(in srgb, var(--r) 26%, #2a2f3a)); }
+.now-chit img { width: 27px; }
+
+/* A: the sticker alone, big, on a rarity glow */
+.a-art { position: relative; width: 84px; height: 84px; display: grid; place-items: center; }
+.a-art::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--r) 45%, transparent), transparent 70%); }
+.a-art::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 2px; height: 8px; border-radius: 50%; background: rgba(43,35,64,.18); }
+.a-art img { position: relative; z-index: 1; width: 72px; filter: drop-shadow(0 2px 0 rgba(43,35,64,.25)); }
+
+/* B: a rarity coin the sticker breaks out of */
+.b-art { position: relative; width: 84px; height: 84px; display: grid; place-items: center; }
+.b-coin { position: absolute; width: 62px; height: 62px; left: 11px; top: 14px; border-radius: 50%; border: 3px solid var(--ink);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--r) 35%, #fff), var(--r) 75%); box-shadow: 0 3px 0 var(--ink); }
+.b-art img { position: relative; z-index: 1; width: 76px; transform: translate(2px, -4px) rotate(-6deg); filter: drop-shadow(0 2px 0 rgba(43,35,64,.3)); }
+
+/* C: the tile itself is the frame — a rarity-tinted top half, the sticker filling it */
+.c-tile { padding: 0; overflow: hidden; gap: 0; }
+.c-top { width: 100%; height: 92px; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) 30%, #fff), color-mix(in srgb, var(--r) 70%, #fff) 80%); border-bottom: 3px solid var(--ink); }
+.c-top img { width: 80px; filter: drop-shadow(0 2px 0 rgba(43,35,64,.3)); }
+.c-tile .name { margin-top: 8px; }
+.c-tile .rar { margin-bottom: 9px; }
+
+/* The same treatments as a seat plate under a hero card (small) */
+.seat { width: 64px; height: 30px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--card); display: flex; align-items: center; justify-content: center; position: relative; }
+.seat.now .now-chit { width: 24px; height: 24px; } .seat.now .now-chit img { width: 14px; }
+.seat.a img { width: 40px; margin-top: -14px; filter: drop-shadow(0 2px 0 rgba(43,35,64,.25)); }
+.seat.b .coin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); background: var(--r); position: absolute; left: 20px; top: 2px; }
+.seat.b img { width: 34px; position: relative; margin-top: -8px; }
+.seat.c { background: color-mix(in srgb, var(--r) 45%, #fff); }
+.seat.c img { width: 30px; }
+.label { font: 800 11px system-ui; opacity: .7; text-align: center; margin-top: 4px; }
+</style>
+</head>
+<body>
+<h1>Item Presence</h1>
+
+<h2>On the Shop's shelf</h2>
+<div class="grid">
+
+<figure>
+  <div class="row">
+    <div class="ware"><div class="tile" style="--r: var(--rare)"><span class="now-chit"><img class="px" src="../../equipment/flameBrand.png" alt=""></span><span class="name">Flame Brand</span><span class="rar" style="color:var(--rare)">Rare</span></div><span class="price"><i></i>3</span></div>
+    <div class="ware"><div class="tile" style="--r: var(--mythic)"><span class="now-chit"><img class="px" src="../../equipment/worldbreaker.png" alt=""></span><span class="name">Worldbreaker</span><span class="rar" style="color:var(--mythic)">Mythic</span></div><span class="price"><i></i>8</span></div>
+  </div>
+  <figcaption><b>Now</b>The bevelled chit from the old dark UI, with the sticker drawn at half the chit's size.</figcaption>
+</figure>
+
+<figure>
+  <div class="row">
+    <div class="ware"><div class="tile" style="--r: var(--rare)"><span class="a-art"><img class="px" src="../../equipment/flameBrand.png" alt=""></span><span class="name">Flame Brand</span><span class="rar" style="color:var(--rare)">Rare</span></div><span class="price"><i></i>3</span></div>
+    <div class="ware"><div class="tile" style="--r: var(--mythic)"><span class="a-art"><img class="px" src="../../equipment/worldbreaker.png" alt=""></span><span class="name">Worldbreaker</span><span class="rar" style="color:var(--mythic)">Mythic</span></div><span class="price"><i></i>8</span></div>
+  </div>
+  <figcaption><b>A · Bare sticker</b>No box. The sticker at 1.5× its pixels, standing on a soft glow in its rarity's colour and a little ground shadow. The item is the biggest thing on the tile.</figcaption>
+</figure>
+
+<figure>
+  <div class="row">
+    <div class="ware"><div class="tile" style="--r: var(--rare)"><span class="b-art"><span class="b-coin"></span><img class="px" src="../../equipment/flameBrand.png" alt=""></span><span class="name">Flame Brand</span><span class="rar" style="color:var(--rare)">Rare</span></div><span class="price"><i></i>3</span></div>
+    <div class="ware"><div class="tile" style="--r: var(--mythic)"><span class="b-art"><span class="b-coin"></span><img class="px" src="../../equipment/worldbreaker.png" alt=""></span><span class="name">Worldbreaker</span><span class="rar" style="color:var(--mythic)">Mythic</span></div><span class="price"><i></i>8</span></div>
+  </div>
+  <figcaption><b>B · Breakout coin</b>A rarity-coloured coin behind, and the sticker bigger than the coin, tilted and spilling over its edge, like a hero breaking out of its card.</figcaption>
+</figure>
+
+<figure>
+  <div class="row">
+    <div class="ware"><div class="tile c-tile" style="--r: var(--rare)"><span class="c-top"><img class="px" src="../../equipment/flameBrand.png" alt=""></span><span class="name">Flame Brand</span><span class="rar" style="color:var(--rare)">Rare</span></div><span class="price"><i></i>3</span></div>
+    <div class="ware"><div class="tile c-tile" style="--r: var(--mythic)"><span class="c-top"><img class="px" src="../../equipment/worldbreaker.png" alt=""></span><span class="name">Worldbreaker</span><span class="rar" style="color:var(--mythic)">Mythic</span></div><span class="price"><i></i>8</span></div>
+  </div>
+  <figcaption><b>C · Item card</b>The tile becomes a card like the hero cards: a top half in the rarity's colour with the sticker filling it, the name on the cream below.</figcaption>
+</figure>
+
+</div>
+
+<h2>The same treatment small, in a seat under a hero card</h2>
+<figure>
+  <div class="row" style="gap:22px">
+    <div><div class="seat now" style="--r: var(--rare)"><span class="now-chit"><img class="px" src="../../equipment/flameBrand.png" alt=""></span></div><div class="label">Now</div></div>
+    <div><div class="seat a" style="--r: var(--rare)"><img class="px" src="../../equipment/flameBrand.png" alt=""></div><div class="label">A</div></div>
+    <div><div class="seat b" style="--r: var(--rare)"><span class="coin"></span><img class="px" src="../../equipment/flameBrand.png" alt=""></div><div class="label">B</div></div>
+    <div><div class="seat c" style="--r: var(--rare)"><img class="px" src="../../equipment/flameBrand.png" alt=""></div><div class="label">C</div></div>
+  </div>
+  <figcaption>Every place an item is drawn would take the same treatment, scaled: the Shop, Treasure and the Hoard, the who-screen, the victory loot and the seat plate.</figcaption>
+</figure>
+</body>
+</html>

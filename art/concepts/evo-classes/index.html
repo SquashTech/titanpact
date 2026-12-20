@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evolution: choosing by Class</title>
+<style>
+:root{--bg:#f3ecdc;--panel:#fffaf0;--ink:#2a2118;--mute:#7a6a55;--line:#e2d5bb;--rim:#2a2118}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 14px;max-width:900px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.legend span{display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:3px 10px 3px 4px;font:700 12px/1 system-ui}
+.legend em{font-style:normal;font-weight:500;color:var(--mute)}
+.hero-row{margin:0 0 26px}
+.hero-row>h2{font:800 17px/1 Georgia,serif;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}}
+section{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px}
+section h3{font-size:14px;margin:0 0 2px}
+section p{margin:0 0 8px;color:var(--mute);font-size:12px}
+.scene{border-radius:12px;padding:12px 8px;background:radial-gradient(ellipse at 50% 10%,#fff6d8,#f4e2b8 50%,#dcc38e);min-height:300px}
+.scene-title{text-align:center;font:800 18px/1.1 Georgia,serif;margin:0 0 10px}
+.sprite{image-rendering:pixelated;filter:drop-shadow(0 3px 2px rgba(60,40,10,.35))}
+.types{display:flex;gap:3px;justify-content:center}
+.type{font:800 9px/1 system-ui;color:#fff;border:2px solid var(--rim);border-radius:7px;padding:2px 5px;-webkit-text-stroke:0}
+.lost{font:700 9px/1 system-ui;color:#8a3b2a}
+
+/* A · today */
+.a .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.a .card{background:#fff;border:2px solid var(--rim);border-radius:10px;padding:5px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.a .card .n{font:800 11px/1 system-ui}
+.a .card img{width:52px;height:52px}
+.a .tag{font:700 8px/1 system-ui;background:#efe4cc;border-radius:6px;padding:2px 4px}
+.a .grant{width:100%;border-top:1px solid var(--line);padding-top:3px;font:600 8.5px/1.2 system-ui}
+.a .grant b{display:block;font:800 7.5px/1 system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
+.a .grant i{display:block;font-style:normal;font-weight:500;color:var(--mute);font-size:8px}
+
+/* B · Class row */
+.b .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.b .card{background:#fff;border:3px solid var(--rim);border-radius:12px;padding:8px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform .12s}
+.b .card:hover{transform:translateY(-2px)}
+.b .card img{width:72px;height:72px}
+.b .card .n{font:800 12px/1 system-ui}
+.cls{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cls .ic{width:34px;height:34px;border-radius:50%;border:3px solid var(--rim);display:grid;place-items:center;color:#fff}
+.cls .ic svg{width:20px;height:20px}
+.cls .cn{font:900 12px/1 system-ui;letter-spacing:.04em;text-transform:uppercase}
+.b .hold{margin-top:8px;text-align:center;font:600 11px/1.3 system-ui;color:var(--mute);min-height:30px}
+.b .hold b{color:var(--ink)}
+
+/* C · spotlight */
+.c .spot{display:flex;flex-direction:column;align-items:center;gap:8px}
+.c .spot img{width:120px;height:120px}
+.c .nav{display:flex;align-items:center;gap:14px}
+.c .nav button{width:34px;height:34px;border-radius:50%;border:3px solid var(--rim);background:#fff;font:900 16px/1 system-ui;cursor:pointer}
+.c .dots{display:flex;gap:6px}
+.c .dots i{width:9px;height:9px;border-radius:50%;background:rgba(40,30,20,.25)}
+.c .dots i.on{background:var(--ink)}
+.c .pname{font:800 16px/1 Georgia,serif}
+.c .cls .ic{width:44px;height:44px}
+.c .cls .ic svg{width:26px;height:26px}
+.c .pick{margin-top:4px;border:3px solid var(--rim);border-radius:12px;background:#d9564a;color:#fff;font:900 13px/1 system-ui;letter-spacing:.08em;padding:10px 26px;text-transform:uppercase}
+
+/* the reveal */
+.reveal{margin-top:10px;border-top:2px dashed var(--line);padding-top:8px}
+.reveal h4{margin:0 0 6px;font-size:12px;color:var(--mute);font-weight:700}
+.stamps{display:flex;gap:6px;align-items:stretch}
+.stamp{flex:1;background:#fff;border:3px solid var(--rim);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.stamp .k{font:900 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.stamp .v{font:800 12px/1.2 system-ui}
+.stamp .d{font:500 10px/1.3 system-ui;color:var(--mute)}
+.stamp img{width:44px;height:44px}
+.stamp .mv{display:flex;align-items:center;gap:5px;border:2px solid var(--rim);border-radius:9px;padding:3px 7px 3px 3px;background:#fff}
+.stamp .mv .cost{width:20px;height:20px;border-radius:50%;background:#3d86d6;color:#fff;font:900 9px/20px system-ui;border:2px solid var(--rim)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Evolution: choosing by Class</h1>
+  <p class="sub">Three real heroes, three ways to pick. <b>A</b> is today's choice cards. <b>B</b> is the three forms with only their look, types and Class. <b>C</b> is one form at a time, swiped. B and C share the same reveal after the pick. Moves are option B in the doc: the strongest move of that kind in the path's type. Tap a form in B to see what holding it would show.</p>
+  <div class="legend" id="legend"></div>
+  <div id="rows"></div>
+</main>
+<script>
+const TYPE = {Fire:'#e2683c',Water:'#4a90d9',Frost:'#7fd6e0',Storm:'#b48cf5',Stone:'#a89468',Arcane:'#c356d0',Spirit:'#5fcfc0',Iron:'#9aa3ad'};
+const ICON = {
+  Striker:'<svg viewBox="0 0 20 20"><path d="M4 16 15 5M12 4h4v4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+  Blaster:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3" fill="#fff"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.5 4.5l2 2M13.5 13.5l2 2M4.5 15.5l2-2M13.5 6.5l2-2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  Burner:'<svg viewBox="0 0 20 20"><path d="M10 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 2 3 2 3 1-2 1-5 1-7z" fill="#fff"/></svg>',
+  Hexer:'<svg viewBox="0 0 20 20"><path d="M10 3v11M5 9l5 5 5-5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  Bulwark:'<svg viewBox="0 0 20 20"><path d="M10 2 17 5v5c0 4-3 7-7 8-4-1-7-4-7-8V5z" fill="#fff"/></svg>',
+  Mender:'<svg viewBox="0 0 20 20"><path d="M8 3h4v5h5v4h-5v5H8v-5H3V8h5z" fill="#fff"/></svg>',
+  Trickster:'<svg viewBox="0 0 20 20"><path d="M3 7h11l-3-3M17 13H6l3 3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  Berserker:'<svg viewBox="0 0 20 20"><path d="M10 17s-7-4-7-9a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 5-7 9-7 9z" fill="#fff"/><path d="M11 5 8 10h3l-2 4" stroke="#c0392b" stroke-width="1.6" fill="none"/></svg>',
+};
+const CLS = {
+  Striker:{c:'#c0392b',d:'One heavy hit'},Blaster:{c:'#e67e22',d:'Hits both enemies'},Burner:{c:'#d35400',d:'Damage over time'},
+  Hexer:{c:'#6c3483',d:'Weakens a foe'},Bulwark:{c:'#566573',d:'Shields and taunts'},Mender:{c:'#27ae60',d:'Heals'},
+  Trickster:{c:'#2874a6',d:'Moves first or gets out'},Berserker:{c:'#7b241c',d:'Pays for power'},
+};
+const HEROES = [
+  {id:'pincer',name:'Pincer',types:['Water'],paths:[
+    {id:'pincer-tideclaw',name:'Tideclaw',types:['Water'],cls:'Striker',move:{n:'Torrent',t:'Water',mp:40,d:'65 power, one enemy'},
+      today:{move:'Pinch',passive:['Shell Shards',"When this hero's Shield is broken, both active enemies lose DEF ▼."]}},
+    {id:'pincer-ironshell',name:'Ironshell',types:['Water','Iron'],cls:'Bulwark',move:{n:'Living Wall',t:'Iron',mp:35,d:'Shield 40 on itself'},
+      today:{move:'Juggernaut',passive:['Plating','When this hero gains Shield, it gains Iron Force 10. Up to 3 times a fight.']}},
+    {id:'pincer-reefshell',name:'Reefshell',types:['Water','Stone'],cls:'Blaster',move:{n:'Rockfall',t:'Stone',mp:60,d:'65 power, both enemies, moves last'},
+      today:{move:'Dig In',passive:['Coral Growth','When this hero gains Shield, it gains DEF ▲.']}},
+  ]},
+  {id:'crimson',name:'Crimson',types:['Fire'],paths:[
+    {id:'crimson-pyroclasm',name:'Pyroclasm',types:['Fire'],cls:'Burner',move:{n:'Scorch',t:'Fire',mp:40,d:'60 power and Burn'},
+      today:{passive:['Firestarter','The first time this hero afflicts Burn during combat, set Scorched Land.'],passive2:['Flameproof','While this hero is active, your active heroes are immune to Burn.']}},
+    {id:'crimson-cinderveil',name:'Cinderveil',types:['Fire','Spirit'],cls:'Striker',move:{n:'Vengeance',t:'Spirit',mp:45,d:'60 power, one enemy'},
+      today:{move:'Soul Rend',passive:['Ember Veil','Target is Haunted.']}},
+    {id:'crimson-emberweave',name:'Emberweave',types:['Fire','Arcane'],cls:'Blaster',move:{n:'Arc Pulse',t:'Arcane',mp:60,d:'45 power, both enemies'},
+      today:{move:'Arc Pulse',passive:['Spellfire','When an enemy takes Burn damage, this hero gains Arcane Force 10. Up to 3 times a fight.']}},
+  ]},
+  {id:'thane',name:'Thane',types:['Arcane'],paths:[
+    {id:'thane-spellsword',name:'Spellsword',types:['Arcane'],cls:'Striker',move:{n:'Arcane Blast',t:'Arcane',mp:60,d:'80 power, one enemy'},
+      today:{move:'Arcane Overflow',passive:['Blade Channel','Gains 15 Mana, past its pool.']}},
+    {id:'thane-rimesworn',name:'Rimesworn',types:['Arcane','Frost'],cls:'Hexer',move:{n:'Permafrost',t:'Frost',mp:45,d:'Freezes both enemies'},
+      today:{move:'Icicle Thrust',passive:['Frost Oath','When this hero uses a move that deals no damage, it gains Frost Force 10. Up to 3 times a fight.']}},
+    {id:'thane-stormbrand',name:'Stormbrand',types:['Arcane','Storm'],cls:'Trickster',move:{n:'Ride the Lightning',t:'Storm',mp:40,d:'55 power, then switches out'},
+      today:{move:'Shock Slice',passive:['Stormrune','The first on each foe leaves it Conducting.']}},
+  ]},
+];
+const sprite = (p) => `/art/evolutions/${p.id}.png`;
+const types = (ts, base) => `<div class="types">${ts.map(t=>`<span class="type" style="background:${TYPE[t]}">${t}</span>`).join('')}</div>`;
+const clsBadge = (name) => `<div class="cls"><span class="ic" style="background:${CLS[name].c}">${ICON[name]}</span><span class="cn" style="color:${CLS[name].c}">${name}</span></div>`;
+const reveal = (h, p) => `<div class="reveal"><h4>After the pick, one beat each</h4><div class="stamps">
+  <div class="stamp"><span class="k">Evolved</span><img class="sprite" src="${sprite(p)}" alt=""><span class="v">${p.name}</span>${types(p.types)}</div>
+  <div class="stamp"><span class="k">Class</span>${clsBadge(p.cls)}<span class="d">${CLS[p.cls].d}</span></div>
+  <div class="stamp"><span class="k">New move</span><span class="mv"><span class="cost">${p.move.mp}</span><span class="type" style="background:${TYPE[p.move.t]}">${p.move.t}</span><span class="v">${p.move.n}</span></span><span class="d">${p.move.d}</span></div>
+</div></div>`;
+
+document.getElementById('legend').innerHTML = Object.entries(CLS).map(([n,v])=>`<span><span class="cls"><span class="ic" style="background:${v.c};width:24px;height:24px;border-width:2px">${ICON[n]}</span></span>${n} <em>${v.d}</em></span>`).join('');
+
+document.getElementById('rows').innerHTML = HEROES.map((h, hi) => {
+  const A = `<section class="a"><h3>A · Today</h3><p>Every card carries its move and passive.</p><div class="scene"><div class="scene-title">${h.name} evolves</div><div class="cards">${h.paths.map(p=>{
+    const grants = [];
+    if (p.today.move) grants.push(`<div class="grant"><b>Move</b>${p.today.move}</div>`);
+    for (const pas of [p.today.passive, p.today.passive2].filter(Boolean)) grants.push(`<div class="grant"><b>Passive</b>${pas[0]}<i>${pas[1]}</i></div>`);
+    return `<div class="card"><span class="n">${p.name}</span><img class="sprite" src="${sprite(p)}" alt="">${types(p.types)}${grants.join('')}</div>`;}).join('')}</div></div></section>`;
+  const B = `<section class="b"><h3>B · Three forms, a Class each</h3><p>Look, types, Class. Hold one for its move.</p><div class="scene"><div class="scene-title">${h.name} evolves</div><div class="cards">${h.paths.map((p,pi)=>`<div class="card" data-h="${hi}" data-p="${pi}"><span class="n">${p.name}</span><img class="sprite" src="${sprite(p)}" alt="">${types(p.types)}${clsBadge(p.cls)}</div>`).join('')}</div><div class="hold" id="hold-${hi}">Hold a form…</div></div>${reveal(h, h.paths[0])}</section>`;
+  const C = `<section class="c"><h3>C · One at a time</h3><p>Swipe between forms; the picked one fills the screen.</p><div class="scene"><div class="scene-title">${h.name} evolves</div><div class="spot" id="spot-${hi}"></div></div></section>`;
+  return `<div class="hero-row"><h2>${h.name}</h2><div class="grid">${A}${B}${C}</div></div>`;
+}).join('');
+
+const spotIndex = HEROES.map(() => 0);
+function drawSpot(hi) {
+  const h = HEROES[hi], p = h.paths[spotIndex[hi]];
+  document.getElementById(`spot-${hi}`).innerHTML = `<span class="pname">${p.name}</span><img class="sprite" src="${sprite(p)}" alt="">${types(p.types)}${clsBadge(p.cls)}
+    <div class="nav"><button data-s="${hi}" data-d="-1">‹</button><span class="dots">${h.paths.map((_,i)=>`<i class="${i===spotIndex[hi]?'on':''}"></i>`).join('')}</span><button data-s="${hi}" data-d="1">›</button></div>
+    <span class="pick">Evolve</span>`;
+}
+HEROES.forEach((_, hi) => drawSpot(hi));
+document.addEventListener('click', (e) => {
+  const nav = e.target.closest('[data-s]');
+  if (nav) { const hi = +nav.dataset.s; spotIndex[hi] = (spotIndex[hi] + +nav.dataset.d + 3) % 3; drawSpot(hi); return; }
+  const card = e.target.closest('.b .card');
+  if (card) { const p = HEROES[+card.dataset.h].paths[+card.dataset.p]; document.getElementById(`hold-${card.dataset.h}`).innerHTML = `Learns <b>${p.move.n}</b> (${p.move.t}, ${p.move.mp} MP): ${p.move.d}`; }
+});
+</script>
+</body>
+</html>

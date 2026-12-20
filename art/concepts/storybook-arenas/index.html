@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Storybook Arenas</title>
+<style>body{margin:0;background:#fbf3df;font:11px system-ui}.g{max-width:410px;display:flex;flex-wrap:wrap;gap:6px;padding:6px}figure{margin:0}img{width:98px;height:114px;image-rendering:pixelated;display:block;border-radius:4px}</style></head>
+<body><div class="g" id="g"></div><script>
+const ids=['wildsEdge','moltenFoundry','frozenReach','stormCoast','thunderAerie','forbiddenForest','holySanctum','dreamingSpires','necropolis','blightedShrine','theThreshold'];
+const q=new URLSearchParams(location.search);const old=q.get('old');
+document.getElementById('g').innerHTML=ids.map(i=>`<figure><img src="${old?'../../locations/battle/':''}${i}.png"><figcaption>${i}</figcaption></figure>`).join('');
+</script></body></html>

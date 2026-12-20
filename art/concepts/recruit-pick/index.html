@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recruit Pick</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1260px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(394px,1fr));gap:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+section h2{font-size:15px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center}
+section p.what{color:var(--mute);margin:0 0 10px;font-size:13px;min-height:57px}
+.replay{font:600 12px system-ui;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:3px 9px;cursor:pointer}
+
+@property --rot{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --r{syntax:'<length>';inherits:false;initial-value:0px}
+
+.phone{position:relative;width:362px;max-width:100%;height:720px;margin:0 auto;border-radius:14px;overflow:hidden;
+  background:#0a0b10;color:#ece6d8;font:13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none}
+img.px{image-rendering:pixelated}
+.head{position:absolute;left:0;right:0;top:34px;text-align:center;z-index:5;transition:opacity .4s}
+.eyebrow{font:800 10px/1 system-ui;letter-spacing:.34em;text-transform:uppercase;color:#9bc9ff}
+.title{font:900 34px/1.1 Georgia,'Times New Roman',serif;color:#fff1cf;text-shadow:0 0 18px rgba(155,201,255,.6),0 3px 0 #000;margin-top:6px}
+.leave{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:700 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#8d8778;
+  border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:9px 26px;transition:opacity .3s}
+.picked .leave,.picked .head{opacity:0}
+.glyph{width:100%;height:100%;fill:currentColor}
+.oath{position:absolute;left:0;right:0;top:470px;text-align:center;opacity:0;transition:opacity .5s;z-index:6}
+.oath .nm{font:900 40px/1 Georgia,serif;color:#fff1cf;text-shadow:0 0 22px rgb(var(--orgb)),0 3px 0 #000}
+.oath .k{margin-top:8px;font:800 10px system-ui;letter-spacing:.34em;text-transform:uppercase;color:rgb(var(--orgb))}
+.oath .then{margin-top:28px;font:italic 12px Georgia,serif;color:#7d7869}
+.landed .oath{opacity:1}
+.oath .nm{animation:none}
+.landed .oath .nm{animation:stamp .6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes stamp{0%{opacity:0;transform:scale(2)}60%{opacity:1;transform:scale(.96)}100%{opacity:1;transform:none}}
+
+/* ======================= A. Signal Fires ======================= */
+.a{background:radial-gradient(ellipse 120% 50% at 50% 100%,#1a1420,#0a0b10 70%)}
+.a .stars{position:absolute;inset:0;background:
+  radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 78% 12%,#fff6,transparent),radial-gradient(1px 1px at 44% 26%,#fff5,transparent),
+  radial-gradient(1px 1px at 88% 34%,#fff7,transparent),radial-gradient(1px 1px at 26% 40%,#fff4,transparent),radial-gradient(1px 1px at 62% 44%,#fff5,transparent)}
+.a .ridge{position:absolute;left:-20px;right:-20px;bottom:0;height:300px;background:#07070b;border-radius:50% 50% 0 0/40px 40px 0 0;box-shadow:0 -1px 0 #222031}
+.a .fires{position:absolute;left:0;right:0;bottom:180px;height:300px}
+.fire{position:absolute;bottom:0;width:120px;margin-left:-60px;height:300px;cursor:pointer;transition:left .7s cubic-bezier(.3,.8,.3,1),transform .7s cubic-bezier(.3,.8,.3,1),opacity .5s;--h:1}
+.fire:nth-child(1){left:18%}.fire:nth-child(2){left:50%}.fire:nth-child(3){left:82%}
+.fire .glow{position:absolute;left:50%;bottom:-40px;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:radial-gradient(circle,rgba(var(--trgb),.35),transparent 65%);transition:transform .4s,opacity .4s}
+.fire .bowl{position:absolute;left:50%;bottom:0;width:52px;height:16px;margin-left:-26px;background:linear-gradient(#3a3226,#15120d);border-radius:3px 3px 14px 14px;box-shadow:0 2px 0 #000}
+.fire .bowl::after{content:'';position:absolute;left:22px;top:16px;width:8px;height:30px;background:#15120d}
+.flame{position:absolute;left:50%;bottom:12px;width:44px;height:calc(70px*var(--h));margin-left:-22px;transform-origin:50% 100%;transition:height .35s}
+.flame i{position:absolute;inset:0;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;animation:flick 0.9s ease-in-out infinite alternate}
+.flame i:nth-child(1){background:radial-gradient(ellipse at 50% 80%,rgba(var(--trgb),1),rgba(var(--trgb),.0) 70%);filter:blur(2px)}
+.flame i:nth-child(2){inset:22% 22% 0;background:radial-gradient(ellipse at 50% 85%,#fff8e0,rgba(var(--trgb),.9) 55%,transparent 75%);animation-duration:.6s}
+.flame .g{position:absolute;left:50%;bottom:42%;width:20px;height:20px;margin-left:-10px;color:#fff;filter:drop-shadow(0 0 6px rgb(var(--trgb)))}
+@keyframes flick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.92,1.06) skewX(3deg)}100%{transform:scale(1.04,.95) skewX(-3deg)}}
+.fire .tname{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font:800 13px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--trgb))}
+.fire .crowd{position:absolute;left:50%;bottom:22px;width:0;height:0}
+.fire .who{position:absolute;bottom:0;width:46px;height:46px;margin-left:-23px;filter:brightness(.35) saturate(.3);transition:filter .12s,transform .3s,opacity .4s}
+.fire .who:nth-child(1){left:-38px;bottom:4px}.fire .who:nth-child(2){left:0;bottom:16px}.fire .who:nth-child(3){left:38px;bottom:4px}
+.fire .who.lit{filter:brightness(1.15) saturate(1) drop-shadow(0 0 8px rgb(var(--trgb)))}
+.a.picked .fire:not(.chosen){opacity:0;transform:scale(.6)}
+.a.picked .fire.chosen{left:50%;transform:translateY(-70px) scale(1.5)}
+.a.picked .fire.chosen .glow{transform:scale(1.4)}
+.a.landed .fire.chosen .who:not(.won){opacity:0;transform:translateY(10px)}
+.a.landed .fire.chosen .who.won{transform:translateY(-62px) scale(2.1);filter:brightness(1) drop-shadow(0 0 10px rgb(var(--trgb)))}
+.a.landed .fire.chosen{--h:2.2}
+.a.landed .fire.chosen .tname{opacity:0}
+
+/* ======================= B. The Draw ======================= */
+.b{background:radial-gradient(ellipse 90% 50% at 50% 55%,#191626,#0a0b10 70%)}
+.b .table{position:absolute;left:0;right:0;top:210px;height:300px;perspective:900px}
+.card{position:absolute;top:0;left:50%;width:104px;height:172px;margin-left:-52px;cursor:pointer;transform-style:preserve-3d;
+  transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .5s;animation:bob 3s ease-in-out infinite alternate}
+.card:nth-child(1){--x:-114px;animation-delay:-1s}.card:nth-child(2){--x:0px;animation-delay:-2s}.card:nth-child(3){--x:114px}
+.card{transform:translateX(var(--x))}
+@keyframes bob{from{translate:0 0}to{translate:0 -6px}}
+.card .face{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;overflow:hidden}
+.card .back{background:radial-gradient(circle at 50% 38%,rgba(var(--trgb),.55),rgba(var(--trgb),.12) 60%),linear-gradient(#1c1a26,#0e0d14);
+  border:2px solid #c9a24a;box-shadow:inset 0 0 0 4px #0e0d14,inset 0 0 0 5px rgba(201,162,74,.5),0 10px 24px #000}
+.card .back .g{position:absolute;left:50%;top:30px;width:44px;height:44px;margin-left:-22px;color:rgb(var(--trgb));filter:drop-shadow(0 0 8px rgb(var(--trgb)))}
+.card .back .tname{position:absolute;left:0;right:0;top:86px;text-align:center;font:800 11px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#f3e3bb}
+.card .row{position:absolute;left:8px;right:8px;bottom:12px;display:flex;justify-content:center;gap:0}
+.card .who{width:30px;height:30px;filter:brightness(.4) saturate(.3);transition:filter .1s,transform .1s}
+.card .who.lit{filter:brightness(1.2) drop-shadow(0 0 6px rgb(var(--trgb)));transform:scale(1.25)}
+.card .front{transform:rotateY(180deg);background:radial-gradient(circle at 50% 40%,rgba(var(--trgb),.6),#0e0d14 70%);border:2px solid #ffd98a;box-shadow:0 0 30px rgba(var(--trgb),.7)}
+.card .front img{position:absolute;left:50%;top:26px;width:88px;height:88px;margin-left:-44px}
+.card .front .tname{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:800 10px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#f3e3bb}
+.b .rays{position:absolute;left:50%;top:296px;width:520px;height:520px;margin:-260px 0 0 -260px;opacity:0;transition:opacity .6s;
+  background:repeating-conic-gradient(rgba(var(--orgb),.22) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);animation:spin 30s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.b.picked .card{animation:none}
+.b.picked .card:not(.chosen){transform:translateX(var(--x)) translateY(520px) rotate(14deg);opacity:0}
+.b.picked .card.chosen{transform:translateX(0) translateY(10px) scale(1.5)}
+.b.rolling .card.chosen{animation:shake .12s linear infinite}
+@keyframes shake{0%{translate:-1px 0}50%{translate:1px -1px}100%{translate:-1px 0}}
+.b.landed .card.chosen{transform:translateX(0) translateY(-20px) scale(1.55) rotateY(180deg);animation:none}
+.b.landed .rays{opacity:1}
+.b .oath{top:540px}
+
+/* ======================= C. The Wheel ======================= */
+.c{background:radial-gradient(ellipse 80% 45% at 50% 40%,#151424,#0a0b10 70%)}
+.c .hub{position:absolute;left:50%;top:330px;width:0;height:0;--rot:0deg;transition:--rot 1s cubic-bezier(.3,.8,.3,1)}
+.c .disc{position:absolute;left:-140px;top:-140px;width:280px;height:280px;border-radius:50%;rotate:var(--rot);
+  background:conic-gradient(from -60deg,rgba(var(--t0),.55) 0 118deg,transparent 118deg 122deg,rgba(var(--t1),.55) 122deg 238deg,transparent 238deg 242deg,rgba(var(--t2),.55) 242deg 358deg,transparent 358deg);
+  -webkit-mask:radial-gradient(circle,transparent 72px,#000 73px,#000 138px,transparent 139px);mask:radial-gradient(circle,transparent 72px,#000 73px,#000 138px,transparent 139px);transition:opacity .5s}
+.c .ring{position:absolute;left:-146px;top:-146px;width:292px;height:292px;border-radius:50%;border:1px solid rgba(255,230,180,.35);box-shadow:0 0 30px rgba(155,201,255,.15)}
+.c .ring::after{content:'';position:absolute;inset:70px;border-radius:50%;border:1px dashed rgba(255,230,180,.3)}
+.seg{position:absolute;left:0;top:0;width:0;height:0;cursor:pointer}
+.seg .g{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;color:#fff;filter:drop-shadow(0 0 6px rgb(var(--trgb)));
+  transform:rotate(calc(var(--a) + var(--rot))) translateY(-104px) rotate(calc(-1*(var(--a) + var(--rot))))}
+.seg .tname{position:absolute;width:80px;margin:-6px 0 0 -40px;text-align:center;font:800 10px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#fff;
+  transform:rotate(calc(var(--a) + var(--rot))) translateY(-78px) rotate(calc(-1*(var(--a) + var(--rot))))}
+.seg .who{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;--r:166px;filter:brightness(.4) saturate(.3);
+  transform:rotate(calc(var(--a) + var(--d) + var(--rot))) translateY(calc(-1*var(--r))) rotate(calc(-1*(var(--a) + var(--d) + var(--rot))));
+  transition:--r .6s cubic-bezier(.5,0,.3,1),opacity .4s,filter .3s}
+.seg .who:nth-child(3){--d:-24deg}.seg .who:nth-child(4){--d:0deg}.seg .who:nth-child(5){--d:24deg}
+.c .marker{position:absolute;left:50%;top:150px;width:0;height:0;border:9px solid transparent;border-top:14px solid #ffd98a;margin-left:-9px;filter:drop-shadow(0 0 6px #ffd98a)}
+.c .beam{position:absolute;left:50%;top:-40px;width:90px;height:420px;margin-left:-45px;opacity:0;background:linear-gradient(180deg,rgba(255,250,230,.9),rgba(var(--orgb),.4) 70%,transparent);filter:blur(7px);transition:opacity .6s}
+.c .orbit{position:absolute;left:50%;top:330px;width:0;height:0}
+.c .orbit img{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;transition:opacity .4s,width .6s,height .6s,margin .6s,filter .6s}
+.c.picked .seg:not(.chosen){opacity:.12;transition:opacity .5s}
+.c.picked .marker{opacity:0;transition:opacity .3s}
+.c.rolling .seg.chosen .who{--r:0px;opacity:0;transition:--r .6s cubic-bezier(.5,0,.3,1),opacity .2s .45s}
+.c.rolling .disc,.c.landed .disc{opacity:.25}
+.c.rolling .seg.chosen .g,.c.rolling .seg.chosen .tname{opacity:0;transition:opacity .3s}
+.c.landed .beam{opacity:.6}
+.c.landed .orbit img.won{width:150px;height:150px;margin:-75px 0 0 -75px;filter:drop-shadow(0 0 14px rgb(var(--orgb)))}
+.c .oath{top:520px}
+</style>
+</head>
+<body>
+<main>
+<h1>Recruit pick</h1>
+<p class="sub">Three ways to make the type pick feel like a summoning rather than a list. Each one plays the whole beat: idle, a tap on Water, a roll among the three who could answer, the one who answered, and then the Oath that is already built. Tap any type yourself to pick it, or press Replay. The heroes are stand-ins.</p>
+<div class="grid">
+
+<section>
+  <h2>A. Signal Fires <button class="replay" data-for="a">Replay</button></h2>
+  <p class="what">Word goes out as fire on a ridge: three braziers in their type's colour, the heroes who could answer standing dim around each. The picked fire comes forward and flares, light passes over its three, and the one who answers steps up out of the flames.</p>
+  <div class="phone a" id="a"><div class="stars"></div><div class="ridge"></div>
+    <div class="head"><div class="eyebrow">Word goes out</div><div class="title">Recruit</div></div>
+    <div class="fires"></div><div class="oath"></div><div class="leave">Leave</div></div>
+</section>
+
+<section>
+  <h2>B. The Draw <button class="replay" data-for="b">Replay</button></h2>
+  <p class="what">Three face-down cards, one per type, with the heroes who could answer along each card's foot. The picked card lifts to the centre while the others fall away, then shudders as its three faces flicker. It flips over the one who answered, with rays behind. Closest to opening a pack.</p>
+  <div class="phone b" id="b"><div class="rays"></div>
+    <div class="head"><div class="eyebrow">Word goes out</div><div class="title">Recruit</div></div>
+    <div class="table"></div><div class="oath"></div><div class="leave">Leave</div></div>
+</section>
+
+<section>
+  <h2>C. The Wheel <button class="replay" data-for="c">Replay</button></h2>
+  <p class="what">The Oath's own sigil ring, split into three type arcs, with the candidates orbiting outside it. The picked arc turns to the top, its three heroes are drawn into the centre and spin, and the spin slows until one is left under the beam. That leads straight into the Oath, which opens on the same ring.</p>
+  <div class="phone c" id="c"><div class="beam"></div>
+    <div class="head"><div class="eyebrow">Word goes out</div><div class="title">Recruit</div></div>
+    <div class="marker"></div><div class="hub"><div class="ring"></div><div class="disc"></div></div><div class="orbit"></div><div class="oath"></div><div class="leave">Leave</div></div>
+</section>
+
+</div>
+</main>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="g-Fire" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.2c.6 3.6 2.6 5.5 4.4 7.7 1.6 2 2.4 3.9 2.4 6A6.8 6.8 0 0 1 12 22.8 6.8 6.8 0 0 1 5.2 14.9c.2-2.2 1.4-3.9 2.4-5.7.3 1.4.9 2.4 1.8 3C9 8.4 10 4.6 12 1.2ZM12 12.4c1.7 1.9 2.6 3.2 2.6 4.7a2.6 2.6 0 0 1-5.2 0c0-1.5 1-2.8 2.6-4.7Z"/></symbol>
+  <symbol id="g-Water" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M2.4 9c1.9-2.6 3.8-2.6 5.6 0s3.8 2.6 5.6 0 3.8-2.6 5.6 0"/><path d="M2.4 16.2c1.9-2.6 3.8-2.6 5.6 0s3.8 2.6 5.6 0 3.8-2.6 5.6 0"/></g></symbol>
+  <symbol id="g-Nature" viewBox="0 0 24 24"><path d="M20.8 3.2C20.8 13.2 13.6 20.4 3.6 20.4 3.6 10.4 10.8 3.2 20.8 3.2Z"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M2 22.4 5.6 18.8"/></symbol>
+</svg>
+
+<script>
+const H='../../heroes/';
+const TYPES=[
+  {type:'Fire',rgb:'226,104,60',heroes:[['Cinder','cinder.png'],['Brimstone','brimstone.png'],['Crimson','starters/crimson.png']]},
+  {type:'Water',rgb:'74,144,217',heroes:[['Riptide','starters/riptide.png'],['Leviathan','leviathan.png'],['Coil','coil.png']]},
+  {type:'Nature',rgb:'107,191,89',heroes:[['Hollowbark','Hollowbark.png'],['Sylva','starters/sylva.png'],['Pixie','pixie.png']]},
+];
+const glyph=t=>`<svg class="glyph"><use href="#g-${t}"/></svg>`;
+const img=(f,cls)=>`<img class="px ${cls||''}" src="${H+f}" alt="">`;
+const timers={};
+function later(id,ms,fn){(timers[id]=timers[id]||[]).push(setTimeout(fn,ms))}
+function clear(id){(timers[id]||[]).forEach(clearTimeout);timers[id]=[]}
+
+/* Light the faces in turn, slowing, and stop on `win`. */
+function roll(id,els,win,onTick,done){
+  const steps=[];let d=70,i=0;
+  while(d<420){steps.push(d);d*=1.22}
+  const total=steps.length+((win-steps.length%els.length)+els.length*2)%els.length;
+  let t=0;
+  for(let s=0;s<=total;s++){const k=s;t+=steps[Math.min(k,steps.length-1)]*(k>=steps.length?1.1:1);
+    later(id,t,()=>{els.forEach(e=>e.classList.remove('lit'));els[k%els.length].classList.add('lit');onTick&&onTick(k%els.length)})}
+  later(id,t+380,done);
+}
+function oath(ph,t,hero){
+  ph.style.setProperty('--orgb',t.rgb);
+  ph.querySelector('.oath').innerHTML=`<div class="nm">${hero[0]}</div><div class="k">Sworn to the Pact</div>`;
+}
+
+/* ---------- A ---------- */
+function buildA(){
+  const ph=document.getElementById('a');clear('a');ph.className='phone a';
+  const box=ph.querySelector('.fires');box.innerHTML='';
+  TYPES.forEach((t,ti)=>{
+    const f=document.createElement('div');f.className='fire';f.style.setProperty('--trgb',t.rgb);
+    f.innerHTML=`<div class="glow"></div><div class="crowd">${t.heroes.map(h=>img(h[1],'who')).join('')}</div><div class="bowl"></div><div class="flame"><i></i><i></i><span class="g">${glyph(t.type)}</span></div><div class="tname">${t.type}</div>`;
+    f.onclick=()=>pickA(ti);box.appendChild(f);
+  });
+}
+function pickA(ti,win=1){
+  const ph=document.getElementById('a');if(ph.classList.contains('picked'))return;
+  const f=ph.querySelectorAll('.fire')[ti];f.classList.add('chosen');ph.classList.add('picked');
+  const whos=[...f.querySelectorAll('.who')];
+  later('a',800,()=>roll('a',whos,win,()=>{f.style.setProperty('--h',1.5);later('a',60,()=>f.style.setProperty('--h',1.15))},()=>{
+    whos.forEach(w=>w.classList.remove('lit'));whos[win].classList.add('won');oath(ph,TYPES[ti],TYPES[ti].heroes[win]);ph.classList.add('landed')}));
+}
+
+/* ---------- B ---------- */
+function buildB(){
+  const ph=document.getElementById('b');clear('b');ph.className='phone b';
+  const box=ph.querySelector('.table');box.innerHTML='';
+  TYPES.forEach((t,ti)=>{
+    const c=document.createElement('div');c.className='card';c.style.setProperty('--trgb',t.rgb);
+    c.innerHTML=`<div class="face back"><span class="g">${glyph(t.type)}</span><div class="tname">${t.type}</div><div class="row">${t.heroes.map(h=>img(h[1],'who')).join('')}</div></div><div class="face front"></div>`;
+    c.onclick=()=>pickB(ti);box.appendChild(c);
+  });
+}
+function pickB(ti,win=1){
+  const ph=document.getElementById('b');if(ph.classList.contains('picked'))return;
+  const c=ph.querySelectorAll('.card')[ti];c.classList.add('chosen');ph.classList.add('picked');
+  const t=TYPES[ti];c.querySelector('.front').innerHTML=img(t.heroes[win][1])+`<div class="tname">${t.type}</div>`;
+  const whos=[...c.querySelectorAll('.who')];
+  later('b',800,()=>{ph.classList.add('rolling');roll('b',whos,win,null,()=>{ph.classList.remove('rolling');oath(ph,t,t.heroes[win]);ph.classList.add('landed')})});
+}
+
+/* ---------- C ---------- */
+function buildC(){
+  const ph=document.getElementById('c');clear('c');ph.className='phone c';
+  const hub=ph.querySelector('.hub');hub.style.setProperty('--rot','0deg');
+  hub.querySelectorAll('.seg').forEach(s=>s.remove());
+  TYPES.forEach((t,ti)=>{hub.style.setProperty('--t'+ti,t.rgb);
+    const s=document.createElement('div');s.className='seg';s.style.setProperty('--a',(ti*120)+'deg');s.style.setProperty('--trgb',t.rgb);
+    s.innerHTML=`<span class="g">${glyph(t.type)}</span><span class="tname">${t.type}</span>`+t.heroes.map(h=>img(h[1],'who')).join('');
+    s.onclick=()=>pickC(ti);hub.appendChild(s);
+  });
+  ph.querySelector('.orbit').innerHTML='';
+}
+function pickC(ti,win=1){
+  const ph=document.getElementById('c');if(ph.classList.contains('picked'))return;
+  const hub=ph.querySelector('.hub');const t=TYPES[ti];
+  ph.classList.add('picked');hub.querySelectorAll('.seg')[ti].classList.add('chosen');
+  hub.style.setProperty('--rot',(-ti*120)+'deg');
+  later('c',1050,()=>{
+    ph.classList.add('rolling');
+    const orbit=ph.querySelector('.orbit');
+    later('c',550,()=>{
+      orbit.innerHTML=t.heroes.map(h=>img(h[1])).join('');
+      const els=[...orbit.children];
+      let ang=0,v=0.6,r=58,t0=performance.now();
+      ph.style.setProperty('--orgb',t.rgb);
+      const target=Math.ceil((ang+18)/(Math.PI*2))*Math.PI*2-win*(Math.PI*2/3); /* winner lands at the top */
+      function frame(now){
+        const k=Math.min((now-t0)/2600,1),e=1-Math.pow(1-k,3);
+        ang=e*target;
+        els.forEach((el,i)=>{const a=ang+i*Math.PI*2/3;el.style.transform=`translate(${Math.sin(a)*r}px,${-Math.cos(a)*r}px)`});
+        if(k<1){timers.c.push(requestAnimationFrame(frame))}
+        else{els.forEach((el,i)=>{if(i!==win)el.style.opacity=0});const w=els[win];w.classList.add('won');w.style.transform='translate(0,0)';
+          oath(ph,t,t.heroes[win]);ph.classList.add('landed')}
+      }
+      requestAnimationFrame(frame);
+    });
+  });
+}
+
+const build={a:buildA,b:buildB,c:buildC},pick={a:pickA,b:pickB,c:pickC};
+function play(id){build[id]();later(id,1800,()=>pick[id](1))}
+document.querySelectorAll('.replay').forEach(b=>b.onclick=()=>play(b.dataset.for));
+['a','b','c'].forEach(play);
+</script>
+</body>
+</html>

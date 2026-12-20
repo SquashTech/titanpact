@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bars Under Feet</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2;--hp-high:#4caf6a;--hp-mid:#d9a441;--hp-low:#d9534f;--mana:#4a90d9;--titan:#c4307e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1360px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--mute);margin:0 0 12px;max-width:860px}
+.ctrl{position:sticky;top:0;z-index:10;display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 12px;background:var(--bg)}
+.ctrl button{font:600 13px system-ui,sans-serif;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ctrl button.big{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.save{font-size:12px;color:var(--mute);margin:-4px 0 10px}
+
+/* The field at its real size, 394 wide, scaled to the card. */
+.wrap{width:100%;aspect-ratio:394/470;overflow:hidden;border-radius:10px;position:relative}
+.field{position:absolute;left:0;top:0;width:394px;height:470px;transform-origin:0 0;font-family:system-ui,sans-serif;background:url('../../locations/battle/moltenFoundry.png') center 70%/394px auto no-repeat,#10131c;image-rendering:pixelated;overflow:hidden}
+.field::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,14,.55),rgba(8,9,14,.12) 30%,rgba(8,9,14,.1) 70%,rgba(8,9,14,.6));pointer-events:none}
+.seam{position:absolute;left:0;right:0;top:214px;height:1px;z-index:1;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
+.row{position:absolute;left:0;right:0;display:flex;z-index:2}
+.row.enemy{top:30px;height:180px}
+.row.ally{top:222px;height:240px}
+.col{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.ally .col{justify-content:flex-start;padding-top:20px}
+.figure{position:relative;display:flex;justify-content:center;align-items:flex-end;height:104px}
+.fig{width:96px;height:96px;position:relative;z-index:2;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));margin-bottom:6px}
+.fig.big{width:128px;height:128px;margin:0 -16px 6px}
+.plat{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:var(--pw,104px);height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(var(--t),.5),rgba(var(--t),.14) 52%,transparent 72%)}
+.plat::before{content:'';position:absolute;inset:24% 22% 18%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),rgba(0,0,0,.3) 58%,transparent)}
+.popup{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:6;font:900 22px/1 sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.8);pointer-events:none;animation:pop .9s ease-out forwards}
+.popup.crit{font-size:28px;color:#ffd36a}
+.popup.heal{color:#9ff0b0}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,-2px) scale(1)}100%{opacity:0;transform:translate(-50%,-26px)}}
+
+/* A bar: the trail sits under the fill, holds where HP was, then drains after it. */
+.bar{position:relative;height:var(--bh,12px);width:var(--bw,146px);border-radius:2px;background:rgba(10,11,16,.85);box-shadow:inset 0 1px 3px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6);overflow:hidden}
+.bar .trail,.bar .fill{position:absolute;left:0;top:0;bottom:0}
+.bar .trail{background:#fff;transition:width .7s cubic-bezier(.3,0,.2,1) .38s,background .38s}
+.bar.draining .trail{background:#e2564c}
+.bar .fill{transition:width .12s ease-out,background-color .3s;background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.05) 52%,rgba(0,0,0,.18));box-shadow:inset -2px 0 0 rgba(255,255,255,.45)}
+.bar .fill.high{background-color:var(--hp-high)}.bar .fill.mid{background-color:var(--hp-mid)}.bar .fill.low{background-color:var(--hp-low)}
+.boss .bar .fill{background-color:var(--titan)}
+.bar .heal{position:absolute;top:0;bottom:0;background:#9ff0b0;transition:width .5s ease-out .1s}
+.bar::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(0,0,0,.45) calc(25% - 1px) 25%);pointer-events:none}
+.bar .lbl{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:4px;font:800 9px/1 sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;padding:0 5px}
+.mpbar{--bh:4px;margin-top:2px}
+.mpbar .fill{background-color:var(--mana);background-image:none;box-shadow:none}
+.mpbar::after{display:none}
+.boss .mpbar{visibility:hidden}
+.shake{animation:shake .32s linear}
+@keyframes shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
+.flash .fig{animation:hitflash .3s steps(2,end)}
+@keyframes hitflash{50%{filter:brightness(3) drop-shadow(0 3px 5px rgba(0,0,0,.7))}}
+
+.name{font:700 11px/14px sans-serif;color:#f3ecda;text-shadow:0 1px 2px #000;display:flex;gap:4px;align-items:baseline;white-space:nowrap;margin-top:3px}
+.name .lv{font-size:8px;color:#b9b0a0}
+.name .mpn{font-size:9px;color:#8cbcf0}
+.boss .name{color:#f0d79a}
+.sts{height:22px;margin-top:3px;display:flex;gap:3px;align-items:center}
+.st{height:18px;padding:0 6px;border-radius:999px;font:700 9px/18px sans-serif;background:rgba(12,13,20,.85);box-shadow:inset 0 0 0 1px var(--c);color:var(--c)}
+
+/* 1 · Ground bar: the old bar, moved under the feet. */
+.v-ground .figure{margin-bottom:2px}
+
+/* 2 · Name in the bar: one 16px bar carries level, name and HP; MP a thread. */
+.v-slim .bar.hp{--bh:16px;--bw:150px}
+.v-slim .bar.hp .lbl{justify-content:space-between;font-size:10px}
+.v-slim .bar.hp .lbl .lv{font-size:8px;opacity:.8;margin-right:3px}
+.v-slim .name{display:none}
+
+/* 3 · Laid on the ground: the bar in perspective, lying where the crescent was. */
+.v-floor .figure{margin-bottom:-8px}
+.v-floor .ground{transform:perspective(220px) rotateX(48deg);transform-origin:50% 0;z-index:1}
+.v-floor .bar.hp{--bh:14px;--bw:150px}
+.v-floor .name{margin-top:6px}
+
+/* 4 · Crescent with the trail: today's shape, with only the hit fixed. */
+.arc{display:block;overflow:visible;margin-top:-28px;position:relative;z-index:1}
+.arc path{fill:none;stroke-linecap:round}
+.arc .trk{stroke:rgba(255,255,255,.14)}
+.arc .fill{transition:stroke-dasharray .12s ease-out}
+.arc .fill.high{stroke:var(--hp-high)}.arc .fill.mid{stroke:var(--hp-mid)}.arc .fill.low{stroke:var(--hp-low)}
+.boss .arc .fill{stroke:var(--titan)}
+.arc .trail{stroke:#fff;transition:stroke-dasharray .7s cubic-bezier(.3,0,.2,1) .38s,stroke .38s}
+.arc.draining .trail{stroke:#e2564c}
+.arc .mp{stroke:var(--mana)}
+.v-arc .name .hpn{font-weight:800;color:#8fe39f}
+</style>
+</head>
+<body>
+<main>
+<h1>Bars back under the feet</h1>
+<p class="sub">The same fight, laid out four ways. Every option keeps the crescent's layout: figure on top, readout under the feet, open sky above big figures. The old bar had no hit animation of its own; its width just eased. So every option here adds a <b>trail</b>: on a hit the lost HP flashes white, holds a beat, then drains red, the way fighting games show a big blow. A heavy hit also shakes the bar. Press the buttons; every phone takes the same hit.</p>
+<div class="ctrl">
+  <button class="big" data-act="crit">Crit Pyroclast (−45%)</button>
+  <button data-act="chip">Chip Kindlehide (−8%)</button>
+  <button data-act="crag">Hit Crag (−30%)</button>
+  <button data-act="heal">Heal Riptide (+35%)</button>
+  <button data-act="reset">Reset</button>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const ART = '../../heroes/';
+const V = [
+  ['v-ground', '1 · Ground bar', 'The old HP bar, straight and graduated in quarters with its number inside, now under the feet. MP is a 4px thread under it, and the name sits below. Saves 21px of the old plate’s 55.', 'Readout under each figure: 37px (was 55).'],
+  ['v-slim', '2 · Name in the bar', 'One 16px bar carries the level, the name and HP, with MP as a thread under it. The tightest option: nothing else under the figure but statuses.', 'Readout under each figure: 22px (was 55).'],
+  ['v-floor', '3 · Laid on the ground', 'The straight bar tipped flat onto the floor in perspective, where the crescent lies today. It keeps the ground idea and gives back a bar’s straight edge.', 'Readout under each figure: 34px (was 55).'],
+  ['v-arc', '4 · Crescent, hit fixed', 'Today’s crescent with only the trail added. If this one reads well, the shape was never the problem; if not, the bar is.', 'Readout under each figure: 30px (was 55).'],
+];
+const START = { pyro: [240, 240, 90, 90], kindle: [150, 150, 60, 60], crag: [240, 240, 50, 50], rip: [210, 210, 65, 65] };
+const FIG = {
+  pyro: { n: 'Pyroclast', lv: 16, src: 'titanspawn/pyroclast.png', big: true, t: '226,104,60', side: 'enemy' },
+  kindle: { n: 'Kindlehide', lv: 14, src: 'titanspawn/kindlehide.png', t: '226,104,60', side: 'enemy', sts: [['Burn', '#ff9d5c']] },
+  crag: { n: 'Crag', lv: 16, src: 'starters/Crag.png', t: '168,148,104', side: 'ally', sts: [['DEF ▲', '#ef9f27']] },
+  rip: { n: 'Riptide', lv: 16, src: 'starters/riptide.png', t: '74,144,217', side: 'ally' },
+};
+let hp = JSON.parse(JSON.stringify(START));
+const tier = (f) => (f > 0.5 ? 'high' : f > 0.2 ? 'mid' : 'low');
+const crescent = (rx, ry) => `M ${-rx} 0 A ${rx} ${ry} 0 0 0 ${rx} 0`;
+
+function bar(id, cls) {
+  return `<div class="bar ${cls}" data-bar="${id}"><div class="trail"></div><div class="heal"></div><div class="fill"></div><div class="lbl"></div></div>`;
+}
+function arc(id, big) {
+  const rx = big ? 66 : 56, ry = big ? 14 : 12, w = (rx + 10) * 2, h = (ry + 10) * 2;
+  return `<svg class="arc" data-arc="${id}" width="${w}" height="${h}" viewBox="${-w / 2} ${-h / 2} ${w} ${h}"><path class="trk" d="${crescent(rx, ry)}" stroke-width="4"/><path class="trail" d="${crescent(rx, ry)}" pathLength="100" stroke-width="4"/><path class="fill" d="${crescent(rx, ry)}" pathLength="100" stroke-width="4"/><path class="trk" d="${crescent(rx - 9, ry - 5)}" stroke-width="2.5"/><path class="mp" d="${crescent(rx - 9, ry - 5)}" pathLength="100" stroke-width="2.5"/></svg>`;
+}
+function col(id, v) {
+  const f = FIG[id];
+  const sts = (f.sts || []).map(([t, c]) => `<span class="st" style="--c:${c}">${t}</span>`).join('');
+  const read = v === 'v-arc'
+    ? `${arc(id, f.big)}<div class="name"><span class="lv">Lv ${f.lv}</span>${f.n}<span class="hpn" data-hpn="${id}"></span><span class="mpn" data-mpn="${id}"></span></div>`
+    : v === 'v-slim'
+      ? `<div class="ground">${bar(id, 'hp')}${bar(id + '-mp', 'mpbar')}</div>`
+      : `<div class="ground">${bar(id, 'hp')}${bar(id + '-mp', 'mpbar')}</div><div class="name"><span class="lv">Lv ${f.lv}</span>${f.n}<span class="mpn" data-mpn="${id}"></span></div>`;
+  return `<div class="col" data-col="${id}"><div class="figure"><span class="plat" style="--t:${f.t};--pw:${f.big ? 128 : 104}px"></span><img class="fig${f.big ? ' big' : ''}" src="${ART + f.src}" alt=""></div>${read}<div class="sts">${sts}</div></div>`;
+}
+
+function paint(instant) {
+  document.querySelectorAll('.field').forEach((field) => {
+    const v = field.dataset.v;
+    for (const id of Object.keys(FIG)) {
+      const [cur, max, mp, mpMax] = hp[id];
+      const f = cur / max;
+      const b = field.querySelector(`[data-bar="${id}"]`);
+      if (b) {
+        const fill = b.querySelector('.fill'), trail = b.querySelector('.trail'), heal = b.querySelector('.heal');
+        if (instant) [fill, trail, heal].forEach((e) => (e.style.transition = 'none'));
+        fill.className = `fill ${tier(f)}`;
+        fill.style.width = `${f * 100}%`;
+        trail.style.width = `${f * 100}%`;
+        heal.style.width = `${f * 100}%`;
+        b.querySelector('.lbl').innerHTML = v === 'v-slim' ? `<span><span class="lv">${FIG[id].lv}</span>${FIG[id].n}</span><span>${cur}</span>` : `HP ${cur}/${max}`;
+        const m = field.querySelector(`[data-bar="${id}-mp"] .fill`);
+        if (instant) m.style.transition = 'none';
+        m.style.width = `${(mp / mpMax) * 100}%`;
+        if (instant) requestAnimationFrame(() => [fill, trail, heal, m].forEach((e) => (e.style.transition = '')));
+      }
+      const a = field.querySelector(`[data-arc="${id}"]`);
+      if (a) {
+        const fill = a.querySelector('.fill'), trail = a.querySelector('.trail');
+        if (instant) [fill, trail].forEach((e) => (e.style.transition = 'none'));
+        fill.setAttribute('class', `fill ${tier(f)}`);
+        fill.style.strokeDasharray = `${f * 100} 200`;
+        trail.style.strokeDasharray = `${f * 100} 200`;
+        a.querySelector('.mp').style.strokeDasharray = `${(mp / mpMax) * 100} 200`;
+        if (instant) requestAnimationFrame(() => [fill, trail].forEach((e) => (e.style.transition = '')));
+        field.querySelector(`[data-hpn="${id}"]`).textContent = cur;
+        field.querySelector(`[data-hpn="${id}"]`).style.color = { high: '#8fe39f', mid: '#f0c46a', low: '#ff8a80' }[tier(f)];
+      }
+      const mpn = field.querySelector(`[data-mpn="${id}"]`);
+      if (mpn) mpn.textContent = mp;
+    }
+  });
+}
+
+function hit(id, frac, crit) {
+  const [cur, max] = hp[id];
+  const dmg = Math.round(max * frac);
+  hp[id][0] = Math.max(0, cur - dmg);
+  // The fill drops at once and the trail holds, then drains.
+  document.querySelectorAll('.field').forEach((field) => {
+    const c = field.querySelector(`[data-col="${id}"]`);
+    const b = field.querySelector(`[data-bar="${id}"]`) || field.querySelector(`[data-arc="${id}"]`);
+    b.classList.remove('draining'); void b.getBoundingClientRect(); b.classList.add('draining');
+    const p = document.createElement('div'); p.className = `popup${crit ? ' crit' : ''}`; p.textContent = `−${dmg}`;
+    c.querySelector('.figure').appendChild(p); setTimeout(() => p.remove(), 950);
+    c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+    if (frac >= 0.25) { const g = c.querySelector('.ground') || b; g.classList.remove('shake'); void g.getBoundingClientRect(); g.classList.add('shake'); }
+  });
+  paint();
+}
+function heal(id, frac) {
+  const [cur, max] = hp[id];
+  const amt = Math.min(max - cur, Math.round(max * frac));
+  hp[id][0] = cur + amt;
+  document.querySelectorAll('.field').forEach((field) => {
+    const p = document.createElement('div'); p.className = 'popup heal'; p.textContent = `+${amt}`;
+    field.querySelector(`[data-col="${id}"] .figure`).appendChild(p); setTimeout(() => p.remove(), 950);
+  });
+  paint();
+}
+
+const g = document.getElementById('grid');
+for (const [cls, title, note, save] of V) {
+  const s = document.createElement('section');
+  s.innerHTML = `<h2>${title}</h2><p>${note}</p><div class="save">${save}</div><div class="wrap"><div class="field ${cls}" data-v="${cls}">
+    <div class="row enemy">${col('pyro', cls)}${col('kindle', cls)}</div><div class="seam"></div>
+    <div class="row ally">${col('crag', cls)}${col('rip', cls)}</div></div></div>`;
+  g.appendChild(s);
+}
+const fit = () => document.querySelectorAll('.wrap').forEach((w) => { w.firstElementChild.style.transform = `scale(${w.clientWidth / 394})`; });
+addEventListener('resize', fit); fit();
+hp.rip[0] = 120; hp.crag[2] = 20;
+paint(true);
+document.querySelector('.ctrl').addEventListener('click', (e) => {
+  const a = e.target.closest('button')?.dataset.act; if (!a) return;
+  if (a === 'crit') hit('pyro', 0.45, true);
+  if (a === 'chip') hit('kindle', 0.08);
+  if (a === 'crag') hit('crag', 0.3);
+  if (a === 'heal') heal('rip', 0.35);
+  if (a === 'reset') { hp = JSON.parse(JSON.stringify(START)); hp.rip[0] = 120; hp.crag[2] = 20; paint(true); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-Page Title</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+html,body{margin:0;background:#f6f4ef}
+.page{max-width:1400px;margin:0 auto;padding:20px 16px 48px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1c1a}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#6b675f;margin:0 0 16px;max-width:900px}
+.grid{display:flex;flex-wrap:wrap;gap:16px}
+.col{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:12px;width:394px}
+.col h2{font-size:16px;margin:0 0 2px}
+.col p{color:#8a8376;font-size:12px;margin:0 0 10px;min-height:34px}
+.phone{position:relative;width:392px;height:688px;border-radius:12px;overflow:hidden;font-family:Fredoka,system-ui,sans-serif}
+.phone img{image-rendering:pixelated;position:absolute}
+.desk{left:0;top:0;width:392px;height:688px}
+.logo{position:absolute;left:0;right:0;top:14px;display:flex;flex-direction:column;align-items:center;font-weight:700;color:#fff;line-height:1;
+  --ink:#2b2340;text-shadow:0 3px 0 var(--ink),-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),-2px 2px var(--ink),2px 2px var(--ink),0 6px 8px rgba(0,0,0,.35)}
+.logo .big{font-size:44px}
+.logo .small{font-size:15px;letter-spacing:6px;margin-top:5px;color:#ffd27a}
+/* the two pages: top 128-344, bottom 352-584 */
+.leaf{position:absolute;left:40px;width:312px;display:flex;align-items:center;gap:12px}
+.leaf.top{top:142px;height:190px}
+.leaf.bot{top:372px;height:196px}
+.leaf img{position:static;width:144px;height:168px}
+.leaf .words{display:flex;flex-direction:column;gap:4px;color:#2b2340}
+.leaf .words b{font-size:24px;font-weight:700}
+.leaf .words span{font-size:14px;color:#8a6a3a}
+.leaf .press{margin-top:10px;align-self:flex-start;font-weight:700;font-size:16px;color:#7a3e05;background:linear-gradient(180deg,#fff7e6,#ffe3a8);
+  border:3px solid #f3b95a;border-radius:14px;padding:6px 18px;box-shadow:0 3px 0 #d88f2a}
+.ribbons{position:absolute;top:578px;left:0;right:0;display:flex;justify-content:center;gap:38px}
+.ribbon{position:relative;width:78px;height:86px;color:#fff;font-weight:700;font-size:13px;text-align:center;padding-top:30px;box-sizing:border-box;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.ribbon.red{background:linear-gradient(90deg,#c8363d,#e2545a 50%,#c8363d)}
+.ribbon.blue{background:linear-gradient(90deg,#2f6fd0,#4f8ff0 50%,#2f6fd0)}
+.blip{width:96px;height:96px;left:286px;top:300px;filter:drop-shadow(0 4px 2px rgba(60,30,10,.35))}
+.thought{position:absolute;left:150px;top:296px;max-width:150px;background:#fffdf5;border:2px solid #2b2340;border-radius:14px;padding:6px 10px;font-size:12px;color:#2b2340;font-weight:500}
+.thought::after{content:'';position:absolute;right:-9px;top:16px;border:7px solid transparent;border-left-color:#2b2340}
+.row{display:flex;gap:12px;margin:0 0 18px}
+.row figure{margin:0;background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:10px;text-align:center}
+.row figure div{background:#fbf3df;border-radius:8px;padding:6px}
+.row figure img{width:144px;height:144px;image-rendering:pixelated;display:block}
+.row figcaption{font-size:13px;color:#6b675f;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>The title as a two-page spread</h1>
+<p class="sub">The book lies open on the desk: the Infinite on the top page, your book on the bottom, the Gauntlet and the Trials as ribbon bookmarks. Blip is a bookworm; each phone tries one of three.</p>
+<div class="row">
+  <figure><div><img src="./blip-glasses.png"></div><figcaption>A · Reading glasses, in a book</figcaption></figure>
+  <figure><div><img src="./blip-glow.png"></div><figcaption>B · Made of light, like today’s Blip</figcaption></figure>
+  <figure><div><img src="./blip-ribbon.png"></div><figcaption>C · A bookmark ribbon for a scarf</figcaption></figure>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const BLIPS = [
+  ['blip-glasses', 'A · Reading glasses', 'Oh! A crab. I love a crab.'],
+  ['blip-glow', 'B · Made of light', 'Slowest bear I’ve ever read. I love him.'],
+  ['blip-ribbon', 'C · Ribbon scarf', 'This page smudged. We should fix that.'],
+];
+document.getElementById('grid').innerHTML = BLIPS.map(([src, name, line]) => `
+<section class="col">
+  <h2>${name}</h2>
+  <p>Same spread, same thought bubble; only Blip changes.</p>
+  <div class="phone">
+    <img class="desk" src="./desk-1.png">
+    <div class="logo"><div class="big">Twofold</div><div class="small">HEROES</div></div>
+    <div class="leaf top"><img src="./page-infinite-1.png"><div class="words"><b>The Infinite</b><div class="press">Enter</div></div></div>
+    <div class="leaf bot"><img src="./page-worlds-1.png"><div class="words"><b>Your Book</b><span>Chapter 1</span><div class="press">Continue</div></div></div>
+    <div class="ribbons"><div class="ribbon red">Gauntlet</div><div class="ribbon blue">Trials</div></div>
+    <div class="thought">${line}</div>
+    <img class="blip" src="./${src}.png">
+  </div>
+</section>`).join('');
+</script>
+</body>
+</html>

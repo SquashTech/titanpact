@@ -1,0 +1,17 @@
+{
+  "_note": "My pick per hero (type folder, seed), chosen from the review notes 2026-11-24. Override any by editing the seed; frames are drawn from these.",
+  "fire":   { "cinderKnight": 29, "crimson": 29, "brimstone": 47, "drake": 29, "ashwing": 47, "tinder": 47 },
+  "water":  { "tidecaller": 29, "pincer": 47, "leviathan": 29, "nautilus": 29, "kappa": 47, "selkie": 47 },
+  "frost":  { "glacialWarden": 11, "rime": 11, "cube": 11, "rimehold": 11, "tusk": 11, "hush": 11 },
+  "storm":  { "stormRanger": 11, "tempest": 11, "skyshear": 11, "nimbus": 47, "kite": 11, "raiju": 29 },
+  "stone":  { "crag": 29, "sentinel": 47, "slate": 11, "scree": 47, "dune": 11, "cairn": 11 },
+  "nature": { "wildOracle": 11, "mordax": 11, "hollowbark": 29, "tixwick": 11, "morel": 11, "lotus": 11 },
+  "light":  { "dawnwarden": 11, "aegis": 11, "empyrean": 29, "carillon": 11, "hart": 11, "aurum": 11 },
+  "shadow": { "widow": 11, "marrow": 11, "nightshade": 11, "jinx": 11, "murk": 11, "rook": 11 },
+  "arcane": { "runescribe": 11, "zenith": 47, "pixie": 11, "folio": 11, "thane": 11, "trove": 11 },
+  "mind":   { "mindweaver": 11, "lucius": 11, "trance": 29, "drift": 11, "motley": 11, "koan": 11 },
+  "spirit": { "revenant": 83, "sorrow": 29, "dread": 11, "kitsu": 11, "totem": 11, "keen": 47 },
+  "iron":   { "ironWarden": 11, "valor": 11, "gallant": 11, "scallywag": 11, "ronin": 11, "ferra": 11 },
+  "mech":   { "forgewright": 11, "steamColossus": 47, "rex": 11, "patch": 11, "abacus": 11, "whirr": 11 },
+  "beast":  { "packAlpha": 11, "ursa": 11, "coil": 11, "vex": 11, "kong": 11, "mellow": 11 }
+}

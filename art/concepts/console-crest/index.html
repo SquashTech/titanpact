@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Console Crest</title>
+<style>
+  :root { --ink: #2b2340; --bg: #f6ead0; --card: #fffaf0; }
+  body { margin: 0; padding: 20px 16px 40px; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; }
+  figure { margin: 0; background: var(--card); border: 3px solid var(--ink); border-radius: 16px; padding: 10px; box-shadow: 0 4px 0 var(--ink); }
+  .crop { width: 100%; aspect-ratio: 394 / 220; overflow: hidden; border-radius: 10px; background: #000; }
+  .crop img { width: 100%; display: block; margin-top: calc(-100% * 400 / 394); }
+  figcaption { margin-top: 8px; font-size: 14px; line-height: 1.35; }
+  figcaption b { display: block; font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>The acting-heroes band</h1>
+<div class="grid">
+  <figure>
+    <div class="crop"><img src="a.jpg" alt="Current band"></div>
+    <figcaption><b>A. Today</b>Square portraits at either end of the orange band, names in small caps.</figcaption>
+  </figure>
+  <figure>
+    <div class="crop"><img src="b.jpg" alt="Two pills"></div>
+    <figcaption><b>B. Two pills</b>One pill a hero, a round portrait in its type colour. The hero giving orders is raised and white; the other sits flat and quiet with its chosen move.</figcaption>
+  </figure>
+  <figure>
+    <div class="crop"><img src="c.jpg" alt="Coins on the ribbon"></div>
+    <figcaption><b>C. Coins on the ribbon</b>The band stays, a little taller. Each hero is a round coin rimmed in its type, the acting one larger; names in plain case.</figcaption>
+  </figure>
+  <figure>
+    <div class="crop"><img src="d.jpg" alt="One name plate"></div>
+    <figcaption><b>D. One name plate</b>Only the acting hero gets a cream tab joined to its moves; the other is a small coin at the far end.</figcaption>
+  </figure>
+</div>
+</body>
+</html>

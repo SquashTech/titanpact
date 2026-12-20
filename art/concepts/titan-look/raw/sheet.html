@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><style>body{background:#151418;color:#aaa;font:11px sans-serif;margin:0;display:flex;flex-wrap:wrap;gap:4px}figure{margin:0}img{image-rendering:pixelated;display:block;background:#2a2830}.bg{width:196px}.sp{width:128px}</style>
+<script>
+const sets={bg:['bg-legs-11','bg-legs-41','bg-head2-29','bg-head2-41','bg-hidepx-8','bg-hidepx-29','c5-chest-8','c5-chest-29'],sp:['eye-lidded2-29','eye-lidded2-41','eye-fog-29','eye-rift-8','eye-rift-29','eye-socket-41','c5-foot2-11','c5-foot2-41']};
+const q=new URLSearchParams(location.search).get('g')||'bg';
+for(const n of sets[q])document.write(`<figure><img class="${q}" src="${n}.png?v=${Date.now()}"><figcaption>${n}</figcaption></figure>`);
+</script>

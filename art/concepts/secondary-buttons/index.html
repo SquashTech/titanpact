@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secondary Buttons</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2;--accent:#b8872b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a;--accent:#d9a948}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a;--accent:#d9a948}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+
+/* Three game contexts per option: a sheet footer, an either/or pair, and the title's Continue over Start a New Run. */
+.scene{border-radius:8px;padding:16px 14px;display:flex;flex-direction:column;gap:14px;margin-bottom:10px}
+.scene.sheet{background:linear-gradient(180deg,#2a2118,#1a140e);box-shadow:inset 0 0 0 1px #4a3a28}
+.scene.sky{background:radial-gradient(ellipse 90% 80% at 50% 0,#1d2338,#0b0c14 75%)}
+.cap{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#a49a88}
+.pair{display:flex;gap:10px}
+.pair>*{flex:1}
+
+/* The commit press, as shipped. */
+:root{--night:#0b0d16;--lip:#05060b;--starlight:#f3ecda;--glow:rgba(255,233,176,.55);
+ --stars:radial-gradient(circle at 5% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 9% 70%,#ff9a6a 0 .9px,transparent 1.6px),radial-gradient(circle at 16% 50%,#7cc4ff 0 .9px,transparent 1.6px),radial-gradient(circle at 84% 30%,#c9a2ff 0 .9px,transparent 1.6px),radial-gradient(circle at 90% 64%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 95% 40%,#ffd86a 0 .9px,transparent 1.6px)}
+.cut{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.b{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;padding:0 12px;font:800 13px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;width:100%}
+.b:active{transform:translateY(2px)}
+.plate{position:relative;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
+.plate::before{content:'';position:absolute;inset:-2px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:var(--rim,#a7782b)}
+.plate .b{background:var(--stars),var(--night);color:var(--starlight);text-shadow:0 0 10px var(--glow),0 1px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -5px 0 var(--lip)}
+.plate.green{--rim:#3a8068}.plate.orange{--rim:#b85a37}
+.star{width:9px;height:9px;flex:none;background:currentColor;opacity:.85;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+
+/* Now: the shared bar. */
+.now .b{border-top:1px solid rgba(224,166,60,.85);border-bottom:1px solid rgba(224,166,60,.85);background:linear-gradient(90deg,rgba(224,166,60,.1),rgba(224,166,60,.38) 50%,rgba(224,166,60,.1)),rgba(10,12,18,.9);color:#fff3d6;text-shadow:0 2px 0 #000,0 0 10px rgba(224,166,60,.7);filter:drop-shadow(0 4px 6px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(224,166,60,.3))}
+
+/* A — Quiet ink: the plate's material, a thin neutral rim, no stars or glow. */
+.qa{position:relative;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+.qa::before{content:'';position:absolute;inset:-1.5px;clip-path:polygon(11.5px 0,100% 0,100% calc(100% - 11.5px),calc(100% - 11.5px) 100%,0 100%,0 11.5px);background:rgba(243,236,218,.32)}
+.qa .b{background:var(--night);color:rgba(243,236,218,.82);text-shadow:0 1px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.05),inset 0 -4px 0 var(--lip)}
+.qa .b:hover{color:var(--starlight);background:#10131f}
+
+/* B — Hairline: no face at all, the room shows through; a chamfered starlight hairline and the word. */
+.qb{position:relative}
+.qb::before{content:'';position:absolute;inset:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px,0 10px,1px 10.4px,1px calc(100% - 1px),calc(100% - 10.4px) calc(100% - 1px),calc(100% - 1px) calc(100% - 10.4px),calc(100% - 1px) 1px,10.4px 1px,1px 10.4px,0 10px);background:rgba(243,236,218,.38)}
+.qb .b{background:transparent;color:rgba(243,236,218,.78);text-shadow:0 1px 0 #000}
+.qb .b:hover{background:rgba(243,236,218,.06);color:var(--starlight)}
+
+/* C — Ink with one star: as A, a small dim star either side of the word (the plate's mark, unlit). */
+.qc{position:relative;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+.qc::before{content:'';position:absolute;inset:-1.5px;clip-path:polygon(11.5px 0,100% 0,100% calc(100% - 11.5px),calc(100% - 11.5px) 100%,0 100%,0 11.5px);background:rgba(243,236,218,.22)}
+.qc .b{background:var(--night);color:rgba(243,236,218,.82);text-shadow:0 1px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.05),inset 0 -4px 0 var(--lip)}
+.qc .b .star{width:7px;height:7px;opacity:.45}
+.qc .b:hover{color:var(--starlight)}
+
+/* D — Sunk slot: cut into the panel rather than laid on it; darker than what's around it, no rim. */
+.qd .b{background:rgba(0,0,0,.45);color:rgba(243,236,218,.75);text-shadow:0 1px 0 #000;box-shadow:inset 0 2px 3px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.07)}
+.qd .b:hover{background:rgba(0,0,0,.55);color:var(--starlight)}
+.qd .b:active{transform:none;box-shadow:inset 0 3px 5px rgba(0,0,0,.8)}
+
+.audit{margin-top:22px}
+.audit table{width:100%;border-collapse:collapse;font-size:13px}
+.audit th{text-align:left;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.audit td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.audit code{font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.plate{border-color:#a7782b;color:var(--accent)}
+.tag.quiet{color:var(--mute)}
+.tag.plank{color:#8a6a44;border-color:#8a6a44}
+.tag.keep{color:var(--mute);border-style:dashed}
+</style>
+</head>
+<body>
+<main>
+<h1>Secondary buttons</h1>
+<p class="sub">The starry plate stays the one press that commits. Everything that closes, backs out or declines gets a quieter sibling. Each option below is shown in three real places: a sheet's Close, the move offer's Decline beside Learn, and Start a New Run under Continue Run.</p>
+<div class="grid" id="grid"></div>
+<section class="audit">
+<h2>Audit: every button still drawn with a gradient or a glow</h2>
+<p>31 button styles matched. Proposed home for each: <span class="tag plate">Plate</span> the starry commit press, <span class="tag quiet">Quiet</span> whichever option above you pick, <span class="tag plank">Plank</span> a place's own wooden key with its glow removed, <span class="tag keep">Keep</span> intentional and not the look you flagged.</p>
+<table>
+<thead><tr><th>Button</th><th>Where / what it says</th><th>Proposed</th></tr></thead>
+<tbody>
+<tr><td><code>.resolve-button</code><br>the shared bar</td><td>36 uses. Continue on about 20 node screens (Rest, Mentor, Tutor, Gems, rewards, Academy…), Close on 8 sheets (dossier, hero detail, records, previews), plus Back, Done and Got it. One rule change covers all of them.</td><td><span class="tag quiet">Quiet</span></td></tr>
+<tr><td>Buy for Xg</td><td>Guild Hall, buying a Recruit Contract. Currently uses the shared bar.</td><td><span class="tag plate">Plate</span></td></tr>
+<tr><td>Lose a piece</td><td>Gear counter, replacing a held item. A destructive commit on the shared bar.</td><td><span class="tag plate">Plate</span></td></tr>
+<tr><td>Star shop purchase</td><td>Constellation, buying a bundle or a Starfall. On the shared bar.</td><td><span class="tag plate">Plate</span></td></tr>
+<tr><td><code>.recruit-leave.is-only-option</code></td><td>Recruit screen's Continue once nothing is left to sign. Flat gold since this morning.</td><td><span class="tag plate">Plate</span></td></tr>
+<tr><td><code>.result-buttons</code></td><td>Run summary's two buttons; shares the bar's rule.</td><td><span class="tag plate">Plate</span> first, <span class="tag quiet">Quiet</span> second</td></tr>
+<tr><td><code>.title-newrun-button</code></td><td>Start a New Run, under Continue Run.</td><td><span class="tag quiet">Quiet</span></td></tr>
+<tr><td><code>.coll-tray-button</code></td><td>Collection: Info and Equip under a tapped hero.</td><td><span class="tag quiet">Quiet</span> (Equip: your call)</td></tr>
+<tr><td><code>.draft-choose</code></td><td>The draft's and the Recruit screen's pick button, with the hero's element glyph glowing in it.</td><td><span class="tag plate">Plate</span>, or keep if it reads as part of the card</td></tr>
+<tr><td><code>.evolve-button</code></td><td>The Evolution choice: its own sheen and light rays. The one ceremony button.</td><td>Your call: plate with the rays kept, or leave it as the ceremony it is</td></tr>
+<tr><td><code>.smithy-commit</code></td><td>The Smithy's Anvil and Enchanter press: the gilt plank, plus a coloured glow.</td><td><span class="tag plank">Plank</span></td></tr>
+<tr><td><code>.map-footer-button</code></td><td>The map footer's Roster key, with a glow.</td><td><span class="tag plank">Plank</span></td></tr>
+<tr><td><code>.title-records-button</code>, <code>.title-icon-button</code></td><td>The title's trophy, Reference and Options icons; they glow.</td><td><span class="tag quiet">Quiet</span> (drop the glow)</td></tr>
+<tr><td><code>.move-button</code></td><td>Fight move rows: the type's light bar, not a commit press.</td><td><span class="tag keep">Keep</span></td></tr>
+<tr><td><code>.bottom-action*</code></td><td>Fight console's Back, Switch, Rest, Bag, Auto medallions.</td><td><span class="tag keep">Keep</span></td></tr>
+<tr><td><code>.tab-button</code></td><td>Tab strips (a selector, not a press).</td><td><span class="tag keep">Keep</span></td></tr>
+<tr><td><code>.title-cta-socket</code></td><td>The flare when Seal the Pact launches the run.</td><td><span class="tag keep">Keep</span></td></tr>
+<tr><td><code>.equip-buy-merge-row</code>, <code>.equip-buy-merge-piece</code></td><td>Nothing renders these any more.</td><td>Delete</td></tr>
+</tbody>
+</table>
+<p style="margin-top:12px">One question this raises: Continue at the end of a node is usually the only button on the screen. Under "the plate is the decision", the decision already happened on the pick, so it goes quiet. If that reads too quiet in play, Continue is the one exit that could stay a plate.</p>
+</section>
+</main>
+<script>
+const OPTIONS = [
+  { cls: 'now', title: 'Now', note: 'The shared button today: a gold glow between two gold rules. It\'s the gradient you flagged.' },
+  { cls: 'qa', title: 'A · Quiet ink', note: 'The plate\'s ink face and lip, a thin pale rim, plain words. Same material, one step down: no colour, no stars, no glow.', cut: true },
+  { cls: 'qb', title: 'B · Hairline', note: 'No face at all. A chamfered pale outline and the word, with the room showing through. The lightest of the four.', cut: true },
+  { cls: 'qc', title: 'C · Ink with unlit stars', note: 'Quiet ink, with the plate\'s star marks beside the word but dim, like stars not yet lit. Ties it to the plate the most.', cut: true, stars: true },
+  { cls: 'qd', title: 'D · Sunk slot', note: 'Cut into the panel instead of laid on it: darker than its surroundings, no rim, square corners. Reads as part of the furniture.' },
+];
+const sec = (o, label) => {
+  const inner = `<button class="b${o.cut ? ' cut' : ''}">${o.stars ? '<span class="star"></span>' : ''}${label}${o.stars ? '<span class="star"></span>' : ''}</button>`;
+  return o.cls === 'now' ? `<div class="now">${inner}</div>` : `<div class="${o.cls}">${inner}</div>`;
+};
+const plate = (label, tone = '') => `<div class="plate ${tone}"><button class="b cut"><span class="star"></span>${label}<span class="star"></span></button></div>`;
+document.getElementById('grid').innerHTML = OPTIONS.map((o) => `
+  <section><h2>${o.title}</h2><p>${o.note}</p>
+    <div class="scene sheet"><span class="cap">Sheet footer</span>${sec(o, 'Close')}</div>
+    <div class="scene sheet"><span class="cap">Move offer</span><div class="pair">${sec(o, 'Decline')}${plate('Learn', 'orange')}</div></div>
+    <div class="scene sky"><span class="cap">Title</span>${plate('Continue Run', 'green')}${sec(o, 'Start a New Run')}</div>
+  </section>`).join('');
+</script>
+</main>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plate Faces</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+h2{font-size:15px;margin:0 0 2px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.stage{background:radial-gradient(ellipse 80% 70% at 50% 30%,#2a2620,#0f0e12 75%);border-radius:8px;padding:26px 0 22px;display:flex;flex-direction:column;gap:22px}
+
+/* Shared shape: the chamfered plate with wings, as the game draws it. */
+.sock{position:relative;width:calc(100% - 64px);margin:0 auto;--c:#e0a63c}
+.sock.sm{width:calc(100% - 120px)}
+.sock::before,.sock::after{content:'';position:absolute;top:50%;width:12px;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--c))}
+.sock::before{right:calc(100% + 6px)}
+.sock::after{left:calc(100% + 6px);transform:scaleX(-1)}
+.tip{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;background:var(--c);transform:rotate(45deg)}
+.tip.l{right:calc(100% + 17px)}.tip.r{left:calc(100% + 17px)}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;padding:0 14px;font:900 17px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.sm .btn{min-height:42px;font-size:14px}
+.btn::before,.btn::after{content:'';width:6px;height:6px;background:currentColor;opacity:.65;transform:rotate(45deg)}
+.btn:active{transform:translateY(1px)}
+.off{--c:#6f6a62}
+.off .btn{cursor:not-allowed}
+
+/* 0 — current */
+.v0 .frame{position:absolute;inset:-4px;clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px);background:linear-gradient(160deg,color-mix(in oklab,var(--c) 45%,#fff),color-mix(in oklab,var(--c) 70%,transparent) 40%,color-mix(in oklab,var(--c) 40%,#000))}
+.v0 .sock{filter:drop-shadow(0 6px 14px rgba(0,0,0,.55)) drop-shadow(0 0 18px color-mix(in srgb,var(--c) 55%,transparent))}
+.v0 .btn{color:color-mix(in oklab,var(--c) 18%,#050302);background:linear-gradient(178deg,color-mix(in oklab,var(--c) 18%,#fffaf0) 0%,color-mix(in oklab,var(--c) 55%,#fff6e6) 9%,color-mix(in oklab,var(--c) 92%,#fff) 30%,var(--c) 52%,color-mix(in oklab,var(--c) 66%,#000) 82%,color-mix(in oklab,var(--c) 38%,#000) 100%)}
+.v0 .off .btn{filter:brightness(.72)}
+
+/* A — struck flat: one colour, a hard lip below, a scored line inside. */
+.vA .btn{color:#2a1a05;background:var(--c);box-shadow:inset 0 2px 0 rgba(255,240,200,.55),inset 0 -5px 0 color-mix(in oklab,var(--c) 62%,#000)}
+.vA .btn>span{position:relative;top:-1px}
+.vA .btn{outline:none}
+.vA .sock{filter:drop-shadow(0 4px 0 rgba(0,0,0,.55))}
+.vA .btn:hover{background:color-mix(in oklab,var(--c) 90%,#fff)}
+.vA .btn:active{box-shadow:inset 0 2px 0 rgba(255,240,200,.4),inset 0 -2px 0 color-mix(in oklab,var(--c) 62%,#000);transform:translateY(3px)}
+.vA .off .btn{color:#2b2925;background:#6f6a62}
+
+/* B — engraved: dark iron face, gold rim and gold letters. */
+.vB .frame{position:absolute;inset:-2px;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);background:var(--c)}
+.vB .btn{color:var(--c);background:#17140f;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c) 35%,transparent);text-shadow:0 1px 0 #000}
+.vB .btn:hover{background:#221c12;color:color-mix(in oklab,var(--c) 70%,#fff)}
+.vB .off .btn{color:#6f6a62}
+
+/* C — pixel bevel: flat face, hard stepped bands, stepped corners. */
+.vC .btn{color:#2a1a05;background:var(--c);clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px);box-shadow:inset 0 4px 0 color-mix(in oklab,var(--c) 55%,#fff6dc),inset 0 -4px 0 color-mix(in oklab,var(--c) 55%,#000),inset 0 -8px 0 color-mix(in oklab,var(--c) 80%,#000),inset 4px 0 0 color-mix(in oklab,var(--c) 75%,#fff6dc),inset -4px 0 0 color-mix(in oklab,var(--c) 75%,#000)}
+.vC .sock{filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
+.vC .btn:hover{background:color-mix(in oklab,var(--c) 88%,#fff)}
+.vC .off .btn{color:#2b2925;background:#6f6a62}
+
+/* D — gilt plank: the kit's own pixel plank, the word in light. */
+.vD .btn{clip-path:none;border:14px solid transparent;border-image:url('../../ui/plank-gilt.png') 7 fill / 14px round;image-rendering:pixelated;background:none;padding:0 4px;min-height:58px;color:#fff3d6;text-shadow:0 2px 0 #1a0f07,0 0 10px rgba(224,166,60,.6)}
+.vD .sm .btn{min-height:42px}
+.vD .sock::before,.vD .sock::after,.vD .tip{display:none}
+.vD .off .btn{border-image-source:url('../../ui/plank.png');color:#8d8577;text-shadow:0 2px 0 #1a0f07}
+</style>
+</head>
+<body>
+<main>
+<h1>Plate faces</h1>
+<p class="sub">The commit button with the shiny gradient taken out, four ways. Each one is shown as the big screen button, a compact fight button, and disabled.</p>
+<div class="grid">
+
+<section class="v0"><h2>Now</h2><p>For reference: six-stop metal gradient, bevelled bezel, glow.</p>
+<div class="stage">
+  <div class="sock"><span class="tip l"></span><span class="tip r"></span><span class="frame"></span><button class="btn"><span>Seal the Pact</span></button></div>
+  <div class="sock sm"><span class="tip l"></span><span class="tip r"></span><span class="frame"></span><button class="btn"><span>Confirm</span></button></div>
+  <div class="sock off"><span class="tip l"></span><span class="tip r"></span><span class="frame"></span><button class="btn"><span>Choose 2 more</span></button></div>
+</div></section>
+
+<section class="vA"><h2>A · Struck flat</h2><p>One flat gold. A hard darker lip below makes it a key you press down; no glow.</p>
+<div class="stage">
+  <div class="sock"><span class="tip l"></span><span class="tip r"></span><button class="btn"><span>Seal the Pact</span></button></div>
+  <div class="sock sm"><span class="tip l"></span><span class="tip r"></span><button class="btn"><span>Confirm</span></button></div>
+  <div class="sock off"><span class="tip l"></span><span class="tip r"></span><button class="btn"><span>Choose 2 more</span></button></div>
+</div></section>
+
+<section class="vB"><h2>B · Engraved</h2><p>Flipped: dark iron face, a gold rim, and the gold is in the letters.</p>
+<div class="stage">
+  <div class="sock"><span class="tip l"></span><span class="tip r"></span><span class="frame"></span><button class="btn"><span>Seal the Pact</span></button></div>
+  <div class="sock sm"><span class="tip l"></span><span class="tip r"></span><span class="frame"></span><button class="btn"><span>Confirm</span></button></div>
+  <div class="sock off"><span class="tip l"></span><span class="tip r"></span><span class="frame"></span><button class="btn"><span>Choose 2 more</span></button></div>
+</div></section>
+
+<section class="vC"><h2>C · Pixel bevel</h2><p>Flat gold with hard stepped light and shadow bands and pixel corners, like the rest of the UI kit.</p>
+<div class="stage">
+  <div class="sock"><span class="tip l"></span><span class="tip r"></span><button class="btn"><span>Seal the Pact</span></button></div>
+  <div class="sock sm"><span class="tip l"></span><span class="tip r"></span><button class="btn"><span>Confirm</span></button></div>
+  <div class="sock off"><span class="tip l"></span><span class="tip r"></span><button class="btn"><span>Choose 2 more</span></button></div>
+</div></section>
+
+<section class="vD"><h2>D · Gilt plank</h2><p>The kit's existing gilt plank (the Smithy's commit already uses it), light lettering.</p>
+<div class="stage">
+  <div class="sock"><button class="btn"><span>Seal the Pact</span></button></div>
+  <div class="sock sm"><button class="btn"><span>Confirm</span></button></div>
+  <div class="sock off"><button class="btn"><span>Choose 2 more</span></button></div>
+</div></section>
+
+</div>
+</main>
+</body>
+</html>

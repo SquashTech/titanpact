@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Frames</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+html,body{margin:0;background:#f6f4ef}
+.page{max-width:1400px;margin:0 auto;padding:20px 16px 48px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1c1a}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#6b675f;margin:0 0 16px;max-width:900px}
+.grid{display:flex;flex-wrap:wrap;gap:16px}
+.col{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:12px;width:394px}
+.col h2{font-size:16px;margin:0 0 2px}
+.col .ref{color:#8a8376;font-size:12px;margin:0 0 10px}
+.phone{position:relative;width:394px;height:690px;border-radius:12px;overflow:hidden}
+.phone img.bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.phone .logo{position:absolute;left:0;right:0;top:44px;text-align:center;font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:46px;letter-spacing:.5px;color:#fff;
+  text-shadow:0 3px 0 #2b2340,-2px 0 #2b2340,2px 0 #2b2340,0 -2px #2b2340,0 5px 8px rgba(43,35,64,.35)}
+.phone .tag{position:absolute;left:0;right:0;top:104px;text-align:center;font-family:Fredoka,system-ui,sans-serif;font-weight:500;font-size:15px;color:#2b2340;
+  text-shadow:0 0 6px rgba(255,255,255,.9),0 0 2px #fff}
+.phone.night .tag{color:#fff;text-shadow:0 1px 0 #2b2340,0 0 6px rgba(43,35,64,.8)}
+.phone .play{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:20px;color:#7a3e05;
+  background:linear-gradient(180deg,#fff7e6,#ffe3a8);border:3px solid #f3b95a;border-radius:16px;padding:10px 34px;white-space:nowrap;box-shadow:0 4px 0 #d88f2a}
+.fight{position:relative;width:394px;height:240px;border-radius:12px;overflow:hidden;margin-top:12px}
+.fight img.arena{position:absolute;left:0;top:-110px;width:394px;image-rendering:pixelated}
+.fight img.s{position:absolute;width:144px;height:144px;image-rendering:pixelated}
+.fight .hero{left:28px;bottom:14px}
+.fight .foe{right:28px;top:22px}
+.fight .label{position:absolute;right:14px;bottom:10px;font-family:Fredoka,system-ui,sans-serif;font-weight:700;color:#fff;font-size:16px;
+  text-shadow:-1px 0 #2b2340,1px 0 #2b2340,0 -1px #2b2340,0 2px #2b2340}
+.spawns{display:flex;gap:8px;align-items:center;margin-top:10px}
+.spawns div{background:#fbf3df;border-radius:8px;padding:4px}
+.spawns div:first-child{background:#2a2d24}
+.spawns img{width:96px;height:96px;image-rendering:pixelated;display:block}
+.spawns span{font-size:12px;color:#6b675f}
+dl{margin:12px 0 0;font-size:13px}
+dt{font-weight:600;margin-top:6px}
+dd{margin:0;color:#4f4a42}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Three frames</h1>
+<p class="sub">Each column is one frame on the storybook day look: a title screen, the same Fire Early spawn redrawn as that frame’s enemy, and that enemy across a sunny arena from cartoony Valor. Titles are working names only.</p>
+<div class="grid">
+
+<section class="col">
+  <h2>B · The Storybook</h2>
+  <p class="ref">Paper Mario, Kingdom Hearts’ Hundred Acre Wood</p>
+  <div class="phone"><img class="bg" src="./title-book-1.png"><div class="logo">Inkbound</div><div class="tag">Every story has a hero. Some pages forgot theirs.</div><div class="play">Open the book</div></div>
+  <div class="fight"><img class="arena" src="../vibrant/wildsEdge-sun-1.png"><img class="s hero" src="../vibrant/valor-c1.png"><img class="s foe" src="./spawn-ink-1.png"><span class="label">Blotted Emberling</span></div>
+  <div class="spawns"><div><img src="./emberling-0.png"></div><div><img src="./spawn-ink-1.png"></div><span>Emberling, today → blotted with ink</span></div>
+  <dl>
+    <dt>The Infinite</dt><dd>The library’s stacks, where every hero from every story wanders.</dd>
+    <dt>A pull</dt><dd>A hero is bound into your book.</dd>
+    <dt>A World</dt><dd>A chapter whose pages are blotted out, restored one page at a time.</dd>
+    <dt>The enemy tell</dt><dd>Ink: an element smudged and running.</dd>
+  </dl>
+</section>
+
+<section class="col">
+  <h2>C · Little planets</h2>
+  <p class="ref">Super Mario Galaxy, The Little Prince</p>
+  <div class="phone night"><img class="bg" src="./title-planets-1.png"><div class="logo">Starkin</div><div class="tag">Call the stars down. Light the little worlds.</div><div class="play">Look up</div></div>
+  <div class="fight"><img class="arena" src="../vibrant/wildsEdge-sun-1.png"><img class="s hero" src="../vibrant/valor-c1.png"><img class="s foe" src="./spawn-void-1.png"><span class="label">Hollow Emberling</span></div>
+  <div class="spawns"><div><img src="./emberling-0.png"></div><div><img src="./spawn-void-1.png"></div><span>Emberling, today → emptied by the void</span></div>
+  <dl>
+    <dt>The Infinite</dt><dd>The open sky, every star in it. Blip stays the guide.</dd>
+    <dt>A pull</dt><dd>A Starfall brings a star down to you. Stardust stays.</dd>
+    <dt>A World</dt><dd>A small planet of one element, gone dark, lit back.</dd>
+    <dt>The enemy tell</dt><dd>The void: dark, starless shapes of an element.</dd>
+  </dl>
+</section>
+
+<section class="col">
+  <h2>A · Crystals</h2>
+  <p class="ref">Final Fantasy, Bravely Default</p>
+  <div class="phone"><img class="bg" id="crystals-bg" src="./title-crystals-2.png"><div class="logo">Crystal Pact</div><div class="tag">Fourteen Crystals. All of them dark.</div><div class="play">Begin</div></div>
+  <div class="fight"><img class="arena" src="../vibrant/wildsEdge-sun-1.png"><img class="s hero" src="../vibrant/valor-c1.png"><img class="s foe" src="./spawn-crystal-1.png"><span class="label">Shardbound Emberling</span></div>
+  <div class="spawns"><div><img src="./emberling-0.png"></div><div><img src="./spawn-crystal-1.png"></div><span>Emberling, today → grown from a dark Crystal</span></div>
+  <dl>
+    <dt>The Infinite</dt><dd>No fiction needed, or a vision the Crystals show.</dd>
+    <dt>A pull</dt><dd>A hero answers a Crystal’s call.</dd>
+    <dt>A World</dt><dd>A Crystal’s land; clearing it lights the Crystal.</dd>
+    <dt>The enemy tell</dt><dd>Dark crystal: an element grown cracked and cloudy.</dd>
+  </dl>
+</section>
+
+</div>
+</div>
+</body>
+</html>

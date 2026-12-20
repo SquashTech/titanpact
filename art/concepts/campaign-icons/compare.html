@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Campaign icons</title>
+<style>
+  body { margin: 0; padding: 24px; background: #f6ecd6; font: 700 14px system-ui, sans-serif; color: #233041; }
+  h2 { margin: 28px 0 10px; font-size: 18px; }
+  .row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-end; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border-radius: 14px; background: #fffaf0; box-shadow: 0 2px 0 #d9c7a3; }
+  figure.old { background: #efe3c9; }
+  img { width: 96px; height: 96px; image-rendering: pixelated; }
+  img.small { width: 32px; height: 32px; }
+  .pair { display: flex; gap: 8px; align-items: flex-end; }
+  figcaption { font-size: 12px; }
+  .dark { background: #2a3346; color: #fff; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 4px 4px; border-radius: 999px; background: #fff; box-shadow: 0 2px 0 #d9c7a3; font-weight: 800; }
+  .chip img { width: 32px; height: 32px; }
+</style>
+
+<h2>Gold</h2>
+<div class="row">
+  <figure class="old"><img src="now/coins.png" /><figcaption>Now</figcaption></figure>
+  <figure><div class="pair"><img src="a/coins.png" /><img class="small" src="a/coins.png" /></div><figcaption>New: coin heap</figcaption></figure>
+  <figure><span class="chip"><img src="a/coins.png" />1,250</span><figcaption>As a counter</figcaption></figure>
+</div>
+
+<h2>Essence (three shapes, three elements each)</h2>
+<div class="row">
+  <figure><div class="pair"><img src="a/jar-Fire.png" /><img src="a/jar-Water.png" /><img src="a/jar-Nature.png" /></div><figcaption>A: Jar</figcaption></figure>
+  <figure><div class="pair"><img src="a/crystal-Fire.png" /><img src="a/crystal-Water.png" /><img src="a/crystal-Nature.png" /></div><figcaption>B: Crystal</figcaption></figure>
+  <figure><div class="pair"><img src="a/pile-Fire.png" /><img src="a/pile-Water.png" /><img src="a/pile-Nature.png" /></div><figcaption>C: Pile</figcaption></figure>
+</div>
+<div class="row" style="margin-top: 12px">
+  <figure><div class="pair"><span class="chip"><img src="a/jar-Fire.png" />12</span><span class="chip"><img src="a/jar-Water.png" />4</span></div><figcaption>A small</figcaption></figure>
+  <figure><div class="pair"><span class="chip"><img src="a/crystal-Fire.png" />12</span><span class="chip"><img src="a/crystal-Water.png" />4</span></div><figcaption>B small</figcaption></figure>
+  <figure><div class="pair"><span class="chip"><img src="a/pile-Fire.png" />12</span><span class="chip"><img src="a/pile-Water.png" />4</span></div><figcaption>C small</figcaption></figure>
+</div>
+
+<h2>Dungeon floors</h2>
+<div class="row">
+  <figure class="old"><div class="pair"><img src="now/fight.png" /><img src="now/rest.png" /><img src="now/boss.png" /></div><figcaption>Now</figcaption></figure>
+  <figure><div class="pair"><img src="a/fight.png" /><img src="a/rest.png" /><img src="a/boss.png" /></div><figcaption>New: swords, campfire, crown crest</figcaption></figure>
+  <figure class="dark"><div class="pair"><img src="a/fight.png" /><img src="a/rest.png" /><img src="a/boss.png" /></div><figcaption>On a dark floor</figcaption></figure>
+</div>

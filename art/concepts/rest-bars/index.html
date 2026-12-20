@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rest: how a hero's health reads</title>
+<style>
+:root{--bg:#f3ecdc;--panel:#fffaf0;--ink:#2a2118;--mute:#7a6a55;--line:#e2d5bb;--hp:#3fae5a;--hp-mid:#e0a63a;--hp-low:#d9534f;--mana:#3d86d6;--rim:#2a2118}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:900px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+section{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px}
+section h2{font-size:15px;margin:0 0 2px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.scene{position:relative;border-radius:12px;padding:16px 8px 14px;background:radial-gradient(ellipse at 50% 18%,#fff6d8,#f4e2b8 45%,#d9c08a);overflow:hidden}
+.heart{display:block;margin:0 auto 6px;width:56px;height:56px;image-rendering:pixelated}
+.title{text-align:center;font:800 20px/1.1 Georgia,serif;margin:0 0 12px}
+.ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px}
+.fig{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.fig img{width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 3px 2px rgba(60,40,10,.35))}
+.fig.down img{filter:grayscale(1) brightness(.75);opacity:.7}
+.name{font:800 12px/1 system-ui;color:var(--ink)}
+.down-tag{font:800 10px/1 system-ui;color:#fff;background:#8a7a66;border-radius:8px;padding:3px 7px}
+
+/* A · today: two thin bars, numbers on both */
+.a .bar{width:78px;height:6px;border-radius:3px;background:rgba(40,30,20,.25);position:relative;overflow:hidden}
+.a .bar i{position:absolute;inset:0 auto 0 0;background:var(--hp)}
+.a .bar.mp i{background:var(--mana)}
+.a .row{display:flex;align-items:center;gap:4px;font:700 9px/1 system-ui;color:var(--mute)}
+
+/* B · one chunky HP bar, number inside, mana as an underline */
+.b .hp{width:84px;height:16px;border-radius:8px;background:#fff;border:2px solid var(--rim);position:relative;overflow:hidden}
+.b .hp i{position:absolute;inset:0 auto 0 0;background:var(--hp)}
+.b .hp b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 11px/1 system-ui;color:#fff;-webkit-text-stroke:2.5px var(--rim);paint-order:stroke fill}
+.b .mp{width:70px;height:4px;border-radius:2px;background:rgba(40,30,20,.2);overflow:hidden;position:relative;margin-top:1px}
+.b .mp i{position:absolute;inset:0 auto 0 0;background:var(--mana)}
+
+/* C · a ring under the feet: HP arc and mana arc, no numbers */
+.c .ringwrap{position:relative;width:74px;height:74px;display:flex;align-items:center;justify-content:center}
+.c svg{position:absolute;inset:0;width:74px;height:74px;transform:rotate(-90deg)}
+.c .fig img{width:56px;height:56px}
+.c .miss{font:800 10px/1 system-ui;color:var(--hp-low)}
+
+/* D · a hearts-and-drops chip, the fraction only where it's short */
+.d .chips{display:flex;gap:4px}
+.d .chip{display:inline-flex;align-items:center;gap:3px;border:2px solid var(--rim);border-radius:10px;padding:2px 6px;background:#fff;font:900 11px/1 system-ui}
+.d .chip.full{background:#e6f6ea;color:#2a7a40}
+.d .chip.mp{background:#e7f0fb;color:#245a99}
+.d .chip.hurt{background:#fff0e8;color:#b5441f}
+.d svg{width:11px;height:11px}
+
+/* E · the fight's own nameplate, unchanged, so the Rest reads like the field */
+.e .plate{width:96px;position:relative;display:block}
+.e .plate .hp,.e .plate .mp{display:block}
+.e .plate .hp{height:14px;border-radius:3px;background:rgba(20,16,12,.82);position:relative;overflow:hidden;box-shadow:0 0 0 1.5px var(--rim)}
+.e .plate .hp i{position:absolute;inset:0 auto 0 0;background:var(--hp)}
+.e .plate .hp b{position:absolute;left:5px;top:0;bottom:0;display:flex;align-items:center;font:900 10px/1 system-ui;color:#fff;text-shadow:0 1px 2px #000}
+.e .plate .mp{height:3px;margin-top:2px;border-radius:2px;background:rgba(20,16,12,.6);position:relative;overflow:hidden}
+.e .plate .mp i{position:absolute;inset:0 auto 0 0;background:var(--mana)}
+.e .gem{position:absolute;right:-9px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--mana);border:2px solid var(--rim);color:#fff;font:900 9px/16px system-ui;text-align:center}
+.note{margin-top:8px;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Rest: how a hero's health reads</h1>
+<p class="sub">The same six, the same wounds, five ways. A Rest is one press, so these figures only have to answer "who's hurt, and how badly". Pick one, or mix parts.</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const H = '../../heroes/';
+const party = [
+  { n:'Thane',    src:H+'unlocks/thane.png', hp:253, max:302, mp:40, mpMax:86 },
+  { n:'Pincer',   src:H+'pincer.png',        hp:0,   max:352, mp:0,  mpMax:60, down:true },
+  { n:'Flurry',   src:H+'flurry.png',        hp:335, max:367, mp:17, mpMax:102 },
+  { n:'Tinder',   src:H+'unlocks/tinder.png',hp:201, max:201, mp:88, mpMax:88 },
+  { n:'Skyshear', src:H+'skyshear.png',      hp:94,  max:288, mp:70, mpMax:106 },
+  { n:'Tempest',  src:H+'starters/Tempest.png', hp:270, max:270, mp:107, mpMax:107 },
+];
+const pct = (a,b) => Math.max(0, Math.min(100, Math.round(a/b*100)));
+const hpColor = (p) => p > 50 ? 'var(--hp)' : p > 25 ? 'var(--hp-mid)' : 'var(--hp-low)';
+const heart = '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M6 11 1.2 6.3A3 3 0 0 1 6 2.4a3 3 0 0 1 4.8 3.9Z"/></svg>';
+const drop = '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M6 1s4 4.4 4 7a4 4 0 0 1-8 0c0-2.6 4-7 4-7Z"/></svg>';
+
+const variants = [
+  { k:'a', t:'A · Today', d:'Two thin bars with numbers. Two readouts to parse per hero, both small.',
+    fig: h => `<div class="row"><span class="bar"><i style="width:${pct(h.hp,h.max)}%"></i></span>${h.hp}</div><div class="row"><span class="bar mp"><i style="width:${pct(h.mp,h.mpMax)}%"></i></span>${h.mp}</div>` },
+  { k:'b', t:'B · One bar that matters', d:'A chunky inked HP bar with the number inside (Clash Royale weight). Mana is a quiet underline: the Rest fills it too, but it is not what you read.',
+    fig: h => `<span class="hp"><i style="width:${pct(h.hp,h.max)}%;background:${hpColor(pct(h.hp,h.max))}"></i><b>${h.hp}</b></span><span class="mp"><i style="width:${pct(h.mp,h.mpMax)}%"></i></span>` },
+  { k:'c', t:'C · A ring at the feet', d:'No bars, no numbers: an HP arc and a thinner mana arc around the figure. What is missing reads as a gap, and only a hurt hero shows its loss.',
+    ring:true },
+  { k:'d', t:'D · Chips, short only when short', d:'A whole hero shows one green heart. A hurt one shows what it is missing (−194), so the screen reads as a list of what the Rest will give back.',
+    fig: h => {
+      const miss = h.max - h.hp, mmiss = h.mpMax - h.mp;
+      const a = miss === 0 ? `<span class="chip full">${heart}</span>` : `<span class="chip hurt">${heart}−${miss}</span>`;
+      const b = mmiss === 0 ? '' : `<span class="chip mp">${drop}−${mmiss}</span>`;
+      return `<span class="chips">${a}${b}</span>`;
+    } },
+  { k:'e', t:'E · The fight\'s nameplate', d:'Exactly the bar and mana gem the fight uses, so a hero looks the same at the Rest as on the field. Nothing new to learn.',
+    fig: h => `<span class="plate"><span class="hp"><i style="width:${pct(h.hp,h.max)}%;background:${hpColor(pct(h.hp,h.max))}"></i><b>${h.hp}</b></span><span class="mp"><i style="width:${pct(h.mp,h.mpMax)}%"></i></span><span class="gem">${h.mp}</span></span>` },
+];
+
+function ring(h){
+  const r1=33, r2=28, c1=2*Math.PI*r1, c2=2*Math.PI*r2;
+  const p1=pct(h.hp,h.max)/100, p2=pct(h.mp,h.mpMax)/100;
+  return `<span class="ringwrap"><svg viewBox="0 0 74 74">
+    <circle cx="37" cy="37" r="${r1}" fill="none" stroke="rgba(40,30,20,.18)" stroke-width="5"/>
+    <circle cx="37" cy="37" r="${r1}" fill="none" stroke="${hpColor(p1*100)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c1*p1} ${c1}"/>
+    <circle cx="37" cy="37" r="${r2}" fill="none" stroke="rgba(40,30,20,.12)" stroke-width="3"/>
+    <circle cx="37" cy="37" r="${r2}" fill="none" stroke="var(--mana)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c2*p2} ${c2}"/>
+  </svg><img src="${h.src}" alt=""></span>`;
+}
+
+const grid = document.getElementById('grid');
+for (const v of variants) {
+  const figs = party.map(h => {
+    if (h.down) return `<div class="fig down">${v.ring ? ring(h) : `<img src="${h.src}" alt="">`}<span class="name">${h.n}</span><span class="down-tag">Down</span></div>`;
+    if (v.ring) return `<div class="fig">${ring(h)}<span class="name">${h.n}</span>${h.hp<h.max?`<span class="miss">−${h.max-h.hp}</span>`:''}</div>`;
+    return `<div class="fig"><img src="${h.src}" alt=""><span class="name">${h.n}</span>${v.fig(h)}</div>`;
+  }).join('');
+  grid.insertAdjacentHTML('beforeend', `<section class="${v.k}"><h2>${v.t}</h2><p>${v.d}</p>
+    <div class="scene"><img class="heart" src="../../map-nodes/icons/restReward.png" alt=""><div class="title">A Quiet Rest</div><div class="ranks">${figs}</div></div></section>`);
+}
+</script>
+</body>
+</html>

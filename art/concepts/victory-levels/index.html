@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Victory Levels</title>
+<style>
+:root { --ink: #2b2340; --bg: #f6ead0; --card: #fffaf0; --gold: #ffc93c; --gold-deep: #e89a1c; --xp: #f2a93b; --page: #7a5cff; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 18px 16px 48px; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1 { margin: 0 0 6px; font-size: 22px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px; margin-top: 16px; }
+figure { margin: 0; }
+figcaption { margin-top: 10px; font-size: 14px; }
+figcaption b { display: block; font-size: 16px; }
+
+/* A phone screen */
+.phone { position: relative; width: 100%; max-width: 360px; aspect-ratio: 394/780; margin: 0 auto; overflow: hidden;
+  border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
+  background: radial-gradient(ellipse at 50% 22%, #fff3c4 0, #fbe9bd 40%, #f5dfae 100%); display: flex; flex-direction: column; align-items: center; padding: 26px 14px 16px; }
+.title { font: 900 42px/1 "Trebuchet MS", system-ui; color: var(--gold); -webkit-text-stroke: 2px #8a4a12; text-shadow: 0 4px 0 #8a4a12; font-style: italic; margin-top: 10px; }
+.sub { font: 800 10px/1 system-ui; letter-spacing: .14em; text-transform: uppercase; color: #a0702a; margin-top: 6px; }
+.cta { margin-top: auto; width: 86%; padding: 12px; text-align: center; font: 900 15px system-ui; letter-spacing: .1em; color: #fff; background: #f0a63a;
+  border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); -webkit-text-stroke: .6px var(--ink); }
+img.px { image-rendering: pixelated; }
+
+/* Pay chips: XP and Pages */
+.pay { display: flex; gap: 8px; justify-content: center; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 6px; border: 2.5px solid var(--ink); border-radius: 999px; background: #fff; font: 900 13px/1 system-ui; box-shadow: 0 2px 0 var(--ink); }
+.chip i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); background: var(--xp); display: grid; place-items: center; font: 900 8px/1 system-ui; font-style: normal; color: var(--ink); }
+.chip.page i { border-radius: 3px; width: 14px; height: 17px; background: #fffdf5; box-shadow: inset 0 -3px 0 #e6dcc4; }
+.chip.page i::after { content: ""; width: 7px; height: 2px; background: var(--ink); opacity: .5; box-shadow: 0 3px 0 rgba(43,35,64,1), 0 -3px 0 rgba(43,35,64,1); }
+
+/* Level badge struck */
+.lvup { display: inline-flex; align-items: center; gap: 4px; font: 900 12px/1 system-ui; }
+.lvup .from { opacity: .5; }
+.lvup .to { color: #fff; background: var(--gold-deep); border: 2px solid var(--ink); border-radius: 7px; padding: 2px 5px; font-size: 14px; }
+.ribbon { font: 900 10px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #e8553f; border: 2px solid var(--ink); border-radius: 6px; padding: 3px 6px; }
+.bar { height: 7px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; overflow: hidden; }
+.bar b { display: block; height: 100%; background: var(--xp); }
+
+/* A: the risers */
+.a-risers { margin-top: 22px; display: flex; gap: 10px; justify-content: center; }
+.riser { width: 96px; display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative; }
+.riser .stage { width: 96px; height: 96px; border: 3px solid var(--ink); border-radius: 16px; background: radial-gradient(circle at 50% 60%, #fff8d8, #ffd768 70%); display: grid; place-items: center; box-shadow: 0 4px 0 var(--ink), 0 0 0 4px rgba(255,201,60,.35); position: relative; }
+.riser .stage::before { content: ""; position: absolute; inset: -14px; background: repeating-conic-gradient(rgba(255,201,60,.45) 0 10deg, transparent 10deg 30deg); border-radius: 50%; z-index: -1; }
+.riser img { width: 76px; }
+.riser .ribbon { position: absolute; top: -9px; z-index: 2; }
+.riser .name { font: 900 13px system-ui; }
+.a-rest { margin-top: 18px; display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
+.mini { width: 40px; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 800 9px system-ui; opacity: .85; }
+.mini img { width: 34px; }
+.mini.reserve { opacity: .55; }
+.a-pay { margin-top: 18px; }
+.stats-link { margin-top: 12px; font: 800 12px system-ui; padding: 6px 12px; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; box-shadow: 0 2px 0 var(--ink); }
+
+/* B: the grid */
+.b-pay { margin-top: 12px; }
+.b-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 96px); gap: 10px 10px; }
+.tile { position: relative; border: 3px solid var(--ink); border-radius: 13px; background: #fffaf0; box-shadow: 0 3px 0 var(--ink); padding: 6px 6px 7px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tile img { width: 56px; }
+.tile .nm { font: 900 11px system-ui; }
+.tile .lv { font: 900 11px system-ui; opacity: .6; }
+.tile .bar { width: 100%; }
+.tile.up { background: radial-gradient(circle at 50% 35%, #fff6cf, #ffe08a); box-shadow: 0 3px 0 var(--ink), 0 0 0 3px var(--gold); transform: translateY(-3px); }
+.tile.up .ribbon { position: absolute; top: -10px; }
+.b-reserve { margin-top: 14px; display: flex; gap: 8px; align-items: center; font: 800 10px system-ui; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+.b-reserve img { width: 30px; }
+
+/* C: the roll call */
+.c-list { margin-top: 14px; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 8px; padding: 5px 9px 5px 5px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fffaf0; box-shadow: 0 2px 0 var(--ink); }
+.row img { width: 40px; }
+.row .mid { display: flex; flex-direction: column; gap: 3px; }
+.row .nm { font: 900 12px system-ui; }
+.row .gains { display: flex; gap: 4px; flex-wrap: wrap; }
+.row .gains span { font: 900 9px/1 system-ui; padding: 2px 4px; border-radius: 5px; background: #e9f7e4; border: 1.5px solid #4a9a3a; color: #2d6b22; }
+.row.up { background: linear-gradient(90deg, #fff1b8, #fffaf0 70%); box-shadow: 0 2px 0 var(--ink), 0 0 0 2px var(--gold); }
+.row.quiet { padding-top: 3px; padding-bottom: 3px; opacity: .8; }
+.row.quiet img { width: 30px; }
+.row .lvplain { font: 900 12px system-ui; opacity: .55; }
+.c-foot { margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>Victory Levels</h1>
+
+<div class="grid">
+
+<figure>
+  <div class="phone">
+    <div class="title">Victory!</div>
+    <div class="sub">Won in 6 rounds</div>
+    <div class="a-risers">
+      <div class="riser"><span class="ribbon">Level up</span><div class="stage"><img class="px" src="../../heroes/starters/crimson.png" alt=""></div><span class="name">Crimson</span><span class="lvup"><span class="from">7</span>›<span class="to">8</span></span></div>
+      <div class="riser"><span class="ribbon">Level up</span><div class="stage"><img class="px" src="../../heroes/zenith.png" alt=""></div><span class="name">Zenith</span><span class="lvup"><span class="from">8</span>›<span class="to">9</span></span></div>
+      <div class="riser"><span class="ribbon">Level up</span><div class="stage"><img class="px" src="../../heroes/ursa.png" alt=""></div><span class="name">Ursa</span><span class="lvup"><span class="from">7</span>›<span class="to">8</span></span></div>
+    </div>
+    <div class="a-rest">
+      <div class="mini"><img class="px" src="../../heroes/aegis.png" alt=""><div class="bar" style="width:34px"><b style="width:62%"></b></div></div>
+      <div class="mini"><img class="px" src="../../heroes/pincer.png" alt=""><div class="bar" style="width:34px"><b style="width:48%"></b></div></div>
+      <div class="mini"><img class="px" src="../../heroes/cinder.png" alt=""><div class="bar" style="width:34px"><b style="width:71%"></b></div></div>
+      <div class="mini reserve"><img class="px" src="../../heroes/Widow.png" alt=""><div class="bar" style="width:34px"><b style="width:40%"></b></div></div>
+      <div class="mini reserve"><img class="px" src="../../heroes/marrow.png" alt=""><div class="bar" style="width:34px"><b style="width:55%"></b></div></div>
+    </div>
+    <div class="pay a-pay"><span class="chip"><i>XP</i>+360</span><span class="chip page"><i></i>+2</span></div>
+    <span class="stats-link">Stat gains</span>
+    <div class="cta">CONTINUE</div>
+  </div>
+  <figcaption><b>A · The risers</b>Only the heroes who levelled come forward, big, on a burst, with the old level struck to the new. Everyone else shrinks to a strip of small figures with bars. XP and Pages are two chips together.</figcaption>
+</figure>
+
+<figure>
+  <div class="phone">
+    <div class="title">Victory!</div>
+    <div class="sub">Won in 6 rounds</div>
+    <div class="pay b-pay"><span class="chip"><i>XP</i>+360</span><span class="chip page"><i></i>+2</span></div>
+    <div class="b-grid">
+      <div class="tile up"><span class="ribbon">Level up</span><img class="px" src="../../heroes/starters/crimson.png" alt=""><span class="nm">Crimson</span><span class="lvup"><span class="from">7</span>›<span class="to">8</span></span><div class="bar"><b style="width:20%"></b></div></div>
+      <div class="tile"><img class="px" src="../../heroes/aegis.png" alt=""><span class="nm">Aegis</span><span class="lv">Lv 6</span><div class="bar"><b style="width:62%"></b></div></div>
+      <div class="tile up"><span class="ribbon">Level up</span><img class="px" src="../../heroes/zenith.png" alt=""><span class="nm">Zenith</span><span class="lvup"><span class="from">8</span>›<span class="to">9</span></span><div class="bar"><b style="width:12%"></b></div></div>
+      <div class="tile up"><span class="ribbon">Level up</span><img class="px" src="../../heroes/ursa.png" alt=""><span class="nm">Ursa</span><span class="lvup"><span class="from">7</span>›<span class="to">8</span></span><div class="bar"><b style="width:30%"></b></div></div>
+      <div class="tile"><img class="px" src="../../heroes/pincer.png" alt=""><span class="nm">Pincer</span><span class="lv">Lv 7</span><div class="bar"><b style="width:48%"></b></div></div>
+      <div class="tile"><img class="px" src="../../heroes/cinder.png" alt=""><span class="nm">Cinder</span><span class="lv">Lv 7</span><div class="bar"><b style="width:71%"></b></div></div>
+    </div>
+    <div class="b-reserve">Reserve <img class="px" src="../../heroes/Widow.png" alt=""><img class="px" src="../../heroes/marrow.png" alt=""></div>
+    <span class="stats-link">Stat gains</span>
+    <div class="cta">CONTINUE</div>
+  </div>
+  <figcaption><b>B · The six</b>The seated six as cards in their seats, so the layout never changes. A hero who levelled lifts, glows gold and wears the ribbon. The reserve is a quiet line underneath. Pay chips sit right under the title.</figcaption>
+</figure>
+
+<figure>
+  <div class="phone">
+    <div class="title">Victory!</div>
+    <div class="sub">Won in 6 rounds</div>
+    <div class="c-list">
+      <div class="row up"><img class="px" src="../../heroes/starters/crimson.png" alt=""><div class="mid"><span class="nm">Crimson</span><div class="gains"><span>+3 HP</span><span>+2 Atk</span><span>+1 Spd</span></div></div><span class="lvup"><span class="from">7</span>›<span class="to">8</span></span></div>
+      <div class="row up"><img class="px" src="../../heroes/zenith.png" alt=""><div class="mid"><span class="nm">Zenith</span><div class="gains"><span>+3 Int</span><span>+1 Wis</span><span>+2 Mana</span></div></div><span class="lvup"><span class="from">8</span>›<span class="to">9</span></span></div>
+      <div class="row up"><img class="px" src="../../heroes/ursa.png" alt=""><div class="mid"><span class="nm">Ursa</span><div class="gains"><span>+6 HP</span><span>+3 Atk</span><span>+1 Def</span></div></div><span class="lvup"><span class="from">7</span>›<span class="to">8</span></span></div>
+      <div class="row quiet"><img class="px" src="../../heroes/aegis.png" alt=""><div class="mid"><span class="nm">Aegis</span><div class="bar"><b style="width:62%"></b></div></div><span class="lvplain">Lv 6</span></div>
+      <div class="row quiet"><img class="px" src="../../heroes/pincer.png" alt=""><div class="mid"><span class="nm">Pincer</span><div class="bar"><b style="width:48%"></b></div></div><span class="lvplain">Lv 7</span></div>
+      <div class="row quiet"><img class="px" src="../../heroes/cinder.png" alt=""><div class="mid"><span class="nm">Cinder</span><div class="bar"><b style="width:71%"></b></div></div><span class="lvplain">Lv 7</span></div>
+    </div>
+    <div class="pay c-foot"><span class="chip"><i>XP</i>+360</span><span class="chip page"><i></i>+2</span></div>
+    <div class="cta">CONTINUE</div>
+  </div>
+  <figcaption><b>C · The roll call</b>One row a hero, the levelled ones on top in gold, each showing what it rolled right there, so there is no Stat gains tap. The rest are slim rows with their bars. Pay chips sit above Continue. Reserve heroes would join the slim rows.</figcaption>
+</figure>
+
+</div>
+</body>
+</html>

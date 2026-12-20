@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spawn Redraw</title>
+<style>
+  body { margin: 0; padding: 16px; background: #f6efdc; color: #2a2118; font: 15px/1.4 system-ui, sans-serif; }
+  h2 { margin: 24px 0 4px; font-size: 18px; }
+  p { margin: 0 0 10px; max-width: 60em; }
+  .row { display: grid; grid-template-columns: 80px repeat(6, 1fr); gap: 6px; align-items: center; margin-bottom: 8px; }
+  .row.head { font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; text-align: center; }
+  .cell { background: #8fd06a; border: 3px solid #2a2118; border-radius: 14px; display: grid; place-items: center; padding: 6px 0; }
+  .cell img { image-rendering: pixelated; width: 96px; height: 96px; }
+  .cell img.late { width: 128px; height: 128px; }
+  .name { font-weight: 800; font-size: 13px; }
+  .stones { grid-template-columns: 80px repeat(4, 1fr); }
+  .stones .cell { background: #e9dcb8; }
+  .stones .cell img { width: 160px; height: 160px; }
+  .ref .cell { background: #dfe9f5; }
+</style></head><body>
+<h2>Titanspawn</h2>
+<p>A/B keep each spawn's shape and soften it. C/D are the chibi pass the heroes were redrawn with. A and C keep the magenta slit eye (one at Early, two at Mid, a Late's in odd places); B and D give them ordinary cartoon eyes. E is drawn new in the redrawn heroes' style (eye rule kept); its eyes can go either way.</p>
+<div class="row head"><div></div><div>Today</div><div>A · soft + magenta eye</div><div>B · soft + cartoon eyes</div><div>C · chibi + magenta eye</div><div>D · chibi + cartoon eyes</div><div>E · drawn fresh in the heroes' style</div></div>
+<div class="row"><div class="name">Emberling<br><small>Early · Fire</small></div><div class="cell"><img src="emberling-now.png"></div><div class="cell"><img src="emberling-eye.png"></div><div class="cell"><img src="emberling-plain.png"></div><div class="cell"><img src="emberling-chibi-eye.png"></div><div class="cell"><img src="emberling-chibi-plain.png"></div><div class="cell"><img src="emberling-fresh.png"></div></div>
+<div class="row"><div class="name">Rillfin<br><small>Mid · Water</small></div><div class="cell"><img src="rillfin-now.png"></div><div class="cell"><img src="rillfin-eye.png"></div><div class="cell"><img src="rillfin-plain.png"></div><div class="cell"><img src="rillfin-chibi-eye.png"></div><div class="cell"><img src="rillfin-chibi-plain.png"></div><div class="cell"><img src="rillfin-fresh.png"></div></div>
+<div class="row"><div class="name">Monolith<br><small>Late · Stone</small></div><div class="cell"><img class="late" src="monolith-now.png"></div><div class="cell"><img class="late" src="monolith-eye.png"></div><div class="cell"><img class="late" src="monolith-plain.png"></div><div class="cell"><img class="late" src="monolith-chibi-eye.png"></div><div class="cell"><img class="late" src="monolith-chibi-plain.png"></div><div class="cell"><img class="late" src="monolith-fresh.png"></div></div>
+<div class="row"><div class="name">Gloomfang<br><small>Mid · Shadow</small></div><div class="cell"><img src="gloomfang-now.png"></div><div class="cell"><img src="gloomfang-eye.png"></div><div class="cell"><img src="gloomfang-plain.png"></div><div class="cell"><img src="gloomfang-chibi-eye.png"></div><div class="cell"><img src="gloomfang-chibi-plain.png"></div><div class="cell"><img src="gloomfang-fresh.png"></div></div>
+<div class="row ref"><div class="name">Redrawn heroes<br><small>for scale</small></div><div class="cell"><img src="ref-ursa.png"></div><div class="cell"><img src="ref-widow.png"></div><div></div><div></div><div></div></div>
+<h2>First-fight stone</h2>
+<div class="row stones head"><div></div><div>Today</div><div>1 · sleepy menhir</div><div>2 · goofy googly eye</div><div>3 · signpost boulder</div></div>
+<div class="row stones"><div></div><div class="cell"><img src="stone-now.png"></div><div class="cell"><img src="stone-sleepy.png"></div><div class="cell"><img src="stone-goofy.png"></div><div class="cell"><img src="stone-signpost.png"></div></div>
+</body></html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starry Plates</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+h2{font-size:15px;margin:0 0 2px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.stage{position:relative;overflow:hidden;background:radial-gradient(ellipse 90% 70% at 50% 20%,#1b2033,#0b0c14 75%);border-radius:8px;padding:28px 0 24px;display:flex;flex-direction:column;gap:26px}
+.stage::before{content:'';position:absolute;inset:0;background:
+ radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 78% 12%,#fff9,transparent),
+ radial-gradient(1px 1px at 44% 8%,#fff6,transparent),radial-gradient(1px 1px at 90% 58%,#fff7,transparent),
+ radial-gradient(1px 1px at 6% 72%,#fff6,transparent),radial-gradient(1px 1px at 60% 92%,#fff5,transparent);pointer-events:none}
+
+/* The struck-flat plate as shipped. */
+.sock{position:relative;width:calc(100% - 76px);margin:0 auto;--c:#e0a63c;--under:#8a6022;--top:rgba(255,236,194,.55);--ink:#1a1100;filter:drop-shadow(0 4px 0 rgba(0,0,0,.55))}
+.sock.green{--c:#3d9d7d;--under:#20594a;--top:rgba(198,244,224,.45);--ink:#04140e}
+.sock.sm{width:calc(100% - 130px)}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;padding:0 14px;font:900 17px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--ink);background:var(--c);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:inset 0 2px 0 var(--top),inset 0 -5px 0 var(--under);overflow:hidden}
+.sm .btn{min-height:42px;font-size:14px}
+.btn::after{content:'';position:absolute;inset:4px;border:1px solid color-mix(in oklab,var(--c) 45%,rgba(0,0,0,.5));pointer-events:none}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 var(--top),inset 0 -2px 0 var(--under)}
+.lbl{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+.dia{width:6px;height:6px;background:currentColor;opacity:.65;transform:rotate(45deg)}
+.wing{position:absolute;top:50%;width:12px;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--c))}
+.wing.l{right:calc(100% + 6px)}.wing.r{left:calc(100% + 6px);transform:scaleX(-1)}
+.tip{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;background:var(--c);transform:rotate(45deg)}
+.tip.l{right:calc(100% + 17px)}.tip.r{left:calc(100% + 17px)}
+
+/* A four-point star, the sky's own shape. */
+.star{display:block;fill:currentColor}
+@keyframes twinkle{0%,100%{opacity:.45;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.tw{animation:none!important}}
+
+/* 1 — constellation wings */
+.v1 .cwing{position:absolute;top:50%;width:34px;height:30px;margin-top:-15px;color:var(--c);overflow:visible;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 70%,transparent))}
+.v1 .cwing.l{right:calc(100% + 2px)}
+.v1 .cwing.r{left:calc(100% + 2px);transform:scaleX(-1)}
+.v1 .cwing line{stroke:var(--c);stroke-width:1.2;opacity:.8}
+.v1 .cwing .tw{transform-box:fill-box;transform-origin:center;animation:twinkle 2.6s ease-in-out infinite}
+.v1 .cwing.r .tw{animation-delay:1.3s}
+
+
+/* 2 — stars at the cut corners, the label's diamonds turned to stars */
+.v2 .corner{position:absolute;z-index:2;width:16px;height:16px;color:#fff6dc;filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 2px #fff)}
+.v2 .corner.tl{left:-2px;top:-2px}
+.v2 .corner.br{right:-2px;bottom:-2px}
+.v2 .corner svg{width:100%;height:100%;fill:currentColor;transform-box:fill-box;transform-origin:center;animation:twinkle 3s ease-in-out infinite}
+.v2 .corner.br svg{animation-delay:1.5s}
+.lstar{flex:none;width:11px;height:11px;opacity:.75}
+
+/* 3 — the lip is the night sky */
+.v3 .btn{box-shadow:inset 0 2px 0 var(--top)}
+.v3 .night{position:absolute;left:0;right:0;bottom:0;height:7px;background:#11162a;box-shadow:inset 0 1px 0 rgba(0,0,0,.6)}
+.v3 .night i{position:absolute;top:3px;width:1px;height:1px;background:#fff;box-shadow:0 0 2px #fff}
+.v3 .night i:nth-child(2n){top:2px;opacity:.7}
+.v3 .night i:nth-child(3n){top:4px;opacity:.5}
+.v3 .night i.tw{width:3px;height:3px;top:2px;background:none;box-shadow:none}
+.v3 .night i.tw::before,.v3 .night i.tw::after{content:'';position:absolute;background:#fff}
+.v3 .night i.tw::before{left:1px;top:0;width:1px;height:3px}
+.v3 .night i.tw::after{left:0;top:1px;width:3px;height:1px}
+.v3 .night i.tw{animation:twinkle 2.4s ease-in-out infinite}
+
+/* 4 — a constellation engraved at each end of the face */
+.v4 .etch{position:absolute;top:50%;width:46px;height:30px;margin-top:-17px;color:var(--under);opacity:.8}
+.v4 .etch.l{left:16px}
+.v4 .etch.r{right:16px;transform:scaleX(-1)}
+.v4 .etch line{stroke:currentColor;stroke-width:1.2}
+.v4 .sm .etch{width:34px;height:22px;margin-top:-13px}
+
+/* 5 — wings and corners together */
+</style>
+</head>
+<body>
+<main>
+<h1>Starry plates</h1>
+<p class="sub">The struck-flat plate with stars added, five ways. The words always sit on plain flat colour, as your rule says; every star sits round the edges, in the wings or in the lip. Each option shows gold, green (Continue Run) and the small fight size.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="s4" viewBox="-5 -5 10 10"><path d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="grid" id="grid"></div>
+
+<template id="t-wingsvg">
+  <svg class="cwing" viewBox="0 0 34 30"><line x1="34" y1="15" x2="23" y2="7"/><line x1="23" y1="7" x2="14" y2="20"/><line x1="14" y1="20" x2="6" y2="12"/><use href="#s4" x="19" y="3" width="8" height="8" class="star"/><use href="#s4" x="11" y="17" width="6" height="6" class="star"/><use href="#s4" x="0" y="6" width="12" height="12" class="star tw"/></svg>
+</template>
+<template id="t-etch">
+  <svg class="etch" viewBox="0 0 46 30"><line x1="4" y1="22" x2="18" y2="8"/><line x1="18" y1="8" x2="30" y2="18"/><line x1="30" y1="18" x2="43" y2="6"/>
+    <use href="#s4" x="0" y="18" width="8" height="8" class="star"/><use href="#s4" x="14" y="4" width="8" height="8" class="star"/><use href="#s4" x="27" y="15" width="6" height="6" class="star"/><use href="#s4" x="39" y="2" width="8" height="8" class="star"/></svg>
+</template>
+
+<script>
+const OPTIONS = [
+  { cls: 'v0', title: 'Now', note: 'Struck flat, as shipped. Diamond wings, diamonds in the label.', wings: 'dia', corners: false, lstar: false, night: false, etch: false },
+  { cls: 'v1', title: '1 · Constellation wings', note: 'The wings become a short constellation: three stars joined by thin lines, the outer one twinkling. The face is untouched.', wings: 'const', corners: false, lstar: false, night: false, etch: false },
+  { cls: 'v2', title: '2 · Stars at the cut corners', note: 'A twinkling star sits on each cut corner, and the label diamonds become four-point stars.', wings: 'dia', corners: true, lstar: true, night: false, etch: false },
+  { cls: 'v3', title: '3 · Night-sky lip', note: 'The dark strip along the bottom becomes a sliver of night sky with pinpoint stars, as if the plate stands on the sky.', wings: 'dia', corners: false, lstar: false, night: true, etch: false },
+  { cls: 'v4', title: '4 · Engraved constellations', note: 'A small constellation is cut into the metal at each end, in the lip\'s colour, clear of the words.', wings: 'dia', corners: false, lstar: true, night: false, etch: true },
+  { cls: 'v1 v2', title: '5 · Wings + corners', note: 'Options 1 and 2 together: constellation wings, corner stars, star-shaped label marks.', wings: 'const', corners: true, lstar: true, night: false, etch: false },
+];
+const BUTTONS = [['', 'Seal the Pact'], ['green', 'Continue Run'], ['sm', 'Confirm']];
+const wingSvg = document.getElementById('t-wingsvg').innerHTML;
+const etchSvg = document.getElementById('t-etch').innerHTML;
+const mark = (o) => o.lstar ? '<svg class="lstar star" viewBox="-5 -5 10 10"><use href="#s4" x="-5" y="-5" width="10" height="10"/></svg>' : '<span class="dia"></span>';
+function plate(o, [mod, label]) {
+  let wings = o.wings === 'const'
+    ? wingSvg.replace('class="cwing"', 'class="cwing l"') + wingSvg.replace('class="cwing"', 'class="cwing r"')
+    : '<span class="wing l"></span><span class="wing r"></span><span class="tip l"></span><span class="tip r"></span>';
+  const corners = o.corners ? ['tl', 'br'].map((c) => `<span class="corner ${c}"><svg viewBox="-5 -5 10 10"><use href="#s4" x="-5" y="-5" width="10" height="10"/></svg></span>`).join('') : '';
+  const night = o.night ? `<span class="night">${[6,13,21,30,38,47,55,63,71,80,88,94].map((x,i)=>`<i class="${i%4===1?'tw':''}" style="left:${x}%;animation-delay:${i*0.4}s"></i>`).join('')}</span>` : '';
+  const etch = o.etch ? etchSvg.replace('class="etch"', 'class="etch l"') + etchSvg.replace('class="etch"', 'class="etch r"') : '';
+  return `<div class="sock ${mod}">${wings}${corners}<button class="btn">${etch}${night}<span class="lbl">${mark(o)}<span>${label}</span>${mark(o)}</span></button></div>`;
+}
+document.getElementById('grid').innerHTML = OPTIONS.map((o) =>
+  `<section class="${o.cls}"><h2>${o.title}</h2><p>${o.note}</p><div class="stage">${BUTTONS.map((b) => plate(o, b)).join('')}</div></section>`
+).join('');
+</script>
+</main>
+</body>
+</html>

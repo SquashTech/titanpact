@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sprite fixes round 3</title>
+<style>
+  body { background: #e9e2cf; font: 13px system-ui; margin: 8px; color: #332; }
+  section { border-bottom: 1px solid #cbbf9f; padding: 6px 0 10px; }
+  h2 { font-size: 15px; margin: 4px 0; }
+  .note { color: #665; margin-bottom: 4px; }
+  .set { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .set b { width: 44px; }
+  img { width: 144px; height: 144px; image-rendering: pixelated; background: #cfc6ad; }
+  img.kept { opacity: .35; }
+</style>
+<script src="batch8.js"></script>
+<script src="batch9.js"></script>
+<div id="out"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const only = q.get('hero');
+  const frames = ['idle', 'attack', 'damaged'];
+  const now = (stem, f) => `../../heroes/${stem}${f === 'idle' ? '' : f}.png`;
+  const list = (window.FIXES || []).filter(h => !only || h.name.toLowerCase() === only.toLowerCase());
+  document.getElementById('out').innerHTML = list.map(h => `
+    <section><h2>${h.name}</h2><div class="note">${h.note}</div>
+      <div class="set"><b>now</b>${frames.map(f => `<img src="${now(h.stem, f)}">`).join('')}</div>
+      ${h.sets.map(s => `<div class="set"><b>${s.label}</b>${frames.map(f =>
+        s[f] ? `<img src="${s[f]}">` : `<img class="kept" src="${now(h.stem, f)}">`).join('')}</div>`).join('')}
+    </section>`).join('');
+</script>

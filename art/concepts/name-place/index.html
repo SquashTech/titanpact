@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the Name Goes</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2;--hp-high:#4caf6a;--hp-mid:#d9a441;--hp-low:#d9534f;--mana:#4a90d9;--titan:#c4307e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1360px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--mute);margin:0 0 14px;max-width:860px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+section p{margin:0 0 6px;color:var(--mute);font-size:13px}
+.cost{font-size:12px;color:var(--mute);margin:0 0 10px;font-weight:600}
+
+.wrap{width:100%;aspect-ratio:394/430;overflow:hidden;border-radius:10px;position:relative}
+.field{position:absolute;left:0;top:0;width:394px;height:430px;transform-origin:0 0;font-family:system-ui,sans-serif;background:url('../../locations/battle/moltenFoundry.png') center 70%/394px auto no-repeat,#10131c;image-rendering:pixelated;overflow:hidden}
+.field::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,14,.55),rgba(8,9,14,.12) 30%,rgba(8,9,14,.1) 70%,rgba(8,9,14,.6));pointer-events:none}
+.row{position:absolute;left:0;right:0;display:flex;z-index:2}
+.row.enemy{top:8px;height:200px}
+.row.ally{top:214px;height:200px}
+.col{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.ally .col{justify-content:flex-start}
+.figure{position:relative;display:flex;justify-content:center;align-items:flex-end;height:104px}
+.fig{width:96px;height:96px;position:relative;z-index:2;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));margin-bottom:6px}
+.fig.big{width:136px;height:136px;margin:0 -20px 4px}
+.plat{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:var(--pw,104px);height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(var(--t),.5),rgba(var(--t),.14) 52%,transparent 72%)}
+
+.nb{position:relative;width:146px;height:19px;margin-top:4px}
+.bar{position:absolute;left:0;right:0;top:0;height:15px;border-radius:2px;background:rgba(10,11,16,.85);box-shadow:inset 0 1px 3px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.55);overflow:hidden}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.05) 52%,rgba(0,0,0,.18));box-shadow:inset -2px 0 0 rgba(255,255,255,.45)}
+.fill.high{background-color:var(--hp-high)}.fill.mid{background-color:var(--hp-mid)}.fill.low{background-color:var(--hp-low)}
+.boss .bar .fill{background-color:var(--titan)}
+.bar::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(0,0,0,.45) calc(25% - 1px) 25%)}
+.mpt{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:rgba(10,11,16,.85);overflow:hidden}
+.mpt i{position:absolute;left:0;top:0;bottom:0;background:var(--mana)}
+.hp{position:absolute;left:0;top:0;height:15px;z-index:2;display:flex;align-items:center;padding:0 6px;font:800 12px/1 sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;font-variant-numeric:tabular-nums}
+.gem{position:absolute;right:-12px;top:calc(100% - 1.5px);transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;z-index:3}
+.gem svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(74,144,217,.45))}
+.gem b{position:relative;z-index:1;font:800 11px/1 sans-serif;color:#e2f2ff;font-variant-numeric:tabular-nums}
+
+.name{display:flex;align-items:baseline;gap:4px;font:700 11px/13px sans-serif;color:#f3ecda;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
+.name .lv{font-size:8px;color:#c9bfa8}
+.boss .name{color:#f0d79a}
+.sts{height:20px;margin-top:4px;display:flex;gap:3px;align-items:center}
+.st{height:17px;padding:0 6px;border-radius:999px;font:700 9px/17px sans-serif;background:rgba(12,13,20,.85);box-shadow:inset 0 0 0 1px var(--c);color:var(--c)}
+
+/* A · its own row over the bar */
+.v-row .name{width:146px;height:13px;margin-top:3px;padding:0 2px}
+.v-row .nb{margin-top:1px}
+
+/* B · a tab on the bar's shoulder */
+.v-tab .name{position:relative;z-index:3;align-self:center;width:146px;margin-top:2px;margin-bottom:-6px;padding:0 4px}
+.v-tab .name span.t{display:inline-flex;align-items:baseline;gap:4px;padding:2px 7px 3px;border-radius:4px 4px 0 0;background:rgba(10,11,16,.85);box-shadow:0 -1px 0 rgba(255,255,255,.06)}
+.v-tab .nb{margin-top:0}
+.v-tab .hp{left:auto;right:0;padding-right:16px}
+
+/* C · laid on the ground at the feet */
+.v-ground .name{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:4}
+.v-ground .figure{width:180px}
+
+/* D · over the head */
+.v-head .name{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:4}
+.v-head .figure{width:180px}
+.v-head .big ~ .name,.v-head .name.tall{top:-46px}
+</style>
+</head>
+<body>
+<main>
+<h1>Where the name goes</h1>
+<p class="sub">Every option is your combination: level and name come out of the bar, HP's number leads the bar on the left, and the gem keeps the right end of the blue line. The Act 3 Dragon is here because it is the tallest thing on the field. What changes is where the level and name go, and what that costs.</p>
+<div class="grid" id="grid"></div>
+</main>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="gemcut">
+      <path d="M12 1.3 22.3 7v10L12 22.7 1.7 17V7Z" fill="none" stroke="#0a0d13" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M1.7 7 12 1.3 22.3 7 12 12Z" fill="#2a6ea3"/>
+      <path d="M1.7 7 12 12v10.7L1.7 17Z" fill="#163a5c"/>
+      <path d="M22.3 7 12 12v10.7L22.3 17Z" fill="#0c223a"/>
+      <path d="M12 1.3 22.3 7v10L12 22.7 1.7 17V7Z" fill="none" stroke="#7ccdf7" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M4.4 7.7 10.3 4.4" stroke="#d5efff" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
+    </g>
+  </defs>
+</svg>
+<script>
+const ART = '../../heroes/';
+const V = [
+  ['v-row', 'A · Its own row over the bar', 'Level and name sit on a line of their own between the figure and the bar. Clean and plain.', '+14px under every figure'],
+  ['v-tab', 'B · A tab on the bar', 'The name rides in a small tab cut into the bar’s top edge, like a file folder, so half of it shares the bar’s height. HP’s number moves to the right to clear the tab.', '+7px under every figure'],
+  ['v-ground', 'C · On the ground at the feet', 'The name lies on the platform the figure stands on, in the space the shadow already takes. Nothing grows, but the name crosses every figure’s feet and the Dragon’s tail.', '+0px'],
+  ['v-head', 'D · Over the head', 'The name floats over the figure, the MMO way. Nothing grows under it, but the tall Dragon pushes its name into the top of the screen, and a near-side name lands right under the far side’s statuses.', '+0px under, a band over every head'],
+];
+const FIG = {
+  dragon: { n: 'Dragon', lv: 20, src: 'guardians/dragon.png', big: true, boss: true, t: '226,104,60', hp: [420, 420], mp: [150, 150] },
+  kindle: { n: 'Kindlehide', lv: 17, src: 'titanspawn/kindlehide.png', t: '226,104,60', hp: [96, 150], mp: [40, 60], sts: [['Burn', '#ff9d5c']] },
+  crag: { n: 'Crag', lv: 20, src: 'starters/Crag.png', t: '168,148,104', hp: [180, 240], mp: [45, 50], sts: [['DEF ▲', '#ef9f27']] },
+  rip: { n: 'Riptide', lv: 20, src: 'starters/riptide.png', t: '74,144,217', hp: [120, 210], mp: [20, 65] },
+};
+const tier = (f) => (f > 0.5 ? 'high' : f > 0.2 ? 'mid' : 'low');
+const gem = (n) => `<span class="gem"><svg viewBox="0 0 24 24"><use href="#gemcut"/></svg><b>${n}</b></span>`;
+
+function col(id, v) {
+  const f = FIG[id], hf = f.hp[0] / f.hp[1], mf = f.mp[0] / f.mp[1];
+  const nameInner = `<span class="lv">Lv ${f.lv}</span><span>${f.n}</span>`;
+  const name = v === 'v-tab' ? `<div class="name"><span class="t">${nameInner}</span></div>` : `<div class="name${f.big ? ' tall' : ''}">${nameInner}</div>`;
+  const nb = `<div class="nb"><div class="bar"><div class="fill ${tier(hf)}" style="width:${hf * 100}%"></div></div><div class="hp">${f.hp[0]}</div><div class="mpt"><i style="width:${mf * 100}%"></i></div>${gem(f.mp[0])}</div>`;
+  const sts = `<div class="sts">${(f.sts || []).map(([t, c]) => `<span class="st" style="--c:${c}">${t}</span>`).join('')}</div>`;
+  const inFigure = v === 'v-ground' || v === 'v-head';
+  const figure = `<div class="figure"><span class="plat" style="--t:${f.t};--pw:${f.big ? 136 : 104}px"></span><img class="fig${f.big ? ' big' : ''}" src="${ART + f.src}" alt="">${inFigure ? name : ''}</div>`;
+  return `<div class="col${f.boss ? ' boss' : ''}">${figure}${inFigure ? '' : name}${nb}${sts}</div>`;
+}
+const g = document.getElementById('grid');
+for (const [cls, title, note, cost] of V) {
+  const s = document.createElement('section');
+  s.innerHTML = `<h2>${title}</h2><p>${note}</p><div class="cost">${cost}</div><div class="wrap"><div class="field ${cls}">
+    <div class="row enemy">${col('dragon', cls)}${col('kindle', cls)}</div>
+    <div class="row ally">${col('crag', cls)}${col('rip', cls)}</div>
+  </div></div>`;
+  g.appendChild(s);
+}
+const fit = () => document.querySelectorAll('.wrap').forEach((w) => { w.firstElementChild.style.transform = `scale(${w.clientWidth / 394})`; });
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ground Gauge Scenes</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2;--hp-high:#4caf6a;--hp-mid:#d9a441;--hp-low:#d9534f;--mana:#4a90d9;--mana-over:#7fd4ff;--titan:#c4307e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1360px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--mute);margin:0 0 12px;max-width:820px}
+.toggle{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.toggle button{font:600 13px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.notes{margin-top:22px;max-width:860px}
+.notes li{margin-bottom:6px}
+
+/* One phone at the fight's real size (394 wide), scaled to the card. */
+.wrap{width:100%;aspect-ratio:394/720;overflow:hidden;border-radius:10px;position:relative}
+.phone{position:absolute;left:0;top:0;width:394px;height:720px;transform-origin:0 0;font-family:system-ui,sans-serif;background:#0b0c14;image-rendering:pixelated;overflow:hidden}
+.field{position:absolute;left:0;top:0;width:394px;height:470px;background:var(--place) center 70%/394px auto no-repeat,#10131c}
+.field::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,14,.55),rgba(8,9,14,.15) 30%,rgba(8,9,14,.1) 70%,rgba(8,9,14,.6));pointer-events:none}
+.track{position:absolute;top:6px;left:0;right:0;height:26px;display:flex;justify-content:center;gap:5px;z-index:4}
+.track i{width:24px;height:24px;border-radius:6px;background:#1b2030 center/22px no-repeat;box-shadow:inset 0 0 0 1px #4a5170;image-rendering:pixelated}
+.track i.foe{box-shadow:inset 0 0 0 1px #a8454a}
+.track i.now{box-shadow:inset 0 0 0 2px #e8c76a}
+.seam{position:absolute;left:0;right:0;top:214px;height:1px;z-index:1;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
+.seam::after{content:'VS';position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:800 9px/1 sans-serif;letter-spacing:.2em;color:rgba(255,255,255,.28)}
+.row{position:absolute;left:0;right:0;display:flex;z-index:2}
+.row.enemy{top:36px;height:176px}
+.row.ally{top:222px;height:240px}
+.col{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.ally .col{justify-content:flex-start;padding-top:22px}
+.figure{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.fig{width:96px;height:96px;position:relative;z-index:2;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7))}
+.enemy .fig{filter:drop-shadow(0 3px 5px rgba(0,0,0,.7)) brightness(.93) saturate(.9)}
+.fig.big{width:128px;height:128px;margin:0 -16px}
+.fig.titan{width:112px;height:112px;margin:0 -8px;filter:drop-shadow(0 0 1px rgba(196,48,126,.9)) drop-shadow(0 0 8px rgba(196,48,126,.35)) drop-shadow(0 3px 5px rgba(0,0,0,.7))}
+.ko .fig{filter:grayscale(1) brightness(.55);opacity:.55;transform:translateY(6px) rotate(-8deg)}
+
+/* The gauge: an ellipse at the feet. HP outside, MP inside, Shield a pale halo beyond HP. */
+.gauge{position:relative;z-index:1;margin-top:-24px;display:flex;justify-content:center}
+.gauge svg{overflow:visible;display:block}
+.gauge .shade{fill:rgba(0,0,0,.5)}
+.gauge .trk{fill:none;stroke:rgba(255,255,255,.13)}
+.gauge .hp{fill:none;stroke-linecap:round}
+.gauge .hp.high{stroke:var(--hp-high)}
+.gauge .hp.mid{stroke:var(--hp-mid)}
+.gauge .hp.low{stroke:var(--hp-low);animation:low 1s ease-in-out infinite}
+.gauge .mp{fill:none;stroke:var(--mana);stroke-linecap:round}
+.gauge .over{fill:none;stroke:var(--mana-over);stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(127,212,255,.9));animation:over 1.6s ease-in-out infinite}
+.gauge .shield{fill:none;stroke:#f3e6b8;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(243,230,184,.8))}
+.gauge .cut{fill:none;stroke:#fff;stroke-linecap:butt;animation:cut .7s steps(2,end) infinite}
+.gauge .aim{fill:none;stroke:#e8c76a;stroke-width:1.5;stroke-dasharray:3 4;animation:spin 6s linear infinite}
+.boss .gauge .hp{stroke:var(--titan)}
+.boss .gauge .hp.mid{stroke:#a72c5a}
+.boss .gauge .hp.low{stroke:#8a1e2c}
+.boss .gauge .rim{fill:none;stroke:#d9a947;stroke-width:1}
+.boss .gauge .gem{fill:#e8bd5c;stroke:#3a2a0c;stroke-width:1}
+@keyframes low{50%{opacity:.45}}
+@keyframes over{50%{opacity:.55}}
+@keyframes cut{50%{opacity:.25}}
+@keyframes spin{to{stroke-dashoffset:-28}}
+
+.sm{display:inline-flex;align-items:center;gap:1px;height:12px;font:700 9px/1 sans-serif;padding:0 3px;border-radius:5px;background:rgba(13,14,18,.8);border:1px solid transparent}
+.sm.up{color:#ef9f27}.sm.dn{color:#85b7eb}.sm.held{border-color:currentColor}
+.sm b{font-size:7px;margin:0 1px}
+.sm i{width:3px;height:8px;background:currentColor;margin-left:1px}
+
+/* The tag under the ring: level, name, type marks, HP; MP in its own colour. */
+.tag{position:relative;z-index:3;margin-top:3px;display:flex;align-items:center;gap:4px;white-space:nowrap;font:700 11px/14px sans-serif;color:#f3ecda;text-shadow:0 1px 2px #000}
+.lv{font:800 8px/12px sans-serif;min-width:12px;padding:0 2px;text-align:center;border-radius:3px;background:rgba(12,13,20,.85);color:#c8c2b2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);text-shadow:none}
+.ty{width:9px;height:9px;border-radius:50%;background:var(--t);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.num{font-weight:800}
+.num.high{color:#8fe39f}.num.mid{color:#f0c46a}.num.low{color:#ff8a80}
+.boss .num{color:#ff8cc4}
+.mpn{font-size:9px;color:#8cbcf0;font-weight:700}
+.mpn.over{color:var(--mana-over)}
+.boss .tag .name{color:#f0d79a}
+.ko .tag{color:#8a8578}
+.ko .tag .num{color:#8a8578}
+
+/* Statuses under the tag. */
+.sts{display:flex;gap:3px;margin-top:3px;min-height:14px;position:relative;z-index:3}
+.st{display:inline-flex;align-items:center;gap:2px;height:14px;padding:0 4px 0 2px;border-radius:999px;background:rgba(12,13,20,.85);box-shadow:0 1px 2px rgba(0,0,0,.5),inset 0 0 0 1px var(--c);font:700 8px/1 sans-serif;color:var(--c)}
+.st img{width:10px;height:10px;image-rendering:pixelated}
+.st .pip{width:3px;height:6px;border-radius:1px;background:var(--c)}
+.st .pip.off{opacity:.25}
+
+/* Targeting chips sit on the ring's front edge. */
+.chip{font:800 10px/1 sans-serif;padding:2px 5px;white-space:nowrap;border-radius:4px;background:#14161f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 1px 3px #000}
+.chip.dmg{color:#ffb4a8}.chip.sup{color:var(--hp-high)}.chip.res{color:var(--hp-low)}.chip.ko{color:#fff;background:#a8343a}
+.popup{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:5;font:900 20px/1 sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.8)}
+.popup.heal{color:#9ff0b0}.popup.burn{color:#ff9d5c;font-size:15px;top:12px}
+.aimmark{position:absolute;top:-20px;left:50%;transform:translateX(-50%);display:flex;gap:3px;z-index:5}
+.aimmark span{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(150,70,72,.95),rgba(64,20,24,.95)) center;box-shadow:inset 0 0 0 1.5px #d9534f,0 2px 3px rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center}
+.aimmark img{width:22px;height:22px;image-rendering:pixelated}
+.ward{position:absolute;top:8px;right:6px;z-index:4;font:800 9px/1 sans-serif;color:#f0d79a;background:rgba(40,12,30,.85);padding:2px 5px;border-radius:999px;box-shadow:inset 0 0 0 1px #d9a947}
+.target .fig{filter:drop-shadow(0 0 1px #e8c76a) drop-shadow(0 0 6px rgba(232,199,106,.5)) drop-shadow(0 3px 5px rgba(0,0,0,.7))}
+.dim{opacity:.45}
+
+/* The console, as shipped: the Sky's night. */
+.console{position:absolute;left:0;right:0;top:470px;bottom:0;padding:22px 10px 10px;background:radial-gradient(circle at 12% 30%,#fff 0 .7px,transparent 1.3px),radial-gradient(circle at 78% 18%,#cfe0ff 0 .7px,transparent 1.3px),radial-gradient(circle at 54% 80%,#fff 0 .6px,transparent 1.2px),radial-gradient(circle at 92% 66%,#ffd86a 0 .7px,transparent 1.3px),radial-gradient(circle at 30% 88%,#c9a2ff 0 .7px,transparent 1.3px),radial-gradient(ellipse 90% 70% at 50% 0,#1d2338,#0b0c14 75%)}
+.console::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(243,236,218,.55),transparent)}
+.who{position:absolute;top:4px;left:12px;font:700 11px/14px sans-serif;color:#f3ecda;display:flex;gap:6px;align-items:center}
+.who img{width:16px;height:16px}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.move{height:50px;display:flex;flex-direction:column;justify-content:center;padding:0 10px;color:#f3ecda;font:700 12px/1.2 sans-serif;border-image:url('../../ui/slot.png') 4 / 8px round;background:linear-gradient(90deg,rgba(var(--t),.3),rgba(var(--t),.05) 45%,transparent 75%);background-clip:padding-box}
+.move small{font-weight:600;color:#b9b0a0;font-size:10px}
+.move.lit{border-image-source:url('../../ui/slot-lit.png')}
+.move.off{opacity:.4}
+.keys{display:flex;justify-content:center;gap:22px;padding-top:12px}
+.keys span{width:38px;height:38px;background:url('../../ui/medallion.png') center/contain no-repeat}
+.hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:600 11px/1 sans-serif;color:#b9b0a0}
+</style>
+</head>
+<body>
+<main>
+<h1>The ground gauge in real fights</h1>
+<p class="sub">HP and MP drawn round the shadow at each figure's feet, the name and numbers under it, statuses and stat stages under that. Each phone is the fight at its real size, over the night console. Switch the ring's shape here; every scene redraws.</p>
+<div class="toggle" id="toggle">
+  <button data-shape="crescent" aria-pressed="true">Front crescent: empties like a bar</button>
+  <button data-shape="ring" aria-pressed="false">Full ring: empties from the front</button>
+</div>
+<div class="grid" id="grid"></div>
+
+<div class="notes">
+<h2>What each piece became</h2>
+<ul>
+<li><b>HP</b> is the outer ring, <b>MP</b> the inner. The numbers stay in the tag, so a few points of damage are still read exactly.</li>
+<li><b>Shield</b> is a pale halo outside HP, as long as the pool against max HP. A hit eats the halo before the ring.</li>
+<li><b>Overflow mana</b> laps the inner ring a second time in bright blue.</li>
+<li><b>Stat stages</b> join the status row, after the statuses, in place of the card's top corners, which a big figure covered. At the ring's ends they collided with a boss's wide ring next door.</li>
+<li><b>Targeting</b>: a gold dashed ring turns around each target. The slice a move would take flickers white on the ring, and the forecast chips take the head of the status row.</li>
+<li><b>A Guardian or the Titan's own</b> gets a wider ellipse in the Titan's colour with a gilt rim and two gems. No MP ring, as today.</li>
+</ul>
+</div>
+</main>
+<script>
+const ART = '../../heroes/';
+const T = { Fire:'#e2683c', Water:'#4a90d9', Frost:'#7fd6e0', Storm:'#b48cf5', Stone:'#a89468', Nature:'#6bbf59', Light:'#e8d16a', Shadow:'#6a637a', Arcane:'#c356d0', Mind:'#e05fa0', Spirit:'#5fcfc0', Iron:'#9aa3ad', Mech:'#d97a3c', Beast:'#b5772f', Ancient:'#8a9c5e' };
+const ST = { burn:['Burn','#ff9d5c'], bleed:['Bleed','#e0525a'], poison:['Poison','#9ad35a'], renew:['Renew','#7fe0a0'], freeze:['Freeze','#9fe4ff'], daze:['Daze','#f0d070'], haunt:['Haunt','#b59cf0'], conduct:['Conduct','#c8a4ff'], stealth:['Stealth','#9aa3ad'] };
+let shape = 'crescent';
+
+const tier = (f) => (f > 0.5 ? 'high' : f > 0.25 ? 'mid' : 'low');
+
+// An ellipse as a path that starts at the front (nearest the viewer) and runs clockwise.
+const ell = (rx, ry) => `M 0 ${ry} A ${rx} ${ry} 0 1 1 0 ${-ry} A ${rx} ${ry} 0 1 1 0 ${ry}`;
+// The front half, left end to right end through the front.
+const arc = (rx, ry) => `M ${-rx} 0 A ${rx} ${ry} 0 0 0 ${rx} 0`;
+
+// A fraction drawn on the shape. Ring: centred at the back, so the gap opens at the front. Crescent: from the left.
+function seg(rx, ry, f, cls, w, from = 0) {
+  f = Math.max(0, Math.min(1, f));
+  if (shape === 'ring') {
+    const d = ell(rx, ry);
+    const lead = from ? from * 100 : (1 - f) * 50;
+    return `<path class="${cls}" d="${d}" pathLength="100" stroke-width="${w}" stroke-dasharray="0 ${lead} ${f * 100} 200"/>`;
+  }
+  return `<path class="${cls}" d="${arc(rx, ry)}" pathLength="100" stroke-width="${w}" stroke-dasharray="0 ${from * 100} ${f * 100} 200"/>`;
+}
+const track = (rx, ry, w) => `<path class="trk" d="${shape === 'ring' ? ell(rx, ry) : arc(rx, ry)}" stroke-width="${w}"/>`;
+
+function gauge(h, i) {
+  const boss = h.boss;
+  const rx = boss ? 80 : h.big ? 66 : 56, ry = boss ? 17 : h.big ? 14 : 12;
+  const W = rx * 2 + 24, H = ry * 2 + 14;
+  const hpF = h.ko ? 0 : h.hp / h.max;
+  let s = `<svg width="${W}" height="${H}" viewBox="${-W / 2} ${-H / 2} ${W} ${H}">`;
+  s += `<ellipse class="shade" rx="${rx}" ry="${ry}"/>`;
+  if (h.target) s += `<ellipse class="aim" rx="${rx + 7}" ry="${ry + 5}"/>`;
+  if (boss) s += `<ellipse class="rim" rx="${rx + 3.5}" ry="${ry + 3.5}"/><ellipse class="rim" rx="${rx - 3.5}" ry="${ry - 3.5}"/>`;
+  s += track(rx, ry, 4);
+  if (!h.ko) s += seg(rx, ry, hpF, `hp ${tier(hpF)}`, 4);
+  if (h.cut && !h.ko) {
+    // The slice a move would take: the leading part of what is left.
+    const c = Math.min(h.cut, h.hp) / h.max;
+    if (shape === 'ring') {
+      s += seg(rx, ry, c / 2, 'cut', 4.5, (1 - hpF) / 2);
+      s += seg(rx, ry, c / 2, 'cut', 4.5, (1 + hpF) / 2 - c / 2);
+    } else s += seg(rx, ry, c, 'cut', 4.5, hpF - c);
+  }
+  if (h.shield && !h.ko) s += seg(rx + 5, ry + 4, h.shield / h.max, 'shield', 2);
+  if (!boss) {
+    const mrx = rx - 9, mry = ry - 5;
+    s += track(mrx, mry, 2.5);
+    if (!h.ko) {
+      s += seg(mrx, mry, Math.min(1, h.mp / h.mpMax), 'mp', 2.5);
+      if (h.mp > h.mpMax) s += seg(mrx, mry, Math.min(1, (h.mp - h.mpMax) / h.mpMax), 'over', 2.5);
+    }
+  }
+  if (boss) s += `<rect class="gem" x="-3" y="-3" width="6" height="6" transform="translate(${-rx - 4} 0) rotate(45)"/><rect class="gem" x="-3" y="-3" width="6" height="6" transform="translate(${rx + 4} 0) rotate(45)"/>`;
+  s += '</svg>';
+  const stages = (h.stages || []).map((x) => `<span class="sm ${x.n > 0 ? 'up' : 'dn'}${Math.abs(x.n) === 5 ? ' held' : ''}">${x.stat}<b>${x.n > 0 ? '▲' : '▼'}</b>${'<i></i>'.repeat(Math.abs(x.n))}</span>`).join('');
+  return [`<div class="gauge">${s}</div>`, stages];
+}
+
+function col(h, i) {
+  const [ring, stages] = gauge(h, i);
+  if (!h) return '<div class="col"></div>';
+  const f = h.ko ? 0 : h.hp / h.max;
+  const sts = (h.sts || []).map(([id, pips]) => {
+    const [name, c] = ST[id];
+    const p = pips === undefined ? '' : [0, 1, 2].map((i) => `<span class="pip${i < pips ? '' : ' off'}"></span>`).join('');
+    return `<span class="st" style="--c:${c}" title="${name}"><img src="../../icons/status/${id}.png" alt="">${p}</span>`;
+  }).join('');
+  const aim = h.aimedBy ? `<div class="aimmark">${h.aimedBy.map((s) => `<span><img src="${ART + s}" alt=""></span>`).join('')}</div>` : '';
+  const pop = h.popup ? `<div class="popup ${h.popup[0]}">${h.popup[1]}</div>` : '';
+  const cls = ['col', h.boss && 'boss', h.ko && 'ko', h.target && 'target', h.dim && 'dim'].filter(Boolean).join(' ');
+  const figCls = ['fig', h.big && 'big', h.titan && 'titan'].filter(Boolean).join(' ');
+  return `<div class="${cls}">
+    ${h.ward ? '<span class="ward">Warded</span>' : ''}
+    <div class="figure">${aim}${pop}<img class="${figCls}" src="${ART + h.src}" alt=""></div>
+    ${ring}
+    <div class="tag"><span class="lv">${h.lv}</span><span class="name">${h.n}</span>${h.types.map((t) => `<span class="ty" style="--t:${T[t]}"></span>`).join('')}<span class="num ${tier(f)}">${h.ko ? 'KO' : h.hp}</span>${h.boss || h.ko ? '' : `<span class="mpn${h.mp > h.mpMax ? ' over' : ''}">${h.mp}</span>`}</div>
+    <div class="sts">${(h.chips || []).map(([c, t]) => `<span class="chip ${c}">${t}</span>`).join('')}${sts}${stages}</div>
+  </div>`;
+}
+
+function console_(c) {
+  const tiles = c.moves.map(([n, sub, rgb, st]) => `<div class="move${st ? ' ' + st : ''}" style="--t:${rgb}">${n}<small>${sub}</small></div>`).join('');
+  return `<div class="console"><div class="who"><img src="${ART + c.who[0]}" alt="">${c.who[1]}</div><div class="moves">${tiles}</div><div class="keys"><span></span><span></span><span></span></div>${c.hint ? `<div class="hint">${c.hint}</div>` : ''}</div>`;
+}
+
+const FIRE = '226,104,60', WATER = '74,144,217', STONE = '168,148,104', NATURE = '107,191,89', STORM = '180,140,245', ARCANE = '195,86,208', LIGHT = '232,209,106', BEAST = '181,119,47', SHADOW = '106,99,122', FROST = '127,214,224', NONE = '120,120,140';
+
+const SCENES = [
+  {
+    t: 'An Act 2 Skirmish opens', p: 'Everyone whole. Two Mid spawn against Ursa and Crag in the Forbidden Forest: four full rings and four tags, nothing over a head.',
+    place: 'forbiddenForest', track: ['titanspawn/bramblehide.png', 'ursa.png', 'starters/Crag.png', 'titanspawn/sproutling.png'],
+    foes: [
+      { n: 'Bramblehide', src: 'titanspawn/bramblehide.png', lv: 10, types: ['Nature'], hp: 214, max: 214, mp: 80, mpMax: 80 },
+      { n: 'Sproutling', src: 'titanspawn/sproutling.png', lv: 9, types: ['Nature'], hp: 188, max: 188, mp: 90, mpMax: 90 },
+    ],
+    allies: [
+      { n: 'Ursa', src: 'ursa.png', lv: 10, types: ['Beast'], hp: 262, max: 262, mp: 60, mpMax: 60 },
+      { n: 'Crag', src: 'starters/Crag.png', lv: 10, types: ['Stone'], hp: 255, max: 255, mp: 70, mpMax: 70 },
+    ],
+    console: { who: ['ursa.png', 'Ursa'], moves: [['Maul', 'Beast · 25 MP', BEAST], ['Roar', 'Beast · ATK ▲', BEAST], ['Rock Slide', 'Stone · 35 MP', STONE], ['Rest', 'Refill Mana', NONE]] },
+  },
+  {
+    t: 'Round 4 in the Foundry', p: 'A Late Pyroclast at 128px, Burned and two steps up on Attack; Kindlehide nearly down and pulsing red, a hit landing on it. Crag holds a Shield halo; Riptide is out of Mana and its inner ring is empty.',
+    place: 'moltenFoundry', track: ['titanspawn/pyroclast.png', 'starters/riptide.png', 'starters/Crag.png', 'titanspawn/kindlehide.png'],
+    foes: [
+      { n: 'Pyroclast', src: 'titanspawn/pyroclast.png', big: true, lv: 16, types: ['Fire'], hp: 196, max: 318, mp: 40, mpMax: 110, sts: [['burn', 2]], stages: [{ side: 'r', stat: 'ATK', n: 2 }] },
+      { n: 'Kindlehide', src: 'titanspawn/kindlehide.png', lv: 14, types: ['Fire'], hp: 38, max: 226, mp: 55, mpMax: 90, popup: ['', '−64'] },
+    ],
+    allies: [
+      { n: 'Crag', src: 'starters/Crag.png', lv: 15, types: ['Stone'], hp: 140, max: 302, mp: 45, mpMax: 80, shield: 96, stages: [{ side: 'l', stat: 'DEF', n: 1 }] },
+      { n: 'Riptide', src: 'starters/riptide.png', lv: 15, types: ['Water'], hp: 231, max: 248, mp: 6, mpMax: 95, sts: [['renew', 3]] },
+    ],
+    console: { who: ['starters/riptide.png', 'Riptide'], moves: [['Tidal Crash', 'Water · 45 MP', WATER, 'off'], ['Brine Lash', 'Water · 30 MP', WATER, 'off'], ['Undertow', 'Water · 25 MP', WATER, 'off'], ['Rest', 'Refill Mana', NONE, 'lit']] },
+  },
+  {
+    t: 'Picking a target', p: 'Riptide chose Tidal Crash. Both foes are targets: a gold ring turns round each. Pyroclast shows what it would lose as a white slice on its ring, with the forecast chips leading its status row. Both enemies are aiming at Valor.',
+    place: 'stormCoast', track: ['titanspawn/pyroclast.png', 'starters/riptide.png', 'starters/valor.png', 'titanspawn/voltail.png'],
+    foes: [
+      { n: 'Pyroclast', src: 'titanspawn/pyroclast.png', big: true, lv: 16, types: ['Fire'], hp: 196, max: 318, mp: 40, mpMax: 110, target: true, cut: 92, chips: [['dmg', '−92'], ['sup', 'Super']] },
+      { n: 'Voltail', src: 'titanspawn/voltail.png', lv: 15, types: ['Storm'], hp: 170, max: 214, mp: 70, mpMax: 100, target: true, cut: 34, chips: [['dmg', '−34'], ['res', 'Resist']] },
+    ],
+    allies: [
+      { n: 'Valor', src: 'starters/valor.png', lv: 16, types: ['Light'], hp: 228, max: 270, mp: 60, mpMax: 90, aimedBy: ['titanspawn/pyroclast.png', 'titanspawn/voltail.png'] },
+      { n: 'Riptide', src: 'starters/riptide.png', lv: 16, types: ['Water'], hp: 231, max: 248, mp: 95, mpMax: 95 },
+    ],
+    console: { who: ['starters/riptide.png', 'Riptide · Tidal Crash'], moves: [['Tidal Crash', 'Water · 45 MP', WATER, 'lit'], ['Brine Lash', 'Water · 30 MP', WATER], ['Undertow', 'Water · 25 MP', WATER], ['Rest', 'Refill Mana', NONE]], hint: 'Tap a foe' },
+  },
+  {
+    t: 'A KO in the Necropolis', p: 'Gloomfang is down: an empty ring, its figure slumped and grey, the tag saying KO. Solace took one too. The fallen keep their place until the replacement steps in.',
+    place: 'necropolis', track: ['titanspawn/nocturne.png', 'starters/nightshade.png'],
+    foes: [
+      { n: 'Nocturne', src: 'titanspawn/nocturne.png', big: true, lv: 21, types: ['Shadow'], hp: 260, max: 352, mp: 70, mpMax: 120, sts: [['haunt'], ['bleed', 3]], stages: [{ side: 'l', stat: 'SPD', n: -1 }] },
+      { n: 'Gloomfang', src: 'titanspawn/gloomfang.png', lv: 20, types: ['Shadow'], hp: 0, max: 244, mp: 0, mpMax: 90, ko: true },
+    ],
+    allies: [
+      { n: 'Solace', src: 'starters/solace.png', lv: 21, types: ['Light'], hp: 0, max: 260, mp: 0, mpMax: 110, ko: true },
+      { n: 'Nightshade', src: 'starters/nightshade.png', lv: 21, types: ['Shadow'], hp: 88, max: 250, mp: 72, mpMax: 100, sts: [['poison', 2]], stages: [{ side: 'r', stat: 'INT', n: 3 }] },
+    ],
+    console: { who: ['starters/nightshade.png', 'Nightshade'], moves: [['Night Venom', 'Shadow · 40 MP', SHADOW], ['Eclipse', 'Shadow · 55 MP', SHADOW], ['Vanish', 'Shadow · 20 MP', SHADOW], ['Rest', 'Refill Mana', NONE]] },
+  },
+  {
+    t: 'Overflow and a Shield wall', p: 'In the Dreaming Spires: Glyph holds more Mana than its pool, and its inner ring laps a second time in bright blue. Rime stands behind a Shield as long as half its HP. Cerebra is two steps down on Intelligence and Dazed.',
+    place: 'dreamingSpires', track: ['starters/glyph.png', 'titanspawn/cerebra.png', 'starters/rime.png', 'titanspawn/mesmerid.png'],
+    foes: [
+      { n: 'Cerebra', src: 'titanspawn/cerebra.png', big: true, lv: 18, types: ['Mind'], hp: 290, max: 330, mp: 100, mpMax: 130, sts: [['daze']], stages: [{ side: 'l', stat: 'INT', n: -2 }] },
+      { n: 'Mesmerid', src: 'titanspawn/mesmerid.png', lv: 17, types: ['Mind'], hp: 150, max: 230, mp: 30, mpMax: 100 },
+    ],
+    allies: [
+      { n: 'Glyph', src: 'starters/glyph.png', lv: 18, types: ['Arcane'], hp: 210, max: 238, mp: 170, mpMax: 110, stages: [{ side: 'r', stat: 'INT', n: 1 }] },
+      { n: 'Rime', src: 'starters/rime.png', lv: 18, types: ['Frost'], hp: 250, max: 270, mp: 60, mpMax: 85, shield: 135, sts: [['renew', 2]] },
+    ],
+    console: { who: ['starters/glyph.png', 'Glyph'], moves: [['Arcane Blast', 'Arcane · 60 MP', ARCANE], ['Mana Font', 'Arcane · Field', ARCANE], ['Rune Shot', 'Arcane · 30 MP', ARCANE], ['Rest', 'Refill Mana', NONE]] },
+  },
+  {
+    t: 'The Act 3 Guardian', p: 'The Dragon, 128px, at the Foundry’s gate: a wide ring in the Titan’s colour with a gilt rim and two gems, no MP ring. Its escort stands beside it on an ordinary ring.',
+    place: 'moltenFoundry', track: ['guardians/dragon.png', 'starters/Tempest.png', 'starters/riptide.png', 'titanspawn/emberling.png'],
+    foes: [
+      { n: 'Dragon', src: 'guardians/dragon.png', big: true, boss: true, lv: 22, types: ['Fire'], hp: 604, max: 720, mp: 120, mpMax: 120, sts: [['bleed', 1]], stages: [{ side: 'r', stat: 'ATK', n: 1 }] },
+      { n: 'Emberling', src: 'titanspawn/emberling.png', lv: 17, types: ['Fire'], hp: 160, max: 220, mp: 60, mpMax: 90 },
+    ],
+    allies: [
+      { n: 'Tempest', src: 'starters/Tempest.png', lv: 20, types: ['Storm'], hp: 200, max: 250, mp: 80, mpMax: 110, sts: [['conduct']] },
+      { n: 'Riptide', src: 'starters/riptide.png', lv: 20, types: ['Water'], hp: 118, max: 268, mp: 66, mpMax: 100, sts: [['burn', 3]], popup: ['burn', '−40'] },
+    ],
+    console: { who: ['starters/Tempest.png', 'Tempest'], moves: [['Thunderclap', 'Storm · 40 MP', STORM], ['Static Field', 'Storm · Field', STORM], ['Gale', 'Storm · 30 MP', STORM], ['Rest', 'Refill Mana', NONE]] },
+  },
+  {
+    t: 'The Herald at the Threshold', p: 'The finale. The Herald at 112px, warded while its company stands, beside a Late spawn. The Herald’s ring is the boss ring; the spawn’s is the big one.',
+    place: 'theThreshold', track: ['titan/herald.png', 'starters/valor.png', 'titanspawn/monolith.png', 'starters/glyph.png'],
+    foes: [
+      { n: 'Herald', src: 'titan/herald.png', titan: true, boss: true, ward: true, lv: 26, types: ['Ancient'], hp: 980, max: 980, mp: 200, mpMax: 200 },
+      { n: 'Monolith', src: 'titanspawn/monolith.png', big: true, lv: 25, types: ['Stone'], hp: 302, max: 410, mp: 70, mpMax: 100, stages: [{ side: 'r', stat: 'DEF', n: 5 }] },
+    ],
+    allies: [
+      { n: 'Valor', src: 'starters/valor.png', lv: 24, types: ['Light'], hp: 266, max: 330, mp: 90, mpMax: 120, stages: [{ side: 'l', stat: 'ATK', n: 2 }, { side: 'l', stat: 'SPD', n: 1 }] },
+      { n: 'Glyph', src: 'starters/glyph.png', lv: 24, types: ['Arcane'], hp: 150, max: 290, mp: 30, mpMax: 140 },
+    ],
+    console: { who: ['starters/valor.png', 'Valor'], moves: [['Sunlance', 'Light · 55 MP', LIGHT], ['Hallow', 'Light · Field', LIGHT], ['Valiant Strike', 'Light · 35 MP', LIGHT], ['Rest', 'Refill Mana', NONE]] },
+  },
+  {
+    t: 'The Eyes', p: 'Phase two: two Eyes at 112px on boss rings. A wide pair is the stress case for the column: each ring is 160px across in a 197px column.',
+    place: 'theThreshold', track: ['titan/eye.png', 'starters/valor.png', 'titan/eye.png', 'starters/Crag.png'],
+    foes: [
+      { n: 'Eye', src: 'titan/eye.png', titan: true, boss: true, lv: 30, types: ['Ancient'], hp: 1120, max: 1500, mp: 200, mpMax: 200, sts: [['burn', 1]] },
+      { n: 'Eye', src: 'titan/eye.png', titan: true, boss: true, lv: 30, types: ['Ancient'], hp: 1500, max: 1500, mp: 200, mpMax: 200 },
+    ],
+    allies: [
+      { n: 'Valor', src: 'starters/valor.png', lv: 24, types: ['Light'], hp: 72, max: 330, mp: 40, mpMax: 120, sts: [['renew', 1]] },
+      { n: 'Crag', src: 'starters/Crag.png', lv: 24, types: ['Stone'], hp: 300, max: 360, mp: 70, mpMax: 100, shield: 120, stages: [{ side: 'r', stat: 'DEF', n: 2 }, { side: 'r', stat: 'WIS', n: 2 }] },
+    ],
+    console: { who: ['starters/Crag.png', 'Crag'], moves: [['Bastion', 'Stone · Shield', STONE], ['Rampart', 'Stone · 65 MP', STONE], ['Quake', 'Stone · 45 MP', STONE], ['Rest', 'Refill Mana', NONE]] },
+  },
+];
+
+function render() {
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  for (const s of SCENES) {
+    const el = document.createElement('section');
+    const track = s.track.map((src, i) => `<i class="${i === 0 ? 'now ' : ''}${src.includes('titan') || src.includes('guardians') ? 'foe' : ''}" style="background-image:url('${ART + src}')"></i>`).join('');
+    el.innerHTML = `<h2>${s.t}</h2><p>${s.p}</p><div class="wrap"><div class="phone">
+      <div class="field" style="--place:url('../../locations/battle/${s.place}.png')">
+        <div class="track">${track}</div>
+        <div class="row enemy">${s.foes.map(col).join('')}</div>
+        <div class="seam"></div>
+        <div class="row ally">${s.allies.map(col).join('')}</div>
+      </div>
+      ${console_(s.console)}
+    </div></div>`;
+    g.appendChild(el);
+  }
+  fit();
+}
+const fit = () => document.querySelectorAll('.wrap').forEach((w) => { w.firstElementChild.style.transform = `scale(${w.clientWidth / 394})`; });
+addEventListener('resize', fit);
+document.getElementById('toggle').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  shape = b.dataset.shape;
+  document.querySelectorAll('#toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+});
+render();
+</script>
+</body>
+</html>

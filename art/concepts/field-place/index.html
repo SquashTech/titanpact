@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the field effect lives</title>
+<style>
+:root{--bg:#f3ecdc;--panel:#fffaf0;--ink:#2a2118;--mute:#7a6a55;--line:#e2d5bb;--hp:#3fae5a;--mana:#3d86d6;--rim:#2a2118;--field:96,170,70}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:920px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+section{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px}
+section h2{font-size:15px;margin:0 0 2px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+
+.arena{position:relative;width:320px;height:400px;margin:0 auto;border-radius:12px;overflow:hidden;background:url('../../locations/battle/forbiddenForest.png') center bottom/cover no-repeat;image-rendering:pixelated}
+.topbar{position:absolute;left:0;right:0;top:0;height:30px;display:flex;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,rgba(255,250,235,.85),rgba(255,250,235,.4));z-index:5}
+.tt{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--rim);overflow:hidden}
+.tt img{width:100%;height:100%;image-rendering:pixelated}
+.menu{position:absolute;right:6px;top:4px;width:22px;height:22px;border-radius:6px;background:#fff;border:2px solid var(--rim)}
+.side{position:absolute;left:0;right:0;display:flex;justify-content:space-around;z-index:3}
+.side.enemy{top:36px}
+.side.ally{top:208px}
+.unit{display:flex;flex-direction:column;align-items:center;width:150px}
+.unit img{height:86px;image-rendering:pixelated;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.side.ally .unit img{height:70px}
+.plate{width:136px;position:relative}
+.plate .nm{font:900 10px/1 system-ui;color:#fff;-webkit-text-stroke:2.5px var(--rim);paint-order:stroke fill;text-align:center;margin-bottom:2px}
+.plate .hp{height:13px;border-radius:3px;background:rgba(20,16,12,.85);position:relative;overflow:hidden;box-shadow:0 0 0 1.5px var(--rim)}
+.plate .hp i{position:absolute;inset:0 auto 0 0;background:var(--hp)}
+.plate .hp b{position:absolute;left:5px;top:0;bottom:0;display:flex;align-items:center;font:900 10px/1 system-ui;color:#fff;text-shadow:0 1px 2px #000}
+.plate .gem{position:absolute;right:-10px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--mana);border:2px solid var(--rim);color:#fff;font:900 9px/16px system-ui;text-align:center}
+.chips{display:flex;gap:3px;margin-top:5px;justify-content:center}
+.chip{height:16px;min-width:16px;padding:0 4px;border-radius:8px;background:#fff;border:1.5px solid var(--rim);font:900 8px/13px system-ui;text-align:center}
+.chip.g{background:#e6f6ea}.chip.b{background:#e7f0fb}
+.vs{position:absolute;left:0;right:0;top:184px;text-align:center;font:900 11px/1 system-ui;color:#fff;-webkit-text-stroke:2.5px var(--rim);paint-order:stroke fill;z-index:2}
+.item{position:absolute;left:150px;top:176px;width:22px;height:22px;border-radius:50%;background:#2a2118;border:2px solid #fff;z-index:4}
+.console{position:absolute;left:0;right:0;bottom:0;height:62px;background:#fbf3df;border-top:3px solid var(--rim);display:flex;align-items:center;padding:0 10px;gap:6px;z-index:5}
+.console .tab{font:800 11px/1 system-ui;padding:5px 8px;border-radius:8px;background:#fff;border:2px solid var(--rim)}
+.console .move{flex:1;height:30px;border-radius:8px;background:#e9dcff;border:2px solid var(--rim)}
+
+/* the field pieces */
+.glyph{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgb(var(--field));border:2px solid var(--rim);color:#fff}
+.glyph svg{width:12px;height:12px}
+.pips{display:inline-flex;gap:2px}
+.pips i{width:5px;height:5px;border-radius:50%;background:rgb(var(--field));box-shadow:0 0 0 1px var(--rim)}
+.pips i.s{background:#cfc6b4}
+.pill{position:absolute;left:50%;top:176px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 3px;border-radius:14px;background:rgba(255,255,255,.92);border:2px solid rgb(var(--field));font:900 10px/1 system-ui;color:#3c7a2a;letter-spacing:.06em;z-index:3;white-space:nowrap}
+.tint::before{content:'';position:absolute;left:0;right:0;top:150px;bottom:62px;background:linear-gradient(180deg,transparent,rgba(var(--field),.45) 30%,rgba(40,120,30,.55));mix-blend-mode:multiply;z-index:1}
+.tint::after{content:'';position:absolute;left:0;right:0;top:190px;bottom:62px;background:radial-gradient(ellipse at 50% 30%,rgba(190,255,140,.35),transparent 60%);mix-blend-mode:screen;z-index:1}
+.dock{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 6px 2px 2px;border-radius:12px;background:#fff;border:2px solid var(--rim)}
+.edge{position:absolute;left:6px;top:172px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px}
+.edge .glyph{width:28px;height:28px}
+.edge .glyph svg{width:16px;height:16px}
+.edge .pips{flex-direction:row}
+.banner{position:absolute;left:0;right:0;top:150px;text-align:center;z-index:6}
+.banner span{display:inline-block;padding:6px 14px;border-radius:10px;background:#fffaf0;border:3px solid var(--rim);font:900 13px/1 Georgia,serif}
+.banner small{display:block;font:700 9px/1.2 system-ui;color:var(--mute);margin-top:3px;letter-spacing:.08em}
+.note{margin:8px 0 0;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Where the field effect lives</h1>
+<p class="sub">Elder Bough's fight under Verdant Earth, with the status chips the 12-09 playtest saw covered. Today the field is a worded pill on the divider. A green field on a green Location is the hard case for any ground tint, which is why it is the one shown. A field lasts five rounds, so by the house rule it wants a quiet, wordless mark, named only at the moment it is set or ends.</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const H = '../../heroes/';
+const leaf = '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M2 10c0-5 3-8 8-8 0 5-3 8-8 8Zm0 0 4-4"/></svg>';
+const pips = (n=3) => `<span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<n?'':'s'}"></i>`).join('')}</span>`;
+const unit = (src,name,hp,max,mp,chips) => `<div class="unit"><img src="${src}" alt=""><div class="plate"><div class="nm">${name}</div><div class="hp"><i style="width:${Math.round(hp/max*100)}%"></i><b>${hp}</b></div><span class="gem">${mp}</span></div><div class="chips">${chips}</div></div>`;
+const enemyChips = '<span class="chip g">+273</span><span class="chip">🛡</span><span class="chip b">»</span>';
+const bossChips = '<span class="chip g">+49</span><span class="chip">↻3</span><span class="chip b">»▾</span>';
+function arena(extra, {tint=false, dock=false} = {}) {
+  return `<div class="arena${tint?' tint':''}">
+    <div class="topbar"><span class="tt"><img src="${H}flurry.png"></span><span class="tt"><img src="${H}starters/Tempest.png"></span><span class="tt"><img src="${H}guardians/elderBough.png"></span><span class="tt"><img src="${H}titanspawn/wildwood.png"></span>${dock?`<span class="dock"><span class="glyph">${leaf}</span>${pips()}</span>`:''}<span class="menu"></span></div>
+    <div class="side enemy">${unit(H+'titanspawn/wildwood.png','Wildwood',273,273,75,enemyChips)}${unit(H+'guardians/elderBough.png','Elder Bough',906,921,23,bossChips)}</div>
+    <div class="vs">VS</div><span class="item"></span>
+    <div class="side ally">${unit(H+'flurry.png','Flurry',95,367,52,'<span class="chip b">♦</span>')}${unit(H+'starters/Tempest.png','Tempest',15,270,47,'<span class="chip">▲▲</span>')}</div>
+    ${extra}
+    <div class="console"><span class="tab">Flurry</span><span class="move"></span><span class="move"></span></div>
+  </div>`;
+}
+const v = [
+  { t:'A · Today', d:'The worded pill on the divider. It covers the enemy chips and the item glyph, and it is a worded chip for a state that lasts five rounds.',
+    html: arena(`<span class="pill"><span class="glyph">${leaf}</span>VERDANT EARTH ${pips()}</span>`) },
+  { t:'B · Docked in the top strip, ground tinted', d:'The field\'s glyph and pips sit at the end of the turn-order track. The arena ground takes the field\'s colour. Tapping the glyph opens the field\'s dossier, as the pill does today.',
+    html: arena('', {tint:true, dock:true}) },
+  { t:'C · A medallion on the left edge', d:'A wordless round glyph with its pips, on the horizon at the arena\'s edge, clear of both rows of chips. The ground is tinted too.',
+    html: arena(`<div class="edge"><span class="glyph">${leaf}</span>${pips()}</div>`, {tint:true}) },
+  { t:'D · Ground only, named as it lands', d:'No badge at all: the ground carries the colour for five rounds, and a banner names the field the round it is set and the round it fades. The most quiet option, and the hardest to read back mid-fight.',
+    html: arena(`<div class="banner"><span>Verdant Earth<small>RENEW HEALS TWICE · FIVE ROUNDS</small></span></div>`, {tint:true}) },
+];
+const grid = document.getElementById('grid');
+for (const x of v) grid.insertAdjacentHTML('beforeend', `<section><h2>${x.t}</h2><p>${x.d}</p>${x.html}</section>`);
+</script>
+</body>
+</html>

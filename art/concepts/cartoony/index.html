@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartoony Heroes</title>
+<style>
+html,body{margin:0;background:#f6f4ef}
+.page{max-width:1500px;margin:0 auto;padding:20px 16px 48px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1c1a}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#6b675f;margin:0 0 16px;max-width:900px}
+h2{font-size:17px;margin:22px 0 8px}
+.grid{display:flex;flex-wrap:wrap;gap:12px}
+figure{margin:0;background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:10px}
+figure .row{display:flex;flex-wrap:wrap;gap:6px;max-width:640px}
+figure .cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+figure .cell div{background:#fbf3df;border-radius:6px;padding:4px}
+figure .cell.today div{background:#2a2d24}
+figure .cell.arena div{background:#9ccc6a}
+figure img{width:96px;height:96px;image-rendering:pixelated;display:block}
+figure .cell span{font-size:11px;color:#8a8376}
+figcaption{font-size:14px;font-weight:600;margin-top:6px}
+figcaption small{font-weight:400;color:#8a6a3a;display:block;font-size:12px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Cartoony heroes</h1>
+<p class="sub">Each hero: today’s sprite on dark, then each take on cream and on grass. A note under a hero says what I saw wrong.</p>
+<div id="batches"></div>
+</div>
+<script src="./manifest.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const loupe = params.get('hero');
+const typeLoupe = params.get('type');
+if (typeLoupe) {
+  const batch = window.BATCHES.find((b) => b.title.toLowerCase() === typeLoupe);
+  const from = Number(params.get('from') || 0);
+  const big = (src, bg) => `<img style="width:120px;height:120px;image-rendering:pixelated;background:${bg}" src="${src}">`;
+  document.querySelector('.page').style.padding = '6px';
+  document.querySelector('.page').innerHTML = batch.heroes.slice(from, from + 3).map((h) => `
+    <div style="margin-bottom:6px"><b style="font-size:12px">${h.name}</b>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">${big(h.today, '#2a2d24')}${h.takes.map((t) => `<div style="position:relative">${big(t.src, '#fbf3df')}<span style="position:absolute;left:2px;top:0;font-size:10px">${t.label.replace('seed ', '')}</span></div>`).join('')}</div>
+    </div>`).join('');
+} else if (loupe) {
+  const h = window.BATCHES.flatMap((b) => b.heroes).find((x) => x.today.includes('/' + loupe + '-'));
+  document.querySelector('.page').innerHTML = `<div style="display:grid;grid-template-columns:192px 192px;gap:8px">
+    <div><img style="width:192px;height:192px;image-rendering:pixelated;background:#2a2d24" src="${h.today}"><div>today</div></div>
+    ${h.takes.map((t) => `<div><img style="width:192px;height:192px;image-rendering:pixelated;background:#fbf3df" src="${t.src}"><div>${t.label}</div></div>`).join('')}
+  </div><b>${h.name}</b>`;
+} else document.getElementById('batches').innerHTML = window.BATCHES.map((batch) => `
+  <h2>${batch.title}</h2>
+  <div class="grid">${batch.heroes.map((h) => `
+    <figure>
+      <div class="row">
+        <div class="cell today"><div><img src="${h.today}"></div><span>today</span></div>
+        ${h.takes.map((t) => `<div class="cell"><div><img src="${t.src}"></div><span>${t.label}</span></div><div class="cell arena"><div><img src="${t.src}"></div><span>${t.label} on grass</span></div>`).join('')}
+      </div>
+      <figcaption>${h.name}${h.note ? `<small>${h.note}</small>` : ''}</figcaption>
+    </figure>`).join('')}
+  </div>`).join('');
+</script>
+</body>
+</html>

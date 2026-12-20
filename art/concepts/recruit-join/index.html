@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recruit Join</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1260px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(394px,1fr));gap:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+section h2{font-size:15px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center}
+section p.what{color:var(--mute);margin:0 0 10px;font-size:13px}
+.replay{font:600 12px system-ui;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:3px 9px;cursor:pointer}
+
+/* ---- the phone ---- */
+.phone{--t:#a89468;--trgb:168,148,104;position:relative;width:362px;max-width:100%;height:720px;margin:0 auto;border-radius:14px;overflow:hidden;
+  background:#0c0d12;color:#ece6d8;font:13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+img.px{image-rendering:pixelated}
+.cta{position:absolute;left:14px;right:14px;bottom:16px;height:54px;display:grid;place-items:center;border-top:1px solid #c9a24a;border-bottom:1px solid #c9a24a;
+  background:radial-gradient(ellipse 60% 120% at 50% 50%,rgba(201,162,74,.45),rgba(40,30,12,.9));font:800 14px/1 system-ui;letter-spacing:.16em;color:#fff4d8;text-shadow:0 2px 0 #000;
+  opacity:0;animation:fade .4s ease both;animation-delay:var(--cta,3.4s)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 7px;border-radius:5px;font:800 10px/1 system-ui;letter-spacing:.06em}
+.chip.type{background:var(--t);color:#14110a}
+.chip.lv{background:rgba(255,255,255,.08);color:#e9e2cf;border:1px solid rgba(255,255,255,.12)}
+.pips{display:inline-flex;gap:3px;align-items:center}
+.pips i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12)}
+.pips i.on{background:#ffcf6b;box-shadow:0 0 6px rgba(255,207,107,.8)}
+.move{display:flex;align-items:center;gap:8px;height:30px;padding:0 9px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-weight:700;font-size:12px}
+.move .dot{width:9px;height:9px;border-radius:2px;background:var(--t);flex:none}
+.move .pw{margin-left:auto;font:800 11px ui-monospace,Consolas,monospace;color:#d8cfb9}
+.innate{padding:8px 10px;border-radius:8px;background:rgba(var(--trgb),.12);border:1px solid rgba(var(--trgb),.4)}
+.innate b{display:block;color:#f3e3bb;font-size:12px;margin-bottom:2px}
+.innate span{color:#cfc6b2;font-size:12px}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.2);letter-spacing:.4em}60%{opacity:1;transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+
+/* ===== A. Summoned ===== */
+.a .sky{position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 36%,rgba(var(--trgb),.35),transparent 70%),linear-gradient(180deg,#141720,#0b0c10)}
+.a .tile{position:absolute;left:50%;top:180px;width:150px;height:150px;margin-left:-75px;border-radius:16px;border:2px solid var(--t);
+  background:linear-gradient(160deg,rgba(var(--trgb),.45),rgba(var(--trgb),.08));display:grid;place-items:center;font:900 64px/1 system-ui;color:var(--t);
+  animation:a-tile 1.15s cubic-bezier(.3,.7,.3,1) both}
+@keyframes a-tile{0%{transform:scale(.6);opacity:0}25%{transform:scale(1);opacity:1}55%{transform:scale(1) rotate(-2deg)}62%{transform:scale(1.03) rotate(2deg)}70%{transform:scale(1.05)}100%{transform:scale(1.6);opacity:0;filter:brightness(3)}}
+.a .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 32%,#fff,rgba(var(--trgb),.7) 30%,transparent 70%);opacity:0;animation:a-flash .9s ease-out both;animation-delay:.95s}
+@keyframes a-flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.a .pillar{position:absolute;left:50%;top:-20px;width:150px;height:360px;margin-left:-75px;background:linear-gradient(180deg,rgba(var(--trgb),0),rgba(var(--trgb),.5) 60%,rgba(255,240,200,.65));
+  filter:blur(8px);opacity:0;transform-origin:top;animation:a-pillar 1.2s ease-out both;animation-delay:1s}
+@keyframes a-pillar{from{opacity:0;transform:scaleY(.2)}to{opacity:.8;transform:none}}
+.a .rays{position:absolute;left:50%;top:250px;width:520px;height:520px;margin:-260px 0 0 -260px;opacity:0;
+  background:repeating-conic-gradient(rgba(var(--trgb),.22) 0 6deg,transparent 6deg 18deg);mask:radial-gradient(circle,#000 25%,transparent 62%);-webkit-mask:radial-gradient(circle,#000 25%,transparent 62%);
+  animation:fade .6s ease both 1.05s,a-spin 30s linear infinite}
+@keyframes a-spin{to{rotate:360deg}}
+.a .hero{position:absolute;left:50%;top:132px;width:200px;height:200px;margin-left:-100px;opacity:0;animation:a-hero .9s cubic-bezier(.2,1.2,.3,1) both;animation-delay:1.1s;
+  filter:drop-shadow(0 0 18px rgba(var(--trgb),.7))}
+@keyframes a-hero{0%{opacity:0;transform:translateY(40px) scale(.7);filter:brightness(4) drop-shadow(0 0 30px #fff)}60%{opacity:1;transform:translateY(-6px) scale(1.04)}100%{opacity:1;transform:none}}
+.a .pedestal{position:absolute;left:50%;top:316px;width:220px;height:34px;margin-left:-110px;border-radius:50%;background:radial-gradient(ellipse,rgba(var(--trgb),.65),transparent 70%);opacity:0;animation:fade .5s both 1.3s}
+.a .motes i{position:absolute;bottom:380px;width:3px;height:3px;border-radius:50%;background:#ffe9b8;opacity:0;animation:a-mote 2.6s ease-out infinite}
+@keyframes a-mote{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-160px)}}
+.a .kicker{position:absolute;top:356px;left:0;right:0;text-align:center;font:800 11px/1 system-ui;letter-spacing:.32em;color:var(--t);opacity:0;animation:fade .4s both 1.7s}
+.a .name{position:absolute;top:372px;left:0;right:0;text-align:center;font:900 46px/1 Georgia,'Times New Roman',serif;color:#fff1cf;text-shadow:0 0 24px rgba(var(--trgb),.9),0 3px 0 #000;
+  opacity:0;animation:stamp .55s cubic-bezier(.2,.9,.3,1) both 1.75s}
+.a .meta{position:absolute;top:430px;left:0;right:0;display:flex;justify-content:center;gap:8px;align-items:center;opacity:0;animation:rise .4s both 2.2s}
+.a .sheet{position:absolute;top:462px;left:18px;right:18px;display:grid;gap:6px}
+.a .sheet>*{opacity:0;animation:rise .35s both}
+.a .moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+/* ===== B. The Line ===== */
+.b .sky{position:absolute;inset:0;background:linear-gradient(180deg,#191c27 0%,#10121a 55%,#0b0c10)}
+.b .ground{position:absolute;left:-20px;right:-20px;top:322px;height:120px;background:radial-gradient(ellipse 60% 40% at 50% 10%,rgba(var(--trgb),.25),transparent 70%),linear-gradient(180deg,#1d1a14,#0c0b09);border-top:1px solid rgba(var(--trgb),.35)}
+.b .gate{position:absolute;left:50%;top:40px;width:120px;height:290px;margin-left:-60px;background:linear-gradient(180deg,rgba(255,240,200,0),rgba(255,235,190,.75) 70%,rgba(var(--trgb),.9));
+  filter:blur(10px);opacity:0;animation:b-gate 2.2s ease both .2s}
+@keyframes b-gate{0%{opacity:0;transform:scaleX(.1)}30%{opacity:.9;transform:none}70%{opacity:.7}100%{opacity:.18}}
+.b .row{position:absolute;left:0;right:0;top:250px;height:84px}
+.b .mate{position:absolute;top:12px;width:66px;height:66px;margin-left:-33px;animation:b-part .7s cubic-bezier(.3,.8,.3,1) both .5s,b-cheer .5s ease-in-out 2 2.35s}
+.b .mate:nth-child(1){left:24%;--dx:-46px}
+.b .mate:nth-child(2){left:40%;--dx:-62px}
+.b .mate:nth-child(3){left:60%;--dx:62px}
+.b .mate:nth-child(4){left:76%;--dx:46px}
+@keyframes b-part{to{transform:translateX(var(--dx))}}
+@keyframes b-cheer{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.b .new{position:absolute;left:50%;top:216px;width:118px;height:118px;margin-left:-59px;opacity:0;filter:brightness(0) drop-shadow(0 0 10px rgba(255,236,190,.9));
+  animation:b-walk 1.2s cubic-bezier(.3,.8,.3,1) both 1s,b-color .5s ease both 1.9s}
+@keyframes b-walk{from{opacity:0;transform:translateY(-70px) scale(.5)}to{opacity:1;transform:none}}
+@keyframes b-color{to{filter:drop-shadow(0 0 12px rgba(var(--trgb),.6))}}
+.b .dust{position:absolute;left:50%;top:318px;width:200px;height:28px;margin-left:-100px;border-radius:50%;background:radial-gradient(ellipse,rgba(var(--trgb),.7),transparent 70%);opacity:0;animation:b-dust .7s ease-out both 2.05s}
+@keyframes b-dust{0%{opacity:0;transform:scaleX(.3)}30%{opacity:1}100%{opacity:0;transform:scaleX(1.4)}}
+.b .count{position:absolute;top:70px;left:0;right:0;text-align:center;opacity:0;animation:rise .4s both 2.4s}
+.b .count .slots{display:inline-flex;gap:5px}
+.b .count .slots i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.25)}
+.b .count .slots i.f{background:#c9a24a;border-color:#c9a24a}
+.b .count .slots i.n{background:var(--t);border-color:#fff;box-shadow:0 0 10px rgba(var(--trgb),1);animation:b-pop .5s both 2.6s}
+@keyframes b-pop{0%{transform:scale(0)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+.b .banner{position:absolute;top:356px;left:0;right:0;text-align:center}
+.b .banner .k{font:800 11px/1 system-ui;letter-spacing:.3em;color:var(--t);opacity:0;animation:fade .4s both 2.3s}
+.b .banner .n{font:900 40px/1.1 Georgia,'Times New Roman',serif;color:#fff1cf;text-shadow:0 0 18px rgba(var(--trgb),.8),0 3px 0 #000;opacity:0;animation:stamp .5s both 2.35s}
+.b .sheet{position:absolute;top:430px;left:18px;right:18px;display:grid;gap:6px}
+.b .sheet>*{opacity:0;animation:rise .35s both}
+.b .meta{display:flex;justify-content:center;gap:8px;align-items:center}
+.b .moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+/* ===== C. The Oath ===== */
+.c .sky{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at 50% 40%,rgba(var(--trgb),.28),transparent 70%),#08090c}
+.c .sigil{position:absolute;left:50%;top:250px;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;opacity:0;
+  border:2px solid rgba(var(--trgb),.6);box-shadow:inset 0 0 40px rgba(var(--trgb),.25),0 0 40px rgba(var(--trgb),.2);
+  animation:c-ring 1s cubic-bezier(.2,.9,.3,1) both .2s,a-spin 40s linear infinite}
+.c .sigil::before,.c .sigil::after{content:'';position:absolute;inset:22px;border-radius:50%;border:1px dashed rgba(var(--trgb),.55)}
+.c .sigil::after{inset:52px;border:1px solid rgba(var(--trgb),.35)}
+.c .sigil b{position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;background:var(--t);transform:rotate(45deg);box-shadow:0 0 12px var(--t)}
+.c .sigil b:nth-child(2){top:auto;bottom:-9px}
+.c .sigil b:nth-child(3){left:-9px;top:50%;margin:-9px 0 0}
+.c .sigil b:nth-child(4){left:auto;right:-9px;top:50%;margin:-9px 0 0}
+@keyframes c-ring{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.c .beam{position:absolute;left:50%;top:0;width:90px;height:330px;margin-left:-45px;background:linear-gradient(180deg,rgba(255,250,230,.9),rgba(var(--trgb),.4) 70%,transparent);
+  filter:blur(6px);opacity:0;animation:c-beam 1.4s ease both .7s}
+@keyframes c-beam{0%{opacity:0;transform:scaleX(.05)}25%{opacity:1;transform:scaleX(1.3)}100%{opacity:.35;transform:none}}
+.c .hero{position:absolute;left:50%;top:150px;width:200px;height:200px;margin-left:-100px;opacity:0;
+  animation:c-hero 1.1s cubic-bezier(.2,.9,.3,1) both .9s}
+@keyframes c-hero{0%{opacity:0;filter:brightness(0) drop-shadow(0 0 0 #fff);transform:scale(.9)}45%{opacity:1;filter:brightness(0) drop-shadow(0 0 14px rgba(255,240,200,.9))}100%{opacity:1;filter:drop-shadow(0 0 16px rgba(var(--trgb),.6));transform:none}}
+.c .oath{position:absolute;top:384px;left:0;right:0;text-align:center}
+.c .oath .n{font:900 52px/1 Georgia,'Times New Roman',serif;letter-spacing:.04em;color:#fff1cf;text-shadow:0 0 26px rgba(var(--trgb),.95),0 3px 0 #000;opacity:0;animation:stamp .6s both 1.8s}
+.c .oath .k{margin-top:8px;font:800 11px/1 system-ui;letter-spacing:.34em;color:var(--t);opacity:0;animation:fade .4s both 2.2s}
+.c .oath .line{margin:10px auto 0;width:0;height:1px;background:linear-gradient(90deg,transparent,var(--t),transparent);animation:c-line .6s both 2.2s}
+@keyframes c-line{to{width:240px}}
+.c .sheet{position:absolute;top:478px;left:18px;right:18px;display:grid;gap:6px}
+.c .sheet>*{opacity:0;animation:rise .35s both}
+.c .meta{display:flex;justify-content:center;gap:8px;align-items:center}
+.c .kitrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.c .kitrow .move{height:26px}
+</style>
+</head>
+<body>
+<main>
+<h1>A hero joins</h1>
+<p class="sub">Three takes on the Recruit's reveal, played on Crag at Act 3 (level 20, five pips). In the game today a separate pact-signing cinematic plays over the old plain screen; each of these would replace both, so the moment happens once, on the node. Replay to watch again.</p>
+<div class="grid">
+
+<section>
+  <h2>A · Summoned <button class="replay" data-for="pa">Replay</button></h2>
+  <p class="what">The type you picked cracks open in light and the hero rises out of it onto a pedestal — the Pokémon catch / gacha reveal. Name stamped big, then its kit and innate.</p>
+  <div class="phone a" id="pa">
+    <div class="sky"></div>
+    <div class="rays"></div>
+    <div class="tile">◆</div>
+    <div class="pillar"></div>
+    <div class="flash"></div>
+    <div class="pedestal"></div>
+    <img class="hero px" src="../../heroes/starters/Crag.png" alt="">
+    <div class="motes"></div>
+    <div class="kicker">ANSWERED THE CALL</div>
+    <div class="name">Crag</div>
+    <div class="meta"><span class="chip type">STONE</span><span class="chip lv">LV 20</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="sheet">
+      <div class="innate" style="animation-delay:2.45s"><b>Unshakeable</b><span>This hero's stats can't be lowered.</span></div>
+      <div class="moves" style="animation-delay:2.65s">
+        <div class="move"><i class="dot"></i>Rock Toss<span class="pw">40</span></div>
+        <div class="move"><i class="dot"></i>Toughen Up<span class="pw">▲</span></div>
+        <div class="move"><i class="dot"></i>Boulder Slam<span class="pw">100</span></div>
+        <div class="move"><i class="dot"></i>Stoneheart<span class="pw">▲</span></div>
+      </div>
+    </div>
+    <div class="cta" style="--cta:3s">CONTINUE</div>
+  </div>
+</section>
+
+<section>
+  <h2>B · The Line <button class="replay" data-for="pb">Replay</button></h2>
+  <p class="what">Your party stands in a row; they step apart, the newcomer walks in out of the light, and they cheer. A sixth slot lights in the roster count. Final Fantasy's party-join beat: it shows the team getting bigger, not just a card.</p>
+  <div class="phone b" id="pb">
+    <div class="sky"></div>
+    <div class="gate"></div>
+    <div class="count"><span class="slots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="n"></i><i></i></span></div>
+    <div class="ground"></div>
+    <div class="row">
+      <img class="mate px" src="../../heroes/cinder.png" alt="">
+      <img class="mate px" src="../../heroes/starters/rime.png" alt="">
+      <img class="mate px" src="../../heroes/starters/crimson.png" alt="">
+      <img class="mate px" src="../../heroes/starters/fang.png" alt="">
+    </div>
+    <img class="new px" src="../../heroes/starters/Crag.png" alt="">
+    <div class="dust"></div>
+    <div class="banner"><div class="k">JOINS THE PACT</div><div class="n">Crag</div></div>
+    <div class="sheet">
+      <div class="meta" style="animation-delay:2.7s"><span class="chip type">STONE</span><span class="chip lv">LV 20</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="innate" style="animation-delay:2.85s"><b>Unshakeable</b><span>This hero's stats can't be lowered.</span></div>
+      <div class="moves" style="animation-delay:3s">
+        <div class="move"><i class="dot"></i>Rock Toss<span class="pw">40</span></div>
+        <div class="move"><i class="dot"></i>Toughen Up<span class="pw">▲</span></div>
+        <div class="move"><i class="dot"></i>Boulder Slam<span class="pw">100</span></div>
+        <div class="move"><i class="dot"></i>Stoneheart<span class="pw">▲</span></div>
+      </div>
+    </div>
+    <div class="cta" style="--cta:3.4s">CONTINUE</div>
+  </div>
+</section>
+
+<section>
+  <h2>C · The Oath <button class="replay" data-for="pc">Replay</button></h2>
+  <p class="what">A sigil ring in the type's colour, a beam from above, and the hero resolves from silhouette — the Fire Emblem recruit beat, quiet and ceremonial. Name huge, the kit kept to one line so the hero stays the picture.</p>
+  <div class="phone c" id="pc">
+    <div class="sky"></div>
+    <div class="sigil"><b></b><b></b><b></b><b></b></div>
+    <div class="beam"></div>
+    <img class="hero px" src="../../heroes/starters/Crag.png" alt="">
+    <div class="oath"><div class="n">Crag</div><div class="k">SWORN TO THE PACT</div><div class="line"></div></div>
+    <div class="sheet">
+      <div class="meta" style="animation-delay:2.5s"><span class="chip type">STONE</span><span class="chip lv">LV 20</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="innate" style="animation-delay:2.65s"><b>Unshakeable</b><span>This hero's stats can't be lowered.</span></div>
+      <div class="kitrow" style="animation-delay:2.8s">
+        <div class="move"><i class="dot"></i>Rock Toss</div>
+        <div class="move"><i class="dot"></i>Toughen Up</div>
+        <div class="move"><i class="dot"></i>Boulder Slam</div>
+        <div class="move"><i class="dot"></i>Stoneheart</div>
+      </div>
+    </div>
+    <div class="cta" style="--cta:3.2s">CONTINUE</div>
+  </div>
+</section>
+
+</div>
+</main>
+<script>
+// Motes for A, scattered once.
+const motes = document.querySelector('#pa .motes');
+for (let i = 0; i < 16; i++) {
+  const m = document.createElement('i');
+  m.style.left = (30 + ((i * 37) % 40)) + '%';
+  m.style.animationDelay = (1.2 + (i * 0.17) % 2.4) + 's';
+  motes.appendChild(m);
+}
+document.querySelectorAll('.replay').forEach((b) => b.addEventListener('click', () => {
+  const p = document.getElementById(b.dataset.for);
+  const clone = p.cloneNode(true);
+  p.replaceWith(clone);
+}));
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Console Ground</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+
+/* One phone-width slice of the fight: the lower field, then the console. */
+.phone{width:100%;max-width:330px;margin:0 auto;border-radius:8px;overflow:hidden;background:#0b0c12;image-rendering:pixelated}
+.field{height:150px;position:relative;background:url('../../locations/battle/forbiddenForest.png') center 78% / cover}
+.field img{position:absolute;bottom:6px;width:76px;height:76px;image-rendering:pixelated}
+.field img.a{left:44px}.field img.b{right:44px}
+.console{position:relative;padding:18px 10px 8px;--rgb:110,170,90}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.move{height:46px;display:flex;flex-direction:column;justify-content:center;padding:0 10px;color:#f3ecda;font:700 12px/1.2 system-ui,sans-serif;border-image:url('../../ui/slot.png') 4 / 8px round;background:linear-gradient(90deg,rgba(var(--t),.28),rgba(var(--t),.05) 40%,transparent 70%);background-clip:padding-box}
+.move small{font-weight:600;color:#b9b0a0;font-size:10px;letter-spacing:.04em}
+.keys{display:flex;justify-content:center;gap:18px;padding-top:10px}
+.keys span{width:34px;height:34px;background:url('../../ui/medallion.png') center/contain no-repeat}
+
+/* Today: flagstones, under a beam. */
+.today .console{background:radial-gradient(ellipse 62% 26% at 50% -2%,rgba(var(--rgb),.3),transparent 70%),linear-gradient(180deg,rgba(8,9,13,.55),rgba(8,9,13,.1)),url('../../ui/flagstones.png') 0 0/64px 64px repeat,#15171e}
+.today .console::before{content:'';position:absolute;left:0;right:0;top:0;height:16px;background:url('../../ui/ledge.png') 0 0/32px 16px repeat-x}
+
+/* A: the place runs on under the console, sinking into its own dark. */
+.ground .field{border-bottom:0}
+.ground .console{background:linear-gradient(180deg,rgba(9,12,10,.55),rgba(9,11,10,.92) 40%,#090b0a),url('../../locations/battle/forbiddenForest.png') center 100% / 330px auto no-repeat,#090b0a}
+.ground .console::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(var(--rgb),.6),transparent)}
+
+/* B: the Sky's night, the game's outer voice. */
+.night .console{background:radial-gradient(circle at 12% 30%,#fff 0 .7px,transparent 1.3px),radial-gradient(circle at 78% 18%,#cfe0ff 0 .7px,transparent 1.3px),radial-gradient(circle at 54% 80%,#fff 0 .6px,transparent 1.2px),radial-gradient(circle at 92% 66%,#ffd86a 0 .7px,transparent 1.3px),radial-gradient(circle at 30% 88%,#c9a2ff 0 .7px,transparent 1.3px),radial-gradient(ellipse 90% 80% at 50% 0,#1d2338,#0b0c14 75%)}
+.night .console::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(243,236,218,.55),transparent)}
+
+/* C: the Guild's dark wood, the planks' own material. */
+.wood .console{background:linear-gradient(180deg,rgba(10,6,3,.55),rgba(10,6,3,.35)),url('../../guild/panel-wood.png') 0 0/96px 96px repeat,#2a1a0f}
+.wood .console::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(180deg,#d9b25a,#7a5a22);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+
+/* D: no texture at all, the Location's tint in a flat dark, one gilt rule. */
+.slate .console{background:linear-gradient(180deg,#141a14,#0c0f0c)}
+.slate .console::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:url('../../ui/rule.png') 0 0/32px 4px repeat-x}
+
+.repurpose{margin-top:22px}
+.repurpose ul{margin:6px 0 0;padding-left:18px}
+.repurpose li{margin-bottom:6px}
+.swatch{display:inline-block;width:44px;height:22px;vertical-align:middle;margin-right:6px;border-radius:3px;background:url('../../ui/flagstones.png') 0 0/32px 32px repeat;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<main>
+<h1>Console ground</h1>
+<p class="sub">The move console under a Forbidden Forest fight. Same tiles and medallions in each; only what they sit on changes.</p>
+<div class="grid" id="grid"></div>
+
+<section class="repurpose">
+  <h2><span class="swatch"></span>Where the flagstones could go instead</h2>
+  <ul>
+    <li><b>The Guardian's gate.</b> The boss's VS card and the gate screen stand on worked stone, the one built place on a wild road.</li>
+    <li><b>Records and Run History.</b> A hall of past runs reads as a crypt floor, under the frame-stone windows they already use.</li>
+    <li><b>The Academy.</b> It's drawn as a castle; its screen could stand on its floor.</li>
+    <li><b>The tip scene frame.</b> It already uses them. It could stay as it is or follow the console.</li>
+  </ul>
+</section>
+</main>
+<script>
+const V = [
+  ['today', 'Today', 'Flagstones under a beam: a dungeon floor in a forest.'],
+  ['ground', 'A · The place goes on', 'The fight’s own backdrop runs on under the console and sinks into its dark, so the console belongs to the Location.'],
+  ['night', 'B · Night', 'The Sky’s night and stars, the voice of the title and the star plates.'],
+  ['wood', 'C · Guild wood', 'The planks’ own dark wood under a gilt edge: warm, and the same material as the buttons.'],
+  ['slate', 'D · Flat', 'No texture: a flat dark in the Location’s tint under one gilt rule. The quietest under text.'],
+];
+const moves = [['Vine Lash', 'Nature · 30 MP', '110,170,90'], ['Thorn Wall', 'Nature · Shield', '110,170,90'], ['Ember', 'Fire · 20 MP', '230,110,60'], ['Rest', 'Refill Mana', '120,120,140']];
+const g = document.getElementById('grid');
+for (const [cls, name, note] of V) {
+  const s = document.createElement('section');
+  s.innerHTML = `<h2>${name}</h2><p>${note}</p>
+  <div class="phone ${cls}">
+    <div class="field"><img class="a" src="../../heroes/guardians/dragon.png" alt=""><img class="b" src="../../heroes/guardians/dragon.png" alt="" style="transform:scaleX(-1)"></div>
+    <div class="console"><div class="moves">${moves.map(([n, t, rgb]) => `<div class="move" style="--t:${rgb}">${n}<small>${t}</small></div>`).join('')}</div>
+    <div class="keys"><span></span><span></span><span></span></div></div>
+  </div>`;
+  g.appendChild(s);
+}
+</script>
+</body>
+</html>

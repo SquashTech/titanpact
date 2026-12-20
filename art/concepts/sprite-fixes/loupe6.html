@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Loupe 6</title>
+<style>
+  body { background: #e9e2cf; font: 12px system-ui; margin: 6px; }
+  .g { display: flex; flex-wrap: wrap; gap: 6px; }
+  figure { margin: 0; }
+  img { width: 192px; height: 192px; image-rendering: pixelated; background: #cfc6ad; display: block; }
+</style>
+<div class="g" id="g"></div>
+<script>
+  const files = (new URLSearchParams(location.search).get('f') || '').split(',').filter(Boolean);
+  document.getElementById('g').innerHTML = files.map(f => `<figure><img src="out/${f}.png?${Date.now()}"><figcaption>${f}</figcaption></figure>`).join('');
+</script>

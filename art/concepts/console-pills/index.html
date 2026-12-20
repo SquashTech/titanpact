@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Console Pills</title>
+<style>
+.page{max-width:1700px;margin:0 auto;padding:20px 16px 48px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1c1a}
+.page h1{font-size:22px;margin:0 0 14px}
+#grid{display:flex;flex-wrap:wrap;gap:14px}
+#grid section{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:12px;width:394px}
+#grid h2{font-size:15px;margin:0 0 2px}
+#grid p{margin:0 0 10px;color:#6b675f;font-size:13px;min-height:58px}
+.frame{width:394px;height:780px;overflow:hidden;border-radius:10px;position:relative}
+html,body{height:auto!important;overflow:auto!important;background:#f6f4ef!important}
+.frame{color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:normal}
+</style>
+<script>
+window.VARIANTS = [
+  ['v-today', '1 · Today', 'Two pills floating over the orange band.'],
+  ['v-tabs', '2 · Folder tabs', 'The band is gone. The acting hero is a tab of the console itself, the same cream, joined to its moves; the partner is a quieter tab beside it.'],
+  ['v-ask', '3 · What will Crimson do?', 'Pokémon’s prompt. One line across the top of the console names who is choosing; the partner is a small coin at the end, its move shown once picked.'],
+  ['v-switch', '4 · Set into the band', 'The band stays and becomes a two-way switch, sunk into it rather than sitting on it. The acting half is lit in its type colour.'],
+];
+</script>
+</head>
+<body>
+<div class="page">
+<h1>Who is giving orders</h1>
+<div id="grid"></div>
+</div>
+<script type="module" src="./main.tsx"></script>
+</body>
+</html>

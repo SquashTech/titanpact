@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evo Frames</title>
+<style>body{margin:0;background:#f6f4ef;font:11px system-ui,sans-serif;color:#1d1c1a}
+.r{display:flex;gap:3px;padding:2px 4px;flex-wrap:wrap}.r b{width:100%}
+img{width:128px;height:128px;image-rendering:pixelated;display:block}
+.o{background:#2a2d24}.n{background:#fbf3df}</style></head>
+<body><div id="g"></div>
+<script src="./evoList.js"></script>
+<script>
+// ?from=<index>&n=3  |  ?ids=pathId,pathId  |  &v=attack.r2,hurt.r2 (frame variants)  |  &pre=1 (redraws only)
+const q = new URLSearchParams(location.search);
+const ids = q.get('ids') ? q.get('ids').split(',') : window.EVO.slice(Number(q.get('from') || 0), Number(q.get('from') || 0) + Number(q.get('n') || 3));
+const v = q.get('pre') ? [] : (q.get('v') ? q.get('v').split(',') : ['attack', 'hurt']);
+const t = Date.now();
+if (q.get('pre')) { document.getElementById('g').innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:2px">' + ids.map((id, i) => `<div style="width:80px"><img class="o" style="width:78px;height:78px" src="./evo/${id}-s11.png"><span style="font-size:9px">${i} ${id.split('-')[1]}</span></div>`).join('') + '</div>'; }
+else document.getElementById('g').innerHTML = ids.map((id) => `<div class="r"><b>${id}</b><img class="o" src="./evo/${id}-s11.png">${v.map((x) => `<img class="n" src="./evo/frames/${id}-${x}.png?${t}">`).join('')}</div>`).join('');
+</script></body></html>

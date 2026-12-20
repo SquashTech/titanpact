@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Plates</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1c1a;--mute:#6b675f;--line:#e2ddd2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#211f25;--ink:#ece8df;--mute:#a19c92;--line:#35323a}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+h2{font-size:15px;margin:0 0 2px}
+section p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.stage{position:relative;background:radial-gradient(ellipse 90% 70% at 50% 20%,#2a2620,#0f0e12 75%);border-radius:8px;padding:26px 0 22px;display:flex;flex-direction:column;gap:24px}
+
+/* Shared shape: chamfer, wings, hard lip. Each option sets the colours. */
+.sock{position:relative;width:calc(100% - 64px);margin:0 auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
+.sock.sm{width:calc(100% - 120px)}
+.sock::before,.sock::after{content:'';position:absolute;top:50%;width:12px;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--c))}
+.sock::before{right:calc(100% + 6px)}
+.sock::after{left:calc(100% + 6px);transform:scaleX(-1)}
+.tip{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;color:var(--c)}
+.tip.l{right:calc(100% + 16px)}.tip.r{left:calc(100% + 16px)}
+.tip svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 0 3px var(--c))}
+.frame{position:absolute;inset:-2px;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);background:var(--c)}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;padding:0 14px;font:900 17px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);overflow:hidden;background:var(--sky);color:var(--word);box-shadow:inset 0 2px 0 var(--top),inset 0 -5px 0 var(--under)}
+.sm .btn{min-height:42px;font-size:14px}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 var(--top),inset 0 -2px 0 var(--under)}
+.lbl{position:relative;z-index:2;display:flex;align-items:center;gap:10px;text-shadow:0 0 10px var(--glow),0 1px 0 #000}
+.mk{width:9px;height:9px;flex:none;fill:currentColor;opacity:.85}
+.stars{position:absolute;inset:0;z-index:1;pointer-events:none}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--st,#fff);box-shadow:0 0 3px var(--st,#fff)}
+.stars i.big{width:7px;height:7px;border-radius:0;background:none;box-shadow:none}
+.stars i.big svg{width:100%;height:100%;fill:var(--st,#fff);filter:drop-shadow(0 0 3px var(--st,#fff))}
+.stars i.tw{animation:twinkle 2.8s ease-in-out infinite}
+.stars svg.map{position:absolute;inset:0;width:100%;height:100%}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.stars i.tw{animation:none}}
+
+/* Mode tints: the colour that used to be the face is the light. */
+.gold{--c:#e0a63c}.green{--c:#5cc29d}.blue{--c:#6fa8ef}.off{--c:#6f6a62}
+
+/* 1 — Midnight: navy face, the mode colour in the rim and the words, stars at the ends only. */
+.v1 .sock{--sky:#141a33;--under:#0a0d1d;--top:rgba(150,170,230,.18);--word:var(--c);--glow:color-mix(in srgb,var(--c) 45%,transparent)}
+.v1 .off{--word:#8d887f;--glow:transparent}
+
+/* 2 — Star chart: as 1, a faint constellation drawn the full width behind the words. */
+.v2 .sock{--sky:#141a33;--under:#0a0d1d;--top:rgba(150,170,230,.18);--word:#f6ecd4;--glow:color-mix(in srgb,var(--c) 55%,transparent)}
+.v2 .map line{stroke:var(--c);stroke-width:1;opacity:.35}
+.v2 .map circle{fill:var(--c);opacity:.6}
+.v2 .off{--word:#8d887f;--glow:transparent}
+
+/* 3 — Starlight on ink: near-black face, pale starlit words; colour only in the rim and in a few coloured stars. */
+.v3 .sock{--sky:#0b0d16;--under:#05060b;--top:rgba(255,255,255,.08);--word:#f3ecda;--glow:rgba(255,233,176,.55)}
+.v3 .frame{background:color-mix(in oklab,var(--c) 80%,#000)}
+.v3 .off{--word:#77736c;--glow:transparent}
+
+/* 4 — Celestial seal: navy face, a gold star stamped at the left like a wax seal, words in the mode colour. */
+.v4 .sock{--sky:#171c38;--under:#0b0e20;--top:rgba(150,170,230,.18);--word:#f6ecd4;--glow:color-mix(in srgb,var(--c) 40%,transparent)}
+.v4 .btn{justify-content:center;padding-left:52px}
+.v4 .sm .btn{padding-left:40px}
+.v4 .seal{position:absolute;z-index:3;left:-4px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;background:radial-gradient(circle,#fff4d6 0 12%,var(--c) 34%,color-mix(in srgb,var(--c) 30%,transparent) 55%,transparent 70%);animation:seal 3.4s ease-in-out infinite}
+.v4 .sm .seal{width:36px;height:36px;margin-top:-18px}
+.v4 .seal svg{position:absolute;inset:8px;fill:#fff8e6;filter:drop-shadow(0 0 4px #fff)}
+.v4 .sm .seal svg{inset:6px}
+.v4 .off .seal{filter:grayscale(1) brightness(.6);animation:none}
+.v4 .off{--word:#8d887f;--glow:transparent}
+@keyframes seal{0%,100%{transform:scale(.94)}50%{transform:scale(1.06)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Night plates</h1>
+<p class="sub">The whole button reworked as a piece of night sky, four ways. The colour that used to fill the face (gold for Seal the Pact, green for Continue, a move's colour on a Learn button) becomes the light instead: the rim, the words, the stars. Each option shows gold, green, a blue tint, the small fight size and disabled.</p>
+
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="s4" viewBox="-5 -5 10 10"><path d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/></symbol></defs></svg>
+<div class="grid" id="grid"></div>
+
+<script>
+const S4 = '<svg viewBox="-5 -5 10 10"><use href="#s4" x="-5" y="-5" width="10" height="10"/></svg>';
+const OPTIONS = [
+  { cls: 'v1', title: '1 · Midnight', note: 'A flat navy face with a rim and lettering in the button\'s colour. Pinpoint stars gather at the two ends and leave the words on clear sky.', stars: 'ends', frame: true },
+  { cls: 'v2', title: '2 · Star chart', note: 'Navy face, pale words, and a faint constellation in the button\'s colour running the full width. This one does put a pattern behind the words, so it bends your rule; it\'s here so you can judge it.', stars: 'map', frame: true },
+  { cls: 'v3', title: '3 · Starlight on ink', note: 'Near-black face, words lit like starlight. The button\'s colour only shows in the rim and in a few stars, which take the type colours the way the title\'s constellation does.', stars: 'types', frame: true },
+  { cls: 'v4', title: '4 · Celestial seal', note: 'Navy face with a glowing star pressed into the left end like a wax seal (it\'s the pact being sealed). Pale words, the button\'s colour in the rim and the seal.', stars: 'ends', frame: true, seal: true },
+];
+const BUTTONS = [['gold', 'Seal the Pact'], ['green', 'Continue Run'], ['blue', 'Learn'], ['gold sm', 'Confirm'], ['off', 'Choose 2 more']];
+const ENDS = [[4,30],[9,68],[14,22,'big tw'],[18,52],[22,78],[78,26],[82,62],[86,40,'big tw'],[91,74],[95,30],[7,50],[93,56]];
+const TYPE = ['#ff7a4a','#4ab0ff','#8ee0ff','#ffd84a','#c08aff','#6bd88a'];
+function stars(o, mod) {
+  if (o.stars === 'map') {
+    const pts = [[4,70],[12,30],[22,58],[31,22],[44,76],[55,28],[66,64],[76,30],[86,72],[95,38]];
+    const lines = pts.slice(1).map((p,i)=>`<line x1="${pts[i][0]}%" y1="${pts[i][1]}%" x2="${p[0]}%" y2="${p[1]}%"/>`).join('');
+    const nodes = pts.map(p=>`<circle cx="${p[0]}%" cy="${p[1]}%" r="1.6"/>`).join('');
+    return `<span class="stars"><svg class="map">${lines}${nodes}</svg>${ENDS.slice(0,4).map(([x,y,c],i)=>`<i class="${c||''}" style="left:${x}%;top:${y}%;animation-delay:${i*.7}s">${c?S4:''}</i>`).join('')}</span>`;
+  }
+  return `<span class="stars">${ENDS.filter(([x]) => !o.seal || x >= 91).map(([x,y,c],i)=>{
+    const st = o.stars === 'types' && i % 2 === 0 ? `--st:${TYPE[i % TYPE.length]};` : '';
+    return `<i class="${c||''}" style="left:${x}%;top:${y}%;${st}animation-delay:${i*.6}s">${c?S4:''}</i>`;
+  }).join('')}</span>`;
+}
+const mk = `<svg class="mk" viewBox="-5 -5 10 10"><use href="#s4" x="-5" y="-5" width="10" height="10"/></svg>`;
+function plate(o, [mod, label]) {
+  return `<div class="sock ${mod}"><span class="tip l">${S4}</span><span class="tip r">${S4}</span>${o.frame?'<span class="frame"></span>':''}${o.seal?`<span class="seal">${S4}</span>`:''}<button class="btn">${stars(o, mod)}<span class="lbl">${o.seal?'':mk}<span>${label}</span>${o.seal?'':mk}</span></button></div>`;
+}
+document.getElementById('grid').innerHTML = OPTIONS.map((o) =>
+  `<section class="${o.cls}"><h2>${o.title}</h2><p>${o.note}</p><div class="stage">${BUTTONS.map((b) => plate(o, b)).join('')}</div></section>`
+).join('');
+</script>
+</main>
+</body>
+</html>

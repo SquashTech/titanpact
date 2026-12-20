@@ -1,0 +1,51 @@
+/* 2 · Folder tabs: no orange band; the acting hero is a tab of the console, the partner a quieter tab. */
+.v-tabs .action-area::before {
+  background: linear-gradient(180deg, transparent calc(100% - 2.5px), #2b2340 calc(100% - 2.5px)) !important;
+  box-shadow: none !important;
+  border-radius: 0;
+}
+.v-tabs .action-area { background: linear-gradient(180deg, #fbecc8 0 38px, #fff4da 38px, #fbecc8) !important; }
+.v-tabs .console-crest { align-items: flex-end; gap: 6px; padding: 0 10px; height: 38px !important; margin-top: -44px !important; margin-bottom: 6px !important; }
+.v-tabs .console-slot {
+  height: 30px; align-self: flex-end;
+  border-radius: 14px 14px 0 0 !important;
+  border: 2.5px solid rgba(43, 35, 64, 0.35) !important; border-bottom: 0 !important;
+  background: #f1d79f !important; box-shadow: none !important;
+}
+.v-tabs .console-slot:has(.console-socket.acting) {
+  height: 38px; position: relative; z-index: 3;
+  background: #fff4da !important; border-color: #2b2340 !important;
+  margin-bottom: -2.5px; padding-bottom: 2.5px !important;
+}
+.v-tabs .console-socket { width: 24px !important; height: 24px !important; }
+.v-tabs .console-socket.acting { width: 28px !important; height: 28px !important; box-shadow: 0 0 0 2.5px rgb(var(--socket-rgb)) !important; }
+.v-tabs .console-commander-text { font-size: 14px !important; }
+
+/* 3 · What will Crimson do?: one line on the band; the partner a small coin at the far end. */
+.v-ask .console-crest { justify-content: space-between; margin-top: calc((var(--console-beam-h) + 2px) * -1) !important; }
+.v-ask .console-slot { flex: none !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.v-ask .console-slot:has(.console-socket.acting) { order: 0; flex: 1 1 auto !important; }
+.v-ask .console-slot:not(:has(.console-socket.acting)) { order: 1; flex-direction: row-reverse; }
+.v-ask .console-slot.right:has(.console-socket.acting) { flex-direction: row !important; justify-content: flex-start; }
+.v-ask .console-socket.acting { width: 32px !important; height: 32px !important; box-shadow: 0 0 0 2.5px rgb(var(--socket-rgb)), 0 0 0 4.5px #2b2340 !important; }
+.v-ask .console-socket:not(.acting) { width: 24px !important; height: 24px !important; opacity: 0.85; }
+.v-ask .console-commander.acting .console-commander-text { font-size: 16px !important; color: #2b2340 !important; text-shadow: none !important; }
+.v-ask .console-commander.acting .console-commander-text::before { content: 'What will '; }
+.v-ask .console-commander.acting .console-commander-text::after { content: ' do?'; }
+.v-ask .console-commander:not(.acting) .console-commander-text { font-size: 11px !important; color: rgba(43, 35, 64, 0.6) !important; }
+.v-ask .console-commander.waiting .console-commander-text { display: none; }
+
+/* 4 · Set into the band: the crest is a sunk two-way switch, flush inside the band. */
+.v-switch .console-crest {
+  margin: calc((var(--console-beam-h) - 3px) * -1) 10px 10px !important;
+  height: 32px !important; padding: 3px !important; gap: 3px !important;
+  border-radius: 18px;
+  background: rgba(150, 82, 10, 0.28) !important;
+  box-shadow: inset 0 2px 4px rgba(120, 60, 0, 0.45) !important;
+}
+.v-switch .console-slot { height: 26px; padding: 0 10px 0 2px !important; border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 14px !important; }
+.v-switch .console-slot.right { padding: 0 2px 0 10px !important; }
+.v-switch .console-slot:has(.console-socket.acting) { background: #fffaf0 !important; box-shadow: 0 2px 0 #d88f2a !important; }
+.v-switch .console-socket { width: 22px !important; height: 22px !important; box-shadow: 0 0 0 2px rgb(var(--socket-rgb)) !important; }
+.v-switch .console-socket.acting { box-shadow: 0 0 0 2px rgb(var(--socket-rgb)) !important; }
+.v-switch .console-commander:not(.acting) .console-commander-text { color: #7b4a10 !important; }

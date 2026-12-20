@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution Redraws</title>
+<style>body{margin:0;background:#f6f4ef;font:11px system-ui,sans-serif;color:#1d1c1a}
+.g{display:grid;grid-template-columns:repeat(2,204px);gap:4px;padding:4px}
+.p{display:flex;gap:2px;align-items:flex-start;flex-wrap:wrap}.p b{width:100%}
+img{width:96px;height:96px;flex:none;image-rendering:pixelated;display:block}
+.o{background:#2a2d24}.n{background:#fbf3df}</style></head>
+<body><div class="g" id="g"></div>
+<script src="./evoList.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const from = Number(q.get('from') || 0), n = Number(q.get('n') || 8), suf = q.get('s') || 's11';
+document.getElementById('g').innerHTML = window.EVO.slice(from, from + n).map((id) => `<div class="p"><b>${id}</b><img class="o" src="./evo/${id}-0.png"><img class="n" src="./evo/${id}-${suf}.png"></div>`).join('');
+</script></body></html>

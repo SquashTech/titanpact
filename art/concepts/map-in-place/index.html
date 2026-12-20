@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Map in Place</title>
+<style>
+  :root { color-scheme: dark; --bg: #0b0d12; --text: #e9dcc0; --dim: #8f8a7c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 48px; background: var(--bg); color: var(--text);
+    font: 13px/1.45 ui-sans-serif, system-ui, Segoe UI, sans-serif; }
+  .row { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; }
+  .col { width: 315px; }
+  .col h2 { margin: 0 0 2px; font-size: 15px; letter-spacing: .04em; }
+  .col p { margin: 0 0 10px; color: var(--dim); min-height: 76px; }
+  .switch { display: flex; gap: 8px; justify-content: center; margin: 0 0 18px; }
+  .switch button { background: #1a1d25; color: var(--text); border: 1px solid #39342a; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+  .switch button.on { border-color: #e8c46a; color: #e8c46a; }
+
+  /* A phone at 394x780, shown at 0.8 */
+  .phone { width: 315px; height: 624px; overflow: hidden; border-radius: 14px; border: 1px solid #262a33; position: relative; }
+  .screen { width: 394px; height: 780px; transform: scale(.8); transform-origin: 0 0; position: relative; overflow: hidden; background: #0e1116; }
+  .paint { position: absolute; inset: 0; background-repeat: no-repeat; image-rendering: pixelated;
+    background-size: auto 100%; background-position: center bottom; }
+  .hdr { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; background: linear-gradient(#000a, transparent); z-index: 5; font-weight: 700; letter-spacing: .12em; font-size: 12px; }
+  .ftr { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; z-index: 5;
+    background: linear-gradient(transparent, #000c 40%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; }
+  .ftr span { width: 260px; height: 46px; border-radius: 6px; background: #3a2c1c; border: 1px solid #6b5333; display: grid; place-items: center;
+    font-weight: 700; letter-spacing: .14em; font-size: 12px; }
+  .placard { position: absolute; z-index: 4; font-weight: 700; letter-spacing: .2em; font-size: 13px; text-transform: uppercase;
+    text-shadow: 0 1px 3px #000; color: #e9dcc0; }
+
+  /* A node */
+  .node { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); }
+  .disc { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--c);
+    background: radial-gradient(circle, #0d0f14ee 55%, #0d0f1499); box-shadow: 0 0 22px -4px var(--c); }
+  .disc img, .stand img { width: 64px; height: 64px; image-rendering: pixelated; }
+  .label { margin-top: 6px; font-weight: 700; letter-spacing: .1em; font-size: 12px; text-transform: uppercase; text-shadow: 0 1px 3px #000, 0 0 8px #000b; }
+  .origin { width: 52px; height: 52px; border-radius: 50%; border: 1px solid #ffffff29; background: #04050880; }
+
+  /* Standing on the ground: the icon upright, a flattened ring under its feet, a contact shadow */
+  .stand { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .stand img { position: relative; z-index: 2; filter: drop-shadow(0 2px 0 #000a); margin-bottom: -14px; }
+  .ring { width: calc(var(--s, 1) * 92px); height: calc(var(--s, 1) * 28px); border-radius: 50%; border: 2px solid var(--c);
+    background: radial-gradient(ellipse, #000c 30%, #0006 70%, transparent); box-shadow: 0 0 16px -2px var(--c); }
+  .stand.halo::before { content: ''; position: absolute; z-index: 1; left: 50%; bottom: 8px; width: 70px; height: 70px; transform: translateX(-50%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%); }
+
+  svg.road { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .ahead { position: absolute; z-index: 2; transform: translate(-50%, -100%); opacity: .5; }
+  .ahead img { width: 32px; height: 32px; image-rendering: pixelated; }
+
+  .notes { max-width: 1340px; margin: 28px auto 0; color: #cfc6b2; }
+  .notes h3 { font-size: 14px; margin: 18px 0 6px; color: #e8c46a; letter-spacing: .04em; }
+  .notes ul { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<div class="switch" id="switch"></div>
+<div class="row" id="row"></div>
+
+<div class="notes">
+  <h3>What each needs</h3>
+  <ul>
+    <li><b>A · Now.</b> The row is centred in the well (<code>.map-choices</code>, <code>align-items: center</code>). That centre is the painting's empty sky, which the map recipe asked for on purpose so the old medallions had a calm ground.</li>
+    <li><b>B · On the horizon.</b> CSS only, today's paintings. The row drops to the land line, a disc becomes a flattened ring under the object's feet, and a worn road forks from where you stand. The sky keeps the place's name and nothing else. It needs a horizon height per painting (one number in <code>LocationDefinition</code> or the backdrop table).</li>
+    <li><b>C · Raised ground.</b> Shown here by cropping today's painting from the bottom. For real it is a repaint: the ground fills the lower two thirds and a road forks into it, so near is big and far is small (where you stand, then the choices, then the next row tiny on the horizon). 11 paintings, 2–4 rolls each by the old hit rate, so about 30–45 generations.</li>
+    <li><b>D · Places in the painting.</b> Each painting authors three stand points (a clearing, a ledge, a gap in the fence) and the choices stand on them. This is the most "inside the place" option and the costliest: paintings composed around three spots, an anchor table per Location, and a rule for which spot a row of two takes.</li>
+  </ul>
+</div>
+
+<script>
+const LOC = {
+  wildsEdge:   { name: "Wild's Edge",  horizon: 0.66, raise: 1.75 },
+  necropolis:  { name: 'Necropolis',   horizon: 0.70, raise: 1.7 },
+  stormCoast:  { name: 'Storm Coast',  horizon: 0.74, raise: 1.75 },
+  frozenReach: { name: 'Frozen Reach', horizon: 0.70, raise: 1.7 },
+};
+const P = '../../locations/map/';
+const I = '../../map-nodes/icons/';
+const choices = [
+  { icon: 'equipmentReward', label: 'Items', c: '#d9a84a' },
+  { icon: 'scrollReward', label: 'Gems', c: '#7fb0e8' },
+  { icon: 'restReward', label: 'Rest', c: '#7fd08a' },
+];
+const W = 394, H = 780;
+
+function frame(inner, paintStyle, placard) {
+  return `<div class="phone"><div class="screen">
+    <div class="paint" style="${paintStyle}"></div>
+    <div class="hdr"><span>ACT 2/4</span><span>142g</span></div>
+    ${placard}
+    ${inner}
+    <div class="ftr"><span>ROSTER</span></div>
+  </div></div>`;
+}
+
+function road(from, tos, color = '#c9b48a') {
+  const ps = tos.map(([x, y]) => {
+    const cx = (from[0] + x) / 2, cy = from[1] - (from[1] - y) * 0.25;
+    return `<path d="M${from[0]} ${from[1]} Q${cx} ${cy} ${x} ${y}" />`;
+  }).join('');
+  return `<svg class="road" viewBox="0 0 ${W} ${H}">
+    <g fill="none" stroke="#000" stroke-opacity=".35" stroke-width="16" stroke-linecap="round">${ps}</g>
+    <g fill="none" stroke="${color}" stroke-opacity=".18" stroke-width="9" stroke-linecap="round">${ps}</g>
+    <g fill="none" stroke="${color}" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round">${ps}</g>
+  </svg>`;
+}
+
+function A(id) {
+  const L = LOC[id];
+  const y = 52 + (H - 52 - 74) * 0.5;
+  const xs = [W * 0.2, W * 0.5, W * 0.8];
+  const nodes = choices.map((n, i) => `<div class="node" style="left:${xs[i]}px;top:${y + 60}px;--c:${n.c}">
+      <div class="disc"><img src="${I}${n.icon}.png"></div><div class="label">${n.label}</div></div>`).join('');
+  const origin = `<div class="node" style="left:${W / 2}px;top:${H - 96}px"><div class="origin"></div></div>`;
+  const lines = `<svg class="road" viewBox="0 0 ${W} ${H}"><g fill="none" stroke-width="2" stroke-opacity=".32">
+    ${xs.map((x, i) => `<path stroke="${choices[i].c}" d="M${W / 2} ${H - 140} Q${(W / 2 + x) / 2} ${H - 200} ${x} ${y + 40}"/>`).join('')}</g></svg>`;
+  return frame(lines + nodes + origin, `background-image:url(${P}${id}.png)`,
+    `<div class="placard" style="left:16px;bottom:96px">${L.name}</div>`);
+}
+
+function B(id) {
+  const L = LOC[id];
+  const gy = H * L.horizon;
+  const pts = [[W * 0.2, gy + 26], [W * 0.5, gy + 4], [W * 0.8, gy + 26]];
+  const from = [W / 2, H - 92];
+  const nodes = choices.map((n, i) => `<div class="node" style="left:${pts[i][0]}px;top:${pts[i][1] + 14}px;--c:${n.c}">
+      <div class="stand halo"><img src="${I}${n.icon}.png"><div class="ring"></div></div><div class="label">${n.label}</div></div>`).join('');
+  const here = `<div class="node" style="left:${from[0]}px;top:${from[1] + 18}px;--c:#ffffff40">
+      <div class="stand"><div class="ring" style="--s:1.2;border-color:#ffffff38;box-shadow:none"></div></div></div>`;
+  return frame(road(from, pts) + nodes + here, `background-image:url(${P}${id}.png)`,
+    `<div class="placard" style="left:0;right:0;top:${H * 0.2}px;text-align:center;font-size:15px;letter-spacing:.32em;opacity:.8">${L.name}</div>`);
+}
+
+function C(id) {
+  const L = LOC[id];
+  // Stand-in for a repaint: the painting scaled from the bottom so its land fills the lower two thirds.
+  const style = `background-image:url(${P}${id}.png);background-size:auto ${L.raise * 100}%;background-position:center bottom`;
+  const far = H * 0.36;
+  const pts = [[W * 0.24, H * 0.6], [W * 0.5, H * 0.53], [W * 0.76, H * 0.6]];
+  const from = [W / 2, H - 92];
+  const scale = (y) => 0.7 + (y - far) / (H - far) * 0.6;
+  const nodes = choices.map((n, i) => {
+    const s = scale(pts[i][1]);
+    return `<div class="node" style="left:${pts[i][0]}px;top:${pts[i][1] + 14}px;--c:${n.c};transform:translate(-50%,-100%) scale(${s.toFixed(2)})">
+      <div class="stand halo"><img src="${I}${n.icon}.png"><div class="ring"></div></div><div class="label">${n.label}</div></div>`;
+  }).join('');
+  const aheads = ['skirmish', 'elite'].map((ic, i) => `<div class="ahead" style="left:${W * (0.42 + i * 0.16)}px;top:${far + 18}px"><img src="${I}${ic}.png"></div>`).join('');
+  const farRoad = `<svg class="road" viewBox="0 0 ${W} ${H}"><g fill="none" stroke="#c9b48a" stroke-opacity=".12" stroke-width="4" stroke-linecap="round">
+      <path d="M${W * 0.5} ${H * 0.53 - 50} Q${W * 0.47} ${far + 40} ${W * 0.42} ${far + 18}"/><path d="M${W * 0.5} ${H * 0.53 - 50} Q${W * 0.55} ${far + 40} ${W * 0.58} ${far + 18}"/></g></svg>`;
+  const here = `<div class="node" style="left:${from[0]}px;top:${from[1] + 18}px"><div class="stand"><div class="ring" style="--s:1.4;border-color:#ffffff38;box-shadow:none"></div></div></div>`;
+  return frame(farRoad + road(from, pts) + aheads + nodes + here, style,
+    `<div class="placard" style="left:0;right:0;top:${H * 0.13}px;text-align:center;font-size:15px;letter-spacing:.32em;opacity:.8">${L.name}</div>`);
+}
+
+// Column C on a real raised-ground sketch, at its own size.
+function Csketch(src) {
+  const far = H * 0.4;
+  const pts = [[W * 0.24, H * 0.64], [W * 0.5, H * 0.57], [W * 0.76, H * 0.64]];
+  const from = [W / 2, H - 92];
+  const scale = (y) => 0.7 + (y - far) / (H - far) * 0.6;
+  const nodes = choices.map((n, i) => {
+    const s = scale(pts[i][1]);
+    return `<div class="node" style="left:${pts[i][0]}px;top:${pts[i][1] + 14}px;--c:${n.c};transform:translate(-50%,-100%) scale(${s.toFixed(2)})">
+      <div class="stand halo"><img src="${I}${n.icon}.png"><div class="ring"></div></div><div class="label">${n.label}</div></div>`;
+  }).join('');
+  const aheads = ['skirmish', 'elite'].map((ic, i) => `<div class="ahead" style="left:${W * (0.42 + i * 0.16)}px;top:${far + 22}px"><img src="${I}${ic}.png"></div>`).join('');
+  const here = `<div class="node" style="left:${from[0]}px;top:${from[1] + 18}px"><div class="stand"><div class="ring" style="--s:1.4;border-color:#ffffff38;box-shadow:none"></div></div></div>`;
+  return frame(road(from, pts) + aheads + nodes + here, `background-image:url(${src})`,
+    `<div class="placard" style="left:0;right:0;top:${H * 0.1}px;text-align:center;font-size:15px;letter-spacing:.32em;opacity:.8">Wild's Edge</div>`);
+}
+const SKETCHES = [
+  ['a', 'Valley, seed 29', 'A moon, and the road reads too bright.'],
+  ['b', 'Valley, seed 8', 'The best of the batch: a road from your feet into a valley, mountains behind.'],
+  ['c', 'Meadow, seed 29', 'Side view. The ground tilts away rather than receding.'],
+  ['d', 'Meadow, seed 8', 'Side view, one slope. Little depth.'],
+  ['e', 'Fork asked, seed 8', 'Same as b with the camera lower. Still one road.'],
+  ['f', 'Fork asked, seed 41', 'A deep gorge and a moon. One road again.'],
+];
+document.body.insertAdjacentHTML('beforeend', `<div class="notes"><h3>C on real sketches (Wild's Edge, 6 generations)</h3></div>
+  <div class="row">${SKETCHES.map(([k, t, d]) => `<div class="col"><h2>${k} · ${t}</h2><p style="min-height:40px">${d}</p>${Csketch(`wildsEdge-${k}.png`)}</div>`).join('')}</div>`);
+
+// The painting owns the road: stand points authored in the PAINTING's pixels (196x344), on its road.
+const STANDS = {
+  'wildsEdge-b': {
+    here: [72, 286],                       // the near bend, where the party stands
+    one: [[131, 184]],                     // a row of one stands at the road's far end
+    two: [[94, 224], [132, 248]],          // the two S-bends
+    three: [[94, 224], [132, 248], [126, 200]],
+    ahead: [131, 180],                     // the next row, small where the road vanishes
+  },
+  // The same painting, the row abreast at one bend: on the road and on either verge.
+  'wildsEdge-b-abreast': {
+    src: 'wildsEdge-b',
+    here: [72, 286],
+    one: [[131, 184]],
+    two: [[66, 236], [128, 236]],
+    three: [[50, 240], [96, 224], [146, 240]],
+    ahead: [131, 180],
+  },
+  // Roadless: the row abreast on a band of open ground, the next row small on a farther band.
+  'wildsEdge-g': { here: [98, 300], one: [[98, 196]], two: [[62, 236], [134, 236]], three: [[42, 244], [98, 230], [154, 244]], ahead: [98, 196] },
+  'necropolis-a': { here: [98, 300], one: [[98, 196]], two: [[62, 236], [134, 236]], three: [[42, 244], [98, 230], [154, 244]], ahead: [98, 194] },
+  'necropolis-b': { here: [98, 300], one: [[98, 206]], two: [[62, 246], [134, 246]], three: [[42, 254], [98, 240], [154, 254]], ahead: [98, 204] },
+  'wildsEdge-h': { here: [98, 300], one: [[120, 206]], two: [[86, 252], [150, 252]], three: [[70, 258], [120, 244], [166, 258]], ahead: [120, 206] },
+  'wildsEdge-i': { here: [98, 300], one: [[98, 216]], two: [[62, 252], [134, 252]], three: [[42, 258], [98, 246], [154, 258]], ahead: [98, 214] },
+  'wildsEdge-j': { here: [98, 300], one: [[98, 196]], two: [[62, 244], [134, 244]], three: [[42, 252], [98, 236], [154, 252]], ahead: [98, 198] },
+};
+const PLACE_NAMES = {
+  wildsEdge: "Wild's Edge", necropolis: 'Necropolis', blightedShrine: 'Blighted Shrine', forbiddenForest: 'Forbidden Forest',
+  moltenFoundry: 'Molten Foundry', stormCoast: 'Storm Coast', holySanctum: 'Holy Sanctum', dreamingSpires: 'Dreaming Spires',
+  thunderAerie: 'Thunder Aerie', frozenReach: 'Frozen Reach', theThreshold: 'The Threshold',
+};
+function toScreen([x, y]) {
+  // background-size: auto 100%, centred: the painting is scaled to the screen's height.
+  const k = H / 344, off = (W - 196 * k) / 2;
+  return [x * k + off, y * k];
+}
+const FAR_Y = H * 0.5;
+const depth = (y) => 0.62 + Math.max(0, (y - FAR_Y) / (H - FAR_Y)) * 0.75;
+function standNode(n, p, extra = 1) {
+  const s = (depth(p[1]) * extra).toFixed(2);
+  return `<div class="node" style="left:${p[0]}px;top:${p[1] + 10}px;--c:${n.c};transform:translate(-50%,-100%) scale(${s})">
+    <div class="stand halo"><img src="${I}${n.icon}.png"><div class="ring" style="--s:.85"></div></div><div class="label">${n.label}</div></div>`;
+}
+function Cstands(key, count) {
+  const S = STANDS[key];
+  const row = count === 1 ? [{ icon: 'skirmish', label: 'Guardian', c: '#e0604a' }] : choices.slice(0, count);
+  const spots = (count === 1 ? S.one : count === 2 ? S.two : S.three).map(toScreen);
+  const nodes = row.map((n, i) => standNode(n, spots[i], count === 1 ? 1.5 : 1)).join('');
+  const here = toScreen(S.here);
+  const hereMark = `<div class="node" style="left:${here[0]}px;top:${here[1] + 10}px"><div class="stand"><div class="ring" style="--s:1.1;border-color:#ffffff38;box-shadow:none"></div></div></div>`;
+  const a = toScreen(S.ahead);
+  const ahead = count === 1 ? '' : `<div class="ahead" style="left:${a[0]}px;top:${a[1]}px;display:flex;gap:4px"><img src="${I}skirmish.png" style="width:24px;height:24px"><img src="${I}elite.png" style="width:24px;height:24px"></div>`;
+  const place = PLACE_NAMES[key.split('-')[0]] ?? "Wild's Edge";
+  return frame(ahead + nodes + hereMark, `background-image:url(${S.src ?? key}.png)`,
+    `<div class="placard" style="left:0;right:0;top:${H * 0.1}px;text-align:center;font-size:15px;letter-spacing:.32em;opacity:.8">${place}</div>`);
+}
+document.body.insertAdjacentHTML('beforeend', `<div class="notes"><h3>The painting owns the road (sketch b, stand points on its bends)</h3></div>
+  <div class="row">${[[3, 'A row of three'], [2, 'A row of two'], [1, 'A row of one']].map(([n, t]) =>
+    `<div class="col"><h2>${t}</h2><p style="min-height:20px"></p>${Cstands('wildsEdge-b', n)}</div>`).join('')}</div>
+  <div class="notes"><h3>Abreast: the row side by side at one bend, on the road and either verge</h3></div>
+  <div class="row">${[[3, 'A row of three'], [2, 'A row of two']].map(([n, t]) =>
+    `<div class="col"><h2>${t}</h2><p style="min-height:20px"></p>${Cstands('wildsEdge-b-abreast', n)}</div>`).join('')}</div>
+  <div class="notes"><h3>Roadless open ground (4 generations): a row of three on each, then a row of two and one on j</h3></div>
+  <div class="row">${[['g', 'seed 8'], ['h', 'seed 29'], ['i', 'seed 12'], ['j', 'seed 41']].map(([k, t]) =>
+    `<div class="col"><h2>${k} · ${t}</h2><p style="min-height:20px"></p>${Cstands('wildsEdge-' + k, 3)}</div>`).join('')}</div>
+  <div class="row" style="margin-top:22px">${[[2, 'j · a row of two'], [1, 'j · a row of one']].map(([n, t]) =>
+    `<div class="col"><h2>${t}</h2><p style="min-height:20px"></p>${Cstands('wildsEdge-j', n)}</div>`).join('')}</div>`);
+
+// The other nine on the same recipe, two seeds each, the row on a generic open-ground band.
+const NINE = ['blightedShrine', 'forbiddenForest', 'moltenFoundry', 'stormCoast', 'holySanctum', 'dreamingSpires', 'thunderAerie', 'frozenReach', 'theThreshold'];
+const GENERIC = { here: [98, 300], one: [[98, 200]], two: [[62, 244], [134, 244]], three: [[42, 252], [98, 238], [154, 252]], ahead: [98, 200] };
+for (const id of NINE) for (const seed of [29, 8]) STANDS[`${id}-${seed}`] = GENERIC;
+document.body.insertAdjacentHTML('afterbegin', `<div class="notes" style="margin-top:0"><h3>The other nine on g's recipe (seed 29 left, seed 8 right; 18 generations)</h3></div>
+  <div class="row" style="margin-bottom:34px">${NINE.map(id => [29, 8].map(seed =>
+    `<div class="col"><h2>${PLACE_NAMES[id]} · ${seed}</h2>${Cstands(`${id}-${seed}`, 3)}</div>`).join('')).join('')}</div>`);
+
+// The set as picked 2026-10-16, with the two open seats shown as their candidates.
+const SET = [
+  ['wildsEdge-g', "Wild's Edge"], ['necropolis-b', 'Necropolis'], ['blightedShrine-8-clean', 'Blighted Shrine'],
+  ['forbiddenForest-8-clean', 'Forbidden Forest'], ['stormCoast-29', 'Storm Coast'], ['holySanctum-8-clean', 'Holy Sanctum'],
+  ['dreamingSpires-8', 'Dreaming Spires'], ['thunderAerie-8', 'Thunder Aerie'], ['frozenReach-8', 'Frozen Reach'],
+  ['moltenFoundry-red-8-clean', 'Molten Foundry'], ['theThreshold-titan2-29', 'The Threshold'],
+];
+for (const [k] of SET) if (!STANDS[k]) STANDS[k] = GENERIC;
+STANDS['wildsEdge-g-set'] = STANDS['wildsEdge-g'];
+const setSection = document.createElement('div');
+setSection.innerHTML = `<div class="notes" style="margin-top:0"><h3>The set</h3></div>
+  <div class="row" style="margin-bottom:34px">${SET.map(([k, t]) =>
+    `<div class="col"><h2>${t}</h2>${Cstands(k, 3)}</div>`).join('')}</div>`;
+queueMicrotask(() => document.body.prepend(setSection));
+
+document.body.insertAdjacentHTML('afterbegin', `<div class="notes" style="margin-top:0"><h3>Does g's recipe carry over? Wild's Edge g beside Necropolis (2 generations)</h3></div>
+  <div class="row" style="margin-bottom:34px">${[['wildsEdge-g', "Wild's Edge · g (picked)"], ['necropolis-b', 'Necropolis · seed 29'], ['necropolis-a', 'Necropolis · seed 8']].map(([k, t]) =>
+    `<div class="col"><h2>${t}</h2><p style="min-height:20px"></p>${Cstands(k, 3)}</div>`).join('')}</div>`);
+
+// Hand-placed stand points on each painting's own features (fractions of the screen).
+const SPOTS = {
+  wildsEdge:   [[0.13, 0.69], [0.62, 0.74], [0.9, 0.665]],
+  necropolis:  [[0.12, 0.72], [0.5, 0.80], [0.84, 0.715]],
+  stormCoast:  [[0.2, 0.66], [0.56, 0.755], [0.86, 0.80]],
+  frozenReach: [[0.16, 0.72], [0.52, 0.78], [0.86, 0.72]],
+};
+function D(id) {
+  const L = LOC[id];
+  const pts = SPOTS[id].map(([x, y]) => [W * x, H * y]);
+  const from = [W / 2, H - 92];
+  const nodes = choices.map((n, i) => `<div class="node" style="left:${pts[i][0]}px;top:${pts[i][1] + 14}px;--c:${n.c}">
+      <div class="stand halo"><img src="${I}${n.icon}.png"><div class="ring" style="--s:.8"></div></div><div class="label">${n.label}</div></div>`).join('');
+  return frame(road(from, pts) + nodes, `background-image:url(${P}${id}.png)`,
+    `<div class="placard" style="left:0;right:0;top:${H * 0.2}px;text-align:center;font-size:15px;letter-spacing:.32em;opacity:.8">${L.name}</div>`);
+}
+
+const COLS = [
+  ['A · Now', 'The row floats in the middle of the sky; the place is a strip at the bottom.', A],
+  ['B · On the horizon', 'Same art. The choices stand on the land line, on a ring under their feet, at the end of a road from where you stand.', B],
+  ['C · Raised ground', 'The ground fills the screen and has depth: you near and big, the choices mid-ground, the next row small on the horizon. Needs a repaint.', C],
+  ['D · Places in the painting', 'Each painting has three spots and the choices stand on them, like the exit doors in Hades. Needs paintings composed for it.', D],
+];
+
+let current = 'wildsEdge';
+function render() {
+  document.getElementById('switch').innerHTML = Object.keys(LOC).map(k =>
+    `<button class="${k === current ? 'on' : ''}" data-k="${k}">${LOC[k].name}</button>`).join('');
+  document.getElementById('row').innerHTML = COLS.map(([t, d, f]) =>
+    `<div class="col"><h2>${t}</h2><p>${d}</p>${f(current)}</div>`).join('');
+}
+document.getElementById('switch').addEventListener('click', e => {
+  const k = e.target.dataset?.k; if (k) { current = k; render(); }
+});
+render();
+</script>
+</body>
+</html>

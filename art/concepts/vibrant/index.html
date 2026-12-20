@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibrant</title>
+<style>
+.page{max-width:1700px;margin:0 auto;padding:20px 16px 48px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1c1a}
+.page h1{font-size:22px;margin:0 0 4px}
+.page .sub{color:#6b675f;margin:0 0 14px;max-width:860px}
+#grid{display:flex;flex-wrap:wrap;gap:14px}
+#grid section{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:12px;width:394px}
+#grid h2{font-size:15px;margin:0 0 2px}
+#grid p{margin:0 0 10px;color:#6b675f;font-size:13px;min-height:58px}
+.sprites{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 18px}
+.sprites figure{margin:0;background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:10px;text-align:center}
+.sprites .pair{display:flex;gap:6px}
+.sprites .pair div{background:#fbf3df;border-radius:6px;padding:4px}
+.sprites .pair div:first-child{background:#2a2d24}
+.sprites img{width:120px;height:120px;image-rendering:pixelated;display:block}
+.sprites figcaption{font-size:13px;color:#6b675f;margin-top:6px}
+.frame{width:394px;height:780px;overflow:hidden;border-radius:10px;position:relative}
+html,body{height:auto!important;overflow:auto!important;background:#f6f4ef!important}
+.frame{color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:normal}
+</style>
+<link rel="stylesheet" href="./variants.css">
+</head>
+<body>
+<div class="page">
+<h1>Vibrant</h1>
+<p class="sub">The real fight screen at Wild’s Edge, stopped on Valor’s move list. Above: ten heroes redrawn with one prompt each, the three dark ones also tried spooky-cute.</p>
+<div class="sprites" id="sprites"></div>
+<div id="grid"></div>
+</div>
+<script>
+window.VARIANTS = [
+  ['v-today', '1 · Today', 'The game as it ships.'],
+  ['v-day', '2 · Storybook day', 'Sunny Wild’s Edge, cartoony heroes, and a cream console: rounded buttons, a dashed cost stub, and the bottom buttons as cream coins.'],
+];
+</script>
+<script>
+window.SPRITES = [['valor','Valor'],['ursa','Ursa'],['kong','Kong'],['crag','Crag'],['kitsu','Kitsu'],['tempest','Tempest'],['clockwork','Clockwork'],['widow','Widow',1],['revenant','Revenant',1],['nightshade','Nightshade',1]];
+document.getElementById('sprites').innerHTML = window.SPRITES.map(([id, name, s]) =>
+  '<figure><div class="pair"><div><img src="./' + id + '-0.png"></div><div><img src="./' + id + '-c1.png"></div>' +
+  (s ? '<div><img src="./' + id + '-s1.png"></div>' : '') +
+  '</div><figcaption>' + name + (s ? ' · today, cartoony, spooky-cute' : ' · today, cartoony') + '</figcaption></figure>').join('');
+</script>
+<script type="module" src="./main.tsx"></script>
+</body>
+</html>

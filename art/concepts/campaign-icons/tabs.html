@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Camp tab bar</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #e9dfc8; font-family: system-ui, sans-serif; color: #233041; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 24px; }
+  .opt { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .opt h2 { margin: 0; font-size: 16px; }
+  .phone { position: relative; width: 340px; height: 300px; border: 3px solid #233041; border-radius: 22px; overflow: hidden; background: #f6ecd6; display: flex; flex-direction: column; justify-content: flex-end; }
+  .page { flex: 1; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #b9a684; }
+  button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  img { image-rendering: pixelated; pointer-events: none; }
+  .label { font-weight: 900; letter-spacing: 0.3px; }
+  @keyframes pop { 0% { transform: scale(0.7); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .is-on img { animation: pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+  /* A: toy blocks — three raised buttons in a tray; the chosen one stands taller and gold */
+  .a .bar { display: flex; gap: 8px; align-items: flex-end; padding: 10px 10px 14px; background: #d8c49a; border-top: 3px solid #233041; }
+  .a button { flex: 1; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 3px solid #233041; border-radius: 14px; background: #fffaf0; box-shadow: 0 5px 0 #233041; color: #5b6672; font-size: 12px; transition: height 140ms, transform 60ms, box-shadow 60ms; }
+  .a button img { width: 36px; height: 36px; margin-top: -4px; }
+  .a button.is-on { height: 78px; background: linear-gradient(#ffe07a, #ffc23c); color: #233041; font-size: 13px; }
+  .a button.is-on img { width: 46px; height: 46px; margin-top: -14px; }
+  .a button:active { transform: translateY(4px); box-shadow: 0 1px 0 #233041; }
+
+  /* B: pop-up tab — a dark bar of icons; the chosen one rises out of it with its name */
+  .b .bar { display: flex; height: 64px; background: #2b3a55; border-top: 3px solid #233041; }
+  .b button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: none; border-left: 2px solid #1c273b; background: none; color: #fff; transition: flex 160ms; }
+  .b button:first-child { border-left: none; }
+  .b button img { width: 38px; height: 38px; opacity: 0.6; filter: saturate(0.6); transition: all 160ms; }
+  .b button .label { display: none; }
+  .b button.is-on { flex: 1.5; }
+  .b button.is-on::before { content: ''; position: absolute; left: 4px; right: 4px; top: -16px; bottom: 0; border: 3px solid #233041; border-bottom: none; border-radius: 16px 16px 0 0; background: linear-gradient(#6fb6ff, #3f86e0); box-shadow: inset 0 4px 0 rgba(255,255,255,0.4); }
+  .b button.is-on img { position: relative; width: 50px; height: 50px; margin-top: -26px; opacity: 1; filter: none; }
+  .b button.is-on .label { position: relative; display: block; font-size: 13px; text-shadow: 0 2px 0 #233041, 2px 0 0 #233041, -2px 0 0 #233041, 0 -2px 0 #233041; }
+  .b button:active img { transform: translateY(3px) scale(0.94); }
+
+  /* C: camp medallion — Camp is a big round button raised in the middle, the other two flank it */
+  .c .bar { position: relative; display: flex; align-items: flex-end; height: 66px; padding: 0 8px 10px; background: #fdf8ec; border-top: 3px solid #233041; }
+  .c button { flex: 1; height: 50px; display: flex; align-items: center; justify-content: center; gap: 4px; border: 3px solid #233041; border-radius: 14px; background: #fffaf0; box-shadow: 0 4px 0 #233041; color: #5b6672; font-size: 12px; }
+  .c button img { width: 30px; height: 30px; }
+  .c button.side-l { margin-right: 46px; }
+  .c button.side-r { margin-left: 46px; }
+  .c button.mid { position: absolute; left: 50%; bottom: 12px; width: 86px; height: 86px; margin-left: -43px; flex: none; flex-direction: column; gap: 0; border-radius: 50%; border-width: 4px; background: #fffaf0; box-shadow: 0 5px 0 #233041; }
+  .c button.mid img { width: 50px; height: 50px; }
+  .c button.mid .label { font-size: 11px; margin-top: -4px; }
+  .c button.is-on { background: linear-gradient(#ffe07a, #ffc23c); color: #233041; }
+  .c button:active { transform: translateY(4px); box-shadow: 0 0 0 #233041; }
+  .c button.side-r .label { font-size: 11px; }
+</style>
+
+<div class="wrap">
+  <div class="opt a"><h2>A: Toy blocks</h2><div class="phone"><div class="page">Camp</div><nav class="bar"></nav></div></div>
+  <div class="opt b"><h2>B: Pop-up tab</h2><div class="phone"><div class="page">Camp</div><nav class="bar"></nav></div></div>
+  <div class="opt c"><h2>C: Camp medallion</h2><div class="phone"><div class="page">Camp</div><nav class="bar"></nav></div></div>
+</div>
+
+<script>
+  const TABS = [['party', 'Party'], ['camp', 'Camp'], ['expeditions', 'Expeditions']];
+  let audio;
+  function thock(pitch) {
+    audio ||= new AudioContext();
+    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(520 * pitch, t); o.frequency.exponentialRampToValueAtTime(180 * pitch, t + 0.09);
+    g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.13);
+  }
+  for (const opt of document.querySelectorAll('.opt')) {
+    const bar = opt.querySelector('.bar'), page = opt.querySelector('.page');
+    const c = opt.classList.contains('c');
+    TABS.forEach(([id, name], i) => {
+      const b = document.createElement('button');
+      b.className = (id === 'camp' ? 'is-on' : '') + (c ? [' side-l', ' mid', ' side-r'][i] : '');
+      b.innerHTML = `<img src="tabs/${id}.png" alt=""><span class="label">${name}</span>`;
+      b.onpointerdown = () => thock(1 + i * 0.12);
+      b.onclick = () => {
+        if (b.classList.contains('is-on')) return;
+        bar.querySelectorAll('button').forEach((x) => x.classList.remove('is-on'));
+        b.classList.add('is-on'); page.textContent = name;
+      };
+      bar.appendChild(b);
+    });
+  }
+</script>

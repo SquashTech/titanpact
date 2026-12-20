@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sprites now</title>
+<style>
+  body { background: #e9e2cf; font: 13px system-ui; margin: 8px; }
+  .row { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  .row b { width: 80px; }
+  img { width: 144px; height: 144px; image-rendering: pixelated; background: #cfc6ad; }
+  .n { width: 260px; color: #554; }
+</style>
+<script src="heroes.js"></script>
+<div id="out"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const from = +(q.get('from') || 0), to = +(q.get('to') || 99);
+  document.getElementById('out').innerHTML = HEROES.slice(from, to).map(([n, p, note]) =>
+    `<div class="row"><b>${n}</b>${['', 'attack', 'damaged'].map(s => `<img src="../../heroes/${p}${s}.png">`).join('')}<span class="n">${note}</span></div>`).join('');
+</script>

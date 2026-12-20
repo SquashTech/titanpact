@@ -1,0 +1,740 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Evolution sprite audit</title>
+<style>
+body{margin:0;background:#1b1d22;color:#e8e4da;font:14px/1.35 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#23262d;padding:10px 18px;display:flex;gap:12px;align-items:center;border-bottom:2px solid #000}
+h1{font-size:18px;margin:0}h2{font-size:16px;margin:22px 0 10px}
+button{font:inherit;padding:6px 12px;background:#3a3f4a;color:#fff;border:2px solid #000;border-radius:6px;cursor:pointer}
+#picks{flex:1;font:12px monospace;background:#111;color:#cfc;border:1px solid #000;padding:6px;height:40px;resize:none}
+main{padding:6px 18px 40px}
+.row{display:grid;grid-template-columns:120px 290px 290px 1fr;gap:10px;align-items:center;margin-bottom:10px;padding:8px;background:#262930;border-radius:10px}
+.cell{background:#30343c;border-radius:8px;padding:6px;text-align:center}
+.base{background:#2a3a30}
+.dim{opacity:.5}
+.big{width:96px;height:96px}.sm{width:72px;height:72px;margin-left:4px}
+img{image-rendering:pixelated;background:#596070;border-radius:5px;vertical-align:bottom}
+.cap{font-size:12px;margin-top:4px}
+.none{font-size:12px;padding:30px 0;opacity:.8}
+.choice label{display:block;padding:3px 0;cursor:pointer}
+.hero{display:inline-grid;grid-template-columns:repeat(4,108px);gap:4px;margin:4px;padding:4px;background:#262930;border-radius:8px}
+</style></head><body>
+<header><h1>Evolution sprites</h1><textarea id="picks" readonly></textarea><button id="copy">Copy picks</button></header>
+<main>
+<h2>Flagged</h2>
+<div class="row" data-id="thane-spellsword">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/thane.png" loading="lazy"><div class="cap">thane</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/thane-spellsword.png" loading="lazy"><img class="sm" src="../../evolutions/thane-spellswordattack.png" loading="lazy"><img class="sm" src="../../evolutions/thane-spellsworddamaged.png" loading="lazy"><div class="cap"><b>spellsword</b> · hands miss the sword</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="thane-spellsword" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="thane-spellsword" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="pixie-stardust">
+    <div class="cell base"><img class="big" src="../../../art/heroes/pixie.png" loading="lazy"><div class="cap">pixie</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/pixie-stardust.png" loading="lazy"><img class="sm" src="../../evolutions/pixie-stardustattack.png" loading="lazy"><img class="sm" src="../../evolutions/pixie-stardustdamaged.png" loading="lazy"><div class="cap"><b>stardust</b> · sparkle cloud</div></div>
+    <div class="cell "><img class="big" src="cleaned/pixie-stardust.png" loading="lazy"><img class="sm" src="cleaned/pixie-stardustattack.png" loading="lazy"><img class="sm" src="cleaned/pixie-stardustdamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="pixie-stardust" value="keep"> Keep</label>
+      <label><input type="radio" name="pixie-stardust" value="clean" checked> Strip</label>
+      <label><input type="radio" name="pixie-stardust" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="pixie-glamour">
+    <div class="cell base"><img class="big" src="../../../art/heroes/pixie.png" loading="lazy"><div class="cap">pixie</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/pixie-glamour.png" loading="lazy"><img class="sm" src="../../evolutions/pixie-glamourattack.png" loading="lazy"><img class="sm" src="../../evolutions/pixie-glamourdamaged.png" loading="lazy"><div class="cap"><b>glamour</b> · sparkles all round</div></div>
+    <div class="cell "><img class="big" src="cleaned/pixie-glamour.png" loading="lazy"><img class="sm" src="cleaned/pixie-glamourattack.png" loading="lazy"><img class="sm" src="cleaned/pixie-glamourdamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="pixie-glamour" value="keep"> Keep</label>
+      <label><input type="radio" name="pixie-glamour" value="clean" checked> Strip</label>
+      <label><input type="radio" name="pixie-glamour" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="glacialWarden-snowSpirit">
+    <div class="cell base"><img class="big" src="../../../art/heroes/flurry.png" loading="lazy"><div class="cap">glacialWarden</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/glacialWarden-snowSpirit.png" loading="lazy"><img class="sm" src="../../evolutions/glacialWarden-snowSpiritattack.png" loading="lazy"><img class="sm" src="../../evolutions/glacialWarden-snowSpiritdamaged.png" loading="lazy"><div class="cap"><b>snowSpirit</b> · falling drops</div></div>
+    <div class="cell "><img class="big" src="cleaned/glacialWarden-snowSpirit.png" loading="lazy"><img class="sm" src="cleaned/glacialWarden-snowSpiritattack.png" loading="lazy"><img class="sm" src="cleaned/glacialWarden-snowSpiritdamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="glacialWarden-snowSpirit" value="keep"> Keep</label>
+      <label><input type="radio" name="glacialWarden-snowSpirit" value="clean" checked> Strip</label>
+      <label><input type="radio" name="glacialWarden-snowSpirit" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="glacialWarden-avalanche">
+    <div class="cell base"><img class="big" src="../../../art/heroes/flurry.png" loading="lazy"><div class="cap">glacialWarden</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/glacialWarden-avalanche.png" loading="lazy"><img class="sm" src="../../evolutions/glacialWarden-avalancheattack.png" loading="lazy"><img class="sm" src="../../evolutions/glacialWarden-avalanchedamaged.png" loading="lazy"><div class="cap"><b>avalanche</b> · snow spray</div></div>
+    <div class="cell "><img class="big" src="cleaned/glacialWarden-avalanche.png" loading="lazy"><img class="sm" src="cleaned/glacialWarden-avalancheattack.png" loading="lazy"><img class="sm" src="cleaned/glacialWarden-avalanchedamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="glacialWarden-avalanche" value="keep"> Keep</label>
+      <label><input type="radio" name="glacialWarden-avalanche" value="clean" checked> Strip</label>
+      <label><input type="radio" name="glacialWarden-avalanche" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="lotus-thousandPetals">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/lotus.png" loading="lazy"><div class="cap">lotus</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/lotus-thousandPetals.png" loading="lazy"><img class="sm" src="../../evolutions/lotus-thousandPetalsattack.png" loading="lazy"><img class="sm" src="../../evolutions/lotus-thousandPetalsdamaged.png" loading="lazy"><div class="cap"><b>thousandPetals</b> · floating petals</div></div>
+    <div class="cell "><img class="big" src="cleaned/lotus-thousandPetals.png" loading="lazy"><img class="sm" src="cleaned/lotus-thousandPetalsattack.png" loading="lazy"><img class="sm" src="cleaned/lotus-thousandPetalsdamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="lotus-thousandPetals" value="keep"> Keep</label>
+      <label><input type="radio" name="lotus-thousandPetals" value="clean" checked> Strip</label>
+      <label><input type="radio" name="lotus-thousandPetals" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="dune-worldworm">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/dune.png" loading="lazy"><div class="cap">dune</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/dune-worldworm.png" loading="lazy"><img class="sm" src="../../evolutions/dune-worldwormattack.png" loading="lazy"><img class="sm" src="../../evolutions/dune-worldwormdamaged.png" loading="lazy"><div class="cap"><b>worldworm</b> · sand spray</div></div>
+    <div class="cell "><img class="big" src="cleaned/dune-worldworm.png" loading="lazy"><img class="sm" src="cleaned/dune-worldwormattack.png" loading="lazy"><img class="sm" src="cleaned/dune-worldwormdamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="dune-worldworm" value="keep"> Keep</label>
+      <label><input type="radio" name="dune-worldworm" value="clean" checked> Strip</label>
+      <label><input type="radio" name="dune-worldworm" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="folio-illuminated">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/folio.png" loading="lazy"><div class="cap">folio</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/folio-illuminated.png" loading="lazy"><img class="sm" src="../../evolutions/folio-illuminatedattack.png" loading="lazy"><img class="sm" src="../../evolutions/folio-illuminateddamaged.png" loading="lazy"><div class="cap"><b>illuminated</b> · sparkles over the body</div></div>
+    <div class="cell "><img class="big" src="cleaned/folio-illuminated.png" loading="lazy"><img class="sm" src="cleaned/folio-illuminatedattack.png" loading="lazy"><img class="sm" src="cleaned/folio-illuminateddamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="folio-illuminated" value="keep"> Keep</label>
+      <label><input type="radio" name="folio-illuminated" value="clean" checked> Strip</label>
+      <label><input type="radio" name="folio-illuminated" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="rimehold-aurora">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/igloo.png" loading="lazy"><div class="cap">rimehold</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/rimehold-aurora.png" loading="lazy"><img class="sm" src="../../evolutions/rimehold-auroraattack.png" loading="lazy"><img class="sm" src="../../evolutions/rimehold-auroradamaged.png" loading="lazy"><div class="cap"><b>aurora</b> · sparkle spray</div></div>
+    <div class="cell "><img class="big" src="cleaned/rimehold-aurora.png" loading="lazy"><img class="sm" src="cleaned/rimehold-auroraattack.png" loading="lazy"><img class="sm" src="cleaned/rimehold-auroradamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="rimehold-aurora" value="keep"> Keep</label>
+      <label><input type="radio" name="rimehold-aurora" value="clean" checked> Strip</label>
+      <label><input type="radio" name="rimehold-aurora" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="thane-rimesworn">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/thane.png" loading="lazy"><div class="cap">thane</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/thane-rimesworn.png" loading="lazy"><img class="sm" src="../../evolutions/thane-rimeswornattack.png" loading="lazy"><img class="sm" src="../../evolutions/thane-rimesworndamaged.png" loading="lazy"><div class="cap"><b>rimesworn</b> · ice spray</div></div>
+    <div class="cell "><img class="big" src="cleaned/thane-rimesworn.png" loading="lazy"><img class="sm" src="cleaned/thane-rimeswornattack.png" loading="lazy"><img class="sm" src="cleaned/thane-rimesworndamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="thane-rimesworn" value="keep"> Keep</label>
+      <label><input type="radio" name="thane-rimesworn" value="clean" checked> Strip</label>
+      <label><input type="radio" name="thane-rimesworn" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="dawnwarden-dewfall">
+    <div class="cell base"><img class="big" src="../../../art/heroes/starters/solace.png" loading="lazy"><div class="cap">dawnwarden</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/dawnwarden-dewfall.png" loading="lazy"><img class="sm" src="../../evolutions/dawnwarden-dewfallattack.png" loading="lazy"><img class="sm" src="../../evolutions/dawnwarden-dewfalldamaged.png" loading="lazy"><div class="cap"><b>dewfall</b> · sparkles</div></div>
+    <div class="cell "><img class="big" src="cleaned/dawnwarden-dewfall.png" loading="lazy"><img class="sm" src="cleaned/dawnwarden-dewfallattack.png" loading="lazy"><img class="sm" src="cleaned/dawnwarden-dewfalldamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="dawnwarden-dewfall" value="keep"> Keep</label>
+      <label><input type="radio" name="dawnwarden-dewfall" value="clean" checked> Strip</label>
+      <label><input type="radio" name="dawnwarden-dewfall" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="drift-deepbloom">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/drift.png" loading="lazy"><div class="cap">drift</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/drift-deepbloom.png" loading="lazy"><img class="sm" src="../../evolutions/drift-deepbloomattack.png" loading="lazy"><img class="sm" src="../../evolutions/drift-deepbloomdamaged.png" loading="lazy"><div class="cap"><b>deepbloom</b> · sparkles</div></div>
+    <div class="cell "><img class="big" src="cleaned/drift-deepbloom.png" loading="lazy"><img class="sm" src="cleaned/drift-deepbloomattack.png" loading="lazy"><img class="sm" src="cleaned/drift-deepbloomdamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="drift-deepbloom" value="keep"> Keep</label>
+      <label><input type="radio" name="drift-deepbloom" value="clean" checked> Strip</label>
+      <label><input type="radio" name="drift-deepbloom" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="rime-hydrofreeze">
+    <div class="cell base"><img class="big" src="../../../art/heroes/starters/rime.png" loading="lazy"><div class="cap">rime</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/rime-hydrofreeze.png" loading="lazy"><img class="sm" src="../../evolutions/rime-hydrofreezeattack.png" loading="lazy"><img class="sm" src="../../evolutions/rime-hydrofreezedamaged.png" loading="lazy"><div class="cap"><b>hydrofreeze</b> · sparkles</div></div>
+    <div class="cell "><img class="big" src="cleaned/rime-hydrofreeze.png" loading="lazy"><img class="sm" src="cleaned/rime-hydrofreezeattack.png" loading="lazy"><img class="sm" src="cleaned/rime-hydrofreezedamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="rime-hydrofreeze" value="keep"> Keep</label>
+      <label><input type="radio" name="rime-hydrofreeze" value="clean" checked> Strip</label>
+      <label><input type="radio" name="rime-hydrofreeze" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="kappa-deepPool">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/kappa.png" loading="lazy"><div class="cap">kappa</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/kappa-deepPool.png" loading="lazy"><img class="sm" src="../../evolutions/kappa-deepPoolattack.png" loading="lazy"><img class="sm" src="../../evolutions/kappa-deepPooldamaged.png" loading="lazy"><div class="cap"><b>deepPool</b> · splashes</div></div>
+    <div class="cell "><img class="big" src="cleaned/kappa-deepPool.png" loading="lazy"><img class="sm" src="cleaned/kappa-deepPoolattack.png" loading="lazy"><img class="sm" src="cleaned/kappa-deepPooldamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="kappa-deepPool" value="keep"> Keep</label>
+      <label><input type="radio" name="kappa-deepPool" value="clean" checked> Strip</label>
+      <label><input type="radio" name="kappa-deepPool" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="slate-quakebringer">
+    <div class="cell base"><img class="big" src="../../../art/heroes/slate.png" loading="lazy"><div class="cap">slate</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/slate-quakebringer.png" loading="lazy"><img class="sm" src="../../evolutions/slate-quakebringerattack.png" loading="lazy"><img class="sm" src="../../evolutions/slate-quakebringerdamaged.png" loading="lazy"><div class="cap"><b>quakebringer</b> · flying rocks</div></div>
+    <div class="cell "><img class="big" src="cleaned/slate-quakebringer.png" loading="lazy"><img class="sm" src="cleaned/slate-quakebringerattack.png" loading="lazy"><img class="sm" src="cleaned/slate-quakebringerdamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="slate-quakebringer" value="keep"> Keep</label>
+      <label><input type="radio" name="slate-quakebringer" value="clean" checked> Strip</label>
+      <label><input type="radio" name="slate-quakebringer" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="sorrow-requiem">
+    <div class="cell base"><img class="big" src="../../../art/heroes/sorrow.png" loading="lazy"><div class="cap">sorrow</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/sorrow-requiem.png" loading="lazy"><img class="sm" src="../../evolutions/sorrow-requiemattack.png" loading="lazy"><img class="sm" src="../../evolutions/sorrow-requiemdamaged.png" loading="lazy"><div class="cap"><b>requiem</b> · notes and sparks</div></div>
+    <div class="cell "><img class="big" src="cleaned/sorrow-requiem.png" loading="lazy"><img class="sm" src="cleaned/sorrow-requiemattack.png" loading="lazy"><img class="sm" src="cleaned/sorrow-requiemdamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="sorrow-requiem" value="keep"> Keep</label>
+      <label><input type="radio" name="sorrow-requiem" value="clean" checked> Strip</label>
+      <label><input type="radio" name="sorrow-requiem" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="koan-crane">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/koan.png" loading="lazy"><div class="cap">koan</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/koan-crane.png" loading="lazy"><img class="sm" src="../../evolutions/koan-craneattack.png" loading="lazy"><img class="sm" src="../../evolutions/koan-cranedamaged.png" loading="lazy"><div class="cap"><b>crane</b> · speed lines</div></div>
+    <div class="cell "><img class="big" src="cleaned/koan-crane.png" loading="lazy"><img class="sm" src="cleaned/koan-craneattack.png" loading="lazy"><img class="sm" src="cleaned/koan-cranedamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="koan-crane" value="keep"> Keep</label>
+      <label><input type="radio" name="koan-crane" value="clean" checked> Strip</label>
+      <label><input type="radio" name="koan-crane" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="lotus-enlightened">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/lotus.png" loading="lazy"><div class="cap">lotus</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/lotus-enlightened.png" loading="lazy"><img class="sm" src="../../evolutions/lotus-enlightenedattack.png" loading="lazy"><img class="sm" src="../../evolutions/lotus-enlighteneddamaged.png" loading="lazy"><div class="cap"><b>enlightened</b> · halo of sparkles</div></div>
+    <div class="cell "><img class="big" src="cleaned/lotus-enlightened.png" loading="lazy"><img class="sm" src="cleaned/lotus-enlightenedattack.png" loading="lazy"><img class="sm" src="cleaned/lotus-enlighteneddamaged.png" loading="lazy"><div class="cap">loose bits stripped</div></div>
+    <div class="choice">
+      <label><input type="radio" name="lotus-enlightened" value="keep"> Keep</label>
+      <label><input type="radio" name="lotus-enlightened" value="clean" checked> Strip</label>
+      <label><input type="radio" name="lotus-enlightened" value="redraw"> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="whirr-gyre">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/whirr.png" loading="lazy"><div class="cap">whirr</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/whirr-gyre.png" loading="lazy"><img class="sm" src="../../evolutions/whirr-gyreattack.png" loading="lazy"><img class="sm" src="../../evolutions/whirr-gyredamaged.png" loading="lazy"><div class="cap"><b>gyre</b> · swirl ring round the body</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="whirr-gyre" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="whirr-gyre" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="folio-scryingPool">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/folio.png" loading="lazy"><div class="cap">folio</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/folio-scryingPool.png" loading="lazy"><img class="sm" src="../../evolutions/folio-scryingPoolattack.png" loading="lazy"><img class="sm" src="../../evolutions/folio-scryingPooldamaged.png" loading="lazy"><div class="cap"><b>scryingPool</b> · swirl aura hides the body</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="folio-scryingPool" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="folio-scryingPool" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="crimson-emberweave">
+    <div class="cell base"><img class="big" src="../../../art/heroes/starters/crimson.png" loading="lazy"><div class="cap">crimson</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/crimson-emberweave.png" loading="lazy"><img class="sm" src="../../evolutions/crimson-emberweaveattack.png" loading="lazy"><img class="sm" src="../../evolutions/crimson-emberweavedamaged.png" loading="lazy"><div class="cap"><b>emberweave</b> · pink ring and sparks</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="crimson-emberweave" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="crimson-emberweave" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="tinder-headliner">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/tinder.png" loading="lazy"><div class="cap">tinder</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/tinder-headliner.png" loading="lazy"><img class="sm" src="../../evolutions/tinder-headlinerattack.png" loading="lazy"><img class="sm" src="../../evolutions/tinder-headlinerdamaged.png" loading="lazy"><div class="cap"><b>headliner</b> · fire ring round the body</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="tinder-headliner" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="tinder-headliner" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="zenith-oracle">
+    <div class="cell base"><img class="big" src="../../../art/heroes/zenith.png" loading="lazy"><div class="cap">zenith</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/zenith-oracle.png" loading="lazy"><img class="sm" src="../../evolutions/zenith-oracleattack.png" loading="lazy"><img class="sm" src="../../evolutions/zenith-oracledamaged.png" loading="lazy"><div class="cap"><b>oracle</b> · sparkles and a glowing tail</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="zenith-oracle" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="zenith-oracle" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="zenith-corona">
+    <div class="cell base"><img class="big" src="../../../art/heroes/zenith.png" loading="lazy"><div class="cap">zenith</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/zenith-corona.png" loading="lazy"><img class="sm" src="../../evolutions/zenith-coronaattack.png" loading="lazy"><img class="sm" src="../../evolutions/zenith-coronadamaged.png" loading="lazy"><div class="cap"><b>corona</b> · sparkle ring</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="zenith-corona" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="zenith-corona" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="revenant-soulbinder">
+    <div class="cell base"><img class="big" src="../../../art/heroes/starters/revenant.png" loading="lazy"><div class="cap">revenant</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/revenant-soulbinder.png" loading="lazy"><img class="sm" src="../../evolutions/revenant-soulbinderattack.png" loading="lazy"><img class="sm" src="../../evolutions/revenant-soulbinderdamaged.png" loading="lazy"><div class="cap"><b>soulbinder</b> · purple aura</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="revenant-soulbinder" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="revenant-soulbinder" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="ronin-shinobi">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/ronin.png" loading="lazy"><div class="cap">ronin</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/ronin-shinobi.png" loading="lazy"><img class="sm" src="../../evolutions/ronin-shinobiattack.png" loading="lazy"><img class="sm" src="../../evolutions/ronin-shinobidamaged.png" loading="lazy"><div class="cap"><b>shinobi</b> · purple aura on the legs</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="ronin-shinobi" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="ronin-shinobi" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="murk-drowner">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/murk.png" loading="lazy"><div class="cap">murk</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/murk-drowner.png" loading="lazy"><img class="sm" src="../../evolutions/murk-drownerattack.png" loading="lazy"><img class="sm" src="../../evolutions/murk-drownerdamaged.png" loading="lazy"><div class="cap"><b>drowner</b> · muddy, no clear silhouette</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="murk-drowner" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="murk-drowner" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="dawnwarden-solstice">
+    <div class="cell base"><img class="big" src="../../../art/heroes/starters/solace.png" loading="lazy"><div class="cap">dawnwarden</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/dawnwarden-solstice.png" loading="lazy"><img class="sm" src="../../evolutions/dawnwarden-solsticeattack.png" loading="lazy"><img class="sm" src="../../evolutions/dawnwarden-solsticedamaged.png" loading="lazy"><div class="cap"><b>solstice</b> · halo and sparkles</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="dawnwarden-solstice" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="dawnwarden-solstice" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="kappa-yokai">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/kappa.png" loading="lazy"><div class="cap">kappa</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/kappa-yokai.png" loading="lazy"><img class="sm" src="../../evolutions/kappa-yokaiattack.png" loading="lazy"><img class="sm" src="../../evolutions/kappa-yokaidamaged.png" loading="lazy"><div class="cap"><b>yokai</b> · wisps</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="kappa-yokai" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="kappa-yokai" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="slate-magma">
+    <div class="cell base"><img class="big" src="../../../art/heroes/slate.png" loading="lazy"><div class="cap">slate</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/slate-magma.png" loading="lazy"><img class="sm" src="../../evolutions/slate-magmaattack.png" loading="lazy"><img class="sm" src="../../evolutions/slate-magmadamaged.png" loading="lazy"><div class="cap"><b>magma</b> · embers at the feet</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="slate-magma" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="slate-magma" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="trove-bottomlessChest">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/trove.png" loading="lazy"><div class="cap">trove</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/trove-bottomlessChest.png" loading="lazy"><img class="sm" src="../../evolutions/trove-bottomlessChestattack.png" loading="lazy"><img class="sm" src="../../evolutions/trove-bottomlessChestdamaged.png" loading="lazy"><div class="cap"><b>bottomlessChest</b> · coin spray</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="trove-bottomlessChest" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="trove-bottomlessChest" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="packAlpha-warhowl">
+    <div class="cell base"><img class="big" src="../../../art/heroes/starters/fang.png" loading="lazy"><div class="cap">packAlpha</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/packAlpha-warhowl.png" loading="lazy"><img class="sm" src="../../evolutions/packAlpha-warhowlattack.png" loading="lazy"><img class="sm" src="../../evolutions/packAlpha-warhowldamaged.png" loading="lazy"><div class="cap"><b>warhowl</b> · flame wisps</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="packAlpha-warhowl" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="packAlpha-warhowl" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="carillon-bellfounder">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/carillon.png" loading="lazy"><div class="cap">carillon</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/carillon-bellfounder.png" loading="lazy"><img class="sm" src="../../evolutions/carillon-bellfounderattack.png" loading="lazy"><img class="sm" src="../../evolutions/carillon-bellfounderdamaged.png" loading="lazy"><div class="cap"><b>bellfounder</b> · sparks off the bell</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="carillon-bellfounder" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="carillon-bellfounder" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="forgewright-runaway">
+    <div class="cell base"><img class="big" src="../../../art/heroes/starters/clockwork.png" loading="lazy"><div class="cap">forgewright</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/forgewright-runaway.png" loading="lazy"><img class="sm" src="../../evolutions/forgewright-runawayattack.png" loading="lazy"><img class="sm" src="../../evolutions/forgewright-runawaydamaged.png" loading="lazy"><div class="cap"><b>runaway</b> · flame sparks</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="forgewright-runaway" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="forgewright-runaway" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="keen-stormwail">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/keen.png" loading="lazy"><div class="cap">keen</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/keen-stormwail.png" loading="lazy"><img class="sm" src="../../evolutions/keen-stormwailattack.png" loading="lazy"><img class="sm" src="../../evolutions/keen-stormwaildamaged.png" loading="lazy"><div class="cap"><b>stormwail</b> · lightning streaks</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="keen-stormwail" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="keen-stormwail" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="selkie-tidewife">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/selkie.png" loading="lazy"><div class="cap">selkie</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/selkie-tidewife.png" loading="lazy"><img class="sm" src="../../evolutions/selkie-tidewifeattack.png" loading="lazy"><img class="sm" src="../../evolutions/selkie-tidewifedamaged.png" loading="lazy"><div class="cap"><b>tidewife</b> · water splash</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="selkie-tidewife" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="selkie-tidewife" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<div class="row" data-id="rimehold-hearthglow">
+    <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/igloo.png" loading="lazy"><div class="cap">rimehold</div></div>
+    <div class="cell"><img class="big" src="../../evolutions/rimehold-hearthglow.png" loading="lazy"><img class="sm" src="../../evolutions/rimehold-hearthglowattack.png" loading="lazy"><img class="sm" src="../../evolutions/rimehold-hearthglowdamaged.png" loading="lazy"><div class="cap"><b>hearthglow</b> · flames at the feet</div></div>
+    <div class="cell dim"><div class="none">stripping won’t fix this one</div></div>
+    <div class="choice">
+      <label><input type="radio" name="rimehold-hearthglow" value="keep"> Keep</label>
+      
+      <label><input type="radio" name="rimehold-hearthglow" value="redraw" checked> Redraw</label>
+    </div>
+  </div>
+<h2>Every form</h2>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/abacus.png" loading="lazy"><div class="cap">abacus</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/abacus-arithmancer.png" loading="lazy"><div class="cap">arithmancer</div></div><div class="cell"><img class="big" src="../../evolutions/abacus-differenceEngine.png" loading="lazy"><div class="cap">differenceEngine</div></div><div class="cell"><img class="big" src="../../evolutions/abacus-prognosticator.png" loading="lazy"><div class="cap">prognosticator</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/aegis.png" loading="lazy"><div class="cap">aegis</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/aegis-cornerstone.png" loading="lazy"><div class="cap">cornerstone</div></div><div class="cell"><img class="big" src="../../evolutions/aegis-vanguard.png" loading="lazy"><div class="cap">vanguard</div></div><div class="cell"><img class="big" src="../../evolutions/aegis-warforged.png" loading="lazy"><div class="cap">warforged</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/ashwing.png" loading="lazy"><div class="cap">ashwing</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/ashwing-ashen.png" loading="lazy"><div class="cap">ashen</div></div><div class="cell"><img class="big" src="../../evolutions/ashwing-firebird.png" loading="lazy"><div class="cap">firebird</div></div><div class="cell"><img class="big" src="../../evolutions/ashwing-sunbird.png" loading="lazy"><div class="cap">sunbird</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/aurum.png" loading="lazy"><div class="cap">aurum</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/aurum-pride.png" loading="lazy"><div class="cap">pride</div></div><div class="cell"><img class="big" src="../../evolutions/aurum-sunfire.png" loading="lazy"><div class="cap">sunfire</div></div><div class="cell"><img class="big" src="../../evolutions/aurum-sunlord.png" loading="lazy"><div class="cap">sunlord</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/brimstone.png" loading="lazy"><div class="cap">brimstone</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/brimstone-ashguard.png" loading="lazy"><div class="cap">ashguard</div></div><div class="cell"><img class="big" src="../../evolutions/brimstone-hexfume.png" loading="lazy"><div class="cap">hexfume</div></div><div class="cell"><img class="big" src="../../evolutions/brimstone-rotflame.png" loading="lazy"><div class="cap">rotflame</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/cairn.png" loading="lazy"><div class="cap">cairn</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/cairn-barrow.png" loading="lazy"><div class="cap">barrow</div></div><div class="cell"><img class="big" src="../../evolutions/cairn-menhir.png" loading="lazy"><div class="cap">menhir</div></div><div class="cell"><img class="big" src="../../evolutions/cairn-riverbed.png" loading="lazy"><div class="cap">riverbed</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/carillon.png" loading="lazy"><div class="cap">carillon</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/carillon-bellfounder.png" loading="lazy"><div class="cap">bellfounder</div></div><div class="cell"><img class="big" src="../../evolutions/carillon-greatBell.png" loading="lazy"><div class="cap">greatBell</div></div><div class="cell"><img class="big" src="../../evolutions/carillon-knell.png" loading="lazy"><div class="cap">knell</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/cinder.png" loading="lazy"><div class="cap">cinderKnight</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/cinderKnight-explosive.png" loading="lazy"><div class="cap">explosive</div></div><div class="cell"><img class="big" src="../../evolutions/cinderKnight-ironclad.png" loading="lazy"><div class="cap">ironclad</div></div><div class="cell"><img class="big" src="../../evolutions/cinderKnight-thunderblaze.png" loading="lazy"><div class="cap">thunderblaze</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/coil.png" loading="lazy"><div class="cap">coil</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/coil-mesmer.png" loading="lazy"><div class="cap">mesmer</div></div><div class="cell"><img class="big" src="../../evolutions/coil-quetzal.png" loading="lazy"><div class="cap">quetzal</div></div><div class="cell"><img class="big" src="../../evolutions/coil-spitfire.png" loading="lazy"><div class="cap">spitfire</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/Crag.png" loading="lazy"><div class="cap">crag</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/crag-rootwarden.png" loading="lazy"><div class="cap">rootwarden</div></div><div class="cell"><img class="big" src="../../evolutions/crag-snowcap.png" loading="lazy"><div class="cap">snowcap</div></div><div class="cell"><img class="big" src="../../evolutions/crag-stonebreaker.png" loading="lazy"><div class="cap">stonebreaker</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/crimson.png" loading="lazy"><div class="cap">crimson</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/crimson-cinderveil.png" loading="lazy"><div class="cap">cinderveil</div></div><div class="cell"><img class="big" src="../../evolutions/crimson-emberweave.png" loading="lazy"><div class="cap">emberweave</div></div><div class="cell"><img class="big" src="../../evolutions/crimson-pyroclasm.png" loading="lazy"><div class="cap">pyroclasm</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/cube.png" loading="lazy"><div class="cap">cube</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/cube-cryolattice.png" loading="lazy"><div class="cap">cryolattice</div></div><div class="cell"><img class="big" src="../../evolutions/cube-icebreaker.png" loading="lazy"><div class="cap">icebreaker</div></div><div class="cell"><img class="big" src="../../evolutions/cube-shatterframe.png" loading="lazy"><div class="cap">shatterframe</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/solace.png" loading="lazy"><div class="cap">dawnwarden</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/dawnwarden-dawnherald.png" loading="lazy"><div class="cap">dawnherald</div></div><div class="cell"><img class="big" src="../../evolutions/dawnwarden-dewfall.png" loading="lazy"><div class="cap">dewfall</div></div><div class="cell"><img class="big" src="../../evolutions/dawnwarden-solstice.png" loading="lazy"><div class="cap">solstice</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/drake.png" loading="lazy"><div class="cap">drake</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/drake-cinderscale.png" loading="lazy"><div class="cap">cinderscale</div></div><div class="cell"><img class="big" src="../../evolutions/drake-hoardwyrm.png" loading="lazy"><div class="cap">hoardwyrm</div></div><div class="cell"><img class="big" src="../../evolutions/drake-wyvern.png" loading="lazy"><div class="cap">wyvern</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/dread.png" loading="lazy"><div class="cap">dread</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/dread-gallows.png" loading="lazy"><div class="cap">gallows</div></div><div class="cell"><img class="big" src="../../evolutions/dread-ironfeather.png" loading="lazy"><div class="cap">ironfeather</div></div><div class="cell"><img class="big" src="../../evolutions/dread-omen.png" loading="lazy"><div class="cap">omen</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/drift.png" loading="lazy"><div class="cap">drift</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/drift-deepbloom.png" loading="lazy"><div class="cap">deepbloom</div></div><div class="cell"><img class="big" src="../../evolutions/drift-iceJelly.png" loading="lazy"><div class="cap">iceJelly</div></div><div class="cell"><img class="big" src="../../evolutions/drift-stinger.png" loading="lazy"><div class="cap">stinger</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/dune.png" loading="lazy"><div class="cap">dune</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/dune-sandstorm.png" loading="lazy"><div class="cap">sandstorm</div></div><div class="cell"><img class="big" src="../../evolutions/dune-shimmer.png" loading="lazy"><div class="cap">shimmer</div></div><div class="cell"><img class="big" src="../../evolutions/dune-worldworm.png" loading="lazy"><div class="cap">worldworm</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/empyrean.png" loading="lazy"><div class="cap">empyrean</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/empyrean-seraph.png" loading="lazy"><div class="cap">seraph</div></div><div class="cell"><img class="big" src="../../evolutions/empyrean-stormwing.png" loading="lazy"><div class="cap">stormwing</div></div><div class="cell"><img class="big" src="../../evolutions/empyrean-sunborne.png" loading="lazy"><div class="cap">sunborne</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/ferra.png" loading="lazy"><div class="cap">ferra</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/ferra-magnetar.png" loading="lazy"><div class="cap">magnetar</div></div><div class="cell"><img class="big" src="../../evolutions/ferra-polarity.png" loading="lazy"><div class="cap">polarity</div></div><div class="cell"><img class="big" src="../../evolutions/ferra-railgun.png" loading="lazy"><div class="cap">railgun</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/folio.png" loading="lazy"><div class="cap">folio</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/folio-illuminated.png" loading="lazy"><div class="cap">illuminated</div></div><div class="cell"><img class="big" src="../../evolutions/folio-magnumOpus.png" loading="lazy"><div class="cap">magnumOpus</div></div><div class="cell"><img class="big" src="../../evolutions/folio-scryingPool.png" loading="lazy"><div class="cap">scryingPool</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/clockwork.png" loading="lazy"><div class="cap">forgewright</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/forgewright-cryogenics.png" loading="lazy"><div class="cap">cryogenics</div></div><div class="cell"><img class="big" src="../../evolutions/forgewright-furnace.png" loading="lazy"><div class="cap">furnace</div></div><div class="cell"><img class="big" src="../../evolutions/forgewright-runaway.png" loading="lazy"><div class="cap">runaway</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/gallant.png" loading="lazy"><div class="cap">gallant</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/gallant-charger.png" loading="lazy"><div class="cap">charger</div></div><div class="cell"><img class="big" src="../../evolutions/gallant-destrier.png" loading="lazy"><div class="cap">destrier</div></div><div class="cell"><img class="big" src="../../evolutions/gallant-dullahan.png" loading="lazy"><div class="cap">dullahan</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/flurry.png" loading="lazy"><div class="cap">glacialWarden</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/glacialWarden-avalanche.png" loading="lazy"><div class="cap">avalanche</div></div><div class="cell"><img class="big" src="../../evolutions/glacialWarden-blizzard.png" loading="lazy"><div class="cap">blizzard</div></div><div class="cell"><img class="big" src="../../evolutions/glacialWarden-snowSpirit.png" loading="lazy"><div class="cap">snowSpirit</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/hart.png" loading="lazy"><div class="cap">hart</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/hart-dreamStag.png" loading="lazy"><div class="cap">dreamStag</div></div><div class="cell"><img class="big" src="../../evolutions/hart-greenwood.png" loading="lazy"><div class="cap">greenwood</div></div><div class="cell"><img class="big" src="../../evolutions/hart-whiteHart.png" loading="lazy"><div class="cap">whiteHart</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/Hollowbark.png" loading="lazy"><div class="cap">hollowbark</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/hollowbark-rimewood.png" loading="lazy"><div class="cap">rimewood</div></div><div class="cell"><img class="big" src="../../evolutions/hollowbark-rootstone.png" loading="lazy"><div class="cap">rootstone</div></div><div class="cell"><img class="big" src="../../evolutions/hollowbark-thornheart.png" loading="lazy"><div class="cap">thornheart</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/hush.png" loading="lazy"><div class="cap">hush</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/hush-athene.png" loading="lazy"><div class="cap">athene</div></div><div class="cell"><img class="big" src="../../evolutions/hush-nightOwl.png" loading="lazy"><div class="cap">nightOwl</div></div><div class="cell"><img class="big" src="../../evolutions/hush-tundraHunter.png" loading="lazy"><div class="cap">tundraHunter</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/ironwarden.png" loading="lazy"><div class="cap">ironWarden</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/ironWarden-bulwark.png" loading="lazy"><div class="cap">bulwark</div></div><div class="cell"><img class="big" src="../../evolutions/ironWarden-rampart.png" loading="lazy"><div class="cap">rampart</div></div><div class="cell"><img class="big" src="../../evolutions/ironWarden-rootbreaker.png" loading="lazy"><div class="cap">rootbreaker</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/jinx.png" loading="lazy"><div class="cap">jinx</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/jinx-blackCat.png" loading="lazy"><div class="cap">blackCat</div></div><div class="cell"><img class="big" src="../../evolutions/jinx-luckyCat.png" loading="lazy"><div class="cap">luckyCat</div></div><div class="cell"><img class="big" src="../../evolutions/jinx-nekomata.png" loading="lazy"><div class="cap">nekomata</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/kappa.png" loading="lazy"><div class="cap">kappa</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/kappa-deepPool.png" loading="lazy"><div class="cap">deepPool</div></div><div class="cell"><img class="big" src="../../evolutions/kappa-snapper.png" loading="lazy"><div class="cap">snapper</div></div><div class="cell"><img class="big" src="../../evolutions/kappa-yokai.png" loading="lazy"><div class="cap">yokai</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/keen.png" loading="lazy"><div class="cap">keen</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/keen-harbinger.png" loading="lazy"><div class="cap">harbinger</div></div><div class="cell"><img class="big" src="../../evolutions/keen-stormwail.png" loading="lazy"><div class="cap">stormwail</div></div><div class="cell"><img class="big" src="../../evolutions/keen-wintermourn.png" loading="lazy"><div class="cap">wintermourn</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/kite.png" loading="lazy"><div class="cap">kite</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/kite-highflyer.png" loading="lazy"><div class="cap">highflyer</div></div><div class="cell"><img class="big" src="../../evolutions/kite-lanternKite.png" loading="lazy"><div class="cap">lanternKite</div></div><div class="cell"><img class="big" src="../../evolutions/kite-seedwind.png" loading="lazy"><div class="cap">seedwind</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/kitsu.png" loading="lazy"><div class="cap">kitsu</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/kitsu-emberfox.png" loading="lazy"><div class="cap">emberfox</div></div><div class="cell"><img class="big" src="../../evolutions/kitsu-ninetails.png" loading="lazy"><div class="cap">ninetails</div></div><div class="cell"><img class="big" src="../../evolutions/kitsu-trickster.png" loading="lazy"><div class="cap">trickster</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/koan.png" loading="lazy"><div class="cap">koan</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/koan-bodhi.png" loading="lazy"><div class="cap">bodhi</div></div><div class="cell"><img class="big" src="../../evolutions/koan-crane.png" loading="lazy"><div class="cap">crane</div></div><div class="cell"><img class="big" src="../../evolutions/koan-thirdEye.png" loading="lazy"><div class="cap">thirdEye</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/kong.png" loading="lazy"><div class="cap">kong</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/kong-hanuman.png" loading="lazy"><div class="cap">hanuman</div></div><div class="cell"><img class="big" src="../../evolutions/kong-silverback.png" loading="lazy"><div class="cap">silverback</div></div><div class="cell"><img class="big" src="../../evolutions/kong-stonefist.png" loading="lazy"><div class="cap">stonefist</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/leviathan.png" loading="lazy"><div class="cap">leviathan</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/leviathan-deepfrost.png" loading="lazy"><div class="cap">deepfrost</div></div><div class="cell"><img class="big" src="../../evolutions/leviathan-stormwyrm.png" loading="lazy"><div class="cap">stormwyrm</div></div><div class="cell"><img class="big" src="../../evolutions/leviathan-tidebreaker.png" loading="lazy"><div class="cap">tidebreaker</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/lotus.png" loading="lazy"><div class="cap">lotus</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/lotus-enlightened.png" loading="lazy"><div class="cap">enlightened</div></div><div class="cell"><img class="big" src="../../evolutions/lotus-moonpond.png" loading="lazy"><div class="cap">moonpond</div></div><div class="cell"><img class="big" src="../../evolutions/lotus-thousandPetals.png" loading="lazy"><div class="cap">thousandPetals</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/lucius.png" loading="lazy"><div class="cap">lucius</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/lucius-rosetta.png" loading="lazy"><div class="cap">rosetta</div></div><div class="cell"><img class="big" src="../../evolutions/lucius-sanguine.png" loading="lazy"><div class="cap">sanguine</div></div><div class="cell"><img class="big" src="../../evolutions/lucius-voidcaller.png" loading="lazy"><div class="cap">voidcaller</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/marrow.png" loading="lazy"><div class="cap">marrow</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/marrow-ashenwell.png" loading="lazy"><div class="cap">ashenwell</div></div><div class="cell"><img class="big" src="../../evolutions/marrow-carrion.png" loading="lazy"><div class="cap">carrion</div></div><div class="cell"><img class="big" src="../../evolutions/marrow-ossuary.png" loading="lazy"><div class="cap">ossuary</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/mellow.png" loading="lazy"><div class="cap">mellow</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/mellow-gentleGiant.png" loading="lazy"><div class="cap">gentleGiant</div></div><div class="cell"><img class="big" src="../../evolutions/mellow-hotSpring.png" loading="lazy"><div class="cap">hotSpring</div></div><div class="cell"><img class="big" src="../../evolutions/mellow-meadow.png" loading="lazy"><div class="cap">meadow</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/cortex.png" loading="lazy"><div class="cap">mindweaver</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/mindweaver-construct.png" loading="lazy"><div class="cap">construct</div></div><div class="cell"><img class="big" src="../../evolutions/mindweaver-dustwing.png" loading="lazy"><div class="cap">dustwing</div></div><div class="cell"><img class="big" src="../../evolutions/mindweaver-embodied.png" loading="lazy"><div class="cap">embodied</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/mordax.png" loading="lazy"><div class="cap">mordax</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/mordax-bloomfang.png" loading="lazy"><div class="cap">bloomfang</div></div><div class="cell"><img class="big" src="../../evolutions/mordax-ironbark.png" loading="lazy"><div class="cap">ironbark</div></div><div class="cell"><img class="big" src="../../evolutions/mordax-wildfire.png" loading="lazy"><div class="cap">wildfire</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/morel.png" loading="lazy"><div class="cap">morel</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/morel-deathcap.png" loading="lazy"><div class="cap">deathcap</div></div><div class="cell"><img class="big" src="../../evolutions/morel-fairyRing.png" loading="lazy"><div class="cap">fairyRing</div></div><div class="cell"><img class="big" src="../../evolutions/morel-toadstool.png" loading="lazy"><div class="cap">toadstool</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/motley.png" loading="lazy"><div class="cap">motley</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/motley-conjurer.png" loading="lazy"><div class="cap">conjurer</div></div><div class="cell"><img class="big" src="../../evolutions/motley-harlequin.png" loading="lazy"><div class="cap">harlequin</div></div><div class="cell"><img class="big" src="../../evolutions/motley-ironMask.png" loading="lazy"><div class="cap">ironMask</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/murk.png" loading="lazy"><div class="cap">murk</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/murk-bogIron.png" loading="lazy"><div class="cap">bogIron</div></div><div class="cell"><img class="big" src="../../evolutions/murk-drowner.png" loading="lazy"><div class="cap">drowner</div></div><div class="cell"><img class="big" src="../../evolutions/murk-lurker.png" loading="lazy"><div class="cap">lurker</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/nautilus.png" loading="lazy"><div class="cap">nautilus</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/nautilus-deepgrip.png" loading="lazy"><div class="cap">deepgrip</div></div><div class="cell"><img class="big" src="../../evolutions/nautilus-inkmind.png" loading="lazy"><div class="cap">inkmind</div></div><div class="cell"><img class="big" src="../../evolutions/nautilus-mimic.png" loading="lazy"><div class="cap">mimic</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/nightshade.png" loading="lazy"><div class="cap">nightshade</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/nightshade-blackout.png" loading="lazy"><div class="cap">blackout</div></div><div class="cell"><img class="big" src="../../evolutions/nightshade-hemlock.png" loading="lazy"><div class="cap">hemlock</div></div><div class="cell"><img class="big" src="../../evolutions/nightshade-penumbra.png" loading="lazy"><div class="cap">penumbra</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/nimbus.png" loading="lazy"><div class="cap">nimbus</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/nimbus-anvilhead.png" loading="lazy"><div class="cap">anvilhead</div></div><div class="cell"><img class="big" src="../../evolutions/nimbus-raincloud.png" loading="lazy"><div class="cap">raincloud</div></div><div class="cell"><img class="big" src="../../evolutions/nimbus-sunshower.png" loading="lazy"><div class="cap">sunshower</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/fang.png" loading="lazy"><div class="cap">packAlpha</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/packAlpha-bloodhunt.png" loading="lazy"><div class="cap">bloodhunt</div></div><div class="cell"><img class="big" src="../../evolutions/packAlpha-ironhide.png" loading="lazy"><div class="cap">ironhide</div></div><div class="cell"><img class="big" src="../../evolutions/packAlpha-warhowl.png" loading="lazy"><div class="cap">warhowl</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/patch.png" loading="lazy"><div class="cap">patch</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/patch-beacon.png" loading="lazy"><div class="cap">beacon</div></div><div class="cell"><img class="big" src="../../evolutions/patch-coolant.png" loading="lazy"><div class="cap">coolant</div></div><div class="cell"><img class="big" src="../../evolutions/patch-triage.png" loading="lazy"><div class="cap">triage</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/pincer.png" loading="lazy"><div class="cap">pincer</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/pincer-ironshell.png" loading="lazy"><div class="cap">ironshell</div></div><div class="cell"><img class="big" src="../../evolutions/pincer-reefshell.png" loading="lazy"><div class="cap">reefshell</div></div><div class="cell"><img class="big" src="../../evolutions/pincer-tideclaw.png" loading="lazy"><div class="cap">tideclaw</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/pixie.png" loading="lazy"><div class="cap">pixie</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/pixie-glamour.png" loading="lazy"><div class="cap">glamour</div></div><div class="cell"><img class="big" src="../../evolutions/pixie-stardust.png" loading="lazy"><div class="cap">stardust</div></div><div class="cell"><img class="big" src="../../evolutions/pixie-wisplight.png" loading="lazy"><div class="cap">wisplight</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/raiju.png" loading="lazy"><div class="cap">raiju</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/raiju-heatLightning.png" loading="lazy"><div class="cap">heatLightning</div></div><div class="cell"><img class="big" src="../../evolutions/raiju-kamaitachi.png" loading="lazy"><div class="cap">kamaitachi</div></div><div class="cell"><img class="big" src="../../evolutions/raiju-kaminari.png" loading="lazy"><div class="cap">kaminari</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/revenant.png" loading="lazy"><div class="cap">revenant</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/revenant-drowned.png" loading="lazy"><div class="cap">drowned</div></div><div class="cell"><img class="big" src="../../evolutions/revenant-soulbinder.png" loading="lazy"><div class="cap">soulbinder</div></div><div class="cell"><img class="big" src="../../evolutions/revenant-wraithblade.png" loading="lazy"><div class="cap">wraithblade</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/rex.png" loading="lazy"><div class="cap">rex</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/rex-fossil.png" loading="lazy"><div class="cap">fossil</div></div><div class="cell"><img class="big" src="../../evolutions/rex-primal.png" loading="lazy"><div class="cap">primal</div></div><div class="cell"><img class="big" src="../../evolutions/rex-tyrant.png" loading="lazy"><div class="cap">tyrant</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/rime.png" loading="lazy"><div class="cap">rime</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/rime-hoarsteel.png" loading="lazy"><div class="cap">hoarsteel</div></div><div class="cell"><img class="big" src="../../evolutions/rime-hydrofreeze.png" loading="lazy"><div class="cap">hydrofreeze</div></div><div class="cell"><img class="big" src="../../evolutions/rime-snowbound.png" loading="lazy"><div class="cap">snowbound</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/igloo.png" loading="lazy"><div class="cap">rimehold</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/rimehold-aurora.png" loading="lazy"><div class="cap">aurora</div></div><div class="cell"><img class="big" src="../../evolutions/rimehold-hearthglow.png" loading="lazy"><div class="cap">hearthglow</div></div><div class="cell"><img class="big" src="../../evolutions/rimehold-snowfort.png" loading="lazy"><div class="cap">snowfort</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/ronin.png" loading="lazy"><div class="cap">ronin</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/ronin-kensei.png" loading="lazy"><div class="cap">kensei</div></div><div class="cell"><img class="big" src="../../evolutions/ronin-shinobi.png" loading="lazy"><div class="cap">shinobi</div></div><div class="cell"><img class="big" src="../../evolutions/ronin-winterEdge.png" loading="lazy"><div class="cap">winterEdge</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/rook.png" loading="lazy"><div class="cap">rook</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/rook-augur.png" loading="lazy"><div class="cap">augur</div></div><div class="cell"><img class="big" src="../../evolutions/rook-coven.png" loading="lazy"><div class="cap">coven</div></div><div class="cell"><img class="big" src="../../evolutions/rook-hedgeWitch.png" loading="lazy"><div class="cap">hedgeWitch</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/glyph.png" loading="lazy"><div class="cap">runescribe</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/runescribe-blackletter.png" loading="lazy"><div class="cap">blackletter</div></div><div class="cell"><img class="big" src="../../evolutions/runescribe-machinist.png" loading="lazy"><div class="cap">machinist</div></div><div class="cell"><img class="big" src="../../evolutions/runescribe-thaumaturge.png" loading="lazy"><div class="cap">thaumaturge</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/scallywag.png" loading="lazy"><div class="cap">scallywag</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/scallywag-corsair.png" loading="lazy"><div class="cap">corsair</div></div><div class="cell"><img class="big" src="../../evolutions/scallywag-seawise.png" loading="lazy"><div class="cap">seawise</div></div><div class="cell"><img class="big" src="../../evolutions/scallywag-stormrunner.png" loading="lazy"><div class="cap">stormrunner</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/scree.png" loading="lazy"><div class="cap">scree</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/scree-ironscale.png" loading="lazy"><div class="cap">ironscale</div></div><div class="cell"><img class="big" src="../../evolutions/scree-pangolin.png" loading="lazy"><div class="cap">pangolin</div></div><div class="cell"><img class="big" src="../../evolutions/scree-tor.png" loading="lazy"><div class="cap">tor</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/selkie.png" loading="lazy"><div class="cap">selkie</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/selkie-roane.png" loading="lazy"><div class="cap">roane</div></div><div class="cell"><img class="big" src="../../evolutions/selkie-seasinger.png" loading="lazy"><div class="cap">seasinger</div></div><div class="cell"><img class="big" src="../../evolutions/selkie-tidewife.png" loading="lazy"><div class="cap">tidewife</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/sentinel.png" loading="lazy"><div class="cap">sentinel</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/sentinel-cathedral.png" loading="lazy"><div class="cap">cathedral</div></div><div class="cell"><img class="big" src="../../evolutions/sentinel-gloomwatch.png" loading="lazy"><div class="cap">gloomwatch</div></div><div class="cell"><img class="big" src="../../evolutions/sentinel-talonguard.png" loading="lazy"><div class="cap">talonguard</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/skyshear.png" loading="lazy"><div class="cap">skyshear</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/skyshear-farsight.png" loading="lazy"><div class="cap">farsight</div></div><div class="cell"><img class="big" src="../../evolutions/skyshear-rimewing.png" loading="lazy"><div class="cap">rimewing</div></div><div class="cell"><img class="big" src="../../evolutions/skyshear-stormeye.png" loading="lazy"><div class="cap">stormeye</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/slate.png" loading="lazy"><div class="cap">slate</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/slate-magma.png" loading="lazy"><div class="cap">magma</div></div><div class="cell"><img class="big" src="../../evolutions/slate-quakebringer.png" loading="lazy"><div class="cap">quakebringer</div></div><div class="cell"><img class="big" src="../../evolutions/slate-runestone.png" loading="lazy"><div class="cap">runestone</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/sorrow.png" loading="lazy"><div class="cap">sorrow</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/sorrow-banshee.png" loading="lazy"><div class="cap">banshee</div></div><div class="cell"><img class="big" src="../../evolutions/sorrow-gravestone.png" loading="lazy"><div class="cap">gravestone</div></div><div class="cell"><img class="big" src="../../evolutions/sorrow-requiem.png" loading="lazy"><div class="cap">requiem</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/steamcolossus.png" loading="lazy"><div class="cap">steamColossus</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/steamColossus-ghostShip.png" loading="lazy"><div class="cap">ghostShip</div></div><div class="cell"><img class="big" src="../../evolutions/steamColossus-redline.png" loading="lazy"><div class="cap">redline</div></div><div class="cell"><img class="big" src="../../evolutions/steamColossus-smokestack.png" loading="lazy"><div class="cap">smokestack</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/stormranger.png" loading="lazy"><div class="cap">stormRanger</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/stormRanger-dustDevil.png" loading="lazy"><div class="cap">dustDevil</div></div><div class="cell"><img class="big" src="../../evolutions/stormRanger-turbine.png" loading="lazy"><div class="cap">turbine</div></div><div class="cell"><img class="big" src="../../evolutions/stormRanger-windshear.png" loading="lazy"><div class="cap">windshear</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/Tempest.png" loading="lazy"><div class="cap">tempest</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/tempest-forked.png" loading="lazy"><div class="cap">forked</div></div><div class="cell"><img class="big" src="../../evolutions/tempest-ionosphere.png" loading="lazy"><div class="cap">ionosphere</div></div><div class="cell"><img class="big" src="../../evolutions/tempest-lightningRod.png" loading="lazy"><div class="cap">lightningRod</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/thane.png" loading="lazy"><div class="cap">thane</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/thane-rimesworn.png" loading="lazy"><div class="cap">rimesworn</div></div><div class="cell"><img class="big" src="../../evolutions/thane-spellsword.png" loading="lazy"><div class="cap">spellsword</div></div><div class="cell"><img class="big" src="../../evolutions/thane-stormbrand.png" loading="lazy"><div class="cap">stormbrand</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/riptide.png" loading="lazy"><div class="cap">tidecaller</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/tidecaller-marshrunner.png" loading="lazy"><div class="cap">marshrunner</div></div><div class="cell"><img class="big" src="../../evolutions/tidecaller-salamander.png" loading="lazy"><div class="cap">salamander</div></div><div class="cell"><img class="big" src="../../evolutions/tidecaller-tidecaller.png" loading="lazy"><div class="cap">tidecaller</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/tinder.png" loading="lazy"><div class="cap">tinder</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/tinder-headliner.png" loading="lazy"><div class="cap">headliner</div></div><div class="cell"><img class="big" src="../../evolutions/tinder-limelight.png" loading="lazy"><div class="cap">limelight</div></div><div class="cell"><img class="big" src="../../evolutions/tinder-sparkler.png" loading="lazy"><div class="cap">sparkler</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/tixwick.png" loading="lazy"><div class="cap">tixwick</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/tixwick-ghostMantis.png" loading="lazy"><div class="cap">ghostMantis</div></div><div class="cell"><img class="big" src="../../evolutions/tixwick-orchid.png" loading="lazy"><div class="cap">orchid</div></div><div class="cell"><img class="big" src="../../evolutions/tixwick-thresher.png" loading="lazy"><div class="cap">thresher</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/totem.png" loading="lazy"><div class="cap">totem</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/totem-elderPole.png" loading="lazy"><div class="cap">elderPole</div></div><div class="cell"><img class="big" src="../../evolutions/totem-oldGrowth.png" loading="lazy"><div class="cap">oldGrowth</div></div><div class="cell"><img class="big" src="../../evolutions/totem-spiritAnimal.png" loading="lazy"><div class="cap">spiritAnimal</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/trance.png" loading="lazy"><div class="cap">trance</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/trance-puppeteer.png" loading="lazy"><div class="cap">puppeteer</div></div><div class="cell"><img class="big" src="../../evolutions/trance-ringmaster.png" loading="lazy"><div class="cap">ringmaster</div></div><div class="cell"><img class="big" src="../../evolutions/trance-somnambulist.png" loading="lazy"><div class="cap">somnambulist</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/trove.png" loading="lazy"><div class="cap">trove</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/trove-bottomlessChest.png" loading="lazy"><div class="cap">bottomlessChest</div></div><div class="cell"><img class="big" src="../../evolutions/trove-mimic.png" loading="lazy"><div class="cap">mimic</div></div><div class="cell"><img class="big" src="../../evolutions/trove-strongbox.png" loading="lazy"><div class="cap">strongbox</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/tusk.png" loading="lazy"><div class="cap">tusk</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/tusk-erratic.png" loading="lazy"><div class="cap">erratic</div></div><div class="cell"><img class="big" src="../../evolutions/tusk-iceAge.png" loading="lazy"><div class="cap">iceAge</div></div><div class="cell"><img class="big" src="../../evolutions/tusk-matriarch.png" loading="lazy"><div class="cap">matriarch</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/ursa.png" loading="lazy"><div class="cap">ursa</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/ursa-grizzly.png" loading="lazy"><div class="cap">grizzly</div></div><div class="cell"><img class="big" src="../../evolutions/ursa-polar.png" loading="lazy"><div class="cap">polar</div></div><div class="cell"><img class="big" src="../../evolutions/ursa-ursaMajor.png" loading="lazy"><div class="cap">ursaMajor</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/valor.png" loading="lazy"><div class="cap">valor</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/valor-forgeheart.png" loading="lazy"><div class="cap">forgeheart</div></div><div class="cell"><img class="big" src="../../evolutions/valor-paladin.png" loading="lazy"><div class="cap">paladin</div></div><div class="cell"><img class="big" src="../../evolutions/valor-shieldwall.png" loading="lazy"><div class="cap">shieldwall</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/vex.png" loading="lazy"><div class="cap">vex</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/vex-nightfeeder.png" loading="lazy"><div class="cap">nightfeeder</div></div><div class="cell"><img class="big" src="../../evolutions/vex-sonar.png" loading="lazy"><div class="cap">sonar</div></div><div class="cell"><img class="big" src="../../evolutions/vex-vampyr.png" loading="lazy"><div class="cap">vampyr</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><div class="cap">werewolf</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/werewolf.png" loading="lazy"><div class="cap">werewolf</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/unlocks/whirr.png" loading="lazy"><div class="cap">whirr</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/whirr-gyre.png" loading="lazy"><div class="cap">gyre</div></div><div class="cell"><img class="big" src="../../evolutions/whirr-nectarwing.png" loading="lazy"><div class="cap">nectarwing</div></div><div class="cell"><img class="big" src="../../evolutions/whirr-sparkwing.png" loading="lazy"><div class="cap">sparkwing</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/Widow.png" loading="lazy"><div class="cap">widow</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/widow-carapace.png" loading="lazy"><div class="cap">carapace</div></div><div class="cell"><img class="big" src="../../evolutions/widow-rimeweb.png" loading="lazy"><div class="cap">rimeweb</div></div><div class="cell"><img class="big" src="../../evolutions/widow-venomfang.png" loading="lazy"><div class="cap">venomfang</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/starters/sylva.png" loading="lazy"><div class="cap">wildOracle</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/wildOracle-apothecary.png" loading="lazy"><div class="cap">apothecary</div></div><div class="cell"><img class="big" src="../../evolutions/wildOracle-druid.png" loading="lazy"><div class="cap">druid</div></div><div class="cell"><img class="big" src="../../evolutions/wildOracle-lightsage.png" loading="lazy"><div class="cap">lightsage</div></div>
+</div>
+<div class="hero">
+  <div class="cell base"><img class="big" src="../../../art/heroes/zenith.png" loading="lazy"><div class="cap">zenith</div></div>
+  <div class="cell"><img class="big" src="../../evolutions/zenith-apex.png" loading="lazy"><div class="cap">apex</div></div><div class="cell"><img class="big" src="../../evolutions/zenith-corona.png" loading="lazy"><div class="cap">corona</div></div><div class="cell"><img class="big" src="../../evolutions/zenith-oracle.png" loading="lazy"><div class="cap">oracle</div></div>
+</div>
+</main>
+<script>
+const box=document.getElementById('picks');
+const sync=()=>{const g={keep:[],clean:[],redraw:[]};document.querySelectorAll('.choice input:checked').forEach(i=>g[i.value].push(i.name));box.value='strip: '+g.clean.join(' ')+'\nredraw: '+g.redraw.join(' ')};
+document.addEventListener('change',sync);sync();
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(box.value);
+</script></body></html>

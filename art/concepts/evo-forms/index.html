@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two forms: Cinder</title>
+<style>
+  body { margin: 0; background: #f3ecdc; font: 15px/1.4 system-ui, sans-serif; color: #2b2320; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 32px 0 10px; }
+  .base { display: flex; gap: 16px; align-items: center; }
+  .forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: #fffaf0; border: 3px solid #2b2320; border-radius: 12px; padding: 14px; }
+  .top { display: flex; gap: 12px; align-items: center; }
+  img.sprite { width: 144px; height: 144px; image-rendering: pixelated; background: #e9dfc8; border-radius: 8px; }
+  .name { font-size: 20px; font-weight: 800; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 13px; border: 2px solid #2b2320; margin-right: 4px; }
+  .Fire { background: #d9502f; } .Steel { background: #6f7b8f; } .Arcane { background: #7c4fc4; }
+  .stats { margin-top: 12px; display: grid; grid-template-columns: 44px 1fr 44px; gap: 4px 8px; align-items: center; font-size: 13px; }
+  .bar { height: 12px; background: #e6dcc6; border-radius: 6px; position: relative; overflow: hidden; }
+  .bar span { position: absolute; top: 0; bottom: 0; left: 0; }
+  .bar .b { background: #8a7a68; }
+  .bar .up { background: #3f9c4a; }
+  .bar .down { background: #c9b9a2; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .num.up { color: #2d7a37; font-weight: 700; } .num.down { color: #9a4a3a; font-weight: 700; }
+  .classes { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .cls { background: #fffaf0; border: 3px solid #2b2320; border-radius: 12px; padding: 10px; }
+  .cls b { display: block; font-size: 16px; }
+  .note { color: #6b5d50; font-size: 13px; }
+</style>
+</head>
+<body>
+<img id="cinderKnight-explosive" src="cinderKnight-explosive.png" hidden alt=""><img id="cinderKnight-ironclad" src="cinderKnight-ironclad.png" hidden alt="">
+<main>
+  <h1>Cinder's two forms</h1>
+  <div class="base">
+    <img class="sprite" src="cinder.png" alt="Cinder">
+    <div><div class="name">Cinder</div><span class="chip Fire">Fire</span></div>
+  </div>
+
+  <h2>A. A form adds 50 points</h2>
+  <div class="forms" id="add"></div>
+
+  <h2>B. A form moves 50 points</h2>
+  <div class="forms" id="move"></div>
+
+  <h2>Mastery: one Class of three</h2>
+  <div class="classes">
+    <div class="cls"><b>Striker</b>Immolate<div class="note">Magical: raises INT to match ATK</div></div>
+    <div class="cls"><b>Hexer</b>Shield Bash<div class="note">Swings with DEF, Dazes: best on Ironclad</div></div>
+    <div class="cls"><b>Trickster</b>Ride the Lightning<div class="note">Arcane</div></div>
+  </div>
+</main>
+<script>
+  const base = { HP: 220, ATK: 85, DEF: 75, INT: 25, WIS: 40, SPD: 55, MP: 50 };
+  const forms = [
+    { name: 'Explosive', sprite: 'cinderKnight-explosive', types: ['Fire'],
+      add: { ATK: 30, SPD: 20 }, move: { ATK: 30, SPD: 20, DEF: -30, WIS: -20 } },
+    { name: 'Ironclad', sprite: 'cinderKnight-ironclad', types: ['Fire', 'Steel'],
+      add: { DEF: 30, WIS: 20 }, move: { DEF: 30, WIS: 20, ATK: -30, SPD: -20 } },
+  ];
+  const scale = s => s === 'HP' ? 300 : 150;
+  function card(f, key) {
+    const rows = Object.keys(base).map(s => {
+      const d = f[key][s] || 0, v = base[s] + d, max = scale(s);
+      const lo = Math.min(base[s], v), hi = Math.max(base[s], v);
+      const cls = d > 0 ? 'up' : d < 0 ? 'down' : '';
+      return `<div>${s}</div><div class="bar"><span class="b" style="width:${lo / max * 100}%"></span>` +
+        (d ? `<span class="${cls}" style="left:${lo / max * 100}%;width:${(hi - lo) / max * 100}%"></span>` : '') +
+        `</div><div class="num ${cls}">${v}</div>`;
+    }).join('');
+    return `<div class="card"><div class="top"><img class="sprite" src="${document.getElementById(f.sprite).src}" alt="${f.name}">` +
+      `<div><div class="name">${f.name}</div>${f.types.map(t => `<span class="chip ${t}">${t}</span>`).join('')}</div></div>` +
+      `<div class="stats">${rows}</div></div>`;
+  }
+  for (const key of ['add', 'move']) document.getElementById(key).innerHTML = forms.map(f => card(f, key)).join('');
+</script>
+</body>
+</html>
