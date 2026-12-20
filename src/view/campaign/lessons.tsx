@@ -46,6 +46,16 @@ const LESSONS: readonly Lesson[] = [
     },
   },
   {
+    id: 'itemsTab',
+    ready: (state) => state.lessons.includes('items') && state.items.length + state.roster.filter((e) => e.equipment.length > 0).length > 1,
+    steps: () => [
+      { point: '.cmp-items-hero:not(:disabled):not(:has(.cmp-items-hero-item))', allow: '.cmp-items-hero:not(:disabled), .cmp-item-picker .cmp-quiet-button', line: 'Tap a hero to give it to them. What they held comes back here.' },
+      { point: '.cmp-items-hero:not(:disabled)', line: 'Tap a hero to give it to them. What they held comes back here.' },
+      { point: '.cmp-items-page .cmp-item-tile', line: 'They sort by element, and a face means a hero holds one. Tap one.' },
+      { point: '.cmp-tab[data-tab="items"]', line: 'Another item! Every item you own is kept here.' },
+    ],
+  },
+  {
     id: 'essence',
     ready: (state) => state.roster.every((e) => stepsHeld(e) === 0) && !!pourable(state),
     steps: (state) => {
