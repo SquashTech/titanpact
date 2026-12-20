@@ -1005,6 +1005,29 @@
   border-radius: 14px;
 }
 
+/* The hero's own colour flowing into the form's. */
+.cmp-altar-go::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: 400%;
+  background: linear-gradient(90deg, var(--path-trail) 0%, var(--path-lead) 25%, var(--path-trail) 50%, var(--path-lead) 75%, var(--path-trail) 100%);
+  animation: cmp-altar-go-flow 5s linear infinite;
+}
+
+@keyframes cmp-altar-go-flow {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-altar-go::before {
+    animation: none;
+  }
+}
+
 /* What the form adds, on the rite's reveal. */
 .cmp-rite-gains {
   display: flex;

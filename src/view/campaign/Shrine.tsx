@@ -206,7 +206,7 @@ function Altar({ state, entry, onClose, onEvolve, onSwitch }: { state: CampaignS
         {pickedForm ? (
           <button
             className="evolve-button cmp-altar-go"
-            style={formTint(pickedForm)}
+            style={{ ...formTint(pickedForm), '--path-trail': getTypeColor(hero.types[0]) } as CSSProperties}
             data-sfx="none"
             onClick={() => onEvolve(pickedForm)}
           >
