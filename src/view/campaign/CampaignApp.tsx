@@ -12,6 +12,13 @@ import type { Sigil } from '../../run/campaignForms';
 import {
   PARTY_SIZE,
   STARTER_IDS,
+  CHALLENGE_LEVEL,
+  CHALLENGE_PLACE,
+  challengeEncounter,
+  challengeOpen,
+  challengeWon,
+  unpickedStarters,
+  winChallenge,
   campaignDungeon,
   createCampaign,
   currentFloor,
@@ -82,6 +89,10 @@ type View =
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
   | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
+  | { kind: 'challenge'; again: boolean }
+  | { kind: 'challengeFight'; fight: FloorEncounter }
+  | { kind: 'challengeWon'; report: HeroGrowth[]; met: string[] }
+  | { kind: 'challengeJoin'; met: string[] }
   | { kind: 'shrine' }
   | { kind: 'board' }
   | { kind: 'hired'; heroId: string; seated: boolean }
@@ -135,7 +146,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
 
-  const track = view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' ? 'battle' : location && hasMusic(location.id) ? location.id : 'titleScreen';
+  const track = view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : location && hasMusic(location.id) ? location.id : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
   const coach = state ? coachStep(state, view) : null;
@@ -199,6 +210,54 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'tutorialWon') {
     return coached(<CampaignHaul state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />);
+  }
+
+  if (view.kind === 'challenge') {
+    return coached(<ChallengeIntro state={state} again={view.again} onFight={() => setView({ kind: 'challengeFight', fight: challengeEncounter(state, content) })} onBack={() => setView({ kind: 'home', tab: 'expeditions' })} />);
+  }
+  if (view.kind === 'challengeFight') {
+    const fight = view.fight;
+    return (
+      <LocationProvider location={locations[campaignDungeon(state, state.order[CHALLENGE_PLACE]).locationId]}>
+        <FightScreen
+          playerRun={fight.player.run}
+          playerSquad={fight.player.squad}
+          aiRun={fight.ai.run}
+          aiSquad={fight.ai.squad}
+          xpGained={0}
+          equipmentReward={null}
+          cinematicWin
+          onResolved={(outcome) => {
+            if (outcome !== 'win') return setView({ kind: 'challenge', again: true });
+            const won = winChallenge(state, content, fight);
+            setState(won.state);
+            setView({ kind: 'challengeWon', report: won.report, met: won.met });
+          }}
+          onExitToTitle={() => setView({ kind: 'challenge', again: true })}
+          exitLabel="Leave the challenge"
+        />
+      </LocationProvider>
+    );
+  }
+  if (view.kind === 'challengeWon') {
+    return coached(<CampaignHaul state={state} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', met: view.met })} />);
+  }
+  if (view.kind === 'challengeJoin') {
+    const next = locations[campaignDungeon(state, state.order[CHALLENGE_PLACE]).locationId];
+    return coached(
+      <div className="cmp-screen cmp-result">
+        <div className="cmp-challenge-faces">
+          {view.met.map((id) => (
+            <HeroPortrait key={id} heroId={id} className="cmp-result-icon" />
+          ))}
+        </div>
+        <h2 className="cmp-title">On the Recruit Board</h2>
+        <p className="cmp-line">{`“The way to the ${next.name} is open. And these two would rather walk with you than stand with me.”`}</p>
+        <div className="cmp-actions">
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'board' })}>To the Recruit Board</PlateButton>
+        </div>
+      </div>
+    );
   }
 
   if (view.kind === 'fight' && dungeon && location) {
@@ -352,7 +411,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       <div className="cmp-page">
         {tab === 'party' && <PartyTab state={state} onChange={setState} />}
         {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onBoard={() => setView({ kind: 'board' })} />}
-        {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} />}
+        {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={() => setView({ kind: 'challenge', again: false })} />}
       </div>
       <nav className="cmp-tabs">
         {TABS.map((t) => (
@@ -641,22 +700,30 @@ function CampDoor({ icon, label, className, onClick }: { icon: CampaignIconId; l
   );
 }
 
-function ExpeditionsTab({ state, onPick }: { state: CampaignState; onPick: (dungeonId: string, rank: number) => void }) {
+function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; onPick: (dungeonId: string, rank: number) => void; onChallenge: () => void }) {
   return (
     <div className="cmp-tab-page">
       <h2 className="cmp-title">Expeditions</h2>
-      {state.order.map((id) => {
+      {state.order.map((id, place) => {
+        const card = dungeonCard(id, place);
+        return place === CHALLENGE_PLACE ? [<ChallengeCard key="challenge" state={state} onChallenge={onChallenge} />, card] : card;
+      })}
+    </div>
+  );
+
+  function dungeonCard(id: string, place: number) {
         const dungeon = campaignDungeon(state, id);
         const location = locations[dungeon.locationId];
         const cleared = state.cleared[id] ?? 0;
         const before = dungeonBefore(state, id);
         if (!dungeonOpen(state, id) && before) {
+          const lock = place === CHALLENGE_PLACE && challengeOpen(state) ? `Beat ${APPRENTICE_NAME} to open` : `Clear ${locations[campaignDungeon(state, before).locationId].name} Rank I to open`;
           return (
             <div key={id} className="cmp-dungeon-card is-locked" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
               <div className="cmp-dungeon-head">
                 <span className="cmp-name">{location.name}</span>
               </div>
-              <span className="cmp-dungeon-lock">Clear {locations[campaignDungeon(state, before).locationId].name} Rank I to open</span>
+              <span className="cmp-dungeon-lock">{lock}</span>
             </div>
           );
         }
@@ -685,7 +752,59 @@ function ExpeditionsTab({ state, onPick }: { state: CampaignState; onPick: (dung
             </div>
           </div>
         );
-      })}
+  }
+}
+
+/** Quill's challenge between the third dungeon and the fourth: shut, open, or beaten. */
+function ChallengeCard({ state, onChallenge }: { state: CampaignState; onChallenge: () => void }) {
+  const before = state.order[CHALLENGE_PLACE - 1];
+  const open = challengeOpen(state);
+  const won = challengeWon(state);
+  return (
+    <div className={`cmp-dungeon-card cmp-challenge-card${open ? '' : ' is-locked'}`}>
+      <div className="cmp-dungeon-head">
+        <span className="cmp-name">{APPRENTICE_NAME}'s Challenge</span>
+      </div>
+      <div className="cmp-challenge-faces">
+        <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-challenge-face" />
+        {unpickedStarters(state).map((id) => (
+          <HeroPortrait key={id} heroId={id} className="cmp-challenge-face" />
+        ))}
+      </div>
+      {open ? (
+        <button className={`cmp-rank cmp-challenge-go${won ? ' is-cleared' : ''}`} disabled={won} onClick={onChallenge}>
+          <span className="cmp-rank-name">{won ? 'Beaten' : 'Challenge'}</span>
+          <span className="cmp-rank-level">Lv {CHALLENGE_LEVEL}</span>
+          {won && <span className="cmp-rank-mark" aria-label="Beaten">★</span>}
+        </button>
+      ) : (
+        <span className="cmp-dungeon-lock">Clear {locations[campaignDungeon(state, before).locationId].name} Rank I to open</span>
+      )}
+    </div>
+  );
+}
+
+/** Before the challenge: Quill's one line, made to stand in the way. */
+function ChallengeIntro({ state, again, onFight, onBack }: { state: CampaignState; again: boolean; onFight: () => void; onBack: () => void }) {
+  const next = locations[campaignDungeon(state, state.order[CHALLENGE_PLACE]).locationId];
+  return (
+    <div className="cmp-screen cmp-result">
+      <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-result-icon" />
+      <h2 className="cmp-title">{APPRENTICE_NAME}</h2>
+      <p className="cmp-line">
+        {again
+          ? `“Not yet. Come back stronger. I'll be here; I don't get a choice.”`
+          : `“The ink won't open the way to the ${next.name} until you beat me. So beat me. It won't let me hold back.”`}
+      </p>
+      <div className="cmp-actions">
+        <PlateButton className="cmp-coach-go" onClick={onFight}>
+          <PlateIcon kind="fight" />
+          Fight
+        </PlateButton>
+        <button className="cmp-quiet-button" onClick={onBack}>
+          Not yet
+        </button>
+      </div>
     </div>
   );
 }

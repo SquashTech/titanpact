@@ -20,7 +20,7 @@ import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
 import { spawnTierFor } from './difficulty';
 import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type Encounter } from './enemyGen';
-import { guideFor, rivalFor } from './rival';
+import { challengerFor, guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices } from '../data/apprentice';
 import { addSigil, bossSigil, type Sigil } from './campaignForms';
 
@@ -94,6 +94,8 @@ export interface CampaignState {
   erasers: number;
   /** Lessons already taught, by id (campaignLessons.ts). */
   lessons: string[];
+  /** Interlude bosses beaten, by id (docs/campaign.md §17). */
+  interludes: string[];
 }
 
 export interface CampaignContent {
@@ -135,7 +137,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [] };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [] };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -255,6 +257,7 @@ export function dungeonBefore(state: CampaignState, dungeonId: string): string |
 }
 
 export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
+  if (state.order.indexOf(dungeonId) === CHALLENGE_PLACE && !challengeWon(state)) return false;
   const before = dungeonBefore(state, dungeonId);
   return before === null || (state.cleared[before] ?? 0) >= 1;
 }
@@ -469,6 +472,50 @@ export function loseExpedition(state: CampaignState, dungeon: Dungeon): Defeat {
 
 function goHome(state: CampaignState): CampaignState {
   return { ...state, roster: mendRoster({ ...createRunState(), roster: state.roster }).roster, expedition: null };
+}
+
+/** Quill's challenge (docs/campaign.md §17): Quill and the two starters not picked, standing before the fourth dungeon. */
+export const QUILL_CHALLENGE = 'quillsChallenge';
+/** The place in the order of the dungeon it guards. */
+export const CHALLENGE_PLACE = 3;
+export const CHALLENGE_LEVEL = 14;
+/** The chapter whose slate Quill's kit is drawn from. */
+export const CHALLENGE_ACT = 3;
+
+export function challengeOpen(state: CampaignState): boolean {
+  const before = state.order[CHALLENGE_PLACE - 1];
+  return !!before && (state.cleared[before] ?? 0) >= 1;
+}
+
+export function challengeWon(state: CampaignState): boolean {
+  return state.interludes.includes(QUILL_CHALLENGE);
+}
+
+/** The two starters the player passed over, who stand with Quill until beaten. */
+export function unpickedStarters(state: CampaignState): string[] {
+  return STARTER_IDS.filter((id) => id !== state.roster[0]?.heroId && !state.roster.some((e) => e.heroId === id));
+}
+
+export function challengeEncounter(state: CampaignState, content: CampaignContent): FloorEncounter {
+  const party = partyEntries(state);
+  const player: Encounter = { run: { ...createRunState(), roster: party }, squad: openingSquad(party) };
+  const build = challengerFor(content.heroes[state.roster[0].heroId].types[0], CHALLENGE_ACT);
+  const quill = buildRivalEntry(APPRENTICE_ROSTER_ID, build.heroId, build.moveIds, apprentices, state.seed + 21, { level: CHALLENGE_LEVEL, mastery: 0 });
+  const random = seeded(state.seed + 23);
+  const starters = unpickedStarters(state).map((id) => campaignHero(content, id, id, CHALLENGE_LEVEL, random));
+  const roster = quill ? [quill, ...starters] : starters;
+  const leads = roster.map((e) => e.rosterId);
+  const ai: Encounter = { run: { ...createRunState(), roster }, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
+  return { player, ai, boss: true };
+}
+
+/** The challenge won: boss XP, the starters on the board at the level they fought at, the fourth dungeon open. A loss costs nothing. */
+export function winChallenge(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; met: string[] } {
+  const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
+  const { state: grown, report } = awardXp(state, content, levels, true, state.seed + 29);
+  const met = unpickedStarters(state);
+  const board = { ...grown.met, ...Object.fromEntries(met.map((id) => [id, CHALLENGE_LEVEL])) };
+  return { state: goHome({ ...grown, met: board, interludes: [...grown.interludes, QUILL_CHALLENGE] }), report, met };
 }
 
 /** Whether anyone in the party can still stand up to fight. */

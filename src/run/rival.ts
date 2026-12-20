@@ -87,6 +87,19 @@ export function counterTypeOf(type: TypeId): TypeId {
   return APPRENTICE_TYPES.find((attack) => resolveTypeMult(typeChart, attack, [type]) >= 2) ?? type;
 }
 
+/** Quill's challenge (docs/campaign.md §17): the counter element's body, its own attacks and the best of that element's slate. */
+export function challengerFor(starterType: TypeId, actNumber: number): RivalBuild {
+  const type = counterTypeOf(starterType);
+  const heroId = apprenticeId(type);
+  const kit = [...APPRENTICE_KIT];
+  while (kit.length < MOVE_CAP) {
+    const move = bestOf(slateFor(type, actNumber), heroId, kit, false);
+    if (!move) break;
+    kit.push(move);
+  }
+  return { heroId, moveIds: kit };
+}
+
 /** The Rival walking beside a lone starter (docs/campaign.md §16): the counter element's body, a neutral kit. */
 export function guideFor(starterType: TypeId): RivalBuild {
   return { heroId: apprenticeId(counterTypeOf(starterType)), moveIds: [...GUIDE_KIT] };

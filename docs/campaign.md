@@ -968,6 +968,48 @@ first dungeon. Not yet measured: the second dungeon, the first walked without th
   stands up to the dungeon.
 - **A duplicate.** Wanderers are drawn only from heroes never met, so a met or owned hero never
   wanders again. §6's "a duplicate becomes XP" has nothing to act on yet.
-- **The two starters not picked**: the Rival's to give, or wanderers like any other.
+- ~~**The two starters not picked**~~: the Rival's to give. Decided 2026-12-19 (§17): Quill's challenge.
 - **Hero-specific conditions** (Suikoden's recruitment requirements) for a few special heroes.
 - **Whether the board's silhouettes say more** than the dungeon: the floor, the rank, a hint.
+
+## 17. Interludes
+
+**Decided (2026-12-19, per user direction): an interlude boss stands between the early game and the
+midgame.** Pokémon's gym badges and Monster Sanctuary's keepers both put a real boss in front of new
+ground. The first one is **Quill's challenge**: the Rival with a team of its own, in front of the
+fourth dungeon. Its reward is **the two starters the player didn't pick**, on the Recruit Board.
+
+**Built (2026-12-19), every figure a first pass:**
+
+- **Where it stands.** A card of its own on the Expeditions tab, between the third dungeon and the
+  fourth (`CHALLENGE_PLACE`), with Quill and the two starters on it. It opens on the third
+  dungeon's Rank I clear; the fourth dungeon (the Blighted Shrine in every order) opens only once
+  it is beaten, and says so.
+- **The fight.** Quill, in the body of the element that beats the starter (the guide's), with its
+  own two attacks and the best of that element's chapter-3 slate (`challengerFor`), leads beside
+  one starter, the other on the bench. The starters stand at `CHALLENGE_LEVEL` = 14, Quill two over
+  as at a Guardian. The party fights whole, from camp.
+- **A loss costs nothing**; Quill's line asks the player to come back stronger. Leaving the fight is
+  the same.
+- **A win** pays boss XP, puts both starters on the board at level 14, and opens the fourth dungeon
+  (`CampaignState.interludes`). A save from before it that has already walked the fourth dungeon
+  counts it beaten.
+
+**Measured (2026-12-19, both sides on the sim's AI, 40 fights a line; directional):** a party at
+level 14 (the starter, the rest a level under) wins
+
+| Party | Cinder | Riptide | Sprig |
+|---|---|---|---|
+| Three | 10 | 15 | 11 |
+| Four | 15 | 24 | 22 |
+| Five | 29 | 34 | 30 |
+
+So it is a wall for a short party and a fair fight for a full one. Quill's counter element is aimed
+at the starter, which is why Cinder (Fire into a Water Quill) wins least.
+
+**Open:**
+- **The second interlude**, around level 30 when second forms open.
+- **Its own scene.** It fights on the fourth dungeon's ground with the boss music; an arena or a
+  cinematic of its own is later work.
+- **Copy.** Quill's lines are a first draft, written to the fellow prisoner of §12: made to stand in the
+  way, never a willing servant.

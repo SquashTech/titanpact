@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import type { CampaignState, Expedition } from './campaign';
+import { CHALLENGE_PLACE, QUILL_CHALLENGE, type CampaignState, type Expedition } from './campaign';
 import { DUNGEON_ORDER } from '../data/dungeons';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 
@@ -35,12 +35,13 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     if (!dungeonIds.has(id) || !isInt(rank, 1)) reject(`cleared.${id} is not a known dungeon's rank`);
     cleared[id] = rank as number;
   }
+  // Absent on a file written before the starter chose the first dungeon: the Forest first.
+  const order = decodeOrder(value.order, dungeonIds);
   return {
     version: 1,
     roster,
     party: value.party as string[],
-    // Absent on a file written before the starter chose the first dungeon: the Forest first.
-    order: decodeOrder(value.order, dungeonIds),
+    order,
     coins: value.coins as number,
     cleared,
     // Absent on a file written before the second dungeon: no clear counted.
@@ -60,7 +61,15 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before erasers and lessons: none held, none taught.
     erasers: value.erasers === undefined ? 0 : isInt(value.erasers, 0) ? (value.erasers as number) : reject('erasers is not a count'),
     lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),
+    interludes: decodeInterludes(value.interludes, order, cleared),
   };
+}
+
+/** Absent on a file written before the interlude: counted won if the dungeon it guards was already walked. */
+function decodeInterludes(value: unknown, order: readonly string[], cleared: Record<string, number>): string[] {
+  if (value === undefined) return (cleared[order[CHALLENGE_PLACE]] ?? 0) > 0 ? [QUILL_CHALLENGE] : [];
+  if (!isStringArray(value)) reject('interludes is not a list');
+  return [...(value as string[])];
 }
 
 /** Known dungeons in the saved order, any added since appended in the default order. */

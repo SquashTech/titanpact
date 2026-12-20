@@ -1792,3 +1792,26 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* --- Quill's challenge --- */
+
+.cmp-challenge-card {
+  min-height: 0;
+  gap: 8px;
+  background: linear-gradient(180deg, #fffdf6, #efe6cf);
+}
+.cmp-challenge-faces {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.cmp-challenge-face {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+.cmp-challenge-go {
+  flex: none;
+  align-self: center;
+  min-width: 140px;
+}

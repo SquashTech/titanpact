@@ -15,6 +15,8 @@ import { allCombatants, rosterHeroes } from '../src/data/content';
 import { buildContentIndex } from '../src/run/save';
 import { levelOf } from '../src/run/growth';
 import { MOVE_CAP } from '../src/run/progression';
+import { apprenticeId } from '../src/data/apprentice';
+import { counterTypeOf } from '../src/run/rival';
 import {
   HIRE_PRICE,
   HIRE_PRICE_STEP,
@@ -35,6 +37,13 @@ import {
   type CampaignState,
   awardXp,
   createCampaign,
+  CHALLENGE_LEVEL,
+  CHALLENGE_PLACE,
+  QUILL_CHALLENGE,
+  challengeEncounter,
+  challengeOpen,
+  challengeWon,
+  winChallenge,
   currentFloor,
   dungeonOpen,
   floorEncounter,
@@ -117,7 +126,12 @@ test('campaign: each starter opens on the dungeon it beats, which takes the firs
       const id = state.order[i];
       assert.ok(!dungeonOpen(state, id), `${starter}: ${id} starts shut`);
       assert.strictEqual(startExpedition(state, content, campaignDungeon(state, id), 1).expedition, null);
-      assert.ok(dungeonOpen({ ...state, cleared: { [state.order[i - 1]]: 1 } }, id), `${starter}: ${id} opens`);
+      const before = { ...state, cleared: { [state.order[i - 1]]: 1 } };
+      if (i === CHALLENGE_PLACE) {
+        assert.ok(!dungeonOpen(before, id), `${starter}: ${id} waits on Quill`);
+        assert.ok(challengeOpen(before));
+      }
+      assert.ok(dungeonOpen({ ...before, interludes: [QUILL_CHALLENGE] }, id), `${starter}: ${id} opens`);
       assert.ok(campaignDungeon(state, id).ranks[0].recommendedLevel > campaignDungeon(state, state.order[i - 1]).ranks[0].recommendedLevel);
     }
   }
@@ -212,12 +226,34 @@ test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank
     const guardian = enemies[location.guardianFinalEnemyId!];
     for (const kit of Object.values(dungeon.bossKits)) for (const move of kit!) assert.ok(moves[move], `${id}: ${move}`);
     const kitAt = (rank: number) => {
-      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])) }, content, dungeon, rank);
+      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: [QUILL_CHALLENGE] }, content, dungeon, rank);
       const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: dungeon.floors.length - 1 } }, content, dungeon, location, enemies);
       return boss.ai.run.roster.find((e) => e.heroId === guardian.id)!.unlockedMoveIds;
     };
     assert.deepStrictEqual(kitAt(1), dungeon.bossKits[1], `${id} Rank I`);
     assert.deepStrictEqual(kitAt(2), guardian.moveIds, `${id} Rank II`);
+  }
+});
+
+test('campaign: Quill\'s challenge fields Quill in the starter\'s counter and the two starters passed over, and opens the fourth dungeon', () => {
+  for (const starter of STARTER_IDS) {
+    let state = createCampaign(content, starter, 4);
+    assert.ok(!challengeOpen(state));
+    state = { ...state, cleared: Object.fromEntries(state.order.slice(0, CHALLENGE_PLACE).map((id) => [id, 1])) };
+    assert.ok(challengeOpen(state) && !challengeWon(state));
+    const fourth = state.order[CHALLENGE_PLACE];
+    assert.ok(!dungeonOpen(state, fourth));
+    const fight = challengeEncounter(state, content);
+    const ids = fight.ai.run.roster.map((e) => e.heroId);
+    assert.strictEqual(ids[0], apprenticeId(counterTypeOf(heroes[starter].types[0])), `${starter}: Quill in its counter`);
+    assert.deepStrictEqual(ids.slice(1).sort(), STARTER_IDS.filter((id) => id !== starter).sort());
+    assert.ok(fight.boss);
+    for (const e of fight.ai.run.roster.slice(1)) assert.strictEqual(levelOf(e), CHALLENGE_LEVEL);
+    const won = winChallenge(state, content, fight);
+    assert.ok(challengeWon(won.state) && dungeonOpen(won.state, fourth));
+    assert.deepStrictEqual(won.met.sort(), ids.slice(1).sort());
+    for (const id of won.met) assert.strictEqual(won.state.met[id], CHALLENGE_LEVEL);
+    assert.ok(won.report.every((line) => line.xp > 0));
   }
 });
 
@@ -236,7 +272,7 @@ test('campaign: every floor of every rank fields a fight, the boss the Guardian 
     const dungeon = campaignDungeon(placing, id);
     const location = locations[dungeon.locationId];
     for (const { rank, rival } of dungeon.ranks) {
-      let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared }, content, dungeon, rank);
+      let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared, interludes: [QUILL_CHALLENGE] }, content, dungeon, rank);
       assert.ok(state.expedition, `${id} rank ${rank} opens`);
       dungeon.floors.forEach((floor, i) => {
         state = { ...state, expedition: { ...state.expedition!, floor: i } };

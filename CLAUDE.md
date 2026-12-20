@@ -23,7 +23,7 @@ don't silently override it.
 > **Basic** joins outside the wheel, 1× both ways, holding the beasts (2026-12-19, `docs/element-verbs.md` §3a);
 > wherever a line below says fifteen types or names Frost, Storm, Stone, Beast, Mind, Iron or Mech, read the wheel.
 > **Phases 3–4 are IN** (2026-12-17): `MAX_LEVEL` = 100 on a 0.3× roll, learnsets off the pools, and the
-> app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and four dungeons at Ranks I–II, the starter's first and the Blighted Shrine last (2026-12-19).
+> app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and four dungeons at Ranks I–II, the starter's first and the Blighted Shrine last, behind Quill's challenge (2026-12-19, §17).
 > **Phase 5's forms are IN** (2026-12-18): two forms a hero (`src/data/forms.ts`), opened by a boss's sigil and a level at the camp's Shrine;
 > a form's +50 points reverse, for the campaign, "No path carries a stat line". Mastery waits.
 
