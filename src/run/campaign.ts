@@ -20,7 +20,7 @@ import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
 import { spawnTierFor } from './difficulty';
 import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type Encounter } from './enemyGen';
-import { challengerFor, guideFor, rivalFor } from './rival';
+import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices } from '../data/apprentice';
 import { addSigil, bossSigil, type Sigil } from './campaignForms';
 
@@ -257,7 +257,8 @@ export function dungeonBefore(state: CampaignState, dungeonId: string): string |
 }
 
 export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
-  if (state.order.indexOf(dungeonId) === CHALLENGE_PLACE && !challengeWon(state)) return false;
+  const place = state.order.indexOf(dungeonId);
+  if (INTERLUDES.some((interlude) => interlude.place === place && !interludeWon(state, interlude))) return false;
   const before = dungeonBefore(state, dungeonId);
   return before === null || (state.cleared[before] ?? 0) >= 1;
 }
@@ -474,21 +475,36 @@ function goHome(state: CampaignState): CampaignState {
   return { ...state, roster: mendRoster({ ...createRunState(), roster: state.roster }).roster, expedition: null };
 }
 
-/** Quill's challenge (docs/campaign.md §17): Quill and the two starters not picked, standing before the fourth dungeon. */
-export const QUILL_CHALLENGE = 'quillsChallenge';
-/** The place in the order of the dungeon it guards. */
-export const CHALLENGE_PLACE = 3;
-export const CHALLENGE_LEVEL = 14;
-/** The chapter whose slate Quill's kit is drawn from. */
-export const CHALLENGE_ACT = 3;
-
-export function challengeOpen(state: CampaignState): boolean {
-  const before = state.order[CHALLENGE_PLACE - 1];
-  return !!before && (state.cleared[before] ?? 0) >= 1;
+/** An interlude boss (docs/campaign.md §17): Quill with a team, standing in front of the dungeon at `place`. */
+export interface Interlude {
+  id: string;
+  /** The place in the order of the dungeon it guards. */
+  place: number;
+  /** It opens on this rank's clear of the dungeon before that place. */
+  opensOnRank: number;
+  /** Quill's team stands here; Quill two over, as at a Guardian. */
+  level: number;
+  /** The chapter whose slate Quill's kit is drawn from. */
+  act: number;
+  /** Beside Quill: the two starters passed over, or a counter to each of the party's elements. */
+  team: 'starters' | 'counters';
 }
 
-export function challengeWon(state: CampaignState): boolean {
-  return state.interludes.includes(QUILL_CHALLENGE);
+export const INTERLUDES: readonly Interlude[] = [
+  { id: 'quillsChallenge', place: 3, opensOnRank: 1, level: 14, act: 3, team: 'starters' },
+  { id: 'quillsRematch', place: 4, opensOnRank: 2, level: 30, act: 4, team: 'counters' },
+];
+
+/** Five beside Quill at the rematch: a full side of six. */
+export const REMATCH_TEAM_SIZE = 5;
+
+export function interludeOpen(state: CampaignState, interlude: Interlude): boolean {
+  const before = state.order[interlude.place - 1];
+  return !!before && (state.cleared[before] ?? 0) >= interlude.opensOnRank;
+}
+
+export function interludeWon(state: CampaignState, interlude: Interlude): boolean {
+  return state.interludes.includes(interlude.id);
 }
 
 /** The two starters the player passed over, who stand with Quill until beaten. */
@@ -496,26 +512,53 @@ export function unpickedStarters(state: CampaignState): string[] {
   return STARTER_IDS.filter((id) => id !== state.roster[0]?.heroId && !state.roster.some((e) => e.heroId === id));
 }
 
-export function challengeEncounter(state: CampaignState, content: CampaignContent): FloorEncounter {
+/** A hero of the element that beats each of the party's, in party order, never one held, met or a starter; seeded so a retry meets the same team. */
+export function counterTeam(state: CampaignState, content: CampaignContent, size: number): string[] {
+  const random = seeded(state.seed + 31);
+  const taken = new Set([...state.roster.map((e) => e.heroId), ...Object.keys(state.met), ...STARTER_IDS]);
+  const free = (h: HeroDefinition) => !taken.has(h.id) && h.types[0] !== 'Basic' && h.types[0] !== 'Ink';
+  const elements = [...new Set(partyEntries(state).map((e) => content.heroes[e.heroId].types[0]))];
+  const picks: string[] = [];
+  const pickFrom = (pool: HeroDefinition[]) => {
+    const open = pool.filter((h) => !picks.includes(h.id)).sort((a, b) => a.id.localeCompare(b.id));
+    if (open.length > 0) picks.push(open[Math.floor(random() * open.length)].id);
+  };
+  const heroes = Object.values(content.heroes).filter(free);
+  for (let round = 0; picks.length < size && round < size; round++) {
+    for (const element of elements) {
+      if (picks.length >= size) break;
+      pickFrom(heroes.filter((h) => h.types[0] === counterTypeOf(element)));
+    }
+  }
+  while (picks.length < size && heroes.some((h) => !picks.includes(h.id))) pickFrom(heroes);
+  return picks;
+}
+
+export function interludeTeam(state: CampaignState, content: CampaignContent, interlude: Interlude): string[] {
+  return interlude.team === 'starters' ? unpickedStarters(state) : counterTeam(state, content, REMATCH_TEAM_SIZE);
+}
+
+export function interludeEncounter(state: CampaignState, content: CampaignContent, interlude: Interlude): FloorEncounter {
   const party = partyEntries(state);
   const player: Encounter = { run: { ...createRunState(), roster: party }, squad: openingSquad(party) };
-  const build = challengerFor(content.heroes[state.roster[0].heroId].types[0], CHALLENGE_ACT);
-  const quill = buildRivalEntry(APPRENTICE_ROSTER_ID, build.heroId, build.moveIds, apprentices, state.seed + 21, { level: CHALLENGE_LEVEL, mastery: 0 });
+  const build = challengerFor(content.heroes[state.roster[0].heroId].types[0], interlude.act);
+  const quill = buildRivalEntry(APPRENTICE_ROSTER_ID, build.heroId, build.moveIds, apprentices, state.seed + 21, { level: interlude.level, mastery: 0 });
   const random = seeded(state.seed + 23);
-  const starters = unpickedStarters(state).map((id) => campaignHero(content, id, id, CHALLENGE_LEVEL, random));
-  const roster = quill ? [quill, ...starters] : starters;
+  const team = interludeTeam(state, content, interlude).map((id) => campaignHero(content, id, id, interlude.level, random));
+  const roster = quill ? [quill, ...team] : team;
   const leads = roster.map((e) => e.rosterId);
   const ai: Encounter = { run: { ...createRunState(), roster }, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
   return { player, ai, boss: true };
 }
 
-/** The challenge won: boss XP, the starters on the board at the level they fought at, the fourth dungeon open. A loss costs nothing. */
-export function winChallenge(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; met: string[] } {
+/** An interlude won: boss XP, Quill's team on the board at the level it fought at, the dungeon it guarded open. A loss costs nothing. */
+export function winInterlude(state: CampaignState, content: CampaignContent, interlude: Interlude, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; met: string[] } {
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const { state: grown, report } = awardXp(state, content, levels, true, state.seed + 29);
-  const met = unpickedStarters(state);
-  const board = { ...grown.met, ...Object.fromEntries(met.map((id) => [id, CHALLENGE_LEVEL])) };
-  return { state: goHome({ ...grown, met: board, interludes: [...grown.interludes, QUILL_CHALLENGE] }), report, met };
+  const held = new Set(state.roster.map((e) => e.heroId));
+  const met = fight.ai.run.roster.map((e) => e.heroId).filter((id) => id in content.heroes && !held.has(id));
+  const board = { ...grown.met, ...Object.fromEntries(met.map((id) => [id, interlude.level])) };
+  return { state: goHome({ ...grown, met: board, interludes: [...grown.interludes, interlude.id] }), report, met };
 }
 
 /** Whether anyone in the party can still stand up to fight. */

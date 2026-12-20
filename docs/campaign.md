@@ -1010,8 +1010,43 @@ level 14 (the starter, the rest a level under) wins
 So it is a wall for a short party and a fair fight for a full one. Quill's counter element is aimed
 at the starter, which is why Cinder (Fire into a Water Quill) wins least.
 
+### Quill's rematch
+
+**Decided (2026-12-19, per user direction): a second interlude at level 30**, and with it the shape of
+the rest: **the campaign ends at level 50**, and the rematch gates **new dungeons** for the
+stretch from 30 to 50, other Locations rather than higher ranks of the same four. The boss is
+**Quill's full team**, Pokémon's Champion rematch.
+
+**Built (2026-12-19), every figure a first pass:**
+
+- **Where it stands.** A card after the Blighted Shrine, opening on its **Rank II** clear. It guards
+  the fifth place in the order, which holds no dungeon yet, so until one is built a win opens
+  nothing past its star. Both interludes are rows of one table (`INTERLUDES`): a place, the rank
+  that opens it, a level, a slate chapter and a team.
+- **The fight.** Quill at 32 in the starter's counter element on the chapter-4 slate, beside
+  **five heroes of the elements that beat the party's**, taken in party order and cycled, never one
+  held, met or a starter (`counterTeam`), all at 30. A full six against six. The card shows Quill
+  alone: the team is drawn at the fight.
+- **A loss costs nothing**, as at the first.
+- **A win** pays boss XP and puts the five on the Recruit Board at 30, the first interlude's
+  precedent. **Flagged**: five recruits at once is a lot; the user hasn't chosen the rematch's
+  reward.
+
+**Measured (2026-12-19, directional, 40 fights a line):** a party of six at level 30 (the starter,
+the rest a level under) wins 15 / 11 / 14 (Cinder / Riptide / Sprig), at 33 17 / 11 / 21, and a
+party of five at 30 7 / 3 / 2. That makes it a wall about twice as steep as the first interlude.
+
+**A tension to watch:** the team is drawn against the party fielded at the fight, so changing the
+party re-drafts it, and the player can't out-pick it, only out-play it. Seeded, so a retry with the
+same party meets the same team.
+
 **Open:**
-- **The second interlude**, around level 30 when second forms open.
+- **The dungeons past it.** The first new one needs a Location with its own Doodles (the Necropolis,
+  the Frozen Reach, the Holy Sanctum, the Dreaming Spires and the Thunder Aerie have Guardians but
+  none), its fifth `DUNGEON_SLOTS` row around levels 30–40, and its drops; Ink is the one element
+  still without a sigil.
+- **The rematch's reward**, past the five on the board.
+- **The ending at 50**, and whether a third interlude stands in front of it.
 - **Its own scene.** It fights on the fourth dungeon's ground with the boss music; an arena or a
   cinematic of its own is later work.
 - **Copy.** Quill's lines are a first draft, written to the fellow prisoner of §12: made to stand in the

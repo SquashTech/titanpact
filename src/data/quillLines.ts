@@ -14,3 +14,19 @@ export const QUILL_ON_STARTER: Record<string, string> = {
   tidecaller: 'Riptide shields the team. Slower to win, harder to beat.',
   sprig: "Sprig mends itself, and its seeds hit twice as hard while it's mending.",
 };
+
+/** Quill at each interlude (docs/campaign.md §17); {place} is the dungeon it guards. */
+export const QUILL_INTERLUDE: Record<string, { name: string; intro: string; again: string; won: string }> = {
+  quillsChallenge: {
+    name: "Quill's Challenge",
+    intro: "The ink won't open the way to the {place} until you beat me. So beat me. It won't let me hold back.",
+    again: "Not yet. Come back stronger. I'll be here; I don't get a choice.",
+    won: 'The way to the {place} is open. And these two would rather walk with you than stand with me.',
+  },
+  quillsRematch: {
+    name: "Quill's Rematch",
+    intro: "It's made me stand here again, and it picked my team this time: every one of them chosen against yours.",
+    again: 'It knew your weaknesses before you did. Come back once you know them better.',
+    won: "It's letting you through. None of them wanted this fight either. Ask them along.",
+  },
+};

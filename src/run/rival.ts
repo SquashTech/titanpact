@@ -87,7 +87,7 @@ export function counterTypeOf(type: TypeId): TypeId {
   return APPRENTICE_TYPES.find((attack) => resolveTypeMult(typeChart, attack, [type]) >= 2) ?? type;
 }
 
-/** Quill's challenge (docs/campaign.md §17): the counter element's body, its own attacks and the best of that element's slate. */
+/** Quill at an interlude (docs/campaign.md §17): the counter element's body, its own attacks and the best of that element's slate. */
 export function challengerFor(starterType: TypeId, actNumber: number): RivalBuild {
   const type = counterTypeOf(starterType);
   const heroId = apprenticeId(type);

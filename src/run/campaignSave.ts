@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { CHALLENGE_PLACE, QUILL_CHALLENGE, type CampaignState, type Expedition } from './campaign';
+import { INTERLUDES, type CampaignState, type Expedition } from './campaign';
 import { DUNGEON_ORDER } from '../data/dungeons';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 
@@ -67,7 +67,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
 
 /** Absent on a file written before the interlude: counted won if the dungeon it guards was already walked. */
 function decodeInterludes(value: unknown, order: readonly string[], cleared: Record<string, number>): string[] {
-  if (value === undefined) return (cleared[order[CHALLENGE_PLACE]] ?? 0) > 0 ? [QUILL_CHALLENGE] : [];
+  if (value === undefined) return INTERLUDES.filter((i) => (cleared[order[i.place]] ?? 0) > 0).map((i) => i.id);
   if (!isStringArray(value)) reject('interludes is not a list');
   return [...(value as string[])];
 }

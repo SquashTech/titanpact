@@ -37,13 +37,13 @@ import {
   type CampaignState,
   awardXp,
   createCampaign,
-  CHALLENGE_LEVEL,
-  CHALLENGE_PLACE,
-  QUILL_CHALLENGE,
-  challengeEncounter,
-  challengeOpen,
-  challengeWon,
-  winChallenge,
+  INTERLUDES,
+  REMATCH_TEAM_SIZE,
+  campaignHero,
+  interludeEncounter,
+  interludeOpen,
+  interludeWon,
+  winInterlude,
   currentFloor,
   dungeonOpen,
   floorEncounter,
@@ -61,6 +61,7 @@ import { APPRENTICE_ROSTER_ID } from '../src/data/apprentice';
 import { doodles } from '../src/data/doodles';
 import { resolveTypeMult } from '../src/engine/damage/typeMult';
 
+const [CHALLENGE, REMATCH] = INTERLUDES;
 const content = { heroes, moves, progression: progressionTable };
 const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
 
@@ -127,11 +128,11 @@ test('campaign: each starter opens on the dungeon it beats, which takes the firs
       assert.ok(!dungeonOpen(state, id), `${starter}: ${id} starts shut`);
       assert.strictEqual(startExpedition(state, content, campaignDungeon(state, id), 1).expedition, null);
       const before = { ...state, cleared: { [state.order[i - 1]]: 1 } };
-      if (i === CHALLENGE_PLACE) {
+      if (i === CHALLENGE.place) {
         assert.ok(!dungeonOpen(before, id), `${starter}: ${id} waits on Quill`);
-        assert.ok(challengeOpen(before));
+        assert.ok(interludeOpen(before, CHALLENGE));
       }
-      assert.ok(dungeonOpen({ ...before, interludes: [QUILL_CHALLENGE] }, id), `${starter}: ${id} opens`);
+      assert.ok(dungeonOpen({ ...before, interludes: ['quillsChallenge'] }, id), `${starter}: ${id} opens`);
       assert.ok(campaignDungeon(state, id).ranks[0].recommendedLevel > campaignDungeon(state, state.order[i - 1]).ranks[0].recommendedLevel);
     }
   }
@@ -226,7 +227,7 @@ test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank
     const guardian = enemies[location.guardianFinalEnemyId!];
     for (const kit of Object.values(dungeon.bossKits)) for (const move of kit!) assert.ok(moves[move], `${id}: ${move}`);
     const kitAt = (rank: number) => {
-      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: [QUILL_CHALLENGE] }, content, dungeon, rank);
+      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: ['quillsChallenge'] }, content, dungeon, rank);
       const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: dungeon.floors.length - 1 } }, content, dungeon, location, enemies);
       return boss.ai.run.roster.find((e) => e.heroId === guardian.id)!.unlockedMoveIds;
     };
@@ -238,22 +239,47 @@ test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank
 test('campaign: Quill\'s challenge fields Quill in the starter\'s counter and the two starters passed over, and opens the fourth dungeon', () => {
   for (const starter of STARTER_IDS) {
     let state = createCampaign(content, starter, 4);
-    assert.ok(!challengeOpen(state));
-    state = { ...state, cleared: Object.fromEntries(state.order.slice(0, CHALLENGE_PLACE).map((id) => [id, 1])) };
-    assert.ok(challengeOpen(state) && !challengeWon(state));
-    const fourth = state.order[CHALLENGE_PLACE];
+    assert.ok(!interludeOpen(state, CHALLENGE));
+    state = { ...state, cleared: Object.fromEntries(state.order.slice(0, CHALLENGE.place).map((id) => [id, 1])) };
+    assert.ok(interludeOpen(state, CHALLENGE) && !interludeWon(state, CHALLENGE));
+    const fourth = state.order[CHALLENGE.place];
     assert.ok(!dungeonOpen(state, fourth));
-    const fight = challengeEncounter(state, content);
+    const fight = interludeEncounter(state, content, CHALLENGE);
     const ids = fight.ai.run.roster.map((e) => e.heroId);
     assert.strictEqual(ids[0], apprenticeId(counterTypeOf(heroes[starter].types[0])), `${starter}: Quill in its counter`);
     assert.deepStrictEqual(ids.slice(1).sort(), STARTER_IDS.filter((id) => id !== starter).sort());
     assert.ok(fight.boss);
-    for (const e of fight.ai.run.roster.slice(1)) assert.strictEqual(levelOf(e), CHALLENGE_LEVEL);
-    const won = winChallenge(state, content, fight);
-    assert.ok(challengeWon(won.state) && dungeonOpen(won.state, fourth));
+    for (const e of fight.ai.run.roster.slice(1)) assert.strictEqual(levelOf(e), CHALLENGE.level);
+    const won = winInterlude(state, content, CHALLENGE, fight);
+    assert.ok(interludeWon(won.state, CHALLENGE) && dungeonOpen(won.state, fourth));
     assert.deepStrictEqual(won.met.sort(), ids.slice(1).sort());
-    for (const id of won.met) assert.strictEqual(won.state.met[id], CHALLENGE_LEVEL);
+    for (const id of won.met) assert.strictEqual(won.state.met[id], CHALLENGE.level);
     assert.ok(won.report.every((line) => line.xp > 0));
+  }
+});
+
+test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields five counters to the party, none held or met', () => {
+  for (const starter of STARTER_IDS) {
+    const base = createCampaign(content, starter, 6);
+    const last = base.order[REMATCH.place - 1];
+    const roster = [base.roster[0], ...['kappa', 'crimson'].map((id) => campaignHero(content, id, id, 30, () => 0.5))];
+    let state = { ...base, roster, party: roster.map((e) => e.rosterId), interludes: ['quillsChallenge'], cleared: Object.fromEntries(base.order.map((id) => [id, 1])) };
+    assert.ok(!interludeOpen(state, REMATCH));
+    state = { ...state, cleared: { ...state.cleared, [last]: REMATCH.opensOnRank } };
+    assert.ok(interludeOpen(state, REMATCH));
+    const fight = interludeEncounter(state, content, REMATCH);
+    assert.deepStrictEqual(interludeEncounter(state, content, REMATCH).ai.run.roster.map((e) => e.heroId), fight.ai.run.roster.map((e) => e.heroId), 'a retry meets the same team');
+    const team = fight.ai.run.roster.slice(1);
+    assert.strictEqual(team.length, REMATCH_TEAM_SIZE);
+    const counters = new Set(roster.map((e) => counterTypeOf(heroes[e.heroId].types[0])));
+    for (const e of team) {
+      assert.ok(counters.has(heroes[e.heroId].types[0]), `${starter}: ${e.heroId} counters the party`);
+      assert.ok(!(e.heroId in state.met) && !STARTER_IDS.includes(e.heroId) && !roster.some((r) => r.heroId === e.heroId));
+      assert.strictEqual(levelOf(e), REMATCH.level);
+    }
+    const won = winInterlude(state, content, REMATCH, fight);
+    assert.ok(interludeWon(won.state, REMATCH) && interludeWon(won.state, CHALLENGE));
+    assert.deepStrictEqual(won.met.sort(), team.map((e) => e.heroId).sort());
   }
 });
 
@@ -272,7 +298,7 @@ test('campaign: every floor of every rank fields a fight, the boss the Guardian 
     const dungeon = campaignDungeon(placing, id);
     const location = locations[dungeon.locationId];
     for (const { rank, rival } of dungeon.ranks) {
-      let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared, interludes: [QUILL_CHALLENGE] }, content, dungeon, rank);
+      let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared, interludes: ['quillsChallenge'] }, content, dungeon, rank);
       assert.ok(state.expedition, `${id} rank ${rank} opens`);
       dungeon.floors.forEach((floor, i) => {
         state = { ...state, expedition: { ...state.expedition!, floor: i } };
