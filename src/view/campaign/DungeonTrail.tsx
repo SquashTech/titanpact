@@ -58,6 +58,8 @@ const TOP_Y = 470;
 const CAMP_DROP = 175;
 /** Room under the camp so the foot of the road can scroll clear of the docked card. */
 const DOCK_ROOM = 420;
+/** How far below the Guardian the scenery starts, so its flat props never stand on the painting. */
+const PAINT_CLEAR = 150;
 const LANES: Record<number, number[]> = { 1: [0], 2: [-84, 84], 3: [-124, 0, 124] };
 
 type RoadState = 'done' | 'skipped' | 'here' | 'next' | 'ahead';
@@ -136,7 +138,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
       for (let t = 0; t <= 1; t += 0.1) keepOff.push({ x: a + (b - a) * (3 * t * t - 2 * t * t * t), y: y0 + (y1 - y0) * t });
     }
     const rnd = mulberry(state.seed * 31 + expedition.rank * 7 + dungeon.id.length);
-    return buildScenery(place, { W, H: H - DOCK_ROOM, topY: TOP_Y, rowGap: ROW_GAP, rowY, rows, camp, roadPoints: keepOff, rnd });
+    return buildScenery(place, { W, H: H - DOCK_ROOM, topY: TOP_Y + PAINT_CLEAR, rowGap: ROW_GAP, rowY, rows, camp, roadPoints: keepOff, rnd });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.id, floors, rows]);
 
