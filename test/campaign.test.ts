@@ -58,7 +58,10 @@ import {
   holdItem,
   ELITE_LEVEL_BONUS,
   ELITE_REWARD,
-  BOX_PILES,
+  BOX_JACKPOT,
+  BOX_PILE_COUNTS,
+  BOX_PILE_FOES,
+  FIRST_WANDERER_ID,
   boxPiles,
   openBox,
   itemPool,
@@ -173,7 +176,7 @@ test('campaign: an uncleared dungeon always holds a wanderer of its elements; be
   let state = startExpedition(createCampaign(content, 'cinderKnight', 11), content, forest, 1);
   const wanderer = wandererOf(state.expedition!)!;
   assert.ok(wanderer && wanderer.floor > 0 && forest.floors[wanderer.floor] === 'fight');
-  assert.ok(forest.drops.includes(heroes[wanderer.heroId].types[0]));
+  assert.ok(forest.drops.includes(heroes[wanderer.heroId].types[0]) || heroes[wanderer.heroId].types[0] === 'Basic');
   assert.ok(!STARTER_IDS.includes(wanderer.heroId));
   state = { ...state, expedition: { ...state.expedition!, floor: wanderer.floor } };
   const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies, wanderer.stopIndex);
@@ -201,8 +204,12 @@ test('campaign: every foe beaten leaves essence of its own element, banked at on
   for (const [type, n] of Object.entries(cleared.essence)) assert.strictEqual(cleared.state.essence[type], (won.state.essence[type] ?? 0) + n);
 });
 
-test('campaign: two campaigns meet different wanderers on their first walk', () => {
-  const first = new Set(Array.from({ length: 20 }, (_, i) => wandererOf(startExpedition(createCampaign(content, 'cinderKnight', 100 + i), content, forest, 1).expedition!)!.heroId));
+test('campaign: once Fang is met, two campaigns meet different wanderers', () => {
+  const metFang = (seed: number) => {
+    const state = createCampaign(content, 'cinderKnight', seed);
+    return { ...state, met: { ...state.met, [FIRST_WANDERER_ID]: 5 } };
+  };
+  const first = new Set(Array.from({ length: 20 }, (_, i) => wandererOf(startExpedition(metFang(100 + i), content, forest, 1).expedition!)!.heroId));
   assert.ok(first.size > 5, `${first.size} different of 20`);
 });
 
@@ -260,22 +267,36 @@ test('campaign: an Elite stands two levels up with an affix and pays double', ()
   assert.ok(plain.ai.run.roster.every((e) => e.bonusPassiveGrants.length === 0));
 });
 
-test('campaign: an Essence Box opens into its piles, one of a party element, and the walk goes on', () => {
+test('campaign: an Essence Box opens to a random draw, the same on a reload, and the walk goes on', () => {
+  const kinds = new Set<string>();
   for (let seed = 0; seed < 20; seed++) {
     let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 500 + seed)), content, forest, 1);
     const floor = state.expedition!.stops.findIndex((f) => f.some((s) => s.kind === 'box'));
     if (floor < 0) continue;
     const stopIndex = state.expedition!.stops[floor].findIndex((s) => s.kind === 'box');
     state = { ...state, expedition: { ...state.expedition!, floor } };
-    const shown = boxPiles(state, forest, content, stopIndex);
-    const opened = openBox(state, forest, content, stopIndex);
-    assert.deepStrictEqual(opened.essence, shown, 'it opens to what it showed');
+    const drawn = boxPiles(state, forest, stopIndex);
+    const opened = openBox(state, forest, stopIndex);
+    assert.deepStrictEqual(opened.essence, drawn, 'a reload opens the same box');
     const total = Object.values(opened.essence).reduce((a, b) => a + b, 0);
-    assert.ok(total >= BOX_PILES * 2 * forest.ranks[0].essencePerFoe && total <= BOX_PILES * 4 * forest.ranks[0].essencePerFoe);
-    const party = partyEntries(state).map((e) => heroes[e.heroId].types[0]);
-    assert.ok(Object.keys(opened.essence).some((t) => party.includes(t as never)));
+    const perFoe = forest.ranks[0].essencePerFoe;
+    const most = Math.max(...BOX_PILE_COUNTS) * Math.max(...BOX_PILE_FOES) * BOX_JACKPOT * perFoe;
+    assert.ok(total >= Math.min(...BOX_PILE_COUNTS) * perFoe && total <= most, `a box holds ${total}`);
+    Object.keys(opened.essence).forEach((t) => kinds.add(t));
     assert.strictEqual(opened.state.expedition!.floor, floor + 1);
     for (const [t, n] of Object.entries(opened.essence)) assert.strictEqual(opened.state.essence[t], n);
+  }
+  assert.ok(kinds.size >= 4, 'boxes draw from across the wheel');
+});
+
+test('campaign: every account meets Fang in its first dungeon, whichever starter it picked', () => {
+  for (const starter of STARTER_IDS) {
+    for (let seed = 0; seed < 6; seed++) {
+      const state = withSecond(createCampaign(content, starter, 900 + seed));
+      const first = campaignDungeon(state, state.order[0]);
+      const stops = startExpedition(state, content, first, 1).expedition!.stops.flat();
+      assert.ok(stops.some((s) => s.kind === 'wanderer' && s.heroId === FIRST_WANDERER_ID), `${starter} meets Fang`);
+    }
   }
 });
 

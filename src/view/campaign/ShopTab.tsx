@@ -1,28 +1,38 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { equipment } from '../../data/equipment';
-import { ERASER_PRICE, erasersOnSale, type CampaignState } from '../../run/campaign';
-import { buyEraser, buyItem, ITEM_PRICE, shopItems } from '../../run/campaignShop';
+import { boxJackpotAt, ERASER_PRICE, erasersOnSale, type CampaignState } from '../../run/campaign';
+import { BOX_PRICE, boxPerFoe, buyBox, buyEraser, buyItem, ITEM_PRICE, rerollPrice, rerollShop, shopItems, shopStock } from '../../run/campaignShop';
 import { playSfx } from '../../audio/sfx';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 import { PlateButton } from '../shared/PlateButton';
 import { getTypeColor } from '../combat/typeColors';
 import { campaignIcon } from './campaignIcons';
 import { ItemCard } from './ItemSlot';
+import { EssenceBoxOpen } from './EssenceBoxOpen';
 
 const ERASER = 'eraser';
+const BOX = 'box';
 
-/** What coins buy: supplies first, then the items of every dungeon cleared; a tapped one rises as its card to buy. */
+/** What coins buy: an Essence Box and supplies on the counter, a rotating shelf of items behind them. */
 export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const [chosen, setChosen] = useState<string | null>(null);
-  const items = shopItems(state).map((id) => equipment[id]).filter(Boolean);
-  const price = chosen === ERASER ? ERASER_PRICE : ITEM_PRICE;
+  const [opened, setOpened] = useState<Record<string, number> | null>(null);
+  const items = shopStock(state).map((id) => equipment[id]).filter(Boolean);
+  const price = chosen === ERASER ? ERASER_PRICE : chosen === BOX ? BOX_PRICE : ITEM_PRICE;
   const afford = state.coins >= price;
+  const reroll = rerollPrice(state);
   const buy = () => {
-    playSfx('equip');
-    onChange(chosen === ERASER ? buyEraser(state) : buyItem(state, chosen!));
+    if (chosen === BOX) {
+      const bought = buyBox(state);
+      onChange(bought.state);
+      setOpened(bought.essence);
+    } else {
+      playSfx('equip');
+      onChange(chosen === ERASER ? buyEraser(state) : buyItem(state, chosen!));
+    }
     setChosen(null);
   };
-  const item = chosen && chosen !== ERASER ? equipment[chosen] : null;
+  const item = chosen && chosen !== ERASER && chosen !== BOX ? equipment[chosen] : null;
 
   return (
     <div className="cmp-tab-page cmp-shop-page">
@@ -31,17 +41,20 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
         <img src={campaignIcon('coins')} alt="" draggable={false} />
         {state.coins}
       </div>
-      {erasersOnSale(state) && (
-        <section className="cmp-shop-group">
-          <h3 className="cmp-items-head">Supplies</h3>
-          <div className="cmp-shop-shelf">
+      <section className="cmp-shop-group">
+        <h3 className="cmp-items-head">Counter</h3>
+        <div className="cmp-shop-shelf">
+          <Ware id={BOX} price={BOX_PRICE} coins={state.coins} band="#b98cf0" onTap={setChosen}>
+            <img className="cmp-shop-icon cmp-shop-box" src={campaignIcon('essenceBox')} alt="" draggable={false} />
+          </Ware>
+          {erasersOnSale(state) && (
             <Ware id={ERASER} price={ERASER_PRICE} coins={state.coins} band="#c9a87a" count={state.erasers} onTap={setChosen}>
               <img className="cmp-shop-icon" src={campaignIcon('eraser')} alt="" draggable={false} />
             </Ware>
-          </div>
-        </section>
-      )}
-      {items.length > 0 && (
+          )}
+        </div>
+      </section>
+      {shopItems(state).length > 0 && (
         <section className="cmp-shop-group">
           <h3 className="cmp-items-head">Items</h3>
           <div className="cmp-shop-shelf">
@@ -51,6 +64,20 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
               </Ware>
             ))}
           </div>
+          <button
+            className="cmp-shop-reroll"
+            disabled={state.coins < reroll}
+            onClick={() => {
+              playSfx('card.flip');
+              onChange(rerollShop(state));
+            }}
+          >
+            <span>New stock</span>
+            <span className={`cmp-shop-price${state.coins < reroll ? ' is-short' : ''}`}>
+              <img src={campaignIcon('coins')} alt="" draggable={false} />
+              {reroll}
+            </span>
+          </button>
         </section>
       )}
       {chosen && (
@@ -58,20 +85,13 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
           <div className="cmp-item-picker" data-coach-keep onClick={(e) => e.stopPropagation()}>
             {item ? (
               <ItemCard item={item} />
+            ) : chosen === BOX ? (
+              <SupplyCard band="#b98cf0" icon={campaignIcon('essenceBox')} name="Essence Box" desc="Cracks open into essence of any element. Nobody knows which until it does." />
             ) : (
-              <span className="cmp-item-card" style={{ '--item-band': '#c9a87a' } as CSSProperties}>
-                <span className="cmp-item-band" />
-                <span className="cmp-item-medal">
-                  <img className="cmp-shop-icon" src={campaignIcon('eraser')} alt="" draggable={false} />
-                </span>
-                <span className="cmp-item-text">
-                  <span className="cmp-item-name">Eraser</span>
-                  <span className="cmp-item-desc">Rubs out everything poured into one hero and gives the essence back.</span>
-                </span>
-              </span>
+              <SupplyCard band="#c9a87a" icon={campaignIcon('eraser')} name="Eraser" desc="Rubs out everything poured into one hero and gives the essence back." />
             )}
             <PlateButton className="cmp-shop-buy" disabled={!afford} onClick={buy}>
-              {afford ? `Buy · ${price} coins` : 'Not enough coins'}
+              {afford ? `${chosen === BOX ? 'Open' : 'Buy'} · ${price} coins` : 'Not enough coins'}
             </PlateButton>
             <button className="cmp-quiet-button" onClick={() => setChosen(null)}>
               Back
@@ -79,7 +99,23 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
           </div>
         </div>
       )}
+      {opened && <EssenceBoxOpen essence={opened} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Nice!" onDone={() => setOpened(null)} />}
     </div>
+  );
+}
+
+function SupplyCard({ band, icon, name, desc }: { band: string; icon: string; name: string; desc: string }) {
+  return (
+    <span className="cmp-item-card" style={{ '--item-band': band } as CSSProperties}>
+      <span className="cmp-item-band" />
+      <span className="cmp-item-medal">
+        <img className="cmp-shop-icon" src={icon} alt="" draggable={false} />
+      </span>
+      <span className="cmp-item-text">
+        <span className="cmp-item-name">{name}</span>
+        <span className="cmp-item-desc">{desc}</span>
+      </span>
+    </span>
   );
 }
 

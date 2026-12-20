@@ -393,6 +393,29 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - Whether heroes come home whole (proposed) or carry wounds, as Darkest Dungeon's do.
 - Reserve space as a building tier is a bare number; proposed cut, the reserve unlimited.
 
+### 8a. The second playtest pass (2026-12-20, per user direction)
+
+- **A move learned into a full kit is offered on the victory screen** (the roguelike's at-cap box,
+  `MoveOfferOverlay`): swap it in for one of the four, or *Not now*, and it stays known for the sheet.
+  The Moves lesson is deleted; the offer teaches it.
+- **Lessons stop forcing decisions past the opening.** A step marked `free` points without holding the
+  screen, and a tap elsewhere ends the lesson. The pour, Evolve, the eraser, the Shop and Looks are free;
+  the tutorial, the first hire and the first walk still hold every tap.
+- **Fang is every account's first wanderer**: the first dungeon holds Fang (Basic, wanders anywhere) on
+  every walk until it is cleared, whichever starter was picked (`FIRST_WANDERER_ID`).
+- **The Expeditions tab is gone; the Camp has *Venture forth!*** front and centre, opening **the
+  Inkmaster's Book**: every dungeon is a chapter, the camp is Chapter 1, so the first dungeon is Chapter 2.
+  Quill says so in the intro and on the guided first walk.
+- **The Shop's shelf rotates.** Six items, rolled anew each time the party comes home or a reroll is
+  bought; a bought item leaves its gap until the next roll. **First-pass, flagged:** `SHOP_STOCK_SIZE` 6,
+  a reroll 25 and 25 more each since the last return (the roguelike Shop's climbing reroll).
+- **Essence Boxes are random, both on the trail and in the Shop.** This reverses §7a's "the card shows
+  the piles exactly": a box is closed until opened, and opens as a draw (`EssenceBoxOpen`): it rattles,
+  cracks, sprays crystals, and every pile lands with its count, a jackpot pile in gold. 2–4 piles of any
+  wheel element or Basic, 1–5 foes' worth each, 8% of piles ×3. In the Shop a box costs 100 and draws at
+  the richest rank cleared. **All first-pass, flagged** (`BOX_PILE_COUNTS`, `BOX_PILE_FOES`,
+  `BOX_JACKPOT_CHANCE`, `BOX_PRICE`). The starter dry spell the first pile used to ease is back open.
+
 ## 9. Evolution and mastery
 
 **Decided (2026-12-15):** **an Evolution is two equally cool forms**, Monster Sanctuary-style,

@@ -71,9 +71,21 @@ export const ELITE_LEVEL_BONUS = 2;
 export const ELITE_REWARD = 2;
 /** Once any boss has fallen, the odds a fork's treat is an item rather than an Essence Box. */
 export const ITEM_CHANCE = 1 / 3;
-/** An Essence Box opens into this many piles, each worth this many foes of the rank's essence. */
-export const BOX_PILES = 3;
-export const BOX_PILE_FOES: readonly number[] = [2, 3, 4];
+/** An Essence Box opens at random: this many piles, each worth this many foes of essence, sometimes a jackpot. */
+export const BOX_PILE_COUNTS: readonly number[] = [2, 2, 3, 3, 3, 4];
+export const BOX_PILE_FOES: readonly number[] = [1, 2, 2, 3, 3, 4, 5];
+export const BOX_JACKPOT_CHANCE = 0.08;
+export const BOX_JACKPOT = 3;
+/** What a box draws from: every wheel element and Basic, alike. */
+export const BOX_ELEMENTS: readonly TypeId[] = [...WHEEL_ELEMENTS, 'Basic'];
+
+/** The Shop's shelf: this many items, rolled anew each time the party comes home or a reroll is bought. */
+export const SHOP_STOCK_SIZE = 6;
+
+/** A pile this big can only be a jackpot: past what any plain pile holds. */
+export function boxJackpotAt(perFoe: number): number {
+  return perFoe * Math.max(...BOX_PILE_FOES) + 1;
+}
 
 export interface Expedition {
   dungeonId: string;
@@ -129,6 +141,19 @@ export interface CampaignState {
   looks: Record<string, string[]>;
   /** The look each hero wears, by hero id; absent wears its own colours. */
   wearing: Record<string, string>;
+  /** The Shop's rotating shelf (campaignShop.ts). */
+  shop: ShopShelf;
+}
+
+export interface ShopShelf {
+  /** Items on the shelf now; one bought leaves its gap until the next roll. */
+  stock: string[];
+  /** Times rolled: every roll draws its own shelf. 0 is a shelf never rolled. */
+  rotation: number;
+  /** Rerolls bought since the party last came home: what the next one costs. */
+  rerolls: number;
+  /** Essence Boxes bought: every one opens to its own draw. */
+  boxes: number;
 }
 
 export interface CampaignContent {
@@ -170,7 +195,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {} };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 } };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -240,10 +265,14 @@ export function wandererPool(state: CampaignState, dungeon: DungeonDefinition, h
     .map((h) => h.id);
 }
 
+/** Every account's first dungeon holds Fang until it is cleared, whichever starter was picked. */
+export const FIRST_WANDERER_ID = 'packAlpha';
+
 function drawWanderer(state: CampaignState, dungeon: Dungeon, heroes: Record<string, HeroDefinition>, random: () => number): string | null {
   const uncleared = (state.cleared[dungeon.id] ?? 0) === 0;
   if (!uncleared && random() >= WANDERER_CHANCE) return null;
   const pool = wandererPool(state, dungeon, heroes);
+  if (uncleared && dungeon.id === state.order[0] && pool.includes(FIRST_WANDERER_ID)) return FIRST_WANDERER_ID;
   const weight = (id: string) => (RARE_ELEMENTS.includes(heroes[id].types[0]) ? RARE_WEIGHT : 1);
   let roll = random() * pool.reduce((sum, id) => sum + weight(id), 0);
   return pool.find((id) => (roll -= weight(id)) < 0) ?? pool[pool.length - 1] ?? null;
@@ -562,24 +591,29 @@ export function restFloor(state: CampaignState): { state: CampaignState; banked:
   };
 }
 
-/** The piles an Essence Box at this stop holds: the first of a party hero's element, the rest off the wheel; seeded, so the box opens to what it always held. */
-export function boxPiles(state: CampaignState, dungeon: Dungeon, content: CampaignContent, stopIndex: number): Record<string, number> {
-  const expedition = state.expedition!;
-  const rank = rankOf(dungeon, expedition.rank);
-  const random = seeded(expedition.seed * 31 + expedition.floor * 13 + stopIndex);
-  const own = [...new Set(partyEntries(state).map((e) => content.heroes[e.heroId].types[0]))].filter((t) => (WHEEL_ELEMENTS as readonly TypeId[]).includes(t));
+/** A box's draw: any elements, any sizes, now and then a pile three times over. */
+export function rollBox(seed: number, perFoe: number): Record<string, number> {
+  const random = seeded(seed);
+  const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)];
   const piles: Record<string, number> = {};
-  for (let i = 0; i < BOX_PILES; i++) {
-    const from: readonly TypeId[] = i === 0 && own.length > 0 ? own : WHEEL_ELEMENTS;
-    const element = from[Math.floor(random() * from.length)];
-    piles[element] = (piles[element] ?? 0) + rank.essencePerFoe * BOX_PILE_FOES[Math.floor(random() * BOX_PILE_FOES.length)];
+  const count = pick(BOX_PILE_COUNTS);
+  for (let i = 0; i < count; i++) {
+    const element = pick(BOX_ELEMENTS);
+    const size = perFoe * pick(BOX_PILE_FOES) * (random() < BOX_JACKPOT_CHANCE ? BOX_JACKPOT : 1);
+    piles[element] = (piles[element] ?? 0) + size;
   }
   return piles;
 }
 
+/** What the Essence Box at this stop opens to: unseen until it is opened, and seeded, so a reload opens the same. */
+export function boxPiles(state: CampaignState, dungeon: Dungeon, stopIndex: number): Record<string, number> {
+  const expedition = state.expedition!;
+  return rollBox(expedition.seed * 31 + expedition.floor * 13 + stopIndex, rankOf(dungeon, expedition.rank).essencePerFoe);
+}
+
 /** An Essence Box opened: its piles banked at once, and the party goes on up. */
-export function openBox(state: CampaignState, dungeon: Dungeon, content: CampaignContent, stopIndex: number): { state: CampaignState; essence: Record<string, number> } {
-  const essence = boxPiles(state, dungeon, content, stopIndex);
+export function openBox(state: CampaignState, dungeon: Dungeon, stopIndex: number): { state: CampaignState; essence: Record<string, number> } {
+  const essence = boxPiles(state, dungeon, stopIndex);
   return { state: { ...state, essence: addCounts(state.essence, essence), expedition: advance(state.expedition!, stopIndex, 0) }, essence };
 }
 
@@ -607,7 +641,25 @@ export function loseExpedition(state: CampaignState, dungeon: Dungeon): Defeat {
 }
 
 function goHome(state: CampaignState): CampaignState {
-  return { ...state, roster: mendRoster({ ...createRunState(), roster: state.roster }).roster, expedition: null };
+  return restock({ ...state, roster: mendRoster({ ...createRunState(), roster: state.roster }).roster, expedition: null });
+}
+
+/** Early items of every dungeon walked to a clear, none the player holds yet. */
+export function shopItems(state: CampaignState): string[] {
+  const ids = Object.keys(state.cleared).flatMap((id) => itemPool(state, dungeons[id]));
+  return [...new Set(ids)];
+}
+
+/** A fresh shelf, drawn from what the Shop can sell; rerolls bought start again from the base price. */
+export function restock(state: CampaignState, paid = false): CampaignState {
+  const rotation = state.shop.rotation + 1;
+  const random = seeded(state.seed * 7 + rotation * 104729);
+  const pool = shopItems(state);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return { ...state, shop: { ...state.shop, stock: pool.slice(0, SHOP_STOCK_SIZE), rotation, rerolls: paid ? state.shop.rerolls + 1 : 0 } };
 }
 
 /** An interlude boss (docs/campaign.md §17): Quill with a team, standing in front of the dungeon at `place`. */

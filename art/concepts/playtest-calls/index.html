@@ -1,0 +1,501 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Playtest calls</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" />
+<style>
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  body { margin: 0; padding: 18px 22px 40px; background: #8fa0a8; font-family: Fredoka, system-ui, sans-serif; color: #2b2340; }
+  h1.sec { margin: 34px 0 14px; font-size: 26px; color: #fff; text-shadow: 0 3px 0 #2b2340; }
+  h1.sec:first-child { margin-top: 4px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 30px; align-items: flex-start; }
+  .opt { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .opt > h2 { margin: 0; font-size: 18px; color: #fff; text-shadow: 0 2px 0 #2b2340; }
+  .opt > p { margin: 0; width: 340px; font-size: 13px; font-weight: 600; color: #fff; text-align: center; line-height: 1.3; }
+  .opt.today > h2 { color: #e4e9ec; }
+  img { image-rendering: pixelated; }
+  .ink { -webkit-text-stroke: 4px #233041; paint-order: stroke fill; color: #fff; }
+
+  .phone { position: relative; width: 340px; height: 640px; border: 4px solid #2b2340; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column;
+    background: linear-gradient(#a6dcef, #d6eedc 55%, #a9d898); }
+  .scroll { position: relative; flex: 1; overflow: hidden; padding: 14px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+  .ttl { margin: 0; text-align: center; font-size: 22px; font-weight: 700; color: #fff; -webkit-text-stroke: 4px #233041; paint-order: stroke fill; }
+
+  .tabs { display: flex; height: 58px; background: #2b3a55; border-top: 3px solid #233041; flex: none; }
+  .tab { flex: 1; display: grid; place-items: center; border-left: 2px solid #1c273b; position: relative; }
+  .tab:first-child { border-left: none; }
+  .tab img { width: 34px; height: 34px; filter: saturate(0.55) brightness(0.8); }
+  .tab.on { flex: 1.5; background: linear-gradient(#6fb4ff, #3f86e0); border-radius: 14px 14px 0 0; margin-top: -10px; border: 3px solid #233041; border-bottom: none; }
+  .tab.on img { filter: none; width: 38px; height: 38px; margin-top: -10px; }
+  .tab.on span { position: absolute; bottom: 4px; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #233041; }
+
+  .portrait { position: relative; flex: none; border: 3px solid #233041; border-radius: 10px; overflow: hidden;
+    background: linear-gradient(color-mix(in srgb, var(--el) 35%, #fff), color-mix(in srgb, var(--el) 70%, #fff)); }
+  .portrait img { position: absolute; inset: 8% 6% 2%; width: 88%; height: 90%; object-fit: contain; }
+  .pips { display: flex; gap: 3px; flex-wrap: wrap; }
+  .pips i { width: 9px; height: 9px; border: 2px solid #233041; border-radius: 50%; background: #fffdf6; }
+  .pips i.u { background: var(--el, #e2683c); }
+  .pips i.l { border-style: dashed; border-color: #b9a684; background: none; }
+  .cost { display: inline-flex; align-items: center; gap: 1px; padding: 0 8px 0 1px; height: 28px; border: 3px solid #233041; border-radius: 999px; background: #fffdf6; box-shadow: 0 3px 0 #233041; font-weight: 700; font-size: 14px; }
+  .cost img { width: 24px; height: 24px; }
+  .pop { position: absolute; font-weight: 700; font-size: 24px; color: #fff; -webkit-text-stroke: 5px #233041; paint-order: stroke fill; z-index: 9; }
+  .shard { position: absolute; width: 9px; height: 13px; background: linear-gradient(#ffe6a8, var(--el, #e8643a)); border: 2px solid #233041; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); z-index: 8; }
+  .burst { position: absolute; z-index: 7; border-radius: 50%; background: repeating-conic-gradient(rgba(255,214,107,0.95) 0 12deg, transparent 12deg 30deg); -webkit-mask: radial-gradient(circle, transparent 28%, #000 30%, #000 60%, transparent 70%); mask: radial-gradient(circle, transparent 28%, #000 30%, #000 60%, transparent 70%); }
+
+  /* --- 1A rail --- */
+  .rail { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 6px 4px; border: 3px solid #233041; border-radius: 14px; background: #fff8ea; box-shadow: 0 3px 0 #233041; }
+  .rail .c { display: flex; flex-direction: column; align-items: center; border-radius: 9px; padding: 2px 0 1px; }
+  .rail .c img { width: 26px; height: 26px; }
+  .rail .c b { font-size: 11px; font-weight: 700; line-height: 1; }
+  .rail .c.on { background: #ffd36b; box-shadow: inset 0 0 0 2px #233041; }
+  .rail .c.on img { transform: scale(1.18); }
+  .rail .c.zero { opacity: 0.35; }
+  .hrow { position: relative; display: flex; align-items: center; gap: 9px; padding: 6px 8px 6px 6px; border: 3px solid #233041; border-radius: 14px; background: #fffdf6; box-shadow: 0 3px 0 #233041; }
+  .hrow .who { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .hrow .nm { font-weight: 700; font-size: 15px; line-height: 1; }
+  .hrow .nm small { font-size: 12px; color: #6b6480; margin-left: 4px; }
+  .hrow.full { opacity: 0.6; box-shadow: none; }
+  .hrow.open { flex-wrap: wrap; border-color: #233041; background: #fff3d6; }
+  .tiles { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 2px; }
+  .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0 5px; border: 2px solid #233041; border-radius: 10px; background: #fff; box-shadow: 0 3px 0 #233041; }
+  .tile .k { font-size: 11px; font-weight: 700; color: var(--s); -webkit-text-stroke: 0; }
+  .tile .v { font-size: 15px; font-weight: 700; line-height: 1; }
+  .tile .seg { display: flex; gap: 1px; }
+  .tile .seg i { width: 4px; height: 6px; border-radius: 1px; background: #e7dcc4; }
+  .tile .seg i.u { background: var(--s); }
+  .tile.hit { background: #fff1c2; transform: translateY(-2px) scale(1.06); box-shadow: 0 5px 0 #233041, 0 0 0 4px rgba(255,190,80,0.6); }
+  .tile.off { opacity: 0.4; box-shadow: none; }
+
+  /* --- 1B carousel + tubes --- */
+  .crystal-head { display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .crystal-head img { width: 54px; height: 54px; filter: drop-shadow(0 3px 0 #233041); }
+  .crystal-head b { font-size: 30px; font-weight: 700; color: #fff; -webkit-text-stroke: 5px #233041; paint-order: stroke fill; }
+  .el-dots { display: flex; justify-content: center; gap: 5px; }
+  .el-dots img { width: 18px; height: 18px; opacity: 0.45; }
+  .el-dots img.on { opacity: 1; transform: scale(1.3); }
+  .stage { position: relative; height: 170px; }
+  .stage .disc { position: absolute; left: 50%; bottom: 8px; width: 150px; height: 34px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(#7fbf6a, #5ea24c); border: 3px solid #233041; }
+  .stage .main { position: absolute; left: 50%; bottom: 18px; width: 150px; height: 150px; transform: translateX(-50%); }
+  .stage .side { position: absolute; bottom: 30px; width: 74px; height: 74px; filter: grayscale(0.4) opacity(0.55); }
+  .stage .arrow { position: absolute; top: 64px; width: 30px; height: 30px; border: 3px solid #233041; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 700; box-shadow: 0 2px 0 #233041; }
+  .namebar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: -6px; }
+  .namebar .nm { font-size: 19px; font-weight: 700; }
+  .tubes { display: flex; justify-content: space-between; padding: 0 4px; }
+  .tube { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tube .v { font-size: 13px; font-weight: 700; }
+  .tube .glass { position: relative; width: 32px; height: 120px; border: 3px solid #233041; border-radius: 16px; background: #efe5cf; overflow: hidden; box-shadow: 0 3px 0 #233041; }
+  .tube .glass .f { position: absolute; left: 0; right: 0; bottom: 0; background: var(--s); }
+  .tube .glass .p { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, #ff8a3d 0 4px, #ffb36b 4px 8px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.6); }
+  .tube .k { font-size: 11px; font-weight: 700; color: #5b6672; }
+  .tube.hit .glass { box-shadow: 0 3px 0 #233041, 0 0 0 4px rgba(255,190,80,0.75); }
+
+  /* --- 1C jars --- */
+  .shelf-scene { position: relative; height: 236px; margin: 0 -14px; background: linear-gradient(#f5e6c4, #ead3a2); border-top: 3px solid #233041; border-bottom: 3px solid #233041; }
+  .plank { position: absolute; left: 0; right: 0; height: 14px; background: #b77a45; border-top: 3px solid #233041; border-bottom: 3px solid #233041; }
+  .jar { position: absolute; width: 74px; display: flex; flex-direction: column; align-items: center; }
+  .jar .neck { width: 40px; height: 12px; border: 3px solid #233041; border-bottom: none; border-radius: 6px 6px 0 0; background: #c99a5a; }
+  .jar .body { position: relative; width: 74px; height: 82px; border: 3px solid #233041; border-radius: 18px 18px 22px 22px; background: rgba(255,255,255,0.55); overflow: hidden; }
+  .jar .liq { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(color-mix(in srgb, var(--el) 70%, #fff), var(--el)); border-top: 3px solid color-mix(in srgb, var(--el) 60%, #233041); }
+  .jar .label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; padding: 2px 6px; border: 2px solid #233041; border-radius: 8px; background: #fffdf6; }
+  .jar .label img { width: 22px; height: 22px; }
+  .jar .label b { font-size: 13px; line-height: 1; }
+  .jar.dim { opacity: 0.55; transform: scale(0.82); }
+  .jar.tip { transform: rotate(-38deg); transform-origin: 30% 100%; }
+  .stand { position: absolute; width: 54px; height: 54px; }
+  .stand.up { transform: translateY(-8px); filter: drop-shadow(0 0 0 #fff) drop-shadow(0 4px 0 rgba(255,211,107,0.9)); }
+  .stream { position: absolute; width: 10px; border-radius: 5px; background: linear-gradient(#ffb36b, #e8643a); border: 2px solid #233041; z-index: 6; }
+  .poursheet { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 3px solid #233041; border-radius: 16px; background: #fffdf6; box-shadow: 0 3px 0 #233041; }
+  .prow { position: relative; display: grid; grid-template-columns: 40px 1fr 34px; align-items: center; gap: 8px; }
+  .prow .k { font-size: 12px; font-weight: 700; color: #5b6672; }
+  .prow .bar { position: relative; height: 14px; border: 2px solid #233041; border-radius: 7px; background: #efe5cf; overflow: hidden; }
+  .prow .bar .f { position: absolute; top: 0; bottom: 0; left: 0; background: var(--s); }
+  .prow .bar .p { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, #ff8a3d 0 4px, #ffb36b 4px 8px); }
+  .prow .v { text-align: right; font-size: 14px; font-weight: 700; }
+  .prow.hit .bar { box-shadow: 0 0 0 3px rgba(255,190,80,0.9); }
+  .prow.hit .v { color: #d4501c; }
+
+  /* --- 2 items on party --- */
+  .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; }
+  .hang { display: flex; flex-direction: column; align-items: center; }
+  .hcard { position: relative; width: 100%; aspect-ratio: 4/5; border: 3px solid #233041; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 0 #233041;
+    background: linear-gradient(color-mix(in srgb, var(--el) 35%, #fff), color-mix(in srgb, var(--el) 70%, #fff)); }
+  .hcard > img.f { position: absolute; left: 9%; top: 10%; width: 82%; height: 72%; object-fit: contain; }
+  .hcard .lv { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0 3px; background: #233041; color: #fff; font-weight: 700; font-size: 12px; text-align: center; }
+  .hcard .t { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; }
+  .string { width: 3px; height: 12px; background: #233041; position: relative; }
+  .string::before { content: ''; position: absolute; left: -5px; top: -4px; width: 13px; height: 7px; border-radius: 4px; background: #c99a5a; border: 2px solid #233041; }
+  .sticker { position: relative; display: grid; place-items: center; border: 3px solid #233041; border-radius: 50%; box-shadow: 0 4px 0 #233041;
+    background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--it) 55%, #fff3cf)); }
+  .sticker img { width: 70%; height: 70%; }
+  .sticker.empty { border-style: dashed; border-color: rgba(35,48,65,0.4); background: rgba(255,255,255,0.45); box-shadow: none; }
+  .sticker.empty::after { content: '+'; font-size: 26px; font-weight: 700; color: rgba(35,48,65,0.35); }
+  .sticker .ready { position: absolute; right: -3px; top: -3px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #233041; background: radial-gradient(circle at 40% 35%, #fff, #ffd36b); }
+  .trow { display: flex; align-items: stretch; gap: 0; height: 74px; }
+  .trow .hcard { width: 60px; flex: none; aspect-ratio: auto; height: 74px; }
+  .tray { flex: 1; position: relative; display: flex; align-items: center; gap: 9px; margin-left: -4px; padding: 0 10px 0 14px; border: 3px solid #233041; border-left: none; border-radius: 0 16px 16px 0; background: #fffdf6; box-shadow: 0 3px 0 #233041; }
+  .tray.empty { background: rgba(255,255,255,0.4); border: 3px dashed rgba(35,48,65,0.4); border-left: none; box-shadow: none; }
+  .tray .in { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .tray .in b { font-size: 15px; line-height: 1; }
+  .tray .recipe .a, .tray .recipe .b { font-size: 11.5px; white-space: nowrap; }
+  .p2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 14px; }
+  .pin { position: relative; }
+  .pin .hcard { width: 118px; }
+  .pin .sticker { position: absolute; right: -2px; bottom: -8px; width: 66px; height: 66px; transform: rotate(8deg); }
+  .pin .sticker::before { content: ''; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #233041; background: #e84a3a; z-index: 2; }
+  .pin .sticker.empty::before { display: none; }
+
+  /* --- trigger vocabulary --- */
+  .kw { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 3px; border: 2px solid #233041; border-radius: 999px; background: color-mix(in srgb, var(--k, #fff) 28%, #fff); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .kw img, .kw svg { width: 18px; height: 18px; }
+  .mv { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px 0 3px; border: 2px solid #233041; border-radius: 8px; background: #fff; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .mv img { width: 20px; height: 20px; }
+  .mv .pw { display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; border-radius: 5px; background: #233041; color: #fff; font-size: 12px; }
+  .mv .pw img { width: 14px; height: 14px; }
+  .meter { display: flex; gap: 3px; }
+  .meter i { width: 12px; height: 12px; border: 2px solid #233041; border-radius: 3px; background: #fffdf6; transform: rotate(45deg); }
+  .meter i.u { background: var(--k); }
+
+  /* --- fight --- */
+  .bf { position: relative; width: 340px; height: 270px; border: 4px solid #2b2340; border-radius: 18px; overflow: hidden; background: #6a8 url(../../locations/battle/forbiddenForest.png) center/cover; }
+  .bf::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.1)); pointer-events: none; }
+  .tag { align-self: stretch; margin: 6px 0 -2px; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #2b2340; }
+  .u { position: absolute; width: 90px; height: 90px; }
+  .u > img { width: 100%; height: 100%; object-fit: contain; }
+  .u.flip > img { transform: scaleX(-1); }
+  .np { position: absolute; width: 124px; padding: 3px 6px 4px; border: 2px solid #233041; border-radius: 9px; background: rgba(255,253,246,0.95); z-index: 4; }
+  .np b { display: block; font-size: 12px; line-height: 1.1; }
+  .bar { position: relative; height: 7px; margin-top: 2px; border: 2px solid #233041; border-radius: 4px; background: #3b3348; overflow: hidden; }
+  .bar .f { position: absolute; left: 0; top: 0; bottom: 0; background: #4caf6a; }
+  .bar.mp .f { background: #4a90d9; }
+  .bar .dmg { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, #ff5a4a 0 3px, #ffd0c8 3px 6px); }
+  .bar .heal { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, #b6f0a4 0 3px, #4caf6a 3px 6px); }
+  .console { display: flex; gap: 6px; width: 340px; padding: 6px; border: 4px solid #2b2340; border-radius: 14px; background: #2b3a55; margin-top: -4px; }
+  .mb { flex: 1; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 7px; border: 2px solid #1c273b; border-radius: 9px; background: #44557a; color: #dfe6f2; font-weight: 700; font-size: 13px; }
+  .mb img { width: 18px; height: 18px; }
+  .mb.on { background: var(--k); color: #fff; border: 3px solid #fff; text-shadow: 0 1px 0 #233041; }
+  .mb.go { flex: none; background: linear-gradient(#ffb347, #f07a2a); color: #fff; border: 3px solid #233041; text-shadow: 0 1px 0 #233041; box-shadow: 0 3px 0 #1c273b; }
+
+  /* A: arrow + shaft */
+  .shaft { position: absolute; width: 96px; height: 150px; background: linear-gradient(rgba(255,236,150,0.75), rgba(255,236,150,0.05)); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); z-index: 1; }
+  .shaft.ally { background: linear-gradient(rgba(150,255,170,0.7), rgba(150,255,170,0.05)); }
+  .arrow { position: absolute; width: 34px; height: 32px; z-index: 6; filter: drop-shadow(0 3px 0 #233041); }
+  .bracket { position: absolute; z-index: 6; }
+  /* B: lift + glow */
+  .dim > img { filter: grayscale(0.85) brightness(0.65); }
+  .dimnp { opacity: 0.55; }
+  .lift { transform: translateY(-8px); }
+  .lift > img { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px var(--k)) drop-shadow(0 0 9px var(--k)); }
+  .rng { position: absolute; z-index: 6; padding: 0 7px; height: 22px; display: flex; align-items: center; gap: 3px; border: 2px solid #233041; border-radius: 999px; background: #fff; font-weight: 700; font-size: 13px; box-shadow: 0 2px 0 #233041; }
+  .rng.heal { background: #e3f8dc; color: #2f7a45; }
+  /* C: rings */
+  .ring { position: absolute; border-radius: 50%; z-index: 0; border: 4px solid var(--k); box-shadow: 0 0 0 3px #233041, 0 0 14px 4px var(--k), inset 0 0 10px var(--k); background: color-mix(in srgb, var(--k) 30%, transparent); }
+  .ring::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.9); }
+
+  /* --- 4 field --- */
+  .fight { background: #233041; }
+  .topbar { display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 8px; background: #2b3a55; border-bottom: 3px solid #1c273b; flex: none; }
+  .rd { font-weight: 700; font-size: 13px; color: #fff; padding: 2px 7px; border-radius: 8px; background: #1c273b; }
+  .order { display: flex; gap: 3px; }
+  .order span { width: 26px; height: 26px; border: 2px solid #1c273b; border-radius: 7px; background: #dfe6f2; overflow: hidden; display: grid; place-items: center; }
+  .order span.foe { background: #f3c2b8; }
+  .order img { width: 24px; height: 24px; }
+  .field { position: relative; flex: 1; background: #6a8 url(../../locations/battle/forbiddenForest.png) center/cover; overflow: hidden; }
+  .buffs { position: absolute; display: flex; gap: 3px; z-index: 5; }
+  .bp { display: inline-flex; align-items: center; gap: 1px; height: 18px; padding: 0 5px; border: 2px solid #233041; border-radius: 999px; background: #fff; font-size: 10px; font-weight: 700; }
+  .bp.up { color: #2f7a45; } .bp.dn { color: #b04a3a; }
+  .bp img { width: 13px; height: 13px; }
+  .cons { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; background: #2b3a55; border-top: 3px solid #1c273b; }
+  .cons .mb { height: 44px; }
+  .cons .mb small { margin-left: auto; font-size: 11px; color: #9fc4f0; }
+  .cons .row2 { grid-column: span 2; display: flex; gap: 6px; }
+  .cons .row2 .mb { height: 34px; justify-content: center; background: #33435f; }
+  .fe-banner { margin-left: auto; white-space: nowrap; font-size: 11px !important; display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px 0 4px; border: 2px solid #233041; border-radius: 10px; background: linear-gradient(#ff9a52, #e8643a); color: #fff; font-weight: 700; font-size: 12px; text-shadow: 0 1px 0 #233041; }
+  .fe-banner svg { width: 20px; height: 20px; }
+  .fpips { display: flex; gap: 3px; }
+  .fpips i { width: 7px; height: 7px; border-radius: 50%; background: #fff3a8; border: 1.5px solid #233041; }
+  .fpips i.s { background: rgba(255,255,255,0.25); }
+  .medal { position: absolute; width: 50px; height: 50px; border-radius: 50%; border: 3px solid #233041; background: radial-gradient(circle at 40% 35%, #ffd9a0, #e8643a); display: grid; place-items: center; box-shadow: 0 3px 0 #233041; z-index: 6; }
+  .medal svg.g { width: 28px; height: 28px; }
+  .medal svg.r { position: absolute; inset: -9px; width: 62px; height: 62px; }
+  .scorch { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(rgba(232,100,58,0), rgba(232,100,58,0.45) 40%, rgba(150,40,20,0.55)); z-index: 0; }
+  .ember { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 6px 2px #ff8a3d; z-index: 1; }
+  .dock { grid-column: span 2; display: flex; align-items: center; gap: 6px; height: 26px; margin: -8px -8px 0; padding: 0 10px; background: linear-gradient(90deg, #e8643a, #c84a28); border-bottom: 3px solid #1c273b; color: #fff; font-weight: 700; font-size: 13px; text-shadow: 0 1px 0 #233041; }
+  .dock svg { width: 18px; height: 18px; }
+  .dock .fpips { margin-left: auto; }
+  .oldpill { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: rgba(35,48,65,0.75); color: #ffb36b; font-size: 9px; font-weight: 700; letter-spacing: 0.14em; z-index: 4; white-space: nowrap; }
+
+  /* --- 5 item cards --- */
+  .icard { position: relative; width: 340px; border: 4px solid #2b2340; border-radius: 20px; background: #fff8ea; box-shadow: 0 5px 0 #2b2340; padding: 12px 12px 12px 12px; display: flex; gap: 12px; align-items: center; }
+  .icard .sticker { width: 70px; height: 70px; flex: none; }
+  .icard .txt { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .icard .name { font-size: 19px; font-weight: 700; line-height: 1; }
+  .icard .line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .icard .note { font-size: 12.5px; font-weight: 600; color: #4a4160; line-height: 1.25; }
+  .then { font-weight: 700; color: #233041; }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .recipe { display: flex; align-items: center; gap: 0; height: 30px; border: 2px solid #233041; border-radius: 10px; overflow: hidden; background: #fff; }
+  .recipe .a { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 8px 0 4px; background: color-mix(in srgb, var(--k) 30%, #fff); font-weight: 700; font-size: 13px; }
+  .recipe .a img, .recipe .a svg { width: 18px; height: 18px; }
+  .recipe .b { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 8px 0 14px; font-weight: 700; font-size: 14px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); margin-left: -8px; background: #fff; }
+  .recipe .b img { width: 18px; height: 18px; }
+  .recipe .pw { padding: 0 5px; border-radius: 5px; background: #233041; color: #fff; font-size: 12px; }
+  .dial { position: relative; width: 84px; height: 84px; flex: none; }
+  .dial .sticker { position: absolute; inset: 8px; width: 68px; height: 68px; }
+  .dial svg.rg { position: absolute; inset: 0; }
+  .dial .trig { position: absolute; right: -4px; bottom: -2px; width: 32px; height: 32px; border: 3px solid #233041; border-radius: 50%; background: #fff; display: grid; place-items: center; z-index: 3; }
+  .dial .trig img, .dial .trig svg { width: 20px; height: 20px; }
+  .tapnote { position: absolute; right: 10px; top: -12px; padding: 2px 8px; border: 2px solid #233041; border-radius: 8px; background: #233041; color: #fff; font-size: 11px; font-weight: 600; max-width: 220px; }
+</style>
+
+<div id="root"></div>
+
+<script>
+const EL = { Fire: '#e8643a', Water: '#3d8fe0', Nature: '#4fae4a', Light: '#f0c53c', Shadow: '#7a5aae', Arcane: '#b45ad6', Spirit: '#6fc4bb', Steel: '#8d9aa8', Basic: '#c9a87a' };
+const ORDER = ['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow', 'Basic'];
+const HELD = { Fire: 340, Water: 120, Nature: 85, Arcane: 0, Spirit: 40, Steel: 15, Light: 60, Shadow: 0, Basic: 210 };
+const SC = { HP: '#4caf6a', ATK: '#d9534f', DEF: '#8a94a8', INT: '#c356d0', WIS: '#7fd6e0', SPD: '#e8d16a', MP: '#4a90d9' };
+const H = (f) => `../../heroes/${f}.png`;
+const I = (id) => `../../equipment/${id}.png`;
+const E = (t) => `../../campaign/icons/essence/${t}.png`;
+const T = (id) => `../../campaign/icons/tabs/${id}.png`;
+const ST = (id) => `../../icons/status/${id}.png`;
+const MK = (id) => `../../icons/move-kind/${id}.png`;
+const FLAME = `<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#ffd36b" stroke="#233041" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const BOTH = `<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="5" fill="#fff" stroke="#233041" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#fff" stroke="#233041" stroke-width="2"/><path d="M2 3l20 18" stroke="#d9534f" stroke-width="3"/></svg>`;
+
+const tabs = (on) => `<div class="tabs">${[['party', T('party'), 'Party'], ['ess', E('Fire'), 'Essence'], ['camp', T('camp'), 'Camp'], ['shop', T('shop'), 'Shop']]
+  .map(([id, src, label]) => `<div class="tab${id === on ? ' on' : ''}"><img src="${src}">${id === on ? `<span>${label}</span>` : ''}</div>`).join('')}</div>`;
+const portrait = (face, el, size) => `<div class="portrait" style="--el:${EL[el]};width:${size}px;height:${size}px"><img src="${H(face)}"></div>`;
+const pips = (held, open, locked, el) => `<div class="pips" style="--el:${EL[el]}">${Array.from({ length: open + locked }, (_, i) => `<i class="${i < held ? 'u' : i >= open ? 'l' : ''}"></i>`).join('')}</div>`;
+const cost = (el, n) => `<span class="cost"><img src="${E(el)}">${n}</span>`;
+const opt = (title, caption, body, cls = '') => `<div class="opt ${cls}"><h2>${title}</h2>${body}<p>${caption}</p></div>`;
+const sec = (title, opts) => `<h1 class="sec">${title}</h1><div class="wrap">${opts.join('')}</div>`;
+const shards = (pts, el) => pts.map(([x, y, r]) => `<span class="shard" style="left:${x}px;top:${y}px;transform:rotate(${r}deg);--el:${EL[el]}"></span>`).join('');
+
+/* ---------------- 1 Essence ---------------- */
+const rail = (on) => `<div class="rail">${ORDER.map((t) => `<div class="c${t === on ? ' on' : ''}${HELD[t] ? '' : ' zero'}"><img src="${E(t)}"><b>${HELD[t]}</b></div>`).join('')}</div>`;
+const tile = (k, v, steps, extra = '') => `<div class="tile ${extra}" style="--s:${SC[k]}"><span class="k">${k}</span><span class="v">${v}</span><span class="seg">${Array.from({ length: 6 }, (_, i) => `<i class="${i < Math.ceil(steps / 2) ? 'u' : ''}"></i>`).join('')}</span></div>`;
+
+const essA = `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Essence</h2>
+  ${rail('Fire')}
+  <div class="hrow open">
+    ${portrait('cinder', 'Fire', 50)}
+    <div class="who"><span class="nm">Cinder<small>Lv 47</small></span>${pips(9, 14, 2, 'Fire')}</div>
+    ${cost('Fire', 55)}
+    <div class="tiles">
+      ${tile('HP', 262, 3)}${tile('ATK', 118, 5, 'hit')}${tile('DEF', 74, 0)}${tile('INT', 61, 0)}
+      ${tile('WIS', 70, 1)}${tile('SPD', 96, 0)}${tile('MP', 140, 0)}<div></div>
+    </div>
+    <span class="burst" style="left:84px;top:62px;width:78px;height:78px"></span>
+    <span class="pop" style="left:104px;top:50px">+5</span>
+  </div>
+  ${shards([[242, 120, 20], [214, 136, -30], [190, 150, 40], [170, 160, 10], [150, 178, -15]], 'Fire')}
+  <div class="hrow">${portrait('starters/crimson', 'Fire', 44)}<div class="who"><span class="nm">Crimson<small>Lv 31</small></span>${pips(4, 9, 7, 'Fire')}</div>${cost('Fire', 30)}</div>
+  <div class="hrow">${portrait('empyrean', 'Fire', 44)}<div class="who"><span class="nm">Empyrean<small>Lv 22</small></span>${pips(2, 6, 10, 'Fire')}</div>${cost('Fire', 20)}</div>
+  <div class="hrow full">${portrait('brimstone', 'Fire', 44)}<div class="who"><span class="nm">Brimstone<small>Lv 13</small></span>${pips(3, 3, 13, 'Fire')}</div></div>
+</div>${tabs('ess')}</div>`;
+
+const tube = (k, v, frac, pFrac, hit) => `<div class="tube${hit ? ' hit' : ''}" style="--s:${SC[k]}"><span class="v">${v}</span><div class="glass"><span class="f" style="height:${frac * 100}%"></span><span class="p" style="bottom:${frac * 100}%;height:${pFrac * 100}%"></span></div><span class="k">${k}</span></div>`;
+const essB = `<div class="phone"><div class="scroll">
+  <div class="el-dots">${ORDER.map((t) => `<img class="${t === 'Nature' ? 'on' : ''}" src="${E(t)}">`).join('')}</div>
+  <div class="crystal-head"><img src="${E('Nature')}"><b>85</b></div>
+  <div class="stage">
+    <span class="disc"></span>
+    <img class="side" style="left:-6px" src="${H('pixie')}">
+    <img class="side" style="right:-6px" src="${H('starters/sprig')}">
+    <img class="main" src="${H('starters/Crag')}">
+    <span class="arrow" style="left:30px">‹</span><span class="arrow" style="right:30px">›</span>
+  </div>
+  <div class="namebar"><span class="nm">Crag</span><small style="font-weight:700;color:#6b6480">Lv 44</small>${cost('Nature', 45)}</div>
+  ${pips(7, 13, 3, 'Nature').replace('class="pips"', 'class="pips" style="justify-content:center;--el:' + EL.Nature + '"')}
+  <div class="tubes">
+    ${tube('HP', 280, 0.62, 0.12)}${tube('ATK', 104, 0.5, 0.08)}${tube('DEF', 131, 0.6, 0.1, true)}${tube('INT', 40, 0.2, 0)}${tube('WIS', 72, 0.36, 0)}${tube('SPD', 38, 0.18, 0)}${tube('MP', 120, 0.45, 0)}
+  </div>
+  <svg style="position:absolute;left:0;top:0;width:340px;height:560px;z-index:6;pointer-events:none" viewBox="0 0 340 560">
+    <path d="M190 70 C 270 120, 250 300, 128 400" fill="none" stroke="#7bd36a" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>
+    <path d="M190 70 C 270 120, 250 300, 128 400" fill="none" stroke="#233041" stroke-width="2" stroke-dasharray="2 14" stroke-dashoffset="-6"/>
+  </svg>
+  <span class="burst" style="left:92px;top:368px;width:74px;height:74px"></span>
+  <span class="pop" style="left:110px;top:352px">+5</span>
+</div>${tabs('ess')}</div>`;
+
+const jar = (el, x, y, fill, cls = '') => `<div class="jar ${cls}" style="left:${x}px;top:${y}px;--el:${EL[el]}"><span class="neck"></span><div class="body"><span class="liq" style="height:${fill}%"></span><span class="label"><img src="${E(el)}"><b>${HELD[el]}</b></span></div></div>`;
+const prow = (k, v, f, p, hit) => `<div class="prow${hit ? ' hit' : ''}" style="--s:${SC[k]}"><span class="k">${k}</span><span class="bar"><span class="f" style="width:${f}%"></span><span class="p" style="left:${f}%;width:${p}%"></span></span><span class="v">${v}</span></div>`;
+const essC = `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Essence</h2>
+  <div class="shelf-scene">
+    ${jar('Basic', -30, 12, 70, 'dim')}${jar('Water', 296, 12, 45, 'dim')}
+    ${jar('Fire', 116, 6, 82, 'tip')}
+    <span class="plank" style="top:108px"></span>
+    <span class="plank" style="top:214px"></span>
+    <img class="stand" style="left:22px;top:162px" src="${H('empyrean')}">
+    <img class="stand up" style="left:96px;top:162px" src="${H('cinder')}">
+    <img class="stand" style="left:174px;top:162px" src="${H('starters/crimson')}">
+    <img class="stand" style="left:250px;top:162px;filter:grayscale(0.6) opacity(0.6)" src="${H('brimstone')}">
+  </div>
+  <span class="stream" style="left:92px;top:132px;height:148px;transform:rotate(18deg)"></span>
+  <div class="poursheet" style="--el:${EL.Fire}">
+    <div style="display:flex;align-items:center;gap:8px"><b style="font-size:17px">Cinder</b><small style="font-weight:700;color:#6b6480">Lv 47</small><span style="flex:1"></span>${cost('Fire', 55)}</div>
+    ${pips(9, 14, 2, 'Fire')}
+    ${prow('HP', 277, 58, 20, true)}${prow('ATK', 113, 48, 16)}${prow('DEF', 74, 34, 0)}${prow('INT', 61, 26, 0)}${prow('WIS', 70, 30, 4)}${prow('SPD', 96, 44, 0)}${prow('MP', 140, 52, 0)}
+  </div>
+  <span class="burst" style="left:120px;top:330px;width:70px;height:70px"></span>
+  <span class="pop" style="left:156px;top:322px">+15</span>
+  ${shards([[96, 300, 30], [130, 318, -20], [80, 330, 60]], 'Fire')}
+</div>${tabs('ess')}</div>`;
+
+/* ---------------- 2 Items on Party ---------------- */
+const PARTY = [
+  ['cinder', 'Fire', 47, 'thornWhip', '#4fae4a'], ['starters/Crag', 'Nature', 44, 'tideShell', '#3d8fe0'], ['starters/Tempest', 'Arcane', 45, 'repairKit', '#8d9aa8'],
+  ['zenith', 'Light', 38, 'heartLocket', '#e86a8a'], ['starters/fang', 'Basic', 30, 'wolfFang', '#c9a87a'], ['pixie', 'Nature', 30, null],
+];
+const hcard = (face, el, lv) => `<div class="hcard" style="--el:${EL[el]}"><img class="t" src="${E(el)}"><img class="f" src="${H(face)}"><span class="lv">Lv ${lv}</span></div>`;
+const sticker = (it, tint, size, ready) => it ? `<div class="sticker" style="--it:${tint};width:${size}px;height:${size}px"><img src="${I(it)}">${ready ? '<span class="ready"></span>' : ''}</div>` : `<div class="sticker empty" style="width:${size}px;height:${size}px"></div>`;
+
+const itemA = `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Party</h2>
+  <div class="pgrid">${PARTY.map(([f, el, lv, it, tint], i) => `<div class="hang">${hcard(f, el, lv)}<span class="string"></span>${sticker(it, tint, 62, i === 0)}</div>`).join('')}</div>
+</div>${tabs('party')}</div>`;
+
+const trayLine = { thornWhip: ['Thornwhip', 'Poison', ST('poison'), '#9b5fc0', 'Thornlash', 'Nature'], tideShell: ['Tide Shell', 'Struck', null, '#3d8fe0', 'Tide Guard', 'Water'], repairKit: ['Cog Wrench', 'Hit Both', null, '#8d9aa8', 'Cog Spin', 'Steel'], heartLocket: ['Heart Locket', 'Under half HP', null, '#4caf6a', 'Heal a fifth', null], wolfFang: ['Wolf Fang', 'Takedown', null, '#c9a87a', 'Howl', 'Basic'] };
+const tray = (it, tint) => {
+  if (!it) return `<div class="tray empty">${sticker(null, '', 50)}</div>`;
+  const [name, trig, ico, k, move, mel] = trayLine[it];
+  return `<div class="tray">${sticker(it, tint, 52)}<div class="in"><b>${name}</b><span class="recipe" style="--k:${k};height:24px"><span class="a">${ico ? `<img src="${ico}">` : ''}${trig}</span><span class="b">${mel ? `<img src="${E(mel)}">` : ''}${move}</span></span></div></div>`;
+};
+const itemB = `<div class="phone"><div class="scroll" style="gap:8px">
+  <h2 class="ttl">Party</h2>
+  ${PARTY.map(([f, el, lv, it, tint]) => `<div class="trow">${hcard(f, el, lv)}${tray(it, tint)}</div>`).join('')}
+</div>${tabs('party')}</div>`;
+
+const itemC = `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Party</h2>
+  <div class="p2">${PARTY.map(([f, el, lv, it, tint]) => `<div class="pin" style="width:146px">${hcard(f, el, lv).replace('class="hcard"', 'class="hcard" style="width:118px;--el:' + EL[el] + '"')}${sticker(it, tint, 66)}</div>`).join('')}</div>
+</div>${tabs('party')}</div>`;
+
+/* ---------------- 3 Targeting ---------------- */
+const FOES = [['doodles/burrfox', 'Burrfox', 0.8, 24, 30], ['doodles/brambleback', 'Brambleback', 0.55, 210, 30]];
+const ALLY = [['cinder', 'Cinder', 0.7, 24, 138], ['starters/Crag', 'Crag', 0.9, 210, 138]];
+const unit = ([f, n, hp, x, y], flip, cls = '', npcls = '', barExtra = '', npOff = 0) => `
+  <div class="np ${npcls}" style="left:${x - 8}px;top:${flip ? y + 92 : y - 26}px"><b>${n}</b><div class="bar"><span class="f" style="width:${hp * 100}%"></span>${barExtra}</div></div>
+  <div class="u ${flip ? 'flip' : ''} ${cls}" style="left:${x + 10}px;top:${y}px"><img src="${H(f)}"></div>`;
+const arrowSvg = (c) => `<svg class="arrow" viewBox="0 0 34 32"><path d="M3 3h28L17 29z" fill="${c}" stroke="#233041" stroke-width="3" stroke-linejoin="round"/><path d="M9 7h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+const consoleBar = (move, el, go) => `<div class="console"><span class="mb on" style="--k:${EL[el]}"><img src="${E(el)}">${move}</span>${go ? `<span class="mb go">${go}</span>` : '<span class="mb">Back</span>'}</div>`;
+const panel = (tagText, inner, cons) => `<span class="tag">${tagText}</span><div class="bf">${inner}</div>${cons}`;
+
+// A — arrow + shaft
+const shaft = (x, y, ally) => `<span class="shaft${ally ? ' ally' : ''}" style="left:${x + 7}px;top:${y - 16}px"></span>`;
+const arr = (x, y, c) => arrowSvg(c).replace('class="arrow"', `class="arrow" style="left:${x + 38}px;top:${y - 22}px"`);
+const tA = [
+  panel('Single', shaft(FOES[1][3], FOES[1][4]) + unit(FOES[0]) + unit(FOES[1]) + arr(FOES[1][3], FOES[1][4] + 6, '#ffd36b') + unit(ALLY[0], true) + unit(ALLY[1], true), consoleBar('Ember Lash', 'Fire')),
+  panel('Both foes', shaft(FOES[0][3], FOES[0][4]) + shaft(FOES[1][3], FOES[1][4]) + unit(FOES[0]) + unit(FOES[1]) +
+    `<svg class="bracket" style="left:40px;top:2px;width:260px;height:40px" viewBox="0 0 260 40"><path d="M14 36 V18 Q14 10 22 10 H238 Q246 10 246 18 V36" fill="none" stroke="#233041" stroke-width="9" stroke-linecap="round"/><path d="M14 36 V18 Q14 10 22 10 H238 Q246 10 246 18 V36" fill="none" stroke="#ffd36b" stroke-width="5" stroke-linecap="round"/></svg>` +
+    arrowSvg('#ffd36b').replace('class="arrow"', 'class="arrow" style="left:153px;top:18px"') + unit(ALLY[0], true) + unit(ALLY[1], true), consoleBar('Wildfire', 'Fire', 'Hit both')),
+  panel('Both allies', unit(FOES[0]) + unit(FOES[1]) + shaft(ALLY[0][3], ALLY[0][4], true) + shaft(ALLY[1][3], ALLY[1][4], true) + unit(ALLY[0], true) + unit(ALLY[1], true) +
+    `<svg class="bracket" style="left:40px;top:116px;width:260px;height:30px" viewBox="0 0 260 30"><path d="M14 28 V16 Q14 8 22 8 H238 Q246 8 246 16 V28" fill="none" stroke="#233041" stroke-width="9" stroke-linecap="round"/><path d="M14 28 V16 Q14 8 22 8 H238 Q246 8 246 16 V28" fill="none" stroke="#8fe07a" stroke-width="5" stroke-linecap="round"/></svg>` +
+    arrowSvg('#8fe07a').replace('class="arrow"', 'class="arrow" style="left:153px;top:100px"'), consoleBar('Rally Cry', 'Nature', 'Both of us')),
+];
+
+// B — lift + glow + preview
+const rng = (x, y, t, heal) => `<span class="rng${heal ? ' heal' : ''}" style="left:${x}px;top:${y}px">${t}</span>`;
+const tB = [
+  panel('Single', unit(FOES[0], false, 'dim', 'dimnp') + unit(FOES[1], false, 'lift', '', '<span class="dmg" style="left:28%;width:27%"></span>') + rng(FOES[1][3] + 30, 118, '31–36') +
+    unit(ALLY[0], true, 'dim', 'dimnp') + unit(ALLY[1], true, 'dim', 'dimnp'), consoleBar('Ember Lash', 'Fire')),
+  panel('Both foes', unit(FOES[0], false, 'lift', '', '<span class="dmg" style="left:58%;width:22%"></span>') + unit(FOES[1], false, 'lift', '', '<span class="dmg" style="left:33%;width:22%"></span>') +
+    rng(FOES[0][3] + 30, 118, '22–26') + rng(FOES[1][3] + 30, 118, '24–28') + unit(ALLY[0], true, 'dim', 'dimnp') + unit(ALLY[1], true, 'dim', 'dimnp'), consoleBar('Wildfire', 'Fire')),
+  panel('Both allies', unit(FOES[0], false, 'dim', 'dimnp') + unit(FOES[1], false, 'dim', 'dimnp') +
+    unit(ALLY[0], true, 'lift', '', '<span class="heal" style="left:70%;width:18%"></span>') + unit(ALLY[1], true, 'lift', '', '<span class="heal" style="left:90%;width:10%"></span>') +
+    rng(ALLY[0][3] + 36, 116, '+40', true) + rng(ALLY[1][3] + 36, 116, '+40', true), consoleBar('Rally Cry', 'Nature')),
+].map((p, i) => p.replace(/class="bf"/, `class="bf" style="--k:${i === 2 ? '#7bff8a' : '#ffb347'}"`));
+
+// C — ground rings
+const ring = (x, y, w, c) => `<span class="ring" style="--k:${c};left:${x}px;top:${y}px;width:${w}px;height:30px"></span>`;
+const tC = [
+  panel('Single', ring(FOES[1][3] + 4, 104, 104, '#ffd36b') + unit(FOES[0]) + unit(FOES[1]) + unit(ALLY[0], true) + unit(ALLY[1], true), consoleBar('Ember Lash', 'Fire')),
+  panel('Both foes', ring(22, 104, 296, '#ffd36b') + unit(FOES[0]) + unit(FOES[1]) + unit(ALLY[0], true) + unit(ALLY[1], true), consoleBar('Wildfire', 'Fire', 'Hit both')),
+  panel('Both allies', unit(FOES[0]) + unit(FOES[1]) + ring(22, 208, 296, '#8fe07a') + unit(ALLY[0], true) + unit(ALLY[1], true), consoleBar('Rally Cry', 'Nature', 'Both of us')),
+];
+const col = (arr) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${arr.join('')}</div>`;
+
+/* ---------------- 4 Field effects ---------------- */
+const fpips = (n) => `<span class="fpips">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? '' : 's'}"></i>`).join('')}</span>`;
+const bp = (dir, k, n) => `<span class="bp ${dir}" style="color:${SC[k]}">${k} ${(dir === 'up' ? '▲' : '▼').repeat(n)}</span>`;
+const fUnit = ([f, n, hp], x, y, flip) => `<div class="u ${flip ? 'flip' : ''}" style="left:${x}px;top:${y}px;width:96px;height:96px"><img src="${H(f)}"></div>`;
+const fNp = (n, hp, x, y) => `<div class="np" style="left:${x}px;top:${y}px;width:136px"><b>${n}</b><div class="bar"><span class="f" style="width:${hp * 100}%"></span></div><div class="bar mp"><span class="f" style="width:60%"></span></div></div>`;
+const battle = (extraField, topExtra, consTop) => `<div class="phone fight">
+  <div class="topbar"><span class="rd">R3</span><span class="order"><span><img src="${H('cinder')}"></span><span class="foe"><img src="${H('doodles/burrfox')}"></span><span><img src="${H('starters/Crag')}"></span><span class="foe"><img src="${H('doodles/brambleback')}"></span></span>${topExtra}</div>
+  <div class="field">
+    ${extraField}
+    ${fNp('Burrfox', 0.8, 10, 10)}${fNp('Brambleback', 0.55, 186, 10)}
+    ${fUnit(FOES[0], 30, 62)}${fUnit(FOES[1], 206, 62)}
+    <div class="buffs" style="left:18px;top:160px">${bp('dn', 'DEF', 2)}${bp('up', 'SPD', 1)}</div>
+    <div class="buffs" style="left:196px;top:160px">${bp('up', 'ATK', 3)}</div>
+    <div class="buffs" style="left:18px;top:204px">${bp('up', 'ATK', 2)}${bp('up', 'INT', 1)}</div>
+    <div class="buffs" style="left:196px;top:204px">${bp('dn', 'SPD', 1)}${bp('up', 'DEF', 2)}</div>
+    ${fUnit(ALLY[0], 30, 222, true)}${fUnit(ALLY[1], 206, 222, true)}
+    ${fNp('Cinder', 0.7, 10, 316)}${fNp('Crag', 0.9, 186, 316)}
+  </div>
+  <div class="cons">${consTop}
+    <span class="mb" style="background:#c8552f"><img src="${E('Fire')}">Ember Lash<small>30</small></span>
+    <span class="mb" style="background:#c8552f"><img src="${E('Fire')}">Wildfire<small>55</small></span>
+    <span class="mb" style="background:#5a6a85"><img src="${MK('buff')}">Kindle<small>20</small></span>
+    <span class="mb" style="background:#5a6a85"><img src="${E('Basic')}">Tackle<small>0</small></span>
+    <div class="row2"><span class="mb">Switch</span><span class="mb">Rest</span></div>
+  </div>
+</div>`;
+const embers = [[40, 300], [120, 260], [210, 330], [290, 280], [170, 360], [70, 350]].map(([x, y]) => `<span class="ember" style="left:${x}px;top:${y}px"></span>`).join('');
+const today4 = battle(`<span class="oldpill" style="top:205px">${FLAME.replace('<svg', '<svg width="13" height="13"')}SCORCHED LAND ${fpips(3)}</span>`, '', '');
+const fieldA = battle('', `<span class="fe-banner">${FLAME}Scorched Land ${fpips(3)}</span>`, '');
+const ringSegs = Array.from({ length: 5 }, (_, i) => { const a0 = -90 + i * 72 + 6, a1 = a0 + 60; const p = (a) => [31 + 27 * Math.cos(a * Math.PI / 180), 31 + 27 * Math.sin(a * Math.PI / 180)].map((v) => v.toFixed(1)).join(' '); return `<path d="M${p(a0)} A27 27 0 0 1 ${p(a1)}" stroke="${i < 3 ? '#ffd36b' : 'rgba(255,255,255,0.35)'}" stroke-width="5" fill="none" stroke-linecap="round"/>`; }).join('');
+const fieldB = battle(`<span class="scorch"></span>${embers}<span class="medal" style="right:12px;top:178px"><svg class="r" viewBox="0 0 62 62"><circle cx="31" cy="31" r="27" stroke="#233041" stroke-width="9" fill="none"/>${ringSegs}</svg><svg class="g" viewBox="0 0 24 24">${FLAME.slice(FLAME.indexOf('>') + 1, -6)}</svg></span>`, '', '');
+const fieldC = battle('', '', `<div class="dock">${FLAME}Scorched Land${fpips(3)}</div>`);
+
+/* ---------------- 5 Item trigger wording ---------------- */
+const ITEMS = [
+  { it: 'thornWhip', name: 'Thornwhip', tint: '#4fae4a', trig: 'Poison', ico: `<img src="${ST('poison')}">`, k: '#9b5fc0', n: 1, move: 'Thornlash', el: 'Nature', pw: 60, kind: 'physical', after: 'After 1 Poison', old: 'inflicts Poison once' },
+  { it: 'repairKit', name: 'Cog Wrench', tint: '#8d9aa8', trig: 'Hit Both', ico: BOTH, k: '#e8d16a', n: 1, move: 'Cog Spin', el: 'Steel', pw: 40, kind: 'physical', after: 'After hitting both', old: 'hits both foes once' },
+];
+const mv = (x) => `<span class="mv"><img src="${E(x.el)}">${x.move}<span class="pw"><img src="${MK(x.kind)}">${x.pw}</span></span>`;
+const card = (x, body, left) => `<div class="icard">${left ?? sticker(x.it, x.tint, 70)}<div class="txt"><span class="name">${x.name}</span>${body}</div></div>`;
+const today5 = `<div class="stack">${ITEMS.map((x) => card(x, `<span class="line"><span class="kw" style="--k:${x.k}">${x.ico}${x.trig}</span><span class="then">➜</span>${mv(x)}</span><span class="note">Fires on its own once the hero ${x.old}.</span>`)).join('')}</div>`;
+const meter = (x, filled) => `<span class="meter" style="--k:${x.k}">${Array.from({ length: Math.max(x.n, 1) }, (_, i) => `<i class="${i < filled ? 'u' : ''}"></i>`).join('')}</span>`;
+const v5A = `<div class="stack">${ITEMS.map((x) => card(x, `<span class="line"><span class="kw" style="--k:${x.k}">${x.ico}${x.after}</span>${meter(x, 0)}</span><span class="line">${mv(x)}</span>`)).join('')}
+  <div style="position:relative">${card({ ...ITEMS[0], name: 'Venom Fang', n: 3, after: 'After 3 Poison' }, `<span class="line"><span class="kw" style="--k:#9b5fc0"><img src="${ST('poison')}">After 3 Poison</span>${meter({ n: 3, k: '#9b5fc0' }, 1)}</span><span class="line">${mv({ ...ITEMS[0], move: 'Fang Strike', pw: 75 })}</span>`, sticker('moonfang', '#7a5aae', 70))}</div></div>`;
+const recipe = (x) => `<span class="recipe" style="--k:${x.k}"><span class="a">${x.ico}${x.trig}</span><span class="b"><img src="${E(x.el)}">${x.move}<span class="pw">${x.pw}</span></span></span>`;
+const v5B = `<div class="stack">${ITEMS.map((x) => card(x, `${recipe(x)}${meter(x, 0)}`)).join('')}
+  ${card({ name: 'Venom Fang' }, `${recipe({ ...ITEMS[0], move: 'Fang Strike', pw: 75 })}${meter({ n: 3, k: '#9b5fc0' }, 1)}`, sticker('moonfang', '#7a5aae', 70))}</div>`;
+const dialRing = (n, filled, k) => { const segs = Array.from({ length: n }, (_, i) => { const gap = n > 1 ? 14 : 0; const a0 = -90 + i * (360 / n) + gap / 2, a1 = a0 + 360 / n - gap - (n === 1 ? 0.01 : 0); const p = (a) => [42 + 38 * Math.cos(a * Math.PI / 180), 42 + 38 * Math.sin(a * Math.PI / 180)].map((v) => v.toFixed(1)).join(' '); return `<path d="M${p(a0)} A38 38 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1)}" stroke="${i < filled ? k : '#fffdf6'}" stroke-width="6" fill="none"/>`; }).join(''); return `<svg class="rg" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" stroke="#233041" stroke-width="11" fill="none"/>${segs}</svg>`; };
+const dial = (x, n, filled, it, tint) => `<div class="dial">${dialRing(n, filled, x.k)}${sticker(it ?? x.it, tint ?? x.tint, 68)}<span class="trig">${x.ico}</span></div>`;
+const v5C = `<div class="stack">${ITEMS.map((x) => card(x, `<span class="line">${mv(x)}</span>`, dial(x, 1, 0))).join('')}
+  <div style="position:relative">${card({ name: 'Venom Fang' }, `<span class="line">${mv({ ...ITEMS[0], move: 'Fang Strike', pw: 75 })}</span>`, dial(ITEMS[0], 3, 1, 'moonfang', '#7a5aae'))}<span class="tapnote">Tap: fires on its own after this hero inflicts Poison 3 times.</span></div></div>`;
+
+document.getElementById('root').innerHTML = [
+  sec('Essence tab', [
+    opt('A · Crystal rail', 'Tap a crystal to see its heroes; the open row pours by tapping a stat tile — shards fly from the price chip into the tile, which bumps and bursts as +5 pops up and floats off (hold to keep pouring, faster each beat).', essA),
+    opt('B · Hero carousel', 'Swipe heroes of one element under its big crystal; tapping a tube arcs a dotted stream of essence from the crystal down into it, the striped poured band rises with a splash ring and +5 springs out.', essB),
+    opt('C · Jars on a shelf', 'Each element is a jar whose fill is what you hold, its heroes standing on the plank below; tapping a stat tips the jar, a ribbon pours into the bar, shards spatter and +15 pops.', essC),
+  ]),
+  sec('Items on the Party screen', [
+    opt('A · Hanging sticker', 'Every card has its item hanging off a little clip, big enough to tap; a glint marks one ready to swap, and an empty slot is a dashed ring.', itemA),
+    opt('B · Item tray', 'One row a hero with a tray beside the card holding the sticker, its name and the trigger-to-move recipe, so the whole party reads at a glance.', itemB),
+    opt('C · Pinned badge', 'Two big cards a row, the item pinned over each card corner like a badge; tap the badge for the item, the card for the hero.', itemC),
+  ]),
+  sec('Fight targeting', [
+    opt('A · Arrow and spotlight', 'A gold arrow bobs over each target under a light shaft; a spread move joins its targets with one bracket and one button, green when it lands on allies.', col(tA)),
+    opt('B · Lift and preview', 'Targets lift and glow while everyone else greys out, and each HP bar shows the bite (or the heal) striped at its end with the range on a chip.', col(tB)),
+    opt('C · Ground ring', 'A glowing ring turns under each target\u2019s feet; a spread move draws one long ring under both, so one shape means one cast.', col(tC)),
+  ]),
+  sec('Field effects', [
+    opt('Today', 'The pill sits in the gap between the two rows, right where buffs and debuffs land.', today4, 'today'),
+    opt('A · Top-bar banner', 'The field sits in the top bar beside the turn order, its name and round pips always readable and nowhere near the heroes.', fieldA),
+    opt('B · Tinted ground + medallion', 'The battleground itself takes the field\u2019s colour with drifting embers, and a wordless medallion on the edge counts the rounds down its ring; tap it for the name.', fieldB),
+    opt('C · Console strip', 'A thin strip docked on the move console names the field and counts its rounds, right where you read your moves.', fieldC),
+  ]),
+  sec('Item trigger wording', [
+    opt('Today', 'Every card repeats the same sentence under its trigger pill.', today5, 'today'),
+    opt('A · After-pill and meter', 'The pill says what it waits for in two or three words and a diamond meter fills as it happens; the move sits on its own line.', v5A),
+    opt('B · Recipe line', 'One joined chip reads trigger then move, like a recipe, with the count as diamonds under it.', v5B),
+    opt('C · Charge ring', 'The trigger is a small badge on the sticker and the ring around it fills one segment a time; the card carries only the move, and a tap explains.', v5C),
+  ]),
+].join('');
+</script>

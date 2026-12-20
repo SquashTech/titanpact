@@ -11,6 +11,7 @@ import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import type { Sigil } from '../../run/campaignForms';
 import {
   PARTY_SIZE,
+  boxJackpotAt,
   STARTER_IDS,
   INTERLUDES,
   interludeEncounter,
@@ -69,6 +70,7 @@ import { useWearLooks } from '../shared/looks';
 import { ShopTab } from './ShopTab';
 import { shopOpen } from '../../run/campaignShop';
 import { DungeonTrail } from './DungeonTrail';
+import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
@@ -86,17 +88,17 @@ const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 /** The Items tab stands once the account owns an item. */
 const ownsItem = (state: CampaignState) => state.items.length > 0 || state.roster.some((e) => e.equipment.length > 0);
 
-type Tab = 'shop' | 'party' | 'items' | 'base' | 'expeditions';
+type Tab = 'shop' | 'party' | 'items' | 'base';
 const TABS: readonly { id: Tab; label: string; icon: CampaignIconId }[] = [
   { id: 'shop', label: 'Shop', icon: 'tabShop' },
   { id: 'party', label: 'Party', icon: 'tabParty' },
   { id: 'base', label: 'Camp', icon: 'tabCamp' },
   { id: 'items', label: 'Items', icon: 'tabItems' },
-  { id: 'expeditions', label: 'Expeditions', icon: 'tabExpeditions' },
 ];
 
 type View =
   | { kind: 'home'; tab: Tab }
+  | { kind: 'chapters' }
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
@@ -136,9 +138,10 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       return state.hires === 0 ? { point: '.cmp-hire:not(:disabled)', line: 'Anyone here will fight beside you for coins. Pick one.' } : null;
     case 'home': {
       if (state.hires === 0) return view.tab === 'base' ? { point: '.cmp-coach-board' } : { point: '.cmp-tab[data-tab="base"]' };
-      if (view.tab !== 'expeditions') return { point: '.cmp-tab[data-tab="expeditions"]', line: 'A party of two. Time to head out.' };
-      return { point: `.cmp-rank[data-rank="${state.order[0]}:1"]`, line: 'Rank I first. Every rank above it is harder, and pays more.' };
+      return view.tab === 'base' ? { point: '.cmp-venture', line: 'A party of two. This camp is the first chapter of his book. Time to turn the page.' } : { point: '.cmp-tab[data-tab="base"]' };
     }
+    case 'chapters':
+      return { point: `.cmp-rank[data-rank="${state.order[0]}:1"]`, line: 'Every place in the book is a chapter. Rank I first: every rank above it is harder, and pays more.' };
     case 'dungeon': {
       const expedition = state.expedition;
       // A fork is the player's to choose: the coach lets go of the screen.
@@ -235,12 +238,12 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return coached(<CampaignHaul state={state} report={view.report} coins={view.coins} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="To the Recruit Board" onContinue={() => setView({ kind: 'board' })} />);
   }
 
   if (view.kind === 'challenge') {
     const { interlude } = view;
-    return coached(<ChallengeIntro state={state} interlude={interlude} again={view.again} onFight={() => setView({ kind: 'challengeFight', interlude, fight: interludeEncounter(state, content, interlude) })} onBack={() => setView({ kind: 'home', tab: 'expeditions' })} />);
+    return coached(<ChallengeIntro state={state} interlude={interlude} again={view.again} onFight={() => setView({ kind: 'challengeFight', interlude, fight: interludeEncounter(state, content, interlude) })} onBack={() => setView({ kind: 'chapters' })} />);
   }
   if (view.kind === 'challengeFight') {
     const { fight, interlude } = view;
@@ -268,7 +271,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'challengeWon') {
     const { interlude } = view;
-    return coached(<CampaignHaul state={state} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, met: view.met })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, met: view.met })} />);
   }
   if (view.kind === 'challengeJoin') {
     return coached(
@@ -328,6 +331,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     return coached(
       <CampaignHaul
         state={state}
+        onChange={setState}
         report={view.report}
         coins={view.coins}
         cleared={view.cleared}
@@ -339,7 +343,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         item={view.item}
         guideHeroId={guideEntry(state, content, 0).heroId}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
-        onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'expeditions' } : { kind: 'dungeon' })}
+        onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}
       />
     );
   }
@@ -395,7 +399,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         </p>
         <p className="cmp-line is-quiet">Every hero keeps the experience they earned.</p>
         <div className="cmp-actions">
-          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'expeditions' })}>Back to camp</PlateButton>
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'base' })}>Back to camp</PlateButton>
         </div>
       </div>
     );
@@ -408,7 +412,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         dungeon={target}
         rank={view.rank}
         onChange={setState}
-        onBack={() => setView({ kind: 'home', tab: 'expeditions' })}
+        onBack={() => setView({ kind: 'chapters' })}
         onSetOut={() => {
           setState(startExpedition(state, content, target, view.rank));
           setView({ kind: 'dungeon' });
@@ -417,20 +421,10 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'opened') {
+    const perFoe = dungeon && state.expedition ? dungeon.ranks.find((r) => r.rank === state.expedition!.rank)?.essencePerFoe ?? 1 : 1;
     return coached(
       <div className="cmp-screen cmp-result">
-        <img className="cmp-result-icon cmp-box-pop" src={campaignIcon('essenceBox')} alt="" draggable={false} />
-        <h2 className="cmp-title">Essence Box</h2>
-        <div className="cmp-box-piles">
-          {Object.entries(view.essence).map(([type, n], i) => (
-            <span key={type} className="cmp-box-pile" style={{ '--pile': i } as CSSProperties}>
-              <img src={essenceIcon(type)} alt="" draggable={false} />+{n}
-            </span>
-          ))}
-        </div>
-        <div className="cmp-actions">
-          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
-        </div>
+        <EssenceBoxOpen essence={view.essence} jackpotAt={boxJackpotAt(perFoe)} goLabel="Go on" onDone={() => setView({ kind: 'dungeon' })} />
       </div>
     );
   }
@@ -461,7 +455,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             return setView({ kind: 'rested', banked: rested.banked });
           }
           if (stop.kind === 'box') {
-            const opened = openBox(state, dungeon, content, stopIndex);
+            const opened = openBox(state, dungeon, stopIndex);
             setState(opened.state);
             return setView({ kind: 'opened', essence: opened.essence });
           }
@@ -477,6 +471,21 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
 
+  if (view.kind === 'chapters') {
+    return coached(
+      <div className="cmp-screen cmp-home">
+        <div className="cmp-page">
+          <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={(interlude) => setView({ kind: 'challenge', interlude, again: false })} />
+        </div>
+        <div className="cmp-actions cmp-chapters-back">
+          <button className="cmp-quiet-button" onClick={() => setView({ kind: 'home', tab: 'base' })}>
+            Back to camp
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const tab = view.kind === 'home' ? view.tab : 'base';
   return coached(
     <div className="cmp-screen cmp-home">
@@ -484,8 +493,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         {tab === 'party' && <PartyTab state={state} onChange={setState} />}
         {tab === 'items' && <ItemsTab state={state} onChange={setState} />}
         {tab === 'shop' && <ShopTab state={state} onChange={setState} />}
-        {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onBoard={() => setView({ kind: 'board' })} />}
-        {tab === 'expeditions' && <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={(interlude) => setView({ kind: 'challenge', interlude, again: false })} />}
+        {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onBoard={() => setView({ kind: 'board' })} onVenture={() => setView({ kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
         {TABS.filter((t) => (t.id !== 'items' || ownsItem(state)) && (t.id !== 'shop' || shopOpen(state))).map((t) => (
@@ -739,7 +747,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
 
 const xpOrder = (e: RosterEntry) => e.xp;
 
-function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; onExit: () => void; onShrine: () => void; onBoard: () => void }) {
+function CampTab({ state, onExit, onShrine, onBoard, onVenture }: { state: CampaignState; onExit: () => void; onShrine: () => void; onBoard: () => void; onVenture: () => void }) {
   const shrine = Object.keys(state.sigils).length > 0 || Object.keys(state.forms).length > 0;
   const board = Object.keys(state.met).length > 0 || state.hires > 0;
   const [options, setOptions] = useState(false);
@@ -757,12 +765,19 @@ function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; o
       <EssenceRow essence={state.essence} />
       {options && <CampOptions onClose={() => setOptions(false)} onExit={onExit} />}
       <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
-      {(shrine || board) && (
-        <div className="cmp-camp-doors">
-          {board && <CampDoor className="cmp-coach-board" icon="board" label="Recruits" onClick={onBoard} />}
-          {shrine && <CampDoor className="cmp-door-shrine" icon="shrine" label="Shrine" onClick={onShrine} />}
-        </div>
-      )}
+      <div className="cmp-camp-foot">
+        {(shrine || board) && (
+          <div className="cmp-camp-doors">
+            {board && <CampDoor className="cmp-coach-board" icon="board" label="Recruits" onClick={onBoard} />}
+            {shrine && <CampDoor className="cmp-door-shrine" icon="shrine" label="Shrine" onClick={onShrine} />}
+          </div>
+        )}
+        {(state.hires > 0 || !isGuided(state)) && (
+          <PlateButton className="cmp-venture" onClick={onVenture}>
+            Venture forth!
+          </PlateButton>
+        )}
+      </div>
     </div>
   );
 }
@@ -834,7 +849,7 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
     INTERLUDES.filter((i) => (place < state.order.length ? i.place === place : i.place >= place)).map((i) => <ChallengeCard key={i.id} state={state} interlude={i} onChallenge={() => onChallenge(i)} />);
   return (
     <div className="cmp-tab-page">
-      <h2 className="cmp-title">Expeditions</h2>
+      <h2 className="cmp-title">The Inkmaster's Book</h2>
       {state.order.map((id, place) => [...interludesAt(place), dungeonCard(id, place)])}
       {interludesAt(state.order.length)}
     </div>
@@ -850,7 +865,10 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
           return (
             <div key={id} className="cmp-dungeon-card is-locked" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
               <div className="cmp-dungeon-head">
-                <span className="cmp-name">{location.name}</span>
+                <span className="cmp-name">
+                  <span className="cmp-chapter">Chapter {place + 2}</span>
+                  {location.name}
+                </span>
               </div>
               <span className="cmp-dungeon-lock">{lock}</span>
             </div>
@@ -859,7 +877,10 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
         return (
           <div key={id} className="cmp-dungeon-card" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
             <div className="cmp-dungeon-head">
-              <span className="cmp-name">{location.name}</span>
+              <span className="cmp-name">
+                <span className="cmp-chapter">Chapter {place + 2}</span>
+                {location.name}
+              </span>
               <span className="cmp-row-meta">
                 {(location.spawnTypes ?? []).map((t) => (
                   <TypeBadge key={t} type={t} iconOnly />

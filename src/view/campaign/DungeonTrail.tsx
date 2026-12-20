@@ -10,7 +10,6 @@ import { eliteAffix } from '../../run/eliteAffixes';
 import { formIdFor } from '../../run/progression';
 import {
   ELITE_REWARD,
-  boxPiles,
   floorEncounter,
   guideEntry,
   isGuided,
@@ -179,7 +178,6 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
     const type = allCombatants[id]?.types[0];
     if (type && type !== 'Ink') essence[type] = (essence[type] ?? 0) + perFoe;
   }
-  const piles = stop.kind === 'box' ? boxPiles(here, dungeon, content, index) : {};
   const coins = stop.kind === 'boss' ? rank.bossCoins : fights ? rank.coinsPerFight * reward : 0;
   const item = stop.itemId ? equipment[stop.itemId] : undefined;
   const affix = stop.affixId ? eliteAffix(stop.affixId) : undefined;
@@ -207,7 +205,7 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
         : stop.kind === 'rest'
           ? 'Everyone heals, and the coins you carry are safe.'
           : stop.kind === 'box'
-            ? 'No fight.'
+            ? 'No fight. Anything could be inside.'
             : undefined;
   const go = stop.kind === 'rest' ? 'Rest' : stop.kind === 'box' ? 'Open it' : stop.kind === 'item' ? 'Take it' : stop.kind === 'boss' ? 'Face the Guardian' : 'Fight';
 
@@ -223,10 +221,10 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
           ))}
         </div>
       )}
-      {(coins > 0 || Object.keys(essence).length > 0 || Object.keys(piles).length > 0) && (
+      {(coins > 0 || Object.keys(essence).length > 0) && (
         <div className="cmp-stop-loot">
           {coins > 0 && <Chip icon={campaignIcon('coins')} n={coins} />}
-          {Object.entries({ ...essence, ...piles }).map(([type, n]) => (
+          {Object.entries(essence).map(([type, n]) => (
             <Chip key={type} icon={essenceIcon(type)} n={n} />
           ))}
         </div>

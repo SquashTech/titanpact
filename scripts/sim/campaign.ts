@@ -144,7 +144,7 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
         continue;
       }
       if (kind === 'box') {
-        state = openBox(state, dungeon, content, stopIndex).state;
+        state = openBox(state, dungeon, stopIndex).state;
         continue;
       }
       if (kind === 'item') {

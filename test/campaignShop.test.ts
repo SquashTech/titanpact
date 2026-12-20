@@ -12,23 +12,54 @@ import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
 import { buildContentIndex } from '../src/run/save';
-import { createCampaign, ERASER_DUNGEON_INDEX, ERASER_PRICE, ERASER_RANK } from '../src/run/campaign';
-import { buyEraser, buyItem, buyLook, ITEM_PRICE, LOOK_PRICE, shopItems, shopOpen, wearLook } from '../src/run/campaignShop';
+import { createCampaign, ERASER_DUNGEON_INDEX, ERASER_PRICE, ERASER_RANK, restock, SHOP_STOCK_SIZE } from '../src/run/campaign';
+import { BOX_PRICE, buyBox, buyEraser, buyItem, buyLook, ITEM_PRICE, LOOK_PRICE, REROLL_PRICE, REROLL_STEP, rerollPrice, rerollShop, shopItems, shopOpen, shopStock, wearLook } from '../src/run/campaignShop';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 
 const content = { heroes, moves, progression: progressionTable };
 
-test('shop: closed until a dungeon is cleared, then it sells that dungeon\'s items for coins', () => {
+test('shop: closed until a dungeon is cleared, then a shelf of that dungeon\'s items for coins', () => {
   const base = { ...createCampaign(content, 'cinderKnight', 5), coins: 1000 };
   assert.ok(!shopOpen(base));
-  const cleared = { ...base, cleared: { [base.order[0]]: 1 } };
-  const stock = shopItems(cleared);
-  assert.ok(shopOpen(cleared) && stock.length > 0);
+  const cleared = restock({ ...base, cleared: { [base.order[0]]: 1 } });
+  const stock = shopStock(cleared);
+  assert.ok(shopOpen(cleared) && stock.length > 0 && stock.length <= SHOP_STOCK_SIZE);
+  assert.ok(stock.every((id) => shopItems(cleared).includes(id)));
   const bought = buyItem(cleared, stock[0]);
   assert.strictEqual(bought.coins, 1000 - ITEM_PRICE);
   assert.deepStrictEqual(bought.items, [stock[0]]);
-  assert.ok(!shopItems(bought).includes(stock[0]), 'an owned item leaves the shelf');
+  assert.ok(!shopStock(bought).includes(stock[0]), 'a bought item leaves the shelf');
+  assert.strictEqual(shopStock(bought).length, stock.length - 1, 'its gap stays until the next roll');
   assert.strictEqual(buyItem({ ...cleared, coins: ITEM_PRICE - 1 }, stock[0]).items.length, 0, 'short of coins buys nothing');
+});
+
+test('shop: a reroll costs more each time until the party comes home, and draws a new shelf', () => {
+  const base = { ...createCampaign(content, 'cinderKnight', 5), coins: 1000 };
+  const open = restock({ ...base, cleared: { [base.order[0]]: 2, [base.order[1]]: 2 } });
+  assert.strictEqual(rerollPrice(open), REROLL_PRICE);
+  const once = rerollShop(open);
+  assert.strictEqual(once.coins, 1000 - REROLL_PRICE);
+  assert.strictEqual(rerollPrice(once), REROLL_PRICE + REROLL_STEP);
+  assert.notStrictEqual(once.shop.rotation, open.shop.rotation);
+  assert.strictEqual(rerollPrice(restock(once)), REROLL_PRICE, 'coming home resets the price');
+  const broke = { ...open, coins: 0 };
+  assert.strictEqual(rerollShop(broke), broke, 'short of coins rerolls nothing');
+});
+
+test('shop: an Essence Box is always for sale once it opens, and banks a random draw', () => {
+  const base = { ...createCampaign(content, 'cinderKnight', 5), coins: 1000 };
+  assert.strictEqual(buyBox(base).state, base, 'no box before the Shop opens');
+  let state = restock({ ...base, cleared: { [base.order[0]]: 1 } });
+  const draws = new Set<string>();
+  for (let i = 0; i < 6; i++) {
+    const { state: next, essence } = buyBox(state);
+    assert.strictEqual(next.coins, state.coins - BOX_PRICE);
+    assert.ok(Object.keys(essence).length > 0);
+    for (const [t, n] of Object.entries(essence)) assert.strictEqual(next.essence[t], (state.essence[t] ?? 0) + n);
+    draws.add(JSON.stringify(essence));
+    state = next;
+  }
+  assert.ok(draws.size > 1, 'boxes draw differently');
 });
 
 test('shop: erasers are sold once they turn up', () => {

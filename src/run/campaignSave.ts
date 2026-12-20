@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { FIRST_ITEM_ID, INTERLUDES, spineStops, type CampaignState, type Expedition, type Stop, type StopKind } from './campaign';
+import { FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { looks } from '../data/looks';
@@ -39,7 +39,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   }
   // Absent on a file written before the starter chose the first dungeon: the Forest first.
   const order = decodeOrder(value.order, dungeonIds);
-  return {
+  const state: CampaignState = {
     version: 1,
     roster,
     party: value.party as string[],
@@ -67,7 +67,16 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     items: decodeItems(value.items, roster, cleared, index),
     // Absent on a file written before looks: none owned, none worn.
     ...decodeLooks(value.looks, value.wearing, index),
+    shop: decodeShop(value.shop, index),
   };
+  // Absent on a file written before the rotating shelf: its first shelf is rolled now.
+  return value.shop === undefined ? restock(state) : state;
+}
+
+function decodeShop(value: unknown, index: SaveContentIndex): ShopShelf {
+  if (value === undefined) return { stock: [], rotation: 0, rerolls: 0, boxes: 0 };
+  if (!isObject(value) || !isStringArray(value.stock) || !isInt(value.rotation, 0) || !isInt(value.rerolls, 0) || !isInt(value.boxes, 0)) reject('shop is not a shelf');
+  return { stock: (value.stock as string[]).filter((id) => index.equipmentIds.has(id)), rotation: value.rotation as number, rerolls: value.rerolls as number, boxes: value.boxes as number };
 }
 
 function decodeLooks(owned: unknown, wearing: unknown, index: SaveContentIndex): Pick<CampaignState, 'looks' | 'wearing'> {

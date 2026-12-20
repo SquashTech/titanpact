@@ -47,7 +47,7 @@ function useFitStep(overlayRef: RefObject<HTMLDivElement | null>, deps: readonly
 }
 
 interface Props {
-  run: RunState;
+  run: Pick<RunState, 'relics'>;
   entry: RosterEntry;
   moveId: string;
   /** Line above the card — what bought this offer. */
