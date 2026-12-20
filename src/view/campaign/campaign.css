@@ -356,17 +356,23 @@
   align-items: center;
 }
 
-.cmp-chip-button {
-  padding: 5px 14px;
+.cmp-menu-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: 3px solid #233041;
   border-radius: 999px;
   background: #fffdf6;
   box-shadow: 0 3px 0 #233041;
-  font-weight: 800;
-  font-size: 14px;
   color: #233041;
 }
-.cmp-chip-button:active {
+.cmp-menu-button svg {
+  width: 22px;
+  height: 22px;
+}
+.cmp-menu-button:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #233041;
 }

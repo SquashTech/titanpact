@@ -67,6 +67,9 @@ import { Coach, CoachLine, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
 import { GuideHand } from '../story/GuideHand';
+import { HubGlyph } from '../shared/nodeIcons';
+import { AudioSettings } from '../shared/AudioSettings';
+import { OfflineStatus } from '../shared/OfflineStatus';
 import { guidedFirstFloor, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
 import { APPRENTICE_NAME, apprenticeId, apprentices } from '../../data/apprentice';
 import './campaign.css';
@@ -174,7 +177,6 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           setState(createCampaign(content, heroId));
           setView({ kind: 'tutorial', again: false });
         }}
-        onExit={onExit}
       />
     );
 
@@ -438,7 +440,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
 /** Quill wears one look in every element, so any body draws him before a starter exists. */
 const QUILL_PORTRAIT = apprenticeId('Fire');
 
-function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onExit: () => void }) {
+function StarterPick({ onPick }: { onPick: (heroId: string) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   return (
     <div className="cmp-screen cmp-starter">
@@ -459,9 +461,6 @@ function StarterPick({ onPick, onExit }: { onPick: (heroId: string) => void; onE
         <PlateButton className="cmp-coach-go" disabled={!picked} onClick={() => picked && onPick(picked)}>
           {picked ? `Begin with ${rosterHeroes[picked].name}` : 'Begin'}
         </PlateButton>
-        <button className="cmp-quiet-button" onClick={onExit}>
-          Back
-        </button>
       </div>
       <CoachLine heroId={QUILL_PORTRAIT} line={picked ? QUILL_ON_STARTER[picked] ?? QUILL_STARTER_ASK : QUILL_STARTER_ASK} />
       {picked && <GuideHand selector={GO} raised />}
@@ -644,11 +643,12 @@ const xpOrder = (e: RosterEntry) => e.xp;
 function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; onExit: () => void; onShrine: () => void; onBoard: () => void }) {
   const shrine = Object.keys(state.sigils).length > 0 || Object.keys(state.forms).length > 0;
   const board = Object.keys(state.met).length > 0 || state.hires > 0;
+  const [options, setOptions] = useState(false);
   return (
     <div className="cmp-tab-page cmp-camp">
       <div className="cmp-camp-top">
-        <button className="cmp-chip-button" onClick={onExit}>
-          Title
+        <button className="cmp-menu-button" aria-label="Options" onClick={() => setOptions(true)}>
+          <HubGlyph name="menu" />
         </button>
         <div className="cmp-coins">
           <img src={campaignIcon('coins')} alt="" draggable={false} />
@@ -656,6 +656,7 @@ function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; o
         </div>
       </div>
       <EssenceRow essence={state.essence} />
+      {options && <CampOptions onClose={() => setOptions(false)} onExit={onExit} />}
       <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
       {(shrine || board) && (
         <div className="cmp-camp-doors">
@@ -663,6 +664,35 @@ function CampTab({ state, onExit, onShrine, onBoard }: { state: CampaignState; o
           {shrine && <CampDoor className="cmp-door-shrine" icon="shrine" label="Shrine" onClick={onShrine} />}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Sound and the connection; in a dev build, a way out to the old title and its Dev menu. */
+function CampOptions({ onClose, onExit }: { onClose: () => void; onExit: () => void }) {
+  return (
+    <div className="log-overlay" onClick={onClose}>
+      <div className="log-panel options-panel is-gilt-sheet" onClick={(e) => e.stopPropagation()}>
+        <h3 className="gilt-dialog-title">Options</h3>
+        <div className="options-list">
+          <AudioSettings />
+          <OfflineStatus />
+          {import.meta.env.DEV && (
+            <button className="options-item" onClick={onExit}>
+              <span className="options-item-glyph" aria-hidden="true">
+                ⚙
+              </span>
+              Dev title
+            </button>
+          )}
+          <button className="options-item" onClick={onClose}>
+            <span className="options-item-glyph" aria-hidden="true">
+              ▶
+            </span>
+            Back
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
