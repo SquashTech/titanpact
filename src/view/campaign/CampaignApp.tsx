@@ -64,7 +64,7 @@ import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { Shrine } from './Shrine';
-import { ItemCard, ItemSlot } from './ItemSlot';
+import { HeldMark, ItemCard, ItemSlot } from './ItemSlot';
 import { DungeonTrail } from './DungeonTrail';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
@@ -654,6 +654,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
             <span key={id} className="cmp-card-slot" data-roster={id} onClick={(e) => e.stopPropagation()}>
               <HeroCard entry={byId(id)} onTap={() => (using ? seat(i) : setMenu(menu === id ? null : id))} />
               <PourGlint state={state} entry={byId(id)} />
+              <HeldMark state={state} entry={byId(id)} />
               {menuFor(id, true)}
             </span>
           );
@@ -680,6 +681,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
                 <span key={e.rosterId} className="cmp-card-slot" data-roster={e.rosterId} onClick={(ev) => ev.stopPropagation()}>
                   <HeroCard entry={e} onTap={() => setMenu(menu === e.rosterId ? null : e.rosterId)} />
                   <PourGlint state={state} entry={e} />
+                  <HeldMark state={state} entry={e} />
                   {menuFor(e.rosterId, false)}
                 </span>
               ))}

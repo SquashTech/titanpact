@@ -3,6 +3,10 @@ import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
 import { rosterHeroes } from '../../data/content';
 import { holdItem, type CampaignState } from '../../run/campaign';
+import type { RosterEntry } from '../../run/state';
+import { TYPES } from '../../data/typechart';
+import { PlateButton } from '../shared/PlateButton';
+import { essenceIcon } from './campaignIcons';
 import { formIdFor } from '../../run/progression';
 import type { EquipmentDefinition } from '../../run/equipment';
 import { playSfx } from '../../audio/sfx';
@@ -13,17 +17,42 @@ import { ActiveItemFace } from '../shared/ActiveItemFace';
 import { LocketFace } from '../shared/ItemTriggerBadge';
 import { getTypeColor } from '../combat/typeColors';
 
-/** A hero's one item slot: tapped, it lists the stash to give from, and takes off what is held. */
+const elementOf = (item: EquipmentDefinition): string => item.requiresType ?? 'Basic';
+const bandOf = (item: EquipmentDefinition) => ({ '--item-band': getTypeColor(item.requiresType ?? 'Light') }) as CSSProperties;
+
+/** The item a hero holds, as a medallion on its card's corner; an empty ring while the stash has one to give. */
+export function HeldMark({ state, entry }: { state: CampaignState; entry: RosterEntry }) {
+  const item = entry.equipment[0] ? equipment[entry.equipment[0]] : undefined;
+  if (!item) return state.items.length > 0 ? <span className="cmp-held-mark is-empty" /> : null;
+  return (
+    <span className="cmp-held-mark" style={bandOf(item)}>
+      <EquipmentIcon item={item} />
+    </span>
+  );
+}
+
+/** A hero's one item slot: tapped, the stash as a grid by element; a tapped item rises as its card to give. */
 export function ItemSlot({ state, rosterId, onChange, withName = false }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; withName?: boolean }) {
   const entry = state.roster.find((e) => e.rosterId === rosterId)!;
   const held = entry.equipment[0] ? equipment[entry.equipment[0]] ?? null : null;
-  const [open, setOpen] = useState(false);
   const stash = [...new Set(state.items)].map((id) => equipment[id]).filter(Boolean);
+  const elements = TYPES.filter((t) => stash.some((item) => elementOf(item) === t));
+  const own = rosterHeroes[entry.heroId].types[0];
+  const [open, setOpen] = useState(false);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [filter, setFilter] = useState<string | null>(null);
+  const shown = elements.length > 1 ? filter ?? (elements.includes(own as (typeof TYPES)[number]) ? own : 'all') : 'all';
   const name = rosterHeroes[entry.heroId].name;
+  const pick = chosen ? equipment[chosen] : undefined;
+  const close = () => {
+    setOpen(false);
+    setChosen(null);
+    setFilter(null);
+  };
   const give = (itemId: string | null) => {
     playSfx('equip');
     onChange(holdItem(state, rosterId, itemId));
-    setOpen(false);
+    close();
   };
 
   return (
@@ -37,30 +66,58 @@ export function ItemSlot({ state, rosterId, onChange, withName = false }: { stat
           className="log-overlay cmp-item-picker-veil"
           onClick={(e) => {
             e.stopPropagation();
-            setOpen(false);
+            close();
           }}
         >
           <div className="cmp-item-picker" onClick={(e) => e.stopPropagation()}>
             <div className="cmp-item-who">
               <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-item-who-face" />
               <h3 className="cmp-item-who-title">{name}'s item</h3>
-              <span className={`cmp-item-who-slot${held ? ' is-full' : ''}`}>{held && <EquipmentIcon item={held} />}</span>
+              <button className={`cmp-item-who-slot${held ? ' is-full' : ''}`} onClick={() => setChosen(null)}>
+                {held && <EquipmentIcon item={held} />}
+              </button>
             </div>
-            {held && (
-              <>
+            {elements.length > 1 && (
+              <div className="cmp-item-chips">
+                <button className={`cmp-item-chip is-all${shown === 'all' ? ' is-on' : ''}`} onClick={() => setFilter('all')}>
+                  All
+                </button>
+                {elements.map((t) => (
+                  <button key={t} className={`cmp-item-chip${shown === t ? ' is-on' : ''}`} aria-label={t} onClick={() => setFilter(t)}>
+                    <img src={essenceIcon(t)} alt="" draggable={false} />
+                  </button>
+                ))}
+              </div>
+            )}
+            {stash.length > 0 && (
+              <div className="cmp-item-grid">
+                {stash
+                  .filter((item) => shown === 'all' || elementOf(item) === shown)
+                  .map((item) => (
+                    <button key={item.id} className={`cmp-item-tile${chosen === item.id ? ' is-on' : ''}`} data-item={item.id} style={bandOf(item)} aria-label={item.name} onClick={() => setChosen(chosen === item.id ? null : item.id)}>
+                      <EquipmentIcon item={item} />
+                    </button>
+                  ))}
+              </div>
+            )}
+            {pick ? (
+              <div className="cmp-item-chosen" key={pick.id}>
+                <ItemCard item={pick} />
+                <PlateButton className="cmp-item-give" onClick={() => give(pick.id)}>
+                  Give to {name}
+                </PlateButton>
+              </div>
+            ) : held ? (
+              <div className="cmp-item-chosen">
                 <ItemCard item={held} />
                 <button className="cmp-quiet-button cmp-item-off" onClick={() => give(null)}>
                   Take off
                 </button>
-              </>
+              </div>
+            ) : (
+              stash.length === 0 && <p className="cmp-line">No items yet.</p>
             )}
-            {stash.map((item) => (
-              <button key={item.id} className="cmp-item-pick" data-item={item.id} onClick={() => give(item.id)}>
-                <ItemCard item={item} cta={held ? "Tap to swap" : `Tap to give to ${name}`} />
-              </button>
-            ))}
-            {!held && stash.length === 0 && <p className="cmp-line">No items yet.</p>}
-            <button className="cmp-quiet-button" onClick={() => setOpen(false)}>
+            <button className="cmp-quiet-button" onClick={close}>
               Back
             </button>
           </div>
@@ -71,10 +128,10 @@ export function ItemSlot({ state, rosterId, onChange, withName = false }: { stat
 }
 
 /** One item as a sticker card: its art on a medallion over a band in its element's colour, then its words. */
-export function ItemCard({ item, cta }: { item: EquipmentDefinition; cta?: string }) {
+export function ItemCard({ item }: { item: EquipmentDefinition }) {
   const passive = !item.active && item.grantsPassiveIds?.length ? passives[item.grantsPassiveIds[0]] : undefined;
   return (
-    <span className="cmp-item-card" style={{ '--item-band': getTypeColor(item.requiresType ?? 'Light') } as CSSProperties}>
+    <span className="cmp-item-card" style={bandOf(item)}>
       <span className="cmp-item-band" />
       <span className="cmp-item-medal">
         <EquipmentIcon item={item} />
@@ -87,7 +144,6 @@ export function ItemCard({ item, cta }: { item: EquipmentDefinition; cta?: strin
           </span>
         )}
         {item.active ? <ActiveItemFace item={item} explained /> : <LocketFace item={item} />}
-        {cta && <span className="cmp-item-cta">{cta}</span>}
       </span>
     </span>
   );

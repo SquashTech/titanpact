@@ -284,8 +284,8 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px 16px 16px;
+  gap: 11px;
+  padding: 12px 16px 12px;
   border: 4px solid var(--ink);
   border-radius: 22px;
   background: #fff8ea;
@@ -313,6 +313,7 @@
   color: var(--ink);
 }
 .cmp-item-who-slot {
+  padding: 0;
   display: grid;
   place-items: center;
   width: 46px;
@@ -331,17 +332,86 @@
 .cmp-item-who-slot {
   font-size: 24px;
 }
-.cmp-item-pick {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
+.cmp-item-chips {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
 }
-.cmp-item-pick:active {
-  transform: translateY(3px);
+.cmp-item-chip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.cmp-item-chip img {
+  width: 17px;
+  height: 17px;
+  image-rendering: pixelated;
+}
+.cmp-item-chip.is-all {
+  width: auto;
+  padding: 0 7px;
+  border-radius: 13px;
+  font: 700 13px Fredoka, system-ui, sans-serif;
+  color: var(--ink);
+}
+.cmp-item-chip.is-on {
+  background: #ffd36b;
+  box-shadow: 0 2px 0 var(--ink);
+}
+/* A long stash scrolls in place, down to two rows while a card is open, so the card stays in view. */
+.cmp-item-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  flex: 0 1 auto;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 6px 4px 8px;
+  margin: -6px -4px -8px;
+}
+.cmp-item-grid:has(> :nth-child(7)) {
+  min-height: 90px;
+}
+.cmp-item-tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--item-band) 55%, #fff3cf));
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 21px;
+}
+.cmp-item-tile:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.cmp-item-tile.is-on {
+  outline: 4px solid #ffb347;
+  outline-offset: 1px;
+}
+.cmp-item-chosen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: cmp-item-rise 0.2s ease-out both;
+}
+.cmp-item-chosen > .cmp-item-card {
+  align-self: stretch;
+}
+@keyframes cmp-item-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 .cmp-item-card {
   position: relative;
@@ -350,12 +420,6 @@
   border-radius: 18px;
   background: #fff;
   overflow: hidden;
-}
-.cmp-item-pick .cmp-item-card {
-  box-shadow: 0 5px 0 var(--ink);
-}
-.cmp-item-pick:active .cmp-item-card {
-  box-shadow: 0 2px 0 var(--ink);
 }
 .cmp-item-band {
   display: block;
@@ -415,14 +479,8 @@
 .cmp-item-text .item-kw-then {
   transform: rotate(90deg);
 }
-.cmp-item-cta {
-  font-size: 13px;
-  font-weight: 700;
-  color: #c2611c;
-}
 .cmp-item-off {
-  align-self: center;
-  margin-top: -6px;
+  margin-top: -4px;
 }
 
 /* --- The hero sheet --- */
@@ -2081,10 +2139,44 @@
   100% { opacity: 0; transform: translate(-50%, -50%); }
 }
 
+/* The item a hero holds, on its card's corner. */
+.cmp-held-mark {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--item-band) 55%, #fff3cf));
+  box-shadow: 0 2px 0 #233041;
+  font-size: 19px;
+  pointer-events: none;
+}
+.cmp-collection .cmp-held-mark {
+  top: -5px;
+  right: -5px;
+  width: 29px;
+  height: 29px;
+  font-size: 16px;
+}
+.cmp-held-mark.is-empty {
+  top: -3px;
+  right: -3px;
+  width: 22px;
+  height: 22px;
+  border: 2px dashed rgba(35, 48, 65, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+}
+
 /* A party hero with essence to pour: a quiet crystal glint on its portrait. */
 .cmp-pour-glint {
   position: absolute;
-  top: 4px;
+  top: 32px;
   right: 4px;
   width: 22px;
   height: 22px;

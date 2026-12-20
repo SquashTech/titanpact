@@ -1,0 +1,181 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Items, late game</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" />
+<style>
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  body { margin: 0; padding: 18px; background: #8fa0a8; font-family: Fredoka, system-ui, sans-serif; color: #2b2340; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .opt { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .opt > h2 { margin: 0; font-size: 18px; color: #fff; text-shadow: 0 2px 0 #2b2340; }
+  .opt > p { margin: 0; width: 340px; font-size: 13px; font-weight: 600; color: #fff; text-align: center; }
+  img { image-rendering: pixelated; }
+  .phone { position: relative; width: 340px; height: 640px; border: 4px solid #2b2340; border-radius: 26px; background: #fbefd6; overflow: hidden; display: flex; flex-direction: column; }
+  .scroll { flex: 1; overflow: hidden; padding: 14px 14px 0; }
+  .ttl { margin: 0 0 10px; text-align: center; font-size: 26px; font-weight: 700; color: #fff;
+    text-shadow: -2px 0 #2b2340, 2px 0 #2b2340, 0 -2px #2b2340, 0 2px #2b2340, 0 4px 0 #2b2340; }
+  .sub { margin: 14px 0 8px; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .sub img { width: 22px; height: 22px; }
+
+  /* tab bar */
+  .tabs { display: flex; justify-content: space-around; padding: 6px 6px 8px; background: #6b4a2f; border-top: 4px solid #2b2340; }
+  .tab { display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 700; color: #f6e6c6; width: 70px; }
+  .tab img { width: 34px; height: 34px; }
+  .tab.on { color: #fff; transform: translateY(-6px); }
+  .tab.on img { filter: drop-shadow(0 3px 0 #2b2340); }
+  .tab .glyph { width: 34px; height: 34px; display: grid; place-items: center; }
+
+  /* hero cards */
+  .deck { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 10px 8px; }
+  .deck.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .four .plate { font-size: 0; justify-content: center; } .four .plate.empty { font-size: 0; }
+  .card { position: relative; aspect-ratio: 3/4; border: 3px solid #2b2340; border-radius: 12px; box-shadow: 0 4px 0 #2b2340;
+    background: linear-gradient(color-mix(in srgb, var(--el) 35%, #fff), color-mix(in srgb, var(--el) 70%, #fff)); }
+  .card > .face { position: absolute; inset: 8% 6% 22%; width: 88%; height: 70%; object-fit: contain; }
+  .card .lv { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #2b2340, 1px 0 #2b2340, -1px 0 #2b2340, 0 -1px #2b2340; }
+  .card .el { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; }
+
+  /* A: medallion on the card's corner */
+  .medal { position: absolute; right: -7px; top: -7px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #2b2340;
+    background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--it) 55%, #fff3cf)); display: grid; place-items: center; box-shadow: 0 2px 0 #2b2340; }
+  .medal img { width: 24px; height: 24px; }
+  .medal.empty { border: 2px dashed rgba(43,35,64,0.35); background: rgba(255,255,255,0.4); box-shadow: none; width: 26px; height: 26px; right: -4px; top: -4px; }
+  .four .medal { width: 28px; height: 28px; } .four .medal img { width: 19px; height: 19px; }
+
+  /* B: plate under the card */
+  .plate { margin-top: 6px; display: flex; align-items: center; gap: 3px; height: 26px; padding: 0 5px 0 2px; border: 2px solid #2b2340; border-radius: 9px;
+    background: color-mix(in srgb, var(--it) 22%, #fff); font-size: 11px; font-weight: 700; line-height: 1; overflow: hidden; white-space: nowrap; }
+  .plate img { width: 20px; height: 20px; flex: none; }
+  .plate.empty { border: 2px dashed rgba(43,35,64,0.3); background: transparent; color: rgba(43,35,64,0.45); justify-content: center; }
+
+  /* item tiles */
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 1; border-radius: 50%; border: 3px solid #2b2340; box-shadow: 0 3px 0 #2b2340;
+    background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--it) 60%, #fff3cf)); display: grid; place-items: center; }
+  .tile > img { width: 70%; height: 70%; }
+  .tile .holder { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #2b2340; background: #fff; overflow: hidden; }
+  .tile .holder img { width: 140%; height: 140%; margin: -20% 0 0 -20%; }
+  .tile.on { outline: 4px solid #ffb347; outline-offset: 2px; }
+  .tile.dim { opacity: 0.45; }
+
+  .chips { display: flex; gap: 4px; flex-wrap: nowrap; margin-bottom: 10px; flex-wrap: wrap; }
+  .chip { width: 27px; height: 27px; border-radius: 50%; border: 2px solid #2b2340; background: #fff; display: grid; place-items: center; }
+  .chip img { width: 18px; height: 18px; }
+  .chip.on { background: #ffd36b; box-shadow: 0 2px 0 #2b2340; }
+  .chip.all { width: auto; padding: 0 10px; border-radius: 15px; font-size: 13px; font-weight: 700; }
+
+  /* the sticker card, small */
+  .sheet { position: absolute; left: 10px; right: 10px; bottom: 10px; border: 4px solid #2b2340; border-radius: 20px; background: #fff8ea; box-shadow: 0 6px 0 #2b2340, 0 -20px 40px rgba(43,35,64,0.35); padding: 0 0 14px; overflow: hidden; }
+  .sheet .band { height: 40px; background: repeating-linear-gradient(-45deg, var(--it) 0 12px, color-mix(in srgb, var(--it) 80%, #000) 12px 24px); border-bottom: 3px solid #2b2340; }
+  .sheet .art { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); width: 66px; height: 66px; border: 3px solid #2b2340; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffbe6, #ffe39a); display: grid; place-items: center; box-shadow: 0 4px 0 #2b2340; }
+  .sheet .art img { width: 46px; height: 46px; }
+  .sheet .txt { padding: 34px 14px 0; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .sheet .name { font-size: 21px; font-weight: 700; }
+  .sheet .desc { font-size: 14px; font-weight: 500; color: #4a4160; line-height: 1.3; }
+  .who { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+  .who img { width: 34px; height: 34px; }
+  .gilt { font: inherit; font-weight: 700; font-size: 16px; color: #fff; padding: 8px 18px; border: 3px solid #2b2340; border-radius: 14px;
+    background: linear-gradient(#ffb347, #f07a2a); box-shadow: 0 4px 0 #2b2340; text-shadow: 0 2px 0 rgba(43,35,64,0.6); }
+  .veil { position: absolute; inset: 0; background: rgba(43,35,64,0.35); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; background: #2b2340; color: #fff; }
+
+  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .head img.f { width: 50px; height: 50px; }
+  .head h3 { margin: 0; flex: 1; font-size: 22px; }
+  .head .slot { width: 44px; height: 44px; border: 3px solid #2b2340; border-radius: 12px; background: radial-gradient(circle, #fff3c4, #f6d77b); display: grid; place-items: center; box-shadow: 0 3px 0 #2b2340; }
+  .head .slot img { width: 32px; height: 32px; }
+</style>
+
+<div class="wrap" id="wrap"></div>
+
+<script>
+const EL = { Fire: '#e8643a', Water: '#3d8fe0', Nature: '#4fae4a', Light: '#f0c53c', Shadow: '#7a5aae', Arcane: '#b45ad6', Spirit: '#6fc4bb', Steel: '#8d9aa8', Basic: '#c9a87a' };
+const ITEMS = {
+  Fire: ['emberKnife', 'flameBrand', 'ashenBrazier', 'emberheart', 'sunfireStaff', 'phoenixPlume'],
+  Water: ['harpoon', 'tideShell', 'maelstromOrb', 'rainChime', 'icicleShiv', 'rimebow', 'glacierShield'],
+  Nature: ['thornWhip', 'briarSpear', 'seedOfSpring', 'bearClaws', 'tremorTotem'],
+  Light: ['heartLocket', 'sunblade', 'dawnbell', 'haloOfJudgement', 'radiantAegis'],
+  Shadow: ['nightKnife', 'shadowCloak', 'duskreaverScythe', 'voidOrb', 'moonLocket', 'graveBell'],
+  Arcane: ['runeWand', 'manaPrism', 'mesmerRing', 'focusCrystal', 'astralStaff'],
+  Spirit: ['spiritLantern', 'ghostRobe', 'undyingEmber'],
+  Steel: ['ironSword', 'teslaCoil', 'magnetCore', 'drillLance', 'guardianPlate'],
+};
+const NAMES = { heartLocket: 'Heart Locket', tremorTotem: 'Tremor Totem', rainChime: 'Rain Chime', mesmerRing: 'Mesmer Ring', teslaCoil: 'Tesla Coil', nightKnife: 'Night Knife', thornWhip: 'Thornwhip', spiritLantern: 'Spirit Lantern' };
+const elOf = (id) => Object.keys(ITEMS).find((k) => ITEMS[k].includes(id));
+const H = (f) => `../../heroes/${f}.png`;
+const I = (id) => `../../equipment/${id}.png`;
+const E = (t) => `../../campaign/icons/essence/${t}.png`;
+
+const PARTY = [
+  { face: 'cinder', el: 'Fire', lv: 47, item: 'heartLocket' },
+  { face: 'starters/Tempest', el: 'Water', lv: 45, item: 'rainChime' },
+  { face: 'starters/Crag', el: 'Nature', lv: 44, item: 'tremorTotem' },
+  { face: 'starters/cortex', el: 'Arcane', lv: 41, item: 'mesmerRing' },
+  { face: 'coil', el: 'Steel', lv: 40, item: 'teslaCoil' },
+  { face: 'zenith', el: 'Light', lv: 38, item: null },
+];
+const BENCH = [
+  { face: 'dread', el: 'Shadow', lv: 36, item: 'nightKnife' },
+  { face: 'aegis', el: 'Light', lv: 33, item: null },
+  { face: 'pixie', el: 'Nature', lv: 30, item: null },
+  { face: 'marrow', el: 'Spirit', lv: 29, item: 'spiritLantern' },
+];
+const HOLDER = Object.fromEntries([...PARTY, ...BENCH].filter((h) => h.item).map((h) => [h.item, h.face]));
+
+const tabs = (on, four) => `<div class="tabs">
+  <span class="tab${on === 'camp' ? ' on' : ''}"><img src="../../campaign/icons/tabs/camp.png">Camp</span>
+  <span class="tab${on === 'party' ? ' on' : ''}"><img src="../../campaign/icons/tabs/party.png">Party</span>
+  ${four ? `<span class="tab${on === 'items' ? ' on' : ''}"><span class="glyph"><img src="${I('ring')}" style="width:30px;height:30px"></span>Items</span>` : ''}
+  <span class="tab${on === 'exp' ? ' on' : ''}"><img src="../../campaign/icons/tabs/expeditions.png">Expeditions</span>
+</div>`;
+
+const card = (h, style) => `<div><div class="card" style="--el:${EL[h.el]}">
+  <img class="el" src="${E(h.el)}"><img class="face" src="${H(h.face)}"><span class="lv">Lv ${h.lv}</span>
+  ${style === 'A' ? (h.item ? `<span class="medal" style="--it:${EL[elOf(h.item)]}"><img src="${I(h.item)}"></span>` : `<span class="medal empty"></span>`) : ''}
+</div>${style === 'B' ? (h.item ? `<div class="plate" style="--it:${EL[elOf(h.item)]}"><img src="${I(h.item)}">${NAMES[h.item]}</div>` : `<div class="plate empty">No item</div>`) : ''}</div>`;
+
+const party = (style) => `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Party</h2>
+  <div class="deck">${PARTY.map((h) => card(h, style)).join('')}</div>
+  <div class="sub">Collection</div>
+  <div class="deck four">${BENCH.map((h) => card(h, style)).join('')}</div>
+</div>${tabs('party', false)}</div>`;
+
+const tile = (id, opts = {}) => `<span class="tile${opts.on ? ' on' : ''}${opts.dim ? ' dim' : ''}" style="--it:${EL[elOf(id)]}"><img src="${I(id)}">${HOLDER[id] && !opts.noHolder ? `<span class="holder"><img src="${H(HOLDER[id])}"></span>` : ''}</span>`;
+
+const itemsTab = `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Items</h2>
+  <div class="chips"><span class="chip all on">All</span>${Object.keys(ITEMS).map((t) => `<span class="chip"><img src="${E(t)}"></span>`).join('')}</div>
+  ${['Fire', 'Water', 'Nature', 'Light', 'Shadow'].map((t) => `<div class="sub"><img src="${E(t)}">${t}</div><div class="grid">${ITEMS[t].map((id) => tile(id)).join('')}</div>`).join('')}
+</div>${tabs('items', true)}</div>`;
+
+const itemsOpen = `<div class="phone"><div class="scroll">
+  <h2 class="ttl">Items</h2>
+  <div class="chips"><span class="chip all on">All</span>${Object.keys(ITEMS).map((t) => `<span class="chip"><img src="${E(t)}"></span>`).join('')}</div>
+  ${['Fire', 'Water', 'Nature', 'Light'].map((t) => `<div class="sub"><img src="${E(t)}">${t}</div><div class="grid">${ITEMS[t].map((id) => tile(id, { on: id === 'thornWhip' })).join('')}</div>`).join('')}
+</div>${tabs('items', true)}
+<div class="veil"></div>
+<div class="sheet" style="--it:${EL.Nature}"><div class="band"></div><span class="art"><img src="${I('thornWhip')}"></span>
+  <div class="txt"><span class="name">Thornwhip</span><span class="pill">Poison ↓ Thornlash</span>
+  <span class="desc">Fires on its own once the hero inflicts Poison once.</span>
+  <button class="gilt">Give to…</button></div></div></div>`;
+
+const picker = `<div class="phone"><div class="scroll">
+  <div class="head"><img class="f" src="${H('zenith')}"><h3>Zenith's item</h3><span class="slot" style="background:transparent;border-style:dashed;border-color:#b7a98a;box-shadow:none"></span></div>
+  <div class="chips"><span class="chip all">All</span>${Object.keys(ITEMS).map((t) => `<span class="chip${t === 'Light' ? ' on' : ''}"><img src="${E(t)}"></span>`).join('')}</div>
+  <div class="grid">${[...ITEMS.Light, ...ITEMS.Fire, ...ITEMS.Water, ...ITEMS.Arcane].map((id) => tile(id, { on: id === 'sunblade', dim: !!HOLDER[id] && false })).join('')}</div>
+</div>
+<div class="sheet" style="--it:${EL.Light}"><div class="band"></div><span class="art"><img src="${I('sunblade')}"></span>
+  <div class="txt"><span class="name">Sunblade</span><span class="pill">Light hit ↓ Sunslash</span>
+  <span class="desc">Fires on its own once the hero lands a Light hit twice.</span>
+  <button class="gilt">Give to Zenith</button></div></div></div>`;
+
+const OPTS = [
+  ['1A · Party, a medallion on the card', 'Each card wears its item as a small medallion on the corner, and an empty ring when it holds none. Quiet, and it reads at a glance across all ten.', party('A')],
+  ['1B · Party, a plate under the card', 'The item\'s art and name on a plate under each card. Easier to read, but it adds a row of words to every hero.', party('B')],
+  ['2 · An Items tab', 'A fourth tab: every owned item as a medallion, grouped by element and filtered by the chips. A hero\'s face on the corner says who holds it.', itemsTab],
+  ['2 · Tap an item', 'Tap one and its sticker card rises from the bottom. "Give to…" goes on to pick a hero.', itemsOpen],
+  ['3 · The picker, late game', 'The slot\'s picker swaps the long card list for the same grid, opening on the hero\'s own element. The card rises from below and the button gives it.', picker],
+];
+document.getElementById('wrap').innerHTML = OPTS.map(([h, p, body]) => `<div class="opt"><h2>${h}</h2>${body}<p>${p}</p></div>`).join('');
+</script>

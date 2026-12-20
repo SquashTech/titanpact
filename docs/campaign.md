@@ -722,6 +722,13 @@ The slot opens one card an item: its art on a medallion over a band in its eleme
 pills, one tap to give. An item's copy says "20% HP", never "a fifth of its max HP"; the locket pills
 read "Below 50% HP".
 
+**Built for a long stash** (2026-12-20, per user direction; the mock is `art/concepts/item-late/`). A
+held item sits as a medallion on its hero's Party card, and an empty ring marks a hero with nothing while
+the stash has something to give. The picker is a grid of medallions with element chips, opening on the
+hero's own element; a tapped one rises as its card with *Give to …*. An Items tab was mocked and held
+back: the picker is raised at the decision, a tab is a screen to remember. Still open: whether an item
+another hero holds can be taken from them (the stash only, for now).
+
 **One item a hero**, Pokémon's held item: six decisions at the base, all readable. **A second slot
 is a candidate payoff for mastery**, which lost its trigger with copies (§9).
 
