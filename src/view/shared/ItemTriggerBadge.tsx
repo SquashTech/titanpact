@@ -86,7 +86,7 @@ export function ItemTriggerLine({ trigger, children }: { trigger: ItemTrigger; c
   );
 }
 
-const share = (value: number) => (value === 0.5 ? '½' : value === 0.25 ? '¼' : `${Math.round(value * 100)}%`);
+const share = (value: number) => `${Math.round(value * 100)}%`;
 
 /** A locket's passive read as a keyword line, when its trigger and payoff are the shapes a locket uses. */
 function locketParts(passive: PassiveDefinition): { badge: Badge; gain: string; gainTint: string; once: boolean } | null {
@@ -111,8 +111,6 @@ function locketParts(passive: PassiveDefinition): { badge: Badge; gain: string; 
   return { badge, ...gain, once: Boolean(r.oncePerFight) };
 }
 
-const SHARE_WORDS: Record<number, string> = { 0.5: 'half', 0.25: 'a quarter of' };
-const shareWords = (value: number) => SHARE_WORDS[value] ?? `${Math.round(value * 100)}% of`;
 const WHEN: Partial<Record<string, string>> = { SwitchedIn: 'takes the field', RoundEnded: 'ends a round' };
 
 /** A locket's rule in full, read off its passive: when it waits for, and what it gives. */
@@ -121,9 +119,9 @@ function locketExplain(passive: PassiveDefinition): string {
   const parts = locketParts(passive)!;
   const once = r.oncePerFight ? 'Once a fight, w' : 'W';
   const pct = parts.gain.match(/\d+/)?.[0] ?? '';
-  if (r.condition.crossesHpBelow !== undefined) return `${once}hen this hero falls under ${shareWords(r.condition.crossesHpBelow)} its HP, it heals ${pct}% of its max HP.`;
+  if (r.condition.crossesHpBelow !== undefined) return `${once}hen this hero falls under ${share(r.condition.crossesHpBelow)} HP, it heals ${pct}% HP.`;
   const when = [r, passive.alsoReactive].flatMap((x) => (x && WHEN[x.hook] ? [WHEN[x.hook]] : [])).join(' or ') || 'acts';
-  return `${once}hen this hero ${when} with under ${shareWords(r.condition.ownerManaBelow ?? 0)} its Mana, it regains ${pct}% of it.`;
+  return `${once}hen this hero ${when} with under ${share(r.condition.ownerManaBelow ?? 0)} Mana, it regains ${pct}% Mana.`;
 }
 
 /** The one passive an item grants, if it reads as a locket line. */

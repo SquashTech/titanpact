@@ -15,7 +15,7 @@ export const mindPathPassives: Record<string, PassiveDefinition> = {
   gorge: {
     id: 'gorge',
     name: 'Gorge',
-    description: 'Heals half its max HP.',
+    description: 'Heals 50% HP.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', finishingBlow: true },

@@ -210,7 +210,7 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
   rally: {
     id: 'rally',
     name: 'Rally',
-    description: 'Once a fight, when this hero falls under half HP, it heals a fifth of its max HP.',
+    description: 'Once a fight, when this hero falls under 50% HP, it heals 20% HP.',
     reactive: {
       oncePerFight: true,
       hook: 'HpChanged',
@@ -221,7 +221,7 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
   moonrise: {
     id: 'moonrise',
     name: 'Moonrise',
-    description: 'With under a quarter of its Mana, it regains 40% of it. {also} Here too — once a fight in all.',
+    description: 'Under 25% Mana, it regains 40% Mana. {also} Here too — once a fight in all.',
     reactive: {
       oncePerFight: true,
       hook: 'SwitchedIn',
@@ -245,7 +245,7 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
   trophy: {
     id: 'trophy',
     name: 'Trophy',
-    description: 'Heals a fifth of its max HP.',
+    description: 'Heals 20% HP.',
     reactive: { hook: 'DamageDealt', condition: { relativeTo: 'self', subjectRole: 'source', finishingBlow: true }, effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.2 } } },
   },
   emberTouch: {
@@ -263,7 +263,7 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
   bedroll: {
     id: 'bedroll',
     name: 'Bedroll',
-    description: 'Heals a fifth of its max HP.',
+    description: 'Heals 20% HP.',
     reactive: { hook: 'Rested', condition: { relativeTo: 'self' }, effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.2 } } },
   },
   sentryHorn: {
@@ -275,7 +275,7 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
   fieldDressing: {
     id: 'fieldDressing',
     name: 'Field Dressing',
-    description: 'Heals a fifth of its max HP.',
+    description: 'Heals 20% HP.',
     reactive: { hook: 'SwitchedOut', condition: { relativeTo: 'self' }, effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.2 } } },
   },
   mirrorShard: {
@@ -304,7 +304,7 @@ const equipmentPassives: Record<string, PassiveDefinition> = {
   phoenixFeather: {
     id: 'phoenixFeather',
     name: 'Phoenix Feather',
-    description: 'Once a fight, when this hero falls under a quarter of its HP, it heals half its max HP.',
+    description: 'Once a fight, when this hero falls under 25% HP, it heals 50% HP.',
     reactive: { oncePerFight: true, hook: 'HpChanged', condition: { relativeTo: 'self', crossesHpBelow: 0.25 }, effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.5 } } },
   },
   lastLight: {
@@ -1384,7 +1384,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
   feast: {
     id: 'feast',
     name: 'Feast',
-    description: 'Heals a third of its max HP.',
+    description: 'Heals 33% HP.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', finishingBlow: true },
@@ -1601,7 +1601,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
   lycanthrope: {
     id: 'lycanthrope',
     name: 'Lycanthrope',
-    description: 'Heals a fifth of its max HP.',
+    description: 'Heals 20% HP.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source', finishingBlow: true },
@@ -2493,7 +2493,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   rebirth: {
     id: 'rebirth',
     name: 'Smoulder+',
-    description: 'The first time this hero would be knocked out each fight, it stands instead and rises from the ash healed half its max HP.',
+    description: 'The first time this hero would be knocked out each fight, it stands instead and rises from the ash with 50% HP.',
     enduresOnce: true,
     reactive: {
       hook: 'Endured',
@@ -2893,7 +2893,7 @@ const eliteAffixPassives: Record<string, PassiveDefinition> = {
   eliteWarded: {
     id: 'eliteWarded',
     name: 'Warded',
-    description: 'Gains Shield, a fifth of its max HP.',
+    description: 'Gains Shield worth 20% HP.',
     reactive: {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },
