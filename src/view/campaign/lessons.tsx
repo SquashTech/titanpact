@@ -36,7 +36,7 @@ const LESSONS: readonly Lesson[] = [
       const name = nameOf(entry?.rosterId, state);
       const item = equipment[state.items[0]]?.name ?? 'it';
       return [
-        { point: '.cmp-item-pick .cmp-item-cta', allow: '.cmp-item-pick', line: `Items work on their own in a fight. Tap the ${item} to give it to ${name}.`, lineAtTop: true },
+        { point: '.cmp-item-pick .cmp-item-band', allow: '.cmp-item-pick', line: `Items work on their own in a fight. Tap the ${item} to give it to ${name}.`, lineAtTop: true },
         { point: '.cmp-sheet-item .cmp-item-slot', line: 'Each hero holds one item. You can change it here, or just before you set out. Tap the slot.', lineAtTop: true },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info` },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, line: `Open ${name}'s sheet.` },

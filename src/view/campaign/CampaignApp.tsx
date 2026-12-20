@@ -425,7 +425,6 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       <div className="cmp-screen cmp-result">
         <h2 className="cmp-title">You found {item?.name ?? 'an item'}</h2>
         {item && <ItemCard item={item} />}
-        <p className="cmp-line">Give it to a hero back at camp.</p>
         <div className="cmp-actions">
           <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
         </div>

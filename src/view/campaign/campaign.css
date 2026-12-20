@@ -399,9 +399,21 @@
   line-height: 1.3;
   color: #4a4160;
 }
-.cmp-item-text .active-item-face,
+.cmp-item-text .active-item-face {
+  align-items: center;
+  text-align: center;
+}
+/* On the card the trigger sits over its move, the arrow pointing down. */
 .cmp-item-text .item-trigger-line {
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+}
+.cmp-item-text .item-trigger-line > .item-move-row {
+  flex: none;
+  align-self: stretch;
+}
+.cmp-item-text .item-kw-then {
+  transform: rotate(90deg);
 }
 .cmp-item-cta {
   font-size: 13px;
