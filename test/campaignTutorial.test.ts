@@ -10,8 +10,17 @@ import { locations } from '../src/data/locations';
 import { enemies } from '../src/data/enemies';
 import { BOARD_REGULARS, STARTER_IDS, campaignDungeon, createCampaign, floorEncounter, hire, hirePrice, startExpedition, tutorialEncounter } from '../src/run/campaign';
 import { guidedFirstFloor, switchLesson, tutorialGuide } from '../src/run/campaignTutorial';
+import { WHEEL_ELEMENTS } from '../src/data/typechart';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
+
+test('campaignTutorial: the guide carries nothing elemental, so it never hits its partner\'s weakness', () => {
+  for (const starterId of STARTER_IDS) {
+    const fight = tutorialEncounter(createCampaign(content, starterId, 7), content);
+    const guide = fight.player.run.roster.find((e) => e.rosterId === APPRENTICE_ROSTER_ID)!;
+    for (const id of guide.unlockedMoveIds) assert.ok(!(WHEEL_ELEMENTS as readonly string[]).includes(moves[id].type), `${starterId}'s guide holds ${id} (${moves[id].type})`);
+  }
+});
 
 for (const starterId of STARTER_IDS) {
   test(`campaignTutorial: ${starterId}'s guided round lands a super-effective hit and a guide hit that is not resisted`, () => {

@@ -808,7 +808,11 @@ to Route 1's Pidgey. The party grows to six over the campaign; it does not start
 
 - **The guide.** While the player owns one hero, the Rival (Quill) joins every fight on the player's
   side, at the starter's level, in the body of the element that beats the starter (Water for Cinder,
-  Nature for Rime, Fire for Crag), which is §5's proposed rivalry. It earns no XP, carries no wounds,
+  Nature for Rime, Fire for Crag), which is §5's proposed rivalry. **Its kit is neutral** (2026-12-19,
+  per user direction, `GUIDE_KIT`): Quillstroke (Ink), Nib Thrust (Basic) and Howl (Basic, both
+  allies ATK ▲ SPD ▲), nothing of its body's element. Its Water body once filled the kit with Snow
+  Blast, which hits everyone else on the field and so hit Cinder for double; Cinder's Forest boss
+  went from 41% to 61% a try with it gone (`scripts/sim/campaign.ts`). It earns no XP, carries no wounds,
   and while it walks with the player a dungeon's boss is the Guardian alone. Nothing is stored: the
   guide is read off the first dungeon's Rank I clear (revised below; it was the roster's size). It is
   the player's to command, like any party hero.

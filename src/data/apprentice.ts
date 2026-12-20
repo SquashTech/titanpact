@@ -12,6 +12,8 @@ export const APPRENTICE_SIGNATURE_ID = 'quillstroke';
 export const APPRENTICE_JAB_ID = 'nibThrust';
 /** Quill's own two attacks, ahead of whatever a chapter teaches it. */
 export const APPRENTICE_KIT: readonly string[] = [APPRENTICE_SIGNATURE_ID, APPRENTICE_JAB_ID];
+/** Quill walking beside a lone starter: nothing elemental, so it never hits its partner's weakness (docs/campaign.md §16). */
+export const GUIDE_KIT: readonly string[] = [...APPRENTICE_KIT, 'howl'];
 
 /** Every element it can be written in: the wheel's eight. */
 export const APPRENTICE_TYPES: readonly TypeId[] = WHEEL_ELEMENTS;

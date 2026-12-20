@@ -8,7 +8,7 @@ import { resolveTypeMult } from '../engine/damage/typeMult';
 import { moves } from '../data/moves';
 import { enemies } from '../data/enemies';
 import { spawnSlate } from '../data/titanspawn';
-import { APPRENTICE_KIT, APPRENTICE_TYPES, apprenticeId, apprentices } from '../data/apprentice';
+import { APPRENTICE_KIT, APPRENTICE_TYPES, GUIDE_KIT, apprenticeId, apprentices } from '../data/apprentice';
 import type { LocationDefinition } from '../data/locations';
 import { locationForAct } from './locations';
 import { spawnTierFor } from './difficulty';
@@ -87,15 +87,7 @@ export function counterTypeOf(type: TypeId): TypeId {
   return APPRENTICE_TYPES.find((attack) => resolveTypeMult(typeChart, attack, [type]) >= 2) ?? type;
 }
 
-/** The Rival walking beside a lone starter (docs/campaign.md §16): its own two attacks, then the chapter's best of its element. */
-export function guideFor(starterType: TypeId, actNumber = 1): RivalBuild {
-  const type = counterTypeOf(starterType);
-  const heroId = apprenticeId(type);
-  const kit = [...APPRENTICE_KIT];
-  while (kit.length < MOVE_CAP) {
-    const move = bestOf(slateFor(type, actNumber), heroId, kit, false);
-    if (!move) break;
-    kit.push(move);
-  }
-  return { heroId, moveIds: kit };
+/** The Rival walking beside a lone starter (docs/campaign.md §16): the counter element's body, a neutral kit. */
+export function guideFor(starterType: TypeId): RivalBuild {
+  return { heroId: apprenticeId(counterTypeOf(starterType)), moveIds: [...GUIDE_KIT] };
 }
