@@ -1113,9 +1113,10 @@ player hero is Ink, so one would open nothing.
   33, recommended 32, chapter 4's Mid Doodles; Rank II at 41–44, boss 43, recommended 42, chapter 5's
   Late Doodles. Coins 30 / 120 and 45 / 180; essence 7 / 28 and 10 / 40. The levels between 34 and 41
   are left for the next dungeon.
-- **The Skeleton King's gentle Rank I kit** is Warding Sigil, Abide, Phantom Strike and Psi Bolt, on
-  §16's shape (two Early hits of its element). **Flagged**: two Early hits at level 33 may make Rank I
-  too soft. Rank II fields its own kit.
+- **The Skeleton King's Rank I kit** is Warding Sigil, Abide, Spooky Slice and Soul Rend: §16's shape,
+  but its two hits are Mid, not Early (2026-12-20, per user direction; two Early hits at level 33 read as
+  too soft). Spooky Slice is the physical hit and can Haunt; Soul Rend is the magical one and drains.
+  Neither is in its own kit, which Rank II fields.
 - **Its Doodles and its seven hallway fights** are in `docs/doodles.md` §5f.
 
 **Not measured.** The sim hasn't walked it. It needs a level-30 party, and the rematch in front of it

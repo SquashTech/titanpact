@@ -83,7 +83,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'necropolis',
     floors: SHORT_LINE,
     drops: ['Spirit', 'Water'],
-    bossKits: { 1: ['wardingSigil', 'abide', 'phantomStrike', 'psiBolt'] },
+    bossKits: { 1: ['wardingSigil', 'abide', 'spookySlice', 'soulRend'] },
     tutorialDoodles: ['stopclock', 'wailette'],
   },
 };
