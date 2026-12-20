@@ -25,6 +25,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
     // Fire's physical column is four moves past Cinder's kit, so the Early band is Iron
     // off-type by necessity (2026-09-19, mono-Fire); Iron's guard column is Ironclad's line.
     cinderKnight: [
+      'sear',
       'kindle',
       'moltenLash',
       'firebrand',

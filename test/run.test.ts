@@ -235,6 +235,7 @@ test('progression: levelMovePool + grantOfferedMove resolve a level\'s move offe
   // Read at the three bands rather than at one level: each band offers its own tier, so no single
   // level sees the whole authored pool. Together these three pin all of it.
   assert.deepStrictEqual(poolAtStart(entry), [
+    'sear',
     'kindle',
     'heavyBlow',
     'ironFist',

@@ -84,6 +84,19 @@ export const moves: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'singleEnemy',
   },
+  // Cinder's second Fire hit: cheap, so Kindling builds without spending Singe's Mana.
+  sear: {
+    id: 'sear',
+    name: 'Sear',
+    tier: 'early',
+    type: 'Fire',
+    category: 'physical',
+    kind: 'damage',
+    basePower: 30,
+    manaCost: 10,
+    priority: 0,
+    target: 'singleEnemy',
+  },
   setAlight: {
     id: 'setAlight',
     name: 'Set Alight',

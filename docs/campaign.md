@@ -177,6 +177,11 @@ and wander like any other. Every figure is a first pass.
 average against 5.5 for Sprig. The opening always adds a regular, which brings it to 29–30 of 30, so it
 stands; if it plays slow, raise its offensive line before touching its kit.
 
+**Cinder learns Sear at level 3** (2026-12-19, per user direction): Fire, physical, 30 power, 10 Mana, first
+in its pool, so Kindle moves to 6 and Heavy Blow to 9. Singe was its one Fire attack on a 50 pool, about
+two a fight; Sear is a cheap second hit that builds Kindling. With the neutral guide, Cinder's Forest
+boss went 61 → 71% a try (`scripts/sim/campaign.ts`, 300 walks). It also joins Fire's enemy slate.
+
 How the rest of the roster joins is §16.
 
 ## 6. Levels and XP
