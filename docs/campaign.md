@@ -176,6 +176,9 @@ and wander like any other. Every figure is a first pass.
 **Riptide is a support starter.** Alone with the guide it takes the Foundry Guardian in 15.7 rounds on
 average against 5.5 for Sprig. The opening always adds a regular, which brings it to 29–30 of 30, so it
 stands; if it plays slow, raise its offensive line before touching its kit.
+**Raised 2026-12-19, per user direction:** Intelligence 59 → 74, paid for with HP 210 → 195. Its Foundry boss
+ran 12.5 rounds at 72 damage a round, against 7–8 rounds and 111 for the other two starters; with the
+raise it measures 10.0 rounds and 88% a try (`scripts/sim/campaign.ts`, 300 walks).
 
 **Cinder learns Sear at level 3** (2026-12-19, per user direction): Fire, physical, 30 power, 10 Mana, first
 in its pool, so Kindle moves to 6 and Heavy Blow to 9. Singe was its one Fire attack on a 50 pool, about

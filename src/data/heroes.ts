@@ -122,7 +122,7 @@ export const heroes: Record<string, HeroDefinition> = {
     id: 'tidecaller',
     name: 'Riptide',
     types: ['Water'],
-    baseStats: { hp: 210, attack: 55, defense: 55, intelligence: 59, wisdom: 40, speed: 66, manaPool: 65, mpRegen: 10 },
+    baseStats: { hp: 195, attack: 55, defense: 55, intelligence: 74, wisdom: 40, speed: 66, manaPool: 65, mpRegen: 10 },
     moveIds: ['splash', 'tideGuard'],
     // Mana takes the point the line was over by (29 -> GRADE_BUDGET's 28). Of the three A's it is
     // the one the reshape cares least about: this is no longer the S-Intelligence caster whose
