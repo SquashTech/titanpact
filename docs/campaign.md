@@ -433,7 +433,7 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   *Both of your heroes*); each target is a card to tap with its forecast large, and a spread is one plate
   with a button at its foot.
 
-### 8b. The living camp (DECIDED, NOTHING BUILT, 2026-12-20, per user direction)
+### 8b. The living camp (DECIDED and BUILT, 2026-12-20, per user direction)
 
 - **A couple of characters between expeditions, never a crowd.** The starter keeps a spot by the fire;
   beside it, at most one visitor a return: a resident or Quill, chosen by what just happened (a chapter
@@ -450,10 +450,25 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
     pushes anyone ahead. The roguelike's Ichor was this aimed-XP verb, retired for Mastery rather than
     for failing. **One level a candy is first-pass, flagged;**
   - a **cosmetic itself**, now and then, from a tailor or painter type;
-  - an **eraser**, from Quill.
+  - an **eraser**, from Nyx (the Shrine's resident);
+  - **Paint Drops**, from Quill, who mixes them from the Inkmaster's spills.
 - **Gold never buys a cosmetic.** This reverses §8's coins-for-a-look (`LOOK_PRICE`): cosmetics get
   their own currency, earned free. Converting gold into it later is open; gold straight to a skin is
   not. **Looks are renamed Palettes, and their currency is Paint Drops.**
+
+**Built** (`src/data/campVisitors.ts`, `src/run/campaignCamp.ts`, `CampScene.tsx`): the camp painting at
+twice the size with its fire animated (four flame frames, sparks, smoke, a pulsing glow), the starter by
+the fire (a tap makes it hop), and the visitor beside it (a tap is a line). Quill always; Hazel (Forest,
+boxes), Brenna (Foundry, candy), Corvin (Coast, boxes), Nyx (Shrine, erasers). A newcomer comes first,
+with a hello; otherwise anyone but the last visitor. Candy is fed from a button beside a hero's XP bar.
+Nothing visits during the guided opening, and no lesson starts while a gift is waiting. Resident art is
+the shelved patrons' placeholders, awaiting storybook redraws.
+
+**Flagged first-pass values, the designer's to set:** a Palette costs **30** Paint Drops (`PALETTE_PRICE`),
+Quill brings **10** (`GIFT_PAINT`), a candy is **one level**, and every homecoming brings a gift, a
+defeat included. Quill is the only source of Paint Drops, so once residents arrive they come more
+slowly (about one return in four once all four residents live there); a boss's first clear paying
+drops is the obvious second source.
 
 ## 9. Evolution and mastery
 

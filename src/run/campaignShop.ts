@@ -7,7 +7,8 @@ export { shopItems } from './campaign';
 
 /** First-pass prices, flagged in docs/campaign.md §8 for the designer. */
 export const ITEM_PRICE = 150;
-export const LOOK_PRICE = 300;
+/** In Paint Drops, never coins. */
+export const PALETTE_PRICE = 30;
 export const BOX_PRICE = 100;
 /** A reroll costs this, and this much more for each one bought since the party last came home. */
 export const REROLL_PRICE = 25;
@@ -63,11 +64,11 @@ export function buyItem(state: CampaignState, itemId: string): CampaignState {
 
 const holds = (state: CampaignState, heroId: string) => state.roster.some((e) => e.heroId === heroId);
 
-/** Buys a look for a hero the player holds, and puts it on. */
-export function buyLook(state: CampaignState, heroId: string, lookId: string): CampaignState {
+/** Buys a Palette for a hero the player holds, with Paint Drops, and puts it on. */
+export function buyPalette(state: CampaignState, heroId: string, lookId: string): CampaignState {
   const owned = state.looks[heroId] ?? [];
-  if (!looks[lookId] || !holds(state, heroId) || owned.includes(lookId) || state.coins < LOOK_PRICE) return state;
-  return { ...state, coins: state.coins - LOOK_PRICE, looks: { ...state.looks, [heroId]: [...owned, lookId] }, wearing: { ...state.wearing, [heroId]: lookId } };
+  if (!looks[lookId] || !holds(state, heroId) || owned.includes(lookId) || state.paint < PALETTE_PRICE) return state;
+  return { ...state, paint: state.paint - PALETTE_PRICE, looks: { ...state.looks, [heroId]: [...owned, lookId] }, wearing: { ...state.wearing, [heroId]: lookId } };
 }
 
 /** Puts on an owned look, or null for the hero's own colours. */

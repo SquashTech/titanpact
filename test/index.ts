@@ -82,6 +82,7 @@ import './save.test';
 import './learnset.test';
 import './campaign.test';
 import './campaignShop.test';
+import './campaignCamp.test';
 import './essence.test';
 import './campaignForms.test';
 import './campaignTutorial.test';

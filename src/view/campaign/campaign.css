@@ -3431,3 +3431,379 @@
     animation: none;
   }
 }
+
+/* --- The living camp (2026-12-20, per user direction): the painting at 2x, its fire burning, the starter
+   and one visitor standing in it, and the gift raised the moment the party is home. --- */
+.cmp-camp-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.cmp-camp-stage {
+  position: absolute;
+  left: 50%;
+  top: calc(60cqh - 150cqw);
+  width: 200cqw;
+  aspect-ratio: 120 / 124;
+  transform: translateX(-50%);
+}
+.cmp-camp-stage .cmp-camp-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cmp-fire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cmp-fire-frame {
+  opacity: 0;
+  animation: cmp-fire-frame 0.6s steps(1) infinite;
+}
+@keyframes cmp-fire-frame {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+.cmp-fire-glow {
+  mix-blend-mode: screen;
+  animation: cmp-fire-glow 1.3s ease-in-out infinite alternate;
+  transform-origin: 60px 89px;
+}
+@keyframes cmp-fire-glow {
+  from {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+.cmp-fire-spark {
+  opacity: 0;
+  animation: cmp-fire-spark 1.8s steps(9) infinite;
+}
+.cmp-fire-spark:nth-of-type(even) {
+  animation-name: cmp-fire-spark-left;
+}
+@keyframes cmp-fire-spark {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -12px);
+  }
+}
+@keyframes cmp-fire-spark-left {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-3px, -11px);
+  }
+}
+.cmp-fire-smoke {
+  opacity: 0;
+  animation: cmp-fire-smoke 3.3s steps(14) infinite;
+}
+@keyframes cmp-fire-smoke {
+  0% {
+    opacity: 0.55;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2px, -16px);
+  }
+}
+.cmp-camp-figure {
+  position: absolute;
+  left: calc(var(--at-x) / 120 * 100%);
+  top: calc(var(--at-y) / 124 * 100%);
+  width: 24cqw;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -88%);
+}
+.cmp-camp-body {
+  display: block;
+  transform-origin: 50% 100%;
+  animation: cmp-camp-breathe 2.6s ease-in-out infinite;
+}
+.cmp-camp-figure.is-visitor .cmp-camp-body {
+  animation-delay: -1.3s;
+}
+.cmp-camp-body.is-hopping {
+  animation: cmp-camp-hop 0.45s ease-out, cmp-camp-breathe 2.6s ease-in-out 0.45s infinite;
+}
+@keyframes cmp-camp-breathe {
+  50% {
+    transform: scale(1.02, 0.97);
+  }
+}
+@keyframes cmp-camp-hop {
+  40% {
+    transform: translateY(-22%) scale(0.95, 1.06);
+  }
+  80% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+}
+.cmp-camp-sprite,
+.cmp-camp-figure .cmp-camp-sprite img {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgba(35, 48, 65, 0.3));
+}
+.cmp-camp-figure.is-visitor {
+  transform: translate(-50%, -88%) scaleX(-1);
+}
+.cmp-camp-figure.is-visitor.is-arriving {
+  animation: cmp-camp-walk-in 1s ease-out both;
+}
+@keyframes cmp-camp-walk-in {
+  from {
+    left: 110%;
+  }
+}
+.cmp-camp-figure.is-arriving .cmp-camp-body {
+  animation: cmp-camp-step 0.25s ease-in-out 4;
+}
+@keyframes cmp-camp-step {
+  50% {
+    transform: translateY(-6%);
+  }
+}
+.cmp-camp-bubble {
+  position: absolute;
+  bottom: 96%;
+  left: 50%;
+  width: max-content;
+  max-width: 180px;
+  padding: 6px 10px;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: #fffdf6;
+  box-shadow: 0 3px 0 #233041;
+  color: #233041;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  transform: translateX(-50%) scaleX(-1);
+  animation: cmp-bubble-in 0.2s ease-out;
+}
+@keyframes cmp-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(-1) translateY(6px) scale(0.85);
+  }
+}
+.cmp-purse {
+  display: flex;
+  gap: 6px;
+}
+.cmp-gift-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: end center;
+  padding: 0 16px 120px;
+  background: rgba(35, 48, 65, 0.35);
+  animation: cmp-fade-in 0.25s ease-out;
+}
+@keyframes cmp-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.cmp-gift-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 330px;
+  padding: 44px 16px 16px;
+  border: 3px solid #233041;
+  border-radius: 20px;
+  background: #fffdf6;
+  box-shadow: 0 5px 0 #233041;
+  animation: cmp-gift-rise 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes cmp-gift-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.9);
+  }
+}
+.cmp-gift-visitor {
+  position: absolute;
+  top: -58px;
+  width: 96px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgba(35, 48, 65, 0.3));
+}
+.cmp-gift-name {
+  font-family: Fredoka, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #233041;
+}
+.cmp-gift-line {
+  margin: 0 0 6px;
+  color: #3a4a5c;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+.cmp-gift-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(#fff6d0, #ffd36b);
+  box-shadow: 0 4px 0 #233041;
+  animation: cmp-gift-wobble 1.4s ease-in-out infinite;
+}
+.cmp-gift-face img {
+  width: 60px;
+  image-rendering: pixelated;
+}
+.cmp-gift-face b {
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  padding: 0 7px;
+  border: 3px solid #233041;
+  border-radius: 10px;
+  background: #fff;
+  color: #233041;
+  font-size: 16px;
+}
+@keyframes cmp-gift-wobble {
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+.cmp-gift-what {
+  margin: 4px 0 8px;
+  color: #233041;
+  font-size: 14px;
+  font-weight: 700;
+}
+.cmp-gift-take {
+  align-self: stretch;
+}
+.cmp-candy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 4px 12px 0;
+}
+.cmp-candy-button {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 10px 2px 4px;
+  border: 3px solid #233041;
+  border-radius: 14px;
+  background: #fff1cf;
+  box-shadow: 0 3px 0 #233041;
+  color: #233041;
+  font-size: 15px;
+}
+.cmp-candy-button img {
+  width: 30px;
+  image-rendering: pixelated;
+}
+.cmp-candy-button.is-caught {
+  filter: grayscale(0.7);
+  opacity: 0.7;
+}
+.cmp-candy-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-candy-note,
+.cmp-candy-pop {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 4px;
+  padding: 3px 10px;
+  border: 3px solid #233041;
+  border-radius: 10px;
+  background: #fffdf6;
+  color: #233041;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: cmp-candy-float 2.2s ease-out forwards;
+}
+.cmp-candy-pop {
+  background: #ffe07a;
+}
+@keyframes cmp-candy-float {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  12%,
+  75% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.cmp-looks .cmp-paint-held {
+  align-self: flex-end;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-fire-frame,
+  .cmp-fire-spark,
+  .cmp-fire-smoke,
+  .cmp-camp-body,
+  .cmp-gift-face {
+    animation: none;
+  }
+  .cmp-fire-frame:first-of-type {
+    opacity: 1;
+  }
+}

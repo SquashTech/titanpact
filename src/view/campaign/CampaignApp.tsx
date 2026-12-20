@@ -58,7 +58,6 @@ import type { RosterEntry } from '../../run/state';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
-import campArt from '../../../art/campaign/camp.png';
 import { canPourAny, essenceTypeOf, stepsHeld } from '../../run/essence';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
@@ -72,6 +71,8 @@ import { ShopTab } from './ShopTab';
 import { shopOpen } from '../../run/campaignShop';
 import { DungeonTrail } from './DungeonTrail';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
+import { CampScene } from './CampScene';
+import { welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
@@ -175,7 +176,8 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (view.kind === 'dungeon') setTaught(false);
   }, [view.kind]);
-  const lesson = state && !coach && (view.kind === 'home' || view.kind === 'shrine') ? lessonFor(state, taught) : null;
+  const visiting = !!state && (state.camp.homecoming || !!state.camp.gift) && view.kind === 'home' && view.tab === 'base';
+  const lesson = state && !coach && !visiting && (view.kind === 'home' || view.kind === 'shrine') ? lessonFor(state, taught) : null;
   const coached = (screen: ReactElement) =>
     coach && state ? (
       <>
@@ -488,7 +490,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             }}
           />
         )}
-        {tab === 'base' && <CampTab state={state} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onVenture={() => setView({ kind: 'chapters' })} />}
+        {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onVenture={() => setView({ kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
         {TABS.filter((t) => (t.id !== 'essence' || hasEssence(state)) && (t.id !== 'shop' || shopOpen(state) || Object.keys(state.met).length > 0)).map((t) => (
@@ -742,23 +744,40 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
 
 const xpOrder = (e: RosterEntry) => e.xp;
 
-function CampTab({ state, onExit, onShrine, onVenture }: { state: CampaignState; onExit: () => void; onShrine: () => void; onVenture: () => void }) {
+function CampTab({ state, onChange, onExit, onShrine, onVenture }: { state: CampaignState; onChange: (next: CampaignState) => void; onExit: () => void; onShrine: () => void; onVenture: () => void }) {
   const shrine = Object.keys(state.sigils).length > 0 || Object.keys(state.forms).length > 0;
   const [options, setOptions] = useState(false);
+  useEffect(() => {
+    if (state.camp.homecoming && !isGuided(state)) onChange(welcomeHome(state));
+  }, [state, onChange]);
   return (
     <div className="cmp-tab-page cmp-camp">
+      <CampScene state={state} onChange={onChange} />
       <div className="cmp-camp-top">
         <button className="cmp-menu-button" aria-label="Options" onClick={() => setOptions(true)}>
           <HubGlyph name="menu" />
         </button>
-        <div className="cmp-coins">
-          <img src={campaignIcon('coins')} alt="" draggable={false} />
-          {state.coins}
+        <div className="cmp-purse">
+          {state.candy > 0 && (
+            <div className="cmp-coins is-candy">
+              <img src={campaignIcon('candy')} alt="Exp. Candy" draggable={false} />
+              {state.candy}
+            </div>
+          )}
+          {state.paint > 0 && (
+            <div className="cmp-coins is-paint">
+              <img src={campaignIcon('paint')} alt="Paint Drops" draggable={false} />
+              {state.paint}
+            </div>
+          )}
+          <div className="cmp-coins">
+            <img src={campaignIcon('coins')} alt="" draggable={false} />
+            {state.coins}
+          </div>
         </div>
       </div>
       <EssenceRow essence={state.essence} />
       {options && <CampOptions onClose={() => setOptions(false)} onExit={onExit} />}
-      <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
       <div className="cmp-camp-foot">
         {shrine && (
           <div className="cmp-camp-doors">

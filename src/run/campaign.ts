@@ -143,7 +143,34 @@ export interface CampaignState {
   wearing: Record<string, string>;
   /** The Shop's rotating shelf (campaignShop.ts). */
   shop: ShopShelf;
+  /** Paint Drops held: what a Palette costs, and never coins (docs/campaign.md §8b). */
+  paint: number;
+  /** Exp. Candy held: a level each, up to the highest hero's. */
+  candy: number;
+  /** Who is at camp between expeditions (campaignCamp.ts). */
+  camp: CampVisit;
 }
+
+export type CampGift =
+  | { kind: 'box'; essence: Record<string, number> }
+  | { kind: 'candy' | 'paint' | 'eraser'; count: number };
+
+export interface CampVisit {
+  /** The party is home and nobody has come to meet it yet. */
+  homecoming: boolean;
+  /** Who is at camp now, by visitor id (src/data/campVisitors.ts). */
+  visitor: string | null;
+  /** What the visitor brought, until the player takes it. */
+  gift: CampGift | null;
+  /** This visitor moved in this visit, and says hello rather than a usual line. */
+  hello: boolean;
+  /** Residents who have moved in and said hello. */
+  welcomed: string[];
+  /** Visits so far: every one draws its own visitor and gift. */
+  visits: number;
+}
+
+export const EMPTY_CAMP: CampVisit = { homecoming: false, visitor: null, gift: null, hello: false, welcomed: [], visits: 0 };
 
 export interface ShopShelf {
   /** Items on the shelf now; one bought leaves its gap until the next roll. */
@@ -195,7 +222,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 } };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -518,6 +545,26 @@ export function awardXp(state: CampaignState, content: CampaignContent, enemyLev
   return { state: { ...state, roster }, report };
 }
 
+/** One Exp. Candy fed to a hero: a whole level and the moves it reaches, never past the highest hero's level. */
+export function feedCandy(state: CampaignState, content: CampaignContent, rosterId: string): { state: CampaignState; growth: HeroGrowth | null } {
+  const entry = state.roster.find((e) => e.rosterId === rosterId);
+  if (!entry || state.candy <= 0 || levelOf(entry) >= candyCap(state)) return { state, growth: null };
+  const hero = content.heroes[entry.heroId];
+  const fromLevel = levelOf(entry);
+  const xp = xpForLevel(fromLevel + 1) - entry.xp;
+  let next = grantXp(entry, hero, xp, seeded(state.seed * 17 + entry.xp + 3)).entry;
+  const toLevel = levelOf(next);
+  const learned = movesLearnedBetween(learnsetFor(hero, content.progression, content.moves), fromLevel, toLevel);
+  next = learn(next, learned);
+  const roster = state.roster.map((e) => (e.rosterId === rosterId ? next : e));
+  return { state: { ...state, roster, candy: state.candy - 1 }, growth: { rosterId, heroId: entry.heroId, xp, fromLevel, toLevel, learned } };
+}
+
+/** How high a candy lifts: the highest hero held, so it catches a hero up and never pushes one ahead. */
+export function candyCap(state: CampaignState): number {
+  return Math.max(...state.roster.map(levelOf));
+}
+
 export interface FloorWon {
   state: CampaignState;
   report: HeroGrowth[];
@@ -592,13 +639,13 @@ export function restFloor(state: CampaignState): { state: CampaignState; banked:
 }
 
 /** A box's draw: any elements, any sizes, now and then a pile three times over. */
-export function rollBox(seed: number, perFoe: number): Record<string, number> {
+export function rollBox(seed: number, perFoe: number, elements: readonly TypeId[] = BOX_ELEMENTS): Record<string, number> {
   const random = seeded(seed);
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)];
   const piles: Record<string, number> = {};
   const count = pick(BOX_PILE_COUNTS);
   for (let i = 0; i < count; i++) {
-    const element = pick(BOX_ELEMENTS);
+    const element = pick(elements);
     const size = perFoe * pick(BOX_PILE_FOES) * (random() < BOX_JACKPOT_CHANCE ? BOX_JACKPOT : 1);
     piles[element] = (piles[element] ?? 0) + size;
   }
@@ -641,7 +688,7 @@ export function loseExpedition(state: CampaignState, dungeon: Dungeon): Defeat {
 }
 
 function goHome(state: CampaignState): CampaignState {
-  return restock({ ...state, roster: mendRoster({ ...createRunState(), roster: state.roster }).roster, expedition: null });
+  return restock({ ...state, roster: mendRoster({ ...createRunState(), roster: state.roster }).roster, expedition: null, camp: { ...state.camp, homecoming: true } });
 }
 
 /** Early items of every dungeon walked to a clear, none the player holds yet. */

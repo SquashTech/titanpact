@@ -1,9 +1,10 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { looks } from '../data/looks';
+import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 
 export const CAMPAIGN_SAVE_VERSION = 1;
@@ -68,9 +69,27 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before looks: none owned, none worn.
     ...decodeLooks(value.looks, value.wearing, index),
     shop: decodeShop(value.shop, index),
+    // Absent on a file written before the living camp: no paint, no candy, nobody visiting.
+    paint: value.paint === undefined ? 0 : isInt(value.paint, 0) ? (value.paint as number) : reject('paint is not a count'),
+    candy: value.candy === undefined ? 0 : isInt(value.candy, 0) ? (value.candy as number) : reject('candy is not a count'),
+    camp: decodeCamp(value.camp),
   };
   // Absent on a file written before the rotating shelf: its first shelf is rolled now.
   return value.shop === undefined ? restock(state) : state;
+}
+
+function decodeCamp(value: unknown): CampVisit {
+  if (value === undefined) return EMPTY_CAMP;
+  if (!isObject(value) || typeof value.homecoming !== 'boolean' || !isStringArray(value.welcomed) || !isInt(value.visits, 0)) reject('camp is not a camp');
+  const visitor = typeof value.visitor === 'string' && campVisitors[value.visitor] ? value.visitor : null;
+  return { homecoming: value.homecoming as boolean, visitor, gift: visitor ? decodeGift(value.gift) : null, hello: value.hello === true, welcomed: (value.welcomed as string[]).filter((id) => campVisitors[id]), visits: value.visits as number };
+}
+
+function decodeGift(value: unknown): CampGift | null {
+  if (!isObject(value)) return null;
+  if (value.kind === 'box' && isObject(value.essence) && Object.values(value.essence).every((n) => isInt(n, 0))) return { kind: 'box', essence: { ...(value.essence as Record<string, number>) } };
+  if ((value.kind === 'candy' || value.kind === 'paint' || value.kind === 'eraser') && isInt(value.count, 1)) return { kind: value.kind, count: value.count as number };
+  return null;
 }
 
 function decodeShop(value: unknown, index: SaveContentIndex): ShopShelf {

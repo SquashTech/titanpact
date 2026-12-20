@@ -13,7 +13,7 @@ import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
 import { buildContentIndex } from '../src/run/save';
 import { createCampaign, ERASER_DUNGEON_INDEX, ERASER_PRICE, ERASER_RANK, restock, SHOP_STOCK_SIZE } from '../src/run/campaign';
-import { BOX_PRICE, buyBox, buyEraser, buyItem, buyLook, ITEM_PRICE, LOOK_PRICE, REROLL_PRICE, REROLL_STEP, rerollPrice, rerollShop, shopItems, shopOpen, shopStock, wearLook } from '../src/run/campaignShop';
+import { BOX_PRICE, buyBox, buyEraser, buyItem, buyPalette, ITEM_PRICE, PALETTE_PRICE, REROLL_PRICE, REROLL_STEP, rerollPrice, rerollShop, shopItems, shopOpen, shopStock, wearLook } from '../src/run/campaignShop';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 
 const content = { heroes, moves, progression: progressionTable };
@@ -71,14 +71,16 @@ test('shop: erasers are sold once they turn up', () => {
   assert.strictEqual(bought.coins, 1000 - ERASER_PRICE);
 });
 
-test('looks: bought for a held hero and worn at once, swapped free, and kept by the save', () => {
-  const base = { ...createCampaign(content, 'cinderKnight', 5), coins: 1000 };
-  const bought = buyLook(base, 'cinderKnight', 'gilded');
-  assert.strictEqual(bought.coins, 1000 - LOOK_PRICE);
+test('palettes: bought with Paint Drops for a held hero and worn at once, swapped free, and kept by the save', () => {
+  const base = { ...createCampaign(content, 'cinderKnight', 5), coins: 1000, paint: 100 };
+  assert.strictEqual(buyPalette({ ...base, paint: PALETTE_PRICE - 1 }, 'cinderKnight', 'gilded').looks.cinderKnight, undefined, 'coins never buy one');
+  const bought = buyPalette(base, 'cinderKnight', 'gilded');
+  assert.strictEqual(bought.paint, 100 - PALETTE_PRICE);
+  assert.strictEqual(bought.coins, 1000);
   assert.deepStrictEqual(bought.looks, { cinderKnight: ['gilded'] });
   assert.strictEqual(bought.wearing.cinderKnight, 'gilded');
-  assert.strictEqual(buyLook(bought, 'cinderKnight', 'gilded'), bought, 'a look owned is not bought twice');
-  assert.strictEqual(buyLook(bought, 'kappa', 'gilded'), bought, 'a hero not held gets no look');
+  assert.strictEqual(buyPalette(bought, 'cinderKnight', 'gilded'), bought, 'a look owned is not bought twice');
+  assert.strictEqual(buyPalette(bought, 'kappa', 'gilded'), bought, 'a hero not held gets no look');
   assert.strictEqual(wearLook(bought, 'cinderKnight', 'obsidian'), bought, 'a look not owned is not worn');
   const plain = wearLook(bought, 'cinderKnight', null);
   assert.ok(!('cinderKnight' in plain.wearing));

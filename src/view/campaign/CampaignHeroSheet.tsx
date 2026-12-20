@@ -9,7 +9,10 @@ import { entryGradesFor, levelOf, xpProgress } from '../../run/growth';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { formIdFor, rosterEntryTypes, MOVE_CAP } from '../../run/progression';
 import { innatePassiveIdsFor } from '../../run/innate';
-import { swapMove, type CampaignState } from '../../run/campaign';
+import { candyCap, feedCandy, swapMove, type CampaignState } from '../../run/campaign';
+import { progressionTable } from '../../data/progression';
+import { playSfx } from '../../audio/sfx';
+import { campaignIcon } from './campaignIcons';
 import { HeroSheetBanner } from '../shared/HeroSheetBanner';
 import { StatColumns } from '../shared/StatColumns';
 import { TypeMatchups } from '../shared/TypeMatchups';
@@ -24,6 +27,49 @@ import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { useTabSwipe } from '../shared/useTabSwipe';
 
 type SheetTab = 'moves' | 'essence' | 'traits' | 'looks';
+
+const content = { heroes: rosterHeroes, moves, progression: progressionTable };
+
+/** Exp. Candy beside the XP bar while any is held: a tap is a level, up to the highest hero's. */
+function CandyButton({ state, rosterId, level, onChange }: { state: CampaignState; rosterId: string; level: number; onChange: (next: CampaignState) => void }) {
+  const [fed, setFed] = useState<{ n: number; learned: string[] } | null>(null);
+  const [refused, setRefused] = useState(0);
+  if (state.candy <= 0 && !fed) return null;
+  const caught = level >= candyCap(state);
+  return (
+    <span className="cmp-candy">
+      <button
+        className={`cmp-candy-button${caught ? ' is-caught' : ''}`}
+        aria-label={caught ? 'Already as high as your highest hero' : 'Feed an Exp. Candy'}
+        disabled={state.candy <= 0}
+        onClick={() => {
+          if (caught) {
+            playSfx('ui.denied');
+            return setRefused(refused + 1);
+          }
+          const out = feedCandy(state, content, rosterId);
+          if (!out.growth) return;
+          playSfx('levelUp');
+          setFed({ n: (fed?.n ?? 0) + 1, learned: out.growth.learned });
+          onChange(out.state);
+        }}
+      >
+        <img src={campaignIcon('candy')} alt="" draggable={false} />
+        <b>{state.candy}</b>
+      </button>
+      {caught && refused > 0 && (
+        <span key={refused} className="cmp-candy-note">
+          Can't go higher than your highest hero
+        </span>
+      )}
+      {fed && (
+        <span key={fed.n} className="cmp-candy-pop">
+          Lv {level}!{fed.learned.length > 0 && ` Learned ${fed.learned.map((id) => moves[id].name).join(', ')}`}
+        </span>
+      )}
+    </span>
+  );
+}
 
 /** A hero's sheet at camp: who it is, how it grows, and its moves, a known one swapped in the deck's way. */
 export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void }) {
@@ -45,7 +91,7 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
     { id: 'moves', label: 'Moves', glyph: 'moves' },
     { id: 'essence', label: 'Essence', glyph: 'essence' },
     { id: 'traits', label: 'Traits', glyph: 'passives' },
-    { id: 'looks', label: 'Looks', glyph: 'looks' },
+    { id: 'looks', label: 'Palettes', glyph: 'looks' },
   ];
   const { pageRef, select, pageClass, swipeHandlers } = useTabSwipe(
     tabs.map((t) => t.id),
@@ -73,6 +119,7 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
           stats={<StatColumns baseStats={hero.baseStats} totals={stats} grades={entryGradesFor(hero, entry)} withRegen compact />}
         />
         <span className="cmp-sheet-xp" style={{ '--xp': xpProgress(entry.xp) } as CSSProperties} />
+        <CandyButton state={state} rosterId={rosterId} level={levelOf(entry)} onChange={onChange} />
         <div className="cmp-coach-dock" />
         <div className="cmp-sheet-item">
           <ItemSlot state={state} rosterId={rosterId} onChange={onChange} />

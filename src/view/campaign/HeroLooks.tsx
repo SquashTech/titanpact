@@ -3,19 +3,19 @@ import { LOOKS, looks } from '../../data/looks';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
 import { formIdFor } from '../../run/progression';
-import { buyLook, LOOK_PRICE, wearLook } from '../../run/campaignShop';
+import { buyPalette, PALETTE_PRICE, wearLook } from '../../run/campaignShop';
 import { playSfx } from '../../audio/sfx';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { PlateButton } from '../shared/PlateButton';
 import { campaignIcon } from './campaignIcons';
 
-/** The hero sheet's Looks: the hero on a stage in the look shown, and every look beneath; an owned one is worn on a tap, another previewed and bought. */
+/** The hero sheet's Palettes: the hero on a stage in the one shown, and every Palette beneath; an owned one is worn on a tap, another previewed and bought with Paint Drops. */
 export function HeroLooks({ state, entry, onChange }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void }) {
   const owned = state.looks[entry.heroId] ?? [];
   const worn = state.wearing[entry.heroId] ?? null;
   const [preview, setPreview] = useState<string | null>(null);
   const shown = preview ?? worn;
-  const afford = state.coins >= LOOK_PRICE;
+  const afford = state.paint >= PALETTE_PRICE;
   const pick = (id: string | null) => {
     if (id === null || owned.includes(id)) {
       playSfx('equip');
@@ -26,6 +26,10 @@ export function HeroLooks({ state, entry, onChange }: { state: CampaignState; en
 
   return (
     <div className="cmp-looks">
+      <div className="cmp-coins cmp-paint-held">
+        <img src={campaignIcon('paint')} alt="Paint Drops" draggable={false} />
+        {state.paint}
+      </div>
       <div className="cmp-looks-stage">
         <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-looks-hero" look={shown} />
       </div>
@@ -47,16 +51,16 @@ export function HeroLooks({ state, entry, onChange }: { state: CampaignState; en
           disabled={!afford}
           onClick={() => {
             playSfx('equip');
-            onChange(buyLook(state, entry.heroId, preview));
+            onChange(buyPalette(state, entry.heroId, preview));
             setPreview(null);
           }}
         >
           {afford ? (
             <>
-              <img src={campaignIcon('coins')} alt="" draggable={false} /> Buy · {LOOK_PRICE}
+              <img src={campaignIcon('paint')} alt="" draggable={false} /> Buy · {PALETTE_PRICE}
             </>
           ) : (
-            'Not enough coins'
+            'Not enough Paint Drops'
           )}
         </PlateButton>
       )}
