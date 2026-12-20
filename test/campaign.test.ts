@@ -54,6 +54,7 @@ import {
   startExpedition,
   swapMove,
   winFloor,
+  FIRST_CLEAR_PAINT,
   FIRST_ITEM_ID,
   holdItem,
   ELITE_LEVEL_BONUS,
@@ -128,6 +129,11 @@ test('campaign: the board regulars never wander, and the first dungeon\'s boss c
   const won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
   assert.ok(won.guideLeft);
   assert.ok(!isGuided(won.state));
+  assert.strictEqual(won.paint, FIRST_CLEAR_PAINT, 'a rank\'s first clear pays Paint Drops');
+  assert.strictEqual(won.state.paint, FIRST_CLEAR_PAINT);
+  const again = { ...won.state, expedition: { ...startExpedition(won.state, content, forest, 1).expedition!, floor: forest.floors.length - 1 } };
+  const twice = winFloor(again, content, forest, floorEncounter(again, content, forest, locations.forbiddenForest, enemies), createCombatStateFromEncounters(boss, {}), allCombatants);
+  assert.strictEqual(twice.paint, 0, 'and a second clear pays none');
 });
 
 test('campaign: each starter opens on the dungeon it beats, which takes the first place\'s levels', () => {

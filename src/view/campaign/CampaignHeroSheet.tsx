@@ -117,13 +117,15 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
           types={types}
           badges={form && <span className="evolution-badge">{form.name}</span>}
           stats={<StatColumns baseStats={hero.baseStats} totals={stats} grades={entryGradesFor(hero, entry)} withRegen compact />}
+          aside={
+            <>
+              <CandyButton state={state} rosterId={rosterId} level={levelOf(entry)} onChange={onChange} />
+              <ItemSlot state={state} rosterId={rosterId} onChange={onChange} />
+            </>
+          }
         />
         <span className="cmp-sheet-xp" style={{ '--xp': xpProgress(entry.xp) } as CSSProperties} />
-        <CandyButton state={state} rosterId={rosterId} level={levelOf(entry)} onChange={onChange} />
         <div className="cmp-coach-dock" />
-        <div className="cmp-sheet-item">
-          <ItemSlot state={state} rosterId={rosterId} onChange={onChange} />
-        </div>
 
         <div key={tab} ref={pageRef} className={`cmp-sheet-body detail-tab-body${pageClass}`} role="tabpanel" {...swipeHandlers}>
           {tab === 'moves' && (

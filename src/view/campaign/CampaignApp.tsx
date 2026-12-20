@@ -104,7 +104,7 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean; item: string | null }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean; item: string | null; paint: number }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
   | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
@@ -309,7 +309,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft, eraser: won.eraser, item: won.item });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft, eraser: won.eraser, item: won.item, paint: won.paint });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -341,6 +341,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         guideLeft={view.guideLeft}
         eraser={view.eraser}
         item={view.item}
+        paint={view.paint}
         guideHeroId={guideEntry(state, content, 0).heroId}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
         onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}

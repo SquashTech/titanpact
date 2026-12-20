@@ -583,7 +583,12 @@ export interface FloorWon {
   eraser: boolean;
   /** An item found, now in the stash. */
   item: string | null;
+  /** Paint Drops for a rank's first clear. */
+  paint: number;
 }
+
+/** Paint Drops a boss pays the first time each rank falls: first-pass (docs/campaign.md §8b). */
+export const FIRST_CLEAR_PAINT = 15;
 
 /** Each foe's own element, Ink paying nothing. */
 function foeEssence(fight: FloorEncounter, heroes: HeroLookup, perFoe: number): Record<string, number> {
@@ -622,10 +627,11 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const sigil = bossSigil(dungeon.drops, rank.rank, clearsBefore);
     const eraser = !erasersOnSale(grown) && erasersOnSale({ ...grown, cleared });
     const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : null;
-    const home = goHome({ ...grown, coins: banked, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
-    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item };
+    const paint = clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0;
+    const home = goHome({ ...grown, coins: banked, paint: grown.paint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
+    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item, paint };
   }
-  return { state: { ...grown, expedition: advance(expedition, stopIndex, coins) }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null };
+  return { state: { ...grown, expedition: advance(expedition, stopIndex, coins) }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null, paint: 0 };
 }
 
 /** A Rest heals the party and banks what was found. */

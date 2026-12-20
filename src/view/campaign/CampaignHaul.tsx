@@ -47,6 +47,8 @@ export interface HaulProps {
   guideLeft: boolean;
   /** The first eraser turned up. */
   eraser: boolean;
+  /** Paint Drops for a rank's first clear. */
+  paint?: number;
   /** An item found. */
   item?: string | null;
   guideHeroId: string | null;
@@ -65,7 +67,7 @@ interface HaulRow {
  * A won floor, as a sequence: the strike, the haul popping out, every hero's bar sweeping its XP
  * through each level it lands, then what the fight taught and who it met. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, sigil, essence, met, guideLeft, eraser, item = null, guideHeroId, continueLabel, onContinue, onChange }: HaulProps) {
+export function CampaignHaul({ state, report, coins, cleared, sigil, essence, met, guideLeft, eraser, item = null, paint = 0, guideHeroId, continueLabel, onContinue, onChange }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -110,6 +112,16 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, essence, me
       art: <img className="cmp-haul-loot-art" src={campaignIcon('eraser')} alt="" draggable={false} />,
       label: 'An eraser',
       sub: "Redo a hero's essence",
+    });
+  }
+
+  if (paint > 0) {
+    loot.push({
+      key: 'paint',
+      color: '#6fa8ff',
+      art: <img className="cmp-haul-loot-art" src={campaignIcon('paint')} alt="" draggable={false} />,
+      label: `+${paint} Paint Drops`,
+      sub: 'Buy a Palette',
     });
   }
 

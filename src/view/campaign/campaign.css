@@ -274,11 +274,6 @@
   font: inherit;
   text-align: right;
 }
-.cmp-sheet-item .cmp-item-medal-slot {
-  flex-direction: row-reverse;
-  max-width: none;
-  text-align: left;
-}
 .cmp-item-medal-slot .cmp-item-slot-name {
   font-size: 14px;
   line-height: 1.15;
@@ -306,11 +301,6 @@
   border: 3px dashed rgba(35, 48, 65, 0.35);
   background: rgba(255, 255, 255, 0.5);
   box-shadow: none;
-}
-.cmp-sheet-item {
-  display: flex;
-  align-items: center;
-  padding: 8px 14px 0;
 }
 .cmp-item-picker {
   position: relative;
@@ -3806,4 +3796,46 @@
   .cmp-fire-frame:first-of-type {
     opacity: 1;
   }
+}
+
+/* The sheet's item and candy sit at the name row's right end, so the moves start right under the banner. */
+.sheet-banner-titles.has-aside {
+  position: relative;
+}
+.sheet-banner-titles.has-aside .sheet-banner-name {
+  padding-right: 96px;
+}
+.sheet-banner-aside {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sheet-banner-aside .cmp-item-medal-slot .cmp-item-slot-name {
+  display: none;
+}
+.sheet-banner-aside .cmp-item-medal-face {
+  width: 42px;
+  height: 42px;
+  font-size: 22px;
+}
+.sheet-banner-aside .cmp-candy {
+  margin: 0;
+}
+.sheet-banner-aside .cmp-candy-button {
+  padding: 0 6px 0 2px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.sheet-banner-aside .cmp-candy-button img {
+  width: 26px;
+}
+.sheet-banner-aside .cmp-candy-note,
+.sheet-banner-aside .cmp-candy-pop {
+  top: 100%;
+  bottom: auto;
+  margin: 6px 0 0;
 }
