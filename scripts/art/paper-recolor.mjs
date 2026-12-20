@@ -44,6 +44,8 @@ const ACCENTS = {
   rocklet: [260, 290],
   edelweiss: [70, 120],
   runepuff: [265, 300],
+  arctail: [260, 300],
+  aether: [260, 300],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;

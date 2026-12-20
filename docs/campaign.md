@@ -1204,7 +1204,13 @@ Quicken also clears a collision: Charge was a move and the name of the Charges m
 stunned. Kept: Rune Lash, Rune Scatter, Rune Cascade, Skyfall, Tailwind (wind, and the Gale Boots' move too).
 **The Doodle line** is Arcling, **Arctail** and **Aether** (were Voltail and Stormfront; Arcling's *arc* is
 Arcane's already). Its ids follow its names, so the sprites were renamed with it; a Doodle fought is kept by
-type, so no save loses one. **The sprites still look electric** (a lightning tail, a thundercloud): a redraw is
-open. **Still storm-named:** the heroes Tempest, Squall, Raiju and Skyshear, their passives and signatures
+type, so no save loses one. **Redrawn the same day** (per user direction): Arctail's fluffy tail carries
+violet runes, and Aether is a mist of drifting runes with rune-stones orbiting its fists, no lightning or rain;
+their violet stays through the paper recolour (`ACCENTS`). **Still storm-named:** the heroes Tempest, Squall, Raiju and Skyshear, their passives and signatures
 (Stormveil, Static Wake, Charged Air, Stormkite…), the Staticrab and the Storm Coast, and the shelved Trials'
 cover lines that call the column Storm.
+
+**Quill is redrawn** (2026-12-20, per user direction): the old sprite was busy and sloppy, with a faceless
+head and ragged edges. The new one keeps his black hair, cream coat, red scarf and giant white quill, drawn
+flat and low-detail with a clear face. Picked from simpler drafts after detailed redraws read as too busy;
+the rounds are in `art/concepts/redraws/`.
