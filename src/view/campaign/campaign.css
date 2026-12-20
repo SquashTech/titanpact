@@ -272,6 +272,47 @@
   font-size: 15px;
   color: #233041;
 }
+/* On the lock-in the item is the Party card's medallion, its name beside it. */
+.cmp-item-medal-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  max-width: 48%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: right;
+}
+.cmp-item-medal-slot .cmp-item-slot-name {
+  font-size: 14px;
+  line-height: 1.15;
+}
+.cmp-item-medal-slot.is-empty .cmp-item-slot-name {
+  color: rgba(35, 48, 65, 0.45);
+}
+.cmp-item-medal-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--item-band) 55%, #fff3cf));
+  box-shadow: 0 3px 0 #233041;
+  font-size: 27px;
+}
+.cmp-item-medal-slot:active .cmp-item-medal-face {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-item-medal-slot.is-empty .cmp-item-medal-face {
+  border: 3px dashed rgba(35, 48, 65, 0.35);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+}
 .cmp-sheet-item {
   display: flex;
   align-items: center;

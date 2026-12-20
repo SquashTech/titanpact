@@ -32,7 +32,7 @@ export function HeldMark({ state, entry }: { state: CampaignState; entry: Roster
 }
 
 /** A hero's one item slot: tapped, the stash as a grid by element; a tapped item rises as its card to give. */
-export function ItemSlot({ state, rosterId, onChange, withName = false }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; withName?: boolean }) {
+export function ItemSlot({ state, rosterId, onChange, withName = false, medal = false }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; withName?: boolean; /** The Party card's medallion, its name beside it. */ medal?: boolean }) {
   const entry = state.roster.find((e) => e.rosterId === rosterId)!;
   const held = entry.equipment[0] ? equipment[entry.equipment[0]] ?? null : null;
   const stash = [...new Set(state.items)].map((id) => equipment[id]).filter(Boolean);
@@ -61,10 +61,17 @@ export function ItemSlot({ state, rosterId, onChange, withName = false }: { stat
 
   return (
     <>
-      <span className="cmp-item-slot-wrap">
-        <ItemBox item={held} className="cmp-item-slot" sfx="none" onTap={() => setOpen(true)} />
-        {withName && <span className="cmp-item-slot-name">{held ? held.name : 'No item'}</span>}
-      </span>
+      {medal ? (
+        <button className={`cmp-item-medal-slot${held ? '' : ' is-empty'}`} style={held ? bandOf(held) : undefined} aria-label={held ? held.name : 'No item'} onClick={() => setOpen(true)}>
+          <span className="cmp-item-slot-name">{held ? held.name : 'No item'}</span>
+          <span className="cmp-item-medal-face">{held && <EquipmentIcon item={held} />}</span>
+        </button>
+      ) : (
+        <span className="cmp-item-slot-wrap">
+          <ItemBox item={held} className="cmp-item-slot" sfx="none" onTap={() => setOpen(true)} />
+          {withName && <span className="cmp-item-slot-name">{held ? held.name : 'No item'}</span>}
+        </span>
+      )}
       {open && (
         <div
           className="log-overlay cmp-item-picker-veil"
