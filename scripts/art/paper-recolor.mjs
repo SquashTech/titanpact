@@ -29,6 +29,11 @@ const ACCENTS = {
   hushowl: [315, 345],
   gargoylet: [175, 200],
   peekaboo: [15, 40],
+  stopclock: [170, 195],
+  frostbones: [195, 220],
+  wailette: [120, 165],
+  sorrowdrop: [200, 230],
+  shivers: [180, 205],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;

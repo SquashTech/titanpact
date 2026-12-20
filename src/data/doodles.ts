@@ -152,6 +152,38 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
   },
 
+  // --- The Necropolis (Spirit, Water) ---
+  {
+    id: 'stopclock', name: 'Stopclock', type: 'Spirit', role: 'kindler', passiveIds: [],
+    stats: tiers(st(64, 22, 32, 42, 42, 30, 60, 10), st(140, 40, 70, 90, 80, 50, 90, 12), st(220, 50, 110, 140, 120, 70, 120, 15)),
+    moveIds: tiers(['distort', 'psiBolt', 'wisp'], ['stasis', 'hindsight', 'flicker'], ['stasis', 'hindsight', 'mindShatter']),
+    growthGrades: { hp: 'B', attack: 'E', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'B', manaPool: 'A' },
+  },
+  {
+    id: 'frostbones', name: 'Frostbones', type: 'Water', role: 'bodyguard', passiveIds: ['rivet'],
+    stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
+    moveIds: tiers(['provoke', 'rimeCoat', 'iceShard'], ['provoke', 'iceShell', 'icicleThrust'], ['provoke', 'frostWall', 'iceShatter']),
+    growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
+  },
+  {
+    id: 'wailette', name: 'Wailette', type: 'Spirit', role: 'hexer', passiveIds: ['wail'],
+    stats: tiers(st(50, 20, 25, 40, 30, 60, 50, 10), st(110, 20, 50, 85, 70, 120, 70, 12), st(170, 20, 80, 130, 105, 180, 100, 15)),
+    moveIds: tiers(['lull', 'wisp', 'psiBolt'], ['disorient', 'poltergeist', 'soulRend'], ['breakWill', 'seance', 'banish']),
+    growthGrades: { hp: 'C', attack: 'F', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'S', manaPool: 'A' },
+  },
+  {
+    id: 'sorrowdrop', name: 'Sorrowdrop', type: 'Water', role: 'mender', passiveIds: ['upkeep'],
+    stats: tiers(st(44, 28, 24, 30, 58, 38, 60, 12), st(100, 50, 50, 60, 130, 60, 90, 14), st(150, 70, 80, 90, 200, 85, 120, 16)),
+    moveIds: tiers(['refresh', 'tideGuard', 'frostBolt'], ['washAway', 'oasis', 'drench'], ['highTide', 'oasis', 'glaciate']),
+    growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
+  },
+  {
+    id: 'shivers', name: 'Shivers', type: 'Water', role: 'popper', passiveIds: ['shiver'],
+    stats: tiers(st(50, 38, 25, 42, 25, 45, 50, 10), st(110, 80, 50, 90, 50, 75, 70, 12), st(170, 120, 80, 135, 80, 100, 100, 15)),
+    moveIds: tiers(['frostBolt', 'iceShard'], ['shockBubble', 'icicleThrust'], ['glaciate', 'iceShatter']),
+    growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
+  },
+
   // --- The Inkmaster's sketches, in every Location ---
   {
     id: 'scribble', name: 'Scribble', type: 'Ink', role: 'scribble', passiveIds: [],

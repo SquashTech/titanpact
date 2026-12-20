@@ -1054,13 +1054,34 @@ party re-drafts it, and the player can't out-pick it, only out-play it. Seeded, 
 same party meets the same team.
 
 **Open:**
-- **The dungeons past it.** The first new one needs a Location with its own Doodles (the Necropolis,
-  the Frozen Reach, the Holy Sanctum, the Dreaming Spires and the Thunder Aerie have Guardians but
-  none), its fifth `DUNGEON_SLOTS` row around levels 30–40, and its drops; Ink is the one element
-  still without a sigil.
+- ~~**The dungeons past it.**~~ The first is the Necropolis (2026-12-20, below). The rest of 30–50 is open.
 - **The rematch's reward**, past the five on the board.
 - **The ending at 50**, and whether a third interlude stands in front of it.
 - **Its own scene.** It fights on the fourth dungeon's ground with the boss music; an arena or a
   cinematic of its own is later work.
 - **Copy.** Quill's lines are a first draft, written to the fellow prisoner of §12: made to stand in the
   way, never a willing servant.
+
+### The Necropolis, the fifth dungeon
+
+**Decided (2026-12-20, per user direction): the Necropolis is the first dungeon past Quill's rematch**,
+picked over the Frozen Reach, the Holy Sanctum, the Dreaming Spires and the Thunder Aerie. **Its boss
+drops its own two elements, Spirit then Water**, like the four before it. Ink still has no sigil: no
+player hero is Ink, so one would open nothing.
+
+**Built (2026-12-20), every figure a first pass:**
+
+- **Its place.** Fifth in every order (`DUNGEON_ORDER`; no starter beats Spirit, so it never moves to
+  the front), and an old save gets it appended. The rematch guards place 4, so `dungeonOpen` keeps it
+  shut until `quillsRematch` is won; no new rule was needed.
+- **Its ranks** (`DUNGEON_SLOTS`, fifth row): Rank I fights at 31–34, the Skeleton King and its Rival at
+  33, recommended 32, chapter 4's Mid Doodles; Rank II at 41–44, boss 43, recommended 42, chapter 5's
+  Late Doodles. Coins 30 / 120 and 45 / 180; essence 7 / 28 and 10 / 40. The levels between 34 and 41
+  are left for the next dungeon.
+- **The Skeleton King's gentle Rank I kit** is Warding Sigil, Abide, Phantom Strike and Psi Bolt, on
+  §16's shape (two Early hits of its element). **Flagged**: two Early hits at level 33 may make Rank I
+  too soft. Rank II fields its own kit.
+- **Its Doodles and its seven hallway fights** are in `docs/doodles.md` §5f.
+
+**Not measured.** The sim hasn't walked it. It needs a level-30 party, and the rematch in front of it
+is the wall.

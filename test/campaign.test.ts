@@ -130,11 +130,13 @@ test('campaign: each starter opens on the dungeon it beats, which takes the firs
       assert.ok(!dungeonOpen(state, id), `${starter}: ${id} starts shut`);
       assert.strictEqual(startExpedition(state, content, campaignDungeon(state, id), 1).expedition, null);
       const before = { ...state, cleared: { [state.order[i - 1]]: 1 } };
-      if (i === CHALLENGE.place) {
-        assert.ok(!dungeonOpen(before, id), `${starter}: ${id} waits on Quill`);
-        assert.ok(interludeOpen(before, CHALLENGE));
+      const gate = INTERLUDES.find((interlude) => interlude.place === i);
+      if (gate) {
+        const reached = { ...before, interludes: INTERLUDES.filter((x) => x.place < i).map((x) => x.id), cleared: { [state.order[i - 1]]: gate.opensOnRank } };
+        assert.ok(!dungeonOpen(reached, id), `${starter}: ${id} waits on Quill`);
+        assert.ok(gate !== CHALLENGE || interludeOpen(reached, gate));
       }
-      assert.ok(dungeonOpen({ ...before, interludes: ['quillsChallenge'] }, id), `${starter}: ${id} opens`);
+      assert.ok(dungeonOpen({ ...before, interludes: INTERLUDES.filter((x) => x.place <= i).map((x) => x.id) }, id), `${starter}: ${id} opens`);
       assert.ok(campaignDungeon(state, id).ranks[0].recommendedLevel > campaignDungeon(state, state.order[i - 1]).ranks[0].recommendedLevel);
     }
   }
@@ -229,7 +231,7 @@ test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank
     const guardian = enemies[location.guardianFinalEnemyId!];
     for (const kit of Object.values(dungeon.bossKits)) for (const move of kit!) assert.ok(moves[move], `${id}: ${move}`);
     const kitAt = (rank: number) => {
-      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: ['quillsChallenge'] }, content, dungeon, rank);
+      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: ['quillsChallenge', 'quillsRematch'] }, content, dungeon, rank);
       const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: dungeon.floors.length - 1 } }, content, dungeon, location, enemies);
       return boss.ai.run.roster.find((e) => e.heroId === guardian.id)!.unlockedMoveIds;
     };
@@ -279,8 +281,12 @@ test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields
       assert.ok(!(e.heroId in state.met) && !STARTER_IDS.includes(e.heroId) && !roster.some((r) => r.heroId === e.heroId));
       assert.strictEqual(levelOf(e), REMATCH.level);
     }
+    const fifth = state.order[REMATCH.place];
+    assert.strictEqual(fifth, 'necropolis');
+    assert.ok(!dungeonOpen(state, fifth), 'the Necropolis waits on the rematch');
     const won = winInterlude(state, content, REMATCH, fight);
     assert.ok(interludeWon(won.state, REMATCH) && interludeWon(won.state, CHALLENGE));
+    assert.ok(dungeonOpen(won.state, fifth), 'the rematch opens the Necropolis');
     assert.deepStrictEqual(won.met.sort(), team.map((e) => e.heroId).sort());
   }
 });
@@ -300,7 +306,7 @@ test('campaign: every floor of every rank fields a fight, the boss the Guardian 
     const dungeon = campaignDungeon(placing, id);
     const location = locations[dungeon.locationId];
     for (const { rank, rival } of dungeon.ranks) {
-      let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared, interludes: ['quillsChallenge'] }, content, dungeon, rank);
+      let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared, interludes: INTERLUDES.map((x) => x.id) }, content, dungeon, rank);
       assert.ok(state.expedition, `${id} rank ${rank} opens`);
       dungeon.floors.forEach((floor, i) => {
         state = { ...state, expedition: { ...state.expedition!, floor: i } };

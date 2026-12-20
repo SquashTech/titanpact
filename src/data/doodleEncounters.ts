@@ -15,6 +15,8 @@ export interface DoodleEncounterDefinition {
 }
 
 const ALL_ACTS = [1, 2, 3, 4] as const;
+/** The campaign walks the Necropolis at chapter 5's tier too. */
+const THROUGH_FIVE = [1, 2, 3, 4, 5] as const;
 
 export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   // Every run meets Ink at once, beside a Doodle of the place.
@@ -54,4 +56,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   sacredGround: { id: 'sacredGround', name: 'Sacred Ground', locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['gargoylet', 'gloomcap'] },
   owlLight:     { id: 'owlLight',     name: 'Owl Light',     locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['hushowl', 'peekaboo'] },
   smudgedPrayer:{ id: 'smudgedPrayer',name: 'Smudged Prayer',locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['scribble', 'gloomcap'] },
+
+  // The Necropolis (docs/doodles.md "The Necropolis slice").
+  graveyardShift:{ id: 'graveyardShift', name: 'Graveyard Shift', locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['stopclock', 'wispling'] },
+  coldComfort:  { id: 'coldComfort',  name: 'Cold Comfort',  locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['frostbones', 'sorrowdrop'] },
+  wailAndWoe:   { id: 'wailAndWoe',   name: 'Wail and Woe',  locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['wailette', 'stopclock'] },
+  thinIce:      { id: 'thinIce',      name: 'Thin Ice',      locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['shivers', 'sleetling'] },
+  cryptGate:    { id: 'cryptGate',    name: 'Crypt Gate',    locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['frostbones', 'wailette'] },
+  theWake:      { id: 'theWake',      name: 'The Wake',      locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['sorrowdrop', 'shivers'] },
+  epitaph:      { id: 'epitaph',      name: 'Epitaph',       locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['scribble', 'wailette'] },
 };

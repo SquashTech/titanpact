@@ -313,6 +313,35 @@ Drawn spooky-cute, on the dark types' recipe (rich violet and teal, light enough
   times in acts 2–4; Mana Font, Weaken, Enfeeble, Grim Harvest, Dopamine, Brain Ward and Barrier all cast
   by the AI. Art: 75 generations.
 
+### 5f. The Necropolis slice (built 2026-12-20, per user direction)
+
+The campaign's fifth dungeon (`docs/campaign.md` §17), walked at chapters 4 and 5, so its encounters
+run through act 5 (`THROUGH_FIVE`). Spirit and Water (ice), drawn spooky-cute on the Shrine's recipe.
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Stopclock | Spirit | Kindler | Distort (Stasis Field), Psi Bolt, Wisp → Stasis, Hindsight, Mind Shatter | — |
+| Frostbones | Water | Bodyguard | Provoke, Rime Coat, Ice Shard → Provoke, Frost Wall, Ice Shatter | Rivet |
+| Wailette | Spirit | Hexer | Lull, Wisp, Psi Bolt → Break Will, Séance, Banish | **Wail**: its hits Haunt |
+| Sorrowdrop | Water | Mender | Refresh, Tide Guard, Frost Bolt → High Tide, Oasis, Glaciate | Upkeep |
+| Shivers | Water | Popper | Frost Bolt, Ice Shard → Glaciate, Ice Shatter | **Shiver**: Freezes both foes when knocked out |
+
+| Encounter | Doodles | Plan |
+|---|---|---|
+| Graveyard Shift | Stopclock, Wispling | Stasis Field, and Hindsight doubles under it |
+| Cold Comfort | Frostbones, Sorrowdrop | The knight holds while the mourner mends it |
+| Wail and Woe | Wailette, Stopclock | Haunt on every hit, Spirit hits spread through it |
+| Thin Ice | Shivers, Sleetling | Pop the snowball and the Sleetling's ice lands on the Frozen |
+| Crypt Gate | Frostbones, Wailette | The knight soaks while the banshee Haunts |
+| The Wake | Sorrowdrop, Shivers | Kill the healer, and eat the freeze |
+| Epitaph | Scribble, Wailette | The sketch's Ink hit beside the Haunt |
+
+- **The Hexer's mark here is Haunt** (Wail), read by its own Late Séance; Haunt spreads a Spirit hit to
+  the target's partner, so Wail and Woe is the dungeon's hardest pairing.
+- **Accents**: the Stopclock's face, the Frostbones' ice, the Wailette's wail rings, the Sorrowdrop's
+  lantern, the Shivers' frost.
+- **Not measured.** Art: 75 generations.
+
 ## 6. Open questions
 
 1. ~~**The Guardians** under Ink~~: decided 2026-12-03, mono-element with HP doubled (§4a).

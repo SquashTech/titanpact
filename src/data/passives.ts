@@ -2991,6 +2991,28 @@ const rolePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Haunt' },
     },
   },
+  // The Necropolis's Hexer: every hit Haunts, for its own Séance and a Spirit partner's spread.
+  wail: {
+    id: 'wail',
+    name: 'Wail',
+    description: 'Target is Haunted.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Haunt' },
+    },
+  },
+  // The Necropolis's Popper: its fall leaves both foes Frozen for its partner's Glaciate.
+  shiver: {
+    id: 'shiver',
+    name: 'Shiver',
+    description: 'Freezes both foes.',
+    reactive: {
+      hook: 'Fainted',
+      condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Freeze' },
+    },
+  },
   // The Storm Coast's Swelling: its walls rise, and Body Blow swings with them.
   sediment: {
     id: 'sediment',
