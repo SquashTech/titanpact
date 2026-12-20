@@ -20,11 +20,12 @@ import { getTypeColor } from '../combat/typeColors';
 const elementOf = (item: EquipmentDefinition): string => item.requiresType ?? 'Basic';
 const bandOf = (item: EquipmentDefinition) => ({ '--item-band': getTypeColor(item.requiresType ?? 'Light') }) as CSSProperties;
 
-/** The item a hero holds, as a medallion on its card's corner, or an empty ring while the stash has one to give; tapped, the picker. */
+/** The item a hero holds, as a medallion on its card's corner, or an empty ring while any item could be given; tapped, the picker. */
 export function HeldMark({ state, entry, onChange }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void }) {
   const [open, setOpen] = useState(false);
   const item = entry.equipment[0] ? equipment[entry.equipment[0]] : undefined;
-  if (!item && state.items.length === 0) return null;
+  const giveable = state.items.length > 0 || state.roster.some((e) => e.rosterId !== entry.rosterId && e.equipment.length > 0);
+  if (!item && !giveable) return null;
   return (
     <>
       <button className={`cmp-held-mark${item ? '' : ' is-empty'}`} style={item ? bandOf(item) : undefined} aria-label={item ? item.name : 'No item'} onClick={() => setOpen(true)}>
