@@ -33,7 +33,7 @@ function pixels(rows: readonly string[], x0: number, y0: number) {
   return rows.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}:${y}`} x={x0 + x} y={y0 + y} width="1" height="1" fill={FIRE_COLOURS[c]} />)));
 }
 
-function CampFire() {
+export function CampFire() {
   return (
     <svg className="cmp-fire" viewBox="0 0 200 400" aria-hidden="true">
       <defs>

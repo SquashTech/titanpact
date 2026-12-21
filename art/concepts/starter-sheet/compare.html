@@ -1,0 +1,147 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Starter sheet: tapping a starter at the first pick</title>
+<style>
+body{margin:0;padding:18px;background:#f6efdc;color:#2a2118;font:15px/1.5 system-ui,sans-serif}
+h1{margin:0 0 6px;font-size:22px}
+.pick{display:flex;gap:8px;margin:0 0 16px}
+.pick button{font:800 14px system-ui;padding:6px 14px;border:3px solid #22303a;border-radius:10px;background:#fff8e6;cursor:pointer}
+.pick button.on{background:#22303a;color:#fff}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.col{width:394px}
+.col h2{margin:0 0 8px;font-size:17px}
+.col ul{margin:8px 0 0 18px;padding:0;font-size:14px}
+.phone{position:relative;width:394px;height:740px;border:3px solid #2a2118;border-radius:20px;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;color:#22303a}
+.camp{position:absolute;left:50%;bottom:0;width:400px;transform:translateX(-50%);image-rendering:pixelated}
+.dim{position:absolute;inset:0;background:rgba(20,26,34,.6)}
+img.px{image-rendering:pixelated}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:7px;font:900 11px system-ui;color:#fff;border:2px solid #22303a;letter-spacing:.04em}
+.stroke{color:#fff;-webkit-text-stroke:5px #22303a;paint-order:stroke fill}
+.btn{position:absolute;left:34px;right:34px;bottom:22px;height:52px;border:4px solid #22303a;border-radius:14px;background:#5cc46e;box-shadow:0 5px 0 #22303a;font:900 18px/44px system-ui;text-align:center;letter-spacing:.05em;color:#fff;-webkit-text-stroke:4px #22303a;paint-order:stroke fill}
+.back{position:absolute;left:14px;top:14px;width:38px;height:38px;border:3px solid #22303a;border-radius:50%;background:#fff8e6;font:900 20px/31px system-ui;text-align:center;box-shadow:0 3px 0 #22303a}
+.sil{filter:brightness(0) opacity(.55)}
+.q{font-weight:700;font-style:italic}
+
+/* A: the card */
+.A .card{position:absolute;left:22px;right:22px;top:66px;border:5px solid #22303a;border-radius:20px;background:var(--c);box-shadow:0 6px 0 #22303a;padding:10px;display:flex;flex-direction:column;gap:8px;transform:rotate(-1.2deg)}
+.A .foil{position:absolute;inset:0;z-index:2;mix-blend-mode:soft-light;border-radius:15px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 45%,transparent 55%);background-size:300% 100%;animation:foil 3.5s linear infinite;pointer-events:none}
+@keyframes foil{from{background-position:120% 0}to{background-position:-120% 0}}
+.A .top{display:flex;align-items:center;justify-content:space-between}
+.A .top h3{margin:0;font:900 26px system-ui}
+.A .win{position:relative;height:220px;border:4px solid #22303a;border-radius:10px;background:radial-gradient(circle at 50% 70%,#fffbe8 0 25%,var(--l) 60%);display:grid;place-items:center;overflow:hidden}
+.A .win img{width:200px}
+.A .role{position:absolute;right:6px;bottom:6px;font:900 11px system-ui;background:#22303a;color:#fff;padding:2px 8px;border-radius:6px;letter-spacing:.08em}
+.A .box{background:#fff8e6;border:3px solid #22303a;border-radius:10px;padding:6px 9px;font-size:13px}
+.A .box b{display:block;font-size:14px}
+.A .mv{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed #c9b994;padding:4px 0}
+.A .mv:first-of-type{border-top:0}
+.A .mv span{font-size:12px;color:#5a4a36}
+.A .forms{display:flex;justify-content:center;gap:16px;align-items:center;font:800 11px system-ui;color:#22303a}
+.A .forms img{width:48px}
+
+/* B: the storybook page */
+.B .page{position:absolute;left:14px;right:14px;top:62px;bottom:92px;background:#fbf3df;border-radius:6px 16px 16px 6px;box-shadow:0 0 0 3px #5b4632, 6px 6px 0 rgba(0,0,0,.25);padding:18px 18px 14px 26px;font-family:Georgia,serif;overflow:hidden}
+.B .page:before{content:'';position:absolute;left:10px;top:0;bottom:0;border-left:2px solid #e7a7a0}
+.B h3{margin:0;font:400 34px 'Segoe Script','Bradley Hand',cursive;color:#2c2340}
+.B .sub{font:italic 14px Georgia;color:#6b5a44;margin-top:-4px}
+.B .art{position:relative;height:170px;margin:4px 0}
+.B .splash{position:absolute;left:50%;top:50%;width:200px;height:150px;transform:translate(-50%,-50%) rotate(-8deg);background:var(--c);opacity:.35;border-radius:58% 42% 61% 39%/45% 55% 45% 55%}
+.B .art img{position:absolute;left:50%;top:50%;width:160px;transform:translate(-50%,-50%)}
+.B .note{position:absolute;font:400 13px 'Segoe Script','Bradley Hand',cursive;color:#3b5fa0;width:110px;line-height:1.25}
+.B h4{margin:10px 0 2px;font:700 13px Georgia;text-transform:uppercase;letter-spacing:.12em;color:#8a6a3e;border-bottom:1px solid #d8c6a0}
+.B p{margin:2px 0;font-size:14px;line-height:1.35}
+.B .forms{display:flex;gap:18px;align-items:flex-end;margin-top:4px}
+.B .forms div{text-align:center;font:italic 12px Georgia;color:#6b5a44}
+.B .forms img{width:52px;display:block;margin:0 auto}
+
+/* C: the character-select splash */
+.C .bg{position:absolute;inset:0;background:var(--d)}
+.C .band{position:absolute;left:-40px;right:-40px;top:70px;height:330px;background:var(--c);transform:skewY(-12deg);box-shadow:0 0 0 6px #22303a}
+.C .band2{position:absolute;left:-40px;right:-40px;top:96px;height:30px;background:var(--l);transform:skewY(-12deg);opacity:.7}
+.C .hero{position:absolute;left:-20px;top:118px;width:300px;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.35))}
+.C .name{position:absolute;right:16px;top:44px;text-align:right}
+.C .name h3{margin:0;font:900 italic 52px/1 system-ui;letter-spacing:-.02em}
+.C .name .badge{margin-top:6px;font-size:13px}
+.C .stats{position:absolute;right:16px;top:150px;width:132px;display:flex;flex-direction:column;gap:5px}
+.C .st{display:flex;align-items:center;gap:6px;font:900 11px system-ui;color:#fff;-webkit-text-stroke:3px #22303a;paint-order:stroke fill}
+.C .st i{flex:1;height:10px;border:2px solid #22303a;background:rgba(255,255,255,.35);position:relative;transform:skewX(-14deg)}
+.C .st i:after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--w);background:#fff}
+.C .panel{position:absolute;left:16px;right:16px;top:420px;background:#fff8e6;border:4px solid #22303a;border-radius:12px;box-shadow:0 5px 0 #22303a;padding:8px 12px;font-size:13px}
+.C .panel b{font-size:14px}
+.C .chips{display:flex;gap:6px;margin-top:6px}
+.C .chip{flex:1;border:3px solid #22303a;border-radius:8px;padding:3px 6px;background:#fff;font:800 12px system-ui}
+.C .chip span{display:block;font:600 11px system-ui;color:#5a4a36}
+.C .forms{position:absolute;left:16px;top:580px;display:flex;gap:8px;align-items:center;font:900 11px system-ui;color:#fff;-webkit-text-stroke:3px #22303a;paint-order:stroke fill}
+.C .forms img{width:40px}
+</style></head><body>
+<h1>The starter sheet</h1>
+<div class="pick" id="pick"></div>
+<div class="row">
+  <div class="col"><h2>A. A trading card</h2><div class="phone A" id="A"></div>
+    <ul><li>The hero as a foil card in its element's colour, held up over the camp.</li><li>Ability, two moves and the two forms it grows into (as silhouettes).</li></ul></div>
+  <div class="col"><h2>B. A page of the storybook</h2><div class="phone B" id="B"></div>
+    <ul><li>A page of the Inkmaster's book, the hero sketched over a wash of its colour.</li><li>Handwritten margin notes say what it's like; same facts below in print.</li><li>Echoes the Sketchbook tab.</li></ul></div>
+  <div class="col"><h2>C. A character-select splash</h2><div class="phone C" id="C"></div>
+    <ul><li>Fighting-game select: a slash of colour, the hero huge, the name in big type.</li><li>Stat bars slant in; ability and moves in a panel below.</li></ul></div>
+</div>
+<script>
+const H={
+  cinder:{name:'Cinder',el:'Fire',code:'FIR',c:'#e2683c',l:'#ffb48a',d:'#7a2a14',role:'FIGHTER',img:'../../heroes/cinder.png',
+    tag:'A sturdy knight who lights the way in.',
+    notes:['Takes a beating','Sets foes burning'],
+    line:'Cinder sets foes burning. Every hit on a burning foe makes Cinder and its partner stronger.',
+    innate:['Kindling','Against a Burning foe, Cinder and its partner gain ATK ▲ and INT ▲.'],
+    moves:[['Singe','A strike that often lands a critical hit.'],['Set Alight','Sets a foe Burning.']],
+    stats:{HP:220,ATK:85,DEF:75,INT:25,WIS:40,SPD:55},
+    forms:[['Explosive','../../evolutions/cinderKnight-explosive.png'],['Ironclad','../../evolutions/cinderKnight-ironclad.png']]},
+  riptide:{name:'Riptide',el:'Water',code:'WTR',c:'#4a90d9',l:'#a8d4ff',d:'#163a66',role:'SUPPORT',img:'../../heroes/starters/riptide.png',
+    tag:'A quick salamander that wears foes down.',
+    notes:['Gets faster every hit','Guards its partner'],
+    line:'Riptide gets quicker with every splash, and slows whatever it hits. It can shield its partner too.',
+    innate:['Drag','Its Water hits slow the target with SPD ▼ and speed Riptide up with SPD ▲.'],
+    moves:[['Splash','A wave of water.'],['Tide Guard','Shields both allies.']],
+    stats:{HP:195,ATK:55,DEF:55,INT:74,WIS:40,SPD:66},
+    forms:[['Tidecaller','../../evolutions/tidecaller-tidecaller.png'],['Salamander','../../evolutions/tidecaller-salamander.png']]},
+  sprig:{name:'Sprig',el:'Nature',code:'NAT',c:'#6bbf59',l:'#c4ecb4',d:'#1f4a1c',role:'CASTER',img:'../../heroes/starters/sprig.png',
+    tag:'A sprout that keeps the team growing.',
+    notes:['Mends the team','Stronger every mend'],
+    line:'Sprig keeps the team mended, and grows more powerful every time it does.',
+    innate:['Taking Root','Each time Sprig gives Renew, it gains INT ▲.'],
+    moves:[['Seed Shot','Twice as strong while Sprig has Renew.'],['Regrowth','Gives both allies Renew.']],
+    stats:{HP:200,ATK:25,DEF:50,INT:90,WIS:65,SPD:60},
+    forms:[['Blossom','../../evolutions/sprig-blossom.png'],['Sunleaf','../../evolutions/sprig-sunleaf.png']]},
+};
+const bg='<img class="camp px" src="../../campaign/camp.png"><div class="dim"></div>';
+const badge=h=>`<span class="badge" style="background:${h.c}">${h.code}</span>`;
+const pct=(k,v)=>Math.round(Math.min(1,(k==='HP'?v/2.5:v)/100)*100)+'%';
+function A(h){return bg+`<div class="card" style="--c:${h.c};--l:${h.l}"><div class="foil"></div>
+  <div class="top"><h3 class="stroke">${h.name}</h3>${badge(h)}</div>
+  <div class="win"><img class="px" src="${h.img}"><span class="role">${h.role}</span></div>
+  <div class="box"><b>${h.innate[0]}</b>${h.innate[1]}</div>
+  <div class="box">${h.moves.map(m=>`<div class="mv"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div>
+  <div class="forms">Grows into ${h.forms.map(f=>`<img class="px sil" src="${f[1]}">`).join('')}</div>
+</div><div class="back">‹</div><div class="btn">CHOOSE ${h.name.toUpperCase()}</div>`}
+function B(h){return bg+`<div class="page" style="--c:${h.c}">
+  <h3>${h.name}</h3><div class="sub">${h.el} · ${h.tag}</div>
+  <div class="art"><div class="splash"></div><img class="px" src="${h.img}">
+    <div class="note" style="left:0;top:16px;transform:rotate(-6deg)">${h.notes[0]} →</div>
+    <div class="note" style="right:-6px;bottom:10px;text-align:right;transform:rotate(5deg)">← ${h.notes[1]}</div></div>
+  <h4>${h.innate[0]}</h4><p>${h.innate[1]}</p>
+  <h4>Knows</h4>${h.moves.map(m=>`<p><b>${m[0]}.</b> ${m[1]}</p>`).join('')}
+  <h4>Will become</h4><div class="forms">${h.forms.map(f=>`<div><img class="px sil" src="${f[1]}">?</div>`).join('')}</div>
+</div><div class="back">‹</div><div class="btn">CHOOSE ${h.name.toUpperCase()}</div>`}
+function C(h){return `<div class="bg" style="--d:${h.d}"></div><div class="band" style="--c:${h.c}"></div><div class="band2" style="--l:${h.l}"></div>
+  <img class="hero px" src="${h.img}">
+  <div class="name"><h3 class="stroke">${h.name.toUpperCase()}</h3>${badge(h)} <span class="badge" style="background:#22303a">${h.role}</span></div>
+  <div class="stats">${Object.entries(h.stats).map(([k,v])=>`<div class="st">${k}<i style="--w:${pct(k,v)}"></i></div>`).join('')}</div>
+  <div class="panel"><b>${h.innate[0]}</b> — ${h.innate[1]}
+    <div class="chips">${h.moves.map(m=>`<div class="chip">${m[0]}<span>${m[1]}</span></div>`).join('')}</div></div>
+  <div class="forms">GROWS INTO ${h.forms.map(f=>`<img class="px sil" src="${f[1]}">`).join('')}</div>
+  <div class="back">‹</div><div class="btn">CHOOSE ${h.name.toUpperCase()}</div>`}
+function show(id){const h=H[id];A_.innerHTML=A(h);B_.innerHTML=B(h);C_.innerHTML=C(h);
+  document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+const A_=document.getElementById('A'),B_=document.getElementById('B'),C_=document.getElementById('C');
+document.getElementById('pick').innerHTML=Object.entries(H).map(([k,h])=>`<button data-id="${k}">${h.name}</button>`).join('');
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>show(b.dataset.id));
+show('cinder');
+</script>
+</body></html>

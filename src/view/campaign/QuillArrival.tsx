@@ -12,17 +12,18 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { GuideHand } from '../story/GuideHand';
 import { ElementChart } from './ElementChart';
+import { CampFire } from './CampScene';
 import { playSfx } from '../../audio/sfx';
 import './QuillArrival.css';
 
-// Ground spots on the painting: Quill walks on to the middle, steps aside, and the three stand behind.
+// Ground spots on the painting: Quill walks on to the path, steps aside, and the three stand across the fire from him.
 const QUILL_OFF = { x: -40, y: 302 };
-const QUILL_MID = { x: 88, y: 302 };
+const QUILL_MID = { x: 100, y: 306 };
 const QUILL_ASIDE = { x: 44, y: 300 };
 const STARTER_SPOTS = [
-  { x: 102, y: 258 },
-  { x: 137, y: 250 },
-  { x: 172, y: 258 },
+  { x: 108, y: 276 },
+  { x: 139, y: 254 },
+  { x: 168, y: 276 },
 ];
 // Where his quill's tip is, from the spot he stands on.
 const TIP = { x: 12, y: -38 };
@@ -94,6 +95,7 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
     <div className={`qar is-${phase}`}>
       <div className="qar-stage">
         <img className="qar-camp" src={campArt} alt="" draggable={false} />
+        <CampFire />
 
         {STARTER_IDS.map((id, i) => {
           const hero = rosterHeroes[id];
@@ -102,7 +104,6 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
               <span className="qar-blot" />
               <HeroPortrait heroId={id} className="qar-starter-sprite" />
               <span className="qar-starter-plate">
-                <span className="qar-starter-name">{hero.name}</span>
                 <TypeBadge type={hero.types[0]} />
               </span>
             </button>

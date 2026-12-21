@@ -67,7 +67,7 @@
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: max(400px, 100cqw);
+  width: max(400px, 100cqw, 50cqh);
   aspect-ratio: 200 / 400;
   transform: translateX(-50%);
 }
@@ -165,7 +165,7 @@
 /* The three starters, each out of its blot, its plate under its feet. */
 .qar-starter {
   z-index: 2;
-  width: 18%;
+  width: 20%;
   padding: 0;
   border: 0;
   background: none;
@@ -215,11 +215,7 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 3px 8px 4px;
-  background: #fff8e6;
-  border: 3px solid #22303a;
-  border-radius: 10px;
-  box-shadow: 0 3px 0 #22303a;
+  margin-top: -4px;
   transform: translateX(-50%);
   animation: qar-plate 0.3s ease-out 0.2s both;
 }
@@ -229,18 +225,9 @@
     transform: translate(-50%, 6px);
   }
 }
-.qar-starter-name {
-  font-size: 13px;
-  font-weight: 800;
-  color: #22303a;
-}
 .qar-starter.is-picked .qar-starter-sprite {
   animation: qar-hop 0.4s ease-out;
   filter: drop-shadow(0 0 6px #fff4c2) drop-shadow(0 0 2px #f6d77e);
-}
-.qar-starter.is-picked .qar-starter-plate {
-  background: #fff1b8;
-  border-color: #a0601e;
 }
 @keyframes qar-hop {
   40% {
