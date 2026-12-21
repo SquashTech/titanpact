@@ -12,7 +12,6 @@ import { STARTER_IDS, dungeonOrderFor } from '../../run/campaign';
 import { PlateButton } from '../shared/PlateButton';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
-import { GuideHand } from '../story/GuideHand';
 import { ElementChart } from './ElementChart';
 import { CampFire } from './CampScene';
 import { StarterCard } from './StarterCard';
@@ -199,7 +198,6 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
       {phase === 'chart' && <ElementChart onClose={() => setPhase('reader')} />}
       <div className="qar-white" />
       {viewing && <StarterCard heroId={viewing} onBack={() => setViewing(null)} onChoose={() => setOff(viewing)} />}
-      {phase === 'talk' && ready && <GuideHand selector=".qar-foot .cmp-coach-go .plate-cta" raised />}
     </div>
   );
 }

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Opening polish — compare</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" />
+<style>
+  body { margin: 0; padding: 20px 24px 60px; background: #1c1826; color: #efe6d6; font: 14px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 18px; }
+  h2 { font-size: 16px; margin: 34px 0 12px; color: #ffd27a; }
+  .row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .opt { width: 236px; }
+  .opt b { display: block; font-size: 15px; margin: 8px 0 2px; }
+  .opt p { margin: 0; color: #b9aecb; font-size: 13px; }
+  .phone { position: relative; width: 236px; height: 414px; border-radius: 18px; overflow: hidden; border: 3px solid #0b0910; background: #000; cursor: pointer; }
+  .stage { position: absolute; left: 0; top: 0; width: 294px; height: 516px; transform-origin: 0 0; transform: scale(0.8027); overflow: hidden; }
+  .stage img, .stage canvas { image-rendering: pixelated; position: absolute; }
+  .paint { left: -3px; top: 0; width: 300px; height: 516px; }
+  .logo { position: absolute; display: flex; flex-direction: column; align-items: center; font-family: Fredoka, sans-serif; font-weight: 700; line-height: 1; color: #fff;
+    text-shadow: 0 4px 0 #2b2340, -2.5px 0 #2b2340, 2.5px 0 #2b2340, 0 -2.5px #2b2340, -2px 2px #2b2340, 2px 2px #2b2340, -2px -2px #2b2340, 2px -2px #2b2340; }
+  .logo .big { font-size: 42px; } .logo .small { margin-top: 5px; font-size: 13px; letter-spacing: 6px; color: #ffd27a; }
+  .status { position: absolute; left: 0; right: 0; text-align: center; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 1px; transition: opacity .5s; }
+  .tap { animation: breathe 1.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .45; } }
+  @keyframes flicker { 0%,100% { opacity: .55; transform: scale(1); } 30% { opacity: .75; transform: scale(1.06); } 60% { opacity: .5; transform: scale(.97); } }
+  .glow { position: absolute; border-radius: 50%; pointer-events: none; animation: flicker 1.3s infinite steps(4); mix-blend-mode: screen; }
+  /* A: the closed plum book on his desk */
+  .cover { position: absolute; left: 18px; top: 171px; width: 264px; height: 183px; background: #5e2a5c;
+    box-shadow: inset 0 0 0 4px #3a1838, inset 0 0 0 9px #5e2a5c, inset 0 0 0 11px #c99a3c, inset 12px 0 0 8px #4a1f48, 0 4px 0 #2a1222; display: flex; align-items: center; justify-content: center; }
+  .cover .logo .big { font-size: 40px; color: #ffe9b0; }
+  /* C: paper */
+  .paper { position: absolute; inset: 0; background: #f6ecd3; }
+  .inkline { position: absolute; height: 4px; background: #1b1430; border-radius: 2px; }
+  .nib { position: absolute; width: 64px; transform: translate(-2%, -97%); }
+  /* icons */
+  .icon { width: 180px; height: 180px; border-radius: 40px; overflow: hidden; position: relative; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .home { display: flex; gap: 22px; margin-top: 16px; padding: 18px 22px; border-radius: 18px; background: linear-gradient(#3b5b8f, #7a5a9c); }
+  .home div { width: 74px; text-align: center; font-size: 11px; color: #fff; }
+  .home .icon { width: 60px; height: 60px; border-radius: 14px; margin: 0 auto 5px; box-shadow: none; }
+  .sil { image-rendering: pixelated; }
+  button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 2px solid #ffd27a; background: #2b2340; color: #ffd27a; cursor: pointer; margin-top: 8px; }
+  button.on { background: #ffd27a; color: #2b2340; }
+  .note { color: #b9aecb; max-width: 760px; }
+</style>
+</head>
+<body>
+<h1>Opening polish</h1>
+
+<h2>1 · Loading screen</h2>
+<p class="note">Each one loads for about two seconds, then waits for a tap. That tap is what lets the opening play with sound; browsers won't start audio before the player touches the screen. Tap a phone to replay it.</p>
+<div class="row" id="loading"></div>
+
+<h2>2 · Opening music</h2>
+<div class="row" id="music"></div>
+
+<h2>3 · The Inkmaster's silhouette</h2>
+<p class="note">These are stills from the opening cutscene. The figure is a quick placeholder; the final one would be drawn on the painting's own pixel grid. It is a tall figure in a long, high-collared coat, which fits any of the three faces in art/concepts/library. Left: a tall hat and a quill. Right: long hair, seen from behind.</p>
+<div class="row" id="sil"></div>
+
+<h2>4 · Home-screen icon</h2>
+<div class="row" id="icons"></div>
+<div class="home" id="home"></div>
+
+<script type="module" src="./compare.ts"></script>
+</body>
+</html>

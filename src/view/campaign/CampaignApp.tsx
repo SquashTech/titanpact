@@ -7,6 +7,7 @@ import type { Dungeon } from '../../data/dungeons';
 import type { CombatState } from '../../engine/state';
 import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
+import { typeChart } from '../../data/typechart';
 import type { Sigil } from '../../run/campaignForms';
 import {
   PARTY_SIZE,
@@ -134,7 +135,6 @@ const GO = '.cmp-coach-go .plate-cta';
 function coachStep(state: CampaignState, view: View): CoachStep | null {
   if (!isGuided(state)) return null;
   switch (view.kind) {
-    case 'tutorial':
     case 'tutorialWon':
     case 'practiceWon':
     case 'hired':
@@ -162,8 +162,15 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       const expedition = state.expedition;
       // A fork is the player's to choose: the coach lets go of the screen.
       if (!expedition || currentStops(state).length > 1) return null;
-      const floor = currentFloor(state, campaignDungeon(state, expedition.dungeonId));
-      if (floor === 'boss') return { point: GO, line: 'The Guardian. Hit it with what it is weak to.' };
+      const dungeon = campaignDungeon(state, expedition.dungeonId);
+      const floor = currentFloor(state, dungeon);
+      if (floor === 'boss') {
+        const entry = partyEntries(state).find((e) => rosterEntryTypes(rosterHeroes[e.heroId], e).some((t) => (typeChart[t]?.[dungeon.drops[0]] ?? 1) > 1));
+        const striker = entry && rosterHeroes[entry.heroId].name;
+        return { point: GO, line: striker ? `The Guardian. ${striker} is the one who hits it hard: keep ${striker} in the fight.` : 'The Guardian. Hit it with what it is weak to.' };
+      }
+      const stop = currentStops(state)[0];
+      if (stop?.kind === 'wanderer' && stop.heroId) return { point: GO, line: `Look, a lost hero! Defeat ${rosterHeroes[stop.heroId].name} in battle, and we will be able to recruit it back at the campsite.` };
       return { point: GO, line: expedition.floor === 0 ? 'One fight at a time. The Guardian waits at the end of the path.' : undefined };
     }
     default:
@@ -580,25 +587,46 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
 /** Quill wears one look in every element, so any body draws him before a starter exists. */
 const QUILL_PORTRAIT = apprenticeId('Fire');
 
-/** Before the first fight: the guide's one line, naming who the starter hits hard. */
+/** Before the first fight: the two of them face the chapter's Doodles on its own painting, and the guide names who the starter hits hard. */
 function TutorialIntro({ state, again, onFight }: { state: CampaignState; again: boolean; onFight: () => void }) {
   const starter = rosterHeroes[state.roster[0].heroId];
   const guideId = guideEntry(state, content, 0).heroId;
-  const prey = campaignDungeon(state, state.order[0]).drops[0];
+  const dungeon = campaignDungeon(state, state.order[0]);
+  const prey = dungeon.drops[0];
+  const [told, setTold] = useState(again);
   return (
-    <div className="cmp-screen cmp-result">
-      <HeroPortrait heroId={guideId} className="cmp-result-icon" />
-      <h2 className="cmp-title">{APPRENTICE_NAME}</h2>
-      <p className="cmp-line">
-        {again
-          ? `“Up you get. Again, and lead with ${starter.name} this time.”`
-          : `“Doodles, already! ${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`}
-      </p>
-      <div className="cmp-actions">
-        <PlateButton className="cmp-coach-go" onClick={onFight}>
-          <PlateIcon kind="fight" />
-          Fight
-        </PlateButton>
+    <div className="cmp-screen cmp-face-off" style={{ backgroundImage: `url(${locationBackdrop(dungeon.locationId) ?? ''})` }}>
+      <div className="cmp-face-off-ground">
+        <HeroPortrait heroId={guideId} className="cmp-face-off-hero" />
+        <HeroPortrait heroId={starter.id} className="cmp-face-off-hero" />
+        <span className="cmp-face-off-gap" />
+        {dungeon.tutorialDoodles.map((id, i) => (
+          <HeroPortrait key={i} heroId={id} seed={`${id}${i}`} className="cmp-face-off-hero is-foe" />
+        ))}
+      </div>
+      <div className="qar-foot">
+        <div className="qar-bubble is-on">
+          <b>{APPRENTICE_NAME}</b>
+          <span key={String(told)}>
+            {again
+              ? `“Up you get. Again, and lead with ${starter.name} this time.”`
+              : told
+                ? `“${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`
+                : '“Doodles, already! They belong to the Inkmaster: lost drawings he never finished, and every one of them does as he says.”'}
+          </span>
+        </div>
+        <div className="qar-go is-on">
+          {told ? (
+            <PlateButton className="cmp-coach-go" onClick={onFight}>
+              <PlateIcon kind="fight" />
+              Fight
+            </PlateButton>
+          ) : (
+            <PlateButton className="cmp-coach-go" onClick={() => setTold(true)}>
+              Go on
+            </PlateButton>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -134,3 +134,16 @@ test('campaignTutorial: the practice fight leads the hire and the guide, holds t
     }
   }
 });
+
+test('the tutorial walk has no forks, and a walk after it does', () => {
+  for (const starterId of STARTER_IDS) {
+    for (const seed of [3, 11, 29, 41]) {
+      const state = createCampaign(content, starterId, seed);
+      const first = startExpedition(state, content, campaignDungeon(state, state.order[0]), 1);
+      assert.ok(first.expedition!.stops.every((stops) => stops.length === 1), `${starterId} seed ${seed} walks a fork in the tutorial`);
+      const cleared = { ...state, cleared: { [state.order[0]]: 1 } };
+      const later = startExpedition(cleared, content, campaignDungeon(cleared, cleared.order[0]), 1);
+      assert.ok(later.expedition!.stops.some((stops) => stops.length > 1), `${starterId} seed ${seed} has no fork after the tutorial`);
+    }
+  }
+});

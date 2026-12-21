@@ -55,6 +55,15 @@ player has done each thing once.
   line on the triangle, and a word on whichever starter is tapped (lines in `src/data/quillLines.ts`).
 - **Quill speaks only where a step teaches something**: hiring, heading out, why Rank I, the first
   floor, the Rest keeping coins safe, the Guardian.
+- **No glove while Quill talks at the camp, or on the screen before the first fight** (2026-12-21, per
+  user direction): Go on and Fight explain themselves.
+- **The screen before the first fight stands on the first chapter's painting** (2026-12-21, per user
+  direction), Quill and the starter facing its two Doodles. It is two beats: what Doodles are (the
+  Inkmaster's lost, unfinished drawings, and they do as he says), then who the starter hits hard.
+- **The tutorial walk has no forks** (2026-12-21, per user direction): the first dungeon's first walk
+  takes one stop a floor, so no Elite or treat, and Fang's floor is Fang alone. Quill names it: *"Look,
+  a lost hero! Defeat Fang in battle, and we will be able to recruit it back at the campsite."* At the
+  Guardian he names the party hero whose element hits it hard, and says to keep it in the fight.
 
 ## 3. The steps
 

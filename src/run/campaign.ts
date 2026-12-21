@@ -411,7 +411,10 @@ export function drawStops(state: CampaignState, dungeon: Dungeon, heroes: Record
     [forks[i], forks[j]] = [forks[j], forks[i]];
   }
   const [treatFloor, eliteFloor] = forks;
+  // The tutorial's walk has no forks: the wanderer's floor and the Elite's are their first stop alone.
+  const guided = isGuided(state) && dungeon.id === state.order[0];
   return dungeon.floors.map((kind, i): Stop[] => {
+    if (guided && kind === 'fight') return [i === treatFloor && wanderer ? { kind: 'wanderer', heroId: wanderer } : { kind: 'fight' }];
     if (kind !== 'fight') return [{ kind }];
     if (i === treatFloor) return [wanderer ? { kind: 'wanderer', heroId: wanderer } : { kind: 'fight' }, treat];
     if (i === eliteFloor) return [{ kind: 'fight' }, { kind: 'elite', affixId: pick(ELITE_AFFIXES).id }];

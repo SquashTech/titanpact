@@ -247,10 +247,13 @@ function wandererOf(expedition: Expedition): { floor: number; stopIndex: number;
   return null;
 }
 
+/** The Forest second in the book behind a cleared first chapter, so its walk is not the tutorial's, which has no forks. */
+const pastTutorial = (state: CampaignState): CampaignState => ({ ...state, order: [state.order[1], ...state.order.filter((id) => id !== state.order[1])], cleared: { ...state.cleared, [state.order[1]]: 1 } });
+
 test('campaign: a walk forks, keeps three fights whatever is picked, and never makes the wanderer the only way on', () => {
   for (let seed = 0; seed < 40; seed++) {
     const cleared: Record<string, number> = seed % 2 === 0 ? {} : { forbiddenForest: 1 };
-    const state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 300 + seed)), cleared }, content, forest, 1);
+    const state = startExpedition(pastTutorial({ ...withSecond(createCampaign(content, 'cinderKnight', 300 + seed)), cleared }), content, forest, 1);
     const stops = state.expedition!.stops;
     assert.strictEqual(stops.length, forest.floors.length);
     stops.forEach((floor, i) => assert.strictEqual(floor.length === 1 ? floor[0].kind : 'fork', i === 0 || forest.floors[i] !== 'fight' ? forest.floors[i] : floor.length === 1 ? 'fight' : 'fork'));
@@ -263,7 +266,7 @@ test('campaign: a walk forks, keeps three fights whatever is picked, and never m
 });
 
 test('campaign: an Elite stands two levels up with an affix and pays double', () => {
-  let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 21)), content, forest, 1);
+  let state = startExpedition(pastTutorial(withSecond(createCampaign(content, 'cinderKnight', 22))), content, forest, 1);
   const floor = state.expedition!.stops.findIndex((f) => f.some((s) => s.kind === 'elite'));
   const stopIndex = state.expedition!.stops[floor].findIndex((s) => s.kind === 'elite');
   state = { ...state, expedition: { ...state.expedition!, floor } };
@@ -281,7 +284,7 @@ test('campaign: an Elite stands two levels up with an affix and pays double', ()
 test('campaign: an Essence Box opens to a random draw, the same on a reload, and the walk goes on', () => {
   const kinds = new Set<string>();
   for (let seed = 0; seed < 20; seed++) {
-    let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 500 + seed)), content, forest, 1);
+    let state = startExpedition(pastTutorial(withSecond(createCampaign(content, 'cinderKnight', 500 + seed))), content, forest, 1);
     const floor = state.expedition!.stops.findIndex((f) => f.some((s) => s.kind === 'box'));
     if (floor < 0) continue;
     const stopIndex = state.expedition!.stops[floor].findIndex((s) => s.kind === 'box');

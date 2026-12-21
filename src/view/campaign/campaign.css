@@ -4308,3 +4308,32 @@
   transform: rotate(-6deg);
   z-index: 4;
 }
+
+/* --- Before the first fight: the chapter's painting, the two of them facing its Doodles --- */
+.cmp-face-off {
+  overflow: hidden;
+  background-size: cover;
+  background-position: center bottom;
+  image-rendering: pixelated;
+}
+.cmp-face-off-ground {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 56%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.cmp-face-off-hero {
+  width: 21%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgba(34, 48, 58, 0.35));
+}
+.cmp-face-off-hero.is-foe {
+  transform: scaleX(-1);
+}
+.cmp-face-off-gap {
+  width: 8%;
+}
