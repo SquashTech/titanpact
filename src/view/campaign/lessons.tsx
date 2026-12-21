@@ -46,6 +46,7 @@ const LESSONS: readonly Lesson[] = [
   },
   {
     id: 'essence',
+    apart: true,
     ready: (state) => state.roster.every((e) => stepsHeld(e) === 0) && !!pourable(state),
     steps: (state) => {
       const entry = pourable(state);
@@ -119,6 +120,8 @@ export function lessonFor(state: CampaignState, justTaught = false): Lesson | nu
   return LESSONS.find((l) => !state.lessons.includes(l.id) && l.ready(state) && !(justTaught && l.apart)) ?? null;
 }
 
+const OPEN_OVERLAY = '.log-overlay, .cmp-sheet';
+
 /** Runs one lesson: re-finds its step as the screen changes, and calls `onTaught` on the last tap. */
 export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Lesson; state: CampaignState; speaker: string; onTaught: () => void }) {
   const steps = lesson.steps(state);
@@ -127,7 +130,9 @@ export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Less
 
   useEffect(() => {
     const find = () => {
-      setAt(steps.findIndex((s) => document.querySelector(s.point)));
+      const i = steps.findIndex((s) => document.querySelector(s.point));
+      // Not begun over a sheet or a picker left open: it waits until that closes.
+      setAt(i === steps.length - 1 && document.querySelector(OPEN_OVERLAY) ? -1 : i);
     };
     find();
     const timer = window.setInterval(find, 150);
@@ -139,13 +144,14 @@ export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Less
     const last = steps[0].allow ?? steps[0].point;
     const done = (e: Event) => {
       const target = e.target as Element | null;
-      // After the tap's own work lands, so a pour and the lesson's end don't write over each other.
+      // On the finished tap, after its own work lands: ended on the press, the next lesson's glove rose
+      // over the button before the release and ate the click.
       if (target?.closest?.(last)) return void window.setTimeout(onTaught, 0);
       const step = at >= 0 ? steps[at] : null;
       if (step?.free && !target?.closest?.(step.allow ?? step.point)) window.setTimeout(onTaught, 0);
     };
-    document.addEventListener('pointerdown', done, true);
-    return () => document.removeEventListener('pointerdown', done, true);
+    document.addEventListener('click', done, true);
+    return () => document.removeEventListener('click', done, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, at]);
 
