@@ -4,7 +4,7 @@
 import * as assert from 'assert';
 import { test } from './harness';
 import { moves } from '../src/data/moves';
-import { enemies, ENDBRINGER_ID, MANTICORE_ID } from '../src/data/enemies';
+import { enemies, libraryHands, ENDBRINGER_ID, MANTICORE_ID } from '../src/data/enemies';
 import { locations, ACT_ONE_LOCATION_ID } from '../src/data/locations';
 import { statusApplicationsOf, type StatKey } from '../src/engine/content';
 import { apprenticeMoves } from '../src/data/apprentice';
@@ -85,9 +85,11 @@ test('manticore: every location fields a Guardian champion, and the finale bench
     'frozenReach',
     'clockworkVault',
     'emberSavanna',
+    'inkmastersLibrary',
   ]);
   // appendFinalEnemy no-ops on an unknown id, so a dangling id silently skips the entrance.
-  for (const location of withChampions) assert.ok(location.guardianFinalEnemyId! in enemies);
+  // The Library ends on the Inkmaster's Hands, which its own fight reads.
+  for (const location of withChampions) assert.ok(location.guardianFinalEnemyId! in enemies || location.guardianFinalEnemyId! in libraryHands);
 });
 
 test('archonBlast: 30 base power for 40 mana, magical, and the +20 Wisdom lands on the CASTER', () => {

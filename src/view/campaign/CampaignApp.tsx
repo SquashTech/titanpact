@@ -74,6 +74,7 @@ import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { CampScene } from './CampScene';
 import { OpeningCutscene } from './OpeningCutscene';
 import { QuillArrival } from './QuillArrival';
+import { BookEnding, type CreditLine } from './BookEnding';
 import { welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
@@ -107,7 +108,8 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean; item: string | null; paint: number }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean; item: string | null; paint: number; ending?: boolean }
+  | { kind: 'ending' }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
   | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
@@ -312,8 +314,9 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           onResolved={(outcome, combat: CombatState) => {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
+              const ending = !!dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:1`];
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft, eraser: won.eraser, item: won.item, paint: won.paint });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft, eraser: won.eraser, item: won.item, paint: won.paint, ending });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -348,9 +351,12 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         paint={view.paint}
         guideHeroId={guideEntry(state, content, 0).heroId}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
-        onContinue={() => setView(view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}
+        onContinue={() => setView(view.ending ? { kind: 'ending' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}
       />
     );
+  }
+  if (view.kind === 'ending') {
+    return <BookEnding credits={creditsFor(state)} onDone={() => setView({ kind: 'home', tab: 'base' })} />;
   }
   if (view.kind === 'shrine') {
     return coached(<Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />);
@@ -837,7 +843,7 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
             <div key={id} className="cmp-dungeon-card is-locked" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
               <div className="cmp-dungeon-head">
                 <span className="cmp-name">
-                  <span className="cmp-chapter">Chapter {place + 2}</span>
+                  <span className="cmp-chapter">{chapterName(dungeon, place)}</span>
                   {location.name}
                 </span>
               </div>
@@ -849,11 +855,11 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
           <div key={id} className="cmp-dungeon-card" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
             <div className="cmp-dungeon-head">
               <span className="cmp-name">
-                <span className="cmp-chapter">Chapter {place + 2}</span>
+                <span className="cmp-chapter">{chapterName(dungeon, place)}</span>
                 {location.name}
               </span>
               <span className="cmp-row-meta">
-                {(location.spawnTypes ?? []).map((t) => (
+                {(dungeon.finale ? [] : location.spawnTypes ?? []).map((t) => (
                   <TypeBadge key={t} type={t} iconOnly />
                 ))}
               </span>
@@ -874,6 +880,23 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
           </div>
         );
   }
+}
+
+function chapterName(dungeon: { finale?: boolean }, place: number): string {
+  return dungeon.finale ? 'The End of the Book' : `Chapter ${place + 2}`;
+}
+
+/** The credits: every chapter with the Guardian that held it, the party that walked it, and Quill. */
+function creditsFor(state: CampaignState): CreditLine[] {
+  const chapters = state.order.flatMap((id, place): CreditLine[] => {
+    const dungeon = campaignDungeon(state, id);
+    if (dungeon.finale) return [];
+    const location = locations[dungeon.locationId];
+    const guardian = location.guardianFinalEnemyId ? allCombatants[location.guardianFinalEnemyId]?.name : undefined;
+    return [{ head: `${chapterName(dungeon, place)} · ${location.name}`, name: guardian ?? location.name }];
+  });
+  const party = partyEntries(state).map((entry) => rosterHeroes[entry.heroId]?.name).filter(Boolean).join(', ');
+  return [{ head: 'Chapter 1 · The Camp', name: 'Where it started' }, ...chapters, { head: 'The End of the Book', name: 'The Inkmaster' }, { head: 'Who read it', name: party }, { head: 'And', name: APPRENTICE_NAME }];
 }
 
 /** Where an interlude is fought: the ground of the dungeon it guards, or of the last one if none lies past it yet. */

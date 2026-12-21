@@ -279,6 +279,34 @@ export const titanEyes: Record<string, HeroDefinition> = {
   },
 };
 
+/**
+ * The campaign's last fight (docs/campaign.md §13): the same two Hands on a champion's scale, a little
+ * over one each, since Quill stands behind them and the party is a campaign party, not a run's.
+ */
+export const libraryHands: Record<string, HeroDefinition> = {
+  libraryLeftHand: {
+    id: 'libraryLeftHand',
+    name: 'Left Hand',
+    types: ['Ink'],
+    baseStats: { hp: 760, attack: 110, defense: 70, intelligence: 110, wisdom: 70, speed: 85, manaPool: 220, mpRegen: 28 },
+    moveIds: ['inkwork', 'gaze', 'regard'],
+    passiveIds: TITAN_EYE_PASSIVES,
+    growthGrades: CHAMPION_GRADES,
+  },
+  libraryRightHand: {
+    id: 'libraryRightHand',
+    name: 'Right Hand',
+    types: ['Ink'],
+    baseStats: { hp: 920, attack: 90, defense: 85, intelligence: 90, wisdom: 85, speed: 75, manaPool: 220, mpRegen: 28 },
+    moveIds: ['inkwork', 'lidded'],
+    passiveIds: TITAN_EYE_PASSIVES,
+    growthGrades: CHAMPION_GRADES,
+  },
+};
+
+export const LIBRARY_LEFT_HAND_ID = 'libraryLeftHand';
+export const LIBRARY_HAND_IDS: readonly string[] = [LIBRARY_LEFT_HAND_ID, 'libraryRightHand'];
+
 export const LEFT_EYE_ID = 'leftEye';
 export const RIGHT_EYE_ID = 'rightEye';
 /** In the order the encounter fields them. */
@@ -286,7 +314,7 @@ export const EYE_IDS: readonly string[] = [LEFT_EYE_ID, RIGHT_EYE_ID];
 /** A phase a pair — what the finale's generator takes (enemyGen.ts FinaleEyesOptions); one phase since §10. */
 export const EYE_PHASES: readonly (readonly string[])[] = [[LEFT_EYE_ID, RIGHT_EYE_ID]];
 export function isTitanEye(heroId: string): boolean {
-  return EYE_IDS.includes(heroId);
+  return EYE_IDS.includes(heroId) || LIBRARY_HAND_IDS.includes(heroId);
 }
 
 /** Pointed at by `LocationDefinition.guardianFinalEnemyId`. */

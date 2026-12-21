@@ -1,8 +1,9 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
+import { CHAMPION_IDS } from '../data/enemies';
 import { locations } from '../data/locations';
 import { looks } from '../data/looks';
 import { campVisitors } from '../data/campVisitors';
@@ -139,10 +140,10 @@ function decodeInterludes(value: unknown, order: readonly string[], cleared: Rec
 
 /** Known dungeons in the saved order, any added since appended in the default order. */
 function decodeOrder(value: unknown, dungeonIds: ReadonlySet<string>): string[] {
-  if (value === undefined) return DUNGEON_ORDER.filter((id) => dungeonIds.has(id));
+  if (value === undefined) return finaleLast(DUNGEON_ORDER.filter((id) => dungeonIds.has(id)));
   if (!isStringArray(value) || new Set(value).size !== value.length || value.some((id) => !dungeonIds.has(id))) reject('order is not a list of dungeons');
   const order = value as string[];
-  return [...order, ...DUNGEON_ORDER.filter((id) => dungeonIds.has(id) && !order.includes(id))];
+  return finaleLast([...order, ...DUNGEON_ORDER.filter((id) => dungeonIds.has(id) && !order.includes(id))]);
 }
 
 function decodeMet(value: unknown, index: SaveContentIndex): Record<string, number> {
@@ -173,7 +174,7 @@ function decodeCounts(value: unknown, name: string): Record<string, number> {
   return out;
 }
 
-const STOP_KINDS: ReadonlySet<StopKind> = new Set(['fight', 'elite', 'wanderer', 'box', 'item', 'rest', 'boss']);
+const STOP_KINDS: ReadonlySet<StopKind> = new Set(['fight', 'elite', 'wanderer', 'box', 'item', 'rest', 'boss', 'pair']);
 
 function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>, index: SaveContentIndex): Expedition | null {
   if (value === null || value === undefined) return null;
@@ -208,6 +209,10 @@ function decodeStops(value: unknown, index: SaveContentIndex): Stop[][] {
       if (stop.heroId !== undefined) out.heroId = stop.heroId as string;
       if (stop.itemId !== undefined) out.itemId = stop.itemId as string;
       if (stop.affixId !== undefined) out.affixId = stop.affixId as string;
+      if (stop.guardianIds !== undefined) {
+        if (!isStringArray(stop.guardianIds) || stop.guardianIds.some((id) => !CHAMPION_IDS.includes(id))) reject('expedition.stops names an unknown Guardian');
+        out.guardianIds = [...(stop.guardianIds as string[])];
+      }
       return out;
     });
   });

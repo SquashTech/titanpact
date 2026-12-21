@@ -207,6 +207,9 @@ glob in `src/view/shared/locationBackdrops.ts`, generated with PixelLab:
 > **The Ember Savanna joins the same way** (2026-12-20, per user direction): Fire and Light, Sunmane its
 > Guardian, campaign-only.
 
+> **The Inkmaster's Library joins as the last** (2026-12-20, per user direction, `docs/campaign.md` "The
+> Inkmaster's Library"): no element and no spawn, its Guardian the Inkmaster's Left Hand, campaign-only.
+
 Four places the Constellation sells (`docs/constellation.md` §11 phase 5 has each one's kit and
 look), each with a warden of a type no base Guardian covers — the Seraph (Light), Sphinx (Mind),
 Roc (Storm) and Wendigo (Frost). `LocationDefinition.unlock` names its offer, and it is in a

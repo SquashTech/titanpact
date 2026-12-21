@@ -214,6 +214,8 @@ export const heroArt: Partial<Record<string, string>> = {
   endbringer: heraldArt,
   leftEye: leftEyeArt,
   rightEye: rightEyeArt,
+  libraryLeftHand: leftEyeArt,
+  libraryRightHand: rightEyeArt,
 };
 
 // The Guardians, sealed and unsealed, from one sprite each (art/heroes/guardians, 64px: a fight draws

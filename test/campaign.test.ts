@@ -10,7 +10,7 @@ import { equipment } from '../src/data/equipment';
 import { relics } from '../src/data/relics';
 import { passives } from '../src/data/passives';
 import { TYPES, typeChart } from '../src/data/typechart';
-import { CHAMPION_IDS } from '../src/data/enemies';
+import { CHAMPION_IDS, LIBRARY_HAND_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { buildContentIndex } from '../src/run/save';
 import { levelOf } from '../src/run/growth';
@@ -28,6 +28,9 @@ import {
   tutorialEncounter,
   winTutorial,
   campaignDungeon,
+  gauntletFloor,
+  gauntletPool,
+  finaleLast,
   WANDERER_ROSTER_ID,
   floorLevel,
   hire,
@@ -343,7 +346,7 @@ test('campaign: a hire costs the board price, which climbs, and joins at the lev
 
 test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank II', () => {
   const placing = createCampaign(content, 'cinderKnight', 2);
-  for (const id of DUNGEON_ORDER) {
+  for (const id of DUNGEON_ORDER.filter((d) => !dungeons[d].finale)) {
     const dungeon = campaignDungeon(placing, id);
     const location = locations[dungeon.locationId];
     const guardian = enemies[location.guardianFinalEnemyId!];
@@ -611,4 +614,38 @@ test('campaign: a known move swaps into the kit in place of the one tapped, or j
   assert.strictEqual(swapMove(state, entry.rosterId, null, 'e').roster[0], entry, 'a full kit takes nothing without a move out');
   const roomy = { ...state, roster: [{ ...entry, unlockedMoveIds: ['a'] }, ...state.roster.slice(1)] };
   assert.deepStrictEqual(swapMove(roomy, entry.rosterId, null, 'e').roster[0].unlockedMoveIds, ['a', 'e']);
+});
+
+test("campaign: the Inkmaster's Library is always the last chapter, for every starter and an old save's order", () => {
+  for (const starter of STARTER_IDS) assert.strictEqual(createCampaign(content, starter, 1).order.slice(-1)[0], 'inkmastersLibrary', starter);
+  assert.deepStrictEqual(finaleLast(['inkmastersLibrary', 'necropolis', 'emberSavanna']), ['necropolis', 'emberSavanna', 'inkmastersLibrary']);
+});
+
+test('campaign: the Library offers two pairs a floor and never the same Guardian twice on a walk', () => {
+  const state = createCampaign(content, 'cinderKnight', 4);
+  const pool = gauntletPool(state);
+  assert.strictEqual(pool.length, state.order.length - 1);
+  for (let seed = 1; seed <= 20; seed++) {
+    const fought: string[] = [];
+    for (let floor = 0; floor < 4; floor++) {
+      const stops = gauntletFloor(pool, fought, seed * 7 + floor);
+      assert.strictEqual(stops.length, 2);
+      for (const stop of stops) assert.ok(stop.guardianIds!.every((id) => !fought.includes(id)), 'a Guardian fought twice');
+      fought.push(...stops[seed % 2].guardianIds!);
+    }
+    assert.strictEqual(new Set(fought).size, 8);
+  }
+});
+
+test("campaign: the Library's last fight is both Hands writing every chapter, with Quill behind them", () => {
+  const placing = createCampaign(content, 'sprig', 5);
+  const dungeon = campaignDungeon(placing, 'inkmastersLibrary');
+  const allCleared = Object.fromEntries(placing.order.map((id) => [id, 2]));
+  const state = startExpedition({ ...withSecond(placing), cleared: allCleared, interludes: INTERLUDES.map((x) => x.id) }, content, dungeon, 1);
+  const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: dungeon.floors.length - 1 } }, content, dungeon, locations[dungeon.locationId], enemies);
+  const roster = boss.ai.run.roster;
+  assert.deepStrictEqual(roster.slice(0, 2).map((e) => e.heroId), [...LIBRARY_HAND_IDS]);
+  assert.deepStrictEqual(boss.ai.squad.activeIds, LIBRARY_HAND_IDS.map((id) => roster.find((e) => e.heroId === id)!.rosterId));
+  assert.strictEqual(roster[0].inkLines?.length, placing.order.length - 1);
+  assert.strictEqual(roster[2].heroId, apprenticeId(counterTypeOf('Nature')));
 });

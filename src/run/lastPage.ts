@@ -19,7 +19,7 @@ export const LINE_FIELDS: Readonly<Partial<Record<TypeId, FieldEffectId>>> = {
 /** A run that reached the finale without seals (the Dev menu's jump) reads these. */
 const FALLBACK_TYPES: readonly TypeId[] = ['Fire', 'Water', 'Nature'];
 
-function lineOf(type: TypeId, label: string): InkLine {
+export function lineOf(type: TypeId, label: string): InkLine {
   const fieldEffectId = LINE_FIELDS[type];
   return fieldEffectId ? { type, fieldEffectId, label } : { type, label };
 }

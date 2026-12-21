@@ -3,7 +3,7 @@
 // the presentation fields feed locationArt/ActIntroScreen.
 
 import type { TypeId } from '../engine/content';
-import { ELDER_BOUGH_ID, ENDBRINGER_ID, MANTICORE_ID, DRAGON_ID, KRAKEN_ID, ROC_ID, SERAPH_ID, SKELETON_KING_ID, SPHINX_ID, WENDIGO_ID, YUGZULACH_ID, AUTOMATON_ID, SUNMANE_ID } from './enemies';
+import { ELDER_BOUGH_ID, ENDBRINGER_ID, MANTICORE_ID, DRAGON_ID, KRAKEN_ID, ROC_ID, SERAPH_ID, SKELETON_KING_ID, SPHINX_ID, WENDIGO_ID, YUGZULACH_ID, AUTOMATON_ID, SUNMANE_ID, LIBRARY_LEFT_HAND_ID } from './enemies';
 
 /** Particle-field motion (docs/locations.md §4). */
 export type AmbienceKind = 'fireflies' | 'embers' | 'snow' | 'rain' | 'spores' | 'sigils' | 'radiance' | 'drift' | 'lightning' | 'blizzard';
@@ -232,6 +232,21 @@ export const locations: Record<string, LocationDefinition> = {
     guardianFinalEnemyId: SUNMANE_ID,
     tintRgb: '244, 160, 72',
     ambience: 'embers',
+    campaignOnly: true,
+  },
+
+  // The book's end (2026-12-20, per user direction): the room the opening starts in. No Doodles walk it;
+  // its floors are the chapters' Guardians and its boss the Inkmaster's Hands, with Quill behind them.
+  inkmastersLibrary: {
+    id: 'inkmastersLibrary',
+    name: "The Inkmaster's Library",
+    omen: "Every book on these shelves was somebody's story.",
+    spawnTypes: [],
+    affinity: null,
+    exclusiveHeroIds: [],
+    guardianFinalEnemyId: LIBRARY_LEFT_HAND_ID,
+    tintRgb: '138, 108, 224',
+    ambience: 'drift',
     campaignOnly: true,
   },
 };

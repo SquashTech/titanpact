@@ -36,6 +36,8 @@ export interface DungeonDefinition {
   bossKits: Partial<Record<number, readonly string[]>>;
   /** The two Doodles of the opening fight when this dungeon comes first: its element, so the starter hits hard. */
   tutorialDoodles: readonly string[];
+  /** The book's end: its fight floors hold the chapters' Guardians in pairs, its boss the Hands, and it is always last. */
+  finale?: boolean;
 }
 
 /** A dungeon at its place in one campaign's order, holding that place's ranks. */
@@ -118,10 +120,19 @@ export const dungeons: Record<string, DungeonDefinition> = {
     bossKits: { 1: ['wardingSigil', 'abide', 'sear', 'flareUp'] },
     tutorialDoodles: ['cinderhog', 'cackle'],
   },
+  inkmastersLibrary: {
+    id: 'inkmastersLibrary',
+    locationId: 'inkmastersLibrary',
+    floors: SHORT_LINE,
+    drops: [],
+    bossKits: {},
+    tutorialDoodles: [],
+    finale: true,
+  },
 };
 
 /** The order before the starter moves its dungeon to the front; an old save keeps it. */
-export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'emberSavanna', 'necropolis', 'holySanctum', 'thunderAerie', 'clockworkVault', 'blightedShrine'];
+export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'emberSavanna', 'necropolis', 'holySanctum', 'thunderAerie', 'clockworkVault', 'blightedShrine', 'inkmastersLibrary'];
 
 /** Ranks by place in the campaign: the first dungeon walked takes the first row, whichever it is. */
 export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
@@ -161,4 +172,5 @@ export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
     { rank: 1, act: 5, fightLevels: [47, 48, 49, 50], bossLevel: 49, recommendedLevel: 48, coinsPerFight: 50, bossCoins: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.1, rival: true },
     { rank: 2, act: 5, fightLevels: [57, 58, 59, 60], bossLevel: 59, recommendedLevel: 58, coinsPerFight: 65, bossCoins: 260, essencePerFoe: 14, bossEssencePerFoe: 56, lossShare: 0.15, rival: true },
   ],
+  [{ rank: 1, act: 5, fightLevels: [61, 62, 63, 64], bossLevel: 65, recommendedLevel: 63, coinsPerFight: 80, bossCoins: 320, essencePerFoe: 16, bossEssencePerFoe: 64, lossShare: 0.15, rival: true }],
 ];

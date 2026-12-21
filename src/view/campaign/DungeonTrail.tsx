@@ -10,6 +10,7 @@ import { eliteAffix } from '../../run/eliteAffixes';
 import { formIdFor } from '../../run/progression';
 import {
   ELITE_REWARD,
+  PAIR_COIN_REWARD,
   floorEncounter,
   guideEntry,
   isGuided,
@@ -37,6 +38,7 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const STOP_ICON: Partial<Record<Stop['kind'], string>> = {
   fight: campaignIcon('fight'),
   elite: campaignIcon('elite'),
+  pair: campaignIcon('elite'),
   box: campaignIcon('essenceBox'),
   rest: campaignIcon('rest'),
 };
@@ -257,6 +259,14 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
 
 function StopFace({ stop, guardianId }: { stop: Stop; guardianId: string | null }) {
   if (stop.kind === 'boss' && guardianId) return <HeroPortrait heroId={guardianId} className="cmp-stop-guardian" />;
+  if (stop.kind === 'pair' && stop.guardianIds)
+    return (
+      <span className="cmp-stop-pair">
+        {stop.guardianIds.map((id) => (
+          <HeroPortrait key={id} heroId={id} className="cmp-stop-art" />
+        ))}
+      </span>
+    );
   if (stop.kind === 'wanderer' && stop.heroId) return <HeroPortrait heroId={stop.heroId} className="cmp-stop-art" />;
   const item = stop.itemId ? equipment[stop.itemId] : undefined;
   if (item) return <EquipmentIcon item={item} />;
@@ -271,22 +281,26 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
   const rank = rankOf(dungeon, expedition.rank);
   const here = { ...state, expedition: { ...expedition, floor } };
   const now = floor === expedition.floor;
-  const fights = stop.kind === 'fight' || stop.kind === 'elite' || stop.kind === 'wanderer' || stop.kind === 'boss';
+  const fights = stop.kind === 'fight' || stop.kind === 'elite' || stop.kind === 'wanderer' || stop.kind === 'boss' || stop.kind === 'pair';
   const foes = useMemo(() => (fights ? floorEncounter(here, content, dungeon, location, enemies, index).ai.run.roster.map((e) => e.heroId) : []), [state, floor, index]);
   const reward = stop.kind === 'elite' ? ELITE_REWARD : 1;
-  const perFoe = (stop.kind === 'boss' ? rank.bossEssencePerFoe : rank.essencePerFoe) * reward;
+  const perFoe = stop.kind === 'boss' || stop.kind === 'pair' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward;
   const essence: Record<string, number> = {};
   for (const id of foes) {
     const type = allCombatants[id]?.types[0];
     if (type && type !== 'Ink') essence[type] = (essence[type] ?? 0) + perFoe;
   }
-  const coins = stop.kind === 'boss' ? rank.bossCoins : fights ? rank.coinsPerFight * reward : 0;
+  const coins = stop.kind === 'boss' ? rank.bossCoins : fights ? rank.coinsPerFight * (stop.kind === 'pair' ? PAIR_COIN_REWARD : reward) : 0;
   const item = stop.itemId ? equipment[stop.itemId] : undefined;
   const affix = stop.affixId ? eliteAffix(stop.affixId) : undefined;
   const guardian = location.guardianFinalEnemyId ? allCombatants[location.guardianFinalEnemyId]?.name : undefined;
 
   const title =
-    stop.kind === 'wanderer' && stop.heroId
+    stop.kind === 'pair'
+      ? stop.guardianIds ? stop.guardianIds.map((id) => allCombatants[id]?.name).join(' and ') : 'Two Guardians'
+      : stop.kind === 'boss' && dungeon.finale
+        ? 'The Inkmaster'
+        : stop.kind === 'wanderer' && stop.heroId
       ? `${rosterHeroes[stop.heroId].name} wanders here`
       : stop.kind === 'elite'
         ? `Elite · ${affix?.name ?? ''}`
@@ -300,7 +314,9 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
                 ? guardian ?? 'The Guardian'
                 : 'Fight';
   const line =
-    stop.kind === 'wanderer'
+    stop.kind === 'pair'
+      ? stop.guardianIds ? 'Inked back onto the page, together.' : 'Which two depends on who you face before.'
+      : stop.kind === 'wanderer'
       ? 'Win to meet it, and it waits for you in the Shop.'
       : stop.kind === 'elite'
         ? affix?.words
@@ -309,7 +325,7 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
           : stop.kind === 'box'
             ? 'No fight. Anything could be inside.'
             : undefined;
-  const go = stop.kind === 'rest' ? 'Rest' : stop.kind === 'box' ? 'Open it' : stop.kind === 'item' ? 'Take it' : stop.kind === 'boss' ? 'Face the Guardian' : 'Fight';
+  const go = stop.kind === 'rest' ? 'Rest' : stop.kind === 'box' ? 'Open it' : stop.kind === 'item' ? 'Take it' : stop.kind === 'boss' ? (dungeon.finale ? 'Turn the last page' : 'Face the Guardian') : 'Fight';
 
   return (
     <div className={`cmp-stop-card is-${stop.kind}`}>

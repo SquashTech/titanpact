@@ -341,6 +341,28 @@ const songTable = {
     drums: { kick: 'x.....x...x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' },
   },
 
+  /** The Inkmaster's Library: a music box left running in an empty room. */
+  inkmastersLibrary: {
+    bpm: 78,
+    lead: 'triangle',
+    chords: ['Dm', 'Bb', 'F', 'A', 'Dm', 'Gm', 'A', 'Dm'],
+    melody: [
+      'A5 - - - F5 - - - D5 - - - E5 - F5 -',
+      'D5 - - - - - - - Bb4 - - - - - - -',
+      'C5 - - - F5 - - - A5 - - - G5 - F5 -',
+      'E5 - - - - - - - C#5 - - - - - - -',
+      'D6 - - - A5 - - - F5 - - - A5 - D6 -',
+      'Bb5 - - - G5 - - - D5 - - - G5 - Bb5 -',
+      'A5 - - - G5 - F5 - E5 - - - C#5 - E5 -',
+      'D5 - - - - - - - - - - - . . . .',
+    ],
+    arp: '0 . 2 . 1 . 2 . 0 . 2 . 1 . 2 .',
+    arpOctave: 5,
+    bass: 'R - - - - - - - 5 - - - - - - -',
+    bassOctave: 1,
+    drums: { kick: 'x...............', snare: REST, hat: '........x.......' },
+  },
+
   theThreshold: threshold,
 
   /** Every ordinary fight. */

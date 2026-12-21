@@ -4,7 +4,9 @@
 
 import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
-import type { LocationDefinition } from '../data/locations';
+import { locations, type LocationDefinition } from '../data/locations';
+import { LIBRARY_HAND_IDS, libraryHands } from '../data/enemies';
+import { lineOf } from './lastPage';
 import { addSketches } from './sketches';
 import { DUNGEON_ORDER, DUNGEON_SLOTS, dungeons, type Dungeon, type DungeonDefinition, type DungeonRank, type FloorKind } from '../data/dungeons';
 import { typeChart, WHEEL_ELEMENTS } from '../data/typechart';
@@ -55,7 +57,7 @@ export const XP_PER_ENEMY_LEVEL = 4;
 export const BOSS_XP_MULTIPLIER = 2;
 
 /** What stands at one place on a floor (docs/campaign.md §7a). */
-export type StopKind = 'fight' | 'elite' | 'wanderer' | 'box' | 'item' | 'rest' | 'boss';
+export type StopKind = 'fight' | 'elite' | 'wanderer' | 'box' | 'item' | 'rest' | 'boss' | 'pair';
 
 export interface Stop {
   kind: StopKind;
@@ -65,7 +67,12 @@ export interface Stop {
   itemId?: string;
   /** The Elite's affix. */
   affixId?: string;
+  /** Two of the chapters' Guardians, fought together in the Library; unset on a floor not yet reached. */
+  guardianIds?: string[];
 }
+
+/** A Library pair stands this many levels over the floor and pays coins twice over, with a boss's essence and XP. */
+export const PAIR_COIN_REWARD = 2;
 
 /** An Elite stands this many levels over the floor and pays this many times its coins and essence. */
 export const ELITE_LEVEL_BONUS = 2;
@@ -232,8 +239,50 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
 export function dungeonOrderFor(starterType: TypeId): string[] {
-  const first = DUNGEON_ORDER.find((id) => resolveTypeMult(typeChart, starterType, [dungeons[id].drops[0]]) >= 2);
-  return first ? [first, ...DUNGEON_ORDER.filter((id) => id !== first)] : [...DUNGEON_ORDER];
+  const first = DUNGEON_ORDER.find((id) => dungeons[id].drops.length > 0 && resolveTypeMult(typeChart, starterType, [dungeons[id].drops[0]]) >= 2);
+  return finaleLast(first ? [first, ...DUNGEON_ORDER.filter((id) => id !== first)] : [...DUNGEON_ORDER]);
+}
+
+/** The book's end stays the last chapter, whatever order the rest arrive in. */
+export function finaleLast(order: readonly string[]): string[] {
+  return [...order.filter((id) => !dungeons[id]?.finale), ...order.filter((id) => dungeons[id]?.finale)];
+}
+
+/** The Guardians the Library re-inks: every other chapter's, in the order they were met. */
+export function gauntletPool(state: CampaignState): string[] {
+  return state.order.flatMap((id) => {
+    const guardian = dungeons[id]?.finale ? undefined : locations[dungeons[id]?.locationId]?.guardianFinalEnemyId;
+    return guardian ? [guardian] : [];
+  });
+}
+
+/** Guardians already beaten on this walk, by the pairs taken. */
+function foughtOnWalk(expedition: Expedition): string[] {
+  return expedition.taken.flatMap((i, f) => expedition.stops[f]?.[i]?.guardianIds ?? []);
+}
+
+/** A Library floor as it is reached: two pairs of the Guardians not yet fought, sharing one when only three are left. */
+export function gauntletFloor(pool: readonly string[], fought: readonly string[], seed: number): Stop[] {
+  const random = seeded(seed);
+  const left = pool.filter((id) => !fought.includes(id));
+  for (let i = left.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [left[i], left[j]] = [left[j], left[i]];
+  }
+  if (left.length < 3) return [{ kind: 'pair', guardianIds: left.slice(0, 2) }];
+  return [
+    { kind: 'pair', guardianIds: [left[0], left[1]] },
+    { kind: 'pair', guardianIds: left.length >= 4 ? [left[2], left[3]] : [left[2], left[0]] },
+  ];
+}
+
+/** The Library's floors past the one the party stands on stay unread until it gets there. */
+function stockGauntlet(state: CampaignState, expedition: Expedition): Expedition {
+  const floor = expedition.floor;
+  if (!expedition.stops[floor]?.every((stop) => stop.kind === 'pair' && !stop.guardianIds)) return expedition;
+  const stops = expedition.stops.slice();
+  stops[floor] = gauntletFloor(gauntletPool(state), foughtOnWalk(expedition), expedition.seed + floor * 13);
+  return { ...expedition, stops };
 }
 
 /** A dungeon at its place in this campaign, with that place's ranks. */
@@ -322,6 +371,10 @@ export function itemPool(state: CampaignState, dungeon: DungeonDefinition): stri
  * none wanders; one an Elite beside a fight; one a plain fight. Every walk keeps three fights.
  */
 export function drawStops(state: CampaignState, dungeon: Dungeon, heroes: Record<string, HeroDefinition>, seed: number): Stop[][] {
+  if (dungeon.finale) {
+    const pool = gauntletPool(state);
+    return dungeon.floors.map((kind, i): Stop[] => (kind !== 'fight' ? [{ kind }] : i === 0 ? gauntletFloor(pool, [], seed) : [{ kind: 'pair' }, { kind: 'pair' }]));
+  }
   const random = seeded(seed);
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)];
   const wanderer = drawWanderer(state, dungeon, heroes, random);
@@ -488,7 +541,12 @@ export function floorEncounter(
   const party = guided ? [...partyEntries(state), guideEntry(state, content, seed + 3)] : partyEntries(state);
   const playerRun = { ...createRunState(), roster: party };
   const player: Encounter = { run: playerRun, squad: openingSquad(party) };
+  if (stop.kind === 'boss' && dungeon.finale) return { player, ai: lastPageEncounter(state, content, rank, enemies, seed), boss: true, stopIndex };
   if (stop.kind === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided, dungeon.bossKits[rank.rank]), boss: true, stopIndex };
+  if (stop.kind === 'pair') {
+    const pair = stop.guardianIds ?? gauntletFloor(gauntletPool(state), foughtOnWalk(expedition), expedition.seed + expedition.floor * 13)[stopIndex]?.guardianIds ?? [];
+    return { player, ai: pairEncounter(pair, enemies, seed, floorLevel(dungeon, rank, expedition.floor)), boss: false, stopIndex };
+  }
   const level = floorLevel(dungeon, rank, expedition.floor) + (stop.kind === 'elite' ? ELITE_LEVEL_BONUS : 0);
   const ai = hallwayEncounter(location, rank.act, seed, 1, { level, mastery: 0 });
   if (stop.kind === 'elite') return { player, ai: dressElite(ai, { affixIds: stop.affixId ? [stop.affixId] : [], fieldEffectId: '' }, enemies), boss: false, stopIndex };
@@ -496,6 +554,35 @@ export function floorEncounter(
   const wanderer = campaignHero(content, stop.heroId, WANDERER_ROSTER_ID, level, seeded(seed + 5));
   const roster = [wanderer, ...ai.run.roster.slice(0, 1)];
   return { player, ai: { run: { ...ai.run, roster }, squad: { activeIds: [roster[0].rosterId, roster[1]?.rosterId ?? null], benchIds: [] } }, boss: false, stopIndex };
+}
+
+/** Two Guardians from the chapters behind, at the Library's floor level, both on the field. */
+function pairEncounter(guardianIds: readonly string[], enemies: HeroLookup, seed: number, level: number): Encounter {
+  let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
+  guardianIds.forEach((id, i) => (encounter = appendFinalEnemy(encounter, id, enemies, seed + i * 3, { level, mastery: 0 })));
+  const ids = encounter.run.roster.map((r) => r.rosterId);
+  return { run: encounter.run, squad: { activeIds: [ids[0] ?? null, ids[1] ?? null], benchIds: ids.slice(2) } };
+}
+
+/**
+ * The book's last fight (docs/campaign.md §13): the Inkmaster's Hands, writing every chapter of this
+ * campaign back at the party, and Quill behind them, written in against the starter one last time.
+ */
+function lastPageEncounter(state: CampaignState, content: CampaignContent, rank: DungeonRank, enemies: HeroLookup, seed: number): Encounter {
+  const scaling = { level: rank.bossLevel, mastery: 0 };
+  const lines = state.order.flatMap((id) => {
+    const location = locations[dungeons[id]?.locationId];
+    const type = location?.guardianFinalEnemyId && !dungeons[id].finale ? enemies[location.guardianFinalEnemyId]?.types[0] : undefined;
+    return type ? [lineOf(type, location.name)] : [];
+  });
+  let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
+  LIBRARY_HAND_IDS.forEach((id, i) => (encounter = appendFinalEnemy(encounter, id, libraryHands, seed + i * 3, scaling)));
+  const hands = encounter.run.roster.map((e) => ({ ...e, inkLines: lines }));
+  const quill = challengerFor(content.heroes[state.roster[0].heroId].types[0], rank.act);
+  const quillEntry = buildRivalEntry(APPRENTICE_ROSTER_ID, quill.heroId, quill.moveIds, apprentices, seed + 7, scaling);
+  const roster = quillEntry ? [...hands, quillEntry] : hands;
+  const ids = roster.map((r) => r.rosterId);
+  return { run: { ...encounter.run, roster }, squad: { activeIds: [ids[0] ?? null, ids[1] ?? null], benchIds: ids.slice(2) } };
 }
 
 function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withRival: boolean, kit?: readonly string[]): Encounter {
@@ -626,10 +713,11 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const stop = expedition.stops[expedition.floor]?.[stopIndex];
   const met = stop?.kind === 'wanderer' && stop.heroId && !fight.boss ? stop.heroId : null;
   const meeting = met ? { ...state.met, [met]: floorLevel(dungeon, rank, expedition.floor) } : state.met;
+  const pair = stop?.kind === 'pair';
   const reward = stop?.kind === 'elite' ? ELITE_REWARD : 1;
-  const essence = foeEssence(fight, heroes, (fight.boss ? rank.bossEssencePerFoe : rank.essencePerFoe) * reward);
-  const { state: grown, report } = awardXp({ ...state, roster: wounded, met: meeting, essence: addCounts(state.essence, essence) }, content, levels, fight.boss, expedition.seed + expedition.floor * 101);
-  const coins = fight.boss ? rank.bossCoins : rank.coinsPerFight * reward;
+  const essence = foeEssence(fight, heroes, fight.boss || pair ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
+  const { state: grown, report } = awardXp({ ...state, roster: wounded, met: meeting, essence: addCounts(state.essence, essence) }, content, levels, fight.boss || pair, expedition.seed + expedition.floor * 101);
+  const coins = fight.boss ? rank.bossCoins : rank.coinsPerFight * (pair ? PAIR_COIN_REWARD : reward);
   if (fight.boss) {
     const banked = grown.coins + expedition.unsecuredCoins + coins;
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
@@ -642,7 +730,8 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const home = goHome({ ...grown, coins: banked, paint: grown.paint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
     return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item, paint };
   }
-  return { state: { ...grown, expedition: advance(expedition, stopIndex, coins) }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null, paint: 0 };
+  const next = advance(expedition, stopIndex, coins);
+  return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null, paint: 0 };
 }
 
 /** A Rest heals the party and banks what was found. */
@@ -650,7 +739,7 @@ export function restFloor(state: CampaignState): { state: CampaignState; banked:
   const expedition = state.expedition!;
   const roster = mendRoster({ ...createRunState(), roster: state.roster }).roster;
   return {
-    state: { ...state, roster, coins: state.coins + expedition.unsecuredCoins, expedition: { ...advance(expedition, 0, 0), unsecuredCoins: 0 } },
+    state: { ...state, roster, coins: state.coins + expedition.unsecuredCoins, expedition: stockGauntlet(state, { ...advance(expedition, 0, 0), unsecuredCoins: 0 }) },
     banked: expedition.unsecuredCoins,
   };
 }

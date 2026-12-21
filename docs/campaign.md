@@ -849,8 +849,22 @@ Four near 60, the Battle Tower after). Its shape is open.
   old chapters' Doodles re-inked, or the eight Guardians as shelved books in the Elite Four's shape.
 - **One rank.** A book ending twice reads oddly; replays belong to the postgame.
 - **The postgame is a second volume**: a Rank III in each dungeon, Quill's rematches, the Library replayable.
-- **Open: Quill's ending.** He is a fellow prisoner; whether he gets out with the party, turns on the
-  Inkmaster at the end, or stays behind as the next apprentice is the designer's call.
+- ~~**Open: Quill's ending.**~~ Decided below.
+
+**Decided (2026-12-20, per user direction): Quill's rule is the page and the margin.** Wherever the
+Inkmaster writes, Quill plays the part written for him; every story needs a guide and a rival, and he is
+cast as both. The camp is the margin, where the pen does not reach, so there he is himself and helps. The
+first chapter casts him as the guide, every chapter after as the rival. His interlude lines ("It won't let
+me hold back", "I don't get a choice") already say this and stand as written.
+
+**Decided (same day): his ending.** The Inkmaster writes him into the last fight beside the Hands. When the
+Hands fall, the pen drops and Quill is free, and he knows what that means: he was part of the book, so being
+free of it is his end. The ending scene sells that he acknowledges it. Then the Inkmaster's face is seen,
+once, and the credits roll before the camp.
+
+**Decided (same day): the Library's halls are a Guardian gauntlet.** Four Guardian floors and a Rest before
+the Inkmaster, Elite Four style. Each Guardian floor offers a choice of two pairs of past Guardians, re-inked
+at the Library's level and fighting together; across the walk the player faces 8 of the 9.
 
 ## 14. Equipment
 
@@ -1458,5 +1472,40 @@ Kindler) and one boss drop. Basic, with none, was offered and passed over. **Its
 - **Saves:** a saved campaign keeps its order and appends a new dungeon at the end, so an existing save meets
   the Savanna as Chapter 10 and keeps the Shrine at 5. New campaigns get the new order.
 - **Its Doodles and hallway fights** are in `docs/doodles.md` §5j.
+
+**Not measured.** The sim hasn't walked it.
+
+### The Inkmaster's Library, the End of the Book
+
+**Built (2026-12-20, per user direction), every figure a first pass.** The rules it builds are in §13.
+
+- **Its place:** always the last chapter (`finale` on the dungeon, `finaleLast` on every order, saved ones
+  included), shown as *The End of the Book* with no type badges. One rank: fights at 61–64, the Inkmaster at
+  65, recommended 63. Coins 80 / 320, essence 16 / 64. No drops and no Doodles; the halls are all Guardians.
+- **The gauntlet:** Rest, then four Guardian floors, then the Inkmaster. Each Guardian floor offers two pairs
+  of the chapters' Guardians (`stockGauntlet`). Later floors are drawn on arrival, and a Guardian fought on
+  the walk is never drawn again, so a walk meets 8 of the 9. A pair pays boss XP and essence, and coins ×2
+  (`PAIR_COIN_REWARD`). The trail shows the floors ahead as unread pairs.
+- **The last fight:** the Inkmaster's two Hands lead (`libraryHands`, `enemies.ts`): Left HP 760, ATK/INT
+  110, DEF/WIS 70; Right HP 920, ATK/INT 90, DEF/WIS 85. They write every other chapter's Guardian type
+  as their lines, in the order the player crossed them (`lineOf`), the Last Page's verb. **Quill is
+  benched behind them**, built as his challenge is, countering the starter. The fight reads as the Hands' own:
+  boss bars, *The last fight* banner, a closed hand when one falls.
+- **The ending** (`BookEnding.tsx`, `data/bookEnding.ts`) plays once, after the first clear: the Hands sink,
+  the writing hand drops its pen, and Quill steps forward to say he is free and what that costs him, then
+  comes apart into letters. The Inkmaster's face is seen once (a hood with a blank-page face and an inked
+  smile, `art/campaign/ending/inkmaster.png`) and writes *Ah. Someone finished it.* The desk book closes and
+  writes *The End*. The credits list each chapter's place and Guardian, the party, and Quill, then the camp.
+- **Art and sound:** the trail painting is the opening's own library, doubled. The arena is a lectern
+  between shelves over a checkered floor, raised so the enemy row stands on the tiles. Drafts and in-fight
+  comparisons are in `art/concepts/library/`. Its song is a slow D-minor triangle tune.
+
+**Open, for the designer:**
+
+- **Quill after the ending.** He dies in the ending, but the camp still sends him to visit, and the postgame
+  (§13) lists his rematches. Either the margin keeps him (the camp is where the book doesn't reach), or the
+  camp loses him and the rematches go.
+- **The Library opens like any chapter**, once the Shrine's Rank I is cleared. A gate on every chapter's Rank II is the other reading.
+- **The credits name no author.** Add a line for yours if you want one.
 
 **Not measured.** The sim hasn't walked it.
