@@ -759,9 +759,12 @@ function CampTab({ state, onChange, onExit, onShrine, onVenture }: { state: Camp
           </div>
         )}
         {(state.hires > 0 || !isGuided(state)) && (
-          <PlateButton className="cmp-venture" tint="#f29a2e" onClick={onVenture}>
-            Venture forth!
-          </PlateButton>
+          <button type="button" className="cmp-venture" onClick={onVenture}>
+            <span className="cmp-venture-board">
+              <span className="cmp-venture-face">Venture forth!</span>
+            </span>
+            <span className="cmp-venture-post" aria-hidden="true" />
+          </button>
         )}
       </div>
     </div>
