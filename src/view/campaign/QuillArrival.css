@@ -225,15 +225,6 @@
     transform: translate(-50%, 6px);
   }
 }
-.qar-starter.is-picked .qar-starter-sprite {
-  animation: qar-hop 0.4s ease-out;
-  filter: drop-shadow(0 0 6px #fff4c2) drop-shadow(0 0 2px #f6d77e);
-}
-@keyframes qar-hop {
-  40% {
-    transform: translateY(-12px);
-  }
-}
 
 .qar-foot {
   position: absolute;

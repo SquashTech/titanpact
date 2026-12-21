@@ -5,7 +5,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import campArt from '../../../art/campaign/camp.png';
 import quillArt from '../../../art/heroes/apprentice/quill.png';
 import { rosterHeroes } from '../../data/content';
-import { QUILL_ELEMENTS, QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
+import { QUILL_ELEMENTS, QUILL_INTRO, QUILL_STARTER_ASK } from '../../data/quillLines';
 import { STARTER_IDS } from '../../run/campaign';
 import { PlateButton } from '../shared/PlateButton';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -13,6 +13,7 @@ import { TypeBadge } from '../shared/TypeBadge';
 import { GuideHand } from '../story/GuideHand';
 import { ElementChart } from './ElementChart';
 import { CampFire } from './CampScene';
+import { StarterCard } from './StarterCard';
 import { playSfx } from '../../audio/sfx';
 import './QuillArrival.css';
 
@@ -49,7 +50,7 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
   const [ready, setReady] = useState(false);
   const [casting, setCasting] = useState(false);
   const [popped, setPopped] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   const lastLine = line === QUILL_INTRO.length - 1;
 
   useEffect(() => {
@@ -84,11 +85,11 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
 
   const quillSpot = !walked ? QUILL_OFF : phase === 'talk' ? QUILL_MID : QUILL_ASIDE;
   const said =
-    phase === 'talk' ? QUILL_INTRO[line] : phase === 'chart' ? QUILL_ELEMENTS : phase === 'pick' ? (picked ? QUILL_ON_STARTER[picked] ?? QUILL_STARTER_ASK : QUILL_STARTER_ASK) : null;
+    phase === 'talk' ? QUILL_INTRO[line] : phase === 'chart' ? QUILL_ELEMENTS : phase === 'pick' && !viewing ? QUILL_STARTER_ASK : null;
   const choose = (id: string) => {
     if (phase !== 'pick') return;
     playSfx('ui.select');
-    setPicked(id);
+    setViewing(id);
   };
 
   return (
@@ -100,7 +101,7 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
         {STARTER_IDS.map((id, i) => {
           const hero = rosterHeroes[id];
           return popped > i ? (
-            <button key={id} className={`qar-fig qar-starter${picked === id ? ' is-picked' : ''}`} style={at(STARTER_SPOTS[i])} onClick={() => choose(id)}>
+            <button key={id} className="qar-fig qar-starter" style={at(STARTER_SPOTS[i])} onClick={() => choose(id)}>
               <span className="qar-blot" />
               <HeroPortrait heroId={id} className="qar-starter-sprite" />
               <span className="qar-starter-plate">
@@ -154,18 +155,13 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
             </PlateButton>
           </div>
         )}
-        {phase === 'pick' && (
-          <div className="qar-go is-on">
-            <PlateButton className="cmp-coach-go" disabled={!picked} onClick={() => picked && onPick(picked)}>
-              {picked ? `Begin with ${rosterHeroes[picked].name}` : 'Begin'}
-            </PlateButton>
-          </div>
-        )}
       </div>
 
       {phase === 'chart' && <ElementChart onClose={() => setPhase('pick')} />}
       <div className="qar-white" />
-      {((phase === 'talk' && ready) || (phase === 'pick' && picked)) && <GuideHand selector=".qar-foot .cmp-coach-go .plate-cta" raised />}
+      {viewing && <StarterCard heroId={viewing} onBack={() => setViewing(null)} onChoose={() => onPick(viewing)} />}
+      {phase === 'talk' && ready && <GuideHand selector=".qar-foot .cmp-coach-go .plate-cta" raised />}
+      {phase === 'pick' && !viewing && <GuideHand selector=".qar-starter:nth-of-type(2) .qar-starter-sprite" raised />}
     </div>
   );
 }
