@@ -10,6 +10,7 @@ export const ITEM_PRICE = 150;
 /** In Paint Drops, never coins. */
 export const PALETTE_PRICE = 30;
 export const BOX_PRICE = 100;
+export const CANDY_PRICE = 60;
 /** A reroll costs this, and this much more for each one bought since the party last came home. */
 export const REROLL_PRICE = 25;
 export const REROLL_STEP = 25;
@@ -55,6 +56,12 @@ export function buyBox(state: CampaignState): { state: CampaignState; essence: R
 export function buyEraser(state: CampaignState): CampaignState {
   if (!erasersOnSale(state) || state.coins < ERASER_PRICE) return state;
   return { ...state, coins: state.coins - ERASER_PRICE, erasers: state.erasers + 1 };
+}
+
+/** Exp. Candy, on the counter whenever the Shop is open. */
+export function buyCandy(state: CampaignState): CampaignState {
+  if (!shopOpen(state) || state.coins < CANDY_PRICE) return state;
+  return { ...state, coins: state.coins - CANDY_PRICE, candy: state.candy + 1 };
 }
 
 export function buyItem(state: CampaignState, itemId: string): CampaignState {

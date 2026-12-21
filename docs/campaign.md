@@ -468,7 +468,7 @@ Nothing visits during the guided opening, and no lesson starts while a gift is w
 as its Doodle sprite.
 
 **Flagged first-pass values, the designer's to set:** a Palette costs **30** Paint Drops (`PALETTE_PRICE`), a rank's first boss clear pays **15** (`FIRST_CLEAR_PAINT`, per user direction the same day),
-Quill brings **10** (`GIFT_PAINT`), a candy is **one level**, and every homecoming brings a gift, a
+Quill brings **10** (`GIFT_PAINT`), a candy is **one level** and costs **60** coins on the Shop's counter (`CANDY_PRICE`, 2026-12-20, per user direction: the counter held one thing), and every homecoming brings a gift, a
 defeat included. Paint Drops come from Quill (about one return in four once all four residents live
 there) and from each rank's first boss clear. The sheet's item and candy sit at the name row's right end,
 so the moves start under the banner.
