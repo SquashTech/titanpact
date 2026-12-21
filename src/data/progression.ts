@@ -1035,7 +1035,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
     ],
     // Sprig: Nature's starter caster, growing and poisoning, with Light's glare as the off-type. Wild Bloom, Thrash and Blinding Flash are its Evolutions'.
     sprig: [
-      'sow', 'toxicSpores', 'focus', 'glimmer', 'bless', 'fullBloom',
+      'leafDart', 'sow', 'toxicSpores', 'focus', 'glimmer', 'bless', 'fullBloom',
       'corrode', 'blight', 'magicGrowth', 'rootbind', 'leech', 'radiantBeam',
       'miasma', 'overgrowth', 'solarFlare', 'greenwood',
     ],

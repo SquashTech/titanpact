@@ -189,8 +189,8 @@ boss went 61 → 71% a try (`scripts/sim/campaign.ts`, 300 walks). It also joins
 Blaze, Torrent and Overgrow, so the pick is about element and personality and none is a trap: **once a
 fight, falling under 50% HP gives the starter 20 Force of its element** — Last Ember (Fire), Last Wave
 (Water), Last Bloom (Nature); mastered, the same at 40. Kindling, Drag and Taking Root and their mastered
-cards are deleted. Open: Sprig has no Nature attack but Seed Shot until Corrode at 27 (Tailbloom at 42), so
-its Force has little to land on early.
+cards are deleted. Sprig, whose only early Nature attack was Seed Shot, learns **Leaf Dart** at level 3
+(2026-12-20, per user direction): Vine Lash's magical twin, Nature, 35 power, 20 Mana, Poisons.
 
 How the rest of the roster joins is §16.
 

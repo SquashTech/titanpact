@@ -1480,6 +1480,20 @@ export const moves: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'singleEnemy',
   },
+  // Vine Lash's magical twin: Sprig's first Nature attack after Seed Shot.
+  leafDart: {
+    id: 'leafDart',
+    name: 'Leaf Dart',
+    tier: 'early',
+    type: 'Nature',
+    category: 'magical',
+    kind: 'damage',
+    basePower: 35,
+    statusApplication: { statusId: 'Poison', target: 'moveTarget' },
+    manaCost: 20,
+    priority: 0,
+    target: 'singleEnemy',
+  },
   toxicSpores: {
     id: 'toxicSpores',
     name: 'Toxic Spores',
