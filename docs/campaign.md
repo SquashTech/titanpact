@@ -1620,8 +1620,17 @@ two fights and added no new element, and Spirit and Shadow were first met past l
   where it stood four.
 - **Rank I kits moved down a tier:** the Skeleton King takes Phantom Strike and Wisp, one on each hand; the
   Automaton Cog Bop and Heavy Blow.
-- **The Savanna is Fire and Basic** (per user direction, less Light): a savanna is beast country, and Basic had
-  no home. Scarabright (Light) left its halls for Fire lines, and its Rival falls back to the apprentice that
-  best covers a Fire Guardian, Nature. **Its Basic Doodles aren't drawn yet**, so until they are, the Savanna
-  pays no Basic essence (`AWAITING_DOODLES` in `test/doodles.test.ts` names the gap).
+- **The Savanna is Basic, over the starters' triangle** (revised the same day, per user direction): a
+  savanna is beast country, and Basic had no home. **Sunmane is Basic**, a lion: Howl, Maul, Scale Rake and
+  Primal Roar, and Claw and Primal Roar at Rank I. Fire, Water and Nature fill its halls, three fights borrowing
+  the Coast's and the Forest's lines (Wallow, Tall Grass, Watering Hole); Scarabright (Light) left. Its Rival is
+  Fire, the first of its other types, since a Basic Guardian has no weakness to cover.
+- **The Shrine is Shadow, over the other triangle**: Arcane, Spirit and Steel, Steel borrowing the Vault's
+  Tocklet and Lockjaw (Candlelit, Reliquary). The two mixed chapters frame the second half, the Savanna opening
+  it and the Shrine closing it. **These two are the only dungeons with four elements.**
+- **The tally:** every element, Basic included, leads exactly one dungeon; every wheel element stands as a Rival
+  at least once (Arcane twice).
+- **Flagged:** Sunmane's art is still the flame-maned lion, and Basic has one magical move below Late, so his
+  Intelligence 90 goes mostly unspent. **Basic Doodles aren't drawn yet**, so the Savanna's halls pay no Basic
+  essence; its Guardian does (`AWAITING_DOODLES` in `test/doodles.test.ts` names the gap).
 - **Saves** keep their order. On an old order the rematch now stands one place later than it did.

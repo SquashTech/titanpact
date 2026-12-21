@@ -280,7 +280,7 @@ export const doodleLines: readonly DoodleLine[] = [
     growthGrades: { hp: 'C', attack: 'A', defense: 'C', intelligence: 'A', wisdom: 'C', speed: 'A', manaPool: 'B' },
   },
 
-  // --- The Ember Savanna (Fire, Basic) ---
+  // --- The Ember Savanna (Basic, Fire, Water, Nature) ---
   {
     id: 'cackle', name: 'Cackle', type: 'Fire', role: 'hexer', passiveIds: ['barbed'],
     stats: tiers(st(50, 40, 25, 20, 30, 60, 50, 10), st(110, 85, 50, 20, 70, 120, 70, 12), st(170, 130, 80, 20, 105, 180, 100, 15)),

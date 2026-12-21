@@ -208,14 +208,13 @@ export const enemies: Record<string, HeroDefinition> = {
     moveIds: ['juggernaut', 'onslaught', 'swingingChain', 'overheat'],
     growthGrades: CHAMPION_GRADES,
   },
-  // The Ember Savanna's Guardian (2026-12-20). A fire lion that hits on both hands: Kindle stokes it,
-  // Heat Haze wilts both heroes, Molten Lash and Backdraft spend it.
+  // The Ember Savanna's Guardian: the beasts' lion, Basic. Howl stokes it, Maul and Scale Rake spend it, Primal Roar is its other hand.
   sunmane: {
     id: 'sunmane',
     name: 'Sunmane',
-    types: ['Fire'],
+    types: ['Basic'],
     baseStats: { hp: 680, attack: 100, defense: 70, intelligence: 90, wisdom: 55, speed: 65, manaPool: 150, mpRegen: 20 },
-    moveIds: ['kindle', 'moltenLash', 'backdraft', 'heatHaze'],
+    moveIds: ['howl', 'maul', 'scaleRake', 'primalRoar'],
     growthGrades: CHAMPION_GRADES,
   },
 
