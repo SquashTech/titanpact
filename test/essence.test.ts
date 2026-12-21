@@ -1,5 +1,6 @@
 import * as assert from 'assert';
 import { test } from './harness';
+import type { StatKey } from '../src/engine/content';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { progressionTable } from '../src/data/progression';
@@ -17,7 +18,7 @@ import { TYPES } from '../src/data/typechart';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
-import { canPourAny, erase, essencePoured, nextStepCost, pour, pourRefusal, STAT_STEP_CAP, stepsOpen, STEP_BASE_COST, STEP_COST_RISE } from '../src/run/essence';
+import { canPourAny, erase, essencePoured, nextStepCost, pour, pourRefusal, STAT_STEP_CAP, HERO_STEP_CAP, STEP_BASE_COST, STEP_COST_RISE } from '../src/run/essence';
 
 const content = { heroes, moves, progression: progressionTable };
 const cinder = heroes.cinderKnight;
@@ -43,12 +44,12 @@ test('essence: a step pours +5 into a stat (+15 HP), paid in the hero\'s own ele
   assert.strictEqual(nextStepCost(twice.roster[0]), STEP_BASE_COST + 2 * STEP_COST_RISE);
 });
 
-test('essence: the level opens the steps, a stat takes twelve, and a pour it can\'t afford changes nothing', () => {
-  let state = atLevel(10, 100000);
+test('essence: no level gates a step, a hero takes thirty and a stat twelve, and a pour it can\'t afford changes nothing', () => {
+  let state = atLevel(1, 100000);
   const id = state.roster[0].rosterId;
-  assert.strictEqual(stepsOpen(state.roster[0]), 3);
-  for (let i = 0; i < 3; i++) state = pour(state, id, cinder, 'speed');
-  assert.strictEqual(pourRefusal(state, state.roster[0], cinder, 'attack'), 'levelFull');
+  const fill: StatKey[] = ['attack', 'speed', 'hp', 'defense', 'wisdom', 'manaPool', 'intelligence'];
+  for (let i = 0; i < HERO_STEP_CAP; i++) state = pour(state, id, cinder, fill[Math.floor(i / 5)]);
+  assert.strictEqual(pourRefusal(state, state.roster[0], cinder, 'intelligence'), 'heroFull');
   assert.ok(!canPourAny(state, state.roster[0], cinder));
   assert.strictEqual(pour(state, id, cinder, 'attack'), state);
 

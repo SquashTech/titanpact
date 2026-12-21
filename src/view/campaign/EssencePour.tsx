@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { HeroDefinition, StatKey } from '../../engine/content';
 import { ERASER_PRICE, erasersOnSale, type CampaignState } from '../../run/campaign';
-import { erase, essencePoured, essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, stepsHeld, stepSize, stepsOpen, STEPS_PER_LEVEL, type PourRefusal } from '../../run/essence';
-import { MAX_LEVEL } from '../../run/growth';
+import { erase, essencePoured, essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, stepsHeld, stepSize, HERO_STEP_CAP, type PourRefusal } from '../../run/essence';
 import type { RosterEntry } from '../../run/state';
 import { playSfx } from '../../audio/sfx';
 import { STAT_COLORS, STAT_LABELS, StatGlyph, statFraction } from '../shared/StatBars';
@@ -15,7 +14,7 @@ const FASTEST_REPEAT_MS = 110;
 
 function refusalLine(why: PourRefusal, hero: HeroDefinition): string {
   if (why === 'statFull') return "Can't go any higher";
-  if (why === 'levelFull') return `More opens as ${hero.name} levels`;
+  if (why === 'heroFull') return `${hero.name} can't take any more`;
   return `Not enough ${essenceTypeOf(hero)} essence`;
 }
 
@@ -31,8 +30,7 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
   const [evolving, setEvolving] = useState(false);
   const type = essenceTypeOf(hero);
   const held = stepsHeld(entry);
-  const open = stepsOpen(entry);
-  const lockedShown = Math.max(0, Math.floor(MAX_LEVEL * STEPS_PER_LEVEL) - open);
+  const open = HERO_STEP_CAP;
   const cost = nextStepCost(entry);
   const forms = formsFor(entry.heroId).length > 0;
 
@@ -84,8 +82,8 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
     <div className="cmp-pour">
       <div className="cmp-pour-head">
         <div className="cmp-pour-steps" aria-hidden="true">
-          {Array.from({ length: open + lockedShown }, (_, i) => (
-            <i key={i} className={`${i < held ? 'is-used' : i < open ? '' : 'is-locked'}${forms && FORM_STEPS.includes(i + 1) ? ' is-form' : ''}`} />
+          {Array.from({ length: open }, (_, i) => (
+            <i key={i} className={`${i < held ? 'is-used' : ''}${forms && FORM_STEPS.includes(i + 1) ? ' is-form' : ''}`} />
           ))}
         </div>
         <span className="cmp-pour-held" aria-label={`${state.essence[type] ?? 0} ${type} essence`}>

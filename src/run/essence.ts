@@ -1,10 +1,9 @@
-// Essence poured into a hero's stats (docs/campaign.md §15): a step at a time, under a cap that opens with level and a smaller cap a stat.
+// Essence poured into a hero's stats (docs/campaign.md §15): a step at a time, each dearer than the last, under a cap a hero and a smaller cap a stat.
 
 import type { StatKey } from '../engine/content';
 import type { StatModifiers } from '../engine/state';
 import type { HeroDefinition } from '../engine/content';
 import { ERASER_PRICE, erasersOnSale, type CampaignState } from './campaign';
-import { levelOf } from './growth';
 import type { RosterEntry } from './state';
 
 /** The seven stats a pour can raise; MP Regen sits outside the budget, as everywhere. */
@@ -12,7 +11,7 @@ export const POUR_STATS: readonly StatKey[] = ['hp', 'attack', 'defense', 'intel
 
 export const POUR_STEP = 5;
 export const POUR_STEP_HP = 15;
-export const STEPS_PER_LEVEL = 0.3;
+export const HERO_STEP_CAP = 30;
 export const STAT_STEP_CAP = 12;
 export const STEP_BASE_COST = 10;
 export const STEP_COST_RISE = 5;
@@ -31,21 +30,16 @@ export function stepsHeld(entry: RosterEntry): number {
   return Object.values(entry.essenceSteps ?? {}).reduce((sum, n) => sum + (n ?? 0), 0);
 }
 
-/** Steps the hero's level has opened. */
-export function stepsOpen(entry: RosterEntry): number {
-  return Math.floor(levelOf(entry) * STEPS_PER_LEVEL);
-}
-
 /** The price of the hero's next step: each one costs more than the last. */
 export function nextStepCost(entry: RosterEntry): number {
   return STEP_BASE_COST + STEP_COST_RISE * stepsHeld(entry);
 }
 
-export type PourRefusal = 'statFull' | 'levelFull' | 'short';
+export type PourRefusal = 'statFull' | 'heroFull' | 'short';
 
 export function pourRefusal(state: CampaignState, entry: RosterEntry, hero: HeroDefinition, stat: StatKey): PourRefusal | null {
   if ((entry.essenceSteps?.[stat] ?? 0) >= STAT_STEP_CAP) return 'statFull';
-  if (stepsHeld(entry) >= stepsOpen(entry)) return 'levelFull';
+  if (stepsHeld(entry) >= HERO_STEP_CAP) return 'heroFull';
   if ((state.essence[essenceTypeOf(hero)] ?? 0) < nextStepCost(entry)) return 'short';
   return null;
 }

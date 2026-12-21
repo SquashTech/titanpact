@@ -753,9 +753,9 @@ kept (a fifth pair, Storm ⇄ Earth, was weighed and put off until after the ros
 > **Sigils and the Shrine are CUT** (2026-12-21, per user direction: "the extra currency here is
 > kinda pointless"). **An essence breakpoint opens a form** (same day, per user direction): the first
 > after 9 steps poured into the hero (either form), the second after 16 (`FORM_STEPS`, FIRST-PASS; 4 and 9
-> read as too early, per user direction: the first form belongs to the midgame). A level opens 0.3 of a
-> step, so the first needs level 30, between the Savanna's Rank II and the Necropolis, and 270 essence;
-> the second level 54, around the Vault's and the Shrine's Rank II, and 760 in all. The pour that crosses one raises
+> read as too early, per user direction: the first form belongs to the midgame). **No level gates a
+> step** (same day, per user direction): the essence economy is the gate, 270 of the hero's element for
+> the first form and 760 in all for the second, so when a form lands is set by the drop figures. The pour that crosses one raises
 > *X can evolve!* there and then: pick a form and Evolve, or Later. The breakpoint steps are diamonds
 > among the step pips. **An eraser takes the forms back** (same day, per user direction): it rubs out
 > every step, so the hero returns to its first look and opens a form again by pouring. A form waits on the hero sheet's **Forms** page, which also switches between
@@ -1020,10 +1020,11 @@ element not yet found faint; Basic joins the row once held.
 **The pour is BUILT (2026-12-19, per user direction, the mock's layout B: a row a stat on the sheet), after Pokémon's EVs** — a cap per hero and a smaller cap per stat,
 so a build is two stats raised and the rest left bare. Mock: `art/concepts/campaign-icons/pour.html`.
 - **A step is +5 to one stat, +15 HP**, so every figure stays a multiple of 5 (HP at 3 a point).
-- **A hero opens `floor(level × 0.3)` steps**, 30 at level 100: +150 points, about a fifth of a level-100
+- **A hero takes 30 steps, at any level** (2026-12-21, per user direction, replacing `floor(level × 0.3)`:
+  the essence economy is the gate, not the level): +150 points, about a fifth of a level-100
   hero, close to what EVs add to a Pokémon. **A stat takes at most 12 steps**, so at 100 the shape is two
-  stats full and six steps spread. Early on the level cap binds first, so a young hero can put
-  everything in one stat; that is the EV shape too.
+  stats full and six steps spread. The 30 stayed when the level gate went, to keep that
+  shape; nothing else bounds a hero's total.
 - **A step costs `10 + 5 × steps the hero already holds`**: 10 for the first, 155 for the thirtieth,
   about 2,500 to fill a hero. Against today's drops (about 50 a Rank I clear) that is many clears a hero,
   which is the farm §15 means, and the dial to move.

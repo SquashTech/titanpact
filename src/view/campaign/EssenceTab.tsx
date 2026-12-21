@@ -9,7 +9,7 @@ import { levelOf } from '../../run/growth';
 import { formIdFor } from '../../run/progression';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
-import { essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, STAT_STEP_CAP, stepSize, stepsHeld, stepsOpen, type PourRefusal } from '../../run/essence';
+import { essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, STAT_STEP_CAP, stepSize, HERO_STEP_CAP, stepsHeld, type PourRefusal } from '../../run/essence';
 import { playSfx } from '../../audio/sfx';
 import { STAT_COLORS, STAT_LABELS, StatGlyph } from '../shared/StatBars';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -30,7 +30,7 @@ function statsOf(entry: RosterEntry, hero: HeroDefinition): Record<StatKey, numb
 
 function refusalLine(why: PourRefusal, hero: HeroDefinition): string {
   if (why === 'statFull') return "Can't go any higher";
-  if (why === 'levelFull') return `More opens as ${hero.name} levels`;
+  if (why === 'heroFull') return `${hero.name} can't take any more`;
   return `Not enough ${essenceTypeOf(hero)} essence`;
 }
 
@@ -164,7 +164,7 @@ function EssenceCarousel({
 
   const stats = statsOf(entry, hero);
   const held = stepsHeld(entry);
-  const open = stepsOpen(entry);
+  const open = HERO_STEP_CAP;
   const cost = nextStepCost(entry);
   const landedIndex = landed ? POUR_STATS.indexOf(landed.stat) : -1;
 
