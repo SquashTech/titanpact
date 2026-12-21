@@ -833,10 +833,11 @@ before the starter pick, and ends on Quill's first line (`QUILL_INTRO`):
 
 His face stays unseen (the finale keeps it); he is a Hand and his writing, **and his shadow** (2026-12-21,
 per user direction): while he writes, the finale's hooded figure falls across the spread as a shadow,
-hood and shoulders only. **The cold launch is his desk** (2026-12-21, per user direction, mock
+hood and shoulders only, drawn on the painting's own pixels (`scripts/art/inkmaster-shadow.mjs`). **The cold launch is his desk** (2026-12-21, per user direction, mock
 `art/concepts/opening-polish/compare.html`, A): the plum book shut by candlelight with the wordmark on
-its cover. A first launch waits on *Tap to open*, which opens the cover into the cutscene and is the
-touch that lets its music play; with a save it opens on its own. **The opening's music is a music box**
+its cover. A first launch waits on *Tap to begin*, which fades into the cutscene (the cover never
+swings open: it read as a lid over a book already open, per user direction) and is the
+touch that lets its music play; with a save it fades on its own. **The opening's music is a music box**
 (`opening`, a slow C minor lullaby over one held low note; the designer had no preference). The cutscene uses the
 Inkmaster frame, so if the frame above changes, it changes with it. It replaces the roguelike's
 six-card comic (`src/data/opening.ts`) for the campaign. **Built** (2026-12-20,

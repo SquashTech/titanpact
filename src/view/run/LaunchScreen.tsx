@@ -13,7 +13,7 @@ import campArt from '../../../art/campaign/camp.png';
 import './launchScreen.css';
 
 interface Props {
-  /** Mount the game under this screen; the cover opens and it fades out over the top of it. */
+  /** Mount the game under this screen; it fades out over the top of it. */
   onReveal: () => void;
   /** The fade has finished; unmount. */
   onDone: () => void;
@@ -23,17 +23,16 @@ const STAGE_W = 294;
 const STAGE_H = 516;
 /** The shortest the closed book holds (ms). */
 const HOLD_MS = 1600;
-/** The cover swings open, then the screen fades (ms; matches launchScreen.css). */
-const OPEN_MS = 900;
-const FADE_MS = 500;
+/** The screen fades into the game (ms; matches launchScreen.css). */
+const FADE_MS = 700;
 const STILL_MS = 700;
 /** The longest a slow connection may hold the launch for the opening's paintings (ms). */
 const ART_WAIT_MS = 4000;
 
 /**
  * The cold launch (docs/campaign.md §13): the plum book the Inkmaster takes off his shelf lies shut on
- * his desk by candlelight, the wordmark on its cover. A first launch waits for a tap, which opens the
- * book into the opening and is the touch that lets its music play; with a save it opens on its own.
+ * his desk by candlelight, the wordmark on its cover. A first launch waits for a tap, which fades into
+ * the opening and is the touch that lets its music play; with a save it fades on its own.
  */
 export function LaunchScreen({ onReveal, onDone }: Props) {
   const [ready, setReady] = useState(false);
@@ -53,8 +52,8 @@ export function LaunchScreen({ onReveal, onDone }: Props) {
     unlockAudio();
     playSfx('ui.page');
     setOpening(true);
-    window.setTimeout(() => reveal.current(), OPEN_MS);
-    window.setTimeout(() => done.current(), OPEN_MS + FADE_MS);
+    reveal.current();
+    window.setTimeout(() => done.current(), FADE_MS);
   };
   const tap = useRef(open);
   tap.current = open;
@@ -100,7 +99,7 @@ export function LaunchScreen({ onReveal, onDone }: Props) {
         </div>
       </div>
       <span className={`launch-desk-status${ready ? ' is-ready' : ''}`} role="status">
-        {ready ? (firstLaunch.current ? 'Tap to open' : '') : 'Loading…'}
+        {ready ? (firstLaunch.current ? 'Tap to begin' : '') : 'Loading…'}
       </span>
     </div>
   );

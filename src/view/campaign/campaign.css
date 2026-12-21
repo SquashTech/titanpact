@@ -4338,25 +4338,22 @@
   width: 8%;
 }
 
-/* The opening's desk: his shadow over the spread, hood and shoulders, fading off the lower pages. */
+/* The opening's desk: his shadow over the spread, on the painting's 3px grid, and it only ever moves whole painting pixels. */
 .opn-shade {
   position: absolute;
-  left: 20px;
+  left: 21px;
   top: 150px;
-  width: 128px;
-  height: 128px;
+  width: 126px;
+  height: 126px;
   opacity: 0;
-  filter: brightness(0);
-  -webkit-mask-image: linear-gradient(#000 35%, transparent 75%);
-  mask-image: linear-gradient(#000 35%, transparent 75%);
   transition:
     opacity 1.6s ease-in-out,
-    left 1.4s ease-in-out;
-  animation: opn-sway 4s ease-in-out infinite;
+    left 1.4s steps(42);
+  animation: opn-sway 4s steps(1) infinite;
   pointer-events: none;
 }
 @keyframes opn-sway {
   50% {
-    transform: translate(3px, 2px) rotate(1deg);
+    transform: translate(3px, 3px);
   }
 }

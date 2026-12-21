@@ -6,7 +6,7 @@
   z-index: 80;
   overflow: hidden;
   background: #0d0917;
-  transition: opacity 0.5s ease-in 0.9s;
+  transition: opacity 0.7s ease-in;
 }
 
 .launch-desk.is-open {
@@ -21,7 +21,6 @@
   width: 294px;
   height: 516px;
   transform-origin: 50% 50%;
-  perspective: 900px;
 }
 
 .launch-desk-paint {
@@ -62,7 +61,7 @@
   }
 }
 
-/* One board over the open spread; it swings off its left edge. */
+/* One board over the painting's open spread: the book stays shut. */
 .launch-desk-cover {
   position: absolute;
   left: 18px;
@@ -75,12 +74,6 @@
   container-type: inline-size;
   background: #5e2a5c;
   box-shadow: inset 0 0 0 4px #3a1838, inset 0 0 0 9px #5e2a5c, inset 0 0 0 11px #c99a3c, inset 12px 0 0 8px #4a1f48, 0 4px 0 #2a1222;
-  transform-origin: 0 50%;
-  transition: transform 0.9s cubic-bezier(0.5, 0, 0.3, 1);
-}
-
-.launch-desk.is-open .launch-desk-cover {
-  transform: rotateY(-100deg);
 }
 
 .launch-desk-cover .book-logo-big {
@@ -114,8 +107,5 @@
   .launch-desk-flame,
   .launch-desk-status {
     animation: none;
-  }
-  .launch-desk-cover {
-    transition: none;
   }
 }
