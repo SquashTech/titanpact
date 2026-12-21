@@ -13,8 +13,8 @@
  * filenames — a given URL's bytes can never change.
  */
 
-// v3: the app icon became the Titan's eye (scripts/generate-icons.mjs); the precached PNGs changed under the same names.
-const VERSION = 'v3';
+// v4: the app icon became Quill on plum (scripts/generate-icons.mjs); the precached PNGs changed under the same names.
+const VERSION = 'v4';
 const SHELL_CACHE = `titanpact-shell-${VERSION}`;
 const ASSET_CACHE = `titanpact-assets-${VERSION}`;
 const OWNED = [SHELL_CACHE, ASSET_CACHE];

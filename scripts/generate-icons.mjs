@@ -1,124 +1,68 @@
-// Renders the PWA app icons from code: an eye lens lit pale gold at the centre and burning out
-// through the mythic red, with a slit pupil and a red halo on the --bg dark. Pure Node: shapes
-// are evaluated in normalized 0..1 space, supersampled, and encoded as 8-bit RGBA PNG by hand.
+// Renders the app icons: Quill on the opening's plum book, a thin gold ring and three gold sparks.
+// Pure Node: the sprite is decoded and scaled whole-pixel, the shapes supersampled.
 //
 //   node scripts/generate-icons.mjs
-import { deflateSync } from 'node:zlib';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { deflateSync, inflateSync } from 'node:zlib';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'icons');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT_DIR = join(ROOT, 'public', 'icons');
+const SPRITE = join(ROOT, 'art', 'heroes', 'apprentice', 'quill.png');
 
-const BG = [0x0f, 0x11, 0x17]; // --bg
-const GLOW = [0xe0, 0x39, 0x3f]; // --tier-mythic, the halo
-const PUPIL = [0x07, 0x05, 0x0a];
-// Centre to rim.
-const EYE_STOPS = [
-  [0.0, [0xf6, 0xdc, 0x96]],
-  [0.42, [0xe9, 0xa2, 0x4e]],
-  [0.78, [0xe0, 0x39, 0x3f]],
-  [1.0, [0x6e, 0x1a, 0x20]],
-];
-// The lens: half-width and half-height at the centre, in the 0..1 frame.
-const LENS_W = 0.4;
-const LENS_H = 0.19;
-const PUPIL_W = 0.042;
+const PLUM_IN = [0x7a, 0x3a, 0x76];
+const PLUM_OUT = [0x4a, 0x1f, 0x48];
+const GOLD = [0xc9, 0x9a, 0x3c];
+const SPARK = [0xff, 0xd2, 0x7a];
+const SHADOW = [0x2b, 0x23, 0x40];
+const SS = 3;
 
-const SS = 3; // supersample factor per axis
-
-function eyeAt(t) {
-  const u = Math.min(1, Math.max(0, t));
-  for (let i = 1; i < EYE_STOPS.length; i++) {
-    const [p0, c0] = EYE_STOPS[i - 1];
-    const [p1, c1] = EYE_STOPS[i];
-    if (u <= p1) {
-      const k = p1 === p0 ? 0 : (u - p0) / (p1 - p0);
-      return [0, 1, 2].map((ch) => c0[ch] + (c1[ch] - c0[ch]) * k);
+function decodePng(file) {
+  const buf = readFileSync(file);
+  let pos = 8;
+  let width = 0;
+  let height = 0;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos);
+    const type = buf.toString('ascii', pos + 4, pos + 8);
+    const data = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      if (data[8] !== 8 || data[9] !== 6 || data[12] !== 0) throw new Error('expected 8-bit RGBA, not interlaced');
+    } else if (type === 'IDAT') idat.push(data);
+    pos += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = width * 4;
+  const px = Buffer.alloc(height * stride);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const v = raw[y * (stride + 1) + 1 + x];
+      const a = x >= 4 ? px[y * stride + x - 4] : 0;
+      const b = y > 0 ? px[(y - 1) * stride + x] : 0;
+      const c = x >= 4 && y > 0 ? px[(y - 1) * stride + x - 4] : 0;
+      const p = a + b - c;
+      const pr = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
+      px[y * stride + x] = (v + [0, a, b, (a + b) >> 1, pr][f]) & 0xff;
     }
   }
-  return EYE_STOPS[EYE_STOPS.length - 1][1];
+  return { width, height, px };
 }
 
-function mix(a, b, k) {
-  return [0, 1, 2].map((ch) => a[ch] + (b[ch] - a[ch]) * k);
-}
-
-/**
- * The lens, pointed at both corners: inside where |dy| is under a parabola that peaks at
- * LENS_H in the middle and reaches 0 at ±LENS_W — the same shape titanArt.tsx's LENS draws with
- * two quadratic curves. Returns the lens-relative radius (0 centre .. 1 rim) or -1 outside;
- * `scale` shrinks it toward the centre for the maskable variant.
- */
-function lensRadius(x, y, scale) {
-  const dx = (x - 0.5) / scale;
-  const dy = (y - 0.5) / scale;
-  const u = dx / LENS_W;
-  if (Math.abs(u) > 1) return -1;
-  const h = LENS_H * (1 - u * u);
-  if (Math.abs(dy) > h) return -1;
-  return Math.hypot(u, dy / LENS_H);
-}
-
-function inPupil(x, y, scale) {
-  const dx = (x - 0.5) / scale;
-  const dy = (y - 0.5) / scale;
-  return (dx / PUPIL_W) ** 2 + (dy / (LENS_H * 0.96)) ** 2 <= 1;
-}
-
-function render(size, { markScale = 1, glowScale = 1 } = {}) {
-  const px = Buffer.alloc(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      let r = 0;
-      let g = 0;
-      let b = 0;
-      for (let sy = 0; sy < SS; sy++) {
-        for (let sx = 0; sx < SS; sx++) {
-          const nx = (x + (sx + 0.5) / SS) / size;
-          const ny = (y + (sy + 0.5) / SS) / size;
-
-          // The halo: the red bloom the eye's wide state carries, widest along the lens.
-          const d = Math.hypot((nx - 0.5) / 1.35, ny - 0.5) / (0.5 * glowScale * markScale);
-          const bloom = Math.max(0, 1 - d) ** 2 * 0.42;
-          let c = mix(BG, GLOW, bloom);
-
-          const lr = lensRadius(nx, ny, markScale);
-          if (lr >= 0) c = inPupil(nx, ny, markScale) ? PUPIL : eyeAt(lr);
-          r += c[0];
-          g += c[1];
-          b += c[2];
-        }
-      }
-      const n = SS * SS;
-      const i = (y * size + x) * 4;
-      px[i] = Math.round(r / n);
-      px[i + 1] = Math.round(g / n);
-      px[i + 2] = Math.round(b / n);
-      px[i + 3] = 255;
-    }
-  }
-  return px;
-}
-
-// --- minimal PNG encoder ---
-
-const CRC_TABLE = (() => {
-  const t = new Int32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    t[n] = c;
-  }
-  return t;
-})();
-
+const crcTable = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
 function crc32(buf) {
-  let c = -1;
-  for (const byte of buf) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
-  return (c ^ -1) >>> 0;
+  let c = 0xffffffff;
+  for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
 }
-
 function chunk(type, data) {
   const len = Buffer.alloc(4);
   len.writeUInt32BE(data.length);
@@ -127,42 +71,103 @@ function chunk(type, data) {
   crc.writeUInt32BE(crc32(body));
   return Buffer.concat([len, body, crc]);
 }
-
-function encodePng(size, rgba) {
+function encodePng(size, px) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
   ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  // 10..12 stay 0: deflate / adaptive filtering / no interlace.
-
-  const stride = size * 4;
-  const raw = Buffer.alloc((stride + 1) * size);
-  for (let y = 0; y < size; y++) {
-    raw[y * (stride + 1)] = 0; // filter type: none
-    rgba.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
-  }
-
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw, { level: 9 })),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const raw = Buffer.alloc(size * (size * 4 + 1));
+  for (let y = 0; y < size; y++) px.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
-// --- outputs ---
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
-const TARGETS = [
-  ['icon-192.png', 192, {}],
-  ['icon-512.png', 512, {}],
-  // Android crops maskable icons to a circle in the middle 80%: shrink the eye, widen the bloom.
-  ['icon-maskable-512.png', 512, { markScale: 0.7, glowScale: 1.5 }],
-  ['apple-touch-icon-180.png', 180, { markScale: 0.92 }],
+/** Signed distance to a rounded square filling the 0..1 frame, negative inside. */
+function roundedSquare(x, y, r) {
+  const qx = Math.abs(x - 0.5) - (0.5 - r);
+  const qy = Math.abs(y - 0.5) - (0.5 - r);
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+}
+function inDiamond(x, y, cx, cy, s) {
+  return Math.abs(x - cx) + Math.abs(y - cy) <= s / 2;
+}
+const SPARKS = [
+  [0.165, 0.185, 0.07],
+  [0.865, 0.5, 0.055],
+  [0.775, 0.735, 0.045],
 ];
 
-mkdirSync(OUT_DIR, { recursive: true });
-for (const [name, size, opts] of TARGETS) {
-  writeFileSync(join(OUT_DIR, name), encodePng(size, render(size, opts)));
-  console.log(`wrote icons/${name} (${size}x${size})`);
+/**
+ * `corner`: the rounded square's radius, null for full bleed. `ring`: the gold ring's width.
+ * `opaque`: fill the corners plum (iOS masks its own). `box`: the square Quill is fitted in, x y w.
+ */
+function render(size, { corner, ring, opaque, box, sparks }) {
+  const sprite = decodePng(SPRITE);
+  const px = Buffer.alloc(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let a = 0;
+      for (let sy = 0; sy < SS; sy++) {
+        for (let sx = 0; sx < SS; sx++) {
+          const nx = (x + (sx + 0.5) / SS) / size;
+          const ny = (y + (sy + 0.5) / SS) / size;
+          const d = corner === null ? -1 : roundedSquare(nx, ny, corner);
+          if (d > 0 && !opaque) continue;
+          let col = mix(PLUM_IN, PLUM_OUT, Math.min(1, Math.hypot(nx - 0.5, ny - 0.5) / 0.53));
+          if (ring > 0 && d > -ring) col = GOLD;
+          if (sparks && SPARKS.some(([cx, cy, s]) => inDiamond(nx, ny, cx, cy, s))) col = SPARK;
+          r += col[0];
+          g += col[1];
+          b += col[2];
+          a += 255;
+        }
+      }
+      const n = SS * SS;
+      const i = (y * size + x) * 4;
+      px[i] = r / Math.max(1, a / 255);
+      px[i + 1] = g / Math.max(1, a / 255);
+      px[i + 2] = b / Math.max(1, a / 255);
+      px[i + 3] = a / n;
+    }
+  }
+  // Quill, whole pixels, centred in the box, a drop shadow half a pixel under him.
+  const scale = Math.max(1, Math.round((box[2] * size) / sprite.width));
+  const w = sprite.width * scale;
+  const ox = Math.round(box[0] * size + (box[2] * size - w) / 2);
+  const oy = Math.round(box[1] * size + (box[2] * size - w) / 2);
+  const drop = Math.max(1, Math.round(scale / 2));
+  const spriteAt = (x, y) => {
+    const sx = Math.floor((x - ox) / scale);
+    const sy = Math.floor((y - oy) / scale);
+    if (sx < 0 || sy < 0 || sx >= sprite.width || sy >= sprite.height) return null;
+    const j = (sy * sprite.width + sx) * 4;
+    return sprite.px[j + 3] > 127 ? [sprite.px[j], sprite.px[j + 1], sprite.px[j + 2]] : null;
+  };
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      if (px[i + 3] === 0) continue;
+      const col = spriteAt(x, y) ?? (spriteAt(x, y - drop) ? SHADOW : null);
+      if (col) [px[i], px[i + 1], px[i + 2]] = col;
+    }
+  }
+  return encodePng(size, px);
+}
+
+const ROUND = { corner: 0.225, ring: 0.022, opaque: false, box: [0.08, 0.06, 0.84], sparks: true };
+const outputs = [
+  ['icon-192.png', 192, ROUND],
+  ['icon-512.png', 512, ROUND],
+  ['apple-touch-icon-180.png', 180, { ...ROUND, opaque: true }],
+  // Maskable: full bleed, no ring (the platform's mask would cut it), Quill inside the safe circle.
+  ['icon-maskable-512.png', 512, { corner: null, ring: 0, opaque: true, box: [0.14, 0.12, 0.72], sparks: false }],
+];
+for (const [name, size, opts] of outputs) {
+  writeFileSync(join(OUT_DIR, name), render(size, opts));
+  console.log(`wrote ${name}`);
 }
