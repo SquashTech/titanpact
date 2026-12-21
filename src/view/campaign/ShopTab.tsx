@@ -124,7 +124,7 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
             ) : chosen === BOX ? (
               <SupplyCard band="#b98cf0" icon={campaignIcon('essenceBox')} name="Essence Box" desc="Cracks open into essence of any element. Nobody knows which until it does." />
             ) : (
-              <SupplyCard band="#c9a87a" icon={campaignIcon('eraser')} name="Eraser" desc="Rubs out everything poured into one hero and gives the essence back." />
+              <SupplyCard band="#c9a87a" icon={campaignIcon('eraser')} name="Eraser" desc="Undoes every essence raise on one hero and gives the essence back." />
             )}
             <PlateButton className="cmp-shop-buy" disabled={!afford} onClick={buy}>
               {afford ? `${chosen === BOX ? 'Open' : 'Buy'} · ${price} coins` : 'Not enough coins'}

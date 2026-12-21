@@ -52,7 +52,7 @@ const LESSONS: readonly Lesson[] = [
       const name = nameOf(entry?.rosterId, state);
       const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
       return [
-        { point: '.cmp-ess-tube:not(.is-off)', free: true, line: `Each tap pours ${type} essence into one of ${name}'s stats, for good. Pick whichever you like, or save it for later.` },
+        { point: '.cmp-ess-tube:not(.is-off)', free: true, line: `Each tap spends ${type} essence to raise one of ${name}'s stats, for good. Pick whichever you like, or save it for later.` },
         { point: '.cmp-tab[data-tab="essence"]', line: "You've found essence! It makes heroes of its element stronger." },
       ];
     },
@@ -64,7 +64,7 @@ const LESSONS: readonly Lesson[] = [
       const entry = poured(state);
       const name = nameOf(entry?.rosterId, state);
       return [
-        { point: '.cmp-erase-button', free: true, line: 'An eraser rubs out every step poured into a hero and gives all the essence back.' },
+        { point: '.cmp-erase-button', free: true, line: 'An eraser undoes every raise on a hero and gives all the essence back.' },
         { point: '.cmp-sheet .tab-button[data-tab="essence"]', free: true, line: 'The eraser is on the Essence page.' },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, free: true },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, free: true, line: `Want to rebuild ${name}? Open their sheet.` },

@@ -2981,17 +2981,44 @@
   background: rgba(35, 48, 65, 0.2);
 }
 .cmp-ess-price {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   flex: none;
-  font-size: 13px;
-  font-weight: 900;
+  padding: 3px 14px 3px 6px;
+  border: 3px solid #233041;
+  border-radius: 16px;
+  background: #fffdf6;
+  box-shadow: 0 3px 0 #233041;
+  color: #233041;
 }
 .cmp-ess-price img {
-  width: 20px;
-  height: 20px;
+  width: 30px;
+  height: 30px;
   image-rendering: pixelated;
+}
+.cmp-ess-price b {
+  font-family: Fredoka, sans-serif;
+  font-size: 24px;
+  line-height: 1;
+}
+.cmp-ess-price-label {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #233041;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+}
+.cmp-ess-price.is-short b {
+  color: #d23a3a;
 }
 .cmp-ess-tubes {
   position: relative;

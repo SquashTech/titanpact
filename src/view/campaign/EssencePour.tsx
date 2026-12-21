@@ -111,7 +111,7 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
             <span key={hit} className={`cmp-pour-value${hit ? ' is-landed' : ''}`}>{total}</span>
             <button
               className={`cmp-pour-button${live ? '' : ' is-off'}`}
-              aria-label={`Pour ${type} essence into ${STAT_LABELS[stat]}`}
+              aria-label={`Raise ${STAT_LABELS[stat]} with ${type} essence`}
               onPointerDown={(e) => {
                 e.preventDefault();
                 press(stat);

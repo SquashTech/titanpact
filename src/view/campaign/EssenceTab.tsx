@@ -34,7 +34,7 @@ function refusalLine(why: PourRefusal, hero: HeroDefinition): string {
   return `Not enough ${essenceTypeOf(hero)} essence`;
 }
 
-/** Every essence the account holds as a crystal; under the one picked, its heroes one at a time, and a tube a stat to pour into. */
+/** Every essence the account holds as a crystal; under the one picked, its heroes one at a time, and a tube a stat to spend it on. */
 export function EssenceTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const heroesOf = (type: string) =>
     [...state.party.map((id) => state.roster.find((e) => e.rosterId === id)!), ...state.roster.filter((e) => !state.party.includes(e.rosterId))].filter(
@@ -197,14 +197,15 @@ function EssenceCarousel({
         </div>
       )}
       <div className="cmp-ess-budget">
-        <span className="cmp-ess-open" aria-label={`${open - held} of ${open} pours open`}>
+        <span className="cmp-ess-open" aria-label={`${open - held} of ${open} raises open`}>
           {Array.from({ length: open }, (_, i) => (
             <i key={i} className={i < held ? 'is-used' : ''} />
           ))}
         </span>
-        <span className="cmp-ess-price">
+        <span className={`cmp-ess-price${(state.essence[type] ?? 0) < cost ? ' is-short' : ''}`} aria-label={`Costs ${cost} ${type} essence`}>
+          <span className="cmp-ess-price-label">Cost</span>
           <img src={essenceIcon(type)} alt="" draggable={false} />
-          {cost} a pour
+          <b>{cost}</b>
         </span>
       </div>
       <div className="cmp-ess-tubes">
@@ -218,7 +219,7 @@ function EssenceCarousel({
               className={`cmp-ess-tube${live ? '' : ' is-off'}`}
               data-stat={stat}
               style={{ '--stat-color': STAT_COLORS[stat] } as CSSProperties}
-              aria-label={`Pour ${type} essence into ${STAT_LABELS[stat]}, poured ${steps} times`}
+              aria-label={`Raise ${STAT_LABELS[stat]} with ${type} essence, raised ${steps} times`}
               onPointerDown={(e) => {
                 e.preventDefault();
                 press(stat);

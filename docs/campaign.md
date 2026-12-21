@@ -425,6 +425,9 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **An item's card reads as a recipe** (trigger, then the move, one chip) inside a ring of its trigger's
   steps; the chip opens the item's page, its rule written out in full.
 - **The field effect is a strip on the move console's top edge**, clear of every status row.
+- **Essence copy never says "pour"** (2026-12-20, per user direction): a tap spends essence to raise a stat,
+  and the Essence tab shows its price as a bold Cost tag, the number red when the essence falls short.
+  "Pour" stays the code's and these docs' word.
 - **The trail is the roguelike's road again**: a scroll up through the Location's own places to its
   painting, the camp at the foot and the Guardian standing on the painting, no frame round it. Every stop
   is a fixed size on its own raised ground, and the stop card is docked over the road, so tapping a stop
