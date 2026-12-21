@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Move anatomy: A on the real card</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #2b3542; font-family: 'Segoe UI', system-ui, sans-serif; color: #233041; display: flex; gap: 28px; justify-content: center; }
+  .phone { position: relative; width: 394px; height: 780px; overflow: hidden; border-radius: 22px; border: 4px solid #111; background: url(held.png) 0 0 / 394px 780px; }
+  .cap { width: 300px; color: #f4ecd8; align-self: center; }
+  .cap b { font-size: 22px; display: block; margin-bottom: 6px; }
+  .cap p { font-size: 15px; line-height: 1.4; color: #cdd5df; margin: 0 0 10px; }
+  .pin { position: absolute; z-index: 3; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffb347; border: 3px solid #233041; font-weight: 900; font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  .ring { position: absolute; z-index: 2; border: 3px solid #ffb347; border-radius: 12px; }
+  .key { position: absolute; left: 16px; right: 16px; top: 588px; z-index: 3; display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border: 3px solid #233041; border-radius: 14px; background: #fffaf0; font-weight: 800; font-size: 15px; }
+  .key div { display: flex; gap: 8px; align-items: center; }
+  .key .pin { position: static; width: 22px; height: 22px; font-size: 12px; flex: none; box-shadow: none; }
+  .quill { position: absolute; left: 12px; right: 12px; top: 70px; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 3px solid #233041; border-radius: 14px; background: #fffaf0; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .quill img { width: 46px; height: 46px; image-rendering: pixelated; }
+  .quill b { display: block; color: #8a5a1a; font-size: 13px; }
+  .quill p { margin: 0; font-weight: 800; font-size: 16px; line-height: 1.25; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="quill"><img src="../../heroes/apprentice/quill.png" alt=""><div><b>Quill</b><p>Hold anything to see it up close. This one hits both of them.</p></div></div>
+    <span class="ring" style="left:36px;top:254px;width:32px;height:32px;border-radius:50%"></span>
+    <span class="pin" style="left:22px;top:236px">1</span>
+    <span class="ring" style="left:312px;top:240px;width:58px;height:52px"></span>
+    <span class="pin" style="left:356px;top:226px">2</span>
+    <span class="ring" style="left:180px;top:305px;width:110px;height:28px"></span>
+    <span class="pin" style="left:282px;top:292px">3</span>
+    <span class="ring" style="left:36px;top:336px;width:322px;height:118px"></span>
+    <span class="pin" style="left:22px;top:322px">4</span>
+    <div class="key">
+      <div><span class="pin">1</span>Mana it costs</div>
+      <div><span class="pin">2</span>How hard it hits</div>
+      <div><span class="pin">3</span>Who it hits: both foes</div>
+      <div><span class="pin">4</span>What it deals each one</div>
+    </div>
+  </div>
+  <div class="cap">
+    <b>A · Callouts on the held card</b>
+    <p>The real card a hold opens on Quill's Ink Splash, captured from the fight screen. The pins and the key are the tutorial's, laid over it this once.</p>
+    <p>Four pins, not five: the element is the opening fight's lesson, so it's left off.</p>
+  </div>
+</body>
+</html>
