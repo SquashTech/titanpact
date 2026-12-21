@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { rosterHeroes } from '../../data/content';
 import { erasersOnSale, isGuided, partyEntries, type CampaignState } from '../../run/campaign';
 import { canPourAny, essenceTypeOf, stepsHeld } from '../../run/essence';
-import { formStatus, formsFor } from '../../run/campaignForms';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
 import { PALETTE_PRICE, shopOpen } from '../../run/campaignShop';
@@ -22,7 +21,6 @@ interface Lesson {
 
 const pourable = (state: CampaignState) => partyEntries(state).find((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
 const poured = (state: CampaignState) => partyEntries(state).find((e) => stepsHeld(e) > 0);
-const evolvable = (state: CampaignState) => state.roster.find((e) => formsFor(e.heroId).some((f) => formStatus(state, e, f.id).kind === 'ready'));
 const nameOf = (rosterId: string | undefined, state: CampaignState) => {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   return entry ? rosterHeroes[entry.heroId].name : 'this hero';
@@ -70,21 +68,6 @@ const LESSONS: readonly Lesson[] = [
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, free: true },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, free: true, line: `Want to rebuild ${name}? Open their sheet.` },
         { point: '.cmp-tab[data-tab="party"]', free: true, line: 'You found an eraser! It lets you redo a hero.' },
-      ];
-    },
-  },
-  {
-    id: 'shrine',
-    ready: (state) => !!evolvable(state),
-    steps: (state) => {
-      const entry = evolvable(state);
-      const name = nameOf(entry?.rosterId, state);
-      return [
-        { point: '.cmp-altar-go', free: true, line: 'Evolve now, or come back whenever you like. The sigil keeps.' },
-        { point: '.cmp-altar .cmp-form.is-ready', free: true, line: 'Pick a form. It spends the sigil, and once a form is open, switching to it is free.' },
-        { point: `.cmp-shrine-ready[data-roster="${entry?.rosterId}"]`, line: `See that glow? ${name} is ready. Tap ${name}.` },
-        { point: '.cmp-door-shrine', line: `${name} can evolve! A Guardian's sigil opens a new form at the Shrine.` },
-        { point: '.cmp-tab[data-tab="base"]', line: `${name} can evolve! Let me show you how.` },
       ];
     },
   },

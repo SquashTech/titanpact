@@ -8,7 +8,6 @@ import type { CombatState } from '../../engine/state';
 import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { typeChart } from '../../data/typechart';
-import type { Sigil } from '../../run/campaignForms';
 import {
   PARTY_SIZE,
   boxJackpotAt,
@@ -67,7 +66,6 @@ import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons'
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
-import { Shrine } from './Shrine';
 import { HeldMark, ItemCard, ItemSlot } from './ItemSlot';
 import { EssenceTab } from './EssenceTab';
 import { useWearLooks } from '../shared/looks';
@@ -111,7 +109,7 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; eraser: boolean; item: string | null; paint: number; ending?: Ending }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; essence: Record<string, number>; met: string | null; eraser: boolean; item: string | null; paint: number; ending?: Ending }
   | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
@@ -122,7 +120,6 @@ type View =
   | { kind: 'challengeFight'; interlude: Interlude; fight: FloorEncounter }
   | { kind: 'challengeWon'; interlude: Interlude; report: HeroGrowth[]; met: string[] }
   | { kind: 'challengeJoin'; interlude: Interlude; met: string[] }
-  | { kind: 'shrine' }
   | { kind: 'hired'; heroId: string; seated: boolean }
   | { kind: 'rested'; banked: number }
   | { kind: 'opened'; essence: Record<string, number> }
@@ -203,7 +200,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     if (view.kind === 'dungeon') setTaught(false);
   }, [view.kind]);
   const visiting = !!state && (state.camp.homecoming || !!state.camp.gift) && view.kind === 'home' && view.tab === 'base';
-  const lesson = state && !coach && !visiting && (view.kind === 'home' || view.kind === 'shrine') ? lessonFor(state, taught) : null;
+  const lesson = state && !coach && !visiting && view.kind === 'home' ? lessonFor(state, taught) : null;
   const coached = (screen: ReactElement) =>
     coach && state ? (
       <>
@@ -265,7 +262,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} cleared={false} sigil={null} essence={{}} met={null} eraser={false} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} cleared={false} essence={{}} met={null} eraser={false} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
   }
 
   if (view.kind === 'practiceFight') {
@@ -296,7 +293,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'practiceWon') {
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} eraser={false} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} essence={{}} met={null} eraser={false} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
   }
 
   if (view.kind === 'challenge') {
@@ -329,7 +326,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'challengeWon') {
     const { interlude } = view;
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} eraser={false} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, met: view.met })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} essence={{}} met={null} eraser={false} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, met: view.met })} />);
   }
   if (view.kind === 'challengeJoin') {
     return coached(
@@ -371,7 +368,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
               const rank = state.expedition!.rank;
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, eraser: won.eraser, item: won.item, paint: won.paint, ending });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, essence: won.essence, met: won.met, eraser: won.eraser, item: won.item, paint: won.paint, ending });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -397,7 +394,6 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         report={view.report}
         coins={view.coins}
         cleared={view.cleared}
-        sigil={view.sigil}
         essence={view.essence}
         met={view.met}
         eraser={view.eraser}
@@ -410,9 +406,6 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'ending') {
     return <BookEnding credits={creditsFor(state)} truly={view.truly} onDone={() => setView({ kind: 'home', tab: 'base' })} />;
-  }
-  if (view.kind === 'shrine') {
-    return coached(<Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />);
   }
   if (view.kind === 'hired') {
     const hero = rosterHeroes[view.heroId];
@@ -559,7 +552,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           />
         )}
         {tab === 'sketchbook' && <SketchbookTab state={state} onChange={setState} />}
-        {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onVenture={() => setView(practiceDue(state) ? { kind: 'practiceFight', fight: practiceEncounter(state, content) } : { kind: 'chapters' })} />}
+        {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onVenture={() => setView(practiceDue(state) ? { kind: 'practiceFight', fight: practiceEncounter(state, content) } : { kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
         {TABS.map((t) => ({ ...t, locked: (t.id === 'shop' && !shopOpen(state) && Object.keys(state.met).length === 0) || (t.id === 'sketchbook' && !sketchbookOpen(state)) })).map((t) => (
@@ -788,8 +781,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
 
 const xpOrder = (e: RosterEntry) => e.xp;
 
-function CampTab({ state, onChange, onExit, onShrine, onVenture }: { state: CampaignState; onChange: (next: CampaignState) => void; onExit: () => void; onShrine: () => void; onVenture: () => void }) {
-  const shrine = Object.keys(state.sigils).length > 0 || Object.keys(state.forms).length > 0;
+function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState; onChange: (next: CampaignState) => void; onExit: () => void; onVenture: () => void }) {
   const [options, setOptions] = useState(false);
   useEffect(() => {
     if (state.camp.homecoming && !isGuided(state)) onChange(welcomeHome(state));
@@ -823,11 +815,6 @@ function CampTab({ state, onChange, onExit, onShrine, onVenture }: { state: Camp
       <EssenceRow essence={state.essence} />
       {options && <CampOptions onClose={() => setOptions(false)} onExit={onExit} />}
       <div className="cmp-camp-foot">
-        {shrine && (
-          <div className="cmp-camp-doors">
-            <CampDoor className="cmp-door-shrine" icon="shrine" label="Shrine" onClick={onShrine} />
-          </div>
-        )}
         {(state.hires > 0 || !isGuided(state)) && (
           <button type="button" className="cmp-venture" onClick={onVenture}>
             <span className="cmp-venture-board">
@@ -885,21 +872,6 @@ function EssenceRow({ essence }: { essence: Record<string, number> }) {
         );
       })}
     </div>
-  );
-}
-
-function CampDoor({ icon, label, className, onClick }: { icon: CampaignIconId; label: string; className?: string; onClick: () => void }) {
-  return (
-    <button
-      className={`cmp-camp-door${className ? ` ${className}` : ''}`}
-      onClick={() => {
-        playSfx('ui.confirm');
-        onClick();
-      }}
-    >
-      <img src={campaignIcon(icon)} alt="" draggable={false} />
-      <span className="cmp-camp-door-label">{label}</span>
-    </button>
   );
 }
 

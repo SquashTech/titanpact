@@ -5,7 +5,6 @@ import { moves } from '../../data/moves';
 import { swapMove, type CampaignState, type HeroGrowth } from '../../run/campaign';
 import { levelOf } from '../../run/growth';
 import { MoveOfferOverlay } from '../run/MoveOfferOverlay';
-import type { Sigil } from '../../run/campaignForms';
 import type { RosterEntry } from '../../run/state';
 import { LandedContext, LootPile, PartyMember, type LootPiece } from '../combat/FightResultOverlay';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
@@ -17,7 +16,6 @@ import { TypeBadge } from '../shared/TypeBadge';
 import { entryHp } from '../shared/WoundBar';
 import { xpBarSegments, xpBarTickTimes, xpBarTotalMs } from '../shared/xpBar';
 import { campaignIcon, essenceIcon } from './campaignIcons';
-import { SigilIcon, sigilName } from './SigilIcon';
 import { equipment } from '../../data/equipment';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 
@@ -40,7 +38,6 @@ export interface HaulProps {
   report: readonly HeroGrowth[];
   coins: number;
   cleared: boolean;
-  sigil: Sigil | null;
   essence: Record<string, number>;
   met: string | null;
   /** The first eraser turned up. */
@@ -64,7 +61,7 @@ interface HaulRow {
  * A won floor, as a sequence: the strike, the haul popping out, every hero's bar sweeping its XP
  * through each level it lands, then what the fight taught and who it met. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, sigil, essence, met, eraser, item = null, paint = 0, continueLabel, onContinue, onChange }: HaulProps) {
+export function CampaignHaul({ state, report, coins, cleared, essence, met, eraser, item = null, paint = 0, continueLabel, onContinue, onChange }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -93,16 +90,6 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, essence, me
       sub: 'Essence',
     });
   }
-  if (sigil) {
-    loot.push({
-      key: 'sigil',
-      color: getTypeColor(sigil.type),
-      art: <SigilIcon sigil={sigil} size={56} tier={false} />,
-      label: sigilName(sigil),
-      sub: 'Opens a form',
-    });
-  }
-
   if (eraser) {
     loot.push({
       key: 'eraser',

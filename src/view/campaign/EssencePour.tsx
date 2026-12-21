@@ -7,6 +7,8 @@ import type { RosterEntry } from '../../run/state';
 import { playSfx } from '../../audio/sfx';
 import { STAT_COLORS, STAT_LABELS, StatGlyph, statFraction } from '../shared/StatBars';
 import { campaignIcon, essenceIcon } from './campaignIcons';
+import { FORM_STEPS, canEvolve, formsFor } from '../../run/campaignForms';
+import { EvolveOffer } from './Forms';
 
 const FIRST_REPEAT_MS = 420;
 const FASTEST_REPEAT_MS = 110;
@@ -26,11 +28,13 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
   const [erasing, setErasing] = useState(false);
   const [landed, setLanded] = useState<{ stat: StatKey; key: number } | null>(null);
+  const [evolving, setEvolving] = useState(false);
   const type = essenceTypeOf(hero);
   const held = stepsHeld(entry);
   const open = stepsOpen(entry);
   const lockedShown = Math.max(0, Math.floor(MAX_LEVEL * STEPS_PER_LEVEL) - open);
   const cost = nextStepCost(entry);
+  const forms = formsFor(entry.heroId).length > 0;
 
   const stop = () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
@@ -54,6 +58,11 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
     playSfx('loot.twinkle', { pitch: 1 + Math.min(streak.current, 12) * 0.06 });
     streak.current++;
     setLanded({ stat, key: Date.now() });
+    const after = next.roster.find((e) => e.rosterId === entry.rosterId)!;
+    if (canEvolve(next, after) && !canEvolve(now, current)) {
+      setEvolving(true);
+      return false;
+    }
     return true;
   };
 
@@ -76,7 +85,7 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
       <div className="cmp-pour-head">
         <div className="cmp-pour-steps" aria-hidden="true">
           {Array.from({ length: open + lockedShown }, (_, i) => (
-            <i key={i} className={i < held ? 'is-used' : i < open ? '' : 'is-locked'} />
+            <i key={i} className={`${i < held ? 'is-used' : i < open ? '' : 'is-locked'}${forms && FORM_STEPS.includes(i + 1) ? ' is-form' : ''}`} />
           ))}
         </div>
         <span className="cmp-pour-held" aria-label={`${state.essence[type] ?? 0} ${type} essence`}>
@@ -90,6 +99,7 @@ export function EssencePour({ state, entry, hero, stats, onChange }: { state: Ca
           </button>
         )}
       </div>
+      {evolving && <EvolveOffer state={state} entry={entry} onChange={onChange} onDone={() => setEvolving(false)} />}
       {erasing && <EraseConfirm state={state} entry={entry} hero={hero} onChange={onChange} onClose={() => setErasing(false)} />}
       {POUR_STATS.map((stat) => {
         const poured = (entry.essenceSteps?.[stat] ?? 0) * stepSize(stat);

@@ -25,7 +25,7 @@ import { spawnTierFor } from './difficulty';
 import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type Encounter } from './enemyGen';
 import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices, QUILL_HERO_ID } from '../data/apprentice';
-import { addSigil, bossSigil, formsFor, wearForm, type Sigil } from './campaignForms';
+import { formsFor, wearForm } from './campaignForms';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
 import { dressElite } from './eliteAffixes';
@@ -118,7 +118,7 @@ export interface CampaignState {
   order: string[];
   /** Highest rank cleared, per dungeon. */
   cleared: Record<string, number>;
-  /** Boss clears, by `dungeonId:rank`: what turns the sigil a boss drops. */
+  /** Boss clears, by `dungeonId:rank`. */
   clears: Record<string, number>;
   expedition: Expedition | null;
   /** Grows with each expedition, so every walk draws its own fights. */
@@ -127,8 +127,6 @@ export interface CampaignState {
   seed: number;
   /** Evolution forms each hero has opened, in the order opened (campaignForms.ts). */
   forms: Record<string, string[]>;
-  /** Sigils held, by `type:tier`. */
-  sigils: Record<string, number>;
   /** Essence held, by element (docs/campaign.md §15). */
   essence: Record<string, number>;
   /** Heroes beaten and not yet hired, by hero id: the level each was met at. */
@@ -234,7 +232,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [] };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [] };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -694,8 +692,6 @@ export interface FloorWon {
   coins: number;
   /** The dungeon is cleared: every coin found is banked and the party is home. */
   cleared: boolean;
-  /** The boss's drop. */
-  sigil: Sigil | null;
   /** Essence the foes left, by element, banked at once. */
   essence: Record<string, number>;
   /** The wanderer beaten on this floor, now on the Recruit Board. */
@@ -754,16 +750,15 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
     const key = `${dungeon.id}:${rank.rank}`;
     const clearsBefore = grown.clears[key] ?? 0;
-    const sigil = bossSigil(dungeon.drops, rank.rank, clearsBefore);
     const eraser = !erasersOnSale(grown) && erasersOnSale({ ...grown, cleared });
     const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : null;
     const paint = clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0;
     const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;
     const home = goHome({ ...written, coins: banked, paint: grown.paint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
-    return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item, paint };
+    return { state: home, report, coins, cleared: true, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item, paint };
   }
   const next = advance(expedition, stopIndex, coins);
-  return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null, paint: 0 };
+  return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, coins, cleared: false, essence, met, guideLeft: false, eraser: false, item: null, paint: 0 };
 }
 
 /** The rank of the Library whose first clear is the true ending. */

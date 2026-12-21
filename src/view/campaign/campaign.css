@@ -684,15 +684,24 @@
   flex-direction: column;
   align-items: center;
 }
+/* At the crystals' own 48px, only their empty margins overlapped: every pixel on the grid. */
 .cmp-essence img {
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
+  margin: -6px -9px -9px;
   image-rendering: pixelated;
 }
 .cmp-essence-count {
-  margin-top: -3px;
-  font-size: 12px;
+  position: relative;
+  min-width: 20px;
+  padding: 0 4px;
+  border: 2px solid #233041;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 11px;
   font-weight: 900;
+  line-height: 13px;
+  text-align: center;
   color: #233041;
 }
 .cmp-essence.is-empty img {
@@ -700,7 +709,8 @@
   filter: grayscale(0.8);
 }
 .cmp-essence.is-empty .cmp-essence-count {
-  opacity: 0.35;
+  color: #b6aec2;
+  border-color: #cfc8d8;
 }
 
 .cmp-camp-foot {
@@ -712,12 +722,6 @@
   flex-direction: column;
   align-items: stretch;
   gap: 14px;
-}
-
-.cmp-camp-doors {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
 }
 
 /* Venture forth is a signpost on the path, its board an arrow pointing on. */
@@ -794,37 +798,6 @@
 .cmp-chapters-back {
   flex: none;
   padding: 6px 0 12px;
-}
-
-.cmp-camp-door {
-  width: 104px;
-  height: 104px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 0;
-  border: 3px solid #233041;
-  border-radius: 20px;
-  background: linear-gradient(#fffdf6 55%, #f1e4c4);
-  box-shadow: 0 6px 0 #233041, inset 0 3px 0 #fff;
-  transition: transform 60ms, box-shadow 60ms;
-}
-.cmp-camp-door img {
-  width: 64px;
-  height: 64px;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 2px 0 rgba(35, 48, 65, 0.35));
-}
-.cmp-camp-door-label {
-  font-size: 14px;
-  font-weight: 900;
-  color: #233041;
-}
-.cmp-camp-door:active {
-  transform: translateY(5px);
-  box-shadow: 0 1px 0 #233041, inset 0 3px 0 #fff;
 }
 
 /* --- Expeditions --- */
@@ -1093,30 +1066,6 @@
   image-rendering: pixelated;
 }
 
-/* --- The Shrine --- */
-
-.cmp-sigil-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-}
-
-.cmp-sigil {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px 2px 3px;
-  border: 3px solid #233041;
-  border-radius: 999px;
-  background: #fffdf6;
-  font-weight: 800;
-  font-size: 13px;
-}
-.cmp-sigil-count {
-  opacity: 0.7;
-}
-
 .cmp-form-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1180,83 +1129,19 @@
 }
 
 .cmp-form-needs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   font-weight: 800;
   font-size: 12px;
-}
-.cmp-form-needs > span {
-  opacity: 0.5;
-}
-.cmp-form-needs > .is-met {
-  opacity: 1;
+  opacity: 0.6;
 }
 
-.cmp-shrine {
-  background: radial-gradient(circle at 50% 30%, #fff8d8, #f6e2a4 28%, #c9d8f0 70%, #a9c4ea);
-}
-
-.cmp-shrine-ready-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 18px;
-  padding: 8px 0 4px;
-}
-
-/* Who can evolve: lit from behind, light rising off them. */
-.cmp-shrine-ready {
-  position: relative;
+/* The hero sheet's Forms page. */
+.cmp-sheet-forms {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  width: 150px;
-  height: 196px;
-  padding: 0 0 4px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.cmp-shrine-ready:active {
-  transform: scale(0.97);
+  gap: 12px;
+  padding: 4px 2px 8px;
 }
 
-.cmp-shrine-rays {
-  position: absolute;
-  top: 70px;
-  left: 50%;
-  width: 230px;
-  height: 230px;
-  margin: -115px 0 0 -115px;
-  background: repeating-conic-gradient(from 0deg, transparent 0deg 11deg, color-mix(in srgb, var(--glow) 55%, #fff6c0) 11deg 17deg);
-  -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 62%);
-  mask-image: radial-gradient(circle, #000 12%, transparent 62%);
-  animation: cmp-shrine-spin 14s linear infinite;
-  pointer-events: none;
-}
-@keyframes cmp-shrine-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.cmp-shrine-halo {
-  position: absolute;
-  top: 70px;
-  left: 50%;
-  width: 150px;
-  height: 150px;
-  margin: -75px 0 0 -75px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ffffff 0%, color-mix(in srgb, var(--glow) 60%, #ffffff) 35%, transparent 70%);
-  animation: cmp-shrine-breathe 1.6s ease-in-out infinite alternate;
-  pointer-events: none;
-}
 @keyframes cmp-shrine-breathe {
   from {
     transform: scale(0.85);
@@ -1266,106 +1151,6 @@
     transform: scale(1.08);
     opacity: 1;
   }
-}
-
-.cmp-shrine-mote {
-  position: absolute;
-  bottom: 54px;
-  left: calc(22% + var(--i) * 11%);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 6px 2px color-mix(in srgb, var(--glow) 70%, #ffffff);
-  animation: cmp-shrine-rise 2.2s ease-in infinite;
-  animation-delay: calc(var(--i) * -0.37s);
-  pointer-events: none;
-}
-@keyframes cmp-shrine-rise {
-  from {
-    transform: translateY(0) scale(1);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-130px) scale(0.4);
-    opacity: 0;
-  }
-}
-
-.cmp-shrine-ready-portrait {
-  position: relative;
-  width: 112px;
-  margin-bottom: 4px;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 10px var(--glow));
-  animation: cmp-shrine-bob 1.8s ease-in-out infinite alternate;
-}
-@keyframes cmp-shrine-bob {
-  from {
-    transform: translateY(2px);
-  }
-  to {
-    transform: translateY(-6px);
-  }
-}
-
-.cmp-shrine-ready-name {
-  position: relative;
-  font-weight: 800;
-  font-size: 16px;
-}
-
-.cmp-shrine-ribbon {
-  position: relative;
-  padding: 4px 14px;
-  border: 3px solid #233041;
-  border-radius: 999px;
-  background: linear-gradient(#fff1a8, #ffc94a);
-  font-weight: 900;
-  font-size: 15px;
-  box-shadow: 0 3px 0 #233041;
-  animation: cmp-shrine-pulse 0.9s ease-in-out infinite alternate;
-}
-@keyframes cmp-shrine-pulse {
-  to {
-    transform: scale(1.08);
-  }
-}
-
-/* Everyone else, small and quiet. */
-.cmp-shrine-waiting {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 340px;
-}
-
-.cmp-shrine-small {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 68px;
-  padding: 4px 2px 3px;
-  border: 3px solid #233041;
-  border-radius: 12px;
-  background: rgba(255, 253, 246, 0.85);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.cmp-shrine-small-portrait {
-  width: 52px;
-  image-rendering: pixelated;
-}
-
-.cmp-shrine-small-level {
-  font-weight: 800;
-  font-size: 11px;
 }
 
 /* One hero's forms, raised over the Shrine. */
@@ -1483,11 +1268,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cmp-shrine-rays,
-  .cmp-shrine-halo,
-  .cmp-shrine-mote,
-  .cmp-shrine-ready-portrait,
-  .cmp-shrine-ribbon,
   .cmp-form-aura {
     animation: none;
   }
@@ -1935,34 +1715,6 @@
   gap: 18px 8px;
 }
 
-.cmp-sigil-icon {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-}
-
-.cmp-sigil-icon > img {
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-
-.cmp-sigil-icon-tier {
-  position: absolute;
-  right: -4px;
-  bottom: -3px;
-  padding: 1px 3px;
-  border-radius: 5px;
-  background: #2b2340;
-  font-family: system-ui, sans-serif;
-  font-size: 9px;
-  font-weight: 900;
-  line-height: 1;
-  color: #fff;
-}
-
 .fight-result .cmp-haul-hero.is-plain .fight-result-figure {
   background: #fffaf0;
   box-shadow: 0 4px 0 #2b2340;
@@ -2032,6 +1784,12 @@
 
 .cmp-pour-steps i.is-used {
   background: var(--hero-color, #e2683c);
+}
+
+/* The step that opens a form: a diamond among the rounds. */
+.cmp-pour-steps i.is-form {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.9);
 }
 
 .cmp-pour-steps i.is-locked {

@@ -458,21 +458,18 @@ function fightsAt(dungeonId: string, rank: number, heroId: string): boolean {
   return boss.ai.run.roster.some((e) => e.heroId === heroId);
 }
 
-test('campaign: a boss drops its elements in turn by that rank\'s clears, so a loss never shifts it', () => {
+test('campaign: a loss never counts as a boss clear', () => {
   const placing = createCampaign(content, 'cinderKnight', 9);
   const foundry = campaignDungeon(placing, 'moltenFoundry');
   let state = startExpedition({ ...placing, cleared: { forbiddenForest: 1 } }, content, foundry, 1);
-  const drops: string[] = [];
   for (let walk = 0; walk < 3; walk++) {
     state = loseExpedition(startExpedition(state, content, foundry, 1), foundry).state;
     state = startExpedition(state, content, foundry, 1);
     state = { ...state, expedition: { ...state.expedition!, floor: foundry.floors.length - 1 } };
     const boss = floorEncounter(state, content, foundry, locations.moltenFoundry, enemies);
     const won = winFloor(state, content, foundry, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
-    drops.push(won.sigil!.type);
     state = won.state;
   }
-  assert.deepStrictEqual(drops, [foundry.drops[0], foundry.drops[1], foundry.drops[0]]);
   assert.strictEqual(state.clears['moltenFoundry:1'], 3);
 });
 

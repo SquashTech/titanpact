@@ -5,7 +5,7 @@ import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { progressionTable } from '../src/data/progression';
 import { locations } from '../src/data/locations';
-import { enemies, CHAMPION_IDS } from '../src/data/enemies';
+import { CHAMPION_IDS } from '../src/data/enemies';
 import { dungeons } from '../src/data/dungeons';
 import { equipment } from '../src/data/equipment';
 import { relics } from '../src/data/relics';
@@ -16,13 +16,11 @@ import { allCombatants, rosterHeroes } from '../src/data/content';
 import { buildContentIndex } from '../src/run/save';
 import { xpForLevel } from '../src/run/growth';
 import { rosterEntryTypes } from '../src/run/progression';
-import { campaignDungeon, createCampaign, floorEncounter, startExpedition, winFloor, type CampaignState } from '../src/run/campaign';
-import { FORM_LEVELS, addSigil, bossSigil, formStatus, sigilCount, switchForm, unlockForm } from '../src/run/campaignForms';
+import { campaignDungeon, createCampaign, startExpedition, type CampaignState } from '../src/run/campaign';
+import { FORM_STEPS, canEvolve, formStatus, switchForm, unlockForm } from '../src/run/campaignForms';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
-import { createCombatStateFromEncounters } from './campaignFixtures';
 
 const content = { heroes, moves, progression: progressionTable };
-const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
 const PRIMARIES = new Set(['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow', 'Basic']);
 
 test('forms: every hero holds two, each a path look, the primary first, two types at most, and FORM_POINTS', () => {
@@ -50,40 +48,40 @@ test('forms: every form has its sprite and both fight frames', () => {
   }
 });
 
-function atLevel(state: CampaignState, level: number): CampaignState {
-  return { ...state, roster: state.roster.map((e, i) => (i === 0 ? { ...e, xp: xpForLevel(level) } : e)) };
+function poured(state: CampaignState, steps: number): CampaignState {
+  return { ...state, roster: state.roster.map((e, i) => (i === 0 ? { ...e, xp: xpForLevel(40), essenceSteps: { attack: steps } } : e)) };
 }
 
-test('forms: the first form needs its level and a Rank I sigil of the hero\'s element, the second the next of both', () => {
+test('forms: the first form opens at its essence breakpoint, either one picked, the second at the next, and an eraser takes none back', () => {
   let state = createCampaign(content, 'crag', 4);
   const crag = state.roster[0].rosterId;
   const [first, second] = forms.crag;
-  const sigil1 = { type: 'Nature', tier: 1 };
-  assert.deepStrictEqual(formStatus(state, state.roster[0], first.id), { kind: 'locked', level: FORM_LEVELS[0], sigil: sigil1, haveLevel: false, haveSigil: false });
-  state = addSigil(state, sigil1);
-  assert.strictEqual(unlockForm(state, crag, first.id), state, 'refused below the level');
-  state = atLevel(state, FORM_LEVELS[0]);
-  const first1 = campaignDungeon(state, state.order[0]);
-  assert.strictEqual(startExpedition(state, content, first1, 1).expedition !== null, true);
-  assert.strictEqual(unlockForm(startExpedition(state, content, first1, 1), crag, first.id).roster[0].formId, undefined, 'refused on an expedition');
+  assert.deepStrictEqual(formStatus(state, state.roster[0], first.id), { kind: 'locked', steps: FORM_STEPS[0] });
+  assert.strictEqual(canEvolve(state, state.roster[0]), false);
+  assert.strictEqual(unlockForm(poured(state, FORM_STEPS[0] - 1), crag, first.id).roster[0].formId, undefined, 'refused a step short');
+  state = poured(state, FORM_STEPS[0]);
+  assert.strictEqual(canEvolve(state, state.roster[0]), true);
+  assert.deepStrictEqual(formStatus(state, state.roster[0], second.id), { kind: 'ready' }, 'either form may come first');
 
   state = unlockForm(state, crag, first.id);
   const worn = state.roster[0];
   assert.strictEqual(worn.formId, first.id);
-  assert.strictEqual(sigilCount(state, sigil1), 0);
   assert.deepStrictEqual(worn.evolutionStatGrants, first.statGrants);
   assert.deepStrictEqual(rosterEntryTypes(heroes.crag, worn), first.types);
+  assert.deepStrictEqual(formStatus(state, worn, second.id), { kind: 'locked', steps: FORM_STEPS[1] });
 
-  const status = formStatus(state, worn, second.id);
-  assert.ok(status.kind === 'locked' && status.level === FORM_LEVELS[1] && status.sigil.tier === 2);
-  state = addSigil(atLevel(state, FORM_LEVELS[1]), { type: 'Nature', tier: 2 });
-  state = unlockForm(state, crag, second.id);
+  state = unlockForm(poured(state, FORM_STEPS[1]), crag, second.id);
   assert.strictEqual(state.roster[0].formId, second.id);
   assert.deepStrictEqual(rosterEntryTypes(heroes.crag, state.roster[0]), second.types);
+  assert.strictEqual(canEvolve(state, state.roster[0]), false);
 
+  state = poured(state, 0);
+  assert.strictEqual(state.roster[0].formId, second.id, 'an eraser leaves the form');
   state = switchForm(state, crag, first.id);
   assert.strictEqual(state.roster[0].formId, first.id, 'an open form switches back free');
   assert.deepStrictEqual(state.roster[0].evolutionStatGrants, first.statGrants);
+  const first1 = campaignDungeon(state, state.order[0]);
+  assert.strictEqual(switchForm(startExpedition(state, content, first1, 1), crag, second.id).roster[0].formId, first.id, 'switching waits for camp');
 });
 
 test('forms: a mono form on a dual hero drops the born secondary', () => {
@@ -95,21 +93,10 @@ test('forms: a mono form on a dual hero drops the born secondary', () => {
   assert.deepStrictEqual(rosterEntryTypes(heroes[heroId], entry), mono.types);
 });
 
-test('forms: a boss clear drops a sigil of the dungeon\'s elements in turn, at the rank\'s tier', () => {
-  assert.deepStrictEqual(bossSigil(forest.drops, 1, 0), { type: forest.drops[0], tier: 1 });
-  assert.deepStrictEqual(bossSigil(forest.drops, 2, 1), { type: forest.drops[1], tier: 2 });
-  let state = startExpedition(createCampaign(content, 'cinderKnight', 5), content, forest, 1);
-  state = { ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } };
-  const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
-  const won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
-  assert.ok(won.sigil);
-  assert.strictEqual(sigilCount(won.state, won.sigil!), 1);
-});
-
-test('forms: opened forms, the worn one and the sigils survive the save', () => {
+test('forms: opened forms and the worn one survive the save', () => {
   const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
-  let state = addSigil(atLevel(createCampaign(content, 'rime', 2), FORM_LEVELS[0]), { type: 'Water', tier: 1 });
-  state = addSigil(unlockForm(state, state.roster[0].rosterId, forms.rime[1].id), { type: 'Light', tier: 2 });
+  const opened = poured(createCampaign(content, 'rime', 2), FORM_STEPS[0]);
+  const state = unlockForm(opened, opened.roster[0].rosterId, forms.rime[1].id);
   const read = decodeCampaign(encodeCampaign(state), index, new Set(Object.keys(dungeons)));
   assert.ok(read.ok, read.ok ? '' : read.reason);
   assert.deepStrictEqual(read.ok && read.state, state);

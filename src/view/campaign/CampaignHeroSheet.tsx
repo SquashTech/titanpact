@@ -22,10 +22,11 @@ import { getTypeColor } from '../combat/typeColors';
 import { EssencePour } from './EssencePour';
 import { ItemSlot } from './ItemSlot';
 import { HeroLooks } from './HeroLooks';
+import { FormsPanel } from './Forms';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { useTabSwipe } from '../shared/useTabSwipe';
 
-type SheetTab = 'moves' | 'essence' | 'traits' | 'looks';
+type SheetTab = 'moves' | 'essence' | 'forms' | 'traits' | 'looks';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 
@@ -89,6 +90,7 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
   const tabs: TabSpec<SheetTab>[] = [
     { id: 'moves', label: 'Moves', glyph: 'moves' },
     { id: 'essence', label: 'Essence', glyph: 'essence' },
+    ...(forms[hero.id] ? [{ id: 'forms', label: 'Forms', glyph: 'mastery' } as const] : []),
     { id: 'traits', label: 'Traits', glyph: 'passives' },
     { id: 'looks', label: 'Palettes', glyph: 'looks' },
   ];
@@ -183,6 +185,8 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
           )}
 
           {tab === 'looks' && <HeroLooks state={state} entry={entry} onChange={onChange} />}
+
+          {tab === 'forms' && <div className="cmp-sheet-forms"><FormsPanel state={state} entry={entry} onChange={onChange} /></div>}
 
           {tab === 'essence' && <EssencePour state={state} entry={entry} hero={hero} stats={stats} onChange={onChange} />}
 

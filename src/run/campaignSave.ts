@@ -55,9 +55,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     expeditions: value.expeditions as number,
     seed: isInt(value.seed, 0) ? (value.seed as number) : 0,
     tutorial: value.tutorial === true,
-    // Absent on a file written before forms: nothing opened, nothing held.
+    // Absent on a file written before forms: nothing opened.
     forms: decodeForms(value.forms, ids, index),
-    sigils: decodeCounts(value.sigils, 'sigils'),
     // Absent on a file written before essence: none held.
     essence: decodeCounts(value.essence, 'essence'),
     // Absent on a file written before recruiting: nobody met, nobody hired.

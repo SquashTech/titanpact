@@ -30,7 +30,7 @@ export interface DungeonDefinition {
   id: string;
   locationId: string;
   floors: readonly FloorKind[];
-  /** The elements its boss drops a sigil of, in turn (docs/campaign.md §9); the first is the one a starter must beat to open on it. */
+  /** Its elements; the first is the one a starter must beat to open on it. */
   drops: readonly TypeId[];
   /** The Guardian's kit by rank, gentle at the bottom (§16); a rank not named fields the Guardian's own. */
   bossKits: Partial<Record<number, readonly string[]>>;
