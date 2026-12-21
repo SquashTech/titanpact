@@ -72,6 +72,7 @@ import { shopOpen } from '../../run/campaignShop';
 import { DungeonTrail } from './DungeonTrail';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { CampScene } from './CampScene';
+import { OpeningCutscene } from './OpeningCutscene';
 import { welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
@@ -158,6 +159,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   const [state, setState] = useState<CampaignState | null>(() => loadCampaign());
   const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : state?.tutorial ? { kind: 'tutorial', again: false } : { kind: 'home', tab: 'base' }));
 
+  const [openingSeen, setOpeningSeen] = useState(false);
   const [introSeen, setIntroSeen] = useState(false);
 
   useEffect(() => {
@@ -196,6 +198,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
       screen
     );
 
+  if (!state && !openingSeen) return <OpeningCutscene onDone={() => setOpeningSeen(true)} />;
   if (!state && !introSeen) return <QuillIntro onDone={() => setIntroSeen(true)} />;
   if (!state)
     return (

@@ -799,7 +799,8 @@ before the starter pick, and ends on Quill's first line (`QUILL_INTRO`):
 
 His face stays unseen (the finale keeps it); he is a Hand and his writing. The cutscene uses the
 Inkmaster frame, so if the frame above changes, it changes with it. It replaces the roguelike's
-six-card comic (`src/data/opening.ts`) for the campaign. Not built yet.
+six-card comic (`src/data/opening.ts`) for the campaign. **Built** (2026-12-20,
+`src/view/campaign/OpeningCutscene.tsx`): it plays whenever there is no save, before Quill, with a Skip.
 
 **Decided (2026-12-20, per user direction): the book ends in the Inkmaster's Library.** After one more
 dungeon (Chapter 10; the camp is Chapter 1, the eight dungeons so far Chapters 2–9), the last chapter is
