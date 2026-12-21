@@ -1,0 +1,103 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Element chart at the starter pick</title>
+<style>
+body{margin:0;padding:18px;background:#f6efdc;color:#2a2118;font:15px/1.5 system-ui,sans-serif}
+h1{margin:0 0 14px;font-size:22px}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.col{width:394px}
+.col h2{margin:0 0 8px;font-size:17px}
+.col ul{margin:8px 0 0 18px;padding:0;font-size:14px}
+.phone{position:relative;width:394px;height:740px;border:3px solid #2a2118;border-radius:20px;overflow:hidden;
+  background:linear-gradient(#9fdcf0,#d9f2e2 55%,#9bd486);font-family:'Segoe UI',system-ui,sans-serif}
+.dim{position:absolute;inset:0;background:rgba(20,26,34,.55)}
+.card{position:absolute;left:16px;right:16px;top:40px;background:#fff8e6;border:4px solid #22303a;border-radius:18px;
+  box-shadow:0 5px 0 #22303a;padding:14px 10px 12px}
+.card h3{margin:0 0 4px;text-align:center;font-size:22px;font-weight:900;color:#fff;letter-spacing:.02em;
+  -webkit-text-stroke:5px #22303a;paint-order:stroke fill}
+.card svg.chart{display:block;margin:0 auto}
+.btn{position:absolute;left:40px;right:40px;bottom:24px;height:52px;border:4px solid #22303a;border-radius:14px;
+  background:#5cc46e;box-shadow:0 5px 0 #22303a;color:#fff;font:900 18px/44px system-ui;text-align:center;letter-spacing:.06em;
+  -webkit-text-stroke:4px #22303a;paint-order:stroke fill}
+.bubble{position:absolute;left:24px;right:24px;bottom:96px;background:#fff8e6;border:3px solid #22303a;border-radius:12px;
+  padding:8px 10px;font-size:14px;font-weight:700;color:#22303a;box-shadow:0 4px 0 #22303a}
+.bubble b{display:block;color:#a0601e;font-size:12px}
+.lbl{font:800 11px system-ui;fill:#22303a;text-anchor:middle}
+.key{font:800 12px system-ui;fill:#22303a}
+</style></head><body>
+<h1>The element chart at the starter pick</h1>
+<div class="row">
+  <div class="col"><h2>A. All three groups, equal</h2><div class="phone" id="A"></div>
+    <ul><li>Both triangles side by side, Light and Shadow as a pair beneath.</li><li>Reads as the whole system at once.</li></ul></div>
+  <div class="col"><h2>B. Your three first</h2><div class="phone" id="B"></div>
+    <ul><li>The starters' triangle large, where the pick is.</li><li>The rest smaller below, there to be learned later.</li></ul></div>
+  <div class="col"><h2>C. Three panels</h2><div class="phone" id="C"></div>
+    <ul><li>One plate a group.</li><li>Easiest to scan; takes the most height.</li></ul></div>
+</div>
+<script>
+const INKC='#22303a';
+const COL={Fire:'#e2683c',Water:'#4a90d9',Nature:'#6bbf59',Light:'#e8d16a',Shadow:'#6a637a',Arcane:'#c356d0',Spirit:'#5fcfc0',Steel:'#9aa3ad'};
+const GLYPH={
+  Fire:'<path fill-rule="evenodd" d="M12 1.2c.6 3.6 2.6 5.5 4.4 7.7 1.6 2 2.4 3.9 2.4 6A6.8 6.8 0 0 1 12 22.8 6.8 6.8 0 0 1 5.2 14.9c.2-2.2 1.4-3.9 2.4-5.7.3 1.4.9 2.4 1.8 3C9 8.4 10 4.6 12 1.2ZM12 12.4c1.7 1.9 2.6 3.2 2.6 4.7a2.6 2.6 0 0 1-5.2 0c0-1.5 1-2.8 2.6-4.7Z"/>',
+  Water:'<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M2.4 9c1.9-2.6 3.8-2.6 5.6 0s3.8 2.6 5.6 0 3.8-2.6 5.6 0"/><path d="M2.4 16.2c1.9-2.6 3.8-2.6 5.6 0s3.8 2.6 5.6 0 3.8-2.6 5.6 0"/></g>',
+  Nature:'<path d="M20.8 3.2C20.8 13.2 13.6 20.4 3.6 20.4 3.6 10.4 10.8 3.2 20.8 3.2Z"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M2 22.4 5.6 18.8"/>',
+  Light:'<circle cx="12" cy="12" r="5.4"/><rect x="10.8" y="0.6" width="2.4" height="22.8" rx="1.2"/><rect x="10.8" y="0.6" width="2.4" height="22.8" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.8" y="0.6" width="2.4" height="22.8" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.8" y="0.6" width="2.4" height="22.8" rx="1.2" transform="rotate(135 12 12)"/>',
+  Shadow:'<path d="M14.8 2.2A10.2 10.2 0 1 0 21.6 17.4 8.2 8.2 0 0 1 14.8 2.2Z"/>',
+  Arcane:'<circle cx="12" cy="12" r="4.8"/><ellipse cx="12" cy="12" rx="10.6" ry="4.6" fill="none" stroke="currentColor" stroke-width="2.8" transform="rotate(-28 12 12)"/>',
+  Spirit:'<circle cx="12" cy="6.4" r="4.6"/><path d="M6 11.8h12c0 4.2-.9 7.6-2.6 10.2l-1.5-3.4-1.9 2.8-1.9-2.8-1.5 3.4C6.9 19.4 6 16 6 11.8Z"/>',
+  Steel:'<path d="M1.6 6.4c2.4-.9 4.6-1.4 6.6-1.4h13.2v4.6H7.8c-2.4 0-4.4-1-6.2-3.2Z"/><path d="M9.2 9.6h6.8c0 3.4 1.3 5.7 3.6 7.3v1.2H5.6v-1.2c2.3-1.6 3.6-3.9 3.6-7.3Z"/><rect x="4.4" y="18.1" width="15.2" height="3.4" rx="1.2"/>',
+};
+const LIGHT_INK = new Set(['Light','Spirit','Steel']);
+
+function node(t,x,y,r,label=true,above=false){
+  const g=LIGHT_INK.has(t)?INKC:'#fff', s=r*1.15;
+  return `<g><circle cx="${x}" cy="${y+3}" r="${r}" fill="${INKC}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${COL[t]}" stroke="${INKC}" stroke-width="${Math.max(3,r/7)}"/>
+  <svg x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${g}" color="${g}">${GLYPH[t]}</svg>
+  ${label?`<text class="lbl" x="${x}" y="${above?y-r-7:y+r+15}" style="font-size:${Math.max(11,r/2.6)}px">${t}</text>`:''}</g>`;
+}
+// A thick ink arrow from a to b, stopping short of both circles.
+function arrow(a,b,r,w=5,col=INKC,two=false){
+  const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, pad=r+7, head=w*2.6;
+  const x1=a[0]+ux*(pad+(two?head:0)), y1=a[1]+uy*(pad+(two?head:0)), x2=b[0]-ux*(pad+head), y2=b[1]-uy*(pad+head);
+  const hx=b[0]-ux*pad, hy=b[1]-uy*pad, px=-uy, py=ux;
+  const tip=(tx,ty,sx,sy)=>`<path d="M${tx} ${ty} L${sx+px*head*.8} ${sy+py*head*.8} L${sx-px*head*.8} ${sy-py*head*.8}Z" fill="${col}" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+  let s=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`+tip(hx,hy,x2,y2);
+  if(two){const tx=a[0]+ux*pad, ty=a[1]+uy*pad; s+=tip(tx,ty,x1,y1);}
+  return s;
+}
+// A triangle of three, each arrow pointing at the one it beats: [top, right, left] beats [right, left, top].
+function tri(types,cx,cy,R,r,w){
+  const pts=[[cx,cy-R],[cx+R*.87,cy+R*.5],[cx-R*.87,cy+R*.5]];
+  let s='';
+  for(let i=0;i<3;i++) s+=arrow(pts[i],pts[(i+1)%3],r,w);
+  types.forEach((t,i)=>s+=node(t,pts[i][0],pts[i][1],r,true,i===0));
+  return s;
+}
+function pair(cx,cy,gap,r,w){
+  const a=[cx-gap/2,cy], b=[cx+gap/2,cy];
+  return arrow(a,b,r,w,INKC,true)+node('Light',a[0],a[1],r)+node('Shadow',b[0],b[1],r);
+}
+const KEY=(x,y)=>`<g>${arrow([x,y],[x+40,y],0,4)}<text class="key" x="${x+48}" y="${y+4}">beats</text></g>`;
+
+function phone(id, chart, h){
+  const p=document.getElementById(id);
+  p.innerHTML=`<div class="dim"></div><div class="card"><h3>Elements</h3><svg class="chart" width="346" height="${h}" viewBox="0 0 346 ${h}">${chart}</svg></div>
+  <div class="bubble"><b>Quill</b>Every hero has an element. Hit one with what it's weak to, and it hurts twice as much.</div>
+  <div class="btn">GOT IT</div>`;
+}
+
+// A: two triangles side by side, the pair beneath.
+phone('A', tri(['Fire','Nature','Water'],88,112,62,24,5)+tri(['Arcane','Spirit','Steel'],258,112,62,24,5)+pair(173,244,120,24,5)+KEY(130,302), 312);
+// B: the starters large, the rest small beneath.
+phone('B', tri(['Fire','Nature','Water'],173,166,96,36,7)
+  + tri(['Arcane','Spirit','Steel'],70,354,40,17,3.5)
+  + pair(250,362,84,17,3.5)+KEY(130,430), 442);
+// C: three plates, one a group.
+(function(){
+  const plate=(y,h,inner)=>`<rect x="6" y="${y}" width="334" height="${h}" rx="12" fill="#f3e7c8" stroke="${INKC}" stroke-width="3"/>`+inner;
+  const s=plate(4,174,tri(['Fire','Nature','Water'],173,104,52,21,4.5))
+    +plate(186,174,tri(['Arcane','Spirit','Steel'],173,286,52,21,4.5))
+    +plate(368,72,pair(173,400,130,21,4.5))+KEY(130,458);
+  phone('C', s, 466); document.querySelector('#C .card').style.top='8px';
+})();
+</script>
+</body></html>

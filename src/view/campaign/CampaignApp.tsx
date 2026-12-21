@@ -77,7 +77,8 @@ import { welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
-import { QUILL_INTERLUDE, QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
+import { QUILL_ELEMENTS, QUILL_INTERLUDE, QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
+import { ElementChart } from './ElementChart';
 import { GuideHand } from '../story/GuideHand';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
@@ -523,6 +524,7 @@ const QUILL_PORTRAIT = apprenticeId('Fire');
 
 function StarterPick({ onPick }: { onPick: (heroId: string) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
+  const [chart, setChart] = useState(true);
   return (
     <div className="cmp-screen cmp-starter">
       <h2 className="cmp-title">Choose your first hero</h2>
@@ -543,7 +545,8 @@ function StarterPick({ onPick }: { onPick: (heroId: string) => void }) {
           {picked ? `Begin with ${rosterHeroes[picked].name}` : 'Begin'}
         </PlateButton>
       </div>
-      <CoachLine heroId={QUILL_PORTRAIT} line={picked ? QUILL_ON_STARTER[picked] ?? QUILL_STARTER_ASK : QUILL_STARTER_ASK} />
+      {chart && <ElementChart onClose={() => setChart(false)} />}
+      <CoachLine heroId={QUILL_PORTRAIT} line={chart ? QUILL_ELEMENTS : picked ? QUILL_ON_STARTER[picked] ?? QUILL_STARTER_ASK : QUILL_STARTER_ASK} />
       {picked && <GuideHand selector={GO} raised />}
     </div>
   );
