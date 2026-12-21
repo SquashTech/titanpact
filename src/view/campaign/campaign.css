@@ -123,6 +123,11 @@
   transform: translateY(3px) scale(0.92);
 }
 
+/* A tab the story has not opened yet: in its seat, grey and untappable. */
+.cmp-tab.is-locked img {
+  filter: grayscale(1) brightness(0.7);
+  opacity: 0.45;
+}
 .cmp-tab.is-on {
   flex: 1.5;
 }

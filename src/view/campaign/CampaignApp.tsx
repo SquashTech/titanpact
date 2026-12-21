@@ -513,11 +513,12 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onVenture={() => setView({ kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
-        {TABS.filter((t) => (t.id !== 'shop' || shopOpen(state) || Object.keys(state.met).length > 0) && (t.id !== 'sketchbook' || sketchbookOpen(state))).map((t) => (
+        {TABS.map((t) => ({ ...t, locked: (t.id === 'shop' && !shopOpen(state) && Object.keys(state.met).length === 0) || (t.id === 'sketchbook' && !sketchbookOpen(state)) })).map((t) => (
           <button
             key={t.id}
             data-tab={t.id}
-            className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.id === 'sketchbook' && t.id !== tab && sketchbookWaiting(state) ? ' has-pip' : ''}`}
+            disabled={t.locked}
+            className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.locked ? ' is-locked' : ''}${t.id === 'sketchbook' && t.id !== tab && sketchbookWaiting(state) ? ' has-pip' : ''}`}
             aria-label={t.label}
             onClick={() => {
               if (t.id === tab) return;
