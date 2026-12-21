@@ -755,8 +755,8 @@ kept (a fifth pair, Storm ⇄ Earth, was weighed and put off until after the ros
 > after 4 steps poured into the hero (either form), the second after 9 (`FORM_STEPS`, FIRST-PASS: where
 > levels 16 and 30 opened them, since a level opens 0.3 of a step). The pour that crosses one raises
 > *X can evolve!* there and then: pick a form and Evolve, or Later. The breakpoint steps are diamonds
-> among the step pips. **An eraser never takes a form back** (my default, flagged: the user was asked
-> and had not answered). A form waits on the hero sheet's **Forms** page, which also switches between
+> among the step pips. **An eraser takes the forms back** (same day, per user direction): it rubs out
+> every step, so the hero returns to its first look and opens a form again by pouring. A form waits on the hero sheet's **Forms** page, which also switches between
 > open forms at camp (`src/view/campaign/Forms.tsx`). A boss drops no sigil, `CampaignState.sigils`
 > and the Shrine screen, its door, its lesson and the sigil icons are deleted, and an old save's sigils
 > are dropped. `DungeonDefinition.drops` stays, as the dungeon's elements. Wherever this doc says a

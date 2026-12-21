@@ -1,5 +1,5 @@
 // Evolution forms in the campaign (docs/campaign.md §9, §9a): essence poured into a hero opens one of its
-// two forms, picked the moment the pour crosses it or later from its sheet. An eraser never takes one back. An open form is worn by switching at camp, free.
+// two forms, picked the moment the pour crosses it or later from its sheet. An eraser takes them back (essence.ts). An open form is worn by switching at camp, free.
 
 import type { RosterEntry } from './state';
 import type { CampaignState } from './campaign';

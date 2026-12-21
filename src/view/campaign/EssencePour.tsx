@@ -155,6 +155,7 @@ function EraseConfirm({ state, entry, hero, onChange, onClose }: { state: Campai
       <p className="cmp-erase-line">
         Rub out every step poured into {hero.name}? <img src={essenceIcon(type)} alt="" draggable={false} />
         {essencePoured(entry)} {type} essence comes back.
+        {(state.forms[entry.rosterId]?.length ?? 0) > 0 && ` ${hero.name} goes back to its first look.`}
       </p>
       <div className="cmp-erase-actions">
         <button className="cmp-quiet-button" onClick={onClose}>

@@ -81,17 +81,19 @@ export function essencePoured(entry: RosterEntry): number {
   return STEP_BASE_COST * n + (STEP_COST_RISE * n * (n - 1)) / 2;
 }
 
-/** Rubs out every step the hero holds and hands the essence back, spending an eraser held or buying one; the state unchanged when it can't. */
+/** Rubs out every step the hero holds and hands the essence back, spending an eraser held or buying one; the state unchanged when it can't. Its forms go with the steps that opened them. */
 export function erase(state: CampaignState, rosterId: string, hero: HeroDefinition): CampaignState {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   if (!entry || stepsHeld(entry) === 0 || !erasersOnSale(state)) return state;
   const paid = state.erasers > 0 ? { erasers: state.erasers - 1 } : state.coins >= ERASER_PRICE ? { coins: state.coins - ERASER_PRICE } : null;
   if (!paid) return state;
   const type = essenceTypeOf(hero);
+  const { [rosterId]: _closed, ...forms } = state.forms;
   return {
     ...state,
     ...paid,
+    forms,
     essence: { ...state.essence, [type]: (state.essence[type] ?? 0) + essencePoured(entry) },
-    roster: state.roster.map((e) => (e === entry ? { ...e, essenceSteps: undefined } : e)),
+    roster: state.roster.map((e) => (e === entry ? { ...e, essenceSteps: undefined, formId: undefined, evolutionTypeGraft: null, evolutionStatGrants: {} } : e)),
   };
 }
