@@ -1,0 +1,106 @@
+/* Quill's arrival at the camp, straight out of the opening cutscene's white. */
+.qar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #9bd486;
+}
+.qar-camp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.qar-white {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: qar-fade 0.9s ease-out forwards;
+}
+@keyframes qar-fade {
+  to {
+    opacity: 0;
+  }
+}
+.qar-chapter {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Comic Sans MS', cursive;
+  font-size: 38px;
+  color: #1b1430;
+  text-shadow: 0 0 8px #fff, 0 0 3px #fff;
+}
+.qar-chapter span {
+  opacity: 0;
+  animation: qar-ink 0.1s linear forwards;
+}
+@keyframes qar-ink {
+  to {
+    opacity: 1;
+  }
+}
+.qar-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+}
+.qar-quill {
+  width: 132px;
+  height: 132px;
+  image-rendering: pixelated;
+  transform: translateX(-420px);
+  animation: qar-walk 1.4s ease-out forwards, qar-step 0.28s ease-in-out 5;
+}
+@keyframes qar-walk {
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes qar-step {
+  50% {
+    translate: 0 -6px;
+  }
+}
+.qar-bubble {
+  align-self: stretch;
+  min-height: 74px;
+  padding: 8px 12px 10px;
+  background: #fff8e6;
+  border: 3px solid #22303a;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #22303a;
+  color: #22303a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.qar-bubble b {
+  display: block;
+  font-size: 13px;
+  color: #a0601e;
+}
+.qar-go {
+  align-self: stretch;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.qar-bubble.is-on,
+.qar-go.is-on {
+  opacity: 1;
+  transform: none;
+}

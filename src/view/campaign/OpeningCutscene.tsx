@@ -1,5 +1,6 @@
 // The campaign's opening (docs/campaign.md §13, "The library"): the Inkmaster takes a book off his
-// shelves and writes the reader into it. One imperative timeline on a 294×516 stage scaled to cover.
+// shelves and writes the reader into it. One imperative timeline on a 294×516 stage scaled to cover,
+// ending on white, which QuillArrival fades out of.
 import { useEffect, useRef } from 'react';
 import libraryArt from '../../../art/campaign/opening/library.png';
 import shelfArt from '../../../art/campaign/opening/shelf.png';
@@ -7,7 +8,6 @@ import deskBookArt from '../../../art/campaign/opening/desk-book.png';
 import writingHandArt from '../../../art/campaign/opening/writing-hand.png';
 import openHandArt from '../../../art/heroes/titan/righteye.png';
 import closedHandArt from '../../../art/heroes/titan/righteyeclosed.png';
-import campArt from '../../../art/campaign/camp.png';
 import { playSfx } from '../../audio/sfx';
 
 const STAGE_W = 294;
@@ -293,19 +293,6 @@ async function play(frame: HTMLElement, tok: Token) {
   white.style.opacity = '1';
   await sleep(700, tok);
   s4.remove();
-
-  // Chapter One, at the camp.
-  const land = el('div', 'opn-land', frame);
-  img(campArt, 'opn-camp', land);
-  const chapter = el('div', 'opn-ink opn-chapter', land);
-  for (const ch of 'Chapter One') el('span', '', chapter).textContent = ch;
-  white.style.transition = 'opacity .9s';
-  white.style.opacity = '0';
-  land.style.opacity = '1';
-  await sleep(900, tok);
-  playSfx('discovery');
-  await pen(chapter, tok, frame, null, 90);
-  await sleep(1400, tok);
 }
 
 export function OpeningCutscene({ onDone }: { onDone: () => void }) {

@@ -4057,27 +4057,3 @@
   transition: opacity 0.4s;
   pointer-events: none;
 }
-.opn-land {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.9s;
-  z-index: 7;
-}
-.opn-camp {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.opn-chapter {
-  position: absolute;
-  top: 44px;
-  left: 0;
-  right: 0;
-  display: block;
-  text-align: center;
-  font-size: 26px;
-  text-shadow: 0 0 6px #fff;
-}

@@ -74,6 +74,7 @@ import { DungeonTrail } from './DungeonTrail';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { CampScene } from './CampScene';
 import { OpeningCutscene } from './OpeningCutscene';
+import { QuillArrival } from './QuillArrival';
 import { welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
 import { Coach, CoachLine, type CoachStep } from './Coach';
@@ -202,7 +203,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
 
   if (!state && !openingSeen) return <OpeningCutscene onDone={() => setOpeningSeen(true)} />;
-  if (!state && !introSeen) return <QuillIntro onDone={() => setIntroSeen(true)} />;
+  if (!state && !introSeen) return <QuillArrival name={APPRENTICE_NAME} lines={QUILL_INTRO} lastLabel="Choose a partner" onDone={() => setIntroSeen(true)} />;
   if (!state)
     return (
       <StarterPick
@@ -551,25 +552,6 @@ function StarterPick({ onPick }: { onPick: (heroId: string) => void }) {
       {chart && <ElementChart onClose={() => setChart(false)} />}
       <CoachLine heroId={QUILL_PORTRAIT} line={chart ? QUILL_ELEMENTS : picked ? QUILL_ON_STARTER[picked] ?? QUILL_STARTER_ASK : QUILL_STARTER_ASK} />
       {picked && <GuideHand selector={GO} raised />}
-    </div>
-  );
-}
-
-/** Quill before any save exists: who he is and what the campaign is for, a line a tap. */
-function QuillIntro({ onDone }: { onDone: () => void }) {
-  const [at, setAt] = useState(0);
-  const last = at === QUILL_INTRO.length - 1;
-  return (
-    <div className="cmp-screen cmp-result">
-      <HeroPortrait heroId={QUILL_PORTRAIT} className="cmp-intro-portrait" />
-      <h2 className="cmp-title">{APPRENTICE_NAME}</h2>
-      <p className="cmp-line" key={at}>“{QUILL_INTRO[at]}”</p>
-      <div className="cmp-actions">
-        <PlateButton className="cmp-coach-go" onClick={() => (last ? onDone() : setAt(at + 1))}>
-          {last ? 'Choose a partner' : 'Go on'}
-        </PlateButton>
-      </div>
-      <GuideHand selector={GO} raised />
     </div>
   );
 }
