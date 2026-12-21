@@ -320,6 +320,27 @@ const songTable = {
     drums: { kick: 'x.......x.......', snare: REST, hat: 'x...x...x...x...' },
   },
 
+  // Heat over gold grass: a pentatonic call over a loping beat.
+  emberSavanna: {
+    bpm: 116,
+    lead: 'pulse25',
+    chords: ['C', 'F', 'G', 'C', 'Am', 'F', 'G', 'C'],
+    melody: [
+      'E5 - G5 - A5 - - - G5 - E5 - D5 - - -',
+      'C5 - D5 - E5 - - - A5 - G5 - - - - -',
+      'G5 - - - E5 - D5 - C5 - D5 - E5 - G5 -',
+      'E5 - - - - - - - D5 - - - - - . .',
+      'A5 - - - C6 - A5 - G5 - E5 - G5 - - -',
+      'F5 - - - A5 - - - C6 - - - A5 - G5 -',
+      'G5 - E5 - D5 - - - E5 - G5 - A5 - - -',
+      'C6 - - - - - - - - - - - . . . .',
+    ],
+    arp: '0 . 1 . 2 . 1 . 0 . 1 . 2 . 1 .',
+    arpOctave: 5,
+    bass: 'R - - 5 - - R - R - - 5 - - R -',
+    drums: { kick: 'x.....x...x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' },
+  },
+
   theThreshold: threshold,
 
   /** Every ordinary fight. */

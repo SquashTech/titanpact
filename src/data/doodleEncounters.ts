@@ -49,13 +49,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   wetInk:       { id: 'wetInk',       name: 'Wet Ink',       locationId: 'stormCoast', acts: ALL_ACTS, doodleIds: ['scribble', 'raincaller'] },
 
   // The Blighted Shrine (docs/doodles.md "The Blighted Shrine slice").
-  candlelit:    { id: 'candlelit',    name: 'Candlelit',     locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['candlewick', 'runeling'] },
-  rotAndRuin:   { id: 'rotAndRuin',   name: 'Rot and Ruin',  locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['gloomcap', 'candlewick'] },
-  shrineSteps:  { id: 'shrineSteps',  name: 'Shrine Steps',  locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['gargoylet', 'hushowl'] },
-  bumpInTheNight:{ id: 'bumpInTheNight', name: 'Bump in the Night', locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['peekaboo', 'whimling'] },
-  sacredGround: { id: 'sacredGround', name: 'Sacred Ground', locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['gargoylet', 'gloomcap'] },
-  owlLight:     { id: 'owlLight',     name: 'Owl Light',     locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['hushowl', 'peekaboo'] },
-  smudgedPrayer:{ id: 'smudgedPrayer',name: 'Smudged Prayer',locationId: 'blightedShrine', acts: ALL_ACTS, doodleIds: ['scribble', 'gloomcap'] },
+  candlelit:    { id: 'candlelit',    name: 'Candlelit',     locationId: 'blightedShrine', acts: THROUGH_FIVE, doodleIds: ['candlewick', 'runeling'] },
+  rotAndRuin:   { id: 'rotAndRuin',   name: 'Rot and Ruin',  locationId: 'blightedShrine', acts: THROUGH_FIVE, doodleIds: ['gloomcap', 'candlewick'] },
+  shrineSteps:  { id: 'shrineSteps',  name: 'Shrine Steps',  locationId: 'blightedShrine', acts: THROUGH_FIVE, doodleIds: ['gargoylet', 'hushowl'] },
+  bumpInTheNight:{ id: 'bumpInTheNight', name: 'Bump in the Night', locationId: 'blightedShrine', acts: THROUGH_FIVE, doodleIds: ['peekaboo', 'whimling'] },
+  sacredGround: { id: 'sacredGround', name: 'Sacred Ground', locationId: 'blightedShrine', acts: THROUGH_FIVE, doodleIds: ['gargoylet', 'gloomcap'] },
+  owlLight:     { id: 'owlLight',     name: 'Owl Light',     locationId: 'blightedShrine', acts: THROUGH_FIVE, doodleIds: ['hushowl', 'peekaboo'] },
+  smudgedPrayer:{ id: 'smudgedPrayer',name: 'Smudged Prayer',locationId: 'blightedShrine', acts: THROUGH_FIVE, doodleIds: ['scribble', 'gloomcap'] },
 
   // The Necropolis (docs/doodles.md "The Necropolis slice").
   graveyardShift:{ id: 'graveyardShift', name: 'Graveyard Shift', locationId: 'necropolis', acts: THROUGH_FIVE, doodleIds: ['stopclock', 'wispling'] },
@@ -92,4 +92,13 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   jackInTheBox: { id: 'jackInTheBox', name: 'Jack in the Box', locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['gloomspring', 'nibbit'] },
   pickpocket:   { id: 'pickpocket',   name: 'Pickpocket',    locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['nibbit', 'duskling'] },
   blottedLedger:{ id: 'blottedLedger',name: 'Blotted Ledger',locationId: 'clockworkVault', acts: THROUGH_FIVE, doodleIds: ['scribble', 'tocklet'] },
+
+  // The Ember Savanna (docs/doodles.md "The Ember Savanna slice").
+  grassfire:    { id: 'grassfire',    name: 'Grassfire',     locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['kindler', 'cackle'] },
+  wallow:       { id: 'wallow',       name: 'Wallow',        locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['cinderhog', 'scarabright'] },
+  moundCountry: { id: 'moundCountry', name: 'Mound Country', locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['kilnmound', 'cinderhog'] },
+  sentryDuty:   { id: 'sentryDuty',   name: 'Sentry Duty',   locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['flarekat', 'cackle'] },
+  sunroller:    { id: 'sunroller',    name: 'Sunroller',     locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['scarabright', 'kilnmound'] },
+  heatShimmer:  { id: 'heatShimmer',  name: 'Heat Shimmer',  locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['flarekat', 'lampkin'] },
+  scorchedSketch:{ id: 'scorchedSketch', name: 'Scorched Sketch', locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['scribble', 'kilnmound'] },
 };

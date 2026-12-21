@@ -204,6 +204,9 @@ glob in `src/view/shared/locationBackdrops.ts`, generated with PixelLab:
 > "The Clockwork Vault"): Steel and Shadow, the Automaton its Guardian. `campaignOnly` keeps it out of
 > every roguelike pool.
 
+> **The Ember Savanna joins the same way** (2026-12-20, per user direction): Fire and Light, Sunmane its
+> Guardian, campaign-only.
+
 Four places the Constellation sells (`docs/constellation.md` §11 phase 5 has each one's kit and
 look), each with a warden of a type no base Guardian covers — the Seraph (Light), Sphinx (Mind),
 Roc (Storm) and Wendigo (Frost). `LocationDefinition.unlock` names its offer, and it is in a

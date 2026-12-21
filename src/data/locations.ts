@@ -3,7 +3,7 @@
 // the presentation fields feed locationArt/ActIntroScreen.
 
 import type { TypeId } from '../engine/content';
-import { ELDER_BOUGH_ID, ENDBRINGER_ID, MANTICORE_ID, DRAGON_ID, KRAKEN_ID, ROC_ID, SERAPH_ID, SKELETON_KING_ID, SPHINX_ID, WENDIGO_ID, YUGZULACH_ID, AUTOMATON_ID } from './enemies';
+import { ELDER_BOUGH_ID, ENDBRINGER_ID, MANTICORE_ID, DRAGON_ID, KRAKEN_ID, ROC_ID, SERAPH_ID, SKELETON_KING_ID, SPHINX_ID, WENDIGO_ID, YUGZULACH_ID, AUTOMATON_ID, SUNMANE_ID } from './enemies';
 
 /** Particle-field motion (docs/locations.md §4). */
 export type AmbienceKind = 'fireflies' | 'embers' | 'snow' | 'rain' | 'spores' | 'sigils' | 'radiance' | 'drift' | 'lightning' | 'blizzard';
@@ -219,6 +219,19 @@ export const locations: Record<string, LocationDefinition> = {
     guardianFinalEnemyId: AUTOMATON_ID,
     tintRgb: '222, 178, 96',
     ambience: 'drift',
+    campaignOnly: true,
+  },
+  // A campaign dungeon (2026-12-20, per user direction): Fire's second boss, Light beside it.
+  emberSavanna: {
+    id: 'emberSavanna',
+    name: 'Ember Savanna',
+    omen: 'The grass has burned before. It always grows back gold.',
+    spawnTypes: ['Fire', 'Light'],
+    affinity: ['Fire', 'Light'],
+    exclusiveHeroIds: [],
+    guardianFinalEnemyId: SUNMANE_ID,
+    tintRgb: '244, 160, 72',
+    ambience: 'embers',
     campaignOnly: true,
   },
 };

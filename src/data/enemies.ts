@@ -1,4 +1,4 @@
-// Non-recruitable AUTHORED enemies: the eleven Guardian champions and the Endbringer. Same shape as
+// Non-recruitable AUTHORED enemies: the twelve Guardian champions and the Endbringer. Same shape as
 // HeroDefinition but a separate pool from heroes.ts, which is what lets isRecruitable exclude it —
 // a KO'd champion never produces a Recruit Contract offer.
 //
@@ -208,6 +208,16 @@ export const enemies: Record<string, HeroDefinition> = {
     moveIds: ['juggernaut', 'onslaught', 'swingingChain', 'overheat'],
     growthGrades: CHAMPION_GRADES,
   },
+  // The Ember Savanna's Guardian (2026-12-20). A fire lion that hits on both hands: Kindle stokes it,
+  // Heat Haze wilts both heroes, Molten Lash and Backdraft spend it.
+  sunmane: {
+    id: 'sunmane',
+    name: 'Sunmane',
+    types: ['Fire'],
+    baseStats: { hp: 680, attack: 100, defense: 70, intelligence: 90, wisdom: 55, speed: 65, manaPool: 150, mpRegen: 20 },
+    moveIds: ['kindle', 'moltenLash', 'backdraft', 'heatHaze'],
+    growthGrades: CHAMPION_GRADES,
+  },
 
   // --- The Threshold — the Titan's Herald, what walks out when five seals are broken (docs/lore.md §7) ---
   // The finale's last combatant, and an Ink body. It enters LAST,
@@ -291,6 +301,7 @@ export const SPHINX_ID = 'sphinx';
 export const ROC_ID = 'roc';
 export const WENDIGO_ID = 'wendigo';
 export const AUTOMATON_ID = 'automaton';
+export const SUNMANE_ID = 'sunmane';
 
 /** The Threshold's Herald, an Ink body (docs/doodles.md §4). */
 export const ENDBRINGER_ID = 'endbringer';
@@ -308,6 +319,7 @@ export const CHAMPION_IDS: readonly string[] = [
   ROC_ID,
   WENDIGO_ID,
   AUTOMATON_ID,
+  SUNMANE_ID,
 ];
 
 // A champion carries NO Mark (docs/innate-passives.md §3, §8): its escorts do, and the seal keeps

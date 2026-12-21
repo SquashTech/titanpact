@@ -51,6 +51,11 @@ const ACCENTS = {
   tocklet: [260, 300],
   nibbit: [35, 60],
   gloomspring: [40, 65],
+  cackle: [10, 45],
+  cinderhog: [10, 45],
+  kilnmound: [10, 45],
+  flarekat: [10, 50],
+  scarabright: [40, 65],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;

@@ -1395,3 +1395,36 @@ pair, so the next-fewest, Shadow (two Doodle lines and one boss), was taken. **I
 - **Its Doodles and its seven hallway fights** are in `docs/doodles.md` §5i.
 
 **Not measured.** The sim hasn't walked it.
+
+### The Ember Savanna, and the Blighted Shrine as Chapter 10
+
+**Decided (2026-12-20, per user direction): Chapter 10 is an existing dungeon moved to the end, and the new
+dungeon takes its place in the middle.** The last chapter before the Library should feel like an endgame,
+so **the Blighted Shrine** (Yugzulach, Shadow) moves from Chapter 5 to Chapter 10, and **the Ember Savanna**
+takes Chapter 5. A dungeon's levels belong to its place, not to the dungeon (`DUNGEON_SLOTS`), so a move costs
+only its Rank I boss kit.
+
+**The Savanna is Fire and Light** (per user direction). Fire was the thinnest element: one Doodle line (the
+Kindler) and one boss drop. Basic, with none, was offered and passed over. **Its boss drops Fire, then Light.**
+
+**Built (2026-12-20), every figure a first pass:**
+
+- **Order:** Forest, Foundry, Coast, **Savanna**, Necropolis, Sanctum, Runepeak, Vault, **Shrine**. Quill's
+  challenge still sits before Chapter 5 and his rematch behind its Rank II, now the Savanna's.
+- **A ninth slot** (Chapter 10): Rank I fights at 47–50, boss 49, recommended 48; Rank II at 57–60, boss 59,
+  recommended 58. Coins 50 / 200 and 65 / 260; essence 11 / 44 and 14 / 56. The Library comes after it.
+- **The Shrine's Rank I kit** moved up a tier: Shadow Slice and Umbral Beam (Mid, one on each hand; Yugzulach
+  hits equally hard with either), where it had Umbra Bolt and Backstab. Its hallway fights now run through
+  act 5 (`THROUGH_FIVE`), or none would be drawn at its new level.
+- **Sunmane** (`enemies.ts`): Fire, HP 680, ATK 100, DEF 70, INT 90, WIS 55, SPD 65, on the champion line.
+  A lion that hits with either hand: Kindle, Molten Lash, Backdraft (both heroes) and Heat Haze. The Dragon
+  is the slow Fire wall; Sunmane is the fast one. Rank I: Warding Sigil, Abide, Sear and Flare Up (Early).
+- **Its Rival** is the Light apprentice. It is campaign-only (`campaignOnly`), and it has its own song.
+- **Art:** Sunmane is a lion with a mane of living flame; the arena is a trampled clearing at sunset with
+  wildfire smoke on the horizon; the trail painting was painted from the arena so the two match. Drafts are in
+  `art/concepts/savanna/`.
+- **Saves:** a saved campaign keeps its order and appends a new dungeon at the end, so an existing save meets
+  the Savanna as Chapter 10 and keeps the Shrine at 5. New campaigns get the new order.
+- **Its Doodles and hallway fights** are in `docs/doodles.md` §5j.
+
+**Not measured.** The sim hasn't walked it.

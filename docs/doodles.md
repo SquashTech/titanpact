@@ -439,6 +439,33 @@ Steel and Shadow: three Shadow lines and two Steel, since Shadow was the thin on
 - **Not measured.** Art: 60 generations for the Doodles and their frames, 15 for the Automaton, 26 for the
   arena and trail drafts.
 
+### 5j. The Ember Savanna slice (built 2026-12-20, per user direction)
+
+The campaign's Chapter 5 (`docs/campaign.md` "The Ember Savanna"). Fire and Light: four Fire lines and one
+Light, since Fire had one line. Every line reuses an existing role's stats, grades and passive; nothing new
+in the engine.
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Cackle (hyena) | Fire | Hexer | Set Alight, Sear, Singe → Heat Haze, Firebrand, Blazing Retreat | Barbed |
+| Cinderhog (warthog) | Fire | Bodyguard | Provoke, Iron Skin, Singe → Provoke, Iron Skin, Volcanic Surge | Rivet |
+| Kilnmound (termite mound) | Fire | Swelling | Singe, Sear, Iron Skin → Volcanic Surge, Firebrand, Iron Skin | Temper |
+| Flarekat (meerkat) | Fire | Popper | Ember, Spark Flash → Inferno, Firestorm | Fuse |
+| Scarabright (scarab) | Light | Mender | Mend, Bless, Glimmer → Divine Grace, Benediction, Dawnsong | Upkeep |
+
+| Encounter | Doodles |
+|---|---|
+| Grassfire | Kindler, Cackle |
+| Wallow | Cinderhog, Scarabright |
+| Mound Country | Kilnmound, Cinderhog |
+| Sentry Duty | Flarekat, Cackle |
+| Sunroller | Scarabright, Kilnmound |
+| Heat Shimmer | Flarekat, Lampkin |
+| Scorched Sketch | Scribble, Kilnmound |
+
+- **Accents**: flame orange on the four Fire lines, gold on the scarab's sun.
+- **Not measured.** Art: 60 generations for the Doodles and their frames, 15 for Sunmane, 3 arenas and 5 trails.
+
 ## 6. Open questions
 
 1. ~~**The Guardians** under Ink~~: decided 2026-12-03, mono-element with HP doubled (§4a).
