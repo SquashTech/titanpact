@@ -137,7 +137,7 @@ test('encounters: the apprentice wears a type of the Location, never the Guardia
     if (!guardian) continue;
     const type = rivalTypeFor(location);
     assert.ok(!guardian.types.includes(type), `${location.id}: the apprentice shares the Guardian’s type`);
-    const own = (location.spawnTypes ?? []).filter((t) => t !== 'Ink' && !guardian.types.includes(t));
+    const own = (location.spawnTypes ?? []).filter((t) => t !== 'Ink' && t !== 'Basic' && !guardian.types.includes(t));
     if (own.length > 0) assert.ok(own.includes(type), `${location.id}: ${type} is not one of the Location’s types`);
     const weakTo = TYPES.filter((t) => resolveTypeMult(typeChart, t, guardian.types) >= 2);
     const taken = (c: string) => weakTo.reduce((sum, t) => sum + resolveTypeMult(typeChart, t, [c as typeof type]), 0);

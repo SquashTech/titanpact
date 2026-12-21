@@ -95,10 +95,10 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
 
   // The Ember Savanna (docs/doodles.md "The Ember Savanna slice").
   grassfire:    { id: 'grassfire',    name: 'Grassfire',     locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['kindler', 'cackle'] },
-  wallow:       { id: 'wallow',       name: 'Wallow',        locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['cinderhog', 'scarabright'] },
+  wallow:       { id: 'wallow',       name: 'Wallow',        locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['cinderhog', 'cackle'] },
   moundCountry: { id: 'moundCountry', name: 'Mound Country', locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['kilnmound', 'cinderhog'] },
   sentryDuty:   { id: 'sentryDuty',   name: 'Sentry Duty',   locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['flarekat', 'cackle'] },
-  sunroller:    { id: 'sunroller',    name: 'Sunroller',     locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['scarabright', 'kilnmound'] },
-  heatShimmer:  { id: 'heatShimmer',  name: 'Heat Shimmer',  locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['flarekat', 'lampkin'] },
+  sunroller:    { id: 'sunroller',    name: 'Sunroller',     locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['kilnmound', 'flarekat'] },
+  heatShimmer:  { id: 'heatShimmer',  name: 'Heat Shimmer',  locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['flarekat', 'cinderhog'] },
   scorchedSketch:{ id: 'scorchedSketch', name: 'Scorched Sketch', locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['scribble', 'kilnmound'] },
 };

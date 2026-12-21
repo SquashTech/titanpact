@@ -880,7 +880,7 @@ export interface Interlude {
 
 export const INTERLUDES: readonly Interlude[] = [
   { id: 'quillsChallenge', place: 3, opensOnRank: 1, level: 14, act: 3, size: 2 },
-  { id: 'quillsRematch', place: 4, opensOnRank: 2, level: 30, act: 4, size: 5 },
+  { id: 'quillsRematch', place: 5, opensOnRank: 2, level: 30, act: 4, size: 5 },
   { id: 'quillsLastChallenge', place: 8, opensOnRank: 2, level: 60, act: 5, size: 5, finest: true },
 ];
 

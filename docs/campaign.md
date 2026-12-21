@@ -1601,3 +1601,27 @@ he was made of the book.
 attacker in the party. That is the reward for a level 100 gauntlet; whether it is too much is a playtest call.
 
 **Not measured.** The sim hasn't walked it.
+
+### Every element before the rematch
+
+**Decided (2026-12-21, per user direction): every wheel element is met before Quill's rematch**, so each one
+has its moment early and his team can draw on all eight. The Savanna was the only dungeon between his first
+two fights and added no new element, and Spirit and Shadow were first met past level 30 and 43.
+
+**Built (same day), every figure a first pass:**
+
+- **Order:** Forest, Foundry, Coast, *Quill's challenge*, **Necropolis** (Spirit), **Clockwork Vault**
+  (Shadow), *Quill's rematch*, **Ember Savanna**, Sanctum, Runepeak, *Quill's last challenge*, Shrine,
+  Library. The rematch moved to place 5 and opens on the Vault's Rank II; the other two interludes stand.
+- **The level table** (`DUNGEON_SLOTS`) re-fit for two dungeons between levels 14 and 30 and three between
+  30 and 60. Chapter 5: Rank I 15–18 (boss 17), Rank II 23–26 (boss 25). Chapter 6: 19–22 (21), 26–29 (28).
+  Chapter 7: 31–34 (33), 41–44 (43). Chapter 8: 36–39 (38), 47–50 (49). Chapter 9: 41–44 (43), 53–56 (55), so
+  the last challenge's gate is unchanged. **Flagged:** the rematch at 30 now stands two over its gate's boss,
+  where it stood four.
+- **Rank I kits moved down a tier:** the Skeleton King takes Phantom Strike and Wisp, one on each hand; the
+  Automaton Cog Bop and Heavy Blow.
+- **The Savanna is Fire and Basic** (per user direction, less Light): a savanna is beast country, and Basic had
+  no home. Scarabright (Light) left its halls for Fire lines, and its Rival falls back to the apprentice that
+  best covers a Fire Guardian, Nature. **Its Basic Doodles aren't drawn yet**, so until they are, the Savanna
+  pays no Basic essence (`AWAITING_DOODLES` in `test/doodles.test.ts` names the gap).
+- **Saves** keep their order. On an old order the rematch now stands one place later than it did.

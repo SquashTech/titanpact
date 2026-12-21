@@ -90,7 +90,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'necropolis',
     floors: SHORT_LINE,
     drops: ['Spirit', 'Water'],
-    bossKits: { 1: ['wardingSigil', 'abide', 'spookySlice', 'soulRend'] },
+    bossKits: { 1: ['wardingSigil', 'abide', 'phantomStrike', 'wisp'] },
     tutorialDoodles: ['stopclock', 'wailette'],
   },
   holySanctum: {
@@ -114,14 +114,14 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'clockworkVault',
     floors: SHORT_LINE,
     drops: ['Steel', 'Shadow'],
-    bossKits: { 1: ['wardingSigil', 'abide', 'metallicBlade', 'cogSlam'] },
+    bossKits: { 1: ['wardingSigil', 'abide', 'cogBop', 'heavyBlow'] },
     tutorialDoodles: ['lockjaw', 'tocklet'],
   },
   emberSavanna: {
     id: 'emberSavanna',
     locationId: 'emberSavanna',
     floors: SHORT_LINE,
-    drops: ['Fire', 'Light'],
+    drops: ['Fire', 'Basic'],
     bossKits: { 1: ['wardingSigil', 'abide', 'sear', 'flareUp'] },
     tutorialDoodles: ['cinderhog', 'cackle'],
   },
@@ -137,7 +137,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
 };
 
 /** The order before the starter moves its dungeon to the front; an old save keeps it. */
-export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'emberSavanna', 'necropolis', 'holySanctum', 'thunderAerie', 'clockworkVault', 'blightedShrine', 'inkmastersLibrary'];
+export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'necropolis', 'clockworkVault', 'emberSavanna', 'holySanctum', 'thunderAerie', 'blightedShrine', 'inkmastersLibrary'];
 
 /** Ranks by place in the campaign: the first dungeon walked takes the first row, whichever it is. */
 export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
@@ -155,22 +155,22 @@ export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
   ],
   [
     { rank: 1, act: 3, fightLevels: [15, 16, 17, 18], bossLevel: 17, recommendedLevel: 16, coinsPerFight: 25, bossCoins: 100, essencePerFoe: 6, bossEssencePerFoe: 24, lossShare: 0.1, rival: true },
-    { rank: 2, act: 4, fightLevels: [24, 25, 26, 27], bossLevel: 26, recommendedLevel: 25, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
+    { rank: 2, act: 4, fightLevels: [23, 24, 25, 26], bossLevel: 25, recommendedLevel: 24, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.15, rival: true },
+  ],
+  [
+    { rank: 1, act: 3, fightLevels: [19, 20, 21, 22], bossLevel: 21, recommendedLevel: 20, coinsPerFight: 30, bossCoins: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.1, rival: true },
+    { rank: 2, act: 4, fightLevels: [26, 27, 28, 29], bossLevel: 28, recommendedLevel: 27, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
   ],
   [
     { rank: 1, act: 4, fightLevels: [31, 32, 33, 34], bossLevel: 33, recommendedLevel: 32, coinsPerFight: 30, bossCoins: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.1, rival: true },
     { rank: 2, act: 5, fightLevels: [41, 42, 43, 44], bossLevel: 43, recommendedLevel: 42, coinsPerFight: 45, bossCoins: 180, essencePerFoe: 10, bossEssencePerFoe: 40, lossShare: 0.15, rival: true },
   ],
   [
-    { rank: 1, act: 4, fightLevels: [35, 36, 37, 38], bossLevel: 37, recommendedLevel: 36, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
-    { rank: 2, act: 5, fightLevels: [45, 46, 47, 48], bossLevel: 47, recommendedLevel: 46, coinsPerFight: 50, bossCoins: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.15, rival: true },
+    { rank: 1, act: 4, fightLevels: [36, 37, 38, 39], bossLevel: 38, recommendedLevel: 37, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
+    { rank: 2, act: 5, fightLevels: [47, 48, 49, 50], bossLevel: 49, recommendedLevel: 48, coinsPerFight: 50, bossCoins: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.15, rival: true },
   ],
   [
-    { rank: 1, act: 4, fightLevels: [39, 40, 41, 42], bossLevel: 41, recommendedLevel: 40, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.1, rival: true },
-    { rank: 2, act: 5, fightLevels: [49, 50, 51, 52], bossLevel: 51, recommendedLevel: 50, coinsPerFight: 55, bossCoins: 220, essencePerFoe: 12, bossEssencePerFoe: 48, lossShare: 0.15, rival: true },
-  ],
-  [
-    { rank: 1, act: 5, fightLevels: [43, 44, 45, 46], bossLevel: 45, recommendedLevel: 44, coinsPerFight: 45, bossCoins: 180, essencePerFoe: 10, bossEssencePerFoe: 40, lossShare: 0.1, rival: true },
+    { rank: 1, act: 4, fightLevels: [41, 42, 43, 44], bossLevel: 43, recommendedLevel: 42, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.1, rival: true },
     { rank: 2, act: 5, fightLevels: [53, 54, 55, 56], bossLevel: 55, recommendedLevel: 54, coinsPerFight: 60, bossCoins: 240, essencePerFoe: 13, bossEssencePerFoe: 52, lossShare: 0.15, rival: true },
   ],
   [

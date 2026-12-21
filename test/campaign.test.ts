@@ -409,11 +409,11 @@ test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields
       assert.strictEqual(levelOf(e), REMATCH.level);
     }
     const fifth = state.order[REMATCH.place];
-    assert.strictEqual(fifth, 'necropolis');
-    assert.ok(!dungeonOpen(state, fifth), 'the Necropolis waits on the rematch');
+    assert.strictEqual(fifth, 'emberSavanna');
+    assert.ok(!dungeonOpen(state, fifth), 'the Savanna waits on the rematch');
     const won = winInterlude(state, content, REMATCH, fight);
     assert.ok(interludeWon(won.state, REMATCH) && interludeWon(won.state, CHALLENGE));
-    assert.ok(dungeonOpen(won.state, fifth), 'the rematch opens the Necropolis');
+    assert.ok(dungeonOpen(won.state, fifth), 'the rematch opens the Savanna');
     assert.deepStrictEqual(won.met.sort(), team.slice(2).map((e) => e.heroId).sort(), 'only the counters join the board');
   }
 });
