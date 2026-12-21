@@ -31,6 +31,9 @@ import {
   hirePrice,
   isGuided,
   tutorialEncounter,
+  practiceDue,
+  practiceEncounter,
+  winPractice,
   winTutorial,
   wandererPool,
   loseExpedition,
@@ -85,7 +88,7 @@ import { GuideHand } from '../story/GuideHand';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
 import { OfflineStatus } from '../shared/OfflineStatus';
-import { guidedFirstFloor, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
+import { guidedFirstFloor, practiceGuide, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
 import { APPRENTICE_NAME, apprenticeId, apprentices, QUILL_HERO_ID } from '../../data/apprentice';
 import './campaign.css';
 
@@ -112,6 +115,8 @@ type View =
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
   | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
+  | { kind: 'practiceFight'; fight: FloorEncounter }
+  | { kind: 'practiceWon'; report: HeroGrowth[] }
   | { kind: 'challenge'; interlude: Interlude; again: boolean }
   | { kind: 'challengeFight'; interlude: Interlude; fight: FloorEncounter }
   | { kind: 'challengeWon'; interlude: Interlude; report: HeroGrowth[]; met: string[] }
@@ -131,6 +136,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
   switch (view.kind) {
     case 'tutorial':
     case 'tutorialWon':
+    case 'practiceWon':
     case 'hired':
     case 'lockIn':
     case 'rested':
@@ -147,6 +153,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
           ? { point: other, line: `Anyone here will fight beside you for coins. Take one who isn't ${own}: two elements have an answer for more foes.` }
           : { point: '.cmp-tab[data-tab="shop"]' };
       }
+      if (practiceDue(state)) return view.tab === 'base' ? { point: '.cmp-venture', line: "Before the first chapter, let's see what your new hero can do." } : { point: '.cmp-tab[data-tab="base"]' };
       return view.tab === 'base' ? { point: '.cmp-venture', line: 'A party of two. This camp is the first chapter of his book. Time to turn the page.' } : { point: '.cmp-tab[data-tab="base"]' };
     }
     case 'chapters':
@@ -250,6 +257,37 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'tutorialWon') {
     return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
+  }
+
+  if (view.kind === 'practiceFight') {
+    const fight = view.fight;
+    const guide = practiceGuide(fight, allCombatants, moves, state.seed + 19);
+    return (
+      <LocationProvider location={locations[campaignDungeon(state, state.order[0]).locationId]}>
+        <FightScreen
+          playerRun={fight.player.run}
+          playerSquad={fight.player.squad}
+          aiRun={fight.ai.run}
+          aiSquad={fight.ai.squad}
+          xpGained={0}
+          equipmentReward={null}
+          cinematicWin
+          story={guide.script}
+          storyCues={guide.cues}
+          onResolved={(outcome) => {
+            if (outcome !== 'win') return setView({ kind: 'practiceFight', fight: practiceEncounter(state, content) });
+            const won = winPractice(state, content, fight);
+            setState(won.state);
+            setView({ kind: 'practiceWon', report: won.report });
+          }}
+          onExitToTitle={() => setView({ kind: 'home', tab: 'base' })}
+          exitLabel="Leave the practice"
+        />
+      </LocationProvider>
+    );
+  }
+  if (view.kind === 'practiceWon') {
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
   }
 
   if (view.kind === 'challenge') {
@@ -377,7 +415,11 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         <h2 className="cmp-title">{hero.name} joins you</h2>
         {!view.seated && <p className="cmp-line">The party is full, so {hero.name} waits with the collection.</p>}
         <div className="cmp-actions">
-          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
+          {practiceDue(state) ? (
+            <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'practiceFight', fight: practiceEncounter(state, content) })}>Try them out</PlateButton>
+          ) : (
+            <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
+          )}
         </div>
       </div>
     );
@@ -510,7 +552,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           />
         )}
         {tab === 'sketchbook' && <SketchbookTab state={state} onChange={setState} />}
-        {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onVenture={() => setView({ kind: 'chapters' })} />}
+        {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onVenture={() => setView(practiceDue(state) ? { kind: 'practiceFight', fight: practiceEncounter(state, content) } : { kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
         {TABS.map((t) => ({ ...t, locked: (t.id === 'shop' && !shopOpen(state) && Object.keys(state.met).length === 0) || (t.id === 'sketchbook' && !sketchbookOpen(state)) })).map((t) => (

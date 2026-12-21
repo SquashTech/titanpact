@@ -3,7 +3,7 @@
 
 import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
 import { resolveTypeMult } from '../engine/damage/typeMult';
-import { APPRENTICE_ROSTER_ID } from '../data/apprentice';
+import { APPRENTICE_ROSTER_ID, GUIDE_SPREAD_ID } from '../data/apprentice';
 import { typeChart } from '../data/typechart';
 import { dungeons, type Dungeon } from '../data/dungeons';
 import { doodleAtTier, doodles } from '../data/doodles';
@@ -60,58 +60,72 @@ export function tutorialGuide(fight: FloorEncounter, heroes: Record<string, Hero
   return { script: { seed, enemyScript: [], guide: [round1] }, cues };
 }
 
-/** The worst a foe's element does to a hero of `types`, and that element. */
-function threatTo(types: readonly TypeId[], foes: readonly HeroDefinition[]): { mult: number; type: TypeId | null } {
-  let worst = { mult: 0, type: null as TypeId | null };
-  for (const foe of foes) {
-    const mult = resolveTypeMult(typeChart, foe.types[0], types);
-    if (mult > worst.mult) worst = { mult, type: foe.types[0] };
-  }
-  return worst;
-}
-
-/**
- * The first dungeon's first fight: the lead hero and the one these Doodles hit hardest go in, then
- * that one swaps for the bench hero who takes them best. Null when no swap would help.
- */
-export function switchLesson(fight: FloorEncounter, leadId: string, heroes: Record<string, HeroDefinition>, moves: Record<string, MoveDefinition>, seed: number): TutorialGuide | null {
-  const roster = fight.player.run.roster.filter((e) => !e.down);
-  const lead = roster.find((e) => e.rosterId === leadId);
-  if (!lead || roster.length < 3) return null;
-  const foes = fight.ai.run.roster.map((e) => heroes[e.heroId]).filter((h): h is HeroDefinition => !!h);
-  const threat = (e: RosterEntry) => threatTo(heroes[e.heroId].types, foes);
-  const others = roster.filter((e) => e !== lead).sort((a, b) => threat(b).mult - threat(a).mult || (b.rosterId === APPRENTICE_ROSTER_ID ? 1 : 0) - (a.rosterId === APPRENTICE_ROSTER_ID ? 1 : 0));
-  const out = others[0];
-  const into = others[others.length - 1];
-  const hit = threat(out);
-  if (!hit.type || threat(into).mult >= hit.mult) return null;
-
-  const target = fight.ai.squad.activeIds[0];
-  const targetTypes = target ? heroes[fight.ai.run.roster.find((e) => e.rosterId === target)!.heroId]?.types ?? [] : [];
-  const leadMove = target ? leadMoveOf(lead, heroes[lead.heroId], targetTypes, moves) : null;
-  const round1: StoryCommand[] = [{ actor: out.rosterId, switchTo: into.rosterId }];
-  if (target && leadMove) round1.unshift({ actor: lead.rosterId, moveId: leadMove.id, target: { side: STORY_ENEMY_SIDE, rosterId: target } });
-
-  const speaker = out.rosterId === APPRENTICE_ROSTER_ID ? out.rosterId : lead.rosterId;
-  const intoName = heroes[into.heroId].name;
-  const text =
-    out.rosterId === speaker
-      ? `${hit.type} hits me hard. Swap me out for ${intoName}, who takes it better.`
-      : `${hit.type} hits ${heroes[out.heroId].name} hard. Swap in ${intoName}, who takes it better.`;
+/** The practice fight's round 1: the new hire's best hit on the first Doodle, and the guide's spread, held first to show how a move reads. */
+export function practiceGuide(fight: FloorEncounter, heroes: Record<string, HeroDefinition>, moves: Record<string, MoveDefinition>, seed: number): TutorialGuide {
+  const [recruitId, guideId] = fight.player.squad.activeIds;
+  const recruit = fight.player.run.roster.find((e) => e.rosterId === recruitId)!;
+  const first = fight.ai.squad.activeIds[0];
+  const firstTypes = first ? heroes[fight.ai.run.roster.find((e) => e.rosterId === first)!.heroId]?.types ?? [] : [];
+  const hit = first ? leadMoveOf(recruit, heroes[recruit.heroId], firstTypes, moves) : null;
+  const round1: StoryCommand[] = [];
+  if (first && hit) round1.push({ actor: recruit.rosterId, moveId: hit.id, target: { side: STORY_ENEMY_SIDE, rosterId: first } });
+  if (guideId) round1.push({ actor: guideId, moveId: GUIDE_SPREAD_ID });
+  const name = heroes[recruit.heroId].name;
+  const speaker = guideId ?? recruit.rosterId;
   return {
-    script: { seed, enemyScript: [], guide: [round1], guidedLeads: [lead.rosterId, out.rosterId] },
+    script: { seed, enemyScript: [], guide: [round1] },
     cues: [
-      { round: 0, at: 'leads', point: true },
-      { round: 1, point: true, lines: [{ by: speaker, text }] },
+      { round: 1, point: true, anatomy: GUIDE_SPREAD_ID, actor: guideId ?? undefined, lines: [{ by: speaker, text: `Let's see what you can do, ${name}. Hit that one, and I'll get both of them.` }] },
+      { round: 2, lines: [{ by: speaker, text: 'Your call now. Try what they can do.' }] },
     ],
   };
 }
 
-/** The guided first floor fields the dungeon's own Doodles, so the matchup the lesson names is the one on the field. */
+/**
+ * The first dungeon's first fight: the starter and the new hire lead and the starter knocks out the
+ * first Doodle; the one that walks in is the guide's element, which hits the starter hard, so round 2
+ * swaps the starter for the guide. Null when the floor holds no arrival or it would not threaten.
+ */
+export function switchLesson(fight: FloorEncounter, leadId: string, heroes: Record<string, HeroDefinition>, moves: Record<string, MoveDefinition>, seed: number): TutorialGuide | null {
+  const roster = fight.player.run.roster.filter((e) => !e.down);
+  const lead = roster.find((e) => e.rosterId === leadId);
+  const guide = roster.find((e) => e.rosterId === APPRENTICE_ROSTER_ID);
+  const partner = roster.find((e) => e !== lead && e !== guide);
+  const [first] = fight.ai.squad.activeIds;
+  const arrival = fight.ai.squad.benchIds[0];
+  if (!lead || !guide || !partner || !first || !arrival) return null;
+
+  const typesOf = (rosterId: string) => heroes[fight.ai.run.roster.find((e) => e.rosterId === rosterId)!.heroId]?.types ?? [];
+  const threat = typesOf(arrival)[0];
+  const toLead = resolveTypeMult(typeChart, threat, heroes[lead.heroId].types);
+  if (toLead < 2 || resolveTypeMult(typeChart, threat, heroes[guide.heroId].types) >= toLead) return null;
+  const hit = leadMoveOf(lead, heroes[lead.heroId], typesOf(first), moves);
+  if (!hit) return null;
+
+  const leadName = heroes[lead.heroId].name;
+  return {
+    script: {
+      seed,
+      enemyScript: [],
+      fixedRolls: true,
+      guide: [[{ actor: lead.rosterId, moveId: hit.id, target: { side: STORY_ENEMY_SIDE, rosterId: first } }], [{ actor: lead.rosterId, switchTo: guide.rosterId }]],
+      guidedLeads: [lead.rosterId, partner.rosterId],
+    },
+    cues: [
+      { round: 0, at: 'leads', point: true },
+      { round: 1, point: true },
+      { round: 2, point: true, danger: lead.rosterId, lines: [{ by: partner.rosterId, text: `That one hits ${leadName} hard. Swap ${leadName} for ${heroes[guide.heroId].name}.` }] },
+    ],
+  };
+}
+
+/** The guided first floor fields the dungeon's own Doodles, and the one that walks in after the first falls. */
 export function guidedFirstFloor(state: CampaignState, dungeon: Dungeon, fight: FloorEncounter): FloorEncounter {
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
-  const ids = dungeons[dungeon.id].tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(rank.act)));
+  const def = dungeons[dungeon.id];
+  const lines = def.tutorialArrival ? [...def.tutorialDoodles, def.tutorialArrival] : def.tutorialDoodles;
+  const ids = lines.map((id) => doodleAtTier(id, spawnTierFor(rank.act)));
   const level = floorLevel(dungeon, rank, expedition.floor);
   const ai = withSpawnBodies(generateFixedEncounter(expedition.seed * 31 + 7, ids, { ...titanspawn, ...doodles }, { level, mastery: 0 }), rank.act);
   return { ...fight, ai };

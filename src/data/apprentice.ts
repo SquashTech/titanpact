@@ -10,10 +10,12 @@ export const APPRENTICE_NAME = 'Quill';
 export const APPRENTICE_ROSTER_ID = 'apprentice';
 export const APPRENTICE_SIGNATURE_ID = 'quillstroke';
 export const APPRENTICE_JAB_ID = 'nibThrust';
+/** The guide's spread: the move the practice fight holds to show how a move reads. */
+export const GUIDE_SPREAD_ID = 'inkSplash';
 /** Quill's own two attacks, ahead of whatever a chapter teaches it. */
 export const APPRENTICE_KIT: readonly string[] = [APPRENTICE_SIGNATURE_ID, APPRENTICE_JAB_ID];
 /** Quill walking beside a lone starter: nothing elemental, so it never hits its partner's weakness (docs/campaign.md §16). */
-export const GUIDE_KIT: readonly string[] = [...APPRENTICE_KIT, 'howl'];
+export const GUIDE_KIT: readonly string[] = [...APPRENTICE_KIT, GUIDE_SPREAD_ID, 'howl'];
 
 /** Every element it can be written in: the wheel's eight. */
 export const APPRENTICE_TYPES: readonly TypeId[] = WHEEL_ELEMENTS;
@@ -41,6 +43,17 @@ export const apprenticeMoves: Record<string, MoveDefinition> = {
     manaCost: 15,
     priority: 0,
     target: 'singleEnemy',
+  },
+  [GUIDE_SPREAD_ID]: {
+    id: GUIDE_SPREAD_ID,
+    name: 'Ink Splash',
+    type: 'Basic',
+    category: 'physical',
+    kind: 'damage',
+    basePower: 30,
+    manaCost: 30,
+    priority: 0,
+    target: 'bothEnemies',
   },
 };
 

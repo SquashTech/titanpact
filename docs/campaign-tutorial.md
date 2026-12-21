@@ -26,15 +26,27 @@ player has done each thing once.
 - **The opening fight guides round 1 only**: the starter's best hit on the first Doodle by
   matchup, Quill's on the second, the glove on the move and then its target, Quill calling the
   plan over the field. From round 2 the fight is the player's (in practice the guided round wins it).
-- **The first dungeon's first fight teaches the lead pick and the switch** (2026-12-19, per user
-  direction). While the guide walks along, floor 0 fields the dungeon's own Doodles (its
-  `tutorialDoodles`, at the floor's level), so the matchup Quill names is the one on the field. The
-  glove leads with the starter and whichever hero those Doodles hit hardest (Quill, by the triangle),
-  and in round 1 the starter hits while that hero swaps for the bench hero who takes them best:
-  *"Nature hits me hard. Swap me out for Crimson, who takes it better."* The switch panel shows the
-  0.5× itself. From round 2 the fight is the player's. **When no swap helps, nothing is taught**:
-  the board recruit of the guide's own element (Water for Cinder, Nature for Riptide, Fire for
-  Sprig) leaves floor 0 an ordinary fight with the lead pick open.
+- **Three guided fights, not one** (2026-12-20, per user direction): the opening fight, a practice
+  fight after the first hire, and the first dungeon's floor 0. Sending Quill out only to swap him
+  straight back taught switching as a chore; each fight now teaches one thing when it matters.
+- **The practice fight teaches spread moves and holding to inspect** (2026-12-20, per user direction).
+  The Hired screen's button is *Try them out*: the new hire and Quill lead against the first chapter's
+  two Doodles, the starter on the bench. Quill's kit gains **Ink Splash** (Basic, physical, both foes,
+  30 power, 30 Mana; `GUIDE_SPREAD_ID`). In round 1 the glove puts the hire's best hit on the first
+  Doodle, then HOLDS Ink Splash with a filling ring. The held card opens with its parts named over the
+  real card (`MoveAnatomy`): **1 Mana it costs, 2 Base Power, 3 Who it hits, and how hard, 4 Damage
+  range**. Pin 3 is emphasised, with three real stubs above the card reading the line under the power
+  three ways (one foe, both foes, an arrow up and an arrow down) and Quill's *"Hold anything to see it
+  up close. Read the line under the power."* Once the card is closed the glove taps Ink Splash and it
+  hits both. From round 2 the fight is the player's. It pays XP only, is owed once (`practiceDue`, the
+  `practice` lesson), is played again on a loss, and after a reload the Camp's Venture forth leads to it.
+- **Floor 0 teaches the switch by an arrival** (2026-12-20, per user direction, replacing the round-1
+  swap of 2026-12-19). It fields the dungeon's two `tutorialDoodles` and a third on the bench, its
+  `tutorialArrival`: Quill's element, which the starter is weak to (Water in the Forest, Nature in the
+  Foundry, Fire on the Coast). The starter and the hire lead. In round 1 the starter knocks out the
+  first Doodle (fixed rolls) and the arrival walks in; in round 2 the hire calls it, *"That one hits
+  Cinder hard. Swap Cinder for Quill."*, and the glove takes Switch and Quill, who resists it. The
+  hire's move is the player's. Every recruit gets the lesson.
 - **Quill opens the campaign** (2026-12-19, per user direction). Before any save exists he speaks
   three lines, one a tap: the Inkmaster has trapped the player too, every place ends with a Guardian
   and the way out is past the last, and he will teach what he knows. **Quill is a fellow prisoner**
@@ -54,12 +66,15 @@ player has done each thing once.
 | Opening fight, round 1 | the move, then its target, for each hero | the type and the plan |
 | Report | To the Recruit Board | — |
 | Recruit Board | a hire | anyone here fights for coins |
-| Hired | To the party | — |
-| Party (or Camp) | the Expeditions tab | a party of two, head out |
+| Hired | Try them out | — |
+| Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card named, then the tap | try the new hero; hold anything to see it up close |
+| Report | To the camp | — |
+| Camp | Venture forth | a party of two, head out |
 | Expeditions | the first dungeon's Rank I | each rank harder, pays more |
 | Lock-in | Set out | — |
-| First floor's lead pick | the starter, then the hero to swap out, then Battle | — |
-| First floor, round 1 | the starter's move and target, then Switch and the bench hero | who is weak, who takes it better |
+| First floor's lead pick | the starter, then the hire, then Battle | — |
+| First floor, round 1 | the starter's move and target | — |
+| First floor, round 2 | Switch, then Quill | that one hits the starter hard |
 | A floor | Fight | the first floor: one at a time |
 | The Rest floor | Rest | — (the stop card says it) |
 | The boss floor | Face the Guardian | hit it with what it's weak to |
@@ -77,9 +92,9 @@ or pictured, nearest the glove. A line that repeats the screen is cut: the Rest'
 1. **The victory screen of the opening fight has no glove.** It is the fight screen's own, one button.
 2. **Rest is still untaught.** It only matters once a hero can't pay for a move, which floor 0 never
    reaches; a guided Rest would need a fight set up to drain a hero's Mana.
-3. **One recruit in three skips the switch lesson** (the one weak to the first dungeon, as Quill is).
-   Whether the board should steer away from it, or the lesson should swap someone else, is open.
-4. **The guided first floor repeats the opening fight's Doodles** (the Foundry's are two Kindlers in
-   both), at the floor's level.
+3. **The opening fight, the practice and floor 0 all field the first chapter's two Doodles** (the
+   Foundry's are two Kindlers in all three); floor 0 adds the arrival.
+4. **Ink Splash's 30 power and 30 Mana are a first pass.** At level 5 it takes a Seedsower to about a
+   quarter of its HP and a Brambleback to two thirds: weaker per foe than a single hit, stronger in sum.
 5. **The Shrine and Party management** (seating, the hero sheet) have no guided step; they come
    after the guide leaves.

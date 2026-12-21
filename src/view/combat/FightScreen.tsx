@@ -80,6 +80,7 @@ import { applyVersusReplacements, otherSide, placeVersusLeads, replacementsOwed,
 import { TurnClock, useTurnClock } from '../versus/TurnClock';
 import { cueAt, cueFor, guidedAction, guidedReplacement, scriptedEnemyActions, withStoryEnds, type StoryCue, type StoryScript } from '../../run/story';
 import { GuideHand } from '../story/GuideHand';
+import { MoveAnatomy } from '../story/MoveAnatomy';
 import { HeroCallout } from '../story/HeroCallout';
 import type { VersusChannel } from '../versus/versusChannel';
 import { relicTeamStatModifiers } from '../../run/relics';
@@ -780,6 +781,7 @@ export function FightScreen({
   const [figureFx, setFigureFx] = useState<Record<string, FigureFx>>({});
   /** The move dossier, opened by holding a move row. Carries the holder: every number on the card is relative to the commanding hero. */
   const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; } | null>(null);
+  const [anatomySeenRound, setAnatomySeenRound] = useState(0);
   const popupSeq = useRef(0);
   const beatQueue = useRef<Beat[]>([]);
   /** The beat last revealed, for the auto pace (startAutoPlay) — `beat` is a render behind inside a timer. */
@@ -960,6 +962,8 @@ export function FightScreen({
   const actingId: string | null = canAct ? playerActiveAlive[stepIndex] : null;
   const guide = story && actingId ? guidedAction(story, combat, actingId) : null;
   const storyCue = storyCues ? cueFor(storyCues, combat.round) : null;
+  /** A guided move to hold before it is tapped, until its card has been opened and closed this round. */
+  const anatomyId = storyCue?.anatomy && guide?.kind === 'move' && guide.moveId === storyCue.anatomy && anatomySeenRound !== combat.round ? storyCue.anatomy : null;
 
   /** Drives the target panel and the Back button (exit targeting rather than step to the previous hero). */
   const showingTargetPanel = selecting !== null && selecting.combatantId === actingId;
@@ -1203,6 +1207,7 @@ export function FightScreen({
   // even with one legal target, the cheap "are you sure" (2026-10-05, per user direction).
   function handleMoveClick(combatantId: string, move: MoveDefinition) {
     if (guide && (guide.kind !== 'move' || guide.moveId !== move.id)) return;
+    if (anatomyId === move.id) return;
     setSelecting({ combatantId, move });
   }
 
@@ -2534,9 +2539,20 @@ export function FightScreen({
         <MoveDetailOverlay
           move={movePopup.move}
           context={{ combat, attackerId: movePopup.combatantId, defenderIds: enemyActiveAlive }}
-          onClose={() => setMovePopup(null)}
+          onClose={() => {
+            if (anatomyId === movePopup.move.id) setAnatomySeenRound(combat.round);
+            setMovePopup(null);
+          }}
         />
       )}
+      {movePopup && anatomyId === movePopup.move.id && (() => {
+        const caster = combat.combatants[movePopup.combatantId];
+        const kit = kitOf(movePopup.combatantId).map((id) => moves[id]).filter(Boolean);
+        const singles = kit.filter((m) => m.kind === 'damage' && m.target === 'singleEnemy');
+        const single = singles.find((m) => m.type === movePopup.move.type) ?? singles[0] ?? movePopup.move;
+        const typed = playerActiveAlive.flatMap((id) => kitOf(id).map((m) => moves[m]).filter(Boolean)).find((m) => m.kind === 'damage' && m.target === 'singleEnemy' && m.type !== 'Basic' && m.type !== 'Ink') ?? single;
+        return <MoveAnatomy held={movePopup.move} single={single} typed={typed} speakerHeroId={caster.heroId} line="Hold anything to see it up close. Read the line under the power." />;
+      })()}
 
       {logOpen && (
         <div className="log-overlay" onClick={() => setLogOpen(false)}>
@@ -2620,8 +2636,9 @@ export function FightScreen({
           }
         />
       )}
-      {cueShown && storyCue?.point && guide && (
+      {cueShown && storyCue?.point && guide && !movePopup && (
         <GuideHand
+          hold={anatomyId !== null}
           selector={
             guide.kind === 'rest'
               ? '.rest-move, .bottom-action-rest'

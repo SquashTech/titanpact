@@ -312,6 +312,31 @@ export function winTutorial(state: CampaignState, content: CampaignContent, figh
   return { state: { ...grown, coins: grown.coins + TUTORIAL_COINS, tutorial: false }, report, coins: TUTORIAL_COINS };
 }
 
+/** The practice fight after the first hire is owed once (docs/campaign-tutorial.md): its lesson id, kept with the rest. */
+export const PRACTICE_LESSON = 'practice';
+
+export function practiceDue(state: CampaignState): boolean {
+  return isGuided(state) && state.hires > 0 && state.party.length > 1 && !state.lessons.includes(PRACTICE_LESSON);
+}
+
+/** The new hire and the guide lead against the first chapter's two Doodles; the starter waits on the bench. */
+export function practiceEncounter(state: CampaignState, content: CampaignContent): FloorEncounter {
+  const [starter, recruit, ...rest] = partyEntries(state);
+  const guide = guideEntry(state, content, state.seed + 23);
+  const roster = [recruit, guide, starter, ...rest];
+  const player: Encounter = { run: { ...createRunState(), roster }, squad: { activeIds: [recruit.rosterId, guide.rosterId], benchIds: [starter.rosterId, ...rest.map((e) => e.rosterId)] } };
+  const ids = dungeons[state.order[0]].tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(1)));
+  const ai = withSpawnBodies(generateFixedEncounter(state.seed + 29, ids, { ...titanspawn, ...doodles }, { level: TUTORIAL_LEVEL, mastery: 0 }), 1);
+  return { player, ai, boss: false };
+}
+
+/** The practice fight won: its XP and nothing else. A loss costs nothing and is played again. */
+export function winPractice(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[] } {
+  const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
+  const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, false, state.seed + 31);
+  return { state: { ...grown, lessons: [...grown.lessons, PRACTICE_LESSON] }, report };
+}
+
 /** Erasers turn up at the second dungeon's Rank II, and are sold from then on (docs/campaign.md §15). */
 export const ERASER_DUNGEON_INDEX = 1;
 export const ERASER_RANK = 2;

@@ -36,6 +36,8 @@ export interface DungeonDefinition {
   bossKits: Partial<Record<number, readonly string[]>>;
   /** The two Doodles of the opening fight when this dungeon comes first: its element, so the starter hits hard. */
   tutorialDoodles: readonly string[];
+  /** The Doodle that walks in on the first floor once one of those falls: the guide's element, which the starter is weak to. */
+  tutorialArrival?: string;
   /** The book's end: its fight floors hold the chapters' Guardians in pairs, its boss the Hands, and it is always last. */
   finale?: boolean;
 }
@@ -55,6 +57,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     drops: ['Nature', 'Light'],
     bossKits: { 1: ['wardingSigil', 'abide', 'vineLash', 'seedShot'] },
     tutorialDoodles: ['seedsower', 'brambleback'],
+    tutorialArrival: 'raincaller',
   },
   moltenFoundry: {
     id: 'moltenFoundry',
@@ -63,6 +66,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     drops: ['Fire', 'Steel'],
     bossKits: { 1: ['wardingSigil', 'abide', 'singe', 'ember'] },
     tutorialDoodles: ['kindler', 'kindler'],
+    tutorialArrival: 'seedsower',
   },
   stormCoast: {
     id: 'stormCoast',
@@ -71,6 +75,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     drops: ['Water', 'Arcane'],
     bossKits: { 1: ['wardingSigil', 'abide', 'undertow', 'splash'] },
     tutorialDoodles: ['raincaller', 'tidekin'],
+    tutorialArrival: 'kindler',
   },
   blightedShrine: {
     id: 'blightedShrine',

@@ -157,6 +157,8 @@ export interface StoryCue {
   tips?: readonly Tip[];
   /** A hand points at each guided tap this round: the move, then its target. */
   point?: true;
+  /** A guided move (by id) held before it is tapped: the glove holds it, and its card opens with its parts named. */
+  anatomy?: string;
   /** This hero (a roster id) shudders as though it sensed a super effective hit, whatever is aimed at it. */
   danger?: string;
   /** Said once the tips are done, by the heroes on the field: the round's plan, and why its guided taps are the ones (docs/the-sky.md §1). */

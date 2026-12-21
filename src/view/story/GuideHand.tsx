@@ -40,7 +40,7 @@ const AIM_Y = 0.42;
  * spreading from its fingertip on each press, found by `selector` and re-found as the console
  * changes under it. Above everything, catching nothing.
  */
-export function GuideHand({ selector, raised = false }: { /** Several: the first that finds something. */ selector: string | readonly string[]; /** Over the full-screen scenes too. */ raised?: boolean }) {
+export function GuideHand({ selector, raised = false, hold = false }: { /** Several: the first that finds something. */ selector: string | readonly string[]; /** Over the full-screen scenes too. */ raised?: boolean; /** A long press, not a tap. */ hold?: boolean }) {
   const key = typeof selector === 'string' ? selector : selector.join('|');
   const [at, setAt] = useState<{ x: number; y: number; above: boolean } | null>(null);
   useEffect(() => {
@@ -61,8 +61,8 @@ export function GuideHand({ selector, raised = false }: { /** Several: the first
   if (!at) return null;
   return createPortal(
     <>
-      <span className={`guide-hand-ring${raised ? ' is-raised' : ''}`} style={{ left: at.x, top: at.y }} aria-hidden="true" />
-      <div className={`guide-hand${raised ? ' is-raised' : ''}${at.above ? ' is-from-above' : ''}`} style={{ left: at.x - TIP_X, top: at.above ? at.y - HEIGHT : at.y }} aria-hidden="true">
+      <span className={`guide-hand-ring${raised ? ' is-raised' : ''}${hold ? ' is-hold' : ''}`} style={{ left: at.x, top: at.y }} aria-hidden="true" />
+      <div className={`guide-hand${raised ? ' is-raised' : ''}${hold ? ' is-hold' : ''}${at.above ? ' is-from-above' : ''}`} style={{ left: at.x - TIP_X, top: at.above ? at.y - HEIGHT : at.y }} aria-hidden="true">
         <svg width={HAND[0].length * PIXEL} height={HEIGHT} viewBox={`0 0 ${HAND[0].length} ${HAND.length}`} shapeRendering="crispEdges">
           {CELLS.map(({ x, y, c }) => (
             <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={COLORS[c]} />
