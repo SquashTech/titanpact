@@ -802,6 +802,11 @@ Inkmaster frame, so if the frame above changes, it changes with it. It replaces 
 six-card comic (`src/data/opening.ts`) for the campaign. **Built** (2026-12-20,
 `src/view/campaign/OpeningCutscene.tsx`): it plays whenever there is no save, before Quill, with a Skip.
 
+**Decided (2026-12-20, per user direction): the player is a Reader.** A Reader can command the Heroes
+inside the Inkmaster's story, which is why the starter pick, every recruit and every fight answer to the
+player; it pays off his "Ah. Someone is reading." Quill says it on the starter pick
+(`QUILL_STARTER_ASK`). Open: why Quill acts without a Reader.
+
 **Decided (2026-12-20, per user direction): the book ends in the Inkmaster's Library.** After one more
 dungeon (Chapter 10; the camp is Chapter 1, the eight dungeons so far Chapters 2–9), the last chapter is
 **"The End of the Book"**, and its dungeon is the Inkmaster's Library, the room the opening cutscene
