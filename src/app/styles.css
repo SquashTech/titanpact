@@ -1024,8 +1024,7 @@ textarea,
   animation: field-effect-plaque-arrive 0.45s var(--ease-spring) both;
 }
 
-/* The field docked on the move console's top edge (2026-12-20, per user direction): over the ledge,
-   out of flow, so it never moves the console and never meets a hero's status row. */
+/* The field across the arena's foot, directly above the acting heroes' band. */
 .field-effect-strip {
   position: absolute;
   top: 0;
@@ -1064,9 +1063,10 @@ textarea,
 .field-effect-strip .field-effect-pip.spent {
   background: rgba(0, 0, 0, 0.3);
 }
-/* Under the crest's band, never on it: the crest gives way by the strip's height. */
-.action-area.has-field > .field-effect-strip {
-  top: var(--console-beam-h, 0px);
+/* On the arena's bottom edge, just clear of the console that bites into it. */
+.battlefield > .field-effect-strip {
+  top: auto;
+  bottom: 6px;
 }
 @keyframes field-effect-strip-arrive {
   from {

@@ -1962,10 +1962,7 @@ export function FightScreen({
           </button>
         )}
 
-      </div>
-
-      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}${combat.activeFieldEffect ? ' has-field' : ''}`} style={consoleStyle}>
-        {/* The field, docked on the console's top edge: clear of every hero's status row. Keyed so an override replays the arrival. */}
+        {/* The field, set on the arena's bottom edge just above the acting heroes' band. Keyed so an override replays the arrival. */}
         {combat.activeFieldEffect && (
           <span
             key={combat.activeFieldEffect.fieldEffectId}
@@ -1983,6 +1980,9 @@ export function FightScreen({
             </span>
           </span>
         )}
+      </div>
+
+      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}`} style={consoleStyle}>
         <TurnClock left={clockLeft} total={clockSeconds} className="vs-fight-clock" />
         {resolving && beat && !vsHeld && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */

@@ -14,8 +14,6 @@
   gap: 0 !important;
   align-items: stretch;
 }
-/* The field strip hangs under the band; the moves give way by its height. */
-.action-area.has-field .console-crest { margin-bottom: 30px !important; }
 .console-crest .console-rule {
   display: block;
   flex: none;
