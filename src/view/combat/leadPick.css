@@ -1,10 +1,12 @@
-/* The lead pick's two spots: each holds its half of the row, so a card set on one never stretches. */
+/* The lead pick's two spots: each holds its half of the row, so a card set on one never stretches,
+   and centres on the figure's stage, where the hero will stand, not on the whole card. */
 .lead-slot {
   position: relative;
   z-index: 2;
   flex: 1 1 0;
   min-width: 0;
   display: grid;
+  grid-template-rows: var(--figure-stage-h, 104px) 1fr;
   place-items: center;
 }
 
