@@ -21,7 +21,7 @@ function side(list: { id: string; moves?: string[] }[]): SandboxSideConfig {
 }
 
 const player = buildSandboxSide(side([{ id: 'cinderKnight' }, { id: 'apprenticeWater', moves: ['quillstroke', 'nibThrust', 'inkSplash', 'howl'] }]), allCombatants, progressionTable);
-const ai = buildSandboxSide(side([{ id: 'seedsower' }, { id: 'brambleback' }]), allCombatants, progressionTable);
+const ai = buildSandboxSide(side([{ id: 'seedsower' }, { id: 'raincaller' }]), allCombatants, progressionTable);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <LocationProvider location={locations.forbiddenForest ?? null}>
