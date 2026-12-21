@@ -52254,3 +52254,72 @@ img.smithy-service-art {
   opacity: 1;
   filter: none;
 }
+
+/* A short screen gives the target picker less height: the figure shrinks before the plate is cut. */
+.action-area .target-row,
+.action-area .target-row .combatant-card {
+  min-height: 0;
+}
+.action-area .target-row .combatant-card {
+  display: flex;
+  flex-direction: column;
+}
+.action-area .target-row .combatant-stage {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 44px;
+}
+.action-area .target-row .combatant-portrait {
+  width: auto;
+  height: 100%;
+  max-height: 96px;
+  aspect-ratio: 1;
+}
+.action-area .target-row .combatant-plate,
+.action-area .target-row .eff-badge-row {
+  flex: none;
+}
+
+/* The foe's Mana is on the field above; the picker keeps HP, where the hit is drawn. */
+.action-area .target-row .resource + .resource {
+  display: none;
+}
+
+/* The matchup is a flag on the card's corner, clear of the damage figure. */
+.action-area .target-row .eff-chip {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 4;
+  padding: 2px 8px;
+  border: 2px solid #233041;
+  border-radius: 8px;
+  background: #3e9b55;
+  box-shadow: 0 2px 0 #233041;
+  color: #fff;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: none;
+}
+.action-area .target-row .eff-chip.eff-quad-super {
+  background: #f0a64a;
+  color: #233041;
+}
+.action-area .target-row .eff-chip.eff-resist {
+  background: #7d8794;
+}
+.action-area .target-row .eff-chip.eff-quad-resist {
+  background: #4f5764;
+}
+.action-area .target-row-spread-label {
+  padding: 7px;
+}
+
+/* A spread with nothing to forecast gives the empty row to the figure. */
+.action-area .target-row-spread .eff-badge-row:empty {
+  display: none;
+}

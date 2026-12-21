@@ -50,15 +50,33 @@ export function EssenceTab({ state, onChange }: { state: CampaignState; onChange
   return (
     <div className="cmp-tab-page cmp-essence-page" style={{ '--ess-color': getTypeColor(element) } as CSSProperties}>
       <h2 className="cmp-title">Essence</h2>
-      <div className="cmp-ess-rail">
+      <div className="cmp-ess-panel" role="tabpanel">
+        {entry ? (
+          <EssenceCarousel
+            key={element}
+            state={state}
+            entries={heroes}
+            index={Math.min(index, heroes.length - 1)}
+            onIndex={setIndex}
+            onChange={onChange}
+          />
+        ) : (
+          <p className="cmp-line">No {element} hero takes this essence yet.</p>
+        )}
+      </div>
+      {/* Folder tabs under the panel: the lit one is joined to it, so the rest read as other pages. */}
+      <div className="cmp-ess-rail" role="tablist">
         {elements.map((t) => (
           <button
             key={t}
+            role="tab"
+            aria-selected={t === element}
             className={`cmp-ess-crystal${t === element ? ' is-on' : ''}`}
             data-element={t}
             style={{ '--chip-color': getTypeColor(t) } as CSSProperties}
-            aria-label={`${state.essence[t] ?? 0} ${t} essence`}
+            aria-label={`${t} heroes, ${state.essence[t] ?? 0} essence`}
             onClick={() => {
+              if (t !== element) playSfx('card.flip');
               setElement(t);
               setIndex(0);
             }}
@@ -68,18 +86,6 @@ export function EssenceTab({ state, onChange }: { state: CampaignState; onChange
           </button>
         ))}
       </div>
-      {entry ? (
-        <EssenceCarousel
-          key={element}
-          state={state}
-          entries={heroes}
-          index={Math.min(index, heroes.length - 1)}
-          onIndex={setIndex}
-          onChange={onChange}
-        />
-      ) : (
-        <p className="cmp-line">No {element} hero takes this essence yet.</p>
-      )}
     </div>
   );
 }

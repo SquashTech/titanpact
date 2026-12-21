@@ -1522,6 +1522,7 @@
 .cmp-card-portrait {
   width: 82%;
   margin-top: 12%;
+  image-rendering: pixelated;
 }
 
 .cmp-card-level {
@@ -2813,39 +2814,73 @@
 .cmp-essence-page {
   position: relative;
   min-height: 100%;
+  gap: 0;
+  padding-bottom: 10px;
+}
+.cmp-essence-page > .cmp-title {
+  margin-bottom: 10px;
+}
+.cmp-ess-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 10px 10px;
+  border: 3px solid #233041;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ess-color) 18%, #fffdf6);
+  transition: background-color 200ms ease;
 }
 .cmp-ess-rail {
+  position: relative;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
+  margin-top: -3px;
+  padding: 0 6px;
 }
 .cmp-ess-crystal {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 52px;
-  padding: 0;
+  display: flex;
+  flex: 0 1 52px;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  height: 58px;
+  padding: 6px 0 0;
   border: 3px solid #233041;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--chip-color) 22%, #fffaf0);
+  border-radius: 0 0 14px 14px;
+  background: color-mix(in srgb, var(--chip-color) 30%, #e9e3d4);
   box-shadow: 0 3px 0 #233041;
   font: inherit;
+  color: #233041;
+  transform: translateY(-6px);
+  transition: transform 140ms ease;
 }
 .cmp-ess-crystal img {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   image-rendering: pixelated;
+  opacity: 0.75;
 }
 .cmp-ess-crystal.is-on {
-  background: color-mix(in srgb, var(--chip-color) 60%, #fff);
-  transform: translateY(-3px);
-  box-shadow: 0 6px 0 #233041, 0 0 14px color-mix(in srgb, var(--chip-color) 70%, transparent);
+  height: 64px;
+  border-top-color: transparent;
+  background: color-mix(in srgb, var(--chip-color) 18%, #fffdf6);
+  transform: none;
 }
 .cmp-ess-crystal.is-on img {
+  opacity: 1;
   animation: cmp-ess-bob 1.6s ease-in-out infinite alternate;
+}
+.cmp-ess-crystal:not(.is-on):active {
+  transform: translateY(-3px);
 }
 @keyframes cmp-ess-bob {
   to {
@@ -2853,27 +2888,21 @@
   }
 }
 .cmp-ess-count {
-  position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  min-width: 26px;
-  padding: 0 5px;
-  border: 2px solid #233041;
-  border-radius: 999px;
-  background: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   line-height: 16px;
 }
+.cmp-ess-crystal:not(.is-on) .cmp-ess-count {
+  opacity: 0.7;
+}
 .cmp-ess-stage {
   position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   width: 100%;
-  margin-top: 12px;
 }
 .cmp-ess-hero {
   display: flex;
@@ -3028,6 +3057,7 @@
 }
 .cmp-ess-tubes {
   position: relative;
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
@@ -3063,8 +3093,10 @@
 }
 .cmp-ess-glass {
   position: relative;
+  flex: 1;
   width: 30px;
-  height: var(--tube-h);
+  min-height: var(--tube-h);
+  max-height: 280px;
   border: 3px solid #233041;
   border-radius: 15px 15px 12px 12px;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
