@@ -30,8 +30,14 @@ export const QUILL_INTERLUDE: Record<string, { name: string; intro: string; agai
   },
   quillsRematch: {
     name: "Quill's Rematch",
-    intro: "It's made me stand here again, and it picked my team this time: every one of them chosen against yours.",
+    intro: "It's made me stand here again, and it picked the rest of my team this time: every one chosen against yours.",
     again: 'It knew your weaknesses before you did. Come back once you know them better.',
     won: "It's letting you through. None of them wanted this fight either. Ask them along.",
+  },
+  quillsLastChallenge: {
+    name: "Quill's Last Challenge",
+    intro: "The last team it will ever give me, and it took its time: every one evolved, every one armed. The {place} is behind us.",
+    again: "It wrote them to win. You'll have to be better than the writing.",
+    won: "That was everything it had to give me. Next time it won't need a team. It'll just need me.",
   },
 };

@@ -39,4 +39,5 @@ export const sketchbookNotes: readonly SketchbookNote[] = [
   { id: 'rematch',      name: 'Quill Bested Again', goal: "Win Quill's rematch",                   when: { kind: 'interlude', id: 'quillsRematch' }, reward: { kind: 'paint', count: 20 } },
   { id: 'tenHires',     name: 'Guild',            goal: 'Hire ten heroes',                         when: { kind: 'hires', at: 10 },    reward: { kind: 'paint', count: 20 } },
   { id: 'level50',      name: 'Legend',           goal: 'Raise a hero to level 50',                when: { kind: 'level', at: 50 },    reward: { kind: 'paint', count: 30 } },
+  { id: 'lastChallenge', name: 'Quill Bested at Last', goal: "Win Quill's last challenge",            when: { kind: 'interlude', id: 'quillsLastChallenge' }, reward: { kind: 'box', count: 2 } },
 ];

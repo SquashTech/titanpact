@@ -15,6 +15,7 @@ import {
   interludeEncounter,
   interludeOpen,
   interludeTeam,
+  unpickedStarters,
   interludeWon,
   winInterlude,
   type Interlude,
@@ -925,8 +926,11 @@ function ChallengeCard({ state, interlude, onChallenge }: { state: CampaignState
       </div>
       <div className="cmp-challenge-faces">
         <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-challenge-face" />
-        {interlude.team === 'starters' &&
-          interludeTeam(state, content, interlude).map((id) => <HeroPortrait key={id} heroId={id} className="cmp-challenge-face" />)}
+        {interludeTeam(state, content, interlude)
+          .slice(0, unpickedStarters(state).length)
+          .map((id) => (
+            <HeroPortrait key={id} heroId={id} className="cmp-challenge-face" />
+          ))}
       </div>
       {open ? (
         <button className={`cmp-rank cmp-challenge-go${won ? ' is-cleared' : ''}`} disabled={won} onClick={onChallenge}>

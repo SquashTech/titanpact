@@ -25,7 +25,7 @@ import { spawnTierFor } from './difficulty';
 import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type Encounter } from './enemyGen';
 import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices, QUILL_HERO_ID } from '../data/apprentice';
-import { addSigil, bossSigil, type Sigil } from './campaignForms';
+import { addSigil, bossSigil, formsFor, wearForm, type Sigil } from './campaignForms';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
 import { dressElite } from './eliteAffixes';
@@ -457,7 +457,8 @@ export function dungeonBefore(state: CampaignState, dungeonId: string): string |
 
 export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
   const place = state.order.indexOf(dungeonId);
-  if (INTERLUDES.some((interlude) => interlude.place === place && !interludeWon(state, interlude))) return false;
+  const walked = (state.cleared[dungeonId] ?? 0) > 0;
+  if (!walked && INTERLUDES.some((interlude) => interlude.place === place && !interludeWon(state, interlude))) return false;
   const before = dungeonBefore(state, dungeonId);
   return before === null || (state.cleared[before] ?? 0) >= 1;
 }
@@ -848,17 +849,17 @@ export interface Interlude {
   level: number;
   /** The chapter whose slate Quill's kit is drawn from. */
   act: number;
-  /** Beside Quill: the two starters passed over, or a counter to each of the party's elements. */
-  team: 'starters' | 'counters';
+  /** How many stand beside Quill: the starters the player doesn't hold first, then counters to the party. */
+  size: number;
+  /** Every one of them in a form and holding a late item of its element, Quill too. */
+  finest?: boolean;
 }
 
 export const INTERLUDES: readonly Interlude[] = [
-  { id: 'quillsChallenge', place: 3, opensOnRank: 1, level: 14, act: 3, team: 'starters' },
-  { id: 'quillsRematch', place: 4, opensOnRank: 2, level: 30, act: 4, team: 'counters' },
+  { id: 'quillsChallenge', place: 3, opensOnRank: 1, level: 14, act: 3, size: 2 },
+  { id: 'quillsRematch', place: 4, opensOnRank: 2, level: 30, act: 4, size: 5 },
+  { id: 'quillsLastChallenge', place: 8, opensOnRank: 2, level: 60, act: 5, size: 5, finest: true },
 ];
-
-/** Five beside Quill at the rematch: a full side of six. */
-export const REMATCH_TEAM_SIZE = 5;
 
 export function interludeOpen(state: CampaignState, interlude: Interlude): boolean {
   const before = state.order[interlude.place - 1];
@@ -897,7 +898,8 @@ export function counterTeam(state: CampaignState, content: CampaignContent, size
 }
 
 export function interludeTeam(state: CampaignState, content: CampaignContent, interlude: Interlude): string[] {
-  return interlude.team === 'starters' ? unpickedStarters(state) : counterTeam(state, content, REMATCH_TEAM_SIZE);
+  const starters = unpickedStarters(state).slice(0, interlude.size);
+  return [...starters, ...counterTeam(state, content, interlude.size - starters.length)];
 }
 
 export function interludeEncounter(state: CampaignState, content: CampaignContent, interlude: Interlude): FloorEncounter {
@@ -907,10 +909,20 @@ export function interludeEncounter(state: CampaignState, content: CampaignConten
   const quill = buildRivalEntry(APPRENTICE_ROSTER_ID, build.heroId, build.moveIds, apprentices, state.seed + 21, { level: interlude.level, mastery: 0 });
   const random = seeded(state.seed + 23);
   const team = interludeTeam(state, content, interlude).map((id) => campaignHero(content, id, id, interlude.level, random));
-  const roster = quill ? [quill, ...team] : team;
+  const written = quill ? [quill, ...team] : team;
+  const roster = interlude.finest ? written.map((e) => finest(e, (quill && e === quill ? apprentices : content.heroes)[e.heroId].types[0], random)) : written;
   const leads = roster.map((e) => e.rosterId);
   const ai: Encounter = { run: { ...createRunState(), roster }, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
   return { player, ai, boss: true };
+}
+
+/** Quill's best: a hero in one of its forms, holding a late item of its element. */
+function finest(entry: RosterEntry, element: TypeId, random: () => number): RosterEntry {
+  const pick = <T>(list: readonly T[]): T | undefined => list[Math.floor(random() * list.length)];
+  const form = pick(formsFor(entry.heroId));
+  const item = pick(ITEM_CATALOG.filter((i) => i.tier === 'late' && i.requiresType === element));
+  const dressed = form ? wearForm(entry, form) : entry;
+  return item ? { ...dressed, equipment: [item.id] } : dressed;
 }
 
 /** An interlude won: boss XP, Quill's team on the board at the level it fought at, the dungeon it guarded open. A loss costs nothing. */

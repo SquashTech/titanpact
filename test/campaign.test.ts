@@ -41,7 +41,6 @@ import {
   awardXp,
   createCampaign,
   INTERLUDES,
-  REMATCH_TEAM_SIZE,
   campaignHero,
   interludeEncounter,
   interludeOpen,
@@ -83,7 +82,7 @@ import { APPRENTICE_ROSTER_ID } from '../src/data/apprentice';
 import { doodles } from '../src/data/doodles';
 import { resolveTypeMult } from '../src/engine/damage/typeMult';
 
-const [CHALLENGE, REMATCH] = INTERLUDES;
+const [CHALLENGE, REMATCH, LAST] = INTERLUDES;
 const content = { heroes, moves, progression: progressionTable };
 const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
 
@@ -355,7 +354,7 @@ test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank
     const guardian = enemies[location.guardianFinalEnemyId!];
     for (const kit of Object.values(dungeon.bossKits)) for (const move of kit!) assert.ok(moves[move], `${id}: ${move}`);
     const kitAt = (rank: number) => {
-      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: ['quillsChallenge', 'quillsRematch'] }, content, dungeon, rank);
+      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: INTERLUDES.map((x) => x.id) }, content, dungeon, rank);
       const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: dungeon.floors.length - 1 } }, content, dungeon, location, enemies);
       return boss.ai.run.roster.find((e) => e.heroId === guardian.id)!.unlockedMoveIds;
     };
@@ -386,21 +385,22 @@ test('campaign: Quill\'s challenge fields Quill in the starter\'s counter and th
   }
 });
 
-test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields five counters to the party, none held or met', () => {
+test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields the starters passed over, then counters to the party, none held or met', () => {
   for (const starter of STARTER_IDS) {
     const base = createCampaign(content, starter, 6);
     const last = base.order[REMATCH.place - 1];
     const roster = [base.roster[0], ...['kappa', 'crimson'].map((id) => campaignHero(content, id, id, 30, () => 0.5))];
-    let state = { ...base, roster, party: roster.map((e) => e.rosterId), interludes: ['quillsChallenge'], cleared: Object.fromEntries(base.order.map((id) => [id, 1])) };
+    let state = { ...base, roster, party: roster.map((e) => e.rosterId), interludes: ['quillsChallenge'], cleared: Object.fromEntries(base.order.slice(0, REMATCH.place).map((id) => [id, 1])) };
     assert.ok(!interludeOpen(state, REMATCH));
     state = { ...state, cleared: { ...state.cleared, [last]: REMATCH.opensOnRank } };
     assert.ok(interludeOpen(state, REMATCH));
     const fight = interludeEncounter(state, content, REMATCH);
     assert.deepStrictEqual(interludeEncounter(state, content, REMATCH).ai.run.roster.map((e) => e.heroId), fight.ai.run.roster.map((e) => e.heroId), 'a retry meets the same team');
     const team = fight.ai.run.roster.slice(1);
-    assert.strictEqual(team.length, REMATCH_TEAM_SIZE);
+    assert.strictEqual(team.length, REMATCH.size);
+    assert.deepStrictEqual(team.slice(0, 2).map((e) => e.heroId).sort(), STARTER_IDS.filter((id) => id !== starter).sort(), 'the starters passed over still stand with him');
     const counters = new Set(roster.map((e) => counterTypeOf(heroes[e.heroId].types[0])));
-    for (const e of team) {
+    for (const e of team.slice(2)) {
       assert.ok(counters.has(heroes[e.heroId].types[0]), `${starter}: ${e.heroId} counters the party`);
       assert.ok(!(e.heroId in state.met) && !STARTER_IDS.includes(e.heroId) && !roster.some((r) => r.heroId === e.heroId));
       assert.strictEqual(levelOf(e), REMATCH.level);
@@ -695,4 +695,37 @@ test('campaign: Quill the hero is in no roguelike pool and no PvP mode', () => {
   assert.ok(!(QUILL_HERO_ID in heroes));
   assert.ok(!(QUILL_HERO_ID in progressionTable.moveTiers));
   assert.ok(PVP_BANNED_HERO_IDS.includes(QUILL_HERO_ID));
+});
+
+test('campaign: Quill\'s last challenge guards Chapter 10, opens on the Vault\'s Rank II, and fields his best: evolved, armed, starters first', () => {
+  assert.strictEqual(LAST.place, 8, 'Chapter 10');
+  for (const starter of STARTER_IDS) {
+    const base = createCampaign(content, starter, 9);
+    const hired = STARTER_IDS.find((id) => id !== starter)!;
+    const roster = [base.roster[0], ...[hired, 'kappa', 'crimson'].filter((id) => id !== starter).slice(0, 2).map((id) => campaignHero(content, id, id, 54, () => 0.5))];
+    const walked = Object.fromEntries(base.order.slice(0, LAST.place).map((id) => [id, 1]));
+    let state = { ...base, roster, party: roster.map((e) => e.rosterId), interludes: ['quillsChallenge', 'quillsRematch'], cleared: walked };
+    const tenth = state.order[LAST.place];
+    assert.ok(!interludeOpen(state, LAST) && !dungeonOpen(state, tenth));
+    state = { ...state, cleared: { ...walked, [state.order[LAST.place - 1]]: LAST.opensOnRank } };
+    assert.ok(interludeOpen(state, LAST) && !dungeonOpen(state, tenth), 'Chapter 10 waits on it');
+    const fight = interludeEncounter(state, content, LAST);
+    const [quill, ...team] = fight.ai.run.roster;
+    assert.strictEqual(team.length, LAST.size);
+    const passedOver = STARTER_IDS.filter((id) => id !== starter && !roster.some((e) => e.heroId === id));
+    assert.deepStrictEqual(team.slice(0, passedOver.length).map((e) => e.heroId).sort(), [...passedOver].sort(), 'a starter hired is no longer his');
+    for (const e of team) {
+      assert.ok(e.formId && e.formId.startsWith(e.heroId), `${e.heroId} is evolved`);
+      assert.strictEqual(levelOf(e), LAST.level);
+    }
+    for (const e of [quill, ...team]) assert.strictEqual(e.equipment.length, 1, `${e.heroId} holds an item`);
+    const won = winInterlude(state, content, LAST, fight);
+    assert.ok(dungeonOpen(won.state, tenth));
+  }
+});
+
+test('campaign: a chapter already walked stays open when a challenge is added in front of it', () => {
+  const base = createCampaign(content, 'sprig', 9);
+  const state = { ...base, interludes: ['quillsChallenge', 'quillsRematch'], cleared: Object.fromEntries(base.order.slice(0, LAST.place + 1).map((id) => [id, 1])) };
+  assert.ok(dungeonOpen(state, state.order[LAST.place]));
 });

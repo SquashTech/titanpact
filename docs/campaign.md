@@ -1297,11 +1297,37 @@ same party meets the same team.
 **Open:**
 - ~~**The dungeons past it.**~~ The Necropolis, the Holy Sanctum and Runepeak (all 2026-12-20, below) fill 31–52.
 - **The rematch's reward**, past the five on the board.
-- **The ending at 50**, and whether a third interlude stands in front of it.
+- **The ending at 50**, and whether a third interlude stands in front of it. ~~Third interlude~~: built, before Chapter 10 (below).
 - **Its own scene.** It fights on the fourth dungeon's ground with the boss music; an arena or a
   cinematic of its own is later work.
 - **Copy.** Quill's lines are a first draft, written to the fellow prisoner of §12: made to stand in the
   way, never a willing servant.
+
+### Quill's last challenge
+
+**Decided (2026-12-20, per user direction): a third mandatory challenge, before Chapter 10.** Two fights
+of his own, both in the first half, was too few for a rival. **The starters the player passed over stay
+on his team** in the rematch and here, as they stood with him at the first challenge.
+
+**Built (same day), every figure a first pass:**
+
+- **Where it stands.** In front of Chapter 10 (place 8, the Blighted Shrine), opening on the Vault's
+  **Rank II**. A save that has already walked Chapter 10 keeps it open (`dungeonOpen` skips the gate
+  for a chapter already cleared).
+- **His team** (every interlude, `interludeTeam`): a size, filled first with the starters the player
+  doesn't hold, then counters to the party (`counterTeam`). The challenge is the two starters, as
+  before; the rematch is the starters and three counters. A starter hired off the Recruit Board is
+  no longer his, and a counter takes its seat.
+- **The fight.** Quill at 62 beside five at **60**, five levels over the Vault's Rank II boss, where
+  the rematch stood four over its gate. **Every one is evolved and armed** (`finest`): each wears one of
+  its two forms and holds a late-tier item of its element, Quill too. Meant as the hardest fight before
+  the Library.
+- **A win** opens Chapter 10, puts the five on the Recruit Board at 60 and fills a Sketchbook note
+  (*Quill Bested at Last*, two boxes). A loss costs nothing.
+- **His lines** set up the ending: "That was everything it had to give me. Next time it won't need a
+  team. It'll just need me."
+
+**Not measured.** Level 60 and the late items are the dials if it's a wall rather than a test.
 
 ### The Necropolis, the fifth dungeon
 
