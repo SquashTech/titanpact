@@ -17,38 +17,43 @@ function VisitorArt({ id, className }: { id: string; className: string }) {
   return id === 'quill' ? <img className={className} src={quill} alt="" draggable={false} /> : <HeroPortrait heroId={id} className={className} />;
 }
 
-// The fire's flames, in camp.png's own pixels: a column x 57–62, rows y 83–90, four frames.
-const FLAME_X = 57;
-const FLAME_Y = 83;
+// The fire, in camp.png's own pixels: logs and stones on the path below the tent, flames over them in four frames.
+const FIRE_X = 84;
+const FIRE_BASE = 256;
 const FLAME_FRAMES = [
-  ['..r...', '..ro..', '.roor.', '.royr.', 'royyor', 'roywyr', 'rywwyr', 'ryyyyr'],
-  ['...r..', '.ro...', '.ror..', 'roror.', 'royyr.', 'roywor', 'rywwyr', 'ryyyyr'],
-  ['...r..', '..ror.', '..ror.', '.royr.', '.royor', 'roywyr', 'rywwyr', 'ryyyyr'],
-  ['......', '......', '..r...', '.ror.r', 'roryor', 'royyyr', 'rywwyr', 'ryyyyr'],
+  ['......r.....', '.....ro.....', '.....ro..r..', '....roor.r..', '....royor...', '...royyor...', '..rroyyoor..', '..royywyor..', '.royywwyor..', '.royywwyyor.', 'roywwwwwyyor', 'royywwwwyyor', '.ryyyyyyyyr.'],
+  ['.....r......', '....or......', '..r.oor.....', '..r.ryo.....', '...royor..r.', '...royyor.r.', '..rooyyorr..', '..roywyyor..', '.royywwyor..', '.royywwyyor.', 'roywwwwwyyor', 'royywwwwyyor', '.ryyyyyyyyr.'],
+  ['.......r....', '......or....', '..r...ro....', '..r..royr...', '...rroyor...', '...royyor...', '..royyyoor..', '..royywyor..', '.rooywwyyor.', '.royywwyyor.', 'roywwwwwyyor', 'royywwwwyyor', '.ryyyyyyyyr.'],
+  ['............', '......r.....', '.....ror....', '.r...ror....', '.r..royor...', '..rroyyor...', '..royyyyor..', '..royywyor..', '.royywwyor..', '.royywwyyor.', 'roywwwwwyyor', 'royywwwwyyor', '.ryyyyyyyyr.'],
 ];
-const FLAME_COLOURS: Record<string, string> = { r: '#ff4e58', o: '#ff9a2e', y: '#fbf936', w: '#fffbe0' };
+const LOGS = ['.s..LL..LL..s.', 'ssLLLLLLLLLLss', 'sdLLLLLLLLLLds', '.sdddLLLLddds.'];
+const FIRE_COLOURS: Record<string, string> = { r: '#ff4e58', o: '#ff9a2e', y: '#fbf936', w: '#fffbe0', L: '#9a6a3c', d: '#5e3a22', s: '#8f88a0' };
+
+function pixels(rows: readonly string[], x0: number, y0: number) {
+  return rows.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}:${y}`} x={x0 + x} y={y0 + y} width="1" height="1" fill={FIRE_COLOURS[c]} />)));
+}
 
 function CampFire() {
   return (
-    <svg className="cmp-fire" viewBox="0 0 120 124" aria-hidden="true">
+    <svg className="cmp-fire" viewBox="0 0 200 400" aria-hidden="true">
       <defs>
         <radialGradient id="cmp-fire-glow">
           <stop offset="0" stopColor="#ffd36b" stopOpacity="0.85" />
           <stop offset="1" stopColor="#ff9a2e" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse className="cmp-fire-glow" cx="60" cy="89" rx="16" ry="9" fill="url(#cmp-fire-glow)" />
-      <rect x="57" y="85" width="6" height="6" fill="#93c04c" shapeRendering="crispEdges" />
+      <ellipse className="cmp-fire-glow" cx={FIRE_X} cy={FIRE_BASE - 3} rx="26" ry="13" fill="url(#cmp-fire-glow)" />
+      <g shapeRendering="crispEdges">{pixels(LOGS, FIRE_X - 7, FIRE_BASE - 3)}</g>
       {FLAME_FRAMES.map((rows, f) => (
         <g key={f} className="cmp-fire-frame" style={{ animationDelay: `${-f * 0.15}s` }} shapeRendering="crispEdges">
-          {rows.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}:${y}`} x={FLAME_X + x} y={FLAME_Y + y} width="1" height="1" fill={FLAME_COLOURS[c]} />)))}
+          {pixels(rows, FIRE_X - 6, FIRE_BASE - 13)}
         </g>
       ))}
-      {[58, 61, 59, 60].map((x, i) => (
-        <rect key={`s${i}`} className="cmp-fire-spark" x={x} y="84" width="1" height="1" fill="#ffd36b" style={{ animationDelay: `${i * 0.45}s` }} shapeRendering="crispEdges" />
+      {[-2, 2, -1, 1].map((dx, i) => (
+        <rect key={`s${i}`} className="cmp-fire-spark" x={FIRE_X + dx} y={FIRE_BASE - 13} width="1" height="1" fill="#ffd36b" style={{ animationDelay: `${i * 0.45}s` }} shapeRendering="crispEdges" />
       ))}
       {[0, 1, 2].map((i) => (
-        <rect key={`k${i}`} className="cmp-fire-smoke" x="59" y="81" width="2" height="2" fill="#d8d4cc" style={{ animationDelay: `${i * 1.1}s` }} shapeRendering="crispEdges" />
+        <rect key={`k${i}`} className="cmp-fire-smoke" x={FIRE_X - 1} y={FIRE_BASE - 16} width="3" height="3" fill="#d8d4cc" style={{ animationDelay: `${i * 1.1}s` }} shapeRendering="crispEdges" />
       ))}
     </svg>
   );
@@ -98,12 +103,12 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
   return (
     <div className="cmp-camp-view">
       <div className="cmp-camp-stage">
-        <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent and a campfire in a meadow" draggable={false} />
+        <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent on a hilltop and a campfire on the path below it" draggable={false} />
         <CampFire />
         {starter && (
           <button
             className="cmp-camp-figure is-starter"
-            style={{ '--at-x': 47, '--at-y': 94 } as CSSProperties}
+            style={{ '--at-x': 52, '--at-y': 262 } as CSSProperties}
             aria-label={starter.heroId}
             onClick={() => {
               playSfx('ui.tap');
@@ -119,7 +124,7 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
           <button
             key={camp.visits}
             className={`cmp-camp-figure is-visitor${camp.gift ? ' is-arriving' : ''}`}
-            style={{ '--at-x': 73, '--at-y': 94 } as CSSProperties}
+            style={{ '--at-x': 120, '--at-y': 262 } as CSSProperties}
             aria-label={visitor.name}
             onClick={() => {
               if (camp.gift) return setArrived(true);

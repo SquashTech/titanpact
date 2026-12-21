@@ -604,7 +604,7 @@
   height: 100%;
   justify-content: center;
   padding: 0;
-  background: linear-gradient(rgb(181, 254, 247) 50%, rgb(147, 192, 76) 50%);
+  background: linear-gradient(#7ffafb 50%, #74bd57 50%);
 }
 
 .cmp-camp-scene {
@@ -3463,7 +3463,7 @@
   }
 }
 
-/* --- The living camp (2026-12-20, per user direction): the painting at 2x, its fire burning, the starter
+/* --- The living camp (2026-12-20, per user direction): the painting at the sprites' 2x, its fire burning, the starter
    and one visitor standing in it, and the gift raised the moment the party is home. --- */
 .cmp-camp-view {
   position: absolute;
@@ -3474,9 +3474,9 @@
 .cmp-camp-stage {
   position: absolute;
   left: 50%;
-  top: calc(60cqh - 150cqw);
-  width: 200cqw;
-  aspect-ratio: 120 / 124;
+  bottom: 0;
+  width: max(400px, 100cqw);
+  aspect-ratio: 200 / 400;
   transform: translateX(-50%);
 }
 .cmp-camp-stage .cmp-camp-scene {
@@ -3508,7 +3508,7 @@
 .cmp-fire-glow {
   mix-blend-mode: screen;
   animation: cmp-fire-glow 1.3s ease-in-out infinite alternate;
-  transform-origin: 60px 89px;
+  transform-origin: 84px 253px;
 }
 @keyframes cmp-fire-glow {
   from {
@@ -3537,7 +3537,7 @@
   }
   100% {
     opacity: 0;
-    transform: translate(3px, -12px);
+    transform: translate(3px, -20px);
   }
 }
 @keyframes cmp-fire-spark-left {
@@ -3550,7 +3550,7 @@
   }
   100% {
     opacity: 0;
-    transform: translate(-3px, -11px);
+    transform: translate(-3px, -18px);
   }
 }
 .cmp-fire-smoke {
@@ -3564,14 +3564,14 @@
   }
   100% {
     opacity: 0;
-    transform: translate(2px, -16px);
+    transform: translate(3px, -28px);
   }
 }
 .cmp-camp-figure {
   position: absolute;
-  left: calc(var(--at-x) / 120 * 100%);
-  top: calc(var(--at-y) / 124 * 100%);
-  width: 24cqw;
+  left: calc(var(--at-x) / 200 * 100%);
+  top: calc(var(--at-y) / 400 * 100%);
+  width: 24%;
   padding: 0;
   border: 0;
   background: none;
