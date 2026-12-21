@@ -129,13 +129,14 @@
   opacity: 0.45;
 }
 .cmp-tab.is-on {
+  z-index: 1;
   flex: 1.5;
 }
 .cmp-tab.is-on::before {
   content: '';
   position: absolute;
-  left: 4px;
-  right: 4px;
+  left: -2px;
+  right: -2px;
   top: -18px;
   bottom: 0;
   border: 3px solid #233041;
@@ -704,7 +705,7 @@
 
 .cmp-camp-foot {
   position: absolute;
-  bottom: 18px;
+  bottom: 40px;
   left: 14px;
   right: 14px;
   display: flex;
