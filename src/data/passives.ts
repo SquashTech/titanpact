@@ -1081,16 +1081,71 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 20 },
     },
   },
-  kindling: {
-    id: 'kindling',
-    name: 'Kindling',
-    description: 'Against a Burning foe, it and its partner gain ATK ▲ and INT ▲.',
-    // Light it once, then every hit builds the whole front line. Both columns, so the knight's Explosive turn keeps it live.
+  // The starters' one shared rule, each in its element (docs/campaign.md §13).
+  lastEmber: {
+    id: 'lastEmber',
+    name: 'Last Ember',
+    description: 'Once a fight, when this hero falls under 50% HP, it gains Fire Force 20.',
     reactive: {
-      hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventTargetHasStatus: 'Burn' },
-      effect: { kind: 'statDelta', target: 'self', stat: ['attack', 'intelligence'], stages: 1 },
-      alsoEffect: { kind: 'statDelta', target: 'ally', stat: ['attack', 'intelligence'], stages: 1 },
+      oncePerFight: true,
+      hook: 'HpChanged',
+      condition: { relativeTo: 'self', crossesHpBelow: 0.5 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'FireForce', magnitude: 20 },
+    },
+  },
+  lastWave: {
+    id: 'lastWave',
+    name: 'Last Wave',
+    description: 'Once a fight, when this hero falls under 50% HP, it gains Water Force 20.',
+    reactive: {
+      oncePerFight: true,
+      hook: 'HpChanged',
+      condition: { relativeTo: 'self', crossesHpBelow: 0.5 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'WaterForce', magnitude: 20 },
+    },
+  },
+  lastBloom: {
+    id: 'lastBloom',
+    name: 'Last Bloom',
+    description: 'Once a fight, when this hero falls under 50% HP, it gains Nature Force 20.',
+    reactive: {
+      oncePerFight: true,
+      hook: 'HpChanged',
+      condition: { relativeTo: 'self', crossesHpBelow: 0.5 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'NatureForce', magnitude: 20 },
+    },
+  },
+  lastEmberPlus: {
+    id: 'lastEmberPlus',
+    name: 'Last Ember+',
+    description: 'Once a fight, when this hero falls under 50% HP, it gains Fire Force 40.',
+    reactive: {
+      oncePerFight: true,
+      hook: 'HpChanged',
+      condition: { relativeTo: 'self', crossesHpBelow: 0.5 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'FireForce', magnitude: 40 },
+    },
+  },
+  lastWavePlus: {
+    id: 'lastWavePlus',
+    name: 'Last Wave+',
+    description: 'Once a fight, when this hero falls under 50% HP, it gains Water Force 40.',
+    reactive: {
+      oncePerFight: true,
+      hook: 'HpChanged',
+      condition: { relativeTo: 'self', crossesHpBelow: 0.5 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'WaterForce', magnitude: 40 },
+    },
+  },
+  lastBloomPlus: {
+    id: 'lastBloomPlus',
+    name: 'Last Bloom+',
+    description: 'Once a fight, when this hero falls under 50% HP, it gains Nature Force 40.',
+    reactive: {
+      oncePerFight: true,
+      hook: 'HpChanged',
+      condition: { relativeTo: 'self', crossesHpBelow: 0.5 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'NatureForce', magnitude: 40 },
     },
   },
   stoke: {
@@ -1134,17 +1189,6 @@ const innatePassives: Record<string, PassiveDefinition> = {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },
       effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Burn' },
-    },
-  },
-  drag: {
-    id: 'drag',
-    name: 'Drag',
-    description: 'Target loses SPD ▼ and this hero gains SPD ▲.',
-    reactive: {
-      hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Water' } },
-      effect: { kind: 'statDelta', target: 'triggerTarget', stat: 'speed', stages: -1 },
-      alsoEffect: { kind: 'statDelta', target: 'self', stat: 'speed', stages: 1 },
     },
   },
   ink: {
@@ -1709,16 +1753,6 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
     },
   },
-  takingRoot: {
-    id: 'takingRoot',
-    name: 'Taking Root',
-    description: 'When this hero grants Renew, it gains INT ▲.',
-    reactive: {
-      hook: 'StatusApplied',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Renew' } },
-      effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
-    },
-  },
   anvilCloud: {
     id: 'anvilCloud',
     name: 'Anvil Cloud',
@@ -1981,17 +2015,6 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
     },
   },
   // --- Fire ---
-  forgeheart: {
-    id: 'forgeheart',
-    name: 'Kindling+',
-    description: 'Against a Burning foe, it and its partner gain ATK ▲▲ and INT ▲▲.',
-    reactive: {
-      hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventTargetHasStatus: 'Burn' },
-      effect: { kind: 'statDelta', target: 'self', stat: ['attack', 'intelligence'], stages: 2 },
-      alsoEffect: { kind: 'statDelta', target: 'ally', stat: ['attack', 'intelligence'], stages: 2 },
-    },
-  },
   wildfire: {
     id: 'wildfire',
     name: 'Stoke+',
@@ -2014,17 +2037,6 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   },
 
   // --- Water ---
-  ripCurrent: {
-    id: 'ripCurrent',
-    name: 'Drag+',
-    description: 'Target loses SPD ▼▼ and this hero gains SPD ▲▲.',
-    reactive: {
-      hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source' },
-      effect: { kind: 'statDelta', target: 'triggerTarget', stat: 'speed', stages: -2 },
-      alsoEffect: { kind: 'statDelta', target: 'self', stat: 'speed', stages: 2 },
-    },
-  },
   exoskeleton: {
     id: 'exoskeleton',
     name: 'Carapace+',
@@ -2669,16 +2681,6 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
     reactive: {
       hook: 'StatusTicked',
       condition: { relativeTo: 'self', eventFieldEquals: { statusId: 'Renew', kind: 'heal' } },
-      effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 2 },
-    },
-  },
-  takingRootPlus: {
-    id: 'takingRootPlus',
-    name: 'Taking Root+',
-    description: 'When this hero grants Renew, it gains INT ▲▲.',
-    reactive: {
-      hook: 'StatusApplied',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Renew' } },
       effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 2 },
     },
   },

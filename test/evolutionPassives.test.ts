@@ -103,8 +103,8 @@ test('evolution passives: Ready Stance answers every enemy that steps onto the f
 
 // --- Water, second pass (docs/hero-audit.md) ---
 
-test('evolution passives: Scald and Mire hear Drag — a passive-made Speed drop costs the foe Defense and Poisons it', () => {
-  let base = withPassive(threeVThree(720), 'a2', 'drag');
+test('evolution passives: Scald and Mire hear Rime Needle — a passive-made Speed drop costs the foe Defense and Poisons it', () => {
+  let base = withPassive(threeVThree(720), 'a2', 'rimeNeedle');
   base = withPassive(withPassive(base, 'a2', 'scald'), 'a2', 'mire');
   const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'splash', declaredTarget: 'b1' } as Action], config);
   assert.strictEqual(state.combatants.b1.statStages?.speed, -1);
@@ -116,7 +116,7 @@ test('evolution passives: Scald and Mire hear Drag — a passive-made Speed drop
 test('evolution passives: the same card without hearsPassives ignores a passive-made Speed drop', () => {
   const deaf = { ...passives.scald, id: 'deafScald', reactive: { ...passives.scald.reactive!, hearsPassives: undefined } };
   const deafConfig = { ...config, passives: { ...passives, deafScald: deaf } };
-  const base = withPassive(withPassive(threeVThree(721), 'a2', 'drag'), 'a2', 'deafScald');
+  const base = withPassive(withPassive(threeVThree(721), 'a2', 'rimeNeedle'), 'a2', 'deafScald');
   const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'splash', declaredTarget: 'b1' } as Action], deafConfig);
   assert.strictEqual(state.combatants.b1.statStages?.speed, -1);
   assert.strictEqual(state.combatants.b1.statStages?.defense, undefined);

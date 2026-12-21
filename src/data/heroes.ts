@@ -73,8 +73,8 @@ export const heroes: Record<string, HeroDefinition> = {
     growthGrades: { hp: 'S', attack: 'A', defense: 'A', intelligence: 'F', wisdom: 'B', speed: 'B', manaPool: 'B' },
     schedule: { offerLevels: [6, 10, 11, 18, 24], midLevel: 11, lateLevel: 21, signatureLevel: 19 },
     signatureMoveId: 'hammerbrand',
-    passiveIds: ['kindling'],
-    masteredPassiveIds: ['forgeheart'],
+    passiveIds: ['lastEmber'],
+    masteredPassiveIds: ['lastEmberPlus'],
   },
   crimson: {
     id: 'crimson',
@@ -131,8 +131,8 @@ export const heroes: Record<string, HeroDefinition> = {
     growthGrades: { hp: 'A', attack: 'C', defense: 'B', intelligence: 'B', wisdom: 'C', speed: 'A', manaPool: 'B' },
     schedule: { offerLevels: [5, 8, 11, 17, 21], midLevel: 10, lateLevel: 19, signatureLevel: 14 },
     signatureMoveId: 'lizardRush',
-    passiveIds: ['drag'],
-    masteredPassiveIds: ['ripCurrent'],
+    passiveIds: ['lastWave'],
+    masteredPassiveIds: ['lastWavePlus'],
   },
   pincer: {
     id: 'pincer',
@@ -1069,8 +1069,8 @@ export const heroes: Record<string, HeroDefinition> = {
     schedule: { offerLevels: [4, 7, 10, 16, 20], midLevel: 9, lateLevel: 18, signatureLevel: 18 },
     unlock: 'starfall',
     signatureMoveId: 'tailbloom',
-    passiveIds: ['takingRoot'],
-    masteredPassiveIds: ['takingRootPlus'],
+    passiveIds: ['lastBloom'],
+    masteredPassiveIds: ['lastBloomPlus'],
   },
   // The thunderhead giant: Storm's bulky caster, and every blow it soaks charges the storm it hurls back.
   nimbus: {

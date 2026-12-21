@@ -166,7 +166,7 @@ a new leaf gecko, is Nature's. The three also differ by role: fighter, support, 
 
 | Hero | Line | Kit | Innate | Mastered | Signature (level) |
 |---|---|---|---|---|---|
-| Sprig | 200 / 25 / 50 / 90 / 65 / 60 / 60 | Seed Shot, Regrowth | Taking Root: when it grants Renew, it gains INT ▲ | ▲▲ | Tailbloom (18): magical 60 on both foes, ×1.5 while it holds Renew |
+| Sprig | 200 / 25 / 50 / 90 / 65 / 60 / 60 | Seed Shot, Regrowth | Last Bloom: once a fight, under 50% HP, Nature Force 20 | Force 40 | Tailbloom (18): magical 60 on both foes, ×1.5 while it holds Renew |
 
 Its kit is Nature's loop in two turns: Regrowth grants Renew, and Seed Shot hits twice as hard while the
 user holds it. Forms: **Blossom** (Nature) and **Sunleaf** (Nature/Light); its third path is Thornback.
@@ -184,6 +184,13 @@ raise it measures 10.0 rounds and 88% a try (`scripts/sim/campaign.ts`, 300 walk
 in its pool, so Kindle moves to 6 and Heavy Blow to 9. Singe was its one Fire attack on a 50 pool, about
 two a fight; Sear is a cheap second hit that builds Kindling. With the neutral guide, Cinder's Forest
 boss went 61 → 71% a try (`scripts/sim/campaign.ts`, 300 walks). It also joins Fire's enemy slate.
+
+**The three share one innate rule** (2026-12-20, per user direction), the way Pokémon's starters share
+Blaze, Torrent and Overgrow, so the pick is about element and personality and none is a trap: **once a
+fight, falling under 50% HP gives the starter 20 Force of its element** — Last Ember (Fire), Last Wave
+(Water), Last Bloom (Nature); mastered, the same at 40. Kindling, Drag and Taking Root and their mastered
+cards are deleted. Open: Sprig has no Nature attack but Seed Shot until Corrode at 27 (Tailbloom at 42), so
+its Force has little to land on early.
 
 How the rest of the roster joins is §16.
 

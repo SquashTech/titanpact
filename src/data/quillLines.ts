@@ -15,9 +15,9 @@ export const QUILL_ELEMENTS = "Every hero has an element. Hit one with what it's
 
 /** Quill's word on each starter, once it is picked. */
 export const QUILL_ON_STARTER: Record<string, string> = {
-  cinderKnight: 'Cinder hits the hardest of the three, and sets foes burning.',
-  tidecaller: 'Riptide shields the team. Slower to win, harder to beat.',
-  sprig: "Sprig mends itself, and its seeds hit twice as hard while it's mending.",
+  cinderKnight: 'Cinder is the sturdiest of the three. It hits hard and sets foes burning.',
+  tidecaller: 'Riptide is the quickest of the three. It strikes first and shields its partner.',
+  sprig: 'Sprig keeps the whole team mended, and its magic is the strongest of the three.',
 };
 
 /** Quill at each interlude (docs/campaign.md §17); {place} is the dungeon it guards. */

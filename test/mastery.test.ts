@@ -306,13 +306,13 @@ test('mastered innate: the tenth pip REPLACES the innate in the fight build — 
   const entry = createRosterEntry('c', hero.id, hero.moveIds);
   assert.ok(!isInnateMastered({ ...entry, copies: COPIES_FOR_MASTERY - 1 }));
   const born = entryPassiveCounts({ ...entry, copies: COPIES_FOR_MASTERY - 1 }, equipment, {}, innatePassiveIdsFor(hero, { copies: COPIES_FOR_MASTERY - 1 }));
-  assert.strictEqual(born.kindling, 1);
-  assert.strictEqual(born.forgeheart, undefined);
+  assert.strictEqual(born.lastEmber, 1);
+  assert.strictEqual(born.lastEmberPlus, undefined);
   const mastered = entryPassiveCounts({ ...entry, copies: COPIES_FOR_MASTERY }, equipment, {}, innatePassiveIdsFor(hero, { copies: COPIES_FOR_MASTERY }));
-  assert.strictEqual(mastered.forgeheart, 1);
-  assert.strictEqual(mastered.kindling, undefined, 'the born card is gone, not stacked under');
-  assert.strictEqual(currentInnateOf(hero, { copies: COPIES_FOR_MASTERY })?.id, 'forgeheart');
-  assert.strictEqual(currentInnateOf(hero, undefined)?.id, 'kindling', 'a definition read without an entry is the born card');
+  assert.strictEqual(mastered.lastEmberPlus, 1);
+  assert.strictEqual(mastered.lastEmber, undefined, 'the born card is gone, not stacked under');
+  assert.strictEqual(currentInnateOf(hero, { copies: COPIES_FOR_MASTERY })?.id, 'lastEmberPlus');
+  assert.strictEqual(currentInnateOf(hero, undefined)?.id, 'lastEmber', 'a definition read without an entry is the born card');
   // A two-card upgrade arrives whole; Scallywag's keeps Broadside's firing card.
   assert.deepStrictEqual([...innatePassiveIdsFor(heroes.scallywag, { copies: COPIES_FOR_MASTERY })!], ['grandBroadside']);
   // A definition with none (a spawn) keeps its Mark at ten.
