@@ -2107,6 +2107,7 @@ export function FightScreen({
           </div>
         )}
         {!resolving &&
+          winner === null &&
           openReplacementSlots.length === 0 &&
           friendWait === null &&
           playerActiveAlive.length > 0 &&

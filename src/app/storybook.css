@@ -1454,3 +1454,19 @@ button * { text-shadow: none !important; }
   box-shadow: 0 3px 0 #2b2340;
   pointer-events: none;
 }
+
+/* A move or item opened to read is the card alone on the dimmed screen: no dialog around it. */
+:is(.detail-panel.move-detail-panel, .log-panel.move-popup-panel:has(> .move-detail-card, > .item-detail-card)) {
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+:is(.move-detail-panel, .move-popup-panel) > :is(.detail-close-hint, .move-popup-hint) {
+  margin-top: 10px;
+  padding: 0;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}

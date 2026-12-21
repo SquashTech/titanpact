@@ -1064,8 +1064,9 @@ textarea,
 .field-effect-strip .field-effect-pip.spent {
   background: rgba(0, 0, 0, 0.3);
 }
-.action-area.has-field {
-  padding-top: 28px;
+/* Under the crest's band, never on it: the crest gives way by the strip's height. */
+.action-area.has-field > .field-effect-strip {
+  top: var(--console-beam-h, 0px);
 }
 @keyframes field-effect-strip-arrive {
   from {
