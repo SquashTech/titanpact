@@ -66,3 +66,18 @@ export const apprentices: Record<string, HeroDefinition> = Object.fromEntries(
 export function isApprenticeId(heroId: string): boolean {
   return heroId in apprentices;
 }
+
+/** Quill as a hero, written into the margin at the true ending (docs/campaign.md §13): the book's own Ink, never fielded in PvP. */
+export const QUILL_HERO_ID = 'quill';
+
+/** His moves by level, off the Ink slate; never the Hands' own (Inkwork, Underline, Strike Through, Blotter). */
+export const QUILL_POOL: readonly string[] = ['runicBlast', 'squiggle', 'smudge', 'wardingSigil', 'transfix', 'forgottenCurse', 'erode', 'weightOfAges', 'oblivion', 'raiseTheStandard', 'abide'];
+
+export const quillHero: HeroDefinition = {
+  ...apprentices[apprenticeId('Fire')],
+  id: QUILL_HERO_ID,
+  types: ['Ink'],
+};
+
+/** Heroes no PvP mode may field. */
+export const PVP_BANNED_HERO_IDS: readonly string[] = [QUILL_HERO_ID];

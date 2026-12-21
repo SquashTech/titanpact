@@ -104,7 +104,7 @@ import sunmaneGuardianArt from '../../../art/heroes/guardians/sunmane.png';
 import { unsealedIdFor } from '../../data/enemies';
 import { titanspawn } from '../../data/titanspawn';
 import { doodleLineOf, doodles } from '../../data/doodles';
-import { apprentices } from '../../data/apprentice';
+import { apprentices, QUILL_HERO_ID } from '../../data/apprentice';
 
 /** Portraits keyed by hero id (heroes.ts order). A missing entry renders text-only. */
 export const heroArt: Partial<Record<string, string>> = {
@@ -267,7 +267,7 @@ const spriteFiles = import.meta.glob<string>('../../../art/heroes/**/*.png', {
 // The Titanspawn, one sprite each at art/heroes/titanspawn/<id>.png (64px for a Late, drawn at 2x like a Guardian).
 for (const id of Object.keys(titanspawn)) heroArt[id] = spriteFiles[`../../../art/heroes/titanspawn/${id}.png`];
 // Quill, the Rival and the guide: one sprite in every chapter's element.
-for (const id of Object.keys(apprentices)) heroArt[id] = spriteFiles[`../../../art/heroes/apprentice/quill.png`];
+for (const id of [...Object.keys(apprentices), QUILL_HERO_ID]) heroArt[id] = spriteFiles[`../../../art/heroes/apprentice/quill.png`];
 // The role Doodles, one sprite a line at art/heroes/doodles/<line id>.png, worn by every tier.
 for (const id of Object.keys(doodles)) heroArt[id] = spriteFiles[`../../../art/heroes/doodles/${doodleLineOf(id)!.id}.png`];
 

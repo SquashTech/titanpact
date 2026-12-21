@@ -2,10 +2,9 @@
 
 import { CHAMPION_IDS } from '../data/enemies';
 import { equipment } from '../data/equipment';
-import { allCombatants, rosterHeroes } from '../data/content';
+import { allCombatants, rosterHeroes, campaignProgression } from '../data/content';
 import { locations } from '../data/locations';
 import { moves } from '../data/moves';
-import { progressionTable } from '../data/progression';
 import { relics } from '../data/relics';
 import { passives } from '../data/passives';
 import { TYPES } from '../data/typechart';
@@ -16,7 +15,7 @@ import { decodeCampaign, encodeCampaign } from '../run/campaignSave';
 
 const KEY = 'twofold.campaign';
 
-const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
+const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: campaignProgression, combatants: allCombatants });
 const dungeonIds = new Set(Object.keys(dungeons));
 
 export function loadCampaign(): CampaignState | null {

@@ -22,7 +22,7 @@ function seeded(seed: number): () => number {
 }
 
 test('packs: every hero a pack can deal carries a role, and every role holds enough for a pack', () => {
-  for (const id of Object.keys(rosterHeroes)) assert.ok(heroRoles[id], `${id} has no role`);
+  for (const id of Object.keys(heroes)) assert.ok(heroRoles[id], `${id} has no role`);
   for (const id of Object.keys(heroRoles)) assert.ok(rosterHeroes[id], `${id} is not a hero`);
   for (const role of HERO_ROLES) assert.ok(Object.values(heroRoles).filter((r) => r === role).length >= PACK_COPIES * 3, `${role} is thin`);
 });

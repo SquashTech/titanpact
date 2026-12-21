@@ -1,9 +1,8 @@
 import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
-import { rosterHeroes, allCombatants } from '../../data/content';
+import { rosterHeroes, allCombatants, campaignProgression } from '../../data/content';
 import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
 import { locations } from '../../data/locations';
-import { progressionTable } from '../../data/progression';
 import type { Dungeon } from '../../data/dungeons';
 import type { CombatState } from '../../engine/state';
 import { levelOf } from '../../run/growth';
@@ -42,6 +41,7 @@ import {
   setParty,
   startExpedition,
   winFloor,
+  TRUE_ENDING_RANK,
   type CampaignState,
   type FloorEncounter,
   type HeroGrowth,
@@ -85,10 +85,10 @@ import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
 import { OfflineStatus } from '../shared/OfflineStatus';
 import { guidedFirstFloor, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
-import { APPRENTICE_NAME, apprenticeId, apprentices } from '../../data/apprentice';
+import { APPRENTICE_NAME, apprenticeId, apprentices, QUILL_HERO_ID } from '../../data/apprentice';
 import './campaign.css';
 
-const content = { heroes: rosterHeroes, moves, progression: progressionTable };
+const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 
 /** The Essence tab stands once the account has held essence. */
 const hasEssence = (state: CampaignState) => Object.values(state.essence).some((n) => n > 0) || state.roster.some((e) => stepsHeld(e) > 0);
@@ -108,8 +108,8 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean; item: string | null; paint: number; ending?: boolean }
-  | { kind: 'ending' }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean; item: string | null; paint: number; ending?: Ending }
+  | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
   | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
@@ -314,7 +314,8 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
           onResolved={(outcome, combat: CombatState) => {
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
-              const ending = !!dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:1`];
+              const rank = state.expedition!.rank;
+              const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
               setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft, eraser: won.eraser, item: won.item, paint: won.paint, ending });
             } else {
@@ -351,12 +352,12 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         paint={view.paint}
         guideHeroId={guideEntry(state, content, 0).heroId}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
-        onContinue={() => setView(view.ending ? { kind: 'ending' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}
+        onContinue={() => setView(view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}
       />
     );
   }
   if (view.kind === 'ending') {
-    return <BookEnding credits={creditsFor(state)} onDone={() => setView({ kind: 'home', tab: 'base' })} />;
+    return <BookEnding credits={creditsFor(state)} truly={view.truly} onDone={() => setView({ kind: 'home', tab: 'base' })} />;
   }
   if (view.kind === 'shrine') {
     return coached(<Shrine state={state} onChange={setState} onBack={() => setView({ kind: 'home', tab: 'base' })} />);
@@ -594,7 +595,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
 
   const held = new Set(state.roster.map((e) => e.heroId));
   const notFound = Object.values(rosterHeroes)
-    .filter((h) => !held.has(h.id))
+    .filter((h) => !held.has(h.id) && h.id !== QUILL_HERO_ID)
     .sort((a, b) => TYPES.indexOf(a.types[0] as (typeof TYPES)[number]) - TYPES.indexOf(b.types[0] as (typeof TYPES)[number]) || Number(b.id in state.met) - Number(a.id in state.met) || a.name.localeCompare(b.name));
 
   const seat = (index: number) => {
@@ -881,6 +882,9 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
         );
   }
 }
+
+/** Which ending a Library clear owes: the first, the true one at its level 100 rank, or none. */
+type Ending = 'first' | 'true' | null;
 
 function chapterName(dungeon: { finale?: boolean }, place: number): string {
   return dungeon.finale ? 'The End of the Book' : `Chapter ${place + 2}`;

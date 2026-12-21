@@ -1,7 +1,7 @@
 import { CAMP_VISITORS, campVisitors } from '../data/campVisitors';
 import { dungeons } from '../data/dungeons';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
-import { rollBox, type CampaignState, type CampGift } from './campaign';
+import { quillGone, rollBox, type CampaignState, type CampGift } from './campaign';
 import { boxPerFoe } from './campaignShop';
 
 /** First-pass gift sizes (docs/campaign.md §8b). */
@@ -42,7 +42,7 @@ export function welcomeHome(state: CampaignState): CampaignState {
   const seed = state.seed * 41 + camp.visits * 7919 + 11;
   let visitor = newcomer;
   if (!visitor) {
-    const all = ['quill', ...living];
+    const all = quillGone(state) ? living : ['quill', ...living];
     const pool = all.length > 1 ? all.filter((id) => id !== camp.visitor) : all;
     visitor = pool[Math.floor(roll(seed) * pool.length)];
   }

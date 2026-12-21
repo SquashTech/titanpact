@@ -12,7 +12,7 @@ import { DUNGEON_ORDER, DUNGEON_SLOTS, dungeons, type Dungeon, type DungeonDefin
 import { typeChart, WHEEL_ELEMENTS } from '../data/typechart';
 import { resolveTypeMult } from '../engine/damage/typeMult';
 import { createRosterEntry, createRunState, type RosterEntry } from './state';
-import { gapScaledXp, grantXp, levelOf, xpForLevel } from './growth';
+import { gapScaledXp, grantXp, levelOf, MAX_LEVEL, xpForLevel } from './growth';
 import { MOVE_CAP, type ProgressionTable } from './progression';
 import { learnsetFor, movesLearnedBetween } from './learnset';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
@@ -24,7 +24,7 @@ import { titanspawn } from '../data/titanspawn';
 import { spawnTierFor } from './difficulty';
 import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type Encounter } from './enemyGen';
 import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
-import { APPRENTICE_ROSTER_ID, apprentices } from '../data/apprentice';
+import { APPRENTICE_ROSTER_ID, apprentices, QUILL_HERO_ID } from '../data/apprentice';
 import { addSigil, bossSigil, type Sigil } from './campaignForms';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
@@ -579,7 +579,9 @@ function lastPageEncounter(state: CampaignState, content: CampaignContent, rank:
   LIBRARY_HAND_IDS.forEach((id, i) => (encounter = appendFinalEnemy(encounter, id, libraryHands, seed + i * 3, scaling)));
   const hands = encounter.run.roster.map((e) => ({ ...e, inkLines: lines }));
   const quill = challengerFor(content.heroes[state.roster[0].heroId].types[0], rank.act);
-  const quillEntry = buildRivalEntry(APPRENTICE_ROSTER_ID, quill.heroId, quill.moveIds, apprentices, seed + 7, scaling);
+  // Once written into the margin he stands with the party, and the book has no part left for him.
+  const written = state.roster.some((e) => e.heroId === QUILL_HERO_ID);
+  const quillEntry = written ? null : buildRivalEntry(APPRENTICE_ROSTER_ID, quill.heroId, quill.moveIds, apprentices, seed + 7, scaling);
   const roster = quillEntry ? [...hands, quillEntry] : hands;
   const ids = roster.map((r) => r.rosterId);
   return { run: { ...encounter.run, roster }, squad: { activeIds: [ids[0] ?? null, ids[1] ?? null], benchIds: ids.slice(2) } };
@@ -727,11 +729,31 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const eraser = !erasersOnSale(grown) && erasersOnSale({ ...grown, cleared });
     const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : null;
     const paint = clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0;
-    const home = goHome({ ...grown, coins: banked, paint: grown.paint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
+    const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;
+    const home = goHome({ ...written, coins: banked, paint: grown.paint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
     return { state: sigil ? addSigil(home, sigil) : home, report, coins, cleared: true, sigil, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item, paint };
   }
   const next = advance(expedition, stopIndex, coins);
   return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, coins, cleared: false, sigil: null, essence, met, guideLeft: false, eraser: false, item: null, paint: 0 };
+}
+
+/** The rank of the Library whose first clear is the true ending. */
+export const TRUE_ENDING_RANK = 2;
+
+/** The book's own id: the chapter that is always last. */
+export const FINALE_DUNGEON_ID = DUNGEON_ORDER.find((id) => dungeons[id].finale)!;
+
+/** Between the ending and the true ending Quill is gone: freed from the book, so nothing of him is left (docs/campaign.md §13). */
+export function quillGone(state: CampaignState): boolean {
+  return !!state.clears[`${FINALE_DUNGEON_ID}:1`] && !state.clears[`${FINALE_DUNGEON_ID}:${TRUE_ENDING_RANK}`];
+}
+
+/** The true ending: the player writes Quill into the margin, and he joins as a hero at the cap, into the party if a seat is free. */
+function writeQuillIn(state: CampaignState, content: CampaignContent, seed: number): CampaignState {
+  if (state.roster.some((e) => e.heroId === QUILL_HERO_ID)) return state;
+  const entry = campaignHero(content, QUILL_HERO_ID, QUILL_HERO_ID, MAX_LEVEL, seeded(seed + 31));
+  const party = state.party.length < PARTY_SIZE ? [...state.party, QUILL_HERO_ID] : state.party;
+  return { ...state, roster: [...state.roster, entry], party };
 }
 
 /** A Rest heals the party and banks what was found. */

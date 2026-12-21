@@ -1,5 +1,6 @@
-// The book's ending (docs/campaign.md §13): the Hands sink back into the ink, the pen drops, Quill says
-// what being free costs him and goes, the Inkmaster is seen once, the book closes, and the credits roll.
+// The book's endings (docs/campaign.md §13): the Hands sink back into the ink, the pen drops, Quill says
+// what being free costs him and goes, the Inkmaster is seen, the book closes, and the credits roll. In the
+// true ending the player picks the pen up and writes him into the margin, and the credits are not rolled again.
 // The opening's stage and ink (OpeningCutscene.tsx), run backwards.
 import { useEffect, useRef } from 'react';
 import libraryArt from '../../../art/campaign/opening/library.png';
@@ -9,7 +10,7 @@ import leftHandArt from '../../../art/heroes/titan/eye.png';
 import rightHandArt from '../../../art/heroes/titan/righteye.png';
 import quillArt from '../../../art/heroes/apprentice/quill.png';
 import inkmasterArt from '../../../art/campaign/ending/inkmaster.png';
-import { CREDITS_CLOSE, INKMASTER_LAST_LINE, QUILL_LAST_LINES } from '../../data/bookEnding';
+import { CREDITS_CLOSE, INKMASTER_LAST_LINE, INKMASTER_TRUE_LINE, QUILL_FREED_LINES, QUILL_LAST_LINES, QUILL_TRUE_LINES, WRITE_HIM_OUT } from '../../data/bookEnding';
 import { playSfx } from '../../audio/sfx';
 
 const STAGE_W = 294;
@@ -68,7 +69,45 @@ function tapOr(ms: number, tok: Token, target: HTMLElement): Promise<void> {
   });
 }
 
-async function play(frame: HTMLElement, outer: HTMLElement, tok: Token, credits: readonly CreditLine[]) {
+/** Quill's lines, one a tap or a pause. */
+async function say(box: HTMLElement, lines: readonly string[], tok: Token, outer: HTMLElement) {
+  for (const words of lines) {
+    box.textContent = words;
+    box.style.opacity = '1';
+    await tapOr(6500, tok, outer);
+    box.style.opacity = '0';
+    await sleep(250, tok);
+  }
+}
+
+/** Letters lifting off Quill (`away`) or coming back to him. */
+function letters(parent: HTMLElement, away: boolean): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  for (let i = 0; i < 18; i++) {
+    const letter = el('div', 'end-letter', parent);
+    letter.textContent = LETTERS[i % LETTERS.length];
+    style(letter, { left: `${44 + ((i * 37) % 60)}px`, top: `${330 + ((i * 23) % 90)}px`, transitionDelay: `${(i % 6) * 0.15}s` });
+    if (!away) style(letter, { opacity: '0', transform: `translateY(-${160 + ((i * 53) % 120)}px)` });
+    out.push(letter);
+  }
+  return out;
+}
+
+/** The one choice the true ending asks: a button that waits for the tap. */
+function choose(parent: HTMLElement, label: string, tok: Token): Promise<void> {
+  const button = el('button', 'end-write', parent) as HTMLButtonElement;
+  button.textContent = label;
+  return new Promise((res, rej) => {
+    button.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      button.remove();
+      if (tok.dead) rej(DEAD);
+      else res();
+    });
+  });
+}
+
+async function play(frame: HTMLElement, outer: HTMLElement, tok: Token, credits: readonly CreditLine[], truly: boolean) {
   const black = el('div', 'opn-black', frame);
   black.style.zIndex = '9';
   black.style.opacity = '1';
@@ -102,7 +141,7 @@ async function play(frame: HTMLElement, outer: HTMLElement, tok: Token, credits:
   pen.style.transform = 'translateY(250px) rotate(-70deg)';
   await sleep(1000, tok);
   playSfx('card.slam', { gain: 0.5 });
-  pen.style.opacity = '0';
+  if (!truly) pen.style.opacity = '0';
   await sleep(900, tok);
 
   // Quill, free of the page, and what that means.
@@ -112,29 +151,41 @@ async function play(frame: HTMLElement, outer: HTMLElement, tok: Token, credits:
   quill.style.opacity = '1';
   await sleep(900, tok);
   const box = el('div', 'end-say', s1);
-  for (const words of QUILL_LAST_LINES) {
-    box.textContent = words;
-    box.style.opacity = '1';
-    await tapOr(6500, tok, outer);
-    box.style.opacity = '0';
-    await sleep(250, tok);
-  }
-  box.remove();
+  await say(box, truly ? QUILL_TRUE_LINES : QUILL_LAST_LINES, tok, outer);
   playSfx('discovery');
-  const rect = { x: 147, y: 330 };
-  for (let i = 0; i < 18; i++) {
-    const letter = el('div', 'end-letter', s1);
-    letter.textContent = LETTERS[i % LETTERS.length];
-    style(letter, { left: `${rect.x - 30 + ((i * 37) % 60)}px`, top: `${rect.y - 40 + ((i * 23) % 70)}px`, transitionDelay: `${(i % 6) * 0.15}s` });
-  }
+  const lifting = letters(s1, true);
   await sleep(60, tok);
-  for (const letter of s1.querySelectorAll<HTMLElement>('.end-letter')) {
+  for (const [i, letter] of lifting.entries()) {
     letter.style.opacity = '0';
-    letter.style.transform = `translateY(-${160 + Math.round(Math.random() * 120)}px)`;
+    letter.style.transform = `translateY(-${160 + ((i * 53) % 120)}px)`;
   }
   quill.style.transition = 'opacity 1.6s';
-  quill.style.opacity = '0';
-  await sleep(2600, tok);
+  quill.style.opacity = truly ? '0.35' : '0';
+  await sleep(truly ? 1400 : 2600, tok);
+
+  if (truly) {
+    // The pen picked up, and his name written where the book doesn't reach.
+    await choose(s1, WRITE_HIM_OUT, tok);
+    pen.style.transition = 'transform 1s ease-out';
+    pen.style.transform = 'translate(95px, 175px) rotate(-25deg)';
+    await sleep(900, tok);
+    const note = inkLine(s1, 'Quill', 'end-margin');
+    await write(note, tok, 160);
+    playSfx('discovery');
+    const coming = letters(s1, false);
+    await sleep(60, tok);
+    for (const letter of coming) {
+      letter.style.opacity = '1';
+      letter.style.transform = 'translateY(0)';
+    }
+    await sleep(1400, tok);
+    for (const letter of coming) letter.style.opacity = '0';
+    pen.style.opacity = '0';
+    quill.style.opacity = '1';
+    await sleep(1400, tok);
+    await say(box, QUILL_FREED_LINES, tok, outer);
+  }
+  box.remove();
   black.style.opacity = '1';
   await sleep(600, tok);
   s1.remove();
@@ -142,7 +193,7 @@ async function play(frame: HTMLElement, outer: HTMLElement, tok: Token, credits:
   // The Inkmaster, seen once.
   const s2 = el('div', 'opn-shot end-dark', frame);
   const face = img(inkmasterArt, 'end-face', s2);
-  const said = inkLine(s2, INKMASTER_LAST_LINE, 'end-his');
+  const said = inkLine(s2, truly ? INKMASTER_TRUE_LINE : INKMASTER_LAST_LINE, 'end-his');
   black.style.opacity = '0';
   await sleep(400, tok);
   face.style.opacity = '1';
@@ -175,6 +226,7 @@ async function play(frame: HTMLElement, outer: HTMLElement, tok: Token, credits:
   black.style.opacity = '1';
   await sleep(700, tok);
   s3.remove();
+  if (truly) return;
 
   // The credits: every chapter and who guarded it, then the close.
   const s4 = el('div', 'opn-shot end-dark', frame);
@@ -194,7 +246,7 @@ async function play(frame: HTMLElement, outer: HTMLElement, tok: Token, credits:
   await sleep(ms + 1500, tok);
 }
 
-export function BookEnding({ credits, onDone }: { credits: readonly CreditLine[]; onDone: () => void }) {
+export function BookEnding({ credits, truly = false, onDone }: { credits: readonly CreditLine[]; truly?: boolean; onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const done = useRef(onDone);
@@ -212,7 +264,7 @@ export function BookEnding({ credits, onDone }: { credits: readonly CreditLine[]
     const watch = new ResizeObserver(fit);
     watch.observe(outer);
     const tok: Token = { dead: false };
-    play(frame, outer, tok, credits).then(
+    play(frame, outer, tok, credits, truly).then(
       () => done.current(),
       (e) => {
         if (e !== DEAD) throw e;

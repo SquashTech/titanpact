@@ -847,7 +847,7 @@ Four near 60, the Battle Tower after). Its shape is open.
   the player crossed (its Guardian's type inks their attacks and sets its field), with his face shown at last.
 - **Ink stays his.** An all-Ink hallway would hit every hero at double with no answer, so the halls hold the
   old chapters' Doodles re-inked, or the eight Guardians as shelved books in the Elite Four's shape.
-- **One rank.** A book ending twice reads oddly; replays belong to the postgame.
+- ~~**One rank.**~~ Two since 2026-12-20, per user direction: the second, at level 100, is the true ending ("The Inkmaster's Library" below).
 - **The postgame is a second volume**: a Rank III in each dungeon, Quill's rematches, the Library replayable.
 - ~~**Open: Quill's ending.**~~ Decided below.
 
@@ -1502,10 +1502,33 @@ Kindler) and one boss drop. Basic, with none, was offered and passed over. **Its
 
 **Open, for the designer:**
 
-- **Quill after the ending.** He dies in the ending, but the camp still sends him to visit, and the postgame
-  (§13) lists his rematches. Either the margin keeps him (the camp is where the book doesn't reach), or the
-  camp loses him and the rematches go.
 - **The Library opens like any chapter**, once the Shrine's Rank I is cleared. A gate on every chapter's Rank II is the other reading.
 - **The credits name no author.** Add a line for yours if you want one.
+
+**Decided (2026-12-20, per user direction): Quill is gone after the ending, until the true ending.** The true
+ending is the Library at level 100, and in it **the player writes him out**. Per user direction he then comes
+back to camp **and** joins as a hero you can field, **illegal in PvP**; as **Ink** (per user direction), since
+he was made of the book.
+
+**Built (same day), every figure a first pass:**
+
+- **Gone** (`quillGone`): from the Library's first clear to its Rank II's, Quill never visits camp. His
+  interludes are behind the player by then, so nothing else needs him.
+- **The level 100 Library** is the Library's Rank II (`TRUE_ENDING_RANK`), open as soon as the credits roll:
+  every fight and the Inkmaster at 100, coins 100 / 400, essence 20 / 80. The same gauntlet, and the book
+  writes Quill back onto the bench behind the Hands.
+- **The true ending** (`BookEnding` with `truly`) plays on its first clear. The Hands sink and the pen drops,
+  but this time it stays on the floor. Quill says the book wrote him back in and the same end waits, and he
+  starts to come apart. Then the scene's one choice, **Write him into the margin**: the pen writes his name
+  beside the lamp, his letters come back, and he stays. The Inkmaster says *Ah. A reader who writes back.*
+  The book shuts and the game returns to camp; the credits don't roll a second time.
+- **The hero** (`quillHero`, `data/apprentice.ts`): Ink, his apprentice line (550, every grade B), his two
+  attacks, and an Ink pool off the slate that never takes the Hands' own moves (`QUILL_POOL`). He joins at
+  level 100, into the party if a seat is free. He sits in `rosterHeroes` and the campaign's learnsets
+  (`campaignProgression`) but in no roguelike pool, and `PVP_BANNED_HERO_IDS` names him for any PvP mode
+  (none exists yet). Once he has joined, the Library's last fight no longer fields him.
+
+**Open, for the designer:** Ink hits every element 2× and takes ½× from nothing, so in PvE he is the strongest
+attacker in the party. That is the reward for a level 100 gauntlet; whether it is too much is a playtest call.
 
 **Not measured.** The sim hasn't walked it.

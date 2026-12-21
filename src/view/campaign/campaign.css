@@ -4177,3 +4177,35 @@
   font-family: 'Segoe Script', 'Bradley Hand', cursive;
   font-size: 20px;
 }
+.end-write {
+  position: absolute;
+  left: 50%;
+  top: 120px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 10px 18px;
+  border: 2px solid #3a1838;
+  border-radius: 12px;
+  background: #f2c75c;
+  color: #3a1838;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: end-write-in 0.5s ease-out both;
+}
+@keyframes end-write-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+}
+.end-margin {
+  position: absolute;
+  left: 160px;
+  top: 330px;
+  font-size: 22px;
+  color: #fff4c2;
+  text-shadow: 0 2px 0 #3a1838;
+  transform: rotate(-6deg);
+  z-index: 4;
+}

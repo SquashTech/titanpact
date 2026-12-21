@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { moves } from '../../data/moves';
 import { passives } from '../../data/passives';
 import { equipment } from '../../data/equipment';
-import { rosterHeroes } from '../../data/content';
+import { rosterHeroes, campaignProgression } from '../../data/content';
 import { forms } from '../../data/forms';
 import { STAT_ORDER, type StatKey } from '../../engine/content';
 import { entryGradesFor, levelOf, xpProgress } from '../../run/growth';
@@ -10,7 +10,6 @@ import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { formIdFor, rosterEntryTypes, MOVE_CAP } from '../../run/progression';
 import { innatePassiveIdsFor } from '../../run/innate';
 import { candyCap, feedCandy, swapMove, type CampaignState } from '../../run/campaign';
-import { progressionTable } from '../../data/progression';
 import { playSfx } from '../../audio/sfx';
 import { campaignIcon } from './campaignIcons';
 import { HeroSheetBanner } from '../shared/HeroSheetBanner';
@@ -28,7 +27,7 @@ import { useTabSwipe } from '../shared/useTabSwipe';
 
 type SheetTab = 'moves' | 'essence' | 'traits' | 'looks';
 
-const content = { heroes: rosterHeroes, moves, progression: progressionTable };
+const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 
 /** Exp. Candy beside the XP bar while any is held: a tap is a level, up to the highest hero's. */
 function CandyButton({ state, rosterId, level, onChange }: { state: CampaignState; rosterId: string; level: number; onChange: (next: CampaignState) => void }) {

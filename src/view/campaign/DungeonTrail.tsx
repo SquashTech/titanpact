@@ -1,9 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { rosterHeroes, allCombatants } from '../../data/content';
+import { rosterHeroes, allCombatants, campaignProgression } from '../../data/content';
 import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
 import { locations } from '../../data/locations';
-import { progressionTable } from '../../data/progression';
 import { equipment } from '../../data/equipment';
 import type { Dungeon } from '../../data/dungeons';
 import { eliteAffix } from '../../run/eliteAffixes';
@@ -32,7 +31,7 @@ import { curve, mulberry, shade, useGroundColor } from '../run/MapRoad';
 import campArt from '../../../art/map-nodes/landmarks/camp.svg';
 import '../run/mapRoad.css';
 
-const content = { heroes: rosterHeroes, moves, progression: progressionTable };
+const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
 const STOP_ICON: Partial<Record<Stop['kind'], string>> = {

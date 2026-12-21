@@ -11,11 +11,11 @@ import { relics } from '../src/data/relics';
 import { passives } from '../src/data/passives';
 import { TYPES, typeChart } from '../src/data/typechart';
 import { CHAMPION_IDS, LIBRARY_HAND_IDS } from '../src/data/enemies';
-import { allCombatants, rosterHeroes } from '../src/data/content';
+import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
 import { buildContentIndex } from '../src/run/save';
 import { levelOf } from '../src/run/growth';
 import { MOVE_CAP } from '../src/run/progression';
-import { apprenticeId } from '../src/data/apprentice';
+import { apprenticeId, PVP_BANNED_HERO_IDS, QUILL_HERO_ID, QUILL_POOL } from '../src/data/apprentice';
 import { counterTypeOf } from '../src/run/rival';
 import {
   HIRE_PRICE,
@@ -73,7 +73,10 @@ import {
   partyEntries,
   type Expedition,
   type Stop,
+  quillGone,
+  TRUE_ENDING_RANK,
 } from '../src/run/campaign';
+import { welcomeHome } from '../src/run/campaignCamp';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 import { APPRENTICE_ROSTER_ID } from '../src/data/apprentice';
@@ -648,4 +651,48 @@ test("campaign: the Library's last fight is both Hands writing every chapter, wi
   assert.deepStrictEqual(boss.ai.squad.activeIds, LIBRARY_HAND_IDS.map((id) => roster.find((e) => e.heroId === id)!.rosterId));
   assert.strictEqual(roster[0].inkLines?.length, placing.order.length - 1);
   assert.strictEqual(roster[2].heroId, apprenticeId(counterTypeOf('Nature')));
+});
+
+test('campaign: between the endings Quill is gone, and the level 100 Library writes him back as an Ink hero', () => {
+  const campaign = { heroes: rosterHeroes, moves, progression: campaignProgression };
+  const placing = createCampaign(campaign, 'sprig', 5);
+  const dungeon = campaignDungeon(placing, 'inkmastersLibrary');
+  assert.deepStrictEqual(dungeon.ranks.map((r) => [r.rank, r.bossLevel]), [[1, 65], [TRUE_ENDING_RANK, 100]]);
+  const allCleared = Object.fromEntries(placing.order.filter((id) => id !== dungeon.id).map((id) => [id, 2]));
+  const ready = { ...withSecond(placing), cleared: allCleared, interludes: INTERLUDES.map((x) => x.id) };
+  const walk = (state: CampaignState, rank: number) => {
+    const at = startExpedition(state, campaign, dungeon, rank);
+    const boss = { ...at, expedition: { ...at.expedition!, floor: dungeon.floors.length - 1 } };
+    const fight = floorEncounter(boss, campaign, dungeon, locations[dungeon.locationId], enemies);
+    return { fight, won: winFloor(boss, campaign, dungeon, fight, createCombatStateFromEncounters(fight, {}), allCombatants).state };
+  };
+
+  const ended = walk(ready, 1).won;
+  assert.ok(quillGone(ended));
+  assert.ok(rankOpen(ended, dungeon, TRUE_ENDING_RANK), 'the level 100 Library opens on the first ending');
+  let camp = ended;
+  for (let i = 0; i < 12; i++) {
+    camp = welcomeHome({ ...camp, camp: { ...camp.camp, homecoming: true } });
+    assert.notStrictEqual(camp.camp.visitor, 'quill', 'he never visits camp');
+  }
+
+  const { fight, won: freed } = walk(ended, TRUE_ENDING_RANK);
+  assert.ok(fight.ai.run.roster.some((e) => e.rosterId === APPRENTICE_ROSTER_ID), 'the book writes him back in');
+  assert.ok(!quillGone(freed));
+  const quill = freed.roster.find((e) => e.heroId === QUILL_HERO_ID)!;
+  assert.ok(quill, 'he joins');
+  assert.strictEqual(levelOf(quill), 100);
+  assert.deepStrictEqual(rosterHeroes[QUILL_HERO_ID].types, ['Ink']);
+  for (const id of QUILL_POOL) assert.ok([...quill.unlockedMoveIds, ...quill.spareMoveIds].includes(id), `${id} learned`);
+  assert.strictEqual(walk(freed, TRUE_ENDING_RANK).fight.ai.run.roster.length, 2, 'and the book has no part left for him');
+
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: campaignProgression, combatants: allCombatants });
+  const read = decodeCampaign(encodeCampaign(freed), index, new Set(Object.keys(dungeons)));
+  assert.ok(read.ok && read.state.roster.some((e) => e.heroId === QUILL_HERO_ID), read.ok ? '' : read.reason);
+});
+
+test('campaign: Quill the hero is in no roguelike pool and no PvP mode', () => {
+  assert.ok(!(QUILL_HERO_ID in heroes));
+  assert.ok(!(QUILL_HERO_ID in progressionTable.moveTiers));
+  assert.ok(PVP_BANNED_HERO_IDS.includes(QUILL_HERO_ID));
 });
