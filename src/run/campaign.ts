@@ -5,6 +5,7 @@
 import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
 import type { LocationDefinition } from '../data/locations';
+import { addSketches } from './sketches';
 import { DUNGEON_ORDER, DUNGEON_SLOTS, dungeons, type Dungeon, type DungeonDefinition, type DungeonRank, type FloorKind } from '../data/dungeons';
 import { typeChart, WHEEL_ELEMENTS } from '../data/typechart';
 import { resolveTypeMult } from '../engine/damage/typeMult';
@@ -149,6 +150,10 @@ export interface CampaignState {
   candy: number;
   /** Who is at camp between expeditions (campaignCamp.ts). */
   camp: CampVisit;
+  /** Foes sketched in the Sketchbook, by line (sketches.ts). */
+  sketched: string[];
+  /** Sketchbook pages and notes already paid (sketchbook.ts). */
+  claimed: string[];
 }
 
 export type CampGift =
@@ -222,7 +227,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, sigils: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [] };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -254,7 +259,7 @@ export function tutorialEncounter(state: CampaignState, content: CampaignContent
 /** The opening fight won: its XP, and coins for the first hire. A loss costs nothing and is played again. */
 export function winTutorial(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; coins: number } {
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
-  const { state: grown, report } = awardXp(state, content, levels, false, state.seed + 11);
+  const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, false, state.seed + 11);
   return { state: { ...grown, coins: grown.coins + TUTORIAL_COINS, tutorial: false }, report, coins: TUTORIAL_COINS };
 }
 
@@ -606,7 +611,13 @@ function addCounts(held: Record<string, number>, more: Record<string, number>): 
   return out;
 }
 
+/** Every foe of a fight won, to be sketched. */
+function foeIds(fight: FloorEncounter): string[] {
+  return fight.ai.run.roster.map((e) => e.heroId);
+}
+
 export function winFloor(state: CampaignState, content: CampaignContent, dungeon: Dungeon, fight: FloorEncounter, combat: CombatState, heroes: HeroLookup): FloorWon {
+  state = addSketches(state, foeIds(fight));
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
   const wounded = recordWounds({ ...createRunState(), roster: state.roster }, combat, 'A', heroes).roster;
@@ -794,7 +805,7 @@ export function interludeEncounter(state: CampaignState, content: CampaignConten
 /** An interlude won: boss XP, Quill's team on the board at the level it fought at, the dungeon it guarded open. A loss costs nothing. */
 export function winInterlude(state: CampaignState, content: CampaignContent, interlude: Interlude, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; met: string[] } {
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
-  const { state: grown, report } = awardXp(state, content, levels, true, state.seed + 29);
+  const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, true, state.seed + 29);
   const held = new Set(state.roster.map((e) => e.heroId));
   const met = fight.ai.run.roster.map((e) => e.heroId).filter((id) => id in content.heroes && !held.has(id));
   const board = { ...grown.met, ...Object.fromEntries(met.map((id) => [id, interlude.level])) };

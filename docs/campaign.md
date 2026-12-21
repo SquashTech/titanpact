@@ -473,6 +473,32 @@ defeat included. Paint Drops come from Quill (about one return in four once all 
 there) and from each rank's first boss clear. The sheet's item and candy sit at the name row's right end,
 so the moves start under the banner.
 
+### 8c. The Sketchbook (DECIDED and BUILT, 2026-12-20, per user direction)
+
+**The fifth tab is the Sketchbook**, after the Shop, so the Camp is the centre of five (Clash Royale's
+Battle). It is a Pokédex and an achievements list in one. Hades' Fated List is the reference: goals met
+anywhere, paid where the player goes to collect them. It answers §8b's open question of where Paint Drops come
+from besides Quill and first clears.
+
+- **A page per chapter**, in the campaign's order. Every Doodle line the chapter's encounters field is a
+  sketch on it, with its Guardian last and larger. A foe is sketched the moment a fight against it is won, at
+  any tier (`src/run/sketches.ts`). A Doodle met in more than one chapter sits on the first page that holds it,
+  so Scribble lands on page one. A sketch not yet drawn is a faint silhouette with *?* under it. A chapter
+  without Doodles, the Library, has no page.
+- **A full page pays 15 Paint Drops** (`PAGE_PAINT`, the first clear's figure).
+- **Notes** pay for goals met anywhere: hires, a full party, an Evolution, both forms, levels 20, 30 and 50,
+  items on the whole party, a Palette worn, a Rank II clear, Quill's two fights, and 10 and 30 sketches. The
+  table is data (`src/data/sketchbookNotes.ts`); its goals read the save as it stands, so nothing else records
+  them. Rewards are Paint Drops, Exp. Candy or an Essence Box, which opens on the spot.
+- **Nothing is paid until it is claimed here, once.** A red dot on the tab says something waits, and the page
+  arrows wear one when a full page lies that way (CLAUDE.md "Count decisions, not screens": a tab the player
+  has to remember is expensive, so it calls them). The tab stands once anything is sketched.
+- An old save starts with every cleared chapter's Guardian sketched.
+
+**Flagged first-pass values, the designer's to set:** every reward in the notes table and `PAGE_PAINT`.
+Open: whether a lesson teaches the tab, and more notes (a win with only one element, a Doodle sketched on
+every page, the camp's residents).
+
 ## 9. Evolution and mastery
 
 **Decided (2026-12-15):** **an Evolution is two equally cool forms**, Monster Sanctuary-style,

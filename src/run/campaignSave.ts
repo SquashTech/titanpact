@@ -3,6 +3,7 @@
 import { EMPTY_CAMP, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
+import { locations } from '../data/locations';
 import { looks } from '../data/looks';
 import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
@@ -73,9 +74,16 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     paint: value.paint === undefined ? 0 : isInt(value.paint, 0) ? (value.paint as number) : reject('paint is not a count'),
     candy: value.candy === undefined ? 0 : isInt(value.candy, 0) ? (value.candy as number) : reject('candy is not a count'),
     camp: decodeCamp(value.camp),
+    // Absent on a file written before the Sketchbook: every cleared chapter's Guardian sketched, nothing paid.
+    sketched: value.sketched === undefined ? clearedGuardians(cleared) : isStringArray(value.sketched) ? [...value.sketched] : reject('sketched is not a list'),
+    claimed: value.claimed === undefined ? [] : isStringArray(value.claimed) ? [...value.claimed] : reject('claimed is not a list'),
   };
   // Absent on a file written before the rotating shelf: its first shelf is rolled now.
   return value.shop === undefined ? restock(state) : state;
+}
+
+function clearedGuardians(cleared: Record<string, number>): string[] {
+  return Object.keys(cleared).flatMap((id) => locations[dungeons[id].locationId]?.guardianFinalEnemyId ?? []);
 }
 
 function decodeCamp(value: unknown): CampVisit {

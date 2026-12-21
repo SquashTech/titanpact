@@ -1,0 +1,202 @@
+/* --- The Sketchbook: a paper page a chapter, then the notes --- */
+
+.cmp-sk-book {
+  position: relative;
+  width: 100%;
+  padding: 10px 10px 12px;
+  border: 3px solid #233041;
+  border-radius: 6px 14px 14px 6px;
+  background: #fbf6e6;
+  box-shadow: inset 6px 0 0 #e6dcc0, 0 4px 0 #233041;
+}
+
+.cmp-sk-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cmp-sk-place {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #233041;
+}
+.cmp-sk-place .cmp-chapter {
+  font-size: 11px;
+  color: #7a6d52;
+}
+.cmp-sk-turn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: #f2c14e;
+  box-shadow: 0 3px 0 #233041;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  color: #233041;
+}
+.cmp-sk-turn:disabled {
+  visibility: hidden;
+}
+.cmp-sk-turn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-sk-turn.has-pip::after,
+.cmp-tab.has-pip::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #233041;
+  border-radius: 50%;
+  background: #ff5a5f;
+}
+.cmp-tab.has-pip::after {
+  top: 6px;
+  right: calc(50% - 26px);
+}
+
+.cmp-sk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px 4px;
+  margin-top: 10px;
+}
+.cmp-sk-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.cmp-sk-sprite {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+.cmp-sk-cell.is-unseen .cmp-sk-sprite {
+  filter: brightness(0) opacity(0.16);
+}
+.cmp-sk-cell.is-guardian {
+  grid-column: 1 / -1;
+}
+.cmp-sk-cell.is-guardian .cmp-sk-sprite {
+  width: 96px;
+  height: 96px;
+}
+.cmp-sk-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #4b4436;
+  text-align: center;
+}
+.cmp-sk-cell.is-unseen .cmp-sk-name {
+  color: #b5aa90;
+}
+
+.cmp-sk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 2px dashed #d8ccaa;
+}
+
+.cmp-sk-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  min-width: 52px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #233041;
+}
+.cmp-sk-reward img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.cmp-sk-claim {
+  flex: none;
+  padding: 7px 14px;
+  border: 3px solid #233041;
+  border-radius: 10px;
+  background: #5cc06e;
+  box-shadow: 0 3px 0 #233041;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  -webkit-text-stroke: 3px #233041;
+  paint-order: stroke fill;
+}
+.cmp-sk-claim:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-sk-done {
+  flex: none;
+  width: 30px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #3f8f3f;
+  text-align: center;
+}
+.cmp-sk-count {
+  flex: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: #7a6d52;
+}
+
+.cmp-sk-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.cmp-sk-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: #fbf6e6;
+}
+.cmp-sk-note.is-ready {
+  background: #fff1b8;
+  box-shadow: 0 0 0 3px #f2c14e;
+}
+.cmp-sk-note.is-done {
+  opacity: 0.55;
+}
+.cmp-sk-note-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cmp-sk-note-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #233041;
+}
+.cmp-sk-note-goal {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5d5442;
+}

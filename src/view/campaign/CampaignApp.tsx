@@ -68,6 +68,7 @@ import { HeldMark, ItemCard, ItemSlot } from './ItemSlot';
 import { EssenceTab } from './EssenceTab';
 import { useWearLooks } from '../shared/looks';
 import { ShopTab } from './ShopTab';
+import { SketchbookTab, sketchbookOpen, sketchbookWaiting } from './SketchbookTab';
 import { shopOpen } from '../../run/campaignShop';
 import { DungeonTrail } from './DungeonTrail';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
@@ -92,12 +93,13 @@ const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 /** The Essence tab stands once the account has held essence. */
 const hasEssence = (state: CampaignState) => Object.values(state.essence).some((n) => n > 0) || state.roster.some((e) => stepsHeld(e) > 0);
 
-type Tab = 'shop' | 'party' | 'essence' | 'base';
+type Tab = 'shop' | 'party' | 'essence' | 'base' | 'sketchbook';
 const TABS: readonly { id: Tab; label: string; icon: CampaignIconId }[] = [
   { id: 'party', label: 'Party', icon: 'tabParty' },
   { id: 'essence', label: 'Essence', icon: 'tabEssence' },
   { id: 'base', label: 'Camp', icon: 'tabCamp' },
   { id: 'shop', label: 'Shop', icon: 'tabShop' },
+  { id: 'sketchbook', label: 'Sketchbook', icon: 'tabSketchbook' },
 ];
 
 type View =
@@ -495,14 +497,15 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             }}
           />
         )}
+        {tab === 'sketchbook' && <SketchbookTab state={state} onChange={setState} />}
         {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onVenture={() => setView({ kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
-        {TABS.filter((t) => (t.id !== 'essence' || hasEssence(state)) && (t.id !== 'shop' || shopOpen(state) || Object.keys(state.met).length > 0)).map((t) => (
+        {TABS.filter((t) => (t.id !== 'essence' || hasEssence(state)) && (t.id !== 'shop' || shopOpen(state) || Object.keys(state.met).length > 0) && (t.id !== 'sketchbook' || sketchbookOpen(state))).map((t) => (
           <button
             key={t.id}
             data-tab={t.id}
-            className={`cmp-tab${t.id === tab ? ' is-on' : ''}`}
+            className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.id === 'sketchbook' && t.id !== tab && sketchbookWaiting(state) ? ' has-pip' : ''}`}
             aria-label={t.label}
             onClick={() => {
               if (t.id === tab) return;
