@@ -752,8 +752,10 @@ kept (a fifth pair, Storm ⇄ Earth, was weighed and put off until after the ros
 
 > **Sigils and the Shrine are CUT** (2026-12-21, per user direction: "the extra currency here is
 > kinda pointless"). **An essence breakpoint opens a form** (same day, per user direction): the first
-> after 4 steps poured into the hero (either form), the second after 9 (`FORM_STEPS`, FIRST-PASS: where
-> levels 16 and 30 opened them, since a level opens 0.3 of a step). The pour that crosses one raises
+> after 9 steps poured into the hero (either form), the second after 16 (`FORM_STEPS`, FIRST-PASS; 4 and 9
+> read as too early, per user direction: the first form belongs to the midgame). A level opens 0.3 of a
+> step, so the first needs level 30, between the Savanna's Rank II and the Necropolis, and 270 essence;
+> the second level 54, around the Vault's and the Shrine's Rank II, and 760 in all. The pour that crosses one raises
 > *X can evolve!* there and then: pick a form and Evolve, or Later. The breakpoint steps are diamonds
 > among the step pips. **An eraser takes the forms back** (same day, per user direction): it rubs out
 > every step, so the hero returns to its first look and opens a form again by pouring. A form waits on the hero sheet's **Forms** page, which also switches between

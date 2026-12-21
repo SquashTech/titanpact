@@ -5,8 +5,8 @@ import type { RosterEntry } from './state';
 import type { CampaignState } from './campaign';
 import { forms, type FormDefinition } from '../data/forms';
 
-/** Essence steps poured that open the first form, then the second: first-pass, where levels 16 and 30 open them. */
-export const FORM_STEPS: readonly number[] = [4, 9];
+/** Essence steps poured that open the first form, then the second: first-pass, opened by levels 30 and 54 (mid-campaign, then its last chapters). */
+export const FORM_STEPS: readonly number[] = [9, 16];
 
 const stepsPoured = (entry: RosterEntry) => Object.values(entry.essenceSteps ?? {}).reduce((sum, n) => sum + (n ?? 0), 0);
 
