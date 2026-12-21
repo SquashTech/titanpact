@@ -399,6 +399,29 @@ const songTable = {
     },
   },
 
+  /** The Inkmaster's library, under the campaign's opening: a music box over one held low note. */
+  opening: {
+    bpm: 56,
+    lead: 'triangle',
+    gain: 0.7,
+    fadeIn: 2,
+    chords: ['Cm', 'Ab', 'Fm', 'G', 'Cm', 'Ab', 'Fm', 'Bdim'],
+    melody: [
+      'G5 - - - Eb5 - - - C5 - - - D5 - Eb5 -',
+      'C5 - - - - - - - . . . . . . . .',
+      'F5 - - - Ab5 - - - G5 - F5 - Eb5 - - -',
+      'D5 - - - - - - - B4 - - - . . . .',
+      'G5 - - - C6 - - - B5 - - - G5 - - -',
+      'Ab5 - - - - - Eb5 - C5 - - - . . . .',
+      'F5 - - - Eb5 - D5 - C5 - - - B4 - - -',
+      'D5 - - - F5 - - - Ab5 - - - G5 - - -',
+    ],
+    arp: '0 . 1 . 2 . 1 . 0 . 1 . 2 . 1 .',
+    arpOctave: 5,
+    bass: 'R - - - - - - - - - - - - - - -',
+    bassOctave: 1,
+  },
+
   /** The act's Guardian. */
   boss: {
     bpm: 138,

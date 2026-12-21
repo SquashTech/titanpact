@@ -5,7 +5,6 @@
 // (everything else, quietly), and the next act's Location choice (its places, in case the quiet
 // pass has not reached them yet).
 
-import { ACT_ONE_LOCATION_ID } from '../../data/locations';
 import { locationBackdropUrls } from './locationBackdrops';
 import { heroArt, heroPoses } from './heroArt';
 import { allMapNodeArtUrls } from '../run/mapNodeArt';
@@ -57,11 +56,6 @@ export function prefetchImages(urls: readonly string[], concurrency = 3): void {
 /** Every painting a Location owns: arrival, map, arena, hall. */
 export function locationArtUrls(locationIds: readonly string[]): string[] {
   return locationIds.flatMap((id) => locationBackdropUrls(id));
-}
-
-/** What the first minute of a new run shows: Wild's Edge. */
-export function launchArtUrls(): string[] {
-  return locationArtUrls([ACT_ONE_LOCATION_ID]);
 }
 
 /** Everything else worth having before it is asked for. */

@@ -190,22 +190,26 @@ for (const [t, d, run] of sils) run(card(silRow, t, d).stage);
 // 4 · Icons.
 const iconRow = $('icons');
 const home = $('home');
+const star = (e: HTMLElement, x: string, y: string, w: string) => h('div', { position: 'absolute', left: x, top: y, width: w, height: w, background: '#ffd27a', transform: 'rotate(45deg)' }, '', e);
 const icons: [string, string, (e: HTMLElement) => void][] = [
-  ['A · Quill', 'The guide, big, on a storybook sky. A face the player meets in the first minute.', (e) => {
+  ['A · Sky (as before)', 'The storybook sky and a strip of grass.', (e) => {
     e.style.background = 'linear-gradient(#8fd8f2, #d9f2c9 70%, #8fcf6a 70%)';
-    im(quillArt, 'sil', { position: 'absolute', left: '8%', top: '4%', width: '84%', height: '84%', filter: 'drop-shadow(0 3px 0 #2b2340)' }, e);
+    im(quillArt, 'sil', { position: 'absolute', left: '8%', top: '6%', width: '84%', height: '84%', filter: 'drop-shadow(0 3px 0 #2b2340)' }, e);
   }],
-  ['B · The book', "The plum book from the opening, shut, with two gold diamonds: one for each of a hero's two forms.", (e) => {
-    e.style.background = '#5e2a5c';
-    e.style.boxShadow += ', inset 0 0 0 10px #3a1838, inset 0 0 0 16px #5e2a5c, inset 0 0 0 20px #c99a3c';
-    for (const x of ['32%', '52%']) h('div', { position: 'absolute', left: x, top: '38%', width: '16%', height: '16%', background: '#ffd27a', transform: 'rotate(45deg)', boxShadow: '0 0 0 4px #c99a3c' }, '', e);
+  ['B · Plum, a gold ring', "The opening's plum book behind him, with a gold ring like the cover's border.", (e) => {
+    e.style.background = 'radial-gradient(#7a3a76, #4a1f48 75%)';
+    e.style.boxShadow = 'inset 0 0 0 7px #c99a3c';
+    star(e, '14%', '16%', '5%'); star(e, '80%', '22%', '4%'); star(e, '76%', '72%', '3%');
+    im(quillArt, 'sil', { position: 'absolute', left: '8%', top: '6%', width: '84%', height: '84%', filter: 'drop-shadow(0 3px 0 #2b2340)' }, e);
   }],
-  ['C · The wordmark', "The title's own lettering on plum. Reads at a glance, but the word is small at phone size.", (e) => {
-    e.style.background = '#5e2a5c';
-    e.style.containerType = 'inline-size';
-    const l = logo(e, { left: '0', right: '0', top: '30%' });
-    (l.children[0] as HTMLElement).style.fontSize = '24cqw';
-    (l.children[1] as HTMLElement).style.cssText = 'font-size:8.5cqw;letter-spacing:2.6cqw;margin-top:4%';
+  ['C · Sunset', 'Warm gold into rose, the colour of the camp at the end of a chapter.', (e) => {
+    e.style.background = 'linear-gradient(160deg, #ffd27a, #f59a6b 55%, #c4577a)';
+    im(quillArt, 'sil', { position: 'absolute', left: '8%', top: '6%', width: '84%', height: '84%', filter: 'drop-shadow(0 3px 0 #2b2340)' }, e);
+  }],
+  ['D · A page', 'Cream paper with a blot of ink behind him: he stepped out of the book.', (e) => {
+    e.style.background = '#f6ecd3';
+    h('div', { position: 'absolute', left: '16%', top: '20%', width: '68%', height: '62%', background: '#2c1f4f', borderRadius: '46% 54% 42% 58% / 52% 40% 60% 48%' }, '', e);
+    im(quillArt, 'sil', { position: 'absolute', left: '8%', top: '6%', width: '84%', height: '84%', filter: 'drop-shadow(0 3px 0 #f6ecd3)' }, e);
   }],
 ];
 for (const [t, d, draw] of icons) {

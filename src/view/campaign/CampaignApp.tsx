@@ -165,9 +165,11 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       const dungeon = campaignDungeon(state, expedition.dungeonId);
       const floor = currentFloor(state, dungeon);
       if (floor === 'boss') {
-        const entry = partyEntries(state).find((e) => rosterEntryTypes(rosterHeroes[e.heroId], e).some((t) => (typeChart[t]?.[dungeon.drops[0]] ?? 1) > 1));
+        const hits = (t: string) => (typeChart[t]?.[dungeon.drops[0]] ?? 1) > 1;
+        const entry = partyEntries(state).find((e) => rosterEntryTypes(rosterHeroes[e.heroId], e).some(hits));
         const striker = entry && rosterHeroes[entry.heroId].name;
-        return { point: GO, line: striker ? `The Guardian. ${striker} is the one who hits it hard: keep ${striker} in the fight.` : 'The Guardian. Hit it with what it is weak to.' };
+        const element = entry && rosterEntryTypes(rosterHeroes[entry.heroId], entry).find(hits);
+        return { point: GO, line: striker ? `The Guardian. ${striker}'s ${element} attacks hit it hard: keep ${striker} in the fight.` : 'The Guardian. Hit it with what it is weak to.' };
       }
       const stop = currentStops(state)[0];
       if (stop?.kind === 'wanderer' && stop.heroId) return { point: GO, line: `Look, a lost hero! Defeat ${rosterHeroes[stop.heroId].name} in battle, and we will be able to recruit it back at the campsite.` };
@@ -192,7 +194,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
 
-  const track = view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : location && hasMusic(location.id) ? location.id : 'titleScreen';
+  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : location && hasMusic(location.id) ? location.id : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
   const coach = state ? coachStep(state, view) : null;

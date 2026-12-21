@@ -1,107 +1,124 @@
-/* The cold launch (LaunchScreen.tsx): the title's book, its cover shut, on the same desk the title
-   draws. The cover sits over the painted spread and swings open off its left edge. */
+/* The cold launch (LaunchScreen.tsx): his desk from above, the plum book shut, on the opening's 294×516 stage scaled to cover. */
 
-.launch-book-screen {
+.launch-desk {
   position: absolute;
   inset: 0;
   z-index: 80;
-  background: #fbf3df;
-  transition: opacity 0.7s ease-in 0.15s;
+  overflow: hidden;
+  background: #0d0917;
+  transition: opacity 0.5s ease-in 0.9s;
 }
 
-.launch-book-screen.is-reveal {
+.launch-desk.is-open {
   opacity: 0;
   pointer-events: none;
 }
 
-/* The title's own frame: the shell's 12px padding and the screen's rounded corners. */
-.launch-book-frame {
+.launch-desk-stage {
   position: absolute;
-  inset: 12px;
-  container-type: size;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #6b3f22;
+  left: 50%;
+  top: 50%;
+  width: 294px;
+  height: 516px;
+  transform-origin: 50% 50%;
   perspective: 900px;
 }
 
-/* Sized and placed exactly as `.book-spread` (bookTitle.css), so the cover opens onto the title's own book. */
-.launch-book {
+.launch-desk-paint {
   position: absolute;
+  left: -3px;
   top: 0;
-  left: 50%;
-  width: min(106cqw, 520px, calc((100cqh - var(--hub-nav-h, 64px)) * 196 / 344));
-  aspect-ratio: 196 / 344;
-  transform: translateX(-50%);
-  container-type: inline-size;
-  background: url('../../../art/title/book/desk.png') center / 100% 100% no-repeat;
+  width: 300px;
+  height: 516px;
   image-rendering: pixelated;
 }
 
-/* One board for the whole spread: x 6–94.5%, y 16.6–85% of the desk painting. */
-.launch-book-cover {
+/* The candle's light, stepping as a flame does. */
+.launch-desk-flame {
   position: absolute;
-  left: 6%;
-  right: 5.5%;
-  top: 16.6%;
-  bottom: 15%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5cqw;
-  background: #b3412f;
-  border: 3px solid #2b2340;
-  border-radius: 6px 14px 14px 6px;
-  box-shadow: inset 4cqw 0 0 #8c2f22, inset 0 0 0 2.2cqw #b3412f, inset 0 0 0 2.8cqw #e9b55a, 0 6px 0 #2b2340;
-  transform-origin: 0 50%;
-  transition: transform 0.7s cubic-bezier(0.55, 0, 0.75, 0.4);
+  left: 12px;
+  top: 106px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(#ffd27a, transparent 70%);
+  mix-blend-mode: screen;
+  animation: launch-flame 1.3s steps(4) infinite;
 }
 
-.launch-book-screen.is-reveal .launch-book-cover {
+@keyframes launch-flame {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+  60% {
+    opacity: 0.5;
+    transform: scale(0.97);
+  }
+}
+
+/* One board over the open spread; it swings off its left edge. */
+.launch-desk-cover {
+  position: absolute;
+  left: 18px;
+  top: 171px;
+  width: 264px;
+  height: 183px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  background: #5e2a5c;
+  box-shadow: inset 0 0 0 4px #3a1838, inset 0 0 0 9px #5e2a5c, inset 0 0 0 11px #c99a3c, inset 12px 0 0 8px #4a1f48, 0 4px 0 #2a1222;
+  transform-origin: 0 50%;
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.launch-desk.is-open .launch-desk-cover {
   transform: rotateY(-100deg);
 }
 
-.launch-book-cover .book-logo-big {
+.launch-desk-cover .book-logo-big {
   font-size: 15cqw;
+  color: #ffe9b0;
 }
 
-.launch-book-cover .book-logo-small {
+.launch-desk-cover .book-logo-small {
   margin-top: 1.6cqw;
   font-size: 5cqw;
   letter-spacing: 2.2cqw;
 }
 
-.launch-book-rule {
-  width: 22cqw;
-  height: 3px;
-  border-radius: 2px;
-  background: #ffd27a;
-}
-
-.launch-book-loading {
+.launch-desk-status {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 40px;
+  bottom: 12%;
   text-align: center;
-  font: 600 15px/1 Fredoka, system-ui, sans-serif;
+  font: 600 16px/1 Fredoka, system-ui, sans-serif;
   letter-spacing: 0.06em;
-  color: #fff;
-  text-shadow: 0 2px 0 #2b2340;
-  animation: launch-book-pulse 1.6s ease-in-out infinite;
+  color: #e9cf9a;
+  text-shadow: 0 2px 0 #1b0d1a;
+  animation: launch-breathe 1.6s ease-in-out infinite;
 }
 
-@keyframes launch-book-pulse {
+@keyframes launch-breathe {
   50% {
     opacity: 0.45;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .launch-book-cover,
-  .launch-book-loading {
+  .launch-desk-flame,
+  .launch-desk-status {
     animation: none;
+  }
+  .launch-desk-cover {
     transition: none;
   }
 }

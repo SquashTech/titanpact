@@ -6,6 +6,7 @@ import libraryArt from '../../../art/campaign/opening/library.png';
 import shelfArt from '../../../art/campaign/opening/shelf.png';
 import deskBookArt from '../../../art/campaign/opening/desk-book.png';
 import writingHandArt from '../../../art/campaign/opening/writing-hand.png';
+import inkmasterArt from '../../../art/campaign/ending/inkmaster.png';
 import openHandArt from '../../../art/heroes/titan/righteye.png';
 import closedHandArt from '../../../art/heroes/titan/righteyeclosed.png';
 import { playSfx } from '../../audio/sfx';
@@ -244,6 +245,8 @@ async function play(frame: HTMLElement, tok: Token) {
   const words = closer.querySelectorAll<HTMLElement>('.opn-word');
   const you = words[words.length - 1];
   const under = el('div', 'opn-underline', you);
+  // His shadow, thrown by the candle over the spread while he writes: the finale's hood, never his face.
+  const shade = img(inkmasterArt, 'opn-shade', cam);
   const hand = img(writingHandArt, 'opn-nibhand', frame);
   hand.style.transform = NIB;
   const blots = blotsIn(frame);
@@ -257,6 +260,7 @@ async function play(frame: HTMLElement, tok: Token) {
   cover.remove();
   await sleep(300, tok);
   cam.style.transform = 'translate(4px,-186px) scale(1.7)';
+  shade.style.opacity = '0.5';
   await sleep(1500, tok);
   style(hand, { left: '300px', top: '300px' });
   await sleep(50, tok);
@@ -266,6 +270,7 @@ async function play(frame: HTMLElement, tok: Token) {
   await sleep(800, tok);
   hand.style.opacity = '0';
   cam.style.transform = 'translate(-195px,-186px) scale(1.7)';
+  shade.style.left = '146px';
   await sleep(1500, tok);
   await pen(room, tok, frame, hand, 55);
   await sleep(700, tok);
@@ -277,6 +282,7 @@ async function play(frame: HTMLElement, tok: Token) {
 
   // The underline comes off the page at the reader.
   hand.style.opacity = '0';
+  shade.style.opacity = '0';
   playSfx('entrance.dread');
   style(under, { transition: 'all .35s ease-in', left: '-300%', width: '700%', top: '500%', height: '6px' });
   for (const b of blots) b.style.transform = 'scale(1)';

@@ -1,84 +1,107 @@
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../shared/reducedMotion';
-import { launchArtUrls, preloadImages } from '../shared/preload';
+import { preloadImages } from '../shared/preload';
+import { loadCampaign } from '../../app/campaignStorage';
+import { unlockAudio } from '../../audio/synth';
+import { playSfx } from '../../audio/sfx';
 import { TitleLogo } from './TitleLogo';
-import deskArt from '../../../art/title/book/desk.png';
-import libraryArt from '../../../art/title/book/library.png';
-import storyArt from '../../../art/title/book/story.png';
+import deskBookArt from '../../../art/campaign/opening/desk-book.png';
+import libraryArt from '../../../art/campaign/opening/library.png';
+import shelfArt from '../../../art/campaign/opening/shelf.png';
+import writingHandArt from '../../../art/campaign/opening/writing-hand.png';
+import campArt from '../../../art/campaign/camp.png';
 import './launchScreen.css';
 
 interface Props {
-  /** Mount the title under this screen; it fades out over the top of it. */
+  /** Mount the game under this screen; the cover opens and it fades out over the top of it. */
   onReveal: () => void;
   /** The fade has finished; unmount. */
   onDone: () => void;
 }
 
+const STAGE_W = 294;
+const STAGE_H = 516;
 /** The shortest the closed book holds (ms). */
 const HOLD_MS = 1600;
-/** The cover swings open over the title, already mounted underneath (ms; matches `.launch-book-screen.is-reveal`). */
-const FADE_MS = 700;
-/** Reduced motion: just a beat on the closed book. */
+/** The cover swings open, then the screen fades (ms; matches launchScreen.css). */
+const OPEN_MS = 900;
+const FADE_MS = 500;
 const STILL_MS = 700;
-/** The longest a slow connection may hold the launch for the first run's paintings (ms). */
+/** The longest a slow connection may hold the launch for the opening's paintings (ms). */
 const ART_WAIT_MS = 4000;
 
 /**
- * The cold launch (docs/worlds.md §2.7): the title's book lies closed on the desk with the wordmark
- * on its cover, and opens into the title. It waits for the webfonts too, so the title never lands
- * in a fallback face, and for the first act's paintings (shared/preload.ts).
- *
- * No browser sounds a note before the page is touched, so the title opens silent and its score
- * starts on the player's first touch (audio/synth.ts). A tap here skips straight to the title.
+ * The cold launch (docs/campaign.md §13): the plum book the Inkmaster takes off his shelf lies shut on
+ * his desk by candlelight, the wordmark on its cover. A first launch waits for a tap, which opens the
+ * book into the opening and is the touch that lets its music play; with a save it opens on its own.
  */
 export function LaunchScreen({ onReveal, onDone }: Props) {
-  const [revealing, setRevealing] = useState(false);
-  // Through refs: the parent rebuilds its callbacks on its own renders.
+  const [ready, setReady] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const firstLaunch = useRef(loadCampaign() === null);
   const reveal = useRef(onReveal);
   reveal.current = onReveal;
   const done = useRef(onDone);
   done.current = onDone;
-  const revealed = useRef(false);
+  const opened = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
-  const startReveal = () => {
-    if (revealed.current) return;
-    revealed.current = true;
-    setRevealing(true);
-    reveal.current();
-    window.setTimeout(() => done.current(), FADE_MS);
+  const open = () => {
+    if (opened.current) return;
+    opened.current = true;
+    unlockAudio();
+    playSfx('ui.page');
+    setOpening(true);
+    window.setTimeout(() => reveal.current(), OPEN_MS);
+    window.setTimeout(() => done.current(), OPEN_MS + FADE_MS);
   };
-  const skip = useRef(startReveal);
-  skip.current = startReveal;
+  const tap = useRef(open);
+  tap.current = open;
 
   useEffect(() => {
-    const timers: number[] = [];
+    const outer = box.current;
+    const frame = stage.current;
+    if (!outer || !frame) return;
+    const fit = () => {
+      const k = Math.min(outer.clientWidth / STAGE_W, outer.clientHeight / STAGE_H);
+      frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(outer);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
+    const timer = { id: 0 };
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
-    const minimum = new Promise<void>((resolve) => timers.push(window.setTimeout(resolve, prefersReducedMotion() ? STILL_MS : HOLD_MS)));
-    const art = preloadImages([deskArt, libraryArt, storyArt, ...launchArtUrls()], ART_WAIT_MS);
+    const minimum = new Promise<void>((resolve) => (timer.id = window.setTimeout(resolve, prefersReducedMotion() ? STILL_MS : HOLD_MS)));
+    const art = preloadImages([deskBookArt, libraryArt, shelfArt, writingHandArt, campArt], ART_WAIT_MS);
     void Promise.all([fontsReady, minimum, art]).then(() => {
-      if (!cancelled) skip.current();
+      if (cancelled) return;
+      setReady(true);
+      if (!firstLaunch.current) tap.current();
     });
     return () => {
       cancelled = true;
-      timers.forEach(window.clearTimeout);
+      window.clearTimeout(timer.id);
     };
   }, []);
 
   return (
-    // Tap-anywhere skips, as the cinematics do; there is nothing on this screen to label.
-    <div className={`launch-book-screen${revealing ? ' is-reveal' : ''}`} onClick={() => skip.current()} aria-busy={!revealing}>
-      <div className="launch-book-frame">
-        <div className="launch-book">
-          <div className="launch-book-cover">
-            <TitleLogo />
-            <span className="launch-book-rule" aria-hidden="true" />
-          </div>
+    <div className={`launch-desk${opening ? ' is-open' : ''}`} ref={box} onClick={() => ready && tap.current()} aria-busy={!ready}>
+      <div className="launch-desk-stage" ref={stage}>
+        <img className="launch-desk-paint" src={deskBookArt} alt="" draggable={false} />
+        <span className="launch-desk-flame" aria-hidden="true" />
+        <div className="launch-desk-cover">
+          <TitleLogo />
         </div>
-        <span className="launch-book-loading" role="status">
-          Loading
-        </span>
       </div>
+      <span className={`launch-desk-status${ready ? ' is-ready' : ''}`} role="status">
+        {ready ? (firstLaunch.current ? 'Tap to open' : '') : 'Loading…'}
+      </span>
     </div>
   );
 }
