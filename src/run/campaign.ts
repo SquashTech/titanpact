@@ -851,7 +851,7 @@ export interface Interlude {
   act: number;
   /** How many stand beside Quill: the starters the player doesn't hold first, then counters to the party. */
   size: number;
-  /** Every one of them in a form and holding a late item of its element, Quill too. */
+  /** Every one of them in a form and holding a late item of its element, Quill too; its win frees the starters to be hired. */
   finest?: boolean;
 }
 
@@ -870,7 +870,10 @@ export function interludeWon(state: CampaignState, interlude: Interlude): boolea
   return state.interludes.includes(interlude.id);
 }
 
-/** The two starters the player passed over, who stand with Quill until beaten. */
+/** The interlude whose win lets the passed-over starters be hired. */
+export const STARTERS_FREED_BY = INTERLUDES.find((i) => i.finest)!.id;
+
+/** The two starters the player passed over, who stand with Quill until his last challenge is won. */
 export function unpickedStarters(state: CampaignState): string[] {
   return STARTER_IDS.filter((id) => id !== state.roster[0]?.heroId && !state.roster.some((e) => e.heroId === id));
 }
@@ -930,7 +933,7 @@ export function winInterlude(state: CampaignState, content: CampaignContent, int
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, true, state.seed + 29);
   const held = new Set(state.roster.map((e) => e.heroId));
-  const met = fight.ai.run.roster.map((e) => e.heroId).filter((id) => id in content.heroes && !held.has(id));
+  const met = fight.ai.run.roster.map((e) => e.heroId).filter((id) => id in content.heroes && !held.has(id) && (interlude.finest || !STARTER_IDS.includes(id)));
   const board = { ...grown.met, ...Object.fromEntries(met.map((id) => [id, interlude.level])) };
   return { state: goHome({ ...grown, met: board, interludes: [...grown.interludes, interlude.id] }), report, met };
 }

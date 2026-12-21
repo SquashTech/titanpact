@@ -288,10 +288,12 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             <HeroPortrait key={id} heroId={id} className="cmp-challenge-face" />
           ))}
         </div>
-        <h2 className="cmp-title">On the Recruit Board</h2>
+        <h2 className="cmp-title">{view.met.length > 0 ? 'On the Recruit Board' : 'The way is open'}</h2>
         <p className="cmp-line">{quillSays(state, view.interlude, 'won')}</p>
         <div className="cmp-actions">
-          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'shop' })}>To the recruits</PlateButton>
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: view.met.length > 0 ? 'shop' : 'base' })}>
+            {view.met.length > 0 ? 'To the recruits' : 'Go on'}
+          </PlateButton>
         </div>
       </div>
     );

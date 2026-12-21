@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { CHAMPION_IDS } from '../data/enemies';
@@ -79,8 +79,10 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     sketched: value.sketched === undefined ? clearedGuardians(cleared) : isStringArray(value.sketched) ? [...value.sketched] : reject('sketched is not a list'),
     claimed: value.claimed === undefined ? [] : isStringArray(value.claimed) ? [...value.claimed] : reject('claimed is not a list'),
   };
+  // A file written before the last challenge may hold a starter on the board early: it waits on that win.
+  const board = state.interludes.includes(STARTERS_FREED_BY) ? state : { ...state, met: Object.fromEntries(Object.entries(state.met).filter(([id]) => !STARTER_IDS.includes(id))) };
   // Absent on a file written before the rotating shelf: its first shelf is rolled now.
-  return value.shop === undefined ? restock(state) : state;
+  return value.shop === undefined ? restock(board) : board;
 }
 
 function clearedGuardians(cleared: Record<string, number>): string[] {

@@ -1324,6 +1324,10 @@ on his team** in the rematch and here, as they stood with him at the first chall
   the Library.
 - **A win** opens Chapter 10, puts the five on the Recruit Board at 60 and fills a Sketchbook note
   (*Quill Bested at Last*, two boxes). A loss costs nothing.
+- **The starters can be hired only after it** (2026-12-20, per user direction). The first two challenges
+  put only their counters on the Recruit Board; this one puts the passed-over starters there too, so they
+  stand with Quill in all three fights. A save that already had a starter on the board loses it until
+  this win; a starter already hired stays hired.
 - **His lines** set up the ending: "That was everything it had to give me. Next time it won't need a
   team. It'll just need me."
 

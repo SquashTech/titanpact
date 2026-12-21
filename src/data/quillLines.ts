@@ -26,7 +26,7 @@ export const QUILL_INTERLUDE: Record<string, { name: string; intro: string; agai
     name: "Quill's Challenge",
     intro: "The ink won't open the way to the {place} until you beat me. So beat me. It won't let me hold back.",
     again: "Not yet. Come back stronger. I'll be here; I don't get a choice.",
-    won: 'The way to the {place} is open. And these two would rather walk with you than stand with me.',
+    won: "The way to the {place} is open. These two would rather walk with you, but the ink isn't done with them yet.",
   },
   quillsRematch: {
     name: "Quill's Rematch",
@@ -38,6 +38,6 @@ export const QUILL_INTERLUDE: Record<string, { name: string; intro: string; agai
     name: "Quill's Last Challenge",
     intro: "The last team it will ever give me, and it took its time: every one evolved, every one armed. The {place} is behind us.",
     again: "It wrote them to win. You'll have to be better than the writing.",
-    won: "That was everything it had to give me. Next time it won't need a team. It'll just need me.",
+    won: "That was everything it had to give me, and it's let the starters go. Next time it won't need a team. It'll just need me.",
   },
 };

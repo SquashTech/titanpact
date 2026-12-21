@@ -379,8 +379,8 @@ test('campaign: Quill\'s challenge fields Quill in the starter\'s counter and th
     for (const e of fight.ai.run.roster.slice(1)) assert.strictEqual(levelOf(e), CHALLENGE.level);
     const won = winInterlude(state, content, CHALLENGE, fight);
     assert.ok(interludeWon(won.state, CHALLENGE) && dungeonOpen(won.state, fourth));
-    assert.deepStrictEqual(won.met.sort(), ids.slice(1).sort());
-    for (const id of won.met) assert.strictEqual(won.state.met[id], CHALLENGE.level);
+    assert.deepStrictEqual(won.met, [], 'the starters stay with Quill until his last challenge');
+    for (const id of ids.slice(1)) assert.ok(!(id in won.state.met));
     assert.ok(won.report.every((line) => line.xp > 0));
   }
 });
@@ -411,7 +411,7 @@ test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields
     const won = winInterlude(state, content, REMATCH, fight);
     assert.ok(interludeWon(won.state, REMATCH) && interludeWon(won.state, CHALLENGE));
     assert.ok(dungeonOpen(won.state, fifth), 'the rematch opens the Necropolis');
-    assert.deepStrictEqual(won.met.sort(), team.map((e) => e.heroId).sort());
+    assert.deepStrictEqual(won.met.sort(), team.slice(2).map((e) => e.heroId).sort(), 'only the counters join the board');
   }
 });
 
@@ -721,6 +721,7 @@ test('campaign: Quill\'s last challenge guards Chapter 10, opens on the Vault\'s
     for (const e of [quill, ...team]) assert.strictEqual(e.equipment.length, 1, `${e.heroId} holds an item`);
     const won = winInterlude(state, content, LAST, fight);
     assert.ok(dungeonOpen(won.state, tenth));
+    for (const id of passedOver) assert.strictEqual(won.state.met[id], LAST.level, 'the last challenge frees the starters to be hired');
   }
 });
 
@@ -728,4 +729,15 @@ test('campaign: a chapter already walked stays open when a challenge is added in
   const base = createCampaign(content, 'sprig', 9);
   const state = { ...base, interludes: ['quillsChallenge', 'quillsRematch'], cleared: Object.fromEntries(base.order.slice(0, LAST.place + 1).map((id) => [id, 1])) };
   assert.ok(dungeonOpen(state, state.order[LAST.place]));
+});
+
+test('campaign: a save holding a starter on the board before the last challenge loses it there, and keeps it after', () => {
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
+  const base = { ...createCampaign(content, 'sprig', 3), interludes: ['quillsChallenge'] };
+  const early = { ...base, met: { ...base.met, cinderKnight: 14 } };
+  const read = decodeCampaign(encodeCampaign(early), index, new Set(Object.keys(dungeons)));
+  assert.ok(read.ok && !('cinderKnight' in read.state.met));
+  const freed = { ...early, interludes: INTERLUDES.map((i) => i.id) };
+  const kept = decodeCampaign(encodeCampaign(freed), index, new Set(Object.keys(dungeons)));
+  assert.ok(kept.ok && kept.state.met.cinderKnight === 14);
 });
