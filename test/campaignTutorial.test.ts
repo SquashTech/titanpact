@@ -93,7 +93,7 @@ test('campaignTutorial: the first floor drops a Doodle, and the one that walks i
     for (const recruitId of BOARD_REGULARS) {
       for (const seed of [3, 11, 29]) {
         let state = createCampaign(content, starterId, seed);
-        state = hire({ ...state, coins: hirePrice(state) }, content, recruitId, seed);
+        state = hire({ ...state, bookmarks: hirePrice(state, recruitId) }, content, recruitId, seed);
         const dungeon = campaignDungeon(state, state.order[0]);
         state = startExpedition(state, content, dungeon, 1);
         const fight = guidedFirstFloor(state, dungeon, floorEncounter(state, content, dungeon, locations[dungeon.locationId], enemies));
@@ -119,7 +119,7 @@ test('campaignTutorial: the practice fight leads the hire and the guide, holds t
     for (const recruitId of BOARD_REGULARS) {
       let state = createCampaign(content, starterId, 5);
       state = { ...state, tutorial: false };
-      state = hire({ ...state, coins: hirePrice(state) }, content, recruitId, 5);
+      state = hire({ ...state, bookmarks: hirePrice(state, recruitId) }, content, recruitId, 5);
       assert.ok(practiceDue(state), `${starterId}+${recruitId}: the practice is owed after the hire`);
       const fight = practiceEncounter(state, content);
       assert.deepStrictEqual(fight.player.squad.activeIds, [state.party[1], APPRENTICE_ROSTER_ID]);

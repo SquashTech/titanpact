@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, FIRST_CLEAR_BOOKMARKS, STARTER_IDS, TUTORIAL_BOOKMARKS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { CHAMPION_IDS } from '../data/enemies';
@@ -62,6 +62,9 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before recruiting: nobody met, nobody hired.
     met: decodeMet(value.met, index),
     hires: value.hires === undefined ? 0 : isInt(value.hires, 0) ? (value.hires as number) : reject('hires is not a count'),
+    // Absent on a file written before Bookmarks: what the rules would have paid, less one a hire.
+    bookmarks: value.bookmarks === undefined ? bookmarksOwed(value) : isInt(value.bookmarks, 0) ? (value.bookmarks as number) : reject('bookmarks is not a count'),
+    prized: value.prized === undefined ? [] : isStringArray(value.prized) ? (value.prized as string[]).filter((id) => index.heroIds.has(id)) : reject('prized is not a list'),
     // Absent on a file written before erasers and lessons: none held, none taught.
     erasers: value.erasers === undefined ? 0 : isInt(value.erasers, 0) ? (value.erasers as number) : reject('erasers is not a count'),
     lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),
@@ -82,6 +85,12 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   const board = state.interludes.includes(STARTERS_FREED_BY) ? state : { ...state, met: Object.fromEntries(Object.entries(state.met).filter(([id]) => !STARTER_IDS.includes(id))) };
   // Absent on a file written before the rotating shelf: its first shelf is rolled now.
   return value.shop === undefined ? restock(board) : board;
+}
+
+function bookmarksOwed(value: Record<string, unknown>): number {
+  const ranks = isObject(value.clears) ? Object.keys(value.clears).length : 0;
+  const earned = (value.tutorial === true ? 0 : TUTORIAL_BOOKMARKS) + ranks * FIRST_CLEAR_BOOKMARKS;
+  return Math.max(0, earned - (isInt(value.hires, 0) ? (value.hires as number) : 0));
 }
 
 function clearedGuardians(cleared: Record<string, number>): string[] {

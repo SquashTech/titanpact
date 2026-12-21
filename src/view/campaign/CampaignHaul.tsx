@@ -44,6 +44,8 @@ export interface HaulProps {
   eraser: boolean;
   /** Paint Drops for a rank's first clear. */
   paint?: number;
+  /** Bookmarks for the opening fight or a rank's first clear. */
+  bookmarks?: number;
   /** An item found. */
   item?: string | null;
   continueLabel: string;
@@ -61,7 +63,7 @@ interface HaulRow {
  * A won floor, as a sequence: the strike, the haul popping out, every hero's bar sweeping its XP
  * through each level it lands, then what the fight taught and who it met. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, essence, met, eraser, item = null, paint = 0, continueLabel, onContinue, onChange }: HaulProps) {
+export function CampaignHaul({ state, report, coins, cleared, essence, met, eraser, item = null, paint = 0, bookmarks = 0, continueLabel, onContinue, onChange }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -100,6 +102,15 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, eras
     });
   }
 
+  if (bookmarks > 0) {
+    loot.push({
+      key: 'bookmark',
+      color: '#d9534f',
+      art: <img className="cmp-haul-loot-art" src={campaignIcon('bookmark')} alt="" draggable={false} />,
+      label: bookmarks === 1 ? 'A Bookmark' : `+${bookmarks} Bookmarks`,
+      sub: 'Hire a hero',
+    });
+  }
   if (paint > 0) {
     loot.push({
       key: 'paint',

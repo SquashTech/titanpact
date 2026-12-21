@@ -18,8 +18,10 @@ import { MOVE_CAP } from '../src/run/progression';
 import { apprenticeId, PVP_BANNED_HERO_IDS, QUILL_HERO_ID, QUILL_POOL } from '../src/data/apprentice';
 import { counterTypeOf } from '../src/run/rival';
 import {
-  HIRE_PRICE,
-  HIRE_PRICE_STEP,
+  BOOKMARK_PRICE,
+  FIRST_CLEAR_BOOKMARKS,
+  PRIZED_BOOKMARK_PRICE,
+  TUTORIAL_BOOKMARKS,
   STARTER_IDS,
   STARTING_LEVEL,
   BOARD_REGULARS,
@@ -88,7 +90,7 @@ const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forb
 
 /** A second hero of the player's own, hired off the board: the guide steps aside. */
 function withSecond(state: CampaignState, heroId = 'dread'): CampaignState {
-  return hire({ ...state, coins: state.coins + hirePrice(state), met: { ...state.met, [heroId]: STARTING_LEVEL } }, content, heroId, 1);
+  return hire({ ...state, bookmarks: state.bookmarks + hirePrice(state, heroId), met: { ...state.met, [heroId]: STARTING_LEVEL } }, content, heroId, 1);
 }
 
 test('campaign: a new campaign is the starter alone at the starting level, guided by the Rival', () => {
@@ -120,7 +122,7 @@ test('campaign: the opening fight sets the starter and the guide against two Doo
     const won = winTutorial(state, content, fight);
     assert.ok(!won.state.tutorial);
     assert.strictEqual(won.state.coins, TUTORIAL_COINS);
-    assert.ok(won.state.coins >= hirePrice(won.state), 'enough for one hire');
+    assert.strictEqual(won.state.bookmarks, TUTORIAL_BOOKMARKS, 'the first hire\'s Bookmark');
     assert.deepStrictEqual(won.report.map((r) => r.heroId), [starter], 'the guide earns nothing');
   }
 });
@@ -136,9 +138,12 @@ test('campaign: the board regulars never wander, and the first dungeon\'s boss c
   assert.ok(!isGuided(won.state));
   assert.strictEqual(won.paint, FIRST_CLEAR_PAINT, 'a rank\'s first clear pays Paint Drops');
   assert.strictEqual(won.state.paint, FIRST_CLEAR_PAINT);
+  assert.strictEqual(won.bookmarks, FIRST_CLEAR_BOOKMARKS, 'and a Bookmark');
+  assert.strictEqual(won.state.bookmarks, state.bookmarks + FIRST_CLEAR_BOOKMARKS);
   const again = { ...won.state, expedition: { ...startExpedition(won.state, content, forest, 1).expedition!, floor: forest.floors.length - 1 } };
   const twice = winFloor(again, content, forest, floorEncounter(again, content, forest, locations.forbiddenForest, enemies), createCombatStateFromEncounters(boss, {}), allCombatants);
   assert.strictEqual(twice.paint, 0, 'and a second clear pays none');
+  assert.strictEqual(twice.bookmarks, 0);
 });
 
 test('campaign: each starter opens on the dungeon it beats, which takes the first place\'s levels', () => {
@@ -336,16 +341,20 @@ test('campaign: items lie on the road only once a boss has fallen, never one alr
   assert.ok(found > 5 && found < 50, `${found} of 60`);
 });
 
-test('campaign: a hire costs the board price, which climbs, and joins at the level met', () => {
-  const base = { ...createCampaign(content, 'rime', 13), coins: 500, met: { dread: 9, kettle: 4 } };
-  assert.strictEqual(hirePrice(base), HIRE_PRICE);
+test('campaign: a hire costs a Bookmark, never coins, a prized hero two, and joins at the level met', () => {
+  const base = { ...createCampaign(content, 'rime', 13), coins: 500, bookmarks: 3, met: { dread: 9, kettle: 4, tidecaller: 30 } };
+  assert.strictEqual(hirePrice(base, 'dread'), BOOKMARK_PRICE);
+  assert.strictEqual(hirePrice(base, 'tidecaller'), PRIZED_BOOKMARK_PRICE, 'a starter is prized');
+  assert.strictEqual(hirePrice({ ...base, prized: ['kettle'] }, 'kettle'), PRIZED_BOOKMARK_PRICE, 'so is a hero met at a Rival beat');
   const one = hire(base, content, 'dread', 1);
-  assert.strictEqual(one.coins, 500 - HIRE_PRICE);
+  assert.strictEqual(one.coins, 500, 'coins untouched');
+  assert.strictEqual(one.bookmarks, 3 - BOOKMARK_PRICE);
   assert.strictEqual(levelOf(one.roster.find((e) => e.heroId === 'dread')!), 9);
   assert.deepStrictEqual(one.party, ['rime', 'dread']);
   assert.ok(!('dread' in one.met));
-  assert.strictEqual(hirePrice(one), HIRE_PRICE + HIRE_PRICE_STEP);
-  assert.strictEqual(hire({ ...one, coins: 10 }, content, 'kettle', 1).roster.length, 2, 'too poor');
+  assert.strictEqual(hirePrice(one, 'kettle'), BOOKMARK_PRICE, 'the price never climbs');
+  assert.strictEqual(hire({ ...one, bookmarks: 1 }, content, 'tidecaller', 1).roster.length, 2, 'a prized hero needs two');
+  assert.strictEqual(hire({ ...one, bookmarks: 0 }, content, 'kettle', 1).roster.length, 2, 'no Bookmark, no hire');
   assert.strictEqual(hire(one, content, 'cinderKnight', 1), one, 'never met');
 });
 
@@ -722,6 +731,7 @@ test('campaign: Quill\'s last challenge guards Chapter 10, opens on the Vault\'s
     const won = winInterlude(state, content, LAST, fight);
     assert.ok(dungeonOpen(won.state, tenth));
     for (const id of passedOver) assert.strictEqual(won.state.met[id], LAST.level, 'the last challenge frees the starters to be hired');
+    for (const id of won.met) assert.strictEqual(hirePrice(won.state, id), PRIZED_BOOKMARK_PRICE, `${id} is prized`);
   }
 });
 

@@ -1121,8 +1121,8 @@ to Route 1's Pidgey. The party grows to six over the campaign; it does not start
 - **The Recruit Board** stands at camp once a hero has been met. It lists every hero met and not yet
   hired, each at the level it was met, and the price. Below, the heroes of each open dungeon not yet
   met stand as silhouettes under the dungeon's name. A hire joins the party if a seat is free.
-- **The price** is `HIRE_PRICE` = 50, then 25 more for every hero hired. A Rank I walk of the Forest
-  pays 80.
+- **The price** was `HIRE_PRICE` = 50, then 25 more for every hero hired. **Replaced 2026-12-21 by
+  Bookmarks** (§16a).
 - **The starters are out of the draw.** The two the player didn't pick wait for a Rival beat.
 - **The first dungeon's Rank I boss is the Guardian alone** (`DungeonRank.rival`, off there and on
   everywhere else). Measured below, the pair was the wall.
@@ -1244,7 +1244,7 @@ first dungeon. Not yet measured: the second dungeon, the first walked without th
 - **The guide is one element, the boss Rival another.** The guide takes the starter's counter; the
   Rival beside a Guardian is still the Location's covering type (`docs/guardian-pairs.md`). Once the
   Rival is a person with a team, the two should be one body.
-- **The price only climbs.** §3 wants the collection easy after the campaign. Capping the price, or
+- ~~**The price only climbs.**~~ Retired by Bookmarks (§16a). §3 wants the collection easy after the campaign. Capping the price, or
   letting it fall once the campaign is cleared, is the likely fix, decided by playing.
 - **A met hero joins at the level it was met.** Hired late, it is far behind; the gap-scaled XP
   (§6) is what brings it up.
@@ -1260,6 +1260,45 @@ first dungeon. Not yet measured: the second dungeon, the first walked without th
 - ~~**The two starters not picked**~~: the Rival's to give. Decided 2026-12-19 (§17): Quill's challenge.
 - **Hero-specific conditions** (Suikoden's recruitment requirements) for a few special heroes.
 - **Whether the board's silhouettes say more** than the dungeon: the floor, the rank, a hint.
+
+### 16a. Bookmarks (DECIDED and BUILT, 2026-12-21, per user direction)
+
+**Hiring a hero never costs coins.** A hire spent the same coins as a box, an item or a candy, so every
+recruit was a box not bought, and the hero is the one purchase that changes who the player is. The hire
+gets a currency of its own, the way Palettes got Paint Drops (§8b): a **Bookmark**, laid in a hero's
+page to keep them in the Book.
+
+- **A hire costs one Bookmark** (`BOOKMARK_PRICE`). **A prized hero costs two** (`PRIZED_BOOKMARK_PRICE`):
+  the two starters not picked, and every hero met at a Rival beat (`CampaignState.prized`), Suikoden's
+  special recruits. Scarcity, never power: a two-Bookmark hero is no stronger than any other.
+- **No rising price.** The roguelike's +20 a contract worked inside one run of six; across a collection
+  of seventy it is a soft cap on collecting and a tax on trying someone new. Pokémon never raises the
+  price of a Poké Ball. This retires §16's tension "the price only climbs".
+- **Meeting stays free.** Meet-or-pass is unchanged; the Shop's recruits list everyone met, each with
+  its price in Bookmarks.
+- **Where they come from:**
+  - **The opening fight pays one** (`TUTORIAL_BOOKMARKS`), the first hire, as its coins did. It keeps
+    its 50 coins.
+  - **A rank's first boss clear pays one** (`FIRST_CLEAR_BOOKMARKS`), beside its Paint Drops: one rule.
+    The first dungeon's Rank I pays the second hire, as its 80 coins did.
+  - **Sketchbook notes**: Quill Bested 2, Second Reading 1, Quill Bested Again 2.
+  - **Never sold for coins.** Selling them would bring the clash straight back.
+- **A save from before Bookmarks** holds what the rules would have paid it, less one a hire made:
+  the opening fight if won, and one a rank cleared.
+
+**First-pass, flagged:** every count above. About twenty ranks' first clears and five notes are some 25–30
+Bookmarks against about seventy heroes, which makes the hire a real investment.
+
+**Proposed, not built:** the Library chapter's resident brings Bookmarks as its gift (a librarian), once
+that chapter has a resident.
+
+**Open:**
+- **Is the whole collection reachable?** The Sketchbook reads like a Pokédex, and a finite supply walls it.
+  The likely answer is a slow repeatable faucet after the main path (an Elite on a repeat walk, at a low
+  chance), so completing it is a long tail, not a wall.
+- **Coins lose their biggest sink.** Income will run ahead of the Shop until the buildings soak it.
+- **Reserve space.** With hires scarce, a hire into the reserve should never be refused: §8's unlimited
+  reserve.
 
 ## 17. Interludes
 

@@ -28,7 +28,6 @@ import {
   floorEncounter,
   guideEntry,
   hire,
-  hirePrice,
   isGuided,
   tutorialEncounter,
   practiceDue,
@@ -108,11 +107,11 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; essence: Record<string, number>; met: string | null; eraser: boolean; item: string | null; paint: number; ending?: Ending }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; essence: Record<string, number>; met: string | null; eraser: boolean; item: string | null; paint: number; bookmarks: number; ending?: Ending }
   | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
-  | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
+  | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number; bookmarks: number }
   | { kind: 'practiceFight'; fight: FloorEncounter }
   | { kind: 'practiceWon'; report: HeroGrowth[] }
   | { kind: 'challenge'; interlude: Interlude; again: boolean }
@@ -146,7 +145,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
         const own = rosterHeroes[state.roster[0].heroId].types[0];
         const other = `.cmp-hire:not(:disabled):not([data-type="${own}"])`;
         return view.tab === 'shop'
-          ? { point: other, line: `Anyone here will fight beside you for coins. Take one who isn't ${own}: two elements have an answer for more foes.` }
+          ? { point: other, line: `Anyone here will join you for a Bookmark. Take one who isn't ${own}: two elements have an answer for more foes.` }
           : { point: '.cmp-tab[data-tab="shop"]' };
       }
       if (practiceDue(state)) return view.tab === 'base' ? { point: '.cmp-venture', line: "Before the first chapter, let's see what your new hero can do." } : { point: '.cmp-tab[data-tab="base"]' };
@@ -252,7 +251,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             if (outcome !== 'win') return setView({ kind: 'tutorial', again: true });
             const won = winTutorial(state, content, fight);
             setState(won.state);
-            setView({ kind: 'tutorialWon', report: won.report, coins: won.coins });
+            setView({ kind: 'tutorialWon', report: won.report, coins: won.coins, bookmarks: won.bookmarks });
           }}
           onExitToTitle={() => setView({ kind: 'tutorial', again: true })}
           exitLabel="Start the fight again"
@@ -261,7 +260,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} cleared={false} essence={{}} met={null} eraser={false} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} bookmarks={view.bookmarks} cleared={false} essence={{}} met={null} eraser={false} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
   }
 
   if (view.kind === 'practiceFight') {
@@ -367,7 +366,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
               const rank = state.expedition!.rank;
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, essence: won.essence, met: won.met, eraser: won.eraser, item: won.item, paint: won.paint, ending });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, essence: won.essence, met: won.met, eraser: won.eraser, item: won.item, paint: won.paint, bookmarks: won.bookmarks, ending });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -398,6 +397,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         eraser={view.eraser}
         item={view.item}
         paint={view.paint}
+        bookmarks={view.bookmarks}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
         onContinue={() => setView(view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}
       />
@@ -789,6 +789,12 @@ function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState;
             <div className="cmp-coins is-candy">
               <img src={campaignIcon('candy')} alt="Exp. Candy" draggable={false} />
               {state.candy}
+            </div>
+          )}
+          {state.bookmarks > 0 && (
+            <div className="cmp-coins is-bookmark">
+              <img src={campaignIcon('bookmark')} alt="Bookmarks" draggable={false} />
+              {state.bookmarks}
             </div>
           )}
           {state.paint > 0 && (

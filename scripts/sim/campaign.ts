@@ -20,6 +20,7 @@ import {
   createCampaign,
   floorEncounter,
   hire,
+  hirePrice,
   isGuided,
   loseExpedition,
   restFloor,
@@ -122,7 +123,7 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
 
   // The hire cycles through every hero, so each element's mark and field meets a fight.
   const recruit = RECRUITS[seed % RECRUITS.length];
-  state = hire({ ...state, met: { ...state.met, [recruit]: STARTING_LEVEL } }, content, recruit, seed);
+  state = hire({ ...state, bookmarks: hirePrice(state, recruit), met: { ...state.met, [recruit]: STARTING_LEVEL } }, content, recruit, seed);
   if (!state.roster.some((e) => e.heroId === recruit)) throw new Error(`${starterId}@${seed}: ${recruit} was not hired`);
   const dungeon = campaignDungeon(state, state.order[0]);
   const location = locations[dungeon.locationId];

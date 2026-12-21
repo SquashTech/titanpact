@@ -94,7 +94,7 @@ function runOne(starterId: string, seed: number): Run {
   }
   for (let i = 0; i < 3; i++) {
     const id = RECRUITS[(seed * 7 + i * 11) % RECRUITS.length];
-    state = hire({ ...state, coins: state.coins + 1000, met: { ...state.met, [id]: STARTING_LEVEL } }, content, id, seed + i);
+    state = hire({ ...state, bookmarks: state.bookmarks + 2, met: { ...state.met, [id]: STARTING_LEVEL } }, content, id, seed + i);
   }
   const crossings: (Crossing | null)[] = TARGETS.map(() => null);
   const firstClears: Record<string, number> = {};

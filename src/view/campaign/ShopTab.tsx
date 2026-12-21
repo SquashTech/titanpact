@@ -19,9 +19,8 @@ const BOX = 'box';
 const CANDY = 'candy';
 const SUPPLY_PRICES: Record<string, number> = { [ERASER]: ERASER_PRICE, [BOX]: BOX_PRICE, [CANDY]: CANDY_PRICE };
 
-/** What coins buy: an Essence Box and supplies on the counter, a rotating shelf of items behind them. */
+/** The recruits, for Bookmarks; then what coins buy: an Essence Box and supplies on the counter, a rotating shelf of items behind them. */
 export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onChange: (next: CampaignState) => void; onHire: (heroId: string) => void }) {
-  const hire = hirePrice(state);
   const met = Object.entries(state.met).sort(([, a], [, b]) => b - a);
   const [chosen, setChosen] = useState<string | null>(null);
   const [opened, setOpened] = useState<Record<string, number> | null>(null);
@@ -45,9 +44,17 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
   return (
     <div className="cmp-tab-page cmp-shop-page">
       <h2 className="cmp-title">Shop</h2>
-      <div className="cmp-coins cmp-shop-coins" data-coach-keep>
-        <img src={campaignIcon('coins')} alt="" draggable={false} />
-        {state.coins}
+      <div className="cmp-purse cmp-shop-coins" data-coach-keep>
+        {(met.length > 0 || state.bookmarks > 0) && (
+          <div className="cmp-coins is-bookmark">
+            <img src={campaignIcon('bookmark')} alt="Bookmarks" draggable={false} />
+            {state.bookmarks}
+          </div>
+        )}
+        <div className="cmp-coins">
+          <img src={campaignIcon('coins')} alt="" draggable={false} />
+          {state.coins}
+        </div>
       </div>
       {met.length > 0 && (
         <section className="cmp-shop-group">
@@ -55,6 +62,7 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
           <div className="cmp-list">
             {met.map(([heroId, level]) => {
               const hero = rosterHeroes[heroId];
+              const hire = hirePrice(state, heroId);
               return (
                 <div key={heroId} className="cmp-hero-row is-static">
                   <HeroPortrait heroId={heroId} className="cmp-row-portrait" />
@@ -67,8 +75,8 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
                       <span className="cmp-level">Lv {level}</span>
                     </span>
                   </span>
-                  <button className="cmp-hire" data-type={hero.types[0]} disabled={state.coins < hire} onClick={() => onHire(heroId)}>
-                    <img src={campaignIcon('coins')} alt="" draggable={false} />
+                  <button className="cmp-hire" data-type={hero.types[0]} disabled={state.bookmarks < hire} onClick={() => onHire(heroId)}>
+                    <img src={campaignIcon('bookmark')} alt="Bookmarks" draggable={false} />
                     {hire}
                   </button>
                 </div>

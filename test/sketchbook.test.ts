@@ -31,7 +31,7 @@ test('sketchbook: a fight won sketches its foes by line, every tier on one sketc
 
 test('sketchbook: a boss clear sketches its Guardian', () => {
   const base = createCampaign(content, 'cinderKnight', 8);
-  const withTwo = hire({ ...base, coins: hirePrice(base), met: { ...base.met, dread: STARTING_LEVEL } }, content, 'dread', 1);
+  const withTwo = hire({ ...base, bookmarks: hirePrice(base, 'dread'), met: { ...base.met, dread: STARTING_LEVEL } }, content, 'dread', 1);
   const forest = campaignDungeon(withTwo, 'forbiddenForest');
   let state = startExpedition(withTwo, content, forest, 1);
   state = { ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } };
@@ -70,10 +70,27 @@ test('sketchbook: a full page and a met note pay once, from the Sketchbook', () 
 });
 
 test('sketchbook: a box note opens on the spot and banks its essence', () => {
-  const base = { ...createCampaign(content, 'cinderKnight', 5), interludes: ['quillsChallenge'] };
-  const { state, essence } = claim(base, 'challenge');
+  const base = { ...createCampaign(content, 'cinderKnight', 5), interludes: ['quillsLastChallenge'] };
+  const { state, essence } = claim(base, 'lastChallenge');
   assert.ok(essence && Object.keys(essence).length > 0);
   for (const [t, n] of Object.entries(essence!)) assert.strictEqual(state.essence[t], (base.essence[t] ?? 0) + n);
+});
+
+test('sketchbook: a Bookmark note pays Bookmarks', () => {
+  const base = { ...createCampaign(content, 'cinderKnight', 5), interludes: ['quillsChallenge'] };
+  const { state } = claim(base, 'challenge');
+  assert.strictEqual(state.bookmarks, base.bookmarks + 2);
+});
+
+test('sketchbook: Bookmarks and the prized are kept by the save, and an old save holds what it was owed less its hires', () => {
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
+  const dungeonIds = new Set(Object.keys(dungeons));
+  const state = { ...createCampaign(content, 'cinderKnight', 5), bookmarks: 3, prized: ['kettle'] };
+  const read = decodeCampaign(encodeCampaign(state), index, dungeonIds);
+  assert.ok(read.ok && read.state.bookmarks === 3 && read.state.prized[0] === 'kettle');
+  const { bookmarks: _b, prized: _p, ...old } = { ...state, tutorial: false, hires: 1, clears: { 'forbiddenForest:1': 2, 'moltenFoundry:1': 1 } };
+  const legacy = decodeCampaign(JSON.stringify(old), index, dungeonIds);
+  assert.ok(legacy.ok && legacy.state.bookmarks === 2 && legacy.state.prized.length === 0, 'the opening and two ranks, less one hire');
 });
 
 test('sketchbook: every note has a unique id and a reward', () => {
