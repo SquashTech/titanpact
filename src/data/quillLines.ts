@@ -2,7 +2,7 @@
 
 export const QUILL_INTRO: readonly string[] = [
   'Ah, it seems the Inkmaster has trapped you in here as well.',
-  'This is his storybook. Every place in it is a chapter, every chapter ends with a Guardian, and the last page is the way out.',
+  'This is his storybook. In it are Chapters that will take you to all sorts of magical lands. You must make it to the end of the book to escape.',
   "This camp is chapter one. Everything past it, we'll have to walk.",
   "Nobody gets there alone. I'll teach you everything I know.",
 ];
