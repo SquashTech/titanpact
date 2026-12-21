@@ -1,0 +1,192 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Move anatomy: three ways</title>
+<style>
+  :root { --ink: #233041; --cream: #fffaf0; --paper: #f3ead6; --basic: #9aa3ad; --nature: #4caf50; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #2b3542; font-family: 'Segoe UI', system-ui, sans-serif; color: var(--ink); }
+  .row { display: flex; gap: 28px; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .cap { width: 394px; color: #f4ecd8; }
+  .cap b { font-size: 22px; display: block; margin-bottom: 4px; }
+  .cap span { font-size: 15px; line-height: 1.35; color: #cdd5df; }
+  .phone { position: relative; width: 394px; height: 780px; overflow: hidden; border-radius: 22px; border: 4px solid #111; background: #8fd07a; }
+
+  /* --- the field --- */
+  .field { position: absolute; inset: 0 0 auto 0; height: 430px; background: url(../../locations/battle/forbiddenForest.png) center / cover; image-rendering: pixelated; }
+  .plate { position: absolute; width: 168px; padding: 3px 8px 4px; border: 3px solid var(--ink); border-radius: 10px; background: var(--cream); font-weight: 800; font-size: 13px; }
+  .plate i { font-style: normal; font-size: 10px; opacity: .6; margin-right: 3px; }
+  .hp { margin-top: 3px; height: 9px; border: 2px solid var(--ink); border-radius: 5px; background: #ddd; overflow: hidden; }
+  .hp > div { height: 100%; background: #4fbf5a; }
+  .sprite { position: absolute; image-rendering: pixelated; }
+  .foe { width: 112px; height: 112px; }
+  .ally { width: 124px; height: 124px; }
+
+  /* --- the console --- */
+  .console { position: absolute; inset: 430px 0 0 0; background: var(--paper); border-top: 4px solid var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .who { display: flex; gap: 8px; }
+  .who div { flex: 1; height: 38px; border: 3px solid var(--ink); border-radius: 20px; background: var(--cream); display: flex; align-items: center; gap: 6px; padding: 0 10px; font-weight: 800; font-size: 14px; }
+  .who div.dim { opacity: .45; }
+  .who img { width: 28px; height: 28px; image-rendering: pixelated; }
+  .move { position: relative; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 0 0 8px; border: 3px solid var(--ink); border-radius: 12px; background: linear-gradient(#fffdf6, #f1e7cf); box-shadow: 0 3px 0 var(--ink); font-weight: 800; font-size: 18px; }
+  .coin { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--ink); background: #3d7fd6; color: #fff; font-size: 13px; }
+  .glyph { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: var(--el, var(--basic)); color: #fff; font-size: 13px; }
+  .name { flex: 1; }
+  .stub { align-self: stretch; width: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 2px dashed #b9a985; font-size: 19px; line-height: 1; }
+  .stub small { font-size: 11px; letter-spacing: 1px; }
+  .move.lit { z-index: 6; outline: 4px solid #ffb347; outline-offset: 2px; }
+
+  /* --- Quill --- */
+  .quill { position: absolute; left: 10px; right: 10px; z-index: 9; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 14px; background: var(--cream); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .quill img { width: 46px; height: 46px; image-rendering: pixelated; }
+  .quill b { display: block; color: #8a5a1a; font-size: 13px; }
+  .quill p { margin: 0; font-weight: 800; font-size: 16px; line-height: 1.25; }
+
+  .veil { position: absolute; inset: 0; background: rgba(20, 28, 40, .62); z-index: 5; }
+  .glove { position: absolute; z-index: 10; font-size: 44px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+  .hold-ring { position: absolute; z-index: 9; width: 58px; height: 58px; border-radius: 50%; border: 5px solid #ffb347; border-right-color: transparent; transform: rotate(40deg); }
+
+  /* --- A: callouts on the detail card --- */
+  .card { position: absolute; left: 16px; right: 16px; z-index: 7; padding: 14px; border: 4px solid var(--ink); border-radius: 18px; background: var(--cream); }
+  .card .move { box-shadow: none; }
+  .meta { margin-top: 10px; font-weight: 700; font-size: 15px; }
+  .forecast { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .seat { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 2px solid #d8cba8; border-radius: 10px; font-weight: 800; font-size: 14px; }
+  .seat img { width: 34px; height: 34px; image-rendering: pixelated; }
+  .seat .n { margin-left: auto; }
+  .pin { position: absolute; z-index: 8; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffb347; border: 3px solid var(--ink); font-weight: 900; font-size: 13px; }
+  .legend { position: absolute; left: 16px; right: 16px; z-index: 7; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,250,240,.96); border: 3px solid var(--ink); font-weight: 800; font-size: 14px; }
+  .legend div { display: flex; gap: 6px; align-items: center; }
+  .legend .pin { position: static; width: 22px; height: 22px; font-size: 12px; flex: none; }
+
+  /* --- B: exploded button --- */
+  .blow { position: absolute; left: 22px; right: 22px; z-index: 7; transform: scale(1.06); }
+  .tag { position: absolute; z-index: 8; padding: 4px 9px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; font-weight: 800; font-size: 14px; white-space: nowrap; }
+  .tag em { display: block; font-style: normal; font-size: 11px; font-weight: 700; opacity: .65; }
+  .lead { position: absolute; z-index: 7; background: #fff; }
+  svg.lines { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+
+  /* --- C: in place --- */
+  .ring { position: absolute; z-index: 6; border: 4px dashed #ffb347; border-radius: 50%; }
+  .dmg { position: absolute; z-index: 7; padding: 2px 9px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; font-weight: 900; font-size: 16px; }
+  .chip { position: absolute; z-index: 7; padding: 2px 8px; border: 2px solid var(--ink); border-radius: 8px; background: #ffe7b8; font-weight: 800; font-size: 12px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="row">
+
+<!-- ============ A ============ -->
+<div class="col">
+  <div class="phone" id="a"></div>
+  <div class="cap"><b>A · Callouts on the held card</b><span>The hold opens the same detail card it always does, with numbered pins and a key over it this once. Teaches the real screen; the most to read.</span></div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="col">
+  <div class="phone" id="b"></div>
+  <div class="cap"><b>B · The button, taken apart</b><span>The held move lifts out of the console, enlarged, its parts labelled like a diagram, and lines run to both Doodles. A one-off screen; the detail card is still what a hold shows after.</span></div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="col">
+  <div class="phone" id="c"></div>
+  <div class="cap"><b>C · On the field, in place</b><span>Nothing opens. The button stays in the console, spotlit, with small labels on its parts; both Doodles ring and show what the move would deal them. Least reading, least new screen.</span></div>
+</div>
+
+</div>
+
+<script>
+const H = '../../heroes/';
+function scene(el) {
+  el.innerHTML = `
+    <div class="field">
+      <div class="plate" style="left:14px;top:16px"><i>Lv 6</i>Seedsower<div class="hp"><div style="width:100%"></div></div></div>
+      <div class="plate" style="right:14px;top:16px"><i>Lv 6</i>Brambleback<div class="hp"><div style="width:100%"></div></div></div>
+      <img class="sprite foe" style="left:42px;top:84px" src="${H}doodles/seedsower.png">
+      <img class="sprite foe" style="right:42px;top:84px" src="${H}doodles/brambleback.png">
+      <img class="sprite ally" style="left:40px;top:250px" src="${H}cinder.png">
+      <img class="sprite ally" style="right:36px;top:250px;transform:scaleX(-1)" src="${H}apprentice/quill.png">
+    </div>
+    <div class="console">
+      <div class="who"><div class="dim"><img src="${H}cinder.png">Cinder ✓</div><div><img src="${H}apprentice/quill.png">Quill</div></div>
+      ${move(45, 'I', '#6b4fa3', 'Quillstroke', 45, '●')}
+      ${move(15, 'B', '', 'Nib Thrust', 50, '●')}
+      ${move(30, 'B', '', 'Ink Splash', 30, '●●', 'splash')}
+      ${move(30, 'B', '', 'Howl', '▲', '')}
+    </div>`;
+}
+function move(cost, g, el, name, power, aim, id) {
+  return `<div class="move" ${id ? `id="${id}"` : ''}><span class="coin">${cost}</span><span class="glyph" style="${el ? `--el:${el}` : ''}">${g}</span><span class="name">${name}</span><span class="stub">${power}<small>${aim}</small></span></div>`;
+}
+function quill(el, top, text) {
+  el.insertAdjacentHTML('beforeend', `<div class="quill" style="top:${top}px"><img src="${H}apprentice/quill.png"><div><b>Quill</b><p>${text}</p></div></div>`);
+}
+
+// A
+const a = document.getElementById('a');
+scene(a);
+a.insertAdjacentHTML('beforeend', `<div class="veil"></div>
+  <div class="card" style="top:150px">
+    <div class="move"><span class="coin">30</span><span class="glyph">B</span><span class="name">Ink Splash</span><span class="stub">30<small>●●</small></span></div>
+    <div class="meta">Basic · Physical · <b>Hits both foes</b></div>
+    <div class="forecast">
+      <div class="seat"><img src="${H}doodles/seedsower.png">Seedsower<span class="n">14–16 / 48</span></div>
+      <div class="seat"><img src="${H}doodles/brambleback.png">Brambleback<span class="n">12–14 / 52</span></div>
+    </div>
+  </div>
+  <span class="pin" style="left:30px;top:150px">1</span>
+  <span class="pin" style="left:70px;top:150px">2</span>
+  <span class="pin" style="left:316px;top:150px">3</span>
+  <span class="pin" style="left:352px;top:178px">4</span>
+  <span class="pin" style="left:352px;top:270px">5</span>
+  <div class="legend" style="top:420px">
+    <div><span class="pin">1</span>Mana it costs</div>
+    <div><span class="pin">2</span>Its element</div>
+    <div><span class="pin">3</span>How hard it hits</div>
+    <div><span class="pin">4</span>Who it hits: both</div>
+    <div style="grid-column:span 2"><span class="pin">5</span>What it deals each foe</div>
+  </div>`);
+quill(a, 14, 'Hold anything to see it up close. This one hits both of them.');
+
+// B
+const b = document.getElementById('b');
+scene(b);
+b.insertAdjacentHTML('beforeend', `<div class="veil"></div>
+  <img class="sprite foe" style="left:42px;top:84px;z-index:6" src="${H}doodles/seedsower.png">
+  <img class="sprite foe" style="right:42px;top:84px;z-index:6" src="${H}doodles/brambleback.png">
+  <svg class="lines" viewBox="0 0 394 780"><g stroke="#ffb347" stroke-width="4" stroke-dasharray="8 6" fill="none">
+    <path d="M300 372 C 280 300, 140 260, 98 200" /><path d="M318 372 C 320 300, 300 250, 296 200" /></g>
+    <g stroke="#fff" stroke-width="3"><line x1="52" y1="428" x2="52" y2="466"/><line x1="90" y1="428" x2="90" y2="530"/><line x1="200" y1="428" x2="200" y2="466"/><line x1="330" y1="428" x2="330" y2="530"/></g></svg>
+  <div class="blow" style="top:372px"><div class="move"><span class="coin">30</span><span class="glyph">B</span><span class="name">Ink Splash</span><span class="stub">30<small>●●</small></span></div></div>
+  <div class="tag" style="left:16px;top:466px">30 Mana<em>what it costs</em></div>
+  <div class="tag" style="left:150px;top:466px">Ink Splash<em>tap to use it</em></div>
+  <div class="tag" style="left:56px;top:530px">Basic<em>its element</em></div>
+  <div class="tag" style="left:232px;top:530px">30 · Hits both<em>power, and who</em></div>
+  <div class="tag" style="left:150px;top:226px;background:#ffe7b8">Hits both foes</div>`);
+quill(b, 640, 'Hold anything to see it up close. This one hits both of them at once.');
+
+// C
+const c = document.getElementById('c');
+scene(c);
+c.insertAdjacentHTML('beforeend', `<div class="veil" style="background:rgba(20,28,40,.45)"></div>`);
+const splash = c.querySelector('#splash');
+splash.classList.add('lit');
+c.insertAdjacentHTML('beforeend', `
+  <img class="sprite foe" style="left:42px;top:84px;z-index:6" src="${H}doodles/seedsower.png">
+  <img class="sprite foe" style="right:42px;top:84px;z-index:6" src="${H}doodles/brambleback.png">
+  <div class="ring" style="left:30px;top:76px;width:136px;height:128px"></div>
+  <div class="ring" style="right:30px;top:76px;width:136px;height:128px"></div>
+  <div class="dmg" style="left:62px;top:212px">−15</div>
+  <div class="dmg" style="right:62px;top:212px">−13</div>
+  `);
+// the lit button sits in the console; raise it above the veil
+const y = 430 + 10 + 38 + 8 + (50 + 8) * 2;
+const clone = splash.cloneNode(true); clone.style.cssText = `position:absolute;left:12px;right:12px;top:${y}px;z-index:7`;
+c.appendChild(clone);
+c.insertAdjacentHTML('beforeend', `<div class="hold-ring" style="left:166px;top:${y - 4}px"></div><div class="glove" style="left:172px;top:${y + 8}px">👆</div><div class="chip" style="left:10px;top:${y - 22}px">Mana</div><div class="chip" style="left:56px;top:${y - 22}px">element</div><div class="chip" style="left:278px;top:${y - 22}px">power · both</div>`);
+quill(c, 290, 'Hold anything to see it up close. This one hits both of them.');
+</script>
+</body>
+</html>
