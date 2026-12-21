@@ -10,39 +10,52 @@
   .cap { width: 300px; color: #f4ecd8; align-self: center; }
   .cap b { font-size: 22px; display: block; margin-bottom: 6px; }
   .cap p { font-size: 15px; line-height: 1.4; color: #cdd5df; margin: 0 0 10px; }
-  .pin { position: absolute; z-index: 3; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffb347; border: 3px solid #233041; font-weight: 900; font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  .pin { position: absolute; z-index: 4; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffb347; border: 3px solid #233041; font-weight: 900; font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
   .ring { position: absolute; z-index: 2; border: 3px solid #ffb347; border-radius: 12px; }
+  .ring.is-line { border-width: 4px; border-radius: 8px; box-shadow: 0 0 0 3px rgba(255,179,71,.35); }
   .key { position: absolute; left: 16px; right: 16px; top: 588px; z-index: 3; display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border: 3px solid #233041; border-radius: 14px; background: #fffaf0; font-weight: 800; font-size: 15px; }
   .key div { display: flex; gap: 8px; align-items: center; }
   .key .pin { position: static; width: 22px; height: 22px; font-size: 12px; flex: none; box-shadow: none; }
-  .quill { position: absolute; left: 12px; right: 12px; top: 70px; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 3px solid #233041; border-radius: 14px; background: #fffaf0; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
-  .quill img { width: 46px; height: 46px; image-rendering: pixelated; }
+  .quill { position: absolute; left: 12px; right: 12px; top: 10px; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 3px solid #233041; border-radius: 14px; background: #fffaf0; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .quill img { width: 42px; height: 42px; image-rendering: pixelated; }
   .quill b { display: block; color: #8a5a1a; font-size: 13px; }
-  .quill p { margin: 0; font-weight: 800; font-size: 16px; line-height: 1.25; }
+  .quill p { margin: 0; font-weight: 800; font-size: 15px; line-height: 1.25; }
+  .read { position: absolute; left: 12px; right: 12px; top: 98px; z-index: 3; display: flex; justify-content: space-around; padding: 8px 6px 6px; border: 3px solid #ffb347; border-radius: 14px; background: #fffaf0; }
+  .read figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 800; font-size: 13px; text-align: center; }
+  .read figure.is-this { color: #b5651d; }
+  .crop { width: 96px; height: 80px; border: 2px solid #233041; border-radius: 8px; background: url(console.png) no-repeat; background-size: 788px 1560px; }
+  .read figure.is-this .crop { outline: 3px solid #ffb347; outline-offset: 1px; }
+  .tie { position: absolute; z-index: 2; left: 342px; top: 222px; width: 3px; height: 56px; background: #ffb347; }
 </style>
 </head>
 <body>
   <div class="phone">
-    <div class="quill"><img src="../../heroes/apprentice/quill.png" alt=""><div><b>Quill</b><p>Hold anything to see it up close. This one hits both of them.</p></div></div>
+    <div class="quill"><img src="../../heroes/apprentice/quill.png" alt=""><div><b>Quill</b><p>Hold anything to see it up close. Read the line under the power.</p></div></div>
+    <div class="read">
+      <figure><span class="crop" style="background-position:-660px -1098px"></span>One foe</figure>
+      <figure class="is-this"><span class="crop" style="background-position:-660px -1200px"></span>Both foes</figure>
+      <figure><span class="crop" style="background-position:-660px -996px"></span>▲ Hits it hard</figure>
+    </div>
+    <span class="tie"></span>
     <span class="ring" style="left:36px;top:254px;width:32px;height:32px;border-radius:50%"></span>
     <span class="pin" style="left:22px;top:236px">1</span>
-    <span class="ring" style="left:312px;top:240px;width:58px;height:52px"></span>
-    <span class="pin" style="left:356px;top:226px">2</span>
-    <span class="ring" style="left:180px;top:305px;width:110px;height:28px"></span>
-    <span class="pin" style="left:282px;top:292px">3</span>
+    <span class="ring" style="left:320px;top:250px;width:48px;height:26px"></span>
+    <span class="pin" style="left:288px;top:250px">2</span>
+    <span class="ring is-line" style="left:318px;top:276px;width:52px;height:18px"></span>
+    <span class="pin" style="left:366px;top:282px">3</span>
     <span class="ring" style="left:36px;top:336px;width:322px;height:118px"></span>
     <span class="pin" style="left:22px;top:322px">4</span>
     <div class="key">
       <div><span class="pin">1</span>Mana it costs</div>
-      <div><span class="pin">2</span>How hard it hits</div>
-      <div><span class="pin">3</span>Who it hits: both foes</div>
+      <div><span class="pin">2</span>Base Power</div>
+      <div><span class="pin">3</span>Who it hits, and how well</div>
       <div><span class="pin">4</span>What it deals each one</div>
     </div>
   </div>
   <div class="cap">
-    <b>A · Callouts on the held card</b>
-    <p>The real card a hold opens on Quill's Ink Splash, captured from the fight screen. The pins and the key are the tutorial's, laid over it this once.</p>
-    <p>Four pins, not five: the element is the opening fight's lesson, so it's left off.</p>
+    <b>A · The line under the power</b>
+    <p>The real card a hold opens on Quill's Ink Splash. Above it, three stubs cropped from the real console, enlarged: Nib Thrust's two short lines (one foe), Ink Splash's one long line (both), Quillstroke's arrows (hits that foe hard).</p>
+    <p>The line is pin 3 and the strip's tie runs to it; Base Power is pin 2.</p>
   </div>
 </body>
 </html>
