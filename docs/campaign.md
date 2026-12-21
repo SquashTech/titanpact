@@ -1631,6 +1631,7 @@ two fights and added no new element, and Spirit and Shadow were first met past l
 - **The tally:** every element, Basic included, leads exactly one dungeon; every wheel element stands as a Rival
   at least once (Arcane twice).
 - **Its Basic Doodles** (same day): Gnubble, Hornlet and Pecklet, the last its mender, and Sunmane redrawn with a
-  golden fur mane (`docs/doodles.md` §5j). **Flagged:** Basic has one magical move below Late, so Sunmane's
-  Intelligence 90 goes mostly unspent.
+  golden fur mane (`docs/doodles.md` §5j). **Sunmane is all Attack** (per user direction): Basic has one magical move below
+  Late, so 40 of his Intelligence moved to Attack, 140 / 50, the most Attack of any Guardian; all of it
+  would have been 190, nearly double the next.
 - **Saves** keep their order. On an old order the rematch now stands one place later than it did.

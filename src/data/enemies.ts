@@ -208,12 +208,12 @@ export const enemies: Record<string, HeroDefinition> = {
     moveIds: ['juggernaut', 'onslaught', 'swingingChain', 'overheat'],
     growthGrades: CHAMPION_GRADES,
   },
-  // The Ember Savanna's Guardian: the beasts' lion, Basic. Howl stokes it, Maul and Scale Rake spend it, Primal Roar is its other hand.
+  // The Ember Savanna's Guardian: the beasts' lion, Basic, all Attack. Howl stokes it, Maul and Scale Rake spend it.
   sunmane: {
     id: 'sunmane',
     name: 'Sunmane',
     types: ['Basic'],
-    baseStats: { hp: 680, attack: 100, defense: 70, intelligence: 90, wisdom: 55, speed: 65, manaPool: 150, mpRegen: 20 },
+    baseStats: { hp: 680, attack: 140, defense: 70, intelligence: 50, wisdom: 55, speed: 65, manaPool: 150, mpRegen: 20 },
     moveIds: ['howl', 'maul', 'scaleRake', 'primalRoar'],
     growthGrades: CHAMPION_GRADES,
   },
