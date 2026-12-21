@@ -2632,14 +2632,13 @@
 }
 
 /* The Essence tab (2026-12-20, per user direction): crystals, a hero carousel, a tube a stat. */
+/* No title, the nav names it; the foot clears the nav's raised button so the hanging crystals never touch it. */
 .cmp-essence-page {
   position: relative;
   min-height: 100%;
   gap: 0;
-  padding-bottom: 10px;
-}
-.cmp-essence-page > .cmp-title {
-  margin-bottom: 10px;
+  padding-top: 12px;
+  padding-bottom: 30px;
 }
 .cmp-ess-panel {
   position: relative;

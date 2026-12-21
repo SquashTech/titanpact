@@ -48,8 +48,7 @@ export function EssenceTab({ state, onChange }: { state: CampaignState; onChange
   const entry = heroes[Math.min(index, heroes.length - 1)];
 
   return (
-    <div className="cmp-tab-page cmp-essence-page" style={{ '--ess-color': getTypeColor(element) } as CSSProperties}>
-      <h2 className="cmp-title">Essence</h2>
+    <div className="cmp-tab-page cmp-essence-page" aria-label="Essence" style={{ '--ess-color': getTypeColor(element) } as CSSProperties}>
       <div className="cmp-ess-panel" role="tabpanel">
         {entry ? (
           <EssenceCarousel
