@@ -8,7 +8,7 @@ export const QUILL_INTRO: readonly string[] = [
 ];
 
 export const QUILL_STARTER_ASK =
-  "You are what is known as a Reader, which means you have the power to command some of the Heroes inside of the Inkmaster's story. Fire beats Nature, Nature beats Water, and Water beats Fire.";
+  "You are what is known as a Reader, which means you have the power to command the Heroes inside the Inkmaster's story. Fire beats Nature, Nature beats Water, and Water beats Fire.";
 
 /** Quill's word on each starter, once it is picked. */
 export const QUILL_ON_STARTER: Record<string, string> = {
