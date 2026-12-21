@@ -755,7 +755,13 @@ kept (a fifth pair, Storm ⇄ Earth, was weighed and put off until after the ros
 > after 9 steps poured into the hero (either form), the second after 16 (`FORM_STEPS`, FIRST-PASS; 4 and 9
 > read as too early, per user direction: the first form belongs to the midgame). **No level gates a
 > step** (same day, per user direction): the essence economy is the gate, 270 of the hero's element for
-> the first form and 760 in all for the second, so when a form lands is set by the drop figures. The pour that crosses one raises
+> the first form and 760 in all for the second, so when a form lands is set by the drop figures.
+> Measured (2026-12-21, `scripts/sim/essencePace.ts`, 10 runs a starter, the starter and three random
+> hires on the sim pilot, visitors' gifts left out, nothing spent): **the first form's 270 lands near the
+> fourth chapter** (Sprig and Cinder by expedition ~25 at level ~21, farming their own element's Rank II;
+> Tidecaller by ~58 at ~25, its Water dungeon third in its order), **the second's 760 near or past the
+> fifth** (expedition 84–137, level 30–43; Sprig 5 of 10 inside 160 expeditions). The pilot farms where
+> it walls, so a stronger player clears faster on less essence and lands each form later in the campaign. The pour that crosses one raises
 > *X can evolve!* there and then: pick a form and Evolve, or Later. The breakpoint steps are diamonds
 > among the step pips. **An eraser takes the forms back** (same day, per user direction): it rubs out
 > every step, so the hero returns to its first look and opens a form again by pouring. A form waits on the hero sheet's **Forms** page, which also switches between
