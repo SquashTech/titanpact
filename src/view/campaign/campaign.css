@@ -4116,12 +4116,17 @@
   line-height: 1.25;
   text-align: left;
 }
-.opn-ink span {
-  opacity: 0;
-  transition: opacity 0.08s;
+.opn-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
 }
-.opn-ink span.on {
-  opacity: 1;
+.opn-ch {
+  display: inline-block;
+  clip-path: inset(-6px 100% -6px 0);
+}
+.opn-ch.on {
+  clip-path: inset(-6px -6px -6px -6px);
 }
 .opn-underline {
   position: absolute;
@@ -4137,7 +4142,6 @@
   position: absolute;
   width: 104px;
   opacity: 0;
-  transition: opacity 0.4s, left 0.09s linear, top 0.09s linear;
   pointer-events: none;
   z-index: 5;
 }

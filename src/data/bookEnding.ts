@@ -10,7 +10,7 @@ export const QUILL_LAST_LINES: readonly string[] = [
   'Go on. The last page is yours.',
 ];
 
-/** The Inkmaster, seen once, answering his first line ("Ah. Someone is reading."). */
+/** The Inkmaster, seen once, answering his "Ah. A Reader.". */
 export const INKMASTER_LAST_LINE = 'Ah. Someone finished it.';
 
 export const CREDITS_CLOSE: readonly string[] = ['The End of the Book', 'Thank you for reading.'];

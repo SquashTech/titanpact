@@ -12,7 +12,8 @@ import { playSfx } from '../../audio/sfx';
 
 const STAGE_W = 294;
 const STAGE_H = 516;
-const NIB = 'translate(-3.1%,-93%)';
+// The nib's tip in writing-hand.png sits at (2.5, 124) of 128.
+const NIB = 'translate(-2%,-97%)';
 const INK = ['#120c22', '#1b1430', '#2c1f4f', '#4b2f86', '#8a6ce0'];
 const GOLD = ['#f6d77e', '#fff4c2'];
 // 3×5 letters that lift out of the flood.
@@ -45,30 +46,41 @@ function pageBox(parent: HTMLElement, left: number, top: number, width: number):
   style(d, { left: `${left}px`, top: `${top}px`, width: `${width}px` });
   return d;
 }
+/** A line of letters, each word held whole so a line only breaks between words. */
 function flowLine(box: HTMLElement, text: string, size = 10, gap = 0): HTMLElement {
   const row = el('div', '', box);
   row.style.marginTop = `${gap}px`;
   const d = el('div', 'opn-ink', row);
   d.style.fontSize = `${size}px`;
-  for (const ch of text) el('span', '', d).textContent = ch;
+  text.split(' ').forEach((word, i) => {
+    if (i) d.appendChild(document.createTextNode(' '));
+    const w = el('span', 'opn-word', d);
+    for (const ch of word) el('span', 'opn-ch', w).textContent = ch;
+  });
   return d;
 }
 
-/** Writes a line a letter at a time, the nib on each letter's right edge as it appears. */
-async function pen(line: HTMLElement, tok: Token, frame: HTMLElement, hand: HTMLElement | null, ms: number) {
-  const spans = [...line.querySelectorAll('span')];
-  if (hand) hand.style.opacity = '1';
-  for (const [i, s] of spans.entries()) {
-    s.classList.add('on');
-    if (i % 5 === 0 && s.textContent !== ' ') playSfx('quill.scratch', { gain: 0.5 });
-    if (hand) {
-      const fr = frame.getBoundingClientRect();
-      const k = fr.width / STAGE_W;
-      const r = s.getBoundingClientRect();
-      hand.style.left = `${(r.right - fr.left) / k}px`;
-      hand.style.top = `${(r.top - fr.top + r.height * 0.78) / k}px`;
+/** Writes a line a letter at a time: the nib draws across each letter as it is revealed, and lifts between words. */
+async function pen(line: HTMLElement, tok: Token, frame: HTMLElement, hand: HTMLElement, ms: number) {
+  hand.style.opacity = '1';
+  for (const [i, s] of [...line.querySelectorAll<HTMLElement>('.opn-ch')].entries()) {
+    const fr = frame.getBoundingClientRect();
+    const k = fr.width / STAGE_W;
+    const r = s.getBoundingClientRect();
+    const x0 = (r.left - fr.left) / k;
+    const x1 = (r.right - fr.left) / k;
+    const y = (r.top - fr.top + r.height * 0.7) / k;
+    if (Math.hypot(x0 - parseFloat(hand.style.left), y - parseFloat(hand.style.top)) > 1.5) {
+      hand.style.transition = 'opacity .4s, left .14s ease-in-out, top .14s ease-in-out';
+      style(hand, { left: `${x0}px`, top: `${y}px` });
+      await sleep(150, tok);
     }
-    await sleep(s.textContent === ' ' ? ms * 0.6 : ms, tok);
+    hand.style.transition = `opacity .4s, left ${ms}ms linear, top ${ms}ms linear`;
+    s.style.transition = `clip-path ${ms}ms linear`;
+    s.classList.add('on');
+    style(hand, { left: `${x1}px`, top: `${y}px` });
+    if (i % 5 === 0) playSfx('quill.scratch', { gain: 0.5 });
+    await sleep(ms, tok);
   }
 }
 
@@ -225,11 +237,12 @@ async function play(frame: HTMLElement, tok: Token) {
   back.style.backgroundImage = `url(${deskBookArt})`;
   const left = pageBox(cam, 38, 198, 72);
   const right = pageBox(cam, 159, 198, 84);
-  const musing = flowLine(left, 'Now what will I write about this time...');
-  const noticed = flowLine(left, 'Ah. Someone is reading.', 10, 10);
-  const shelves = flowLine(right, 'Every hero worth a story is on my shelves.');
-  const room = flowLine(right, 'There is room for one more.', 10, 8);
-  const you = flowLine(right, 'You.', 19, 6);
+  const wanders = flowLine(left, 'Someone wanders into my library.');
+  const noticed = flowLine(left, 'Ah. A Reader. I thought I had rid the world of your kind.', 10, 8);
+  const room = flowLine(right, 'No matter. There is always room for one more.');
+  const closer = flowLine(right, "Come closer. The story can't start without you...", 10, 8);
+  const words = closer.querySelectorAll<HTMLElement>('.opn-word');
+  const you = words[words.length - 1];
   const under = el('div', 'opn-underline', you);
   const hand = img(writingHandArt, 'opn-nibhand', frame);
   hand.style.transform = NIB;
@@ -247,20 +260,19 @@ async function play(frame: HTMLElement, tok: Token) {
   await sleep(1500, tok);
   style(hand, { left: '300px', top: '300px' });
   await sleep(50, tok);
-  await pen(musing, tok, frame, hand, 75);
-  await sleep(1100, tok);
-  await pen(noticed, tok, frame, hand, 70);
+  await pen(wanders, tok, frame, hand, 65);
+  await sleep(1000, tok);
+  await pen(noticed, tok, frame, hand, 60);
   await sleep(800, tok);
   hand.style.opacity = '0';
   cam.style.transform = 'translate(-195px,-186px) scale(1.7)';
   await sleep(1500, tok);
-  await pen(shelves, tok, frame, hand, 48);
-  await sleep(500, tok);
   await pen(room, tok, frame, hand, 55);
   await sleep(700, tok);
-  await pen(you, tok, frame, hand, 170);
+  await pen(closer, tok, frame, hand, 70);
   await sleep(300, tok);
-  under.style.width = '100%';
+  const lastY = you.querySelectorAll<HTMLElement>('.opn-ch')[2];
+  under.style.width = `${lastY.offsetLeft + lastY.offsetWidth}px`;
   await sleep(700, tok);
 
   // The underline comes off the page at the reader.

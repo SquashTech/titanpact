@@ -820,10 +820,11 @@ before the starter pick, and ends on Quill's first line (`QUILL_INTRO`):
 1. **The library.** Endless shelves down an aisle; the camera pushes toward one lamp-lit desk.
 2. **The shelf.** His Hand takes one plum book from a full row, leaving a gap.
 3. **The carry.** Close on the desk: the Hand sets the book down beside the lamp.
-4. **The desk, from above.** The cover swings open on its spine. His writing hand, the nib on each
-   letter as it appears, writes inside the margins: *"Now what will I write about this time..."*,
-   then *"Ah. Someone is reading."* On the right page: *"Every hero worth a story is on my
-   shelves."* / *"There is room for one more."* / *"You."*, underlined.
+4. **The desk, from above.** The cover swings open on its spine. His writing hand, the nib drawing
+   each letter as it appears, writes inside the margins: *"Someone wanders into my library."*, then
+   *"Ah. A Reader. I thought I had rid the world of your kind."* On the right page: *"No matter.
+   There is always room for one more."* / *"Come closer. The story can't start without you..."*, its
+   last *you* underlined (lines revised 2026-12-20, per user direction).
 5. **The flood.** The underline comes off the page at the reader, the ink spreads, and the cut is
    back to the library, pulling back while ink runs down both shelf walls and a tide rises with gold
    letters lifting out of it. Pixel art on the painting's own grid.
@@ -837,8 +838,10 @@ six-card comic (`src/data/opening.ts`) for the campaign. **Built** (2026-12-20,
 
 **Decided (2026-12-20, per user direction): the player is a Reader.** A Reader can command the Heroes
 inside the Inkmaster's story, which is why the starter pick, every recruit and every fight answer to the
-player; it pays off his "Ah. Someone is reading." Quill says it on the starter pick
-(`QUILL_STARTER_ASK`). Open: why Quill acts without a Reader.
+player; it pays off his "Ah. A Reader." Quill says it on the starter pick
+(`QUILL_STARTER_ASK`). **The Inkmaster believed he had rid the world of Readers** (2026-12-20, per user
+direction, his opening line): the later story owes it at least one beat, in Quill, the Library or the
+ending. Open: why Quill acts without a Reader, which this history may answer.
 
 **Decided (2026-12-20, per user direction): the book ends in the Inkmaster's Library.** After one more
 dungeon (Chapter 10; the camp is Chapter 1, the eight dungeons so far Chapters 2–9), the last chapter is
