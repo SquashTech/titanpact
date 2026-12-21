@@ -2904,22 +2904,23 @@
 .cmp-ess-price.is-short b {
   color: #d23a3a;
 }
+/* A bar a stat, read across: name, the bar (hatched where the hero starts, solid where essence went), the value. */
 .cmp-ess-tubes {
   position: relative;
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  width: 100%;
-  padding-bottom: 6px;
-}
-.cmp-ess-tube {
-  --tube-h: 150px;
-  position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: space-evenly;
+  gap: 6px;
+  width: 100%;
+  padding-bottom: 4px;
+}
+.cmp-ess-tube {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px 1fr 40px;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
   padding: 0;
   border: 0;
   background: none;
@@ -2928,8 +2929,9 @@
   touch-action: none;
 }
 .cmp-ess-value {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 900;
+  text-align: right;
 }
 .cmp-ess-value.is-landed {
   animation: cmp-ess-value-pop 380ms ease-out;
@@ -2942,13 +2944,10 @@
 }
 .cmp-ess-glass {
   position: relative;
-  flex: 1;
-  width: 30px;
-  min-height: var(--tube-h);
-  max-height: 280px;
+  height: 34px;
   border: 3px solid #233041;
-  border-radius: 15px 15px 12px 12px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+  border-radius: 12px 17px 17px 12px;
+  background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
   overflow: hidden;
   box-shadow: 0 3px 0 #233041;
 }
@@ -2956,34 +2955,42 @@
   transform: translateY(2px);
   box-shadow: 0 1px 0 #233041;
 }
-.cmp-ess-liquid {
+.cmp-ess-liquid,
+.cmp-ess-natural {
   position: absolute;
-  left: 0;
-  right: 0;
+  top: 0;
   bottom: 0;
-  background:
-    repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255, 255, 255, 0.22) 6px 12px),
-    linear-gradient(90deg, var(--stat-color), color-mix(in srgb, var(--stat-color) 70%, #fff));
-  transition: height 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  left: 0;
+}
+.cmp-ess-liquid {
+  background: linear-gradient(var(--stat-color), color-mix(in srgb, var(--stat-color) 70%, #fff));
+  transition: width 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.cmp-ess-natural {
+  border-right: 2px solid color-mix(in srgb, var(--stat-color) 80%, #233041);
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--stat-color) 45%, #fff) 0 5px,
+    color-mix(in srgb, var(--stat-color) 30%, #fff) 5px 10px
+  );
 }
 .cmp-ess-notch {
   position: absolute;
-  left: 0;
-  width: 7px;
-  height: 2px;
-  margin-bottom: -1px;
-  background: rgba(35, 48, 65, 0.35);
+  bottom: 0;
+  width: 2px;
+  height: 6px;
+  margin-left: -1px;
+  background: rgba(35, 48, 65, 0.25);
 }
 .cmp-ess-notch.is-full {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.7);
 }
 .cmp-ess-splash {
   position: absolute;
-  left: 50%;
-  top: 0;
+  top: 50%;
   width: 40px;
   height: 40px;
-  margin-left: -20px;
+  margin: -20px 0 0 -20px;
   border-radius: 50%;
   background: radial-gradient(circle, #fff 0 25%, var(--stat-color) 26% 45%, transparent 46%);
   animation: cmp-ess-splash 420ms ease-out forwards;
@@ -2998,20 +3005,13 @@
     opacity: 0;
   }
 }
-.cmp-ess-times {
-  min-height: 15px;
-  font-size: 12px;
-  font-weight: 900;
-  color: var(--stat-color);
-  -webkit-text-stroke: 3px #233041;
-  paint-order: stroke fill;
-}
 .cmp-ess-stat {
   display: flex;
   flex-direction: column;
   align-items: center;
   font-size: 11px;
   font-weight: 900;
+  line-height: 1.1;
 }
 .cmp-ess-stat .stat-glyph {
   width: 16px;
@@ -3022,8 +3022,8 @@
 }
 .cmp-ess-plus {
   position: absolute;
-  top: 10px;
-  left: 50%;
+  top: -4px;
+  right: 2px;
   z-index: 3;
   font-family: Fredoka, system-ui, sans-serif;
   font-size: 22px;
@@ -3036,15 +3036,15 @@
 }
 @keyframes cmp-ess-plus {
   0% {
-    transform: translate(-50%, 20px) scale(0.4);
+    transform: translateY(14px) scale(0.4);
     opacity: 0;
   }
   25% {
-    transform: translate(-50%, -6px) scale(1.25);
+    transform: translateY(-4px) scale(1.25);
     opacity: 1;
   }
   100% {
-    transform: translate(-50%, -40px) scale(1);
+    transform: translateY(-28px) scale(1);
     opacity: 0;
   }
 }
@@ -3066,20 +3066,20 @@
 }
 @keyframes cmp-ess-fly {
   0% {
-    left: 50%;
-    top: -70px;
+    left: 88%;
+    top: -34px;
     opacity: 1;
     transform: scale(1.3) rotate(0deg);
   }
   45% {
-    top: -96px;
+    left: 70%;
   }
   95% {
     opacity: 1;
   }
   100% {
-    left: calc((var(--to) + 0.5) / 7 * 100%);
-    top: 40px;
+    left: 55%;
+    top: calc((var(--to) + 0.5) / 7 * 100%);
     opacity: 0;
     transform: scale(0.6) rotate(200deg);
   }

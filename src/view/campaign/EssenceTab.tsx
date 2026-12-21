@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
 import { rosterHeroes } from '../../data/content';
-import { STAT_ORDER, type HeroDefinition, type StatKey } from '../../engine/content';
+import { STAT_ORDER, type GrowthStatKey, type HeroDefinition, type StatKey } from '../../engine/content';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { innatePassiveIdsFor } from '../../run/innate';
 import { levelOf } from '../../run/growth';
@@ -20,6 +20,9 @@ import { essenceIcon } from './campaignIcons';
 const FIRST_REPEAT_MS = 420;
 const FASTEST_REPEAT_MS = 110;
 const SHARDS = 5;
+
+/** How far a bar starts filled, by the hero's grade for that stat, so its strengths read as a shape before any pour. */
+const GRADE_START: Record<string, number> = { S: 0.62, A: 0.5, B: 0.36, C: 0.27, D: 0.19, E: 0.12, F: 0.07 };
 
 const ELEMENT_ORDER = ['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow', 'Basic'];
 
@@ -231,6 +234,7 @@ function EssenceCarousel({
       <div className="cmp-ess-tubes">
         {POUR_STATS.map((stat, i) => {
           const steps = entry.essenceSteps?.[stat] ?? 0;
+          const start = GRADE_START[hero.growthGrades?.[stat as GrowthStatKey] ?? 'B'];
           const live = pourRefusal(state, entry, hero, stat) === null;
           const hit = landed?.stat === stat ? landed.key : undefined;
           return (
@@ -248,19 +252,19 @@ function EssenceCarousel({
               onPointerLeave={stop}
               onPointerCancel={stop}
             >
-              <span key={hit} className={`cmp-ess-value${hit ? ' is-landed' : ''}`}>{stats[stat]}</span>
-              <span className="cmp-ess-glass">
-                <span className="cmp-ess-liquid" style={{ height: `${(steps / STAT_STEP_CAP) * 100}%` }} />
-                {Array.from({ length: STAT_STEP_CAP }, (_, n) => (
-                  <i key={n} className={`cmp-ess-notch${n < steps ? ' is-full' : ''}`} style={{ bottom: `${((n + 1) / STAT_STEP_CAP) * 100}%` }} />
-                ))}
-                {hit && <span key={`s${hit}`} className="cmp-ess-splash" />}
-              </span>
-              <span className="cmp-ess-times">{steps > 0 ? `×${steps}` : ''}</span>
               <span className="cmp-ess-stat">
                 <StatGlyph stat={stat} />
                 {STAT_LABELS[stat]}
               </span>
+              <span className="cmp-ess-glass">
+                <span className="cmp-ess-liquid" style={{ width: `${(start + (steps / STAT_STEP_CAP) * (1 - start)) * 100}%` }} />
+                <span className="cmp-ess-natural" style={{ width: `${start * 100}%` }} />
+                {Array.from({ length: STAT_STEP_CAP - 1 }, (_, n) => (
+                  <i key={n} className={`cmp-ess-notch${n < steps ? ' is-full' : ''}`} style={{ left: `${(start + ((n + 1) / STAT_STEP_CAP) * (1 - start)) * 100}%` }} />
+                ))}
+                {hit && <span key={`s${hit}`} className="cmp-ess-splash" style={{ left: `${(start + (steps / STAT_STEP_CAP) * (1 - start)) * 100}%` }} />}
+              </span>
+              <span key={hit} className={`cmp-ess-value${hit ? ' is-landed' : ''}`}>{stats[stat]}</span>
               {hit && (
                 <span key={`p${hit}`} className="cmp-ess-plus">
                   +{landed!.amount}
