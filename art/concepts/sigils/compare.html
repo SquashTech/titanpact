@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Sigils, essence and the Shrine</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" />
+<style>
+  body { margin: 0; padding: 20px 24px 60px; background: #1c1826; color: #efe6d6; font: 14px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 34px 0 4px; }
+  .note { color: #b9aecb; max-width: 860px; margin: 0 0 14px; }
+  img { image-rendering: pixelated; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; }
+  .card { background: #fbf3df; color: #233041; border-radius: 14px; padding: 14px 16px 12px; width: 190px; }
+  .card b { display: block; font-size: 15px; margin-top: 8px; }
+  .card p { margin: 2px 0 0; font-size: 12px; color: #5d5470; }
+  .sig { display: flex; align-items: flex-end; gap: 10px; justify-content: center; }
+  .sig img.x2 { width: 96px; height: 96px; }
+  .sig img.x1 { width: 48px; height: 48px; }
+
+  .strip { width: 366px; display: flex; justify-content: space-between; padding: 6px 8px 4px; border: 3px solid #233041; border-radius: 14px; background: rgba(255, 253, 246, 0.95); box-shadow: 0 3px 0 #233041; box-sizing: border-box; }
+  .ess { display: flex; flex-direction: column; align-items: center; color: #233041; font-weight: 900; font-size: 12px; }
+  .ess.off img { opacity: .3; filter: grayscale(.8); } .ess.off span { opacity: .35; }
+  .a .ess img { width: 32px; height: 32px; } .a .ess span { margin-top: -3px; }
+  .b .ess img { width: 48px; height: 48px; margin: -6px -9px -4px; } .b .ess span { margin-top: -2px; }
+  .c .ess img { width: 32px; height: 32px; image-rendering: auto; } .c .ess span { margin-top: -3px; }
+  .d .ess img { width: 48px; height: 48px; margin: -6px -9px -9px; }
+  .d .ess span { position: relative; z-index: 1; min-width: 20px; padding: 0 4px; border: 2px solid #233041; border-radius: 8px; background: #fff; font-size: 11px; line-height: 13px; text-align: center; }
+  .d .ess.off span { opacity: 1; color: #b6aec2; border-color: #cfc8d8; }
+  .strip-wrap { background: #7ee8f8; padding: 14px; border-radius: 12px; }
+
+  .phone { position: relative; width: 300px; height: 560px; overflow: hidden; border-radius: 22px; border: 4px solid #0e0b16; background: #7ee8f8; font-family: Fredoka, system-ui, sans-serif; }
+  .phone .scene { position: absolute; left: 50%; bottom: 52px; width: 340px; height: 680px; transform: translateX(-50%); }
+  .phone .scene > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .phone .fig { position: absolute; width: 64px; transform: translate(-50%, -100%); }
+  .phone .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background: #2a3550; }
+  .door { position: absolute; left: 50%; transform: translateX(-50%); width: 84px; height: 84px; border: 3px solid #233041; border-radius: 18px; background: linear-gradient(#fffdf6 55%, #f1e4c4); box-shadow: 0 5px 0 #233041; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: #233041; }
+  .door img { width: 48px; height: 48px; }
+  .sign { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); width: 200px; height: 44px; background: #c88a52; border: 3px solid #2b2340; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 20px; text-shadow: 0 2px 0 #2b2340; clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%); }
+  .in-scene { position: absolute; transform: translate(-50%, -100%); }
+  .in-scene img { width: 68px; height: 68px; display: block; }
+  .in-scene .glow { position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(rgba(255, 230, 140, .75), transparent 65%); animation: pulse 1.6s ease-in-out infinite; }
+  .corner { position: absolute; top: 10px; left: 58px; width: 40px; height: 40px; border: 3px solid #233041; border-radius: 50%; background: #fffdf6; box-shadow: 0 3px 0 #233041; display: flex; align-items: center; justify-content: center; }
+  .corner img { width: 30px; height: 30px; }
+  .corner .dot, .in-scene .dot { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: #ff4e58; border: 2px solid #fff; }
+  .menu { position: absolute; top: 10px; left: 10px; width: 40px; height: 40px; border: 3px solid #233041; border-radius: 50%; background: #fffdf6; box-shadow: 0 3px 0 #233041; }
+  @keyframes pulse { 50% { opacity: .35; } }
+</style>
+</head>
+<body>
+<h1>Sigils, essence and the Shrine</h1>
+
+<h2>1 · Sigil art</h2>
+<p class="note">Each one is shown at its true size (right) and doubled (left), Nature then Fire. All four new ones keep the element's colour and glyph and drop the award ribbon, so a sigil stops looking like a first-place prize. The tier (I, II) stays in its name.</p>
+<div class="row">
+  <div class="card"><div class="sig"><img class="x2" src="../../campaign/icons/sigil/Nature.png" /><img class="x1" src="../../campaign/icons/sigil/Fire.png" /></div><b>Today · Medal</b><p>An award ribbon.</p></div>
+  <div class="card"><div class="sig"><img class="x2" src="stone-Nature.png" /><img class="x1" src="stone-Fire.png" /></div><b>A · Rune stone</b><p>A pebble with its glyph carved in: something found in a dungeon.</p></div>
+  <div class="card"><div class="sig"><img class="x2" src="wax-Nature.png" /><img class="x1" src="wax-Fire.png" /></div><b>B · Wax seal</b><p>The element pressed into wax, a seal that unlocks a form.</p></div>
+  <div class="card"><div class="sig"><img class="x2" src="rune-Nature.png" /><img class="x1" src="rune-Fire.png" /></div><b>C · Gold rune</b><p>The glyph in a gold diamond: the most "magic item" of the four.</p></div>
+  <div class="card"><div class="sig"><img class="x2" src="paper-Nature.png" /><img class="x1" src="paper-Fire.png" /></div><b>D · Torn page</b><p>The glyph inked on a scrap of page: the storybook's own material.</p></div>
+</div>
+
+<h2>2 · The essence strip</h2>
+<p class="note">Today the crystals are drawn at 48px and squeezed to 32. Hard-pixel scaling at two-thirds drops every third pixel row and column, unevenly, so the outlines wobble. That's the sloppy look.</p>
+<div class="row" id="strips"></div>
+
+<h2>3 · Where the Shrine could go</h2>
+<p class="note">Today it is a button standing on the grass between the heroes and Venture forth. In each mock a sigil is waiting, so it shows its "ready" mark.</p>
+<div class="row" id="shrines"></div>
+
+<script type="module">
+const TYPES = ['Fire', 'Water', 'Nature', 'Light', 'Shadow', 'Arcane', 'Spirit', 'Steel', 'Basic'];
+const HELD = { Nature: 33, Water: 3, Light: 24, Basic: 3 };
+const strip = (cls) => `<div class="strip ${cls}">${TYPES.map((t) => `<span class="ess${HELD[t] ? '' : ' off'}"><img src="../../campaign/icons/essence/${t}.png" /><span>${HELD[t] ?? 0}</span></span>`).join('')}</div>`;
+const strips = [
+  ['a', 'Today · squeezed to 32', 'Two-thirds scale, hard pixels.'],
+  ['b', 'A · True size', 'The crystals at their own 48px, overlapping only their empty margins. Every pixel lands on the grid.'],
+  ['c', 'B · Smoothed to 32', 'The same size as today, scaled smoothly. No wobble, but soft, not pixel art.'],
+  ['d', 'C · True size, counts on chips', 'As A, with each count on a small white chip tucked under its crystal.'],
+];
+document.getElementById('strips').innerHTML = strips.map(([c, t, p]) => `<div><div class="strip-wrap">${strip(c)}</div><div class="card" style="width:auto;margin-top:8px"><b style="margin:0">${t}</b><p>${p}</p></div></div>`).join('');
+
+const S = 340 / 200;
+const at = (x, y) => `left:${x * S}px;top:${y * S}px`;
+const base = (inner) => `<div class="phone"><div class="scene"><img class="bg" src="../../campaign/camp.png" />
+  <img class="fig" style="${at(52, 262)}" src="../../heroes/cinder.png" onerror="this.remove()" />
+  ${inner.scene ?? ''}</div><div class="menu"></div>${inner.top ?? ''}<div class="sign">Venture forth!</div>${inner.foot ?? ''}<div class="tabs"></div></div>`;
+const shrine = '../../campaign/icons/shrine.png';
+const shrines = [
+  ['Today · A button on the grass', 'A card stands between the camp and the sign.', base({ foot: `<div class="door" style="bottom:134px"><img src="${shrine}" />Shrine</div>` })],
+  ['A · A building in the camp', 'The Shrine is drawn into the painting beside the tent, a place you walk to. It glows when a sigil is waiting. The grass is clear again. (It would get its own art, drawn on the painting\'s grid.)', base({ scene: `<span class="in-scene" style="${at(152, 232)}"><span class="glow"></span><img src="${shrine}" /></span>` })],
+  ['B · A corner button', 'A small round button beside the menu, with a red dot when a sigil is waiting. Out of the way, but easy to miss.', base({ top: `<div class="corner"><img src="${shrine}" /><span class="dot"></span></div>` })],
+  ['C · Inside each hero\'s sheet', 'No Shrine at camp at all. Evolving is a Forms page on the hero sheet, beside Essence and Looks, and a hero ready to evolve gets a glow on its Party card. One fewer place to know about.', base({})],
+];
+document.getElementById('shrines').innerHTML = shrines.map(([t, p, html]) => `<div style="width:300px">${html}<div class="card" style="width:auto;margin-top:8px"><b style="margin:0">${t}</b><p>${p}</p></div></div>`).join('');
+</script>
+</body>
+</html>
