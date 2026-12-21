@@ -2289,9 +2289,9 @@ export function FightScreen({
       </div>
 
       {/* Fixed bottom row; buttons stay mounted and disable rather than hide, so the row's height never changes.
-          While a target is being chosen it collapses to a single full-width Back — that state has one legal exit. */}
+          While a target is being chosen Switch and Rest only go blank, so Back and the row hold still. */}
       <div
-        className={`bottom-bar${(showingTargetPanel || pickingLeads) && !resolving ? ' bottom-bar-solo' : ''}${resolving ? ' bottom-bar-playback' : ''}`}
+        className={`bottom-bar${pickingLeads && !resolving ? ' bottom-bar-solo' : ''}${resolving ? ' bottom-bar-playback' : ''}`}
         style={consoleStyle}
       >
         {/* While the round plays out there is nothing to command, so the row carries the
@@ -2336,11 +2336,11 @@ export function FightScreen({
             </span>
             Back
           </button>
-          {!showingTargetPanel && (
             <>
               <button
-                className={`bottom-action bottom-action-primary bottom-action-switch${guide && guide.kind !== 'switch' ? ' is-unguided' : ''}`}
-                disabled={!(actingId !== null && playerBench.length > 0 && canSwitchOut(combat, actingId))}
+                className={`bottom-action bottom-action-primary bottom-action-switch${guide && guide.kind !== 'switch' ? ' is-unguided' : ''}${showingTargetPanel ? ' is-blank' : ''}`}
+                aria-hidden={showingTargetPanel || undefined}
+                disabled={showingTargetPanel || !(actingId !== null && playerBench.length > 0 && canSwitchOut(combat, actingId))}
                 onClick={() => setSwitchOpen(true)}
               >
                 {/* ⇄, not an emoji: an emoji cannot take the key's own color. */}
@@ -2356,8 +2356,9 @@ export function FightScreen({
               <button
                 className={`bottom-action bottom-action-primary bottom-action-rest${
                   actingId !== null && pending[actingId]?.kind === 'rest' ? ' selected' : ''
-                }${guide && guide.kind !== 'rest' ? ' is-unguided' : ''}`}
-                disabled={!actingCanRest}
+                }${guide && guide.kind !== 'rest' ? ' is-unguided' : ''}${showingTargetPanel ? ' is-blank' : ''}`}
+                aria-hidden={showingTargetPanel || undefined}
+                disabled={showingTargetPanel || !actingCanRest}
                 onClick={() => actingId !== null && handleRestClick(actingId)}
               >
                 <span className="bottom-action-glyph" aria-hidden="true">
@@ -2366,7 +2367,6 @@ export function FightScreen({
                 Rest
               </button>
             </>
-          )}
           </>
         )}
       </div>

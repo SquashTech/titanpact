@@ -1470,3 +1470,6 @@ button * { text-shadow: none !important; }
   font-weight: 700;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
+
+/* Switch and Rest while a target is picked: still holding their places, so Back never moves. */
+.bottom-action.is-blank { visibility: hidden; }
