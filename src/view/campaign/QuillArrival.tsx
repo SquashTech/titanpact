@@ -1,36 +1,135 @@
-// Quill's first lines, picked up where the opening cutscene leaves off: out of the white onto the
-// camp, "Chapter One" written in, and Quill walking on to speak.
-import { useEffect, useState } from 'react';
+// The first camp, picked up where the opening cutscene leaves off: out of the white onto the camp,
+// "Chapter One" written in, Quill walking on to speak, then summoning the three starters out of ink.
+// Figures stand at points on the painting (its 200×400 grid), framed as the camp tab frames it.
+import { useEffect, useState, type CSSProperties } from 'react';
 import campArt from '../../../art/campaign/camp.png';
 import quillArt from '../../../art/heroes/apprentice/quill.png';
+import { rosterHeroes } from '../../data/content';
+import { QUILL_ELEMENTS, QUILL_INTRO, QUILL_ON_STARTER, QUILL_STARTER_ASK } from '../../data/quillLines';
+import { STARTER_IDS } from '../../run/campaign';
 import { PlateButton } from '../shared/PlateButton';
+import { HeroPortrait } from '../shared/HeroPortrait';
+import { TypeBadge } from '../shared/TypeBadge';
 import { GuideHand } from '../story/GuideHand';
+import { ElementChart } from './ElementChart';
 import { playSfx } from '../../audio/sfx';
 import './QuillArrival.css';
+
+// Ground spots on the painting: Quill walks on to the middle, steps aside, and the three stand behind.
+const QUILL_OFF = { x: -40, y: 302 };
+const QUILL_MID = { x: 88, y: 302 };
+const QUILL_ASIDE = { x: 44, y: 300 };
+const STARTER_SPOTS = [
+  { x: 102, y: 258 },
+  { x: 137, y: 250 },
+  { x: 172, y: 258 },
+];
+// Where his quill's tip is, from the spot he stands on.
+const TIP = { x: 12, y: -38 };
 
 const CHAPTER = 'Chapter One';
 const WRITE_AT = 0.9;
 const LETTER = 0.09;
 const WALK_AT = WRITE_AT + CHAPTER.length * LETTER + 0.4;
-const SPEAK_AT = WALK_AT + 1.4;
+const WALK_S = 1.4;
+const SPEAK_AT = WALK_AT + WALK_S;
+const ASIDE_MS = 500;
+const FLY_MS = 700;
+const POP_GAP_MS = 260;
 
-export function QuillArrival({ name, lines, lastLabel, onDone }: { name: string; lines: readonly string[]; lastLabel: string; onDone: () => void }) {
-  const [at, setAt] = useState(0);
+type Phase = 'talk' | 'summon' | 'chart' | 'pick';
+
+const at = (p: { x: number; y: number }) => ({ '--at-x': p.x, '--at-y': p.y }) as CSSProperties;
+
+export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: string) => void }) {
+  const [phase, setPhase] = useState<Phase>('talk');
+  const [line, setLine] = useState(0);
+  const [walked, setWalked] = useState(false);
   const [ready, setReady] = useState(false);
-  const last = at === lines.length - 1;
+  const [casting, setCasting] = useState(false);
+  const [popped, setPopped] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const lastLine = line === QUILL_INTRO.length - 1;
 
   useEffect(() => {
-    const chime = setTimeout(() => playSfx('discovery'), WRITE_AT * 1000);
-    const speak = setTimeout(() => setReady(true), SPEAK_AT * 1000);
-    return () => {
-      clearTimeout(chime);
-      clearTimeout(speak);
-    };
+    const timers = [
+      setTimeout(() => playSfx('discovery'), WRITE_AT * 1000),
+      setTimeout(() => setWalked(true), WALK_AT * 1000),
+      setTimeout(() => setReady(true), SPEAK_AT * 1000),
+    ];
+    return () => timers.forEach(clearTimeout);
   }, []);
 
+  useEffect(() => {
+    if (phase !== 'summon') return;
+    const cast = ASIDE_MS + 100;
+    const timers = [
+      setTimeout(() => {
+        setCasting(true);
+        playSfx('cast.Ink', { gain: 0.6 });
+      }, cast),
+    ];
+    STARTER_IDS.forEach((_, i) =>
+      timers.push(
+        setTimeout(() => {
+          setPopped(i + 1);
+          playSfx('switchIn');
+        }, cast + FLY_MS + i * POP_GAP_MS),
+      ),
+    );
+    timers.push(setTimeout(() => setPhase('chart'), cast + FLY_MS + STARTER_IDS.length * POP_GAP_MS + 700));
+    return () => timers.forEach(clearTimeout);
+  }, [phase]);
+
+  const quillSpot = !walked ? QUILL_OFF : phase === 'talk' ? QUILL_MID : QUILL_ASIDE;
+  const said =
+    phase === 'talk' ? QUILL_INTRO[line] : phase === 'chart' ? QUILL_ELEMENTS : phase === 'pick' ? (picked ? QUILL_ON_STARTER[picked] ?? QUILL_STARTER_ASK : QUILL_STARTER_ASK) : null;
+  const choose = (id: string) => {
+    if (phase !== 'pick') return;
+    playSfx('ui.select');
+    setPicked(id);
+  };
+
   return (
-    <div className="qar">
-      <img className="qar-camp" src={campArt} alt="" draggable={false} />
+    <div className={`qar is-${phase}`}>
+      <div className="qar-stage">
+        <img className="qar-camp" src={campArt} alt="" draggable={false} />
+
+        {STARTER_IDS.map((id, i) => {
+          const hero = rosterHeroes[id];
+          return popped > i ? (
+            <button key={id} className={`qar-fig qar-starter${picked === id ? ' is-picked' : ''}`} style={at(STARTER_SPOTS[i])} onClick={() => choose(id)}>
+              <span className="qar-blot" />
+              <HeroPortrait heroId={id} className="qar-starter-sprite" />
+              <span className="qar-starter-plate">
+                <span className="qar-starter-name">{hero.name}</span>
+                <TypeBadge type={hero.types[0]} />
+              </span>
+            </button>
+          ) : (
+            casting && (
+              <span
+                key={id}
+                className="qar-mote"
+                style={
+                  {
+                    '--from-x': QUILL_ASIDE.x + TIP.x,
+                    '--from-y': QUILL_ASIDE.y + TIP.y,
+                    '--to-x': STARTER_SPOTS[i].x,
+                    '--to-y': STARTER_SPOTS[i].y - 16,
+                  } as CSSProperties
+                }
+              />
+            )
+          );
+        })}
+
+        <div className={`qar-fig qar-quill-fig${walked && phase === 'talk' ? ' is-walking' : ''}${casting && popped < STARTER_IDS.length ? ' is-casting' : ''}`} style={at(quillSpot)}>
+          <img className="qar-quill" src={quillArt} alt={name} draggable={false} />
+          {casting && popped < STARTER_IDS.length && <span className="qar-spark" />}
+        </div>
+      </div>
+
       <div className="qar-chapter" aria-label={CHAPTER}>
         {[...CHAPTER].map((ch, i) => (
           <span key={i} style={{ animationDelay: `${WRITE_AT + i * LETTER}s` }}>
@@ -38,20 +137,34 @@ export function QuillArrival({ name, lines, lastLabel, onDone }: { name: string;
           </span>
         ))}
       </div>
+      <h2 className="qar-title">Choose your first hero</h2>
+
       <div className="qar-foot">
-        <img className="qar-quill" src={quillArt} alt={name} draggable={false} style={{ animationDelay: `${WALK_AT}s, ${WALK_AT}s` }} />
-        <div className={`qar-bubble${ready ? ' is-on' : ''}`}>
-          <b>{name}</b>
-          <span key={at}>“{lines[at]}”</span>
-        </div>
-        <div className={`qar-go${ready ? ' is-on' : ''}`}>
-          <PlateButton className="cmp-coach-go" disabled={!ready} onClick={() => (last ? onDone() : setAt(at + 1))}>
-            {last ? lastLabel : 'Go on'}
-          </PlateButton>
-        </div>
+        {said && (
+          <div className={`qar-bubble${ready ? ' is-on' : ''}`}>
+            <b>{name}</b>
+            <span key={said}>“{said}”</span>
+          </div>
+        )}
+        {phase === 'talk' && (
+          <div className={`qar-go${ready ? ' is-on' : ''}`}>
+            <PlateButton className="cmp-coach-go" disabled={!ready} onClick={() => (lastLine ? setPhase('summon') : setLine(line + 1))}>
+              {lastLine ? 'Choose a partner' : 'Go on'}
+            </PlateButton>
+          </div>
+        )}
+        {phase === 'pick' && (
+          <div className="qar-go is-on">
+            <PlateButton className="cmp-coach-go" disabled={!picked} onClick={() => picked && onPick(picked)}>
+              {picked ? `Begin with ${rosterHeroes[picked].name}` : 'Begin'}
+            </PlateButton>
+          </div>
+        )}
       </div>
+
+      {phase === 'chart' && <ElementChart onClose={() => setPhase('pick')} />}
       <div className="qar-white" />
-      {ready && <GuideHand selector=".qar .cmp-coach-go .plate-cta" raised />}
+      {((phase === 'talk' && ready) || (phase === 'pick' && picked)) && <GuideHand selector=".qar-foot .cmp-coach-go .plate-cta" raised />}
     </div>
   );
 }

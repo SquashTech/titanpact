@@ -1,21 +1,15 @@
-/* Quill's arrival at the camp, straight out of the opening cutscene's white. */
+/* The first camp: Quill's arrival out of the opening cutscene's white, his summon and the starter pick. */
 .qar {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: #9bd486;
-}
-.qar-camp {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: pixelated;
+  container-type: size;
 }
 .qar-white {
   position: absolute;
   inset: 0;
+  z-index: 9;
   background: #fff;
   pointer-events: none;
   animation: qar-fade 0.9s ease-out forwards;
@@ -25,12 +19,19 @@
     opacity: 0;
   }
 }
-.qar-chapter {
+
+.qar-chapter,
+.qar-title {
   position: absolute;
   top: 64px;
   left: 0;
   right: 0;
+  z-index: 1;
+  margin: 0;
   text-align: center;
+  transition: opacity 0.5s;
+}
+.qar-chapter {
   font-family: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Comic Sans MS', cursive;
   font-size: 38px;
   color: #1b1430;
@@ -45,33 +46,219 @@
     opacity: 1;
   }
 }
+.qar-title {
+  top: 78px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+  -webkit-text-stroke: 5px #22303a;
+  paint-order: stroke fill;
+  opacity: 0;
+}
+.qar.is-pick .qar-chapter {
+  opacity: 0;
+}
+.qar.is-pick .qar-title {
+  opacity: 1;
+}
+
+/* The painting framed as the camp tab frames it; figures stand at points on its 200×400 grid. */
+.qar-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(400px, 100cqw);
+  aspect-ratio: 200 / 400;
+  transform: translateX(-50%);
+}
+.qar-camp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.qar-fig {
+  position: absolute;
+  left: calc(var(--at-x) / 200 * 100%);
+  top: calc(var(--at-y) / 400 * 100%);
+  transform: translate(-50%, -88%);
+}
+
+/* Quill walks on to the path, then steps aside for the summon. */
+.qar-quill-fig {
+  z-index: 3;
+  width: 24%;
+  transition: left 0.5s ease-in-out;
+}
+.qar-quill-fig.is-walking {
+  transition-duration: 1.4s;
+  transition-timing-function: ease-out;
+}
+.qar-quill {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+.qar-quill-fig.is-walking .qar-quill {
+  animation: qar-step 0.28s ease-in-out 5;
+}
+@keyframes qar-step {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.qar-quill-fig.is-casting .qar-quill {
+  animation: qar-cast 0.5s ease-out;
+}
+@keyframes qar-cast {
+  40% {
+    transform: translateY(-12px) rotate(-6deg) scale(1.06);
+  }
+}
+.qar-spark {
+  position: absolute;
+  left: 70%;
+  top: 2%;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  border-radius: 50%;
+  background: radial-gradient(#fff4c2 0 25%, #8a6ce0 45%, rgba(75, 47, 134, 0) 70%);
+  animation: qar-spark 0.9s ease-out forwards;
+}
+@keyframes qar-spark {
+  0% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1.6);
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/* Ink flies from his quill to three spots on the grass. */
+.qar-mote {
+  position: absolute;
+  z-index: 4;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: #2c1f4f;
+  box-shadow: 0 0 0 2px #8a6ce0, 0 0 10px #8a6ce0;
+  left: calc(var(--from-x) / 200 * 100%);
+  top: calc(var(--from-y) / 400 * 100%);
+  animation: qar-fly 0.7s cubic-bezier(0.4, 0, 0.4, 1) forwards;
+}
+@keyframes qar-fly {
+  to {
+    left: calc(var(--to-x) / 200 * 100%);
+    top: calc(var(--to-y) / 400 * 100%);
+  }
+}
+
+/* The three starters, each out of its blot, its plate under its feet. */
+.qar-starter {
+  z-index: 2;
+  width: 18%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.qar-blot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#1b1430 0 45%, #4b2f86 62%, rgba(138, 108, 224, 0) 72%);
+  transform: translate(-50%, -50%) scale(0.1);
+  pointer-events: none;
+  animation: qar-blot 0.7s ease-out forwards;
+}
+@keyframes qar-blot {
+  35% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.4);
+    opacity: 0;
+  }
+}
+.qar-starter-sprite {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  animation: qar-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes qar-pop {
+  from {
+    transform: scale(0);
+  }
+}
+.qar-starter-plate {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 8px 4px;
+  background: #fff8e6;
+  border: 3px solid #22303a;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #22303a;
+  transform: translateX(-50%);
+  animation: qar-plate 0.3s ease-out 0.2s both;
+}
+@keyframes qar-plate {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+.qar-starter-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #22303a;
+}
+.qar-starter.is-picked .qar-starter-sprite {
+  animation: qar-hop 0.4s ease-out;
+  filter: drop-shadow(0 0 6px #fff4c2) drop-shadow(0 0 2px #f6d77e);
+}
+.qar-starter.is-picked .qar-starter-plate {
+  background: #fff1b8;
+  border-color: #a0601e;
+}
+@keyframes qar-hop {
+  40% {
+    transform: translateY(-12px);
+  }
+}
+
 .qar-foot {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 16px;
+  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
   padding: 0 16px;
-}
-.qar-quill {
-  width: 132px;
-  height: 132px;
-  image-rendering: pixelated;
-  transform: translateX(-420px);
-  animation: qar-walk 1.4s ease-out forwards, qar-step 0.28s ease-in-out 5;
-}
-@keyframes qar-walk {
-  to {
-    transform: translateX(0);
-  }
-}
-@keyframes qar-step {
-  50% {
-    translate: 0 -6px;
-  }
 }
 .qar-bubble {
   align-self: stretch;
