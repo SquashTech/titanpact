@@ -466,6 +466,31 @@ in the engine.
 - **Accents**: flame orange on the four Fire lines, gold on the scarab's sun.
 - **Not measured.** Art: 60 generations for the Doodles and their frames, 15 for Sunmane, 3 arenas and 5 trails.
 
+**Revised 2026-12-21, per user direction (`docs/campaign.md` "Every element before the rematch"): the Savanna is
+Basic, over Fire, Water and Nature.** Sunmane is a golden-maned Basic lion (his three frames edited off the
+fire ones). Scarabright and Lampkin left; three Basic lines joined, each on an existing role's stats, grades
+and passive, plain paper but Pecklet's red beak.
+
+| Doodle | Type | Role | Kit (Early → Late) | Passive |
+|---|---|---|---|---|
+| Gnubble (wildebeest calf) | Basic | Bodyguard | Provoke, Iron Skin, Claw → Provoke, Iron Skin, Rampage | Rivet |
+| Hornlet (rhino calf) | Basic | Swelling | Claw, Pounce, Iron Skin → Rampage, Eviscerate, Iron Skin | Temper |
+| Pecklet (oxpecker) | Basic | Mender | Mend, Bless, Pounce → Divine Grace, Benediction, Rending Leap | Upkeep |
+
+| Encounter | Doodles |
+|---|---|
+| Grassfire | Kindler, Cackle |
+| Wallow | Hornlet, Tidekin |
+| Mound Country | Kilnmound, Cinderhog |
+| Sentry Duty | Flarekat, Pecklet |
+| Tall Grass | Brambleback, Gnubble |
+| Watering Hole | Raincaller, Seedsower |
+| Migration | Gnubble, Pecklet |
+| Stampede | Hornlet, Cackle |
+| Scorched Sketch | Scribble, Kilnmound |
+
+- Art: 70 generations, the three lines and their frames (one re-roll) and Sunmane's three edits.
+
 ## 6. Open questions
 
 1. ~~**The Guardians** under Ink~~: decided 2026-12-03, mono-element with HP doubled (§4a).

@@ -1630,7 +1630,7 @@ two fights and added no new element, and Spirit and Shadow were first met past l
   it and the Shrine closing it. **These two are the only dungeons with four elements.**
 - **The tally:** every element, Basic included, leads exactly one dungeon; every wheel element stands as a Rival
   at least once (Arcane twice).
-- **Flagged:** Sunmane's art is still the flame-maned lion, and Basic has one magical move below Late, so his
-  Intelligence 90 goes mostly unspent. **Basic Doodles aren't drawn yet**, so the Savanna's halls pay no Basic
-  essence; its Guardian does (`AWAITING_DOODLES` in `test/doodles.test.ts` names the gap).
+- **Its Basic Doodles** (same day): Gnubble, Hornlet and Pecklet, the last its mender, and Sunmane redrawn with a
+  golden fur mane (`docs/doodles.md` §5j). **Flagged:** Basic has one magical move below Late, so Sunmane's
+  Intelligence 90 goes mostly unspent.
 - **Saves** keep their order. On an old order the rematch now stands one place later than it did.

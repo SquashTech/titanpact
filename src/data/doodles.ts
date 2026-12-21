@@ -311,6 +311,24 @@ export const doodleLines: readonly DoodleLine[] = [
     moveIds: tiers(['mend', 'bless', 'glimmer'], ['benediction', 'radiance', 'radiantBeam'], ['divineGrace', 'benediction', 'dawnsong']),
     growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
   },
+  {
+    id: 'gnubble', name: 'Gnubble', type: 'Basic', role: 'bodyguard', passiveIds: ['rivet'],
+    stats: tiers(st(90, 32, 50, 20, 35, 18, 60, 10), st(200, 60, 110, 20, 80, 30, 90, 12), st(300, 90, 170, 20, 120, 50, 120, 15)),
+    moveIds: tiers(['provoke', 'ironSkin', 'claw'], ['provoke', 'ironSkin', 'thrash'], ['provoke', 'ironSkin', 'rampage']),
+    growthGrades: { hp: 'S', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'D', manaPool: 'B' },
+  },
+  {
+    id: 'hornlet', name: 'Hornlet', type: 'Basic', role: 'swelling', passiveIds: ['temper'],
+    stats: tiers(st(76, 38, 45, 20, 32, 27, 50, 10), st(170, 85, 95, 20, 65, 50, 70, 12), st(260, 125, 140, 20, 100, 85, 100, 15)),
+    moveIds: tiers(['claw', 'pounce', 'ironSkin'], ['gore', 'maul', 'ironSkin'], ['rampage', 'eviscerate', 'ironSkin']),
+    growthGrades: { hp: 'A', attack: 'S', defense: 'S', intelligence: 'F', wisdom: 'B', speed: 'C', manaPool: 'B' },
+  },
+  {
+    id: 'pecklet', name: 'Pecklet', type: 'Basic', role: 'mender', passiveIds: ['upkeep'],
+    stats: tiers(st(44, 28, 24, 30, 58, 38, 60, 12), st(100, 50, 50, 60, 130, 60, 90, 14), st(150, 70, 80, 90, 200, 85, 120, 16)),
+    moveIds: tiers(['mend', 'bless', 'pounce'], ['benediction', 'radiance', 'lacerate'], ['divineGrace', 'benediction', 'rendingLeap']),
+    growthGrades: { hp: 'C', attack: 'C', defense: 'C', intelligence: 'C', wisdom: 'S', speed: 'A', manaPool: 'A' },
+  },
 
   // --- The Inkmaster's sketches, in every Location ---
   {

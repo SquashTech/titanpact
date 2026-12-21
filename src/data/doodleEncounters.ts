@@ -95,10 +95,12 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
 
   // The Ember Savanna (docs/doodles.md "The Ember Savanna slice").
   grassfire:    { id: 'grassfire',    name: 'Grassfire',     locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['kindler', 'cackle'] },
-  wallow:       { id: 'wallow',       name: 'Wallow',        locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['cinderhog', 'tidekin'] },
+  wallow:       { id: 'wallow',       name: 'Wallow',        locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['hornlet', 'tidekin'] },
   moundCountry: { id: 'moundCountry', name: 'Mound Country', locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['kilnmound', 'cinderhog'] },
-  sentryDuty:   { id: 'sentryDuty',   name: 'Sentry Duty',   locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['flarekat', 'cackle'] },
-  tallGrass:    { id: 'tallGrass',    name: 'Tall Grass',    locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['brambleback', 'cackle'] },
+  sentryDuty:   { id: 'sentryDuty',   name: 'Sentry Duty',   locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['flarekat', 'pecklet'] },
+  tallGrass:    { id: 'tallGrass',    name: 'Tall Grass',    locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['brambleback', 'gnubble'] },
+  migration:    { id: 'migration',    name: 'Migration',     locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['gnubble', 'pecklet'] },
+  stampede:     { id: 'stampede',     name: 'Stampede',      locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['hornlet', 'cackle'] },
   wateringHole: { id: 'wateringHole', name: 'Watering Hole', locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['raincaller', 'seedsower'] },
   scorchedSketch:{ id: 'scorchedSketch', name: 'Scorched Sketch', locationId: 'emberSavanna', acts: THROUGH_FIVE, doodleIds: ['scribble', 'kilnmound'] },
 };

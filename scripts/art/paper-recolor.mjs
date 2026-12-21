@@ -56,6 +56,7 @@ const ACCENTS = {
   kilnmound: [10, 45],
   flarekat: [10, 50],
   scarabright: [40, 65],
+  pecklet: [0, 25],
 };
 const ACCENT_SATURATION = 0.35;
 const ACCENT_BRIGHTNESS = 0.45;
