@@ -10,6 +10,8 @@ export const QUILL_INTRO: readonly string[] = [
 export const QUILL_STARTER_ASK =
   "You are what is known as a Reader, which means you have the power to command the Heroes inside the Inkmaster's story.";
 
+/** Once the three stand on the grass: the player taps one to read its card. */
+export const QUILL_CHOOSE = "Choose which one you'd like to take with you.";
 /** Over the element chart, ahead of the starter pick. */
 export const QUILL_ELEMENTS = "Every hero has an element. Hit one with what it's weak to, and it hurts twice as much.";
 

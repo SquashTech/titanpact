@@ -5,7 +5,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import campArt from '../../../art/campaign/camp.png';
 import quillArt from '../../../art/heroes/apprentice/quill.png';
 import { rosterHeroes } from '../../data/content';
-import { QUILL_ELEMENTS, QUILL_INTRO, QUILL_STARTER_ASK } from '../../data/quillLines';
+import { QUILL_CHOOSE, QUILL_ELEMENTS, QUILL_INTRO, QUILL_STARTER_ASK } from '../../data/quillLines';
 import { STARTER_IDS } from '../../run/campaign';
 import { PlateButton } from '../shared/PlateButton';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -39,7 +39,7 @@ const ASIDE_MS = 500;
 const FLY_MS = 700;
 const POP_GAP_MS = 260;
 
-type Phase = 'talk' | 'summon' | 'chart' | 'pick';
+type Phase = 'talk' | 'summon' | 'chart' | 'reader' | 'pick';
 
 const at = (p: { x: number; y: number }) => ({ '--at-x': p.x, '--at-y': p.y }) as CSSProperties;
 
@@ -85,7 +85,7 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
 
   const quillSpot = !walked ? QUILL_OFF : phase === 'talk' ? QUILL_MID : QUILL_ASIDE;
   const said =
-    phase === 'talk' ? QUILL_INTRO[line] : phase === 'chart' ? QUILL_ELEMENTS : phase === 'pick' && !viewing ? QUILL_STARTER_ASK : null;
+    phase === 'talk' ? QUILL_INTRO[line] : phase === 'chart' ? QUILL_ELEMENTS : phase === 'reader' ? QUILL_STARTER_ASK : phase === 'pick' && !viewing ? QUILL_CHOOSE : null;
   const choose = (id: string) => {
     if (phase !== 'pick') return;
     playSfx('ui.select');
@@ -155,13 +155,19 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
             </PlateButton>
           </div>
         )}
+        {phase === 'reader' && (
+          <div className="qar-go is-on">
+            <PlateButton className="cmp-coach-go" onClick={() => setPhase('pick')}>
+              Go on
+            </PlateButton>
+          </div>
+        )}
       </div>
 
-      {phase === 'chart' && <ElementChart onClose={() => setPhase('pick')} />}
+      {phase === 'chart' && <ElementChart onClose={() => setPhase('reader')} />}
       <div className="qar-white" />
       {viewing && <StarterCard heroId={viewing} onBack={() => setViewing(null)} onChoose={() => onPick(viewing)} />}
       {phase === 'talk' && ready && <GuideHand selector=".qar-foot .cmp-coach-go .plate-cta" raised />}
-      {phase === 'pick' && !viewing && <GuideHand selector=".qar-starter:nth-of-type(2) .qar-starter-sprite" raised />}
     </div>
   );
 }
