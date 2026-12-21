@@ -61,13 +61,12 @@ import type { RosterEntry } from '../../run/state';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
-import { canPourAny, essenceTypeOf } from '../../run/essence';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { HeldMark, ItemCard, ItemSlot } from './ItemSlot';
-import { EssenceTab } from './EssenceTab';
+import { EssenceTab, essenceWaiting } from './EssenceTab';
 import { useWearLooks } from '../shared/looks';
 import { ShopTab } from './ShopTab';
 import { SketchbookTab, sketchbookOpen, sketchbookWaiting } from './SketchbookTab';
@@ -560,7 +559,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
             key={t.id}
             data-tab={t.id}
             disabled={t.locked}
-            className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.locked ? ' is-locked' : ''}${t.id === 'sketchbook' && t.id !== tab && sketchbookWaiting(state) ? ' has-pip' : ''}`}
+            className={`cmp-tab${t.id === tab ? ' is-on' : ''}${t.locked ? ' is-locked' : ''}${t.id !== tab && ((t.id === 'sketchbook' && sketchbookWaiting(state)) || (t.id === 'essence' && essenceWaiting(state))) ? ' has-pip' : ''}`}
             aria-label={t.label}
             onClick={() => {
               if (t.id === tab) return;
@@ -646,12 +645,6 @@ function HeroCard({ entry, lifted, onTap }: { entry: RosterEntry; lifted?: boole
 }
 
 /** Clash Royale's deck screen: the six who go on top, every other hero below; Use, then the seat it takes. */
-/** A quiet mark on a hero that has essence to pour and room for it. */
-function PourGlint({ state, entry }: { state: CampaignState; entry: RosterEntry }) {
-  const hero = rosterHeroes[entry.heroId];
-  return canPourAny(state, entry, hero) ? <img className="cmp-pour-glint" src={essenceIcon(essenceTypeOf(hero))} alt="" /> : null;
-}
-
 function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const [menu, setMenu] = useState<string | null>(null);
   const [using, setUsing] = useState<string | null>(null);
@@ -718,7 +711,6 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
           return (
             <span key={id} className="cmp-card-slot" data-roster={id} onClick={(e) => e.stopPropagation()}>
               <HeroCard entry={byId(id)} onTap={() => (using ? seat(i) : setMenu(menu === id ? null : id))} />
-              <PourGlint state={state} entry={byId(id)} />
               <HeldMark state={state} entry={byId(id)} onChange={onChange} hanging />
               {menuFor(id, true)}
             </span>
@@ -745,7 +737,6 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
               {collection.map((e) => (
                 <span key={e.rosterId} className="cmp-card-slot" data-roster={e.rosterId} onClick={(ev) => ev.stopPropagation()}>
                   <HeroCard entry={e} onTap={() => setMenu(menu === e.rosterId ? null : e.rosterId)} />
-                  <PourGlint state={state} entry={e} />
                   <HeldMark state={state} entry={e} onChange={onChange} />
                   {menuFor(e.rosterId, false)}
                 </span>

@@ -9,7 +9,8 @@ import { levelOf } from '../../run/growth';
 import { formIdFor } from '../../run/progression';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
-import { essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, STAT_STEP_CAP, stepSize, HERO_STEP_CAP, stepsHeld, type PourRefusal } from '../../run/essence';
+import { canPourAny, essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, STAT_STEP_CAP, stepSize, HERO_STEP_CAP, stepsHeld, type PourRefusal } from '../../run/essence';
+import { FORM_STEPS, formsFor } from '../../run/campaignForms';
 import { playSfx } from '../../audio/sfx';
 import { STAT_COLORS, STAT_LABELS, StatGlyph } from '../shared/StatBars';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -34,6 +35,11 @@ function refusalLine(why: PourRefusal, hero: HeroDefinition): string {
   return `Not enough ${essenceTypeOf(hero)} essence`;
 }
 
+/** Some hero, any element, with the essence for its next raise and room for it. */
+export function essenceWaiting(state: CampaignState): boolean {
+  return state.roster.some((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
+}
+
 /** Every essence the account holds as a crystal; under the one picked, its heroes one at a time, and a tube a stat to spend it on. */
 export function EssenceTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const heroesOf = (type: string) =>
@@ -41,7 +47,8 @@ export function EssenceTab({ state, onChange }: { state: CampaignState; onChange
       (e) => essenceTypeOf(rosterHeroes[e.heroId]) === type
     );
   const elements = ELEMENT_ORDER.filter((t) => (state.essence[t] ?? 0) > 0 || heroesOf(t).length > 0);
-  const firstPourable = elements.find((t) => heroesOf(t).some((e) => POUR_STATS.some((s) => pourRefusal(state, e, rosterHeroes[e.heroId], s) === null)));
+  const pourable = (t: string) => heroesOf(t).some((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
+  const firstPourable = elements.find(pourable);
   const [element, setElement] = useState<string>(firstPourable ?? elements[0] ?? 'Basic');
   const [index, setIndex] = useState(0);
   const heroes = heroesOf(element);
@@ -70,7 +77,7 @@ export function EssenceTab({ state, onChange }: { state: CampaignState; onChange
             key={t}
             role="tab"
             aria-selected={t === element}
-            className={`cmp-ess-crystal${t === element ? ' is-on' : ''}`}
+            className={`cmp-ess-crystal${t === element ? ' is-on' : ''}${pourable(t) ? ' has-pip' : ''}`}
             data-element={t}
             style={{ '--chip-color': getTypeColor(t) } as CSSProperties}
             aria-label={`${t} heroes, ${state.essence[t] ?? 0} essence`}
@@ -165,6 +172,7 @@ function EssenceCarousel({
   const held = stepsHeld(entry);
   const open = HERO_STEP_CAP;
   const cost = nextStepCost(entry);
+  const evolves = formsFor(entry.heroId).length > 0 ? FORM_STEPS : [];
   const landedIndex = landed ? POUR_STATS.indexOf(landed.stat) : -1;
 
   return (
@@ -202,9 +210,16 @@ function EssenceCarousel({
         </div>
       )}
       <div className="cmp-ess-budget">
-        <span className="cmp-ess-open" aria-label={`${open - held} of ${open} raises open`}>
-          {Array.from({ length: open }, (_, i) => (
-            <i key={i} className={i < held ? 'is-used' : ''} />
+        <span className="cmp-ess-track" aria-label={`${held} of ${open} raises poured${evolves.length ? `, evolves at ${evolves.join(' and ')}` : ''}`}>
+          <span className="cmp-ess-segs">
+            {Array.from({ length: open }, (_, i) => (
+              <i key={i} className={i < held ? 'is-used' : ''} />
+            ))}
+          </span>
+          {evolves.map((at) => (
+            <span key={at} className={`cmp-ess-evolve${held >= at ? ' is-reached' : ''}`} style={{ '--at': at / open } as CSSProperties}>
+              ★
+            </span>
           ))}
         </span>
         <span className={`cmp-ess-price${(state.essence[type] ?? 0) < cost ? ' is-short' : ''}`} aria-label={`Costs ${cost} ${type} essence`}>

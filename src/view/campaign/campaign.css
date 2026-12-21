@@ -1964,23 +1964,6 @@
   box-shadow: none;
 }
 
-/* A party hero with essence to pour: a quiet crystal glint on its portrait. */
-.cmp-pour-glint {
-  position: absolute;
-  top: 32px;
-  right: 4px;
-  width: 22px;
-  height: 22px;
-  image-rendering: pixelated;
-  pointer-events: none;
-  animation: cmp-pour-twinkle 2.4s ease-in-out infinite;
-}
-
-@keyframes cmp-pour-twinkle {
-  0%, 100% { transform: scale(1); filter: brightness(1); }
-  50% { transform: scale(1.12); filter: brightness(1.35); }
-}
-
 .cmp-erase-button {
   margin-left: 6px;
   height: 34px;
@@ -2819,21 +2802,67 @@
   gap: 10px;
   width: 100%;
 }
-.cmp-ess-open {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
+/* Every raise the hero can take, filling left to right, with a star where each evolution opens. */
+.cmp-ess-track {
+  position: relative;
+  flex: 1;
   min-width: 0;
+  padding-top: 18px;
 }
-.cmp-ess-open i {
-  width: 8px;
+.cmp-ess-segs {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  padding: 2px;
+  border: 3px solid #233041;
+  border-radius: 8px;
+  background: #fffdf6;
+}
+.cmp-ess-segs i {
+  flex: 1;
+  border-radius: 2px;
+  background: rgba(35, 48, 65, 0.1);
+}
+.cmp-ess-segs i.is-used {
+  background: var(--ess-color);
+}
+.cmp-ess-evolve {
+  position: absolute;
+  top: 0;
+  left: calc(5px + (100% - 10px) * var(--at));
+  font-size: 17px;
+  line-height: 1;
+  color: #fffdf6;
+  -webkit-text-stroke: 3px #233041;
+  paint-order: stroke fill;
+  transform: translateX(-50%);
+}
+.cmp-ess-evolve::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 15px;
+  width: 3px;
+  height: 22px;
+  margin-left: -1.5px;
+  background: #233041;
+}
+.cmp-ess-evolve.is-reached {
+  color: #ffc93c;
+}
+.cmp-ess-crystal.has-pip::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 2px;
+  width: 12px;
   height: 12px;
   border: 2px solid #233041;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--ess-color) 70%, #fff);
+  border-radius: 50%;
+  background: #ff5a5f;
 }
-.cmp-ess-open i.is-used {
-  background: rgba(35, 48, 65, 0.2);
+.cmp-ess-crystal.is-on.has-pip::after {
+  top: 2px;
 }
 .cmp-ess-price {
   position: relative;
