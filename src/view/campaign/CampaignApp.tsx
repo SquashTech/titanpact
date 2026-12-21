@@ -111,7 +111,7 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; guideLeft: boolean; eraser: boolean; item: string | null; paint: number; ending?: Ending }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; sigil: Sigil | null; essence: Record<string, number>; met: string | null; eraser: boolean; item: string | null; paint: number; ending?: Ending }
   | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
@@ -265,7 +265,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} cleared={false} sigil={null} essence={{}} met={null} eraser={false} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
   }
 
   if (view.kind === 'practiceFight') {
@@ -296,7 +296,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'practiceWon') {
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} eraser={false} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
   }
 
   if (view.kind === 'challenge') {
@@ -329,7 +329,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'challengeWon') {
     const { interlude } = view;
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} guideLeft={false} eraser={false} guideHeroId={null} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, met: view.met })} />);
+    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} sigil={null} essence={{}} met={null} eraser={false} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, met: view.met })} />);
   }
   if (view.kind === 'challengeJoin') {
     return coached(
@@ -371,7 +371,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
               const rank = state.expedition!.rank;
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, guideLeft: won.guideLeft, eraser: won.eraser, item: won.item, paint: won.paint, ending });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, sigil: won.sigil, essence: won.essence, met: won.met, eraser: won.eraser, item: won.item, paint: won.paint, ending });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -400,11 +400,9 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         sigil={view.sigil}
         essence={view.essence}
         met={view.met}
-        guideLeft={view.guideLeft}
         eraser={view.eraser}
         item={view.item}
         paint={view.paint}
-        guideHeroId={guideEntry(state, content, 0).heroId}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
         onContinue={() => setView(view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}
       />

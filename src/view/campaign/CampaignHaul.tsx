@@ -2,7 +2,6 @@ import { useContext, useEffect, useState, type CSSProperties, type ReactNode } f
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import { moves } from '../../data/moves';
-import { APPRENTICE_NAME } from '../../data/apprentice';
 import { swapMove, type CampaignState, type HeroGrowth } from '../../run/campaign';
 import { levelOf } from '../../run/growth';
 import { MoveOfferOverlay } from '../run/MoveOfferOverlay';
@@ -44,14 +43,12 @@ export interface HaulProps {
   sigil: Sigil | null;
   essence: Record<string, number>;
   met: string | null;
-  guideLeft: boolean;
   /** The first eraser turned up. */
   eraser: boolean;
   /** Paint Drops for a rank's first clear. */
   paint?: number;
   /** An item found. */
   item?: string | null;
-  guideHeroId: string | null;
   continueLabel: string;
   onContinue: () => void;
   /** A move learned into a full kit is offered once the haul is read: swapped in, or left known for later. */
@@ -67,7 +64,7 @@ interface HaulRow {
  * A won floor, as a sequence: the strike, the haul popping out, every hero's bar sweeping its XP
  * through each level it lands, then what the fight taught and who it met. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, sigil, essence, met, guideLeft, eraser, item = null, paint = 0, guideHeroId, continueLabel, onContinue, onChange }: HaulProps) {
+export function CampaignHaul({ state, report, coins, cleared, sigil, essence, met, eraser, item = null, paint = 0, continueLabel, onContinue, onChange }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -100,8 +97,9 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, essence, me
     loot.push({
       key: 'sigil',
       color: getTypeColor(sigil.type),
-      art: <SigilIcon sigil={sigil} size={56} />,
+      art: <SigilIcon sigil={sigil} size={56} tier={false} />,
       label: sigilName(sigil),
+      sub: 'Opens a form',
     });
   }
 
@@ -158,22 +156,6 @@ export function CampaignHaul({ state, report, coins, cleared, sigil, essence, me
               <img src={campaignIcon('board')} alt="" draggable={false} />
               Waiting on the Recruit Board
             </span>
-          </span>
-        </div>
-      ),
-    });
-  }
-  if (guideLeft && guideHeroId) {
-    rows.push({
-      key: 'guide',
-      render: () => (
-        <div className="fight-result-row cmp-haul-row">
-          <span className="fight-result-row-glyph">
-            <HeroPortrait heroId={guideHeroId} className="fight-result-mvp-portrait" />
-          </span>
-          <span className="fight-result-row-text">
-            <span className="fight-result-row-label">{APPRENTICE_NAME}</span>
-            <span className="fight-result-row-sub cmp-haul-quote">“You don't need me any more. Next time we meet, it's across the field.”</span>
           </span>
         </div>
       ),

@@ -144,7 +144,7 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
         )}
       </div>
 
-      {visitor && camp.gift && arrived && (
+      {visitor && camp.gift && arrived && !opened && (
         <div className="cmp-gift-overlay">
           <div className="cmp-gift-card">
             <VisitorArt id={visitor.id} className="cmp-gift-visitor" />
@@ -157,8 +157,9 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
               onClick={() => {
                 const gift = camp.gift!;
                 playSfx(gift.kind === 'box' ? 'card.flip' : 'loot.twinkle');
+                // A box is taken on its Thanks: the visit lasts until then, so no lesson starts over it.
                 if (gift.kind === 'box') setOpened(gift.essence);
-                onChange(takeGift(state));
+                else onChange(takeGift(state));
               }}
             >
               {camp.gift.kind === 'box' ? 'Open it!' : 'Thanks!'}
@@ -166,7 +167,10 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
           </div>
         </div>
       )}
-      {opened && <EssenceBoxOpen essence={opened} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Thanks!" onDone={() => setOpened(null)} />}
+      {opened && <EssenceBoxOpen essence={opened} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Thanks!" onDone={() => {
+            setOpened(null);
+            if (camp.gift) onChange(takeGift(state));
+          }} />}
     </div>
   );
 }

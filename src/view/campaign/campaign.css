@@ -1817,6 +1817,12 @@
   min-width: 92px;
 }
 
+/* The count's thick outline would be shaved by the label's two-line clamp. */
+.fight-result.cmp-haul .fight-result-loot-piece.is-coins .fight-result-loot-label {
+  display: block;
+  overflow: visible;
+}
+
 .cmp-haul-coins {
   display: inline-block;
   font-size: 22px;
