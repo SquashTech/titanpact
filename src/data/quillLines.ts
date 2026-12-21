@@ -12,6 +12,9 @@ export const QUILL_STARTER_ASK =
 
 /** Once the three stand on the grass: the player taps one to read its card. */
 export const QUILL_CHOOSE = "Choose which one you'd like to take with you.";
+/** The partner chosen, before the two set off down the path to the first chapter's place. */
+export const quillSetOff = (hero: string, place: string) =>
+  `${hero} it is! The way out of this Chapter runs through the ${place}. Stay close, the paths are full of Doodles.`;
 /** Over the element chart, ahead of the starter pick. */
 export const QUILL_ELEMENTS = "Every hero has an element. Hit one with what it's weak to, and it hurts twice as much.";
 

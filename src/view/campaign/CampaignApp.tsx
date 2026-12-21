@@ -545,7 +545,7 @@ function TutorialIntro({ state, again, onFight }: { state: CampaignState; again:
       <p className="cmp-line">
         {again
           ? `“Up you get. Again, and lead with ${starter.name} this time.”`
-          : `“Doodles, right on the path. ${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`}
+          : `“Doodles, already! ${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`}
       </p>
       <div className="cmp-actions">
         <PlateButton className="cmp-coach-go" onClick={onFight}>

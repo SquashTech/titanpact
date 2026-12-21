@@ -269,3 +269,47 @@
   opacity: 1;
   transform: none;
 }
+
+/* Setting off: the two not taken go back into the ink, the partner falls in beside Quill, and both walk down the path. */
+.qar-starter.is-gone {
+  pointer-events: none;
+  animation: qar-unink 0.5s ease-in forwards;
+}
+@keyframes qar-unink {
+  to {
+    transform: translate(-50%, -88%) scale(0);
+    opacity: 0;
+  }
+}
+.qar-starter.is-chosen {
+  pointer-events: none;
+  transition:
+    left 0.6s ease-in-out,
+    top 0.6s ease-in-out;
+}
+.qar-starter.is-chosen .qar-starter-plate {
+  display: none;
+}
+.qar.is-leave .qar-starter.is-chosen,
+.qar-quill-fig.is-leaving {
+  transition:
+    left 1.5s ease-in,
+    top 1.5s ease-in;
+}
+.qar.is-leave::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #9fdcf0;
+  opacity: 0;
+  animation: qar-leave 0.6s ease-in 1.3s forwards;
+}
+@keyframes qar-leave {
+  to {
+    opacity: 1;
+  }
+}
+.qar.is-leave .qar-starter.is-chosen .qar-starter-sprite {
+  animation: qar-step 0.3s ease-in-out 5;
+}
