@@ -58,7 +58,7 @@ import type { RosterEntry } from '../../run/state';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
-import { canPourAny, essenceTypeOf, stepsHeld } from '../../run/essence';
+import { canPourAny, essenceTypeOf } from '../../run/essence';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
@@ -91,15 +91,13 @@ import './campaign.css';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 
-/** The Essence tab stands once the account has held essence. */
-const hasEssence = (state: CampaignState) => Object.values(state.essence).some((n) => n > 0) || state.roster.some((e) => stepsHeld(e) > 0);
 
 type Tab = 'shop' | 'party' | 'essence' | 'base' | 'sketchbook';
 const TABS: readonly { id: Tab; label: string; icon: CampaignIconId }[] = [
-  { id: 'party', label: 'Party', icon: 'tabParty' },
-  { id: 'essence', label: 'Essence', icon: 'tabEssence' },
-  { id: 'base', label: 'Camp', icon: 'tabCamp' },
   { id: 'shop', label: 'Shop', icon: 'tabShop' },
+  { id: 'party', label: 'Party', icon: 'tabParty' },
+  { id: 'base', label: 'Camp', icon: 'tabCamp' },
+  { id: 'essence', label: 'Essence', icon: 'tabEssence' },
   { id: 'sketchbook', label: 'Sketchbook', icon: 'tabSketchbook' },
 ];
 
@@ -142,7 +140,13 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
     case 'defeat':
       return { point: GO };
     case 'home': {
-      if (state.hires === 0) return view.tab === 'shop' ? { point: '.cmp-hire:not(:disabled)', line: 'Anyone here will fight beside you for coins. Pick one.' } : { point: '.cmp-tab[data-tab="shop"]' };
+      if (state.hires === 0) {
+        const own = rosterHeroes[state.roster[0].heroId].types[0];
+        const other = `.cmp-hire:not(:disabled):not([data-type="${own}"])`;
+        return view.tab === 'shop'
+          ? { point: other, line: `Anyone here will fight beside you for coins. Take one who isn't ${own}: two elements have an answer for more foes.` }
+          : { point: '.cmp-tab[data-tab="shop"]' };
+      }
       return view.tab === 'base' ? { point: '.cmp-venture', line: 'A party of two. This camp is the first chapter of his book. Time to turn the page.' } : { point: '.cmp-tab[data-tab="base"]' };
     }
     case 'chapters':
@@ -153,7 +157,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       if (!expedition || currentStops(state).length > 1) return null;
       const floor = currentFloor(state, campaignDungeon(state, expedition.dungeonId));
       if (floor === 'boss') return { point: GO, line: 'The Guardian. Hit it with what it is weak to.' };
-      return { point: GO, line: expedition.floor === 0 ? 'One floor at a time. The Guardian waits at the top.' : undefined };
+      return { point: GO, line: expedition.floor === 0 ? 'One fight at a time. The Guardian waits at the end of the path.' : undefined };
     }
     default:
       return null;
@@ -509,7 +513,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
         {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onShrine={() => setView({ kind: 'shrine' })} onVenture={() => setView({ kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
-        {TABS.filter((t) => (t.id !== 'essence' || hasEssence(state)) && (t.id !== 'shop' || shopOpen(state) || Object.keys(state.met).length > 0) && (t.id !== 'sketchbook' || sketchbookOpen(state))).map((t) => (
+        {TABS.filter((t) => (t.id !== 'shop' || shopOpen(state) || Object.keys(state.met).length > 0) && (t.id !== 'sketchbook' || sketchbookOpen(state))).map((t) => (
           <button
             key={t.id}
             data-tab={t.id}

@@ -67,7 +67,7 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
                       <span className="cmp-level">Lv {level}</span>
                     </span>
                   </span>
-                  <button className="cmp-hire" disabled={state.coins < hire} onClick={() => onHire(heroId)}>
+                  <button className="cmp-hire" data-type={hero.types[0]} disabled={state.coins < hire} onClick={() => onHire(heroId)}>
                     <img src={campaignIcon('coins')} alt="" draggable={false} />
                     {hire}
                   </button>
