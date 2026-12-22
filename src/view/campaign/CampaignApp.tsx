@@ -812,12 +812,9 @@ function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState;
       {options && <CampOptions onClose={() => setOptions(false)} onExit={onExit} />}
       <div className="cmp-camp-foot">
         {(state.hires > 0 || !isGuided(state)) && (
-          <button type="button" className="cmp-venture" onClick={onVenture}>
-            <span className="cmp-venture-board">
-              <span className="cmp-venture-face">Venture forth!</span>
-            </span>
-            <span className="cmp-venture-post" aria-hidden="true" />
-          </button>
+          <PlateButton className="cmp-venture" onClick={onVenture}>
+            Play
+          </PlateButton>
         )}
       </div>
     </div>
