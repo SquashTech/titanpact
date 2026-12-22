@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab icons: now, sticker objects, orb badges</title>
+<style>
+  body { margin: 0; padding: 24px; background: #9fdcf0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; color: #233041; }
+  h1 { margin: 0 0 18px; font-size: 22px; }
+  .row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .opt { width: 390px; }
+  .opt h2 { margin: 0 0 2px; font-size: 18px; }
+  .opt p { margin: 0 0 10px; font-size: 13px; min-height: 52px; }
+  .phone { border: 3px solid #233041; border-radius: 22px; overflow: hidden; background: linear-gradient(#bfe9f7, #cdebb0); box-shadow: 0 4px 0 #233041; }
+  .purse { display: flex; gap: 5px; justify-content: flex-end; padding: 10px; }
+  .pill { display: flex; align-items: center; gap: 5px; padding: 3px 10px 3px 5px; border: 3px solid #233041; border-radius: 999px; background: #fffdf6; font-weight: 800; font-size: 14px; }
+  .pill img { width: 24px; height: 24px; image-rendering: pixelated; }
+  .space { height: 150px; }
+  .tabs { display: flex; height: 64px; border-top: 3px solid #233041; background: #2b3a55; }
+  .tab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 2px solid #1c273b; cursor: pointer; transition: flex 160ms ease-out; }
+  .tab:first-child { border-left: none; }
+  .tab img { width: 40px; height: 40px; image-rendering: pixelated; opacity: .6; filter: saturate(.6); }
+  .tab.on { z-index: 1; flex: 1.5; }
+  .tab.on::before { content: ''; position: absolute; left: -2px; right: -2px; top: -18px; bottom: 0; border: 3px solid #233041; border-bottom: none; border-radius: 16px 16px 0 0; background: linear-gradient(#6fb6ff, #3f86e0); box-shadow: inset 0 4px 0 rgba(255,255,255,.4); }
+  .tab.on img { position: relative; width: 52px; height: 52px; margin-top: -28px; opacity: 1; filter: drop-shadow(0 2px 0 rgba(35,48,65,.5)); }
+  .tab span { display: none; position: relative; font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #233041, 2px 0 0 #233041, -2px 0 0 #233041, 0 -2px 0 #233041; }
+  .tab.on span { display: block; }
+  .big { display: flex; gap: 6px; margin-top: 10px; }
+  .big img { width: 64px; height: 64px; image-rendering: pixelated; background: #fffdf6; border: 2px solid #233041; border-radius: 12px; }
+</style>
+</head>
+<body>
+<h1>Bottom tab icons (tap a tab)</h1>
+<div class="row" id="row"></div>
+<script>
+const tabs = [['shop', 'Shop'], ['party', 'Party'], ['camp', 'Camp'], ['essence', 'Essence'], ['sketchbook', 'Sketchbook']];
+const sets = [
+  ['now', 'Now', 'The tab icons in the game today (Essence already shows the new Arcane orb).'],
+  ['a', 'A · Sticker objects', 'Things in the orb set\'s outline and gloss: a stall, a shield and swords, a tent, three orbs, a sketchbook. Clearly different from the currencies.'],
+  ['b', 'B · Orb badges', 'Round badges with a white symbol, the same shape as the currency orbs. The most uniform, but a tab can be read as a currency.'],
+];
+const row = document.getElementById('row');
+for (const [dir, title, blurb] of sets) {
+  const opt = document.createElement('div');
+  opt.className = 'opt';
+  opt.innerHTML = `<h2>${title}</h2><p>${blurb}</p><div class="phone">
+    <div class="purse">${['coins', 'Fire', 'Nature', 'bookmark'].map((n) => `<span class="pill"><img src="../currency-icons/set/${n}.png" alt="">${n === 'coins' ? 154 : n === 'bookmark' ? 3 : 40}</span>`).join('')}</div>
+    <div class="space"></div>
+    <div class="tabs">${tabs.map(([id, label]) => `<div class="tab${id === 'camp' ? ' on' : ''}"><img src="${dir}/${id}.png" alt=""><span>${label}</span></div>`).join('')}</div>
+  </div><div class="big">${tabs.map(([id]) => `<img src="${dir}/${id}.png" alt="">`).join('')}</div>`;
+  opt.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { opt.querySelectorAll('.tab').forEach((x) => x.classList.remove('on')); t.classList.add('on'); }));
+  row.appendChild(opt);
+}
+</script>
+</body>
+</html>
