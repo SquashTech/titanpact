@@ -41,6 +41,11 @@ export type SfxId =
   | 'scroll.spend'
   | 'gem.set'
   | 'loot.twinkle'
+  | 'loot.slam'
+  | 'loot.squish'
+  | 'loot.tick'
+  | 'loot.whoosh'
+  | 'loot.plink'
   | 'blessing'
   | 'class.learn'
   | 'cache.open'
@@ -415,6 +420,45 @@ export const sounds: Record<SfxId, SoundSpec> = {
       ...xylo(2093, 0.03, 0.12, 0.2),
       ...xylo(2637, 0.07, 0.1, 0.24),
       ...xylo(3136, 0.11, 0.09, 0.3),
+    ],
+  },
+
+  /** A result title landing: a low thud, then two bars. */
+  'loot.slam': {
+    gain: 0.6,
+    jitter: 0.01,
+    voices: [
+      { wave: 'sine', freq: 180, freqEnd: 55, gain: 0.8, attack: 0.002, decay: 0.28 },
+      { wave: 'noise', gain: 0.3, attack: 0.001, decay: 0.12, filter: { type: 'lowpass', freq: 1600, freqEnd: 300 } },
+      { wave: 'triangle', freq: 784, gain: 0.2, attack: 0.002, decay: 0.3, delay: 0.05 },
+      { wave: 'triangle', freq: 1175, gain: 0.16, attack: 0.002, decay: 0.3, delay: 0.09 },
+    ],
+  },
+
+  /** A reward dropping onto the screen and squashing. Pitched up piece by piece. */
+  'loot.squish': {
+    gain: 0.55,
+    jitter: 0.04,
+    voices: [
+      { wave: 'sine', freq: 240, freqEnd: 85, gain: 0.7, attack: 0.003, decay: 0.15 },
+      { wave: 'noise', gain: 0.18, attack: 0.001, decay: 0.05, filter: { type: 'lowpass', freq: 1100 } },
+      { wave: 'triangle', freq: 1046, freqEnd: 1320, gain: 0.12, attack: 0.002, decay: 0.08, delay: 0.04 },
+    ],
+  },
+
+  /** One step of a count rolling up. */
+  'loot.tick': { gain: 0.3, jitter: 0.03, voices: [{ wave: 'triangle', freq: 2400, gain: 0.4, attack: 0.001, decay: 0.035 }] },
+
+  /** A pile lifting off toward its counter. */
+  'loot.whoosh': { gain: 0.3, jitter: 0.05, voices: [{ wave: 'noise', gain: 0.35, attack: 0.04, decay: 0.2, filter: { type: 'bandpass', freq: 500, freqEnd: 2600, q: 1.4 } }] },
+
+  /** One token landing in its counter, a droplet. The caller climbs the pitch token by token. */
+  'loot.plink': {
+    gain: 0.42,
+    jitter: 0.02,
+    voices: [
+      { wave: 'sine', freq: 700, freqEnd: 1500, gain: 0.5, attack: 0.002, decay: 0.07 },
+      { wave: 'triangle', freq: 1760, gain: 0.16, attack: 0.002, decay: 0.08, delay: 0.025 },
     ],
   },
 

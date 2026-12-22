@@ -1654,6 +1654,77 @@
   }
 }
 
+/* The counters each pile flies home to, top right as at camp. */
+.cmp-haul-purse {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  left: 12px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  animation: cmp-fade-in 0.25s ease-out;
+}
+
+.cmp-haul-purse .cmp-coins {
+  transform-origin: 50% 60%;
+  font-variant-numeric: tabular-nums;
+}
+
+.fight-result.cmp-haul .fight-result-loot-piece.is-essence .fight-result-loot-label {
+  display: block;
+  overflow: visible;
+}
+
+.cmp-haul-count {
+  display: block;
+  font-size: 24px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--loot-color);
+  text-shadow:
+    -2px -2px 0 #233041, 2px -2px 0 #233041, -2px 2px 0 #233041, 2px 2px 0 #233041,
+    0 -2px 0 #233041, 0 2px 0 #233041, -2px 0 0 #233041, 2px 0 0 #233041, 0 3px 0 #233041;
+  animation: cmp-haul-bump 0.16s ease-out;
+}
+
+/* A piece drops in, squashes flat on landing and springs back up. */
+.fight-result.cmp-haul .fight-result-loot-piece.is-out {
+  transform-origin: 50% 100%;
+  animation: cmp-haul-loot-drop 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+@keyframes cmp-haul-loot-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-70px) scale(0.8, 1.25);
+  }
+  46% {
+    opacity: 1;
+    transform: translateY(0) scale(1.28, 0.7);
+    animation-timing-function: ease-out;
+  }
+  70% {
+    transform: translateY(-6px) scale(0.92, 1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fight-result.cmp-haul .fight-result-loot-piece.is-out {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .cmp-haul-hero > .fight-result-hero {
   width: 100%;
 }

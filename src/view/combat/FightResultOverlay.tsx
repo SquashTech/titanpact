@@ -538,7 +538,7 @@ function lootPieces(
  * The drops, spilled out one after another — each popping up with a burst and a twinkle, the pitch
  * climbing as the pile grows. A tap through the overlay lands the rest at once, silently.
  */
-export function LootPile({ pieces, shown }: { pieces: LootPiece[]; shown: boolean }) {
+export function LootPile({ pieces, shown, onPop }: { pieces: LootPiece[]; shown: boolean; /** Sounds a piece popping out; the twinkle by default. */ onPop?: (index: number) => void }) {
   const [popped, setPopped] = useState(() => (prefersReducedMotion() ? pieces.length : 0));
   const landed = useContext(LandedContext);
 
@@ -551,7 +551,8 @@ export function LootPile({ pieces, shown }: { pieces: LootPiece[]; shown: boolea
     const timers = pieces.map((_, i) =>
       window.setTimeout(() => {
         setPopped((n) => Math.max(n, i + 1));
-        playSfx('loot.twinkle', { pitch: 1 + i * 0.12 });
+        if (onPop) onPop(i);
+        else playSfx('loot.twinkle', { pitch: 1 + i * 0.12 });
       }, i * LOOT_STAGGER_MS)
     );
     return () => timers.forEach(window.clearTimeout);
