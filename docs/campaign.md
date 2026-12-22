@@ -1837,3 +1837,18 @@ two fights and added no new element, and Spirit and Shadow were first met past l
   Rank I, a tier down), so he swings nothing with the Intelligence he kept. He is the one Guardian exempt from
   "a full kit on both pipelines" (per user direction, `test/guardians.test.ts`): Defense alone answers him.
 - **Saves** keep their order. On an old order the rematch now stands one place later than it did.
+
+**The Savanna moves up and the rematch back** (2026-12-22, per user direction). Fire's second source of essence was
+three dungeons away, so Cinder's second form took far longer than the others'. The Savanna pays all three starters.
+
+- **Order:** three starter dungeons, *Quill's challenge*, **Ember Savanna**, Necropolis, Clockwork Vault, *Quill's
+  rematch*, Sanctum, Runepeak, *Quill's last challenge*, Shrine, Library. The rematch guards place 6 and opens on the
+  Vault's Rank II, so every element is still met before it (`test/campaign.test.ts`).
+- **Levels**, by place (Rank I / Rank II, boss in brackets): Savanna 15–18 (17) / 23–26 (25); Necropolis 19–22 (21) /
+  25–28 (27); Vault 22–25 (24) / 26–29 (28), then the rematch at 30; Sanctum 32–35 (34) / 45–48 (47); Runepeak 39–42
+  (41) / 53–56 (55), then the last challenge at 60. Rank III, the Shrine and the Library are unmoved.
+- **Measured** (`essencePace.ts`, 4 runs a starter, directional): the second form at expedition 45 for Cinder, 43 for
+  Riptide and 35 for Sprig, from 63 / 44 / 36; the first at level 18–21.
+- **Watch:** two dungeons now cover levels 30 to 60, where three did.
+- **Saves** keep their order, but levels and the rematch go by place: on an old order the sixth dungeon stands lower
+  and comes before the rematch.

@@ -428,12 +428,14 @@ test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields
       assert.ok(!(e.heroId in state.met) && !STARTER_IDS.includes(e.heroId) && !roster.some((r) => r.heroId === e.heroId));
       assert.strictEqual(levelOf(e), REMATCH.level);
     }
-    const fifth = state.order[REMATCH.place];
-    assert.strictEqual(fifth, 'emberSavanna');
-    assert.ok(!dungeonOpen(state, fifth), 'the Savanna waits on the rematch');
+    const next = state.order[REMATCH.place];
+    assert.strictEqual(next, 'holySanctum');
+    assert.ok(!dungeonOpen(state, next), 'the Sanctum waits on the rematch');
+    const before = new Set(state.order.slice(0, REMATCH.place).flatMap((id) => dungeons[id].drops));
+    for (const element of ['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow']) assert.ok(before.has(element), `${element} is met before the rematch`);
     const won = winInterlude(state, content, REMATCH, fight);
     assert.ok(interludeWon(won.state, REMATCH) && interludeWon(won.state, CHALLENGE));
-    assert.ok(dungeonOpen(won.state, fifth), 'the rematch opens the Savanna');
+    assert.ok(dungeonOpen(won.state, next), 'the rematch opens the Sanctum');
     assert.deepStrictEqual(won.met.sort(), team.slice(2).map((e) => e.heroId).sort(), 'only the counters join the board');
   }
 });

@@ -150,7 +150,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
 };
 
 /** The order before the starter moves its dungeon to the front; an old save keeps it. */
-export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'necropolis', 'clockworkVault', 'emberSavanna', 'holySanctum', 'thunderAerie', 'blightedShrine', 'inkmastersLibrary'];
+export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'emberSavanna', 'necropolis', 'clockworkVault', 'holySanctum', 'thunderAerie', 'blightedShrine', 'inkmastersLibrary'];
 
 /** Ranks by place in the campaign: the first dungeon walked takes the first row, whichever it is. */
 export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
@@ -176,21 +176,21 @@ export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
   ],
   [
     { rank: 1, act: 3, fightLevels: [19, 20, 21, 22], bossLevel: 21, recommendedLevel: 20, coinsPerFight: 30, bossCoins: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.1, rival: true },
-    { rank: 2, act: 4, fightLevels: [26, 27, 28, 29], bossLevel: 28, recommendedLevel: 27, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
+    { rank: 2, act: 4, fightLevels: [25, 26, 27, 28], bossLevel: 27, recommendedLevel: 26, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
     { rank: 3, act: 5, fightLevels: [79, 80, 81, 82], bossLevel: 81, recommendedLevel: 80, coinsPerFight: 90, bossCoins: 360, essencePerFoe: 18, bossEssencePerFoe: 72, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
-    { rank: 1, act: 4, fightLevels: [31, 32, 33, 34], bossLevel: 33, recommendedLevel: 32, coinsPerFight: 30, bossCoins: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.1, rival: true },
-    { rank: 2, act: 5, fightLevels: [41, 42, 43, 44], bossLevel: 43, recommendedLevel: 42, coinsPerFight: 45, bossCoins: 180, essencePerFoe: 10, bossEssencePerFoe: 40, lossShare: 0.15, rival: true },
+    { rank: 1, act: 3, fightLevels: [22, 23, 24, 25], bossLevel: 24, recommendedLevel: 23, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
+    { rank: 2, act: 4, fightLevels: [26, 27, 28, 29], bossLevel: 28, recommendedLevel: 27, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
     { rank: 3, act: 5, fightLevels: [83, 84, 85, 86], bossLevel: 85, recommendedLevel: 84, coinsPerFight: 92, bossCoins: 368, essencePerFoe: 18, bossEssencePerFoe: 72, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
-    { rank: 1, act: 4, fightLevels: [36, 37, 38, 39], bossLevel: 38, recommendedLevel: 37, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
-    { rank: 2, act: 5, fightLevels: [47, 48, 49, 50], bossLevel: 49, recommendedLevel: 48, coinsPerFight: 50, bossCoins: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.15, rival: true },
+    { rank: 1, act: 4, fightLevels: [32, 33, 34, 35], bossLevel: 34, recommendedLevel: 33, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
+    { rank: 2, act: 5, fightLevels: [45, 46, 47, 48], bossLevel: 47, recommendedLevel: 46, coinsPerFight: 50, bossCoins: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.15, rival: true },
     { rank: 3, act: 5, fightLevels: [86, 87, 88, 89], bossLevel: 88, recommendedLevel: 87, coinsPerFight: 95, bossCoins: 380, essencePerFoe: 19, bossEssencePerFoe: 76, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
-    { rank: 1, act: 4, fightLevels: [41, 42, 43, 44], bossLevel: 43, recommendedLevel: 42, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.1, rival: true },
+    { rank: 1, act: 4, fightLevels: [39, 40, 41, 42], bossLevel: 41, recommendedLevel: 40, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.1, rival: true },
     { rank: 2, act: 5, fightLevels: [53, 54, 55, 56], bossLevel: 55, recommendedLevel: 54, coinsPerFight: 60, bossCoins: 240, essencePerFoe: 13, bossEssencePerFoe: 52, lossShare: 0.15, rival: true },
     { rank: 3, act: 5, fightLevels: [90, 91, 92, 93], bossLevel: 92, recommendedLevel: 91, coinsPerFight: 97, bossCoins: 388, essencePerFoe: 19, bossEssencePerFoe: 76, lossShare: 0.2, rival: true, escorts: 2 },
   ],
