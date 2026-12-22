@@ -20,7 +20,6 @@ import {
   activePartnerTypes,
   effectiveManaCost,
   getEffectiveStat,
-  stageMultiplier,
   hasStatus,
   resolveManaCost,
   statusMagnitude,
@@ -53,21 +52,6 @@ function withDeepPools(state: CombatState): CombatState {
     ])
   );
   return { ...state, combatants } as CombatState;
-}
-
-function withStatus(state: CombatState, combatantId: string, statusId: string, magnitude?: number): CombatState {
-  const c = state.combatants[combatantId];
-  return {
-    ...state,
-    combatants: {
-      ...state.combatants,
-      [combatantId]: { ...c, statuses: { ...c.statuses, [statusId]: { statusId, magnitude } } },
-    },
-  } as CombatState;
-}
-
-function modifiersOf(state: CombatState, combatantId: string) {
-  return state.combatants[combatantId].statModifiers as Record<string, number>;
 }
 
 function damageOf(events: readonly { type: string }[]) {

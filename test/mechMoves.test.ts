@@ -13,7 +13,7 @@ import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
 import { fieldEffects } from '../src/data/fieldEffects';
-import { isValidFlatStatGrant, statusApplicationsOf } from '../src/engine/content';
+import { statusApplicationsOf } from '../src/engine/content';
 import { resolveRound } from '../src/engine/combat/resolveRound';
 import { orderActions } from '../src/engine/combat/priority';
 import { resolveRandomBasePower } from '../src/engine/state';

@@ -20,15 +20,13 @@ import { StatColumns } from '../shared/StatColumns';
 import { HeroSheetBanner } from '../shared/HeroSheetBanner';
 import { useTabSwipe } from '../shared/useTabSwipe';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
-import { MoveButtonReplica, swallowGhostClick, useLongPress } from '../shared/MoveTile';
+import { MoveButtonReplica, swallowGhostClick } from '../shared/MoveTile';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { EquipmentSlotGrid, ItemReadout } from '../shared/EquipmentBox';
 import { ItemDetailCard } from '../shared/ItemDossier';
 import { TypeMatchups } from '../shared/TypeMatchups';
 import { getTypeColor } from '../combat/typeColors';
 import { PassiveReadout } from '../shared/passiveIcons';
-import { PassiveDetailCard } from '../shared/PassiveDossier';
-import { HubGlyph } from '../shared/nodeIcons';
 import { StatusGlyph } from '../shared/statusIcons';
 import { PlateButton } from '../shared/PlateButton';
 

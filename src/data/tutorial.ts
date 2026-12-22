@@ -8,9 +8,6 @@ const foe = (rosterId: string) => ({ side: STORY_ENEMY_SIDE, rosterId });
 const ally = (rosterId: string) => ({ side: STORY_PLAYER_SIDE, rosterId });
 const hit = (actor: string, moveId: string, target: { side: 'A' | 'B'; rosterId: string }): StoryCommand => ({ actor, moveId, target });
 
-/** The party, a gameplan each: physical, fast physical, magical spread, magical support. */
-export const TUTORIAL_PARTY = ['cinder', 'raiju', 'cairn', 'solace'] as const;
-
 export const TUTORIAL_FIGHT: StoryFight = {
   id: 'tutorial',
   seed: 2026,

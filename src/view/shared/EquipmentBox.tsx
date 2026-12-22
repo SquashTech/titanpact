@@ -1,7 +1,7 @@
-import type { CSSProperties, PointerEvent, ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { StatKey } from '../../engine/content';
 import type { EquipmentDefinition, EquipmentLoadout, EquipmentRarity, ItemTier } from '../../run/equipment';
-import { ENCHANTMENTS, RARITY_ORDER, parseEquipmentId } from '../../run/equipment';
+import { ENCHANTMENTS, parseEquipmentId } from '../../run/equipment';
 import { STAT_COLORS, StatGlyph, STAT_LABELS } from './StatBars';
 import { STAT_FULL_LABELS } from './relicStacks';
 import { RelicGlyph } from './relicIcons';
@@ -55,14 +55,6 @@ export const RARITY_RGB_VARS: Record<EquipmentRarity, string> = {
   epic: 'var(--tier-epic-rgb)',
   legendary: 'var(--tier-legendary-rgb)',
   mythic: 'var(--tier-mythic-rgb)',
-};
-
-export const RARITY_LABELS: Record<EquipmentRarity, string> = {
-  common: 'Common',
-  rare: 'Rare',
-  epic: 'Epic',
-  legendary: 'Legendary',
-  mythic: 'Mythic',
 };
 
 export const TIER_LABELS: Record<ItemTier, string> = { early: 'Early', mid: 'Mid', late: 'Late' };
@@ -447,11 +439,3 @@ export function ItemReadout({ item }: { item: EquipmentDefinition }) {
   );
 }
 
-/** The merge arrow on a socket a piece would merge into, lit in the tier the merge makes (--merge-color). */
-export const MergeMark = () => (
-  <span className="item-box-merge" aria-hidden="true">
-    <svg viewBox="0 0 10 10" className="merge-mark">
-      <path d="M2 1.5 5 5l3-3.5M5 5v4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  </span>
-);

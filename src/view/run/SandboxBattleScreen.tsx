@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { heroes } from '../../data/heroes';
 import { moves } from '../../data/moves';
-import { equipment, EQUIPMENT_DROP_POOL } from '../../data/equipment';
+import { EQUIPMENT_DROP_POOL } from '../../data/equipment';
 import { relics } from '../../data/relics';
 import { progressionTable } from '../../data/progression';
 import type { HeroDefinition, StatKey } from '../../engine/content';

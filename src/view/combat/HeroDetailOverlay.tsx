@@ -30,16 +30,14 @@ import { shieldHeld } from '../../engine/status/shield';
 import { statuses } from '../../data/statuses';
 import { EquipmentSlotGrid, ItemReadout } from '../shared/EquipmentBox';
 import { ItemDetailCard } from '../shared/ItemDossier';
-import { MoveButtonReplica, swallowGhostClick, useLongPress } from '../shared/MoveTile';
+import { MoveButtonReplica, swallowGhostClick } from '../shared/MoveTile';
 import { MoveDetailCard } from './MoveDetailOverlay';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { TypeMatchups } from '../shared/TypeMatchups';
-import { HubGlyph } from '../shared/nodeIcons';
 import { getTypeColor } from './typeColors';
 import { StatusGlyph, statusColor, statusTint, StatusPips } from '../shared/statusIcons';
 import { passives } from '../../data/passives';
 import { PassiveReadout } from '../shared/passiveIcons';
-import { PassiveDetailCard } from '../shared/PassiveDossier';
 import { innatePassiveIdsFor } from '../../run/innate';
 
 interface Props {

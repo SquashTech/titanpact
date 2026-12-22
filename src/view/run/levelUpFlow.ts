@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { rosterHeroes as heroes } from '../../data/content';
 import { progressionTable } from '../../data/progression';
 import type { RunState } from '../../run/state';
 import type { LevelUpQuestion } from '../../run/resume';

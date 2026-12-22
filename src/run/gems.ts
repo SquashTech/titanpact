@@ -6,7 +6,7 @@
 import type { GrowthStatKey, HeroDefinition, StatKey } from '../engine/content';
 import type { EncounterNodeKind } from './difficulty';
 import { entryGradesFor, GRADE_COST } from './growth';
-import { anyMasteryEligible, canTakeMastery, grantMastery, MasteryError } from './mastery';
+import { canTakeMastery, grantMastery, MasteryError } from './mastery';
 import type { RosterEntry, RunState } from './state';
 
 export interface Gem {
@@ -35,8 +35,6 @@ export function gemAmount(gem: Gem): number {
 
 /** The Lapidary's forced row: this many Gems, every act. */
 export const SCRIBE_GEMS = 3;
-/** The Gem Cache, a reward-row seat. */
-export const GEM_CACHE_COUNT = 3;
 
 /**
  * A won fight's Gem drop: `count` Gems at `chance`. Both sides of the fork and the Guardian always
@@ -56,12 +54,6 @@ export const GEM_DROP: Record<EncounterNodeKind, { chance: number; count: number
 export function rollGemDrop(nodeKind: EncounterNodeKind, actNumber: number, random: () => number = Math.random): Gem[] {
   const drop = GEM_DROP[nodeKind];
   return random() < drop.chance ? rollGems(drop.count, actNumber, random) : [];
-}
-
-/** What a Gem screen hands out, already rolled and in `GEM_ORDER`. */
-export interface GemPlan {
-  source: 'scribe' | 'cache' | 'camp' | 'drop';
-  gems: Gem[];
 }
 
 /** `count` Gems of the act's size, each stat uniform, handed out in `GEM_ORDER`. */

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { EquipmentDefinition } from '../../run/equipment';
-import { EquipmentIcon, ItemEffectChips, ItemStatTiles, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel } from '../shared/EquipmentBox';
+import { EquipmentIcon, ItemEffectChips, ItemStatTiles, RARITY_COLOR_VARS, gradeLabel } from '../shared/EquipmentBox';
 import { ItemDetailCard } from '../shared/ItemDossier';
 import { useLongPress } from '../shared/MoveTile';
 import { playSfx } from '../../audio/sfx';

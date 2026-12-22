@@ -372,5 +372,3 @@ export const unsealedChampions: HeroLookup = Object.fromEntries(
   CHAMPION_IDS.map((id) => [unsealedIdFor(id), unseal(enemies[id])])
 );
 
-/** Everything the finale can field, and nothing else — `generateFinaleEncounter`'s pool. */
-export const finaleEnemies: HeroLookup = { ...unsealedChampions, [ENDBRINGER_ID]: enemies[ENDBRINGER_ID] };

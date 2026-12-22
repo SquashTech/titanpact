@@ -18,7 +18,7 @@ import { learnsetFor } from './learnset';
 import { learnMoves, movePool, movesOnJoining } from './moveBoard';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { openingSquad } from './squad';
-import { mendRoster, recordWounds, standingRoster } from './wounds';
+import { mendRoster, recordWounds } from './wounds';
 import { hallwayEncounter, withSpawnBodies } from './spawn';
 import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
@@ -441,9 +441,6 @@ export function swapMove(state: CampaignState, rosterId: string, outId: string |
 
 /** The first boss clear always drops this: one heal, once a fight, that suits any hero. */
 export const FIRST_ITEM_ID = 'heartLocket';
-
-/** A hero holds one item (docs/campaign.md §14). */
-export const ITEM_SLOTS = 1;
 
 /** Gives a hero an item from the stash or off another hero, the one it held going back to the stash; null takes it off. */
 export function holdItem(state: CampaignState, rosterId: string, itemId: string | null): CampaignState {
@@ -955,7 +952,3 @@ export function winInterlude(state: CampaignState, content: CampaignContent, int
   return { state: goHome({ ...grown, met: board, prized, interludes: [...grown.interludes, interlude.id] }), report, met };
 }
 
-/** Whether anyone in the party can still stand up to fight. */
-export function partyStanding(state: CampaignState): boolean {
-  return standingRoster(partyEntries(state)).length > 0;
-}

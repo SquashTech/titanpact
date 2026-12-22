@@ -15,7 +15,6 @@ import type { Action } from '../src/engine/combat/actions';
 import type { CombatState } from '../src/engine/state';
 import { getMaxHp } from '../src/engine/state';
 import { statusApplicationsOf } from '../src/engine/content';
-import { resolveStatusMagnitudeFor } from '../src/engine/status/statusMagnitude';
 import {
   calcHeal,
   resolveHealFor,

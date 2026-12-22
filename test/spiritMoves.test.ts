@@ -4,7 +4,7 @@ import { firstStatusApplication } from '../src/engine/content';
 import { inLegacySlate } from './legacySlates';
 import * as assert from 'assert';
 import { test } from './harness';
-import { createFightState, landedDelta, withFullPools, stagesOf, stagesRecordOf } from './fixtures';
+import { createFightState, landedDelta, withFullPools, stagesOf } from './fixtures';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { signatureMoves } from '../src/data/signatures';
@@ -54,18 +54,6 @@ function wounded(state: CombatState, combatantId: string, fraction: number): Com
   return {
     ...state,
     combatants: { ...state.combatants, [combatantId]: { ...c, currentHp: Math.round(maxHp * fraction) } },
-  } as CombatState;
-}
-
-/** Grants a status the way a resolved statusApplication would, without spending a round on the setter. */
-function withStatus(state: CombatState, combatantId: string, statusId: string, instance: object): CombatState {
-  const c = state.combatants[combatantId];
-  return {
-    ...state,
-    combatants: {
-      ...state.combatants,
-      [combatantId]: { ...c, statuses: { ...c.statuses, [statusId]: { statusId, ...instance } } },
-    },
   } as CombatState;
 }
 

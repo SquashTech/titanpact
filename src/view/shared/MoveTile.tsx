@@ -145,11 +145,6 @@ export function restoresChargesText(restore: NonNullable<MoveDefinition['restore
   return `${restore.amount === 1 ? 'A Charge' : `${restore.amount} Charges`} back on every ${which}`;
 }
 
-/** '1 Charge', '2 Charges'. */
-export function chargesLabel(n: number): string {
-  return `${n} Charge${n === 1 ? '' : 's'}`;
-}
-
 export { MovePriorityChip, TARGET_MODE_LABELS };
 
 /** Where a rider lands when not the move's own target; null for 'moveTarget' (the summary's trailing clause says it). */
@@ -396,10 +391,6 @@ export function moveEffectSummary(move: MoveDefinition, caster?: HealCaster): st
 }
 
 // --- Badges and tiles ---
-
-export function CategoryBadge({ category }: { category: MoveDefinition['category'] }) {
-  return <span className={`category-badge category-${category}`}>{CATEGORY_LABELS[category]}</span>;
-}
 
 /** Compact kind glyph for the move button: damage moves show their pipeline, others their kind. */
 export function MoveKindBadge({ move }: { move: MoveDefinition }) {

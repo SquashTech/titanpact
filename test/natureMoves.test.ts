@@ -14,10 +14,10 @@ import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { resolveRound } from '../src/engine/combat/resolveRound';
-import { applyStatus, detonateStatusNow } from '../src/engine/combat/statusEngine';
+import { applyStatus } from '../src/engine/combat/statusEngine';
 import { calcDamage, resolveConditionalPowerMultiplier } from '../src/engine/damage/damagePipeline';
 import type { CombatState } from '../src/engine/state';
-import { getMaxHp, hasStatus } from '../src/engine/state';
+import { hasStatus } from '../src/engine/state';
 
 const config = { typeChart, heroes, moves, statuses, passives, fieldEffects, benchHpRegenFlat: 5 };
 

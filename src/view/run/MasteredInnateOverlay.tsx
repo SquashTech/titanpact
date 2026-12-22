@@ -4,7 +4,6 @@ import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
 import { currentInnateOf, innatePassiveOf, masteredInnateFor } from '../../run/innate';
 import { curseOf } from '../../run/curse';
-import { MASTERY_INNATE } from '../../run/mastery';
 import type { RosterEntry } from '../../run/state';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { HeroPortrait } from '../shared/HeroPortrait';

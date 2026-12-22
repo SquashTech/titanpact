@@ -15,7 +15,6 @@ import { progressionTable } from '../src/data/progression';
 import type { GrowthStatKey } from '../src/engine/content';
 import { GRADE_BUDGET, GROWTH_STATS, gradeBudgetOf, gradeExpectedPoints, gradesFor } from '../src/run/growth';
 import { BURDEN_SURPLUS, HERO_STAT_TOTAL, heroStatTotal, heroStatTotalFor } from '../src/run/statBudget';
-import { createRosterEntry } from '../src/run/state';
 import { TYPES, WHEEL_ELEMENTS } from '../src/data/typechart';
 
 /** HP + Mana + the five battle stats at face value. MP Regen is a flat 10 outside the total. */

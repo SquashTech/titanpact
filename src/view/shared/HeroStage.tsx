@@ -6,7 +6,6 @@ import { currentInnateOf, titansMarkOf } from '../../run/innate';
 import type { RosterEntry } from '../../run/state';
 import type { HealCaster } from '../../engine/heal/healPipeline';
 import type { StatModifiers } from '../../engine/state';
-import { getTypeColorRgb } from '../combat/typeColors';
 import { MoveDetailOverlay } from '../combat/MoveDetailOverlay';
 import { HeroPortrait } from './HeroPortrait';
 import { HeroCard } from './HeroCard';

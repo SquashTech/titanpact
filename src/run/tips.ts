@@ -8,7 +8,6 @@
 
 import type { TypeId } from '../engine/content';
 import type { MapNodeType } from './map';
-import type { Profile } from './profile';
 
 export interface Tip {
   id: string;

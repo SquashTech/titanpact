@@ -13,7 +13,6 @@ import { advanceToNextAct } from '../src/run/runProgress';
 import { pickSquad, SquadSelectionError } from '../src/run/squad';
 import { addRosterEntry, createRosterEntry, createRunState, type RunState } from '../src/run/state';
 import {
-  WoundsError,
   anyDown,
   anyWounded,
   mendRoster,

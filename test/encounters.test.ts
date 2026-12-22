@@ -22,7 +22,7 @@ import { APPRENTICE_ROSTER_ID, APPRENTICE_SIGNATURE_ID, isApprenticeId } from '.
 import { locations } from '../src/data/locations';
 import { isRecruitable } from '../src/run/recruitment';
 import { wokenChampion, wokenChampionMark } from '../src/run/cycles';
-import { eliteExtraEnemiesFor, championGradeFor, encounterScaling } from '../src/run/difficulty';
+import { championGradeFor, encounterScaling } from '../src/run/difficulty';
 import { appendFinalEnemy } from '../src/run/enemyGen';
 
 function runAt(seed: number, act: number): RunState {

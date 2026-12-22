@@ -4,7 +4,7 @@ import { firstStatusApplication } from '../src/engine/content';
 import { inLegacySlate } from './legacySlates';
 import * as assert from 'assert';
 import { test } from './harness';
-import { createFightState, landedDelta, stagesOf, stagesRecordOf } from './fixtures';
+import { createFightState, landedDelta, stagesOf } from './fixtures';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { signatureMoves } from '../src/data/signatures';

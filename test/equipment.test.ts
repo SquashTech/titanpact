@@ -5,13 +5,10 @@ import assert from 'assert';
 import { test } from './harness';
 import { WHEEL_ELEMENTS } from '../src/data/typechart';
 import { equipment } from '../src/data/equipment';
-import { passives, PASSIVE_ITEM_COST } from '../src/data/passives';
+import { PASSIVE_ITEM_COST } from '../src/data/passives';
 import {
-  ACT_RARITY_WINDOW,
-  MAX_LOOT_TIER,
   RARITY_BUDGET,
   RARITY_ORDER,
-  RARITY_WEIGHTS_BY_TIER,
   statGrantCost,
   EFFECT_FLOOR_MIN_RARITY,
   EFFECT_FLOOR,
@@ -23,13 +20,9 @@ import {
   equipmentBudgetProblems,
   equipmentEffectSpend,
   equipmentIdFor,
-  holdsItem,
-  lootTierFor,
   parseEquipmentId,
   pickWeightedEquipment,
-  rarityWeightsFor,
   unenchantedIdOf,
-  type EquipmentRarity,
 } from '../src/run/equipment';
 import { EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT, rollEquipmentDrops } from '../src/data/equipment';
 import { GUARDIAN_ITEMS, ITEM_CATALOG } from '../src/data/itemCatalog';
@@ -38,7 +31,6 @@ import { ITEM_POWER } from '../src/data/itemMoves';
 
 /** Everything priced by stats: the old ladder. The catalog is priced by its move. */
 const catalog = Object.values(equipment).filter((item) => ![...ITEM_CATALOG, ...GUARDIAN_ITEMS].some((named) => named.id === item.id.split('.')[0]));
-const ACTS = [1, 2, 3, 4, 5];
 const STAT_KEYS = ['hp', 'attack', 'defense', 'intelligence', 'wisdom', 'speed', 'manaPool', 'mpRegen'] as const;
 
 /** Total stat POINTS an item spends, which is what must never drop as a family climbs its ladder. */

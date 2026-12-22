@@ -324,7 +324,3 @@ export function endGauntlet(profile: Profile): { profile: Profile; result: Gaunt
   };
 }
 
-/** Starred on this account — the offer card's mark. */
-export function isSlotStarred(profile: Pick<Profile, 'evolutionStars'>, slot: TeamSlot): boolean {
-  return !!slot.pathId && (profile.evolutionStars[slot.heroId]?.includes(slot.pathId) ?? false);
-}

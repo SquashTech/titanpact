@@ -16,7 +16,7 @@ import { curses } from '../data/curses';
 import { curseOf, curseTurnOwed } from './curse';
 import { grantMove } from './progression';
 import type { RosterEntry, RunState } from './state';
-import { addRosterEntry, createRosterEntry, joinRun, replaceRosterEntry, ROSTER_CAP } from './state';
+import { createRosterEntry, joinRun } from './state';
 import { mergeStatMods } from './statMods';
 import { statGrantCost } from './equipment';
 import { levelAfterEncounters, levelUpEntry } from './growth';

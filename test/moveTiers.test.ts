@@ -42,9 +42,9 @@ import {
   replaceableMoveIds,
 } from '../src/run/progression';
 import { heroes as heroesById } from '../src/data/heroes';
-import { ENCOUNTERS_PER_ACT, LEVEL_AFTER_ENCOUNTER, MAX_LEVEL, levelOf, levelUpEntry, xpForLevel } from '../src/run/growth';
+import { MAX_LEVEL, levelOf, levelUpEntry, xpForLevel } from '../src/run/growth';
 import { MASTERY_EVOLUTION } from '../src/run/mastery';
-import type { MoveTier, TypeId } from '../src/engine/content';
+import type { TypeId } from '../src/engine/content';
 
 /** Every authored slate — all fifteen since the Ancient slate landed (2026-09-17). */
 const TIERED_TYPES: readonly TypeId[] = ['Ink', 'Fire', 'Water', 'Arcane', 'Nature', 'Light', 'Shadow', 'Spirit', 'Steel', 'Basic'];

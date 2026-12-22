@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { HeroDefinition } from '../../engine/content';
 import type { RosterEntry } from '../../run/state';
 import { standingHp } from '../../run/wounds';

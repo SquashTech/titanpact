@@ -6,7 +6,6 @@ import * as assert from 'assert';
 import { test } from './harness';
 import {
   enemies,
-  finaleEnemies,
   unsealedChampions,
   unsealedIdFor,
   CHAMPION_IDS,
@@ -15,17 +14,11 @@ import {
 import { FINALE_LOCATION_ID, ITINERARY_POOL_IDS, locations } from '../src/data/locations';
 import { typeChart } from '../src/data/typechart';
 import { resolveTypeMult } from '../src/engine/damage/typeMult';
-import { generateFinaleEncounter } from '../src/run/enemyGen';
-import { titanspawn } from '../src/data/titanspawn';
-import { MASTERY_CAP } from '../src/run/mastery';
 import { generateItinerary, unbrokenSealLocationIds } from '../src/run/locations';
 import { generateMap } from '../src/run/map';
 import { recordBrokenSeal } from '../src/run/runProgress';
-import { equipment } from '../src/data/equipment';
 import { requiredSquadSize, STANDARD_SQUAD_SIZE } from '../src/run/squad';
 import {
-  addRosterEntry,
-  createRosterEntry,
   createRunState,
   FINALE_ACT,
   ROSTER_CAP,
@@ -34,8 +27,7 @@ import {
   type BrokenSeal,
 } from '../src/run/state';
 import type { StatKey } from '../src/engine/content';
-import { COMBAT_BUDGET_STATS, statBudgetTotal, grantBudgetTotal } from '../src/run/statBudget';
-import { levelOf } from '../src/run/growth';
+import { COMBAT_BUDGET_STATS, statBudgetTotal } from '../src/run/statBudget';
 
 const COMBAT_STATS = COMBAT_BUDGET_STATS;
 

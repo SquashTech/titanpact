@@ -12,7 +12,6 @@ const SPRITE = 48;
 // It springs toward its home, bobs while it waits and squishes when poked; it never speaks. Drawn on a canvas each frame; nothing here is a control except the poke, which opens nothing.
 
 const TAU = Math.PI * 2;
-const RADIUS = 12.5;
 /** The spring Blip flies on, and the one its squish rings on. */
 const PULL = 25;
 const DAMP = 8;

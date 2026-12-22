@@ -14,7 +14,6 @@ import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
 import { pathPassives } from '../src/data/evolutionPassives';
 import { fieldEffects } from '../src/data/fieldEffects';
-import { progressionTable } from '../src/data/progression';
 import { resolveRound } from '../src/engine/combat/resolveRound';
 import { effectivePriority } from '../src/engine/combat/priority';
 import { resolveBattleStartEntries } from '../src/engine/combat/passiveEngine';

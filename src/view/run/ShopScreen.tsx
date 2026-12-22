@@ -8,7 +8,7 @@ import type { RosterEntry, RunState } from '../../run/state';
 import { statScaleFor } from '../../run/statScale';
 import { getTypeColor } from '../combat/typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
-import { ItemPiece, RARITY_COLOR_VARS, RARITY_LABELS, gradeLabel } from '../shared/EquipmentBox';
+import { ItemPiece, RARITY_COLOR_VARS, gradeLabel } from '../shared/EquipmentBox';
 import { HeroPickCard } from '../shared/HeroPickCard';
 import { ItemDetailOverlay } from '../shared/ItemDossier';
 import { NodeMotes } from '../shared/NodeStage';

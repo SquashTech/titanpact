@@ -508,29 +508,6 @@ export function pickWeightedEquipment(
   return picked;
 }
 
-/**
- * How often a dropped item arrives already enchanted — "sometimes a player may find an enchanted
- * Spear that replaces their normal Spear". This is the ONLY way an enchanted item reaches the
- * drop table: the pool itself holds bases only, since leaving all 14 variants in would make an
- * enchanted item 14x commoner than a plain one rather than a quarter as common.
- *
- * Untuned first-pass figure.
- */
-export const ENCHANT_DROP_CHANCE = 0.25;
-
-/** Rolls an enchant onto a freshly dropped item. Already-enchanted items and unknown variants pass through unchanged. */
-export function maybeEnchantDrop(
-  item: EquipmentDefinition,
-  equipmentLookup: Record<string, EquipmentDefinition>,
-  chance: number = ENCHANT_DROP_CHANCE,
-  random: () => number = Math.random
-): EquipmentDefinition {
-  if (item.enchantId !== undefined || random() >= chance) return item;
-  const enchantId = ENCHANTMENT_IDS[Math.floor(random() * ENCHANTMENT_IDS.length)];
-  const id = equipmentIdFor(item.familyId ?? item.id, item.familyId ? item.rarity : null, enchantId);
-  return equipmentLookup[id] ?? item;
-}
-
 /** A seat's items in the order they were placed; the seated hero gains them all, the same item twice included. */
 export type EquipmentLoadout = readonly string[];
 
@@ -538,18 +515,8 @@ export function createEmptyLoadout(): EquipmentLoadout {
   return [];
 }
 
-/** Whether a loadout holds a piece of this item's family (a Unique is its own family). */
-export function holdsItem(loadout: EquipmentLoadout, itemId: string): boolean {
-  const base = parseEquipmentId(itemId).base;
-  return loadout.some((held) => parseEquipmentId(held).base === base);
-}
-
 export function nextRarity(rarity: EquipmentRarity): EquipmentRarity | null {
   return RARITY_ORDER[RARITY_ORDER.indexOf(rarity) + 1] ?? null;
-}
-
-export function isValidEquipmentDefinition(item: EquipmentDefinition): boolean {
-  return Object.values(item.statGrants).every((amount) => amount === undefined || isValidFlatStatGrant(amount));
 }
 
 export function equipmentStatModifiers(

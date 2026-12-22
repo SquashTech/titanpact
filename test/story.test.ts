@@ -13,9 +13,7 @@ import { resolveBattleStartEntries } from '../src/engine/combat/passiveEngine';
 import { applyHpDelta } from '../src/engine/combat/faintHandling';
 import { fightWinner, type CombatState } from '../src/engine/state';
 import type { CombatEvent } from '../src/engine/events';
-import type { Action } from '../src/engine/combat/actions';
 import type { PassiveDefinition } from '../src/engine/content';
-import { createProfile, decodeProfile } from '../src/run/profile';
 import { stateHash } from '../src/run/versus';
 import {
   guidedAction,

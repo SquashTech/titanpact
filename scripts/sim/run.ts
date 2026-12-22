@@ -2,14 +2,12 @@
 // When this file and App.tsx disagree, App.tsx is right and this is a bug —
 // the numbers are only worth reading while the two stay in step.
 
-import type { StatKey } from '../../src/engine/content';
 import { heroes as allHeroes } from '../../src/data/heroes';
 import { rosterHeroes } from '../../src/data/content';
-import { isGathering, isLongWinter } from '../../src/run/cycles';
-import { anyDown, anyWounded, mendRoster, recordWounds, standingRoster } from '../../src/run/wounds';
+import { isGathering } from '../../src/run/cycles';
+import { anyDown, mendRoster, recordWounds, standingRoster } from '../../src/run/wounds';
 import { moves } from '../../src/data/moves';
 import { equipment } from '../../src/data/equipment';
-import { relics, guardianBannersFor } from '../../src/data/relics';
 import { runEvents } from '../../src/data/events';
 import { progressionTable } from '../../src/data/progression';
 import { enemies, titanEyes, EYE_IDS } from '../../src/data/enemies';
@@ -28,33 +26,28 @@ import { canAfford, markBought, openShop, rerollPrice, rerollShop, warePrice, wa
 import { PACK_NODE_TYPES, PACK_SPLIT, packHeroIds, packThemeOf } from '../../src/run/packs';
 import { spendPages } from '../../src/run/pages';
 import { HOARD_TAKE, heldTypes, rollHoard, rollTreasure } from '../../src/run/treasure';
-import { COPIES_FOR_MASTERY, anyMasteryEligible } from '../../src/run/mastery';
+import { COPIES_FOR_MASTERY } from '../../src/run/mastery';
 
-import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, terminateRosterEntry, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
-import { EQUIPMENT_DROP_POOL, rollFittingGear } from '../../src/data/equipment';
-import { RARITY_ORDER, type EquipmentRarity } from '../../src/run/equipment';
-import { rosterEntryTypes } from '../../src/run/progression';
+import { createRunState, createRosterEntry, addRosterEntry, heldEntries, seatFromReserve, ROSTER_CAP, TOTAL_ACTS, type RunState, type RosterEntry } from '../../src/run/state';
+import { EQUIPMENT_DROP_POOL } from '../../src/data/equipment';
 import { generateMap, type MapNode, type MapNodeType } from '../../src/run/map';
 import { generateStarterOptions, STARTER_PICK_COUNT } from '../../src/run/draft';
 import { actOneLocationFor, locationForAct, locationPool, seatNextLocation } from '../../src/run/locations';
 import { locations } from '../../src/data/locations';
 import { encounterScaling } from '../../src/run/difficulty';
-import { MAX_XP, MVP_XP_SHARE, encounterXpKind, grantEncounterLevels, grantXp, levelOf, MAX_LEVEL, xpForEncounter } from '../../src/run/growth';
+import { MAX_XP, MVP_XP_SHARE, encounterXpKind, grantEncounterLevels, grantXp, levelOf, xpForEncounter } from '../../src/run/growth';
 import { libraryRows } from '../../src/run/deck';
-import { generateFinaleEncounter, type Encounter, type EncounterNodeType } from '../../src/run/enemyGen';
+import { generateFinaleEncounter, type Encounter } from '../../src/run/enemyGen';
 import { pickSquad, requiredSquadSize, STANDARD_SQUAD_SIZE, type Squad } from '../../src/run/squad';
 import {
   seatItem,
-  itemReceiptFor,
   advanceToNode,
   advanceToNextAct,
   reachableNodeIds,
   recordBrokenSeal,
-  forgeItem,
-  forgeTarget,
   recordPermanentStatGains,
 } from '../../src/run/runProgress';
-import { MOVE_CAP, recordMoveOffer, grantOfferedMove, grantMove } from '../../src/run/progression';
+import { MOVE_CAP, grantOfferedMove, grantMove } from '../../src/run/progression';
 import { freshRosterId } from '../../src/run/recruitment';
 import { recruitNodeEntry, recruitTypeOffers, rollRecruitHero } from '../../src/run/recruitNode';
 
@@ -62,18 +55,12 @@ import { recruitNodeEntry, recruitTypeOffers, rollRecruitHero } from '../../src/
 const heroes = allHeroes;
 import { tutorMovePool } from '../../src/run/tutor';
 import { canTrain, mentorXpFor } from '../../src/run/mentor';
-import { boonMoveCount, pickBoonOffers } from '../../src/run/boons';
 import { applyEventCost, applyHeroOutcome, applyStatShift, eventRecruitEntry, grantEventPassive, heroOutcomeAllowed, joinEventRecruit, eligibleEvents, outcomeForAct, recruitPool, resolveGamble, rollRecruits, rollRunEvent, rollEventMove, statShiftAllowed } from '../../src/run/events';
 import type { EventCost, ResolvableOutcome } from '../../src/data/events';
 import {
   pickWeightedEquipment,
   tierWeightsFor,
   EQUIPMENT_DROP_CHANCE,
-  LOOT_SOURCE,
-  ENCHANTMENT_IDS,
-  ENCHANTMENTS,
-  parseEquipmentId,
-  type EnchantmentId,
   type EquipmentDefinition,
 } from '../../src/run/equipment';
 import { passives } from '../../src/data/passives';
@@ -82,7 +69,6 @@ import { createCombatant } from '../../src/engine/state';
 
 import { simulateFight, PLAYER_SIDE, type PilotKind, type ShieldTally, type MoveTally } from './fight';
 import * as policy from './policy';
-import type { PourEvolution } from './policy';
 import { makeRng, pick, randomSeed, sample, withRandom, type Rng } from './rng';
 import { emptyTimeCounts, type ScreenKind, type TimeCounts } from './time';
 import { emptyKnockoutCounts, type KnockoutCounts } from './types';
@@ -95,9 +81,6 @@ const DRAFT_ROWS = libraryRows(heroes);
 type EncounterMapNodeType = 'fight' | 'skirmish' | 'battle' | 'elite' | 'boss' | 'finale';
 
 // EQUIPMENT_DROP_CHANCE and LOOT_SOURCE come from run/equipment.ts, so the sim rolls the odds the game ships.
-
-/** NodeRewardScreen's flat XP cache. */
-const UPGRADE_REWARD_XP = 2;
 
 // --- Records the aggregator consumes ---
 

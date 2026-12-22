@@ -6,13 +6,12 @@
 // which band they roll from. The Evolution is not a level's to pay — it sits behind Mastery pips
 // (run/mastery.ts, docs/mastery.md) — but the tree and the choice live here.
 
-import type { HeroDefinition, LevelSchedule, MoveDefinition, MoveTier, PassiveId, StatKey, TypeId } from '../engine/content';
+import type { HeroDefinition, LevelSchedule, MoveDefinition, MoveTier, StatKey, TypeId } from '../engine/content';
 import { evolutionMoveFor, type EvolutionClassId } from './evolutionClasses';
 import type { HeroLookup } from '../engine/state';
 import { COPIES_FOR_EVOLUTION } from './mastery';
 import { turnedCurse } from './curse';
 import type { RosterEntry, RunState } from './state';
-import { mergeStatMods } from './statMods';
 import { levelOf } from './growth';
 import { moves as moveCatalog } from '../data/moves';
 import { rewiredSignatureId } from '../data/signatures';

@@ -23,14 +23,11 @@ import type { RosterEntry, RunState } from '../../src/run/state';
 import { MASTERY_EVOLUTION, canTakeMastery } from '../../src/run/mastery';
 import { gemStatModifiers } from '../../src/run/gems';
 import {
-  MOVE_CAP,
   applyEvolutionMoves,
   availableEvolution,
   chooseEvolutionPath,
   grantOfferedMove,
-  recordMoveOffer,
   rosterEntryTypes,
-  pendingSignature,
   replaceableMoveIds,
 } from '../../src/run/progression';
 import { progressionTable } from '../../src/data/progression';
@@ -48,7 +45,7 @@ import { buildCombatState } from '../../src/run/buildCombatState';
 import { combatantIdFor, rosterIdOfCombatant } from '../../src/run/combatantIds';
 import { generateEncounter } from '../../src/run/enemyGen';
 import { pickSquad } from '../../src/run/squad';
-import { getMaxHp, type CombatState } from '../../src/engine/state';
+import { getMaxHp } from '../../src/engine/state';
 import type { AiContext } from '../../src/run/ai';
 import { slotWorth } from '../../src/run/pilot';
 

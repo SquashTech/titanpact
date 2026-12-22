@@ -15,7 +15,6 @@ import {
   MasteryError,
   anyMasteryEligible,
   canTakeMastery,
-  crossesMastery,
   grantMastery,
   recruitMastery,
   masteryForAct,

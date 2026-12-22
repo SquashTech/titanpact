@@ -5,7 +5,7 @@ import { useReloadOnNewBuild } from './useReloadOnNewBuild';
 import { clearSave, flushSave, persistStorage, readResume, readSave, readSaveFromMirror, saveHealth, writeSave, type SaveHealth, type SaveRead } from './saveStorage';
 import { eraseAllData, readProfile, updateProfile } from './profileStorage';
 import { usePlaytime } from './usePlaytime';
-import type { StatKey, TypeId } from '../engine/content';
+import type { TypeId } from '../engine/content';
 import { saveSummary, type SaveCheckpoint, type SavedRun } from '../run/save';
 import { isResumable, resumeTarget, type CombatSnapshot, type CopyCandidate, type ResumePayload, type RunScreen } from '../run/resume';
 import {
@@ -56,14 +56,12 @@ import { ChampionScreen } from '../view/run/ChampionScreen';
 import { RunSummaryScreen } from '../view/run/RunSummaryScreen';
 import { victoryStars } from '../view/run/victoryStars';
 import { heroes } from '../data/heroes';
-import { moves } from '../data/moves';
 import { allCombatants, rosterHeroes } from '../data/content';
 import { FIRST_CYCLE, cycleLoreTipId, cycleOf, openCycle } from '../run/cycles';
-import { isWarden, recordWardens, wardensFromRun } from '../run/wardens';
+import { recordWardens, wardensFromRun } from '../run/wardens';
 import type { CombatState } from '../engine/state';
 import { koRosterIdsOf } from '../run/buildCombatState';
-import { recordWounds, mendRoster } from '../run/wounds';
-import { entryHp } from '../view/shared/WoundBar';
+import { recordWounds } from '../run/wounds';
 import { enemies, MANTICORE_ID, titanEyes, EYE_IDS } from '../data/enemies';
 import { inkLinesFor } from '../run/lastPage';
 import { TitanRiseScreen } from '../view/run/TitanRiseScreen';
@@ -71,13 +69,11 @@ import { ActIntroScreen } from '../view/run/ActIntroScreen';
 import { PactSealScreen } from '../view/run/PactSealScreen';
 import { NewMovesScreen } from '../view/run/NewMovesScreen';
 import { TitanBoundScreen } from '../view/run/TitanBoundScreen';
-import { equipment, EQUIPMENT_DROP_POOL, rollEquipmentDrops } from '../data/equipment';
+import { equipment, rollEquipmentDrops } from '../data/equipment';
 import {
   equipItem,
-  pickWeightedEquipment,
   tierWeightsFor,
   EQUIPMENT_DROP_CHANCE,
-  LOOT_SOURCE,
   type EquipmentDefinition,
 } from '../run/equipment';
 import { createRunState, createRosterEntry, addRosterEntry, FINALE_ACT, ROSTER_CAP, SEAL_ACTS, TOTAL_ACTS } from '../run/state';
@@ -89,7 +85,7 @@ import { recruitNodeEntry, recruitTypeOffers, recruitableOfType, rollRecruitHero
 import { MASTERY_CAP } from '../run/mastery';
 import { markBought, openShop, rerollPrice, rerollShop, warePrice, wareTheme, type ShopStock, type ShopWare } from '../run/shop';
 import type { MvpPick } from '../run/mvp';
-import { generateMap, type MapNodeType, type RewardNodeType } from '../run/map';
+import { generateMap, type RewardNodeType } from '../run/map';
 import { firstUnseenTip, type ScreenTipId } from '../run/tips';
 import { FIGHT_BASICS_TIP_ID, SCREEN_TIPS, WELCOME_TIP } from '../data/tips';
 import { TipOverlay } from '../view/run/TipOverlay';
@@ -112,7 +108,7 @@ import {
 } from '../run/enemyGen';
 import { CHAMPION_LEVEL_BONUS, encounterScaling, enemyLevelFor } from '../run/difficulty';
 import { grantPages, pagesForFight, spendPages } from '../run/pages';
-import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, xpForEncounter, xpForLevel, type HeroLevelUp } from '../run/growth';
+import { ENCOUNTERS_PER_ACT, MAX_LEVEL, MAX_XP, applySeededEncounterLevels, encounterXpKind, levelOf, xpForEncounter, xpForLevel } from '../run/growth';
 import { actOneLocationFor, arenaLocationIds, generateItinerary, locationDue, locationForAct, locationForType, locationPool, seatNextLocation } from '../run/locations';
 import { encounterKindOf, encounterSeedFor, heroFightTypeOf, heroFightTypes, nodeEncounter, scoutedParty } from '../run/encounters';
 import { locations } from '../data/locations';
@@ -120,15 +116,12 @@ import { LocationProvider } from '../view/shared/LocationContext';
 import { ProfileProvider } from '../view/shared/ProfileContext';
 import { starShopCatalog } from '../data/starShop';
 import { buyOffer, stardustBalance, starfall, starfallTen, type StarShopOffer } from '../run/starShop';
-import { NODE_TINT_MANA, NODE_TINT_VITAL } from '../view/shared/NodeStage';
 import { hasMusic, setTrack, type MusicId } from '../audio/music';
-import { playSfx } from '../audio/sfx';
 import { openingSquad } from '../run/squad';
 import {
   advanceToNode,
   advanceToNextAct,
   anyoneCanReceive,
-  RunProgressError,
   leaveItem,
   recordBrokenSeal,
   recordPermanentStatGains,
@@ -142,7 +135,6 @@ import { atEvolution, currentEvolutionPathId, fullMovepool } from '../run/progre
 import { progressionTable } from '../data/progression';
 import type { RunState, RosterEntry } from '../run/state';
 import type { Squad } from '../run/squad';
-import { statScaleFor } from '../run/statScale';
 import { RoadGate } from '../view/run/RoadEncounter';
 import { eventIcon } from '../view/run/mapNodeArt';
 import { flushTelemetry, telemetryFight, telemetryRunEnded, telemetryRunStarted } from './telemetry';

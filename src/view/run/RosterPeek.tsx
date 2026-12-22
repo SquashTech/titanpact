@@ -10,7 +10,6 @@ import { RelicIcon } from '../shared/EquipmentBox';
 import { stackedGrantSummary, stackedRelicName } from '../shared/relicStacks';
 import { HubGlyph } from '../shared/nodeIcons';
 import { HeroPreviewOverlay } from './HeroPreviewOverlay';
-import { RosterManagementScreen } from './RosterManagementScreen';
 import { levelOf } from '../../run/growth';
 import { statScaleFor } from '../../run/statScale';
 import { entryHp } from '../shared/WoundBar';

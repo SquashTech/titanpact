@@ -13,7 +13,6 @@ import { CHAMPION_IDS } from '../src/data/enemies';
 import { TYPES } from '../src/data/typechart';
 import { progressionTable } from '../src/data/progression';
 import { CYCLES, MAX_BUILT_CYCLE, cycleOf, openCycle } from '../src/run/cycles';
-import { starfallLedgerId } from '../src/run/recruitment';
 import { actOneLocationFor, generateItinerary, locationForAct, locationPool } from '../src/run/locations';
 import { bannerArtId, guardianBannersFor } from '../src/data/relics';
 import { TITANS_WARD_ID } from '../src/data/passives';

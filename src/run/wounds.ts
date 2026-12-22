@@ -16,8 +16,6 @@ import { getMaxHp, type CombatState, type Side } from '../engine/state';
 import { rosterIdOfCombatant } from './combatantIds';
 import type { RosterEntry, RunState } from './state';
 
-export class WoundsError extends Error {}
-
 /** The HP a hero with `wounds` missing stands at against `maxHp`. */
 export function woundedHp(maxHp: number, wounds: number): number {
   return Math.max(0, maxHp - wounds);

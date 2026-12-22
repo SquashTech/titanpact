@@ -368,11 +368,6 @@ test('imposingPresence: one trigger emits one PassiveTriggered followed by one S
 
 // --- The same hook pointed inward: Unstoppable Growth (Crag's Rootwarden) ---
 
-/** Rounds of Renew left (docs/timed-statuses.md): a timed status carries no number. */
-function renewOf(state: CombatState, id: string): number {
-  return state.combatants[id].statuses.Renew?.duration ?? 0;
-}
-
 /** Each Renew landing on `id`, as the rounds its StatusApplied reports. */
 function renewGrants(events: readonly CombatEvent[], id: string): number[] {
   return events

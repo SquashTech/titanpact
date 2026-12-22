@@ -30,15 +30,6 @@ export function magnitudeMultFromStat(stat: number): number {
   return Math.min(HEAL_MULT_MAX, Math.max(HEAL_MULT_MIN, raw));
 }
 
-/** The caster's effective Wisdom, and nothing else (buffs/equipment/field flow in via getEffectiveStat, never folded into a stat). */
-export function resolveWisdomMult(
-  casterHero: HeroDefinition,
-  caster: Combatant,
-  fieldEffectCtx?: FieldEffectContext
-): number {
-  return magnitudeMultFromStat(getEffectiveStat(casterHero, caster, 'wisdom', fieldEffectCtx));
-}
-
 /**
  * The only two caster inputs the formula has — lets out-of-combat screens show a true number
  * without a Combatant. `stats` carries the rest of the line for the same reason a heal needs

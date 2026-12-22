@@ -67,15 +67,3 @@ export function kitForRound(
   });
 }
 
-/** The metamorphic move a face came from, if `faceId` is one of this round's faces — for the button's tag. */
-export function isFaceThisRound(
-  state: CombatState,
-  combatantId: string,
-  moveIds: readonly string[],
-  faceId: string,
-  moves: Record<string, MoveDefinition>,
-  passives: Record<PassiveId, PassiveDefinition>
-): boolean {
-  if (moveIds.includes(faceId)) return false;
-  return kitForRound(state, combatantId, moveIds, moves, passives).includes(faceId);
-}

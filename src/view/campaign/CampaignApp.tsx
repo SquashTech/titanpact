@@ -34,7 +34,6 @@ import {
   practiceEncounter,
   winPractice,
   winTutorial,
-  wandererPool,
   loseExpedition,
   partyEntries,
   dungeonBefore,
@@ -80,10 +79,9 @@ import { QuillArrival } from './QuillArrival';
 import { BookEnding, type CreditLine } from './BookEnding';
 import { welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
-import { Coach, CoachLine, type CoachStep } from './Coach';
+import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
-import { GuideHand } from '../story/GuideHand';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
 import { OfflineStatus } from '../shared/OfflineStatus';

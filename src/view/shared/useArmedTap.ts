@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** A one-tap purchase at or above this price asks twice (docs/polish-handoff.md §3). Potions stay one tap. */
-export const CONFIRM_PURCHASE_FROM = 25;
-
 const ARMED_MS = 4000;
 
 /**

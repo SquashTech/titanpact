@@ -11,7 +11,7 @@ import { fieldEffects } from '../../src/data/fieldEffects';
 import { equipment } from '../../src/data/equipment';
 import { relics } from '../../src/data/relics';
 import type { CombatState, Side } from '../../src/engine/state';
-import { fightWinner, getMaxHp, getMaxMana, getEffectiveStat } from '../../src/engine/state';
+import { fightWinner, getMaxHp, getEffectiveStat } from '../../src/engine/state';
 import type { CombatEvent } from '../../src/engine/events';
 import type { StatKey } from '../../src/engine/content';
 import { STAT_CEILING_MULTIPLE } from '../../src/engine/state';

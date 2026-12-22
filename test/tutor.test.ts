@@ -5,7 +5,6 @@ import { moves } from '../src/data/moves';
 import { progressionTable } from '../src/data/progression';
 import { createRosterEntry } from '../src/run/state';
 import { MAP_NODE_TYPES, generateMap } from '../src/run/map';
-import { MOVE_TIER_RANK } from '../src/run/progression';
 import { tutorMovePool } from '../src/run/tutor';
 import { MAX_COPIES } from '../src/run/mastery';
 import { entryMaxMana } from '../src/run/castable';

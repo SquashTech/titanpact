@@ -6,9 +6,8 @@ import { test } from './harness';
 import { moves } from '../src/data/moves';
 import { enemies, libraryHands, ENDBRINGER_ID, MANTICORE_ID } from '../src/data/enemies';
 import { locations, ACT_ONE_LOCATION_ID } from '../src/data/locations';
-import { statusApplicationsOf, type StatKey } from '../src/engine/content';
 import { apprenticeMoves } from '../src/data/apprentice';
-import { COMBAT_BUDGET_STATS, statBudgetTotal, grantBudgetTotal } from '../src/run/statBudget';
+import { COMBAT_BUDGET_STATS, statBudgetTotal } from '../src/run/statBudget';
 
 /** The game's stat-total convention (docs/run-loop.md "Measured baseline") — six combat stats, not mana or MP Regen. */
 const COMBAT_STATS = COMBAT_BUDGET_STATS;

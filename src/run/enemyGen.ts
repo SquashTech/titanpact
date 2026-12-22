@@ -6,11 +6,10 @@
 import type { InkLine, MoveTier, PassiveId, StatKey, TypeId } from '../engine/content';
 import type { HeroLookup } from '../engine/state';
 import { createRng, nextFloat, type RngState } from '../engine/rng/seededRng';
-import type { BrokenSeal, RunState, RosterEntry } from './state';
+import type { RunState, RosterEntry } from './state';
 import { createRunState, createRosterEntry, addRosterEntry } from './state';
 import { levelUpEntry, xpForLevel } from './growth';
 import { MASTERY_CAP, MAX_COPIES, copiesForMastery } from './mastery';
-import { unsealedIdFor } from '../data/enemies';
 import { spawnPool, type SpawnTier } from '../data/titanspawn';
 import { rollFittingGear } from '../data/equipment';
 import { equipItem, type DropWeights } from './equipment';

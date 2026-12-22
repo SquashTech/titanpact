@@ -71,7 +71,6 @@ export function channelCore(side: Side) {
   };
 }
 
-export type ChannelCore = ReturnType<typeof channelCore>;
 export const envelope = (from: Side, message: VersusMessage): Envelope => ({ from, message });
 
 /** Two tabs of one browser: no Presence, no clock. */

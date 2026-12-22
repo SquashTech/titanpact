@@ -40,7 +40,6 @@ import './run.test';
 import './recruitment.test';
 import './eliteAffixes.test';
 import './equipment.test';
-import './equipCompare.test';
 import './itemFit.test';
 import './map.test';
 import './relics.test';

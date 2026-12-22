@@ -16,10 +16,3 @@ export const TUTOR_LINES: readonly string[] = [
   'I have buried better students than yours. Prove me wrong about them.',
 ];
 
-export const SCRIBE_LINES: readonly string[] = [
-  'Oh! Travellers. Hold still, the light is good. These stones were cut for hands like yours.',
-  'Every closed chapter leaves a little of itself in the rock. I dig it out and cut it clean.',
-  'A stone set in the right hero remembers what it was for. It does not come out again.',
-  'Ruby for the fist, sapphire for the well, diamond for the wall. Mind which goes where.',
-  'Careful, the edges are still sharp. These were meant for someone. Perhaps for you.',
-];

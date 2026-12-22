@@ -71,7 +71,6 @@ import {
   openBox,
   itemPool,
   takeItem,
-  partyEntries,
   type Expedition,
   type Stop,
   quillGone,

@@ -6,11 +6,10 @@ import type { MoveDefinition, StatKey, StatLine, TypeId } from '../engine/conten
 import { activeItemFits } from '../run/itemFit';
 import { GUARDIAN_ITEMS, ITEM_CATALOG } from './itemCatalog';
 import { itemMoves } from './itemMoves';
-import type { EquipmentDefinition, EquipmentFamilyId, EnchantmentId } from '../run/equipment';
+import type { EquipmentDefinition, EquipmentFamilyId } from '../run/equipment';
 import {
   ENCHANTMENTS,
   ENCHANTMENT_IDS,
-  ENCHANT_DROP_CHANCE,
   ENCHANT_FORCE_BY_RARITY,
   EQUIPMENT_FAMILIES,
   HP_PER_POINT,
@@ -18,7 +17,6 @@ import {
   STAT_POINT_VALUE,
   enchantLabel,
   equipmentIdFor,
-  maybeEnchantDrop,
   pickWeightedEquipment,
   type DropWeights,
   type EquipmentRarity,
@@ -169,10 +167,6 @@ export const EQUIPMENT_DROP_POOL: readonly EquipmentDefinition[] = ITEM_CATALOG;
 
 /** The Mythics outside any family. */
 export const UNIQUE_EQUIPMENT: readonly EquipmentDefinition[] = Object.values(uniqueEquipment);
-
-export const EQUIPMENT_FAMILY_NOUNS: Readonly<Record<EquipmentFamilyId, string>> = Object.fromEntries(
-  EQUIPMENT_FAMILIES.map((id) => [id, FAMILIES[id].noun])
-) as Record<EquipmentFamilyId, string>;
 
 /**
  * What every faucet rolls: `count` distinct catalog items on the curve. `fields` is every type a

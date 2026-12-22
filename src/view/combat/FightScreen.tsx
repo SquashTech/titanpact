@@ -14,7 +14,6 @@ import { relics } from '../../data/relics';
 import type { Combatant, CombatState, Side } from '../../engine/state';
 import {
   activePartnerTypes,
-  isLockedIn,
   canSwitchOut,
   effectiveTypes,
   hasStatus,
@@ -93,7 +92,7 @@ import { SwitchInPanel, type SwitchOption } from './SwitchInPanel';
 import { FieldEffectDetailOverlay } from './FieldEffectDetailOverlay';
 import { FightResultOverlay } from './FightResultOverlay';
 import { MoveDetailOverlay, multClass } from './MoveDetailOverlay';
-import { forecastMove, type MoveForecast } from './forecast';
+import { forecastMove } from './forecast';
 import { formatEvents, type LogLine } from './formatEvent';
 import { applyEventToState } from './applyEventToState';
 import { buildBeats, beatDwellMs, KO_HOLD_MS, type Beat, type BeatRider } from './buildBeats';
@@ -125,8 +124,6 @@ import { ENDBRINGER_ID, EYE_IDS, isGuardianId, isTitanEye } from '../../data/ene
 import { BossFall } from './BossFall';
 import type { LocationDefinition } from '../../data/locations';
 import type { Gem } from '../../run/gems';
-import { PlateButton } from '../shared/PlateButton';
-import { useProfile } from '../shared/ProfileContext';
 import './consoleCrest.css';
 
 /** Every live figure is resolved by the caller (it holds the Combatant and the board); the row only renders. */

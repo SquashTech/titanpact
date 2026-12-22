@@ -13,9 +13,8 @@ import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
 import { fieldEffects } from '../src/data/fieldEffects';
-import { ENDBRINGER_ID, EYE_IDS, EYE_PHASES, LEFT_EYE_ID, RIGHT_EYE_ID, finaleEnemies, isGuardianId, titanEyes, enemies } from '../src/data/enemies';
-import { HERALDS_STANDARD_ID, LAID_BARE_ID, boonPassives } from '../src/data/passives';
-import { WITHERING_GAZE_FRACTION } from '../src/data/fieldEffects';
+import { ENDBRINGER_ID, EYE_IDS, EYE_PHASES, LEFT_EYE_ID, RIGHT_EYE_ID, isGuardianId, titanEyes, enemies } from '../src/data/enemies';
+import { HERALDS_STANDARD_ID, LAID_BARE_ID } from '../src/data/passives';
 import { resolveRound } from '../src/engine/combat/resolveRound';
 import { applyStatus, selectableTargets } from '../src/engine/combat/statusEngine';
 import { applyForcedReplacement, replacementCandidates } from '../src/engine/combat/switching';
@@ -25,12 +24,7 @@ import { INK_FROM_ROUND, phaseRoundOf } from '../src/engine/combat/inkmaster';
 import { createCombatant, getMaxHp, getMaxMana, hasStatus, type CombatState, type Side } from '../src/engine/state';
 import { createRng } from '../src/engine/rng/seededRng';
 import { pickAiAction } from '../src/run/ai';
-import { generateFinaleEncounter } from '../src/run/enemyGen';
-import { buildCombatState } from '../src/run/buildCombatState';
-import { equipment } from '../src/data/equipment';
-import { locations } from '../src/data/locations';
 import { COMBAT_BUDGET_STATS, statBudgetTotal } from '../src/run/statBudget';
-import { cinematicEntranceFor } from '../src/view/shared/entrances';
 
 const config = { typeChart, heroes: allCombatants, moves, statuses, passives, fieldEffects, benchHpRegenFlat: 5 };
 

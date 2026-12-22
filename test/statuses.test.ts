@@ -14,7 +14,7 @@ import { fieldEffects } from '../src/data/fieldEffects';
 import { resolveRound } from '../src/engine/combat/resolveRound';
 import type { Action } from '../src/engine/combat/actions';
 import { applyStageDelta, getEffectiveStat, hasStatus } from '../src/engine/state';
-import { applyStatus, cleanseStatuses, selectableTargets } from '../src/engine/combat/statusEngine';
+import { applyStatus, cleanseStatuses } from '../src/engine/combat/statusEngine';
 import { resolveStatusMagnitudeFor, scaleStatusMagnitude } from '../src/engine/status/statusMagnitude';
 
 const config = { typeChart, heroes, moves, statuses, passives, fieldEffects, benchHpRegenFlat: 5 };

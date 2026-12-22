@@ -51,14 +51,6 @@ export interface NodeDossier {
   odds: Record<ItemTier, number> | null;
 }
 
-function range([min, max]: readonly [number, number]): string {
-  return min === max ? `${min}` : `${min}–${max}`;
-}
-
-function percent(chance: number): string {
-  return `${Math.round(chance * 100)}%`;
-}
-
 /** The lanes every fight is compared on, in one order, so Elite and Skirmish read as two columns of one table. */
 function encounterFacts(type: EncounterNodeKind, actNumber: number, row?: number): NodeFact[] {
   const xp = Math.round(encounterXpForAct(actNumber) * ENCOUNTER_XP_MULTIPLIER[encounterXpKind(type)]);

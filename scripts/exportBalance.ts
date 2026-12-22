@@ -68,12 +68,6 @@ function pct(n: number): string {
 function signed(n: number): string {
   return n >= 0 ? `+${n}` : `−${-n}`;
 }
-function statGrants(grants: Partial<Record<StatKey, number>>): string {
-  const parts = STAT_ORDER.filter((s) => grants[s] !== undefined && grants[s] !== 0).map(
-    (s) => `${signed(grants[s]!)} ${STAT_ABBR[s]}`
-  );
-  return parts.length ? parts.join(', ') : '—';
-}
 
 /** Where a rider lands, or nothing when it lands on the move's own targets — the Target column says so. */
 function landsOn(target: string, move: MoveDefinition): string {

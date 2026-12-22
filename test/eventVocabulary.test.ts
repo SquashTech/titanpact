@@ -22,7 +22,6 @@ import {
   resolveGamble,
   rollRecruits,
   rollRunEvent,
-  RunEventError,
 } from '../src/run/events';
 import { levelAfterEncounters, levelOf } from '../src/run/growth';
 import { addRosterEntry, createRosterEntry, createRunState, ROSTER_CAP, type RunState } from '../src/run/state';

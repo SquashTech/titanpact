@@ -10,10 +10,7 @@ import { fieldEffects } from '../../data/fieldEffects';
 import { FIELD_EFFECT_DURATION_ROUNDS } from '../../engine/combat/fieldEffectEngine';
 import { isRollScene, isStatusScene, type TipRollScene, type TipPicture, type TipScene as Scene, type TipSceneCallout, type TipSceneFighter, type TipStatusScene } from '../../data/tipScenes';
 import { StatusGlyph, StatusPips, statusColor, statusTint } from '../shared/statusIcons';
-import { createRosterEntry, createRunState, type RunState } from '../../run/state';
-import { expectedGrowthAt, xpForLevel } from '../../run/growth';
-import { rosterHeroes } from '../../data/content';
-import { entryHp } from '../shared/WoundBar';
+import { expectedGrowthAt } from '../../run/growth';
 import { CombatantCard } from '../combat/CombatantCard';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { MoveButtonReplica } from '../shared/MoveTile';
@@ -44,8 +41,6 @@ function build(fighter: TipSceneFighter, id: string, side: Side): Built | null {
   combatant.currentMana = Math.round(getMaxMana(hero, combatant) * (fighter.mana ?? 1));
   return { hero, combatant, level: fighter.level ?? SCENE_LEVEL };
 }
-
-const noop = () => {};
 
 /**
  * Each callout's mark on the move row: whether its label sits above the row or below it, how far its

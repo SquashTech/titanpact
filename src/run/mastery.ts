@@ -69,11 +69,6 @@ export function isInnateMastered(entry: Partial<Pick<RosterEntry, 'copies' | 'in
   return entry.innateMastered === true || (entry.copies ?? 1) >= COPIES_FOR_MASTERY;
 }
 
-/** Whether a grant of `pips` would carry this hero across `milestone`. */
-export function crossesMastery(entry: Pick<RosterEntry, 'mastery'>, pips: number, milestone: number): boolean {
-  return entry.mastery < milestone && entry.mastery + masteryRoom(entry, pips) >= milestone;
-}
-
 /** The pips, landed. What a crossed milestone pays — the Evolution, the mastered innate — is the caller's to raise. */
 export function grantMastery(run: RunState, rosterId: string, pips: number): RunState {
   const entry = run.roster.find((r) => r.rosterId === rosterId);

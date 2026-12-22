@@ -1,14 +1,12 @@
 // Map-node progression (docs/run-loop.md): moving across a RunMap and
 // resolving what each node type grants. Pure RunState transforms.
 
-import type { HeroDefinition, StatKey, StatusId } from '../engine/content';
+import type { StatKey } from '../engine/content';
 import { SEAL_ACTS, type BrokenSeal, type RunState, type RosterEntry } from './state';
 import { FINALE_LOCATION_ID } from '../data/locations';
-import type { EncounterNodeKind } from './difficulty';
 import type { EnchantmentId, EquipmentDefinition, EquipmentRarity } from './equipment';
 import { actAllowsRarity, ENCHANTMENT_IDS, equipmentIdFor, MAX_SEAT_ITEMS, nextRarity, parseEquipmentId } from './equipment';
 import { generateMap } from './map';
-import { mergeStatMods } from './statMods';
 import { mendRoster } from './wounds';
 import { rosterIdOfCombatant } from './combatantIds';
 import type { CombatState, Side } from '../engine/state';

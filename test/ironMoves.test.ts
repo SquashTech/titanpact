@@ -4,7 +4,7 @@ import { firstStatusApplication } from '../src/engine/content';
 import { inLegacySlate } from './legacySlates';
 import * as assert from 'assert';
 import { test } from './harness';
-import { createFightState, fixtureMaxHp, landedDelta, withFullPools, stagesOf, stagesRecordOf } from './fixtures';
+import { createFightState, landedDelta, withFullPools, stagesOf, stagesRecordOf } from './fixtures';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { signatureMoves } from '../src/data/signatures';
@@ -14,7 +14,7 @@ import { statuses } from '../src/data/statuses';
 import { passives } from '../src/data/passives';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { resolveRound } from '../src/engine/combat/resolveRound';
-import { resolveManaCost, effectiveManaCost, hasStatus, getMaxHp, statusMagnitude } from '../src/engine/state';
+import { statusMagnitude } from '../src/engine/state';
 import { scaleStatusMagnitude } from '../src/engine/status/statusMagnitude';
 import type { CombatState } from '../src/engine/state';
 import type { Action } from '../src/engine/combat/actions';
@@ -45,17 +45,6 @@ function withDeepPools(state: CombatState): CombatState {
     ])
   );
   return { ...state, combatants } as CombatState;
-}
-
-function withStatus(state: CombatState, combatantId: string, statusId: string): CombatState {
-  const c = state.combatants[combatantId];
-  return {
-    ...state,
-    combatants: {
-      ...state.combatants,
-      [combatantId]: { ...c, statuses: { ...c.statuses, [statusId]: { statusId } } },
-    },
-  } as CombatState;
 }
 
 function modifiersOf(state: CombatState, combatantId: string) {

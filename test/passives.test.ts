@@ -3,7 +3,7 @@
 
 import * as assert from 'assert';
 import { test } from './harness';
-import { createFightState, fixtureMaxHp, landedDelta, withFullPools } from './fixtures';
+import { createFightState, fixtureMaxHp, withFullPools } from './fixtures';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
 import { typeChart } from '../src/data/typechart';

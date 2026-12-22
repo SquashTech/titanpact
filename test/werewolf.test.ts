@@ -18,7 +18,7 @@ import { applyCurse, curseTurnsOnBite, turnCurse, RunEventError } from '../src/r
 import { curseStatDelta, curseTurnOwed, turnedCurse } from '../src/run/curse';
 import { formIdFor, rosterEntryTypes, MOVE_CAP } from '../src/run/progression';
 import { innatePassiveIdsFor, masteredInnateFor } from '../src/run/innate';
-import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, MASTERY_CAP, copiesForMastery } from '../src/run/mastery';
+import { COPIES_FOR_EVOLUTION, COPIES_FOR_MASTERY, copiesForMastery } from '../src/run/mastery';
 import { buildCombatState } from '../src/run/buildCombatState';
 import { effectiveTypes, getEffectiveStat } from '../src/engine/state';
 import { generateMap } from '../src/run/map';

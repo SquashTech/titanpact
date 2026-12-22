@@ -6,7 +6,6 @@
 
 import type { StatKey } from '../engine/content';
 import { fieldEffects } from './fieldEffects';
-import type { Gem } from '../run/gems';
 
 /** A fighter in a scene. */
 export interface TipSceneFighter {

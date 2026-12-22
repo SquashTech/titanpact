@@ -15,10 +15,6 @@ import {
 import { createProfile, decodeProfile, recordTipSeen, resetTips } from '../src/run/profile';
 import { isRollScene, isStatusScene, TIP_SCENES, TYPE_ROLL, type TipScene } from '../src/data/tipScenes';
 import { TYPES } from '../src/data/typechart';
-import { equipment } from '../src/data/equipment';
-import { heroes } from '../src/data/heroes';
-import { itemReceiptFor } from '../src/run/runProgress';
-import { createRosterEntry } from '../src/run/state';
 import { allCombatants } from '../src/data/content';
 import { moves } from '../src/data/moves';
 import { typeChart } from '../src/data/typechart';

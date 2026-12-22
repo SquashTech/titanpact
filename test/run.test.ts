@@ -29,7 +29,6 @@ import {
   chooseEvolutionPath,
   applyEvolutionMoves,
   rosterEntryTypes,
-  DEFAULT_SCHEDULE,
   ProgressionError,
   scheduleFor,
 } from '../src/run/progression';

@@ -4,7 +4,7 @@
 import { statusApplicationsOf } from '../src/engine/content';
 import * as assert from 'assert';
 import { test } from './harness';
-import { createFightState, landedDelta, stagesOf, stagesRecordOf } from './fixtures';
+import { createFightState, landedDelta, stagesOf } from './fixtures';
 import { stageMultiplier } from '../src/engine/state';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
