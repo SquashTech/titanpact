@@ -1,10 +1,10 @@
-// Evolution forms in the campaign (docs/campaign.md §9, §9a, §15): moves bought off the board open a hero's two
-// forms, picked the moment the count is crossed or later from its sheet. An open form is worn by switching at camp, free.
+// Evolution forms in the campaign (docs/campaign.md §9, §9a, §15): each of a hero's two forms opens when its
+// road on the move tree is walked, taken the moment it is or later from its sheet. An open form is worn by switching at camp, free.
 
 import type { RosterEntry } from './state';
 import type { CampaignState } from './campaign';
 import { forms, type FormDefinition } from '../data/forms';
-import { FORM_MOVES, poolMovesKnown } from './moveBoard';
+import { roadLeft } from './moveBoard';
 
 export function formsFor(heroId: string): readonly FormDefinition[] {
   return forms[heroId] ?? [];
@@ -20,13 +20,15 @@ export type FormStatus =
   | { kind: 'ready' }
   | { kind: 'locked'; moves: number };
 
-/** A form: worn, open to switch to, ready to unlock, or the pool moves known it waits for. */
+/** A form: worn, open to switch to, ready to unlock, or the moves left on its road. */
 export function formStatus(state: CampaignState, entry: RosterEntry, formId: string): FormStatus {
   if (entry.formId === formId) return { kind: 'worn' };
   const open = unlockedForms(state, entry.rosterId);
   if (open.includes(formId)) return { kind: 'open' };
-  const moves = FORM_MOVES[open.length];
-  return moves !== undefined && poolMovesKnown(entry) >= moves ? { kind: 'ready' } : { kind: 'locked', moves: moves ?? Infinity };
+  const road = formsFor(entry.heroId).findIndex((f) => f.id === formId);
+  if (road < 0) return { kind: 'locked', moves: Infinity };
+  const left = roadLeft(entry, road as 0 | 1);
+  return left === 0 ? { kind: 'ready' } : { kind: 'locked', moves: left };
 }
 
 /** Wears a form: its look, its typing in the secondary slot (the primary itself for a mono form), its points. */

@@ -9,7 +9,7 @@ import { looks } from '../data/looks';
 import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 import { rosterHeroes } from '../data/content';
-import { legacyPourRefund } from './moveBoard';
+import { legacyPourRefund, withTree } from './moveBoard';
 import { rerolledGrowth } from './growth';
 
 /** What an eraser cost when essence still bought stats: a held one is paid back at it. */
@@ -39,7 +39,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   // A file grown under an older level roll: every hero re-rolled from level 1 under this one.
   const regrow = value.growthRule !== GROWTH_RULE;
   const random = seeded((isInt(value.seed, 0) ? (value.seed as number) : 0) * 31 + 7);
-  const roster = regrow ? read.map((e) => ({ ...e, growthStatGrants: rerolledGrowth(e, rosterHeroes[e.heroId], random) })) : read;
+  const roster = (regrow ? read.map((e) => ({ ...e, growthStatGrants: rerolledGrowth(e, rosterHeroes[e.heroId], random) })) : read).map(withTree);
   const ids = new Set(roster.map((e) => e.rosterId));
   if (!isStringArray(value.party) || value.party.some((id) => !ids.has(id))) reject('the party names a hero the campaign does not hold');
   if (!isInt(value.coins, 0)) reject('coins is not a count');

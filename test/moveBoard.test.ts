@@ -15,7 +15,12 @@ import { awardXp, campaignHero, createCampaign, type CampaignState } from '../sr
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { buildContentIndex } from '../src/run/save';
 import { learnsetFor } from '../src/run/learnset';
-import { BOARD_SLOTS, FORM_MOVES, MOVE_PRICE, boardFor, buyMove, buyRefusal, canBuyAny, knownMoveIds, legacyPourRefund, movePool, poolMovesKnown } from '../src/run/moveBoard';
+import { BOARD_SLOTS, MOVE_PRICE, boardFor, buyMove, buyRefusal, canBuyAny, knownMoveIds, legacyPourRefund, movePool, poolMovesKnown, treeFor } from '../src/run/moveBoard';
+import { unlockForm } from '../src/run/campaignForms';
+import { forms } from '../src/data/forms';
+import { moveTrees } from '../src/data/moveTrees';
+import { SPHERE_POINTS } from '../src/run/moveTree';
+import { isInnateMastered } from '../src/run/mastery';
 
 const content = { heroes, moves, progression: progressionTable };
 const index = () => buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
@@ -51,19 +56,47 @@ test('move board: a move is bought once in the hero\'s own element, kept, and an
   assert.strictEqual(buyMove(poor, id, target.moveId), poor);
 });
 
-test('move board: Mid opens at the first form\'s count, Late at the second\'s', () => {
+test('move tree: every hero\'s tree holds its whole pool once, two roads to two forms, the signature where they meet', () => {
+  for (const hero of Object.values(rosterHeroes)) {
+    if (!forms[hero.id]) continue;
+    const tree = treeFor(hero.id);
+    const pool = boardFor(hero.id).map((m) => m.moveId);
+    assert.deepStrictEqual([...tree.moveIds].sort(), [...pool].sort(), hero.id);
+    assert.ok(tree.roads[0].length >= 3 && tree.roads[1].length >= 3, `${hero.id} roads ${tree.roads[0].length}/${tree.roads[1].length}`);
+    assert.ok(tree.nodes.some((n) => n.kind === 'form' && n.formIndex === 0) && tree.nodes.some((n) => n.kind === 'form' && n.formIndex === 1), hero.id);
+    const sig = tree.nodes.find((n) => n.kind === 'move' && n.signature);
+    if (hero.signatureMoveId) assert.ok(sig && sig.kind === 'move' && sig.zone === 'meet', `${hero.id} signature`);
+    const spheres = tree.nodes.filter((n) => n.kind === 'move' && n.sphere).length * SPHERE_POINTS;
+    assert.ok(spheres <= 50, `${hero.id} spheres ${spheres}`);
+  }
+  for (const [id, row] of Object.entries(moveTrees)) {
+    const all = [...row.trunk, ...row.spurs, ...row.roads[0], ...row.roads[1], ...row.meet, ...row.crown[0], ...row.crown[1]];
+    assert.strictEqual(new Set(all).size, all.length, `${id} authored twice`);
+  }
+});
+
+test('move tree: a move opens once the one below it is known, the meeting waits on a form, the whole tree masters the innate', () => {
   let state = withFire(100000);
   const id = state.roster[0].rosterId;
-  const pool = boardFor('cinderKnight');
-  const mid = pool.find((m) => m.tier === 'mid')!;
-  const late = pool.find((m) => m.tier === 'late')!;
-  if (poolMovesKnown(state.roster[0]) < FORM_MOVES[0]) assert.strictEqual(buyRefusal(state, state.roster[0], mid.moveId), 'locked');
-  for (const m of pool.filter((m) => m.tier !== 'late')) state = buyMove(state, id, m.moveId);
-  assert.ok(poolMovesKnown(state.roster[0]) >= FORM_MOVES[1]);
-  assert.strictEqual(buyRefusal(state, state.roster[0], late.moveId), null);
-  for (const m of pool) state = buyMove(state, id, m.moveId);
-  assert.strictEqual(poolMovesKnown(state.roster[0]), pool.length, 'the whole pool can be owned');
+  const tree = treeFor('cinderKnight');
+  const [road0, road1] = tree.roads;
+  const meet = tree.nodes.find((n) => n.kind === 'move' && n.zone === 'meet')!;
+  const crown = tree.nodes.find((n) => n.kind === 'move' && n.zone === 'crown0')!;
+  assert.ok(meet.kind === 'move' && crown.kind === 'move');
+  const far = road0.find((m) => !knownMoveIds(state.roster[0]).includes(m) && m !== road0[0]);
+  if (far && !knownMoveIds(state.roster[0]).includes(road0[road0.indexOf(far) - 1])) assert.strictEqual(buyRefusal(state, state.roster[0], far), 'locked');
+  for (const m of road0) state = buyMove(state, id, m);
+  assert.ok(road0.every((m) => knownMoveIds(state.roster[0]).includes(m)), 'a road walks in order');
+  assert.strictEqual(buyRefusal(state, state.roster[0], meet.moveId), 'locked', 'the meeting waits on a form taken');
+  state = unlockForm(state, id, forms.cinderKnight[0].id);
+  assert.strictEqual(buyRefusal(state, state.roster[0], meet.moveId), null);
+  assert.ok((state.roster[0].treeStatGrants?.attack ?? 0) > 0, 'the road\'s spheres were walked');
+  for (const n of tree.nodes) if (n.kind === 'move') state = buyMove(state, id, n.moveId);
+  for (const m of road1) state = buyMove(state, id, m);
+  for (const n of tree.nodes) if (n.kind === 'move') state = buyMove(state, id, n.moveId);
+  assert.strictEqual(poolMovesKnown(state.roster[0]), tree.moveIds.length, 'the whole pool can be owned');
   assert.ok(!canBuyAny(state, state.roster[0]));
+  assert.ok(isInnateMastered(state.roster[0]), 'the finished tree masters the innate');
 });
 
 test('move board: a level teaches nothing; a hero joining arrives with the pool moves its level reached', () => {

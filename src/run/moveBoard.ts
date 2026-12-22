@@ -1,5 +1,5 @@
 // Essence buys moves (docs/campaign.md §15, 2026-12-21): every hero's pool evened to one size, each move
-// bought once in the hero's own element and kept, the Mid tier opened by the first form's count and Late by the second's.
+// bought once in the hero's own element and kept, walked up its tree (moveTree.ts) from a move already known.
 
 import type { HeroDefinition, MoveDefinition } from '../engine/content';
 import type { ProgressionTable } from './progression';
@@ -9,6 +9,9 @@ import { learnsetFor, type LearnsetEntry } from './learnset';
 import { MOVE_CAP } from './progression';
 import { rosterHeroes, campaignProgression } from '../data/content';
 import { moves as allMoves } from '../data/moves';
+import { forms } from '../data/forms';
+import { moveTrees } from '../data/moveTrees';
+import { buildTree, derivedRow, sphereGrants, treeComplete, type MoveTree, type TreeNode } from './moveTree';
 
 export type BoardTier = 'early' | 'mid' | 'late';
 
@@ -16,8 +19,6 @@ export type BoardTier = 'early' | 'mid' | 'late';
 export const BOARD_SLOTS: Record<BoardTier, number> = { early: 8, mid: 8, late: 4 };
 /** Essence a move costs, by tier: first-pass, flagged (a full pool is about 1,700). */
 export const MOVE_PRICE: Record<BoardTier, number> = { early: 30, mid: 80, late: 200 };
-/** Pool moves known that open the first form and the Mid tier, then the second form and the Late tier. */
-export const FORM_MOVES: readonly number[] = [6, 14];
 
 export interface BoardMove {
   moveId: string;
@@ -64,8 +65,47 @@ export function poolMovesKnown(entry: RosterEntry, pool: readonly BoardMove[] = 
   return pool.filter((m) => known.has(m.moveId)).length;
 }
 
-export function tierOpen(tier: BoardTier, known: number): boolean {
-  return tier === 'early' || (tier === 'mid' ? known >= FORM_MOVES[0] : known >= FORM_MOVES[1]);
+const treeCache = new Map<string, MoveTree>();
+/** The hero's tree: its authored row, or the one its pool and forms derive. */
+export function treeFor(heroId: string): MoveTree {
+  let tree = treeCache.get(heroId);
+  if (!tree) {
+    const hero = rosterHeroes[heroId];
+    const pool = boardFor(heroId);
+    const heroForms = forms[heroId] ?? [];
+    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves));
+    treeCache.set(heroId, tree);
+  }
+  return tree;
+}
+
+/** Moves left on a road before its form opens. */
+export function roadLeft(entry: RosterEntry, road: 0 | 1): number {
+  const known = new Set(knownMoveIds(entry));
+  return treeFor(entry.heroId).roads[road].filter((id) => !known.has(id)).length;
+}
+
+/** A node reached: the root always, a move known, a form taken, the cap with every move known. */
+export function nodeLit(node: TreeNode, known: ReadonlySet<string>, formsTaken: readonly string[], tree: MoveTree): boolean {
+  if (node.kind === 'root') return true;
+  if (node.kind === 'move') return known.has(node.moveId);
+  if (node.kind === 'form') return formsTaken.includes(node.formId);
+  return treeComplete(tree, known);
+}
+
+/** A node with a lit node below it: the way to it is open. */
+export function nodeReachable(tree: MoveTree, node: TreeNode, known: ReadonlySet<string>, formsTaken: readonly string[]): boolean {
+  return node.parents.some((p) => {
+    const parent = tree.nodes.find((n) => n.id === p);
+    return !!parent && nodeLit(parent, known, formsTaken, tree);
+  });
+}
+
+/** The sphere grants and the mastered innate, read off the moves known. */
+export function withTree(entry: RosterEntry): RosterEntry {
+  const tree = treeFor(entry.heroId);
+  const known = new Set(knownMoveIds(entry));
+  return { ...entry, treeStatGrants: sphereGrants(tree, known), innateMastered: treeComplete(tree, known) };
 }
 
 /** The element a hero's moves are bought with: its own. */
@@ -79,7 +119,9 @@ export function buyRefusal(state: CampaignState, entry: RosterEntry, moveId: str
   const move = pool.find((m) => m.moveId === moveId);
   if (!move) return 'notInPool';
   if (knownMoveIds(entry).includes(moveId)) return 'known';
-  if (!tierOpen(move.tier, poolMovesKnown(entry, pool))) return 'locked';
+  const tree = treeFor(entry.heroId);
+  const node = tree.nodes.find((n) => n.kind === 'move' && n.moveId === moveId);
+  if (!node || !nodeReachable(tree, node, new Set(knownMoveIds(entry)), state.forms[entry.rosterId] ?? [])) return 'locked';
   if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < MOVE_PRICE[move.tier]) return 'short';
   return null;
 }
@@ -93,7 +135,7 @@ export function learnMoves(entry: RosterEntry, moveIds: readonly string[]): Rost
     if (unlocked.length < MOVE_CAP) unlocked = [...unlocked, id];
     else spare = [...spare, id];
   }
-  return { ...entry, unlockedMoveIds: unlocked, spareMoveIds: spare };
+  return withTree({ ...entry, unlockedMoveIds: unlocked, spareMoveIds: spare });
 }
 
 /** Buys one pool move for the hero, paid in its own element; the state unchanged when it can't be. */

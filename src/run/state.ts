@@ -82,6 +82,10 @@ export interface RosterEntry {
   mastery: number;
   /** Copies of this hero merged into it (run/copies.ts): three are its Evolution, six master its innate. */
   copies: number;
+  /** The campaign move tree's stat spheres walked (run/moveTree.ts), derived from the moves known. */
+  treeStatGrants?: Partial<Record<StatKey, number>>;
+  /** The campaign move tree finished: the innate is mastered (run/moveTree.ts). */
+  innateMastered?: boolean;
   /** The Gems placed on this hero, in order (run/gems.ts) — each one also lit a pip. */
   gems: readonly Gem[];
   /** A rewire path has traded Attack and Intelligence — base, growth and grades (EvolutionPath.swapsOffense). */

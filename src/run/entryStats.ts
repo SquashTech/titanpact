@@ -54,6 +54,7 @@ export function entryStatModifiers(
     entry.evolutionStatGrants,
     matchedOffenseDelta(rosterHeroes[entry.heroId], entry, pathsOf(entry.heroId)),
     entry.bonusStatGrants,
+    entry.treeStatGrants ?? {},
     entry.growthStatGrants,
     gemStatModifiers(entry),
     rankStatModifiers(entry),

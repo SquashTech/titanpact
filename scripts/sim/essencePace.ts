@@ -37,7 +37,7 @@ import {
   type FloorEncounter,
 } from '../../src/run/campaign';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
-import { FORM_MOVES, MOVE_PRICE, boardFor, knownMoveIds, tierOpen } from '../../src/run/moveBoard';
+import { MOVE_PRICE, boardFor, knownMoveIds, treeFor } from '../../src/run/moveBoard';
 import type { RosterEntry } from '../../src/run/state';
 import { levelOf } from '../../src/run/growth';
 import { simulateFight } from './fight';
@@ -46,22 +46,16 @@ import { makeRng, withRandom } from './rng';
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 const MAX_EXPEDITIONS = 160;
 const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink' && h.types[0] !== 'Basic').map((h) => h.id).sort();
-/** The cheapest essence that takes the hero from what it knows to each form's count, buying the cheapest open move each time. */
+/** The essence that walks the hero to its first form (the cheaper road, trunk included) and then its second. */
 function formTargets(entry: RosterEntry): number[] {
+  const tree = treeFor(entry.heroId);
   const pool = boardFor(entry.heroId);
   const known = new Set(knownMoveIds(entry));
-  let count = pool.filter((m) => known.has(m.moveId)).length;
-  let spent = 0;
-  return FORM_MOVES.map((need) => {
-    while (count < need) {
-      const next = pool.filter((m) => !known.has(m.moveId) && tierOpen(m.tier, count)).sort((a, b) => MOVE_PRICE[a.tier] - MOVE_PRICE[b.tier])[0];
-      if (!next) return Infinity;
-      known.add(next.moveId);
-      spent += MOVE_PRICE[next.tier];
-      count++;
-    }
-    return spent;
-  });
+  const price = (ids: readonly string[]) => ids.filter((id) => !known.has(id)).reduce((sum, id) => sum + MOVE_PRICE[pool.find((m) => m.moveId === id)?.tier ?? 'mid'], 0);
+  const trunk = tree.nodes.flatMap((n) => (n.kind === 'move' && n.zone === 'trunk' ? [n.moveId] : []));
+  const [a, b] = [price(tree.roads[0]), price(tree.roads[1])].sort((x, y) => x - y);
+  const first = price(trunk) + a;
+  return [first, first + b];
 }
 
 function fight(encounter: FloorEncounter, seed: number) {
@@ -181,7 +175,7 @@ function main(): void {
       const hit = results.map((r) => r.crossings[i]).filter((c): c is Crossing => !!c);
       const where: Record<string, number> = {};
       for (const c of hit) where[c.where] = (where[c.where] ?? 0) + 1;
-      console.log(`  form ${i + 1} (${FORM_MOVES[i]} moves, ${need} ${element}): reached ${hit.length}/${runs}, expedition ${mean(hit.map((c) => c.expedition))}, starter level ${mean(hit.map((c) => c.level))}, at ${Object.entries(where).map(([k, n]) => `${k} ×${n}`).join(', ')}`);
+      console.log(`  form ${i + 1} (${i === 0 ? 'one road' : 'both roads'}, ${need} ${element}): reached ${hit.length}/${runs}, expedition ${mean(hit.map((c) => c.expedition))}, starter level ${mean(hit.map((c) => c.level))}, at ${Object.entries(where).map(([k, n]) => `${k} ×${n}`).join(', ')}`);
     });
     const order = createCampaign(content, starterId, 1).order;
     const marks = order.flatMap((id) => [1, 2].map((rank) => `${id} ${rank}`)).map((key) => {

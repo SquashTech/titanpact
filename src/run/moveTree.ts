@@ -1,0 +1,141 @@
+// The move tree (docs/campaign.md §15, 2026-12-22): a hero's pool laid out as a short trunk, a fork of two
+// roads that each end at a form, a meeting at the signature and a crown of Late moves closing at the mastered
+// innate. Pure: a tree is built from a pool, the forms and an optional authored row; moveBoard.ts holds the state.
+
+import type { HeroDefinition, MoveDefinition, StatKey } from '../engine/content';
+import type { FormDefinition } from '../data/forms';
+import type { MoveTreeRow } from '../data/moveTrees';
+import type { BoardMove, BoardTier } from './moveBoard';
+import { fightingShares, gradesFor, FIGHTING_STATS } from './growth';
+
+/** Points a stat sphere grants, walked into on the way to a move. */
+export const SPHERE_POINTS = 2;
+
+export type TreeZone = 'trunk' | 'spur' | 'road0' | 'road1' | 'meet' | 'crown0' | 'crown1';
+
+export type TreeNode =
+  | { id: 'root'; kind: 'root'; parents: readonly string[] }
+  | { id: string; kind: 'move'; moveId: string; tier: BoardTier; signature: boolean; zone: TreeZone; parents: readonly string[]; sphere: StatKey | null }
+  | { id: string; kind: 'form'; formIndex: 0 | 1; formId: string; parents: readonly string[] }
+  | { id: 'cap'; kind: 'cap'; parents: readonly string[] };
+
+export interface MoveTree {
+  nodes: readonly TreeNode[];
+  /** The move ids on each road, in walking order: all known opens that road's form. */
+  roads: readonly [readonly string[], readonly string[]];
+  /** Every move on the tree. */
+  moveIds: readonly string[];
+}
+
+export const moveNodeId = (moveId: string) => `m:${moveId}`;
+export const formNodeId = (i: 0 | 1) => `form${i}`;
+
+const OFFENSE: Record<'physical' | 'magical', StatKey> = { physical: 'attack', magical: 'intelligence' };
+
+/** The fighting stats a road's spheres cycle through: its form's grants, largest first, HP and Mana read as their guard. */
+function roadStats(form: FormDefinition | undefined, fallback: readonly StatKey[]): StatKey[] {
+  if (!form) return [...fallback];
+  const mapped = Object.entries(form.statGrants)
+    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+    .map(([stat]) => (stat === 'hp' ? 'defense' : stat === 'manaPool' ? 'wisdom' : (stat as StatKey)))
+    .filter((s) => (FIGHTING_STATS as readonly string[]).includes(s));
+  const unique = [...new Set(mapped)];
+  return unique.length > 0 ? unique : [...fallback];
+}
+
+/** What a move leans toward, for splitting a pool between two forms: its offence for a hit, its guard otherwise. */
+function leanOf(move: MoveDefinition): StatKey {
+  if (move.kind === 'damage') return OFFENSE[move.category === 'magical' ? 'magical' : 'physical'];
+  return move.kind === 'heal' ? 'wisdom' : 'defense';
+}
+
+/** How well a move suits a form: the form's own element first, then how much of what the move leans on the form grants. */
+function fit(move: MoveDefinition, hero: HeroDefinition, form: FormDefinition | undefined): number {
+  if (!form) return 0;
+  const added = form.types.filter((t) => !hero.types.includes(t));
+  if (added.includes(move.type)) return 100;
+  return form.statGrants[leanOf(move)] ?? 0;
+}
+
+/**
+ * The row a hero walks when none is authored: the kit as the trunk, moves outside both forms' elements as
+ * spurs (three at most), every other Early and Mid split between the roads by which form suits it, the
+ * last Mid before the signature as the meeting, the Late moves halved into the crown.
+ */
+export function derivedRow(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], moves: Record<string, MoveDefinition>): MoveTreeRow {
+  const kit = hero.moveIds.filter((id) => pool.some((m) => m.moveId === id));
+  const rest = pool.filter((m) => !kit.includes(m.moveId) && !m.signature);
+  const late = rest.filter((m) => m.tier === 'late').map((m) => m.moveId);
+  const body = rest.filter((m) => m.tier !== 'late');
+  const formTypes = new Set(forms.flatMap((f) => f.types));
+  const spurs = body.filter((m) => !formTypes.has(moves[m.moveId].type) && !hero.types.includes(moves[m.moveId].type)).slice(0, 3).map((m) => m.moveId);
+  const walk = body.filter((m) => !spurs.includes(m.moveId));
+  const meet = walk.filter((m) => m.tier === 'mid').slice(-1).map((m) => m.moveId);
+  const roads: [string[], string[]] = [[], []];
+  const each = walk.filter((m) => !meet.includes(m.moveId));
+  const half = Math.ceil(each.length / 2);
+  // Strongest preference first, so a clear fit is never squeezed out by the balance.
+  const ranked = each
+    .map((m) => ({ m, d: fit(moves[m.moveId], hero, forms[0]) - fit(moves[m.moveId], hero, forms[1]) }))
+    .sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  for (const { m, d } of ranked) {
+    const want = d > 0 ? 0 : d < 0 ? 1 : roads[0].length <= roads[1].length ? 0 : 1;
+    const side = roads[want].length < half ? want : ((1 - want) as 0 | 1);
+    roads[side].push(m.moveId);
+  }
+  const order = (ids: string[]) => pool.filter((m) => ids.includes(m.moveId)).map((m) => m.moveId);
+  const lateHalf = Math.ceil(late.length / 2);
+  return {
+    trunk: kit,
+    spurs,
+    roads: [order(roads[0]), order(roads[1])],
+    meet,
+    crown: [late.slice(0, lateHalf), late.slice(lateHalf)],
+  };
+}
+
+/** The tree off a row: nodes with their parents and the sphere on the way into each move. */
+export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], row: MoveTreeRow): MoveTree {
+  const tierOf = (id: string): BoardTier => pool.find((m) => m.moveId === id)?.tier ?? 'mid';
+  const shares = fightingShares(gradesFor(hero));
+  const best = [...FIGHTING_STATS].sort((a, b) => shares[b] - shares[a]).slice(0, 2) as StatKey[];
+  const nodes: TreeNode[] = [{ id: 'root', kind: 'root', parents: [] }];
+  const chain = (ids: readonly string[], zone: TreeZone, from: readonly string[], stats: readonly StatKey[] | null): string[] => {
+    let parents = from;
+    ids.forEach((moveId, i) => {
+      const id = moveNodeId(moveId);
+      nodes.push({ id, kind: 'move', moveId, tier: tierOf(moveId), signature: moveId === hero.signatureMoveId, zone, parents, sphere: stats ? stats[i % stats.length] : null });
+      parents = [id];
+    });
+    return [...parents];
+  };
+  const trunkEnd = chain(row.trunk, 'trunk', ['root'], best);
+  const spurFrom = row.trunk.length > 0 ? [moveNodeId(row.trunk[0])] : ['root'];
+  for (const moveId of row.spurs) chain([moveId], 'spur', spurFrom, null);
+  const formEnds = ([0, 1] as const).map((i) => {
+    const end = chain(row.roads[i], i === 0 ? 'road0' : 'road1', trunkEnd, roadStats(forms[i], best));
+    if (!forms[i]) return end;
+    nodes.push({ id: formNodeId(i), kind: 'form', formIndex: i, formId: forms[i].id, parents: end });
+    return [formNodeId(i)];
+  });
+  const meetIds = hero.signatureMoveId && pool.some((m) => m.moveId === hero.signatureMoveId) ? [...row.meet, hero.signatureMoveId] : [...row.meet];
+  const meetEnd = chain(meetIds, 'meet', [...formEnds[0], ...formEnds[1]], best);
+  const crownEnds = ([0, 1] as const).flatMap((i) => chain(row.crown[i], i === 0 ? 'crown0' : 'crown1', meetEnd, i === 0 ? [best[0]] : [best[1] ?? best[0]]));
+  nodes.push({ id: 'cap', kind: 'cap', parents: [...new Set(crownEnds)] });
+  const moveIds = nodes.flatMap((n) => (n.kind === 'move' ? [n.moveId] : []));
+  return { nodes, roads: [row.roads[0], row.roads[1]], moveIds };
+}
+
+/** The stat spheres walked into by the moves known. */
+export function sphereGrants(tree: MoveTree, known: ReadonlySet<string>): Partial<Record<StatKey, number>> {
+  const out: Partial<Record<StatKey, number>> = {};
+  for (const n of tree.nodes) {
+    if (n.kind === 'move' && n.sphere && known.has(n.moveId)) out[n.sphere] = (out[n.sphere] ?? 0) + SPHERE_POINTS;
+  }
+  return out;
+}
+
+/** Every move on the tree known: the crown closed and the innate mastered. */
+export function treeComplete(tree: MoveTree, known: ReadonlySet<string>): boolean {
+  return tree.moveIds.every((id) => known.has(id));
+}

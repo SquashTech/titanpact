@@ -65,8 +65,8 @@ export function masteryRoom(entry: Pick<RosterEntry, 'mastery'>, pips: number): 
 }
 
 /** Whether this hero's innate has been mastered — it reached rank 10 (run/innate.ts reads it). */
-export function isInnateMastered(entry: Partial<Pick<RosterEntry, 'copies'>>): boolean {
-  return (entry.copies ?? 1) >= COPIES_FOR_MASTERY;
+export function isInnateMastered(entry: Partial<Pick<RosterEntry, 'copies' | 'innateMastered'>>): boolean {
+  return entry.innateMastered === true || (entry.copies ?? 1) >= COPIES_FOR_MASTERY;
 }
 
 /** Whether a grant of `pips` would carry this hero across `milestone`. */

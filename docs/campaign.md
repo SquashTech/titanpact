@@ -1108,7 +1108,11 @@ is committed.
 > Everything below about steps, caps, the pour and the eraser is superseded by this.
 >
 > **Decided (2026-12-22, per user direction): the board becomes a TREE** (mock `art/concepts/sphere-grid/branching.html`;
-> FFX's sphere grid as the reference, fixed nodes rather than a blank canvas). Not built; the shelves stand until it is.
+> FFX's sphere grid as the reference, fixed nodes rather than a blank canvas). **Built the same day:** `src/run/moveTree.ts` (the model), `src/data/moveTrees.ts`
+> (Cinder, Riptide, Valor and Kappa authored, every other hero split off its pool by fit to each form),
+> `src/view/campaign/MoveTree.tsx` (a scrolling night sky in the hero's element). A move opens once one below it is
+> known; the meeting waits on a form; the last move masters the innate (`RosterEntry.innateMastered`), and the
+> spheres land on `RosterEntry.treeStatGrants`. Forms a save already wears stay worn.
 > - **The fork is the first form.** From a short trunk the tree splits into two roads, one a form each, each
 >   road holding the moves that play toward that form (Valor: a guardian road to Paladin, a striker road to
 >   Forgeheart). Walking a road to its end opens its form. A starting kit may hold a move on each road.

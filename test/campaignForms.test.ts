@@ -19,7 +19,7 @@ import { rosterEntryTypes } from '../src/run/progression';
 import { campaignDungeon, createCampaign, startExpedition, type CampaignState } from '../src/run/campaign';
 import { canEvolve, formStatus, switchForm, unlockForm } from '../src/run/campaignForms';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
-import { FORM_MOVES, boardFor, learnMoves } from '../src/run/moveBoard';
+import { boardFor, learnMoves, treeFor } from '../src/run/moveBoard';
 
 const content = { heroes, moves, progression: progressionTable };
 const PRIMARIES = new Set(['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow', 'Basic']);
@@ -62,34 +62,37 @@ function knowing(state: CampaignState, n: number): CampaignState {
   };
 }
 
-test('forms: the first form opens at its count of moves known, either one picked, the second at the next', () => {
+test('forms: a form opens when its road is walked, either first, the other road still open after', () => {
   let state = knowing(createCampaign(content, 'crag', 4), 2);
   const crag = state.roster[0].rosterId;
   const [first, second] = forms.crag;
-  assert.deepStrictEqual(formStatus(state, state.roster[0], first.id), { kind: 'locked', moves: FORM_MOVES[0] });
+  const roads = treeFor('crag').roads;
+  const walk = (s: CampaignState, ids: readonly string[]) => ({ ...s, roster: s.roster.map((e, i) => (i === 0 ? learnMoves(e, ids) : e)) });
+  assert.deepStrictEqual(formStatus(state, state.roster[0], first.id).kind, 'locked');
   assert.strictEqual(canEvolve(state, state.roster[0]), false);
-  assert.strictEqual(unlockForm(knowing(state, FORM_MOVES[0] - 1), crag, first.id).roster[0].formId, undefined, 'refused a move short');
-  state = knowing(state, FORM_MOVES[0]);
-  assert.strictEqual(canEvolve(state, state.roster[0]), true);
-  assert.deepStrictEqual(formStatus(state, state.roster[0], second.id), { kind: 'ready' }, 'either form may come first');
+  const short = walk(state, roads[0].slice(0, -1));
+  assert.deepStrictEqual(formStatus(short, short.roster[0], first.id), { kind: 'locked', moves: 1 });
+  assert.strictEqual(unlockForm(short, crag, first.id).roster[0].formId, undefined, 'refused a move short');
+  state = walk(state, roads[1]);
+  assert.deepStrictEqual(formStatus(state, state.roster[0], second.id), { kind: 'ready' }, 'either road may come first');
+  assert.strictEqual(formStatus(state, state.roster[0], first.id).kind, 'locked');
 
-  state = unlockForm(state, crag, first.id);
+  state = unlockForm(state, crag, second.id);
   const worn = state.roster[0];
-  assert.strictEqual(worn.formId, first.id);
-  assert.deepStrictEqual(worn.evolutionStatGrants, first.statGrants);
-  assert.deepStrictEqual(rosterEntryTypes(heroes.crag, worn), first.types);
-  assert.deepStrictEqual(formStatus(state, worn, second.id), { kind: 'locked', moves: FORM_MOVES[1] });
+  assert.strictEqual(worn.formId, second.id);
+  assert.deepStrictEqual(worn.evolutionStatGrants, second.statGrants);
+  assert.deepStrictEqual(rosterEntryTypes(heroes.crag, worn), second.types);
 
-  state = unlockForm(knowing(state, FORM_MOVES[1]), crag, second.id);
-  assert.strictEqual(state.roster[0].formId, second.id);
-  assert.deepStrictEqual(rosterEntryTypes(heroes.crag, state.roster[0]), second.types);
+  state = unlockForm(walk(state, roads[0]), crag, first.id);
+  assert.strictEqual(state.roster[0].formId, first.id, 'the other road is a first choice, not a lost one');
+  assert.deepStrictEqual(rosterEntryTypes(heroes.crag, state.roster[0]), first.types);
   assert.strictEqual(canEvolve(state, state.roster[0]), false);
 
-  state = switchForm(state, crag, first.id);
-  assert.strictEqual(state.roster[0].formId, first.id, 'an open form switches back free');
-  assert.deepStrictEqual(state.roster[0].evolutionStatGrants, first.statGrants);
+  state = switchForm(state, crag, second.id);
+  assert.strictEqual(state.roster[0].formId, second.id, 'an open form switches back free');
+  assert.deepStrictEqual(state.roster[0].evolutionStatGrants, second.statGrants);
   const first1 = campaignDungeon(state, state.order[0]);
-  assert.strictEqual(switchForm(startExpedition(state, content, first1, 1), crag, second.id).roster[0].formId, first.id, 'switching waits for camp');
+  assert.strictEqual(switchForm(startExpedition(state, content, first1, 1), crag, first.id).roster[0].formId, second.id, 'switching waits for camp');
 });
 
 test('forms: a mono form on a dual hero drops the born secondary', () => {
@@ -103,7 +106,7 @@ test('forms: a mono form on a dual hero drops the born secondary', () => {
 
 test('forms: opened forms and the worn one survive the save', () => {
   const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
-  const opened = knowing(createCampaign(content, 'rime', 2), FORM_MOVES[0]);
+  const opened = knowing(createCampaign(content, 'rime', 2), boardFor('rime').length);
   const state = unlockForm(opened, opened.roster[0].rosterId, forms.rime[1].id);
   const read = decodeCampaign(encodeCampaign(state), index, new Set(Object.keys(dungeons)));
   assert.ok(read.ok, read.ok ? '' : read.reason);

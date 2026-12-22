@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { equipment } from '../../data/equipment';
 import { moves } from '../../data/moves';
 import { passives } from '../../data/passives';
@@ -11,8 +11,13 @@ import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { swapMove, type CampaignState } from '../../run/campaign';
 import { MOVE_CAP } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
-import { boardFor, buyMove, buyRefusal, canBuyAny, essenceTypeOf, FORM_MOVES, knownMoveIds, MOVE_PRICE, poolMovesKnown, tierOpen, type BoardMove, type BoardTier } from '../../run/moveBoard';
-import { canEvolve, formsFor } from '../../run/campaignForms';
+import { boardFor, buyMove, buyRefusal, canBuyAny, essenceTypeOf, knownMoveIds, MOVE_PRICE, treeFor, type BoardMove } from '../../run/moveBoard';
+import { canEvolve } from '../../run/campaignForms';
+import { innatePassiveOf, masteredInnateOf } from '../../run/innate';
+import type { PassiveDefinition } from '../../engine/content';
+import { PassiveText } from '../shared/PassiveText';
+import { burst, squashPunch } from '../shared/juice';
+import { MoveTree, type TreeTap } from './MoveTree';
 import { playSfx } from '../../audio/sfx';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { MoveKindGlyph } from '../shared/statIcons';
@@ -21,14 +26,9 @@ import { PlateButton } from '../shared/PlateButton';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
 import { essenceIcon } from './campaignIcons';
-import { EvolveOffer } from './Forms';
+import { EvolveOffer, FormsPanel } from './Forms';
 
 const ELEMENT_ORDER = ['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow', 'Basic'];
-const TIERS: readonly { tier: BoardTier; label: string }[] = [
-  { tier: 'early', label: 'Early' },
-  { tier: 'mid', label: 'Mid' },
-  { tier: 'late', label: 'Late' },
-];
 type Sort = 'party' | 'ready' | 'level' | 'element';
 const SORTS: readonly { id: Sort; label: string }[] = [
   { id: 'party', label: 'Party' },
@@ -158,35 +158,54 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
   const type = essenceTypeOf(hero);
   const pool = boardFor(entry.heroId);
   const known = new Set(knownMoveIds(entry));
-  const count = poolMovesKnown(entry, pool);
   const [detail, setDetail] = useState<BoardMove | null>(null);
+  const [passive, setPassive] = useState<{ card: PassiveDefinition; mastered: boolean } | null>(null);
   const [landed, setLanded] = useState<string | null>(null);
   const [evolving, setEvolving] = useState(false);
+  const [forming, setForming] = useState(false);
   const [using, setUsing] = useState<string | null>(null);
+  const page = useRef<HTMLDivElement>(null);
   const caster = casterOf(entry);
   const kit = entry.unlockedMoveIds;
   const carried = new Set(kit);
-  const onBoard = new Set(pool.map((m) => m.moveId));
-  const others: BoardMove[] = knownMoveIds(entry).filter((id) => !onBoard.has(id)).map((moveId) => ({ moveId, tier: 'early', signature: false }));
+  const moveOf = (moveId: string): BoardMove => pool.find((b) => b.moveId === moveId) ?? { moveId, tier: 'early', signature: false };
 
-  const inspect = (m: BoardMove) => {
+  // The node just learned: punched and burst once the tree has drawn it lit.
+  useEffect(() => {
+    if (!landed || !page.current) return;
+    const node = page.current.querySelector(`[data-node="m:${landed}"] .cmp-tree-move-disc`);
+    const root = page.current.querySelector('.cmp-tree') as HTMLElement | null;
+    if (!node || !root) return;
+    squashPunch(node, 1.1);
+    const box = node.getBoundingClientRect();
+    const frame = root.getBoundingClientRect();
+    const scale = root.offsetWidth > 0 ? frame.width / root.offsetWidth : 1;
+    burst(root, { x: (box.left - frame.left + box.width / 2) / scale, y: (box.top - frame.top + box.height / 2) / scale }, getTypeColor(moves[landed].type), 12);
+  }, [landed]);
+
+  const inspect = (moveId: string) => {
     playSfx('ui.select');
     setUsing(null);
-    setDetail(m);
+    setDetail(moveOf(moveId));
+  };
+  const tap = (t: TreeTap) => {
+    if (t.kind === 'move') return inspect(t.moveId);
+    playSfx('ui.select');
+    if (t.kind === 'form') return setForming(true);
+    const card = t.kind === 'root' ? innatePassiveOf(hero) : masteredInnateOf(hero);
+    if (card) setPassive({ card, mastered: t.kind === 'cap' });
   };
   const carry = (moveId: string) => {
     setDetail(null);
     if (kit.length < MOVE_CAP) {
       playSfx('card.flip');
       onChange(swapMove(state, entry.rosterId, null, moveId));
-      setLanded(moveId);
     } else setUsing(moveId);
   };
   const swapInto = (outId: string) => {
     if (!using) return;
     playSfx('card.flip');
     onChange(swapMove(state, entry.rosterId, outId, using));
-    setLanded(using);
     setUsing(null);
   };
 
@@ -194,92 +213,58 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
     const next = buyMove(state, entry.rosterId, move.moveId);
     if (next === state) return playSfx('ui.denied');
     playSfx('class.learn');
+    const node = treeFor(entry.heroId).nodes.find((n) => n.kind === 'move' && n.moveId === move.moveId);
+    if (node?.kind === 'move' && node.sphere) playSfx('gem.set', { delay: 0.22, pitch: 1.12 });
     onChange(next);
-    setLanded(move.moveId);
+    setLanded(null);
+    requestAnimationFrame(() => setLanded(move.moveId));
     setDetail(null);
     const after = next.roster.find((e) => e.rosterId === entry.rosterId)!;
-    if (canEvolve(next, after) && !canEvolve(state, entry)) setEvolving(true);
+    if (after.innateMastered && !entry.innateMastered) {
+      playSfx('levelUp', { delay: 0.35 });
+      setTimeout(() => {
+        const root = page.current?.querySelector('.cmp-tree') as HTMLElement | null;
+        const cap = root?.querySelector('[data-node="cap"] .cmp-tree-cap-gem');
+        if (!root || !cap) return;
+        squashPunch(cap, 1.3);
+        const box = cap.getBoundingClientRect();
+        const frame = root.getBoundingClientRect();
+        const scale = root.offsetWidth > 0 ? frame.width / root.offsetWidth : 1;
+        const at = { x: (box.left - frame.left + box.width / 2) / scale, y: (box.top - frame.top + box.height / 2) / scale };
+        burst(root, at, '#b98cff', 16);
+        burst(root, at, '#ffd24a', 10);
+      }, 450);
+      const card = masteredInnateOf(hero);
+      if (card) setTimeout(() => setPassive({ card, mastered: true }), 1100);
+    } else if (canEvolve(next, after) && !canEvolve(state, entry)) {
+      playSfx('rank.fill', { delay: 0.3 });
+      setTimeout(() => setEvolving(true), 650);
+    }
   };
 
   return (
-    <div className="cmp-board" style={{ '--board-el': getTypeColor(type) } as CSSProperties}>
-      <BoardStage state={state} entry={entry} count={count} total={pool.length} />
-      <div className="cmp-board-shelves">
-        <section className={`cmp-board-tier is-kit${using ? ' is-choosing' : ''}`}>
-          <h4 className="cmp-board-ribbon">
-            <b>Battle</b>
-          </h4>
-          <div className="cmp-board-moves">
-            {Array.from({ length: MOVE_CAP }, (_, i) => {
-              const id = kit[i];
-              if (!id) return <span key={`empty-${i}`} className="cmp-board-slot" aria-label="An empty move slot" />;
-              const m = pool.find((b) => b.moveId === id) ?? { moveId: id, tier: 'early' as const, signature: false };
-              return (
-                <MoveCard
-                  key={id}
-                  move={m}
-                  owned
-                  open
-                  short={false}
-                  landed={landed === id}
-                  essenceType={type}
-                  onTap={() => (using ? swapInto(id) : inspect(m))}
-                />
-              );
-            })}
+    <div className="cmp-board is-tree" ref={page} style={{ '--board-el': getTypeColor(type) } as CSSProperties}>
+      <TreeHeader state={state} entry={entry} />
+      <section className={`cmp-board-tier is-kit cmp-tree-kit${using ? ' is-choosing' : ''}`}>
+        <div className="cmp-board-moves">
+          {Array.from({ length: MOVE_CAP }, (_, i) => {
+            const id = kit[i];
+            if (!id) return <span key={`empty-${i}`} className="cmp-board-slot" aria-label="An empty move slot" />;
+            return <MoveCard key={id} move={moveOf(id)} owned open short={false} landed={false} essenceType={type} onTap={() => (using ? swapInto(id) : inspect(id))} />;
+          })}
+        </div>
+        {using && (
+          <div className="cmp-board-using">
+            <span>
+              Swap in <b>{moves[using].name}</b>
+            </span>
+            <button className="cmp-quiet-button" onClick={() => setUsing(null)}>
+              Cancel
+            </button>
           </div>
-          {using && (
-            <div className="cmp-board-using">
-              <span>
-                Swap in <b>{moves[using].name}</b>
-              </span>
-              <button className="cmp-quiet-button" onClick={() => setUsing(null)}>
-                Cancel
-              </button>
-            </div>
-          )}
-        </section>
-        {TIERS.map(({ tier, label }, t) => {
-          const open = tierOpen(tier, count);
-          const tiles = pool.filter((m) => m.tier === tier);
-          if (tiles.length === 0) return null;
-          return (
-            <section key={tier} className={`cmp-board-tier${open ? '' : ' is-locked'}`}>
-              <h4 className="cmp-board-ribbon">
-                {t > 0 && <span className={`cmp-board-diamond-mark${open ? ' is-on' : ''}`} aria-hidden="true" />}
-                <b>{label}</b>
-              </h4>
-              <div className="cmp-board-moves">
-                {tiles.map((m) => (
-                  <MoveCard
-                    key={m.moveId}
-                    move={m}
-                    owned={known.has(m.moveId)}
-                    open={open}
-                    short={(state.essence[type] ?? 0) < MOVE_PRICE[tier]}
-                    carried={carried.has(m.moveId)}
-                    landed={landed === m.moveId}
-                    essenceType={type}
-                    onTap={() => inspect(m)}
-                  />
-                ))}
-              </div>
-            </section>
-          );
-        })}
-        {others.length > 0 && (
-          <section className="cmp-board-tier">
-            <h4 className="cmp-board-ribbon">
-              <b>Other</b>
-            </h4>
-            <div className="cmp-board-moves">
-              {others.map((m) => (
-                <MoveCard key={m.moveId} move={m} owned open short={false} carried={carried.has(m.moveId)} landed={landed === m.moveId} essenceType={type} onTap={() => inspect(m)} />
-              ))}
-            </div>
-          </section>
         )}
-      </div>
+      </section>
+      <MoveTree state={state} entry={entry} landed={landed} onTap={tap} />
       {detail && (
         <div className="log-overlay" onClick={() => setDetail(null)}>
           <div className="log-panel move-popup-panel cmp-board-detail" onClick={(e) => e.stopPropagation()}>
@@ -299,20 +284,45 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
           </div>
         </div>
       )}
+      {passive && (
+        <div className="log-overlay" onClick={() => setPassive(null)}>
+          <div className={`log-panel cmp-tree-passive${passive.mastered ? ' is-mastered' : ''}`} onClick={(e) => e.stopPropagation()}>
+            <span className="cmp-tree-passive-kicker">{passive.mastered ? (entry.innateMastered ? 'Mastered' : 'Learn every move to master') : 'Innate'}</span>
+            <h3 className="cmp-tree-passive-name">{passive.card.name}</h3>
+            <p className="cmp-tree-passive-text">
+              <PassiveText passive={passive.card} />
+            </p>
+            <button className="cmp-quiet-button" onClick={() => setPassive(null)}>
+              Back
+            </button>
+          </div>
+        </div>
+      )}
+      {forming && (
+        <div className="cmp-altar-veil" onClick={() => setForming(false)}>
+          <div className="cmp-altar" style={{ '--glow': getTypeColor(type) } as CSSProperties} onClick={(e) => e.stopPropagation()}>
+            <h3 className="cmp-altar-title">{hero.name}</h3>
+            <FormsPanel state={state} entry={entry} onChange={onChange} onRiteDone={() => setForming(false)}>
+              <button className="cmp-quiet-button" onClick={() => setForming(false)}>
+                Back
+              </button>
+            </FormsPanel>
+          </div>
+        </div>
+      )}
       {evolving && <EvolveOffer state={state} entry={state.roster.find((e) => e.rosterId === entry.rosterId)!} onChange={onChange} onDone={() => setEvolving(false)} />}
     </div>
   );
 }
 
-/** The hero on its element, its two forms standing over the track where they open. */
-function BoardStage({ state, entry, count, total }: { state: CampaignState; entry: RosterEntry; count: number; total: number }) {
+/** The hero on its element, its essence to spend. */
+function TreeHeader({ state, entry }: { state: CampaignState; entry: RosterEntry }) {
   const hero = rosterHeroes[entry.heroId];
   const type = essenceTypeOf(hero);
-  const forms = formsFor(entry.heroId);
   return (
-    <div className="cmp-board-stage">
-      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-board-stage-hero" />
-      <span className="cmp-board-stage-id">
+    <div className="cmp-tree-head">
+      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-tree-head-hero" />
+      <span className="cmp-board-stage-id cmp-tree-head-id">
         <span className="cmp-board-name">{hero.name}</span>
         <span className="cmp-board-level">Lv {levelOf(entry)}</span>
       </span>
@@ -320,25 +330,6 @@ function BoardStage({ state, entry, count, total }: { state: CampaignState; entr
         <img src={essenceIcon(type)} alt="" draggable={false} />
         {state.essence[type] ?? 0}
       </span>
-      <div className="cmp-board-goal" aria-label={`${count} of ${total} moves known`}>
-        <span className="cmp-board-count">
-          {count} / {total}
-        </span>
-        <div className="cmp-board-bar">
-          <span className="cmp-board-fill" style={{ width: `${(count / total) * 100}%` }} />
-          {FORM_MOVES.map((at) => (
-            <span key={at} className={`cmp-board-diamond${count >= at ? ' is-on' : ''}`} style={{ '--at': at / total } as CSSProperties} />
-          ))}
-        </div>
-        {forms.length > 0 &&
-          FORM_MOVES.map((at) => (
-            <span key={at} className={`cmp-board-gate${count >= at ? ' is-on' : ''}`} style={{ '--at': at / total } as CSSProperties} aria-hidden="true">
-              {forms.map((f) => (
-                <HeroPortrait key={f.id} heroId={entry.heroId} pathId={f.id} className="cmp-board-gate-form" />
-              ))}
-            </span>
-          ))}
-      </div>
     </div>
   );
 }
@@ -378,7 +369,7 @@ function BuyButton({ state, entry, move, onBuy }: { state: CampaignState; entry:
   const hero = rosterHeroes[entry.heroId];
   const why = buyRefusal(state, entry, move.moveId);
   if (why === 'known') return null;
-  if (why === 'locked') return <span className="cmp-board-why">{move.tier === 'mid' ? `Learn ${FORM_MOVES[0]} moves to open the Mid row` : `Learn ${FORM_MOVES[1]} moves to open the Late row`}</span>;
+  if (why === 'locked') return <span className="cmp-board-why">{lockedReason(entry, move.moveId)}</span>;
   const price = MOVE_PRICE[move.tier];
   return (
     <PlateButton className="cmp-board-buy" disabled={why === 'short'} onClick={onBuy}>
@@ -386,4 +377,15 @@ function BuyButton({ state, entry, move, onBuy }: { state: CampaignState; entry:
       {why === 'short' ? `Not enough ${essenceTypeOf(hero)} essence` : `Learn · ${price}`}
     </PlateButton>
   );
+}
+
+/** What stands below a move not reached yet, in the player's words. */
+function lockedReason(entry: RosterEntry, moveId: string): string {
+  const tree = treeFor(entry.heroId);
+  const node = tree.nodes.find((n) => n.kind === 'move' && n.moveId === moveId);
+  if (!node) return '';
+  const parent = tree.nodes.find((n) => n.id === node.parents[0]);
+  if (parent?.kind === 'form') return 'Evolve to open the way';
+  if (parent?.kind === 'move') return `Learn ${moves[parent.moveId].name} first`;
+  return '';
 }
