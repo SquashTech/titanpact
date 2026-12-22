@@ -573,9 +573,7 @@
 }
 
 .cmp-sheet-kit {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  margin-bottom: 0;
 }
 .cmp-sheet-innate .passive-readout {
   border: 3px solid #233041;
@@ -3022,6 +3020,16 @@
 .cmp-candy-pop {
   background: #ffe07a;
 }
+.cmp-candy-gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-left: 5px;
+  padding: 0 5px 0 3px;
+  border-radius: 7px;
+  background: #fffdf6;
+  font-weight: 900;
+}
 @keyframes cmp-candy-float {
   0% {
     opacity: 0;
@@ -3861,6 +3869,10 @@
   border-radius: 0 0 8px 8px;
   box-shadow: inset 0 -4px 0 #3f8fe0;
 }
+.cmp-sheet-kit .cmp-board-move-check,
+.cmp-board-tier.is-kit .cmp-board-move-check {
+  display: none;
+}
 .cmp-board-detail {
   display: flex;
   flex-direction: column;
@@ -4075,4 +4087,28 @@
   .cmp-board-move-art::after {
     animation: none;
   }
+}
+
+/* After the haul, when anyone levelled: every stat's roll, misses included. */
+.cmp-gains .level-gains-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.cmp-gains-go {
+  align-self: center;
+}
+.cmp-gains .level-up-list {
+  gap: 5px;
+  margin: 0;
+}
+.cmp-gains .level-up-xp {
+  display: none;
+}
+.cmp-gains .level-up-body {
+  gap: 3px;
+}
+.cmp-gains .level-up-cell {
+  padding-block: 1px;
 }

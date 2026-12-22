@@ -343,7 +343,7 @@ function BoardStage({ state, entry, count, total }: { state: CampaignState; entr
   );
 }
 
-function MoveCard({ move, owned, open, short, carried = false, landed, essenceType, onTap }: { move: BoardMove; owned: boolean; open: boolean; short: boolean; carried?: boolean; landed: boolean; essenceType: string; onTap: () => void }) {
+export function MoveCard({ move, owned, open, short, carried = false, landed, essenceType, onTap }: { move: BoardMove; owned: boolean; open: boolean; short: boolean; carried?: boolean; landed: boolean; essenceType: string; onTap: () => void }) {
   const def = moves[move.moveId];
   const buyable = !owned && open && !short;
   const state = owned ? 'is-owned' : open ? 'is-open' : 'is-back';

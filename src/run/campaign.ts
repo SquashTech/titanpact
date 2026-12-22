@@ -2,7 +2,7 @@
 // locked in for an expedition, a dungeon walked floor by floor, XP for every fight, and coins
 // banked at a Rest or the exit. Pure state; the view and the save sit on top.
 
-import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
+import type { HeroDefinition, MoveDefinition, StatKey, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
 import { locations, type LocationDefinition } from '../data/locations';
 import { LIBRARY_HAND_IDS, libraryHands } from '../data/enemies';
@@ -626,6 +626,8 @@ export interface HeroGrowth {
   xp: number;
   fromLevel: number;
   toLevel: number;
+  /** What the levels crossed rolled, stat by stat. */
+  gained: Partial<Record<StatKey, number>>;
 }
 
 /** XP for one won fight, enemy by enemy on the level gap, to every party hero. */
@@ -641,8 +643,8 @@ export function awardXp(state: CampaignState, content: CampaignContent, enemyLev
       (sum, level) => sum + gapScaledXp(XP_PER_ENEMY_LEVEL * level * (boss ? BOSS_XP_MULTIPLIER : 1), level, fromLevel),
       0
     );
-    const next = grantXp(entry, hero, xp, random).entry;
-    report.push({ rosterId: entry.rosterId, heroId: entry.heroId, xp, fromLevel, toLevel: levelOf(next) });
+    const { entry: next, gained } = grantXp(entry, hero, xp, random);
+    report.push({ rosterId: entry.rosterId, heroId: entry.heroId, xp, fromLevel, toLevel: levelOf(next), gained });
     return next;
   });
   return { state: { ...state, roster }, report };
@@ -655,9 +657,9 @@ export function feedCandy(state: CampaignState, content: CampaignContent, roster
   const hero = content.heroes[entry.heroId];
   const fromLevel = levelOf(entry);
   const xp = xpForLevel(fromLevel + 1) - entry.xp;
-  const next = grantXp(entry, hero, xp, seeded(state.seed * 17 + entry.xp + 3)).entry;
+  const { entry: next, gained } = grantXp(entry, hero, xp, seeded(state.seed * 17 + entry.xp + 3));
   const roster = state.roster.map((e) => (e.rosterId === rosterId ? next : e));
-  return { state: { ...state, roster, candy: state.candy - 1 }, growth: { rosterId, heroId: entry.heroId, xp, fromLevel, toLevel: levelOf(next) } };
+  return { state: { ...state, roster, candy: state.candy - 1 }, growth: { rosterId, heroId: entry.heroId, xp, fromLevel, toLevel: levelOf(next), gained } };
 }
 
 /** How high a candy lifts: the highest hero held, so it catches a hero up and never pushes one ahead. */

@@ -14,14 +14,15 @@ import { playSfx } from '../../audio/sfx';
 import { campaignIcon } from './campaignIcons';
 import { HeroSheetBanner } from '../shared/HeroSheetBanner';
 import { StatColumns } from '../shared/StatColumns';
+import { STAT_COLORS, StatGlyph } from '../shared/StatBars';
 import { TypeMatchups } from '../shared/TypeMatchups';
 import { PassiveReadout } from '../shared/passiveIcons';
-import { MoveButtonReplica } from '../shared/MoveTile';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
 import { ItemSlot } from './ItemSlot';
 import { HeroLooks } from './HeroLooks';
 import { FormsPanel } from './Forms';
+import { MoveCard } from './EssenceTab';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { useTabSwipe } from '../shared/useTabSwipe';
 
@@ -31,7 +32,7 @@ const content = { heroes: rosterHeroes, moves, progression: campaignProgression 
 
 /** Exp. Candy beside the XP bar while any is held: a tap is a level, up to the highest hero's. */
 function CandyButton({ state, rosterId, level, onChange }: { state: CampaignState; rosterId: string; level: number; onChange: (next: CampaignState) => void }) {
-  const [fed, setFed] = useState<{ n: number } | null>(null);
+  const [fed, setFed] = useState<{ n: number; gained: Partial<Record<StatKey, number>> } | null>(null);
   const [refused, setRefused] = useState(0);
   if (state.candy <= 0 && !fed) return null;
   const caught = level >= candyCap(state);
@@ -49,7 +50,7 @@ function CandyButton({ state, rosterId, level, onChange }: { state: CampaignStat
           const out = feedCandy(state, content, rosterId);
           if (!out.growth) return;
           playSfx('levelUp');
-          setFed({ n: (fed?.n ?? 0) + 1 });
+          setFed({ n: (fed?.n ?? 0) + 1, gained: out.growth.gained });
           onChange(out.state);
         }}
       >
@@ -64,6 +65,14 @@ function CandyButton({ state, rosterId, level, onChange }: { state: CampaignStat
       {fed && (
         <span key={fed.n} className="cmp-candy-pop">
           Lv {level}!
+          {STAT_ORDER.filter((stat) => fed.gained[stat]).map((stat) => (
+            <span key={stat} className="cmp-candy-gain">
+              <span style={{ color: STAT_COLORS[stat] }}>
+                <StatGlyph stat={stat} tone="inherit" />
+              </span>
+              +{fed.gained[stat]}
+            </span>
+          ))}
         </span>
       )}
     </span>
@@ -130,9 +139,9 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose, onEditMo
                 </div>
               ))}
               <div className="tab-subhead">Battle moves</div>
-              <div className="cmp-sheet-kit">
+              <div className="cmp-board-moves cmp-sheet-kit">
                 {entry.unlockedMoveIds.map((id) => (
-                  <MoveButtonReplica key={id} move={moves[id]} caster={caster} onClick={() => setDetail(id)} />
+                  <MoveCard key={id} move={{ moveId: id, tier: 'early', signature: id === hero.signatureMoveId }} owned open short={false} landed={false} essenceType="" onTap={() => setDetail(id)} />
                 ))}
               </div>
               {onEditMoves && (
