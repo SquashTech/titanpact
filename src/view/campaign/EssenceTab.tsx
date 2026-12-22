@@ -11,9 +11,11 @@ import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
 import { boardFor, buyMove, buyRefusal, canBuyAny, essenceTypeOf, FORM_MOVES, knownMoveIds, MOVE_PRICE, poolMovesKnown, tierOpen, type BoardMove, type BoardTier } from '../../run/moveBoard';
-import { canEvolve } from '../../run/campaignForms';
+import { canEvolve, formsFor } from '../../run/campaignForms';
 import { playSfx } from '../../audio/sfx';
 import { HeroPortrait } from '../shared/HeroPortrait';
+import { MoveKindGlyph } from '../shared/statIcons';
+import { moveKindGlyph } from '../shared/moveKind';
 import { PlateButton } from '../shared/PlateButton';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
@@ -174,72 +176,39 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
 
   return (
     <div className="cmp-board" style={{ '--board-el': getTypeColor(type) } as CSSProperties}>
-      <div className="cmp-board-who">
-        <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-board-who-art" />
-        <span className="cmp-board-who-text">
-          <span className="cmp-board-name">{hero.name}</span>
-          <span className="cmp-board-level">Lv {levelOf(entry)}</span>
-        </span>
-        <span className="cmp-board-bank" aria-label={`${state.essence[type] ?? 0} ${type} essence`}>
-          <img src={essenceIcon(type)} alt="" draggable={false} />
-          {state.essence[type] ?? 0}
-        </span>
-      </div>
-      <div className="cmp-board-track" aria-label={`${count} of ${pool.length} moves known`}>
-        <span className="cmp-board-segs">
-          {pool.map((m, i) => (
-            <i key={m.moveId} className={i < count ? 'is-on' : ''} />
-          ))}
-        </span>
-        {FORM_MOVES.map((at) => (
-          <span key={at} className={`cmp-board-diamond${count >= at ? ' is-on' : ''}`} style={{ '--at': at / pool.length } as CSSProperties} />
-        ))}
-      </div>
-      {TIERS.map(({ tier, label }, t) => {
-        const open = tierOpen(tier, count);
-        const tiles = pool.filter((m) => m.tier === tier);
-        if (tiles.length === 0) return null;
-        return (
-          <section key={tier} className={`cmp-board-tier${open ? '' : ' is-locked'}`}>
-            <h4 className="cmp-board-tier-head">
-              {t > 0 && <span className={`cmp-board-diamond-mark${open ? ' is-on' : ''}`} aria-hidden="true" />}
-              {label}
-            </h4>
-            <div className="cmp-board-moves">
-              {tiles.map((m) => {
-                const move = moves[m.moveId];
-                const owned = known.has(m.moveId);
-                const short = (state.essence[type] ?? 0) < MOVE_PRICE[tier];
-                const buyable = !owned && open && !short;
-                return (
-                  <button
+      <BoardStage state={state} entry={entry} count={count} total={pool.length} />
+      <div className="cmp-board-shelves">
+        {TIERS.map(({ tier, label }, t) => {
+          const open = tierOpen(tier, count);
+          const tiles = pool.filter((m) => m.tier === tier);
+          if (tiles.length === 0) return null;
+          return (
+            <section key={tier} className={`cmp-board-tier${open ? '' : ' is-locked'}`}>
+              <h4 className="cmp-board-ribbon">
+                {t > 0 && <span className={`cmp-board-diamond-mark${open ? ' is-on' : ''}`} aria-hidden="true" />}
+                <b>{label}</b>
+              </h4>
+              <div className="cmp-board-moves">
+                {tiles.map((m) => (
+                  <MoveCard
                     key={m.moveId}
-                    className={`cmp-board-move${owned ? ' is-owned' : ''}${buyable ? ' is-buyable' : ''}${m.signature ? ' is-signature' : ''}${landed === m.moveId ? ' is-landed' : ''}`}
-                    style={{ '--move-el': getTypeColor(move.type) } as CSSProperties}
-                    onClick={() => {
+                    move={m}
+                    owned={known.has(m.moveId)}
+                    open={open}
+                    short={(state.essence[type] ?? 0) < MOVE_PRICE[tier]}
+                    landed={landed === m.moveId}
+                    essenceType={type}
+                    onTap={() => {
                       playSfx('ui.select');
                       setDetail(m);
                     }}
-                  >
-                    <span className="cmp-board-move-name">{move.name}</span>
-                    {move.basePower ? <span className="cmp-board-move-power">{move.basePower}</span> : null}
-                    {owned ? (
-                      <span className="cmp-board-move-check" aria-label="Known">
-                        ✓
-                      </span>
-                    ) : open ? (
-                      <span className={`cmp-board-move-price${short ? ' is-short' : ''}`}>
-                        <img src={essenceIcon(type)} alt="" draggable={false} />
-                        {MOVE_PRICE[tier]}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+                  />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
       {detail && (
         <div className="log-overlay" onClick={() => setDetail(null)}>
           <div className="log-panel move-popup-panel cmp-board-detail" onClick={(e) => e.stopPropagation()}>
@@ -253,6 +222,76 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
       )}
       {evolving && <EvolveOffer state={state} entry={state.roster.find((e) => e.rosterId === entry.rosterId)!} onChange={onChange} onDone={() => setEvolving(false)} />}
     </div>
+  );
+}
+
+/** The hero on its element, its two forms standing over the track where they open. */
+function BoardStage({ state, entry, count, total }: { state: CampaignState; entry: RosterEntry; count: number; total: number }) {
+  const hero = rosterHeroes[entry.heroId];
+  const type = essenceTypeOf(hero);
+  const forms = formsFor(entry.heroId);
+  return (
+    <div className="cmp-board-stage">
+      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-board-stage-hero" />
+      <span className="cmp-board-stage-id">
+        <span className="cmp-board-name">{hero.name}</span>
+        <span className="cmp-board-level">Lv {levelOf(entry)}</span>
+      </span>
+      <span className="cmp-board-bank" aria-label={`${state.essence[type] ?? 0} ${type} essence`}>
+        <img src={essenceIcon(type)} alt="" draggable={false} />
+        {state.essence[type] ?? 0}
+      </span>
+      <div className="cmp-board-goal" aria-label={`${count} of ${total} moves known`}>
+        <span className="cmp-board-count">
+          {count} / {total}
+        </span>
+        <div className="cmp-board-bar">
+          <span className="cmp-board-fill" style={{ width: `${(count / total) * 100}%` }} />
+          {FORM_MOVES.map((at) => (
+            <span key={at} className={`cmp-board-diamond${count >= at ? ' is-on' : ''}`} style={{ '--at': at / total } as CSSProperties} />
+          ))}
+        </div>
+        {forms.length > 0 &&
+          FORM_MOVES.map((at) => (
+            <span key={at} className={`cmp-board-gate${count >= at ? ' is-on' : ''}`} style={{ '--at': at / total } as CSSProperties} aria-hidden="true">
+              {forms.map((f) => (
+                <HeroPortrait key={f.id} heroId={entry.heroId} pathId={f.id} className="cmp-board-gate-form" />
+              ))}
+            </span>
+          ))}
+      </div>
+    </div>
+  );
+}
+
+function MoveCard({ move, owned, open, short, landed, essenceType, onTap }: { move: BoardMove; owned: boolean; open: boolean; short: boolean; landed: boolean; essenceType: string; onTap: () => void }) {
+  const def = moves[move.moveId];
+  const buyable = !owned && open && !short;
+  const state = owned ? 'is-owned' : open ? 'is-open' : 'is-back';
+  return (
+    <button
+      className={`cmp-board-move ${state}${buyable ? ' is-buyable' : ''}${move.signature && open ? ' is-signature' : ''}${landed ? ' is-landed' : ''}`}
+      style={{ '--move-el': getTypeColor(def.type) } as CSSProperties}
+      aria-label={open ? def.name : 'A move not open yet'}
+      onClick={onTap}
+    >
+      {open && (
+        <>
+          <span className="cmp-board-move-art">
+            <MoveKindGlyph kind={moveKindGlyph(def)} className="cmp-board-move-glyph" />
+            {def.basePower ? <span className="cmp-board-move-power">{def.basePower}</span> : null}
+            {owned && <span className="cmp-board-move-check">✓</span>}
+          </span>
+          <span className="cmp-board-move-name">{def.name}</span>
+          {!owned && (
+            <span className={`cmp-board-move-price${short ? ' is-short' : ''}`}>
+              <img src={essenceIcon(essenceType)} alt="" draggable={false} />
+              {MOVE_PRICE[move.tier]}
+            </span>
+          )}
+        </>
+      )}
+    </button>
   );
 }
 
