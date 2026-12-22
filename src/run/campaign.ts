@@ -139,6 +139,8 @@ export interface CampaignState {
   hires: number;
   /** Bookmarks held: what a hire costs, and never coins (docs/campaign.md §16a). */
   bookmarks: number;
+  /** Essence a first clear paid that waits on the player's pick of element. */
+  bounty: number;
   /** Heroes met at a Rival beat: each costs two Bookmarks, as the starters do. */
   prized: string[];
   /** The opening fight is still to win. */
@@ -232,13 +234,15 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, bookmarks: 0, prized: [], tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, bookmarks: 0, bounty: 0, prized: [], tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
 }
 
-/** The dungeon whose element the starter beats goes first; the rest keep their order. */
+/** The dungeon whose element the starter beats goes first, then the one that pays its own; the rest keep their order. */
 export function dungeonOrderFor(starterType: TypeId): string[] {
   const first = DUNGEON_ORDER.find((id) => dungeons[id].drops.length > 0 && resolveTypeMult(typeChart, starterType, [dungeons[id].drops[0]]) >= 2);
-  return finaleLast(first ? [first, ...DUNGEON_ORDER.filter((id) => id !== first)] : [...DUNGEON_ORDER]);
+  const own = DUNGEON_ORDER.find((id) => id !== first && dungeons[id].drops.includes(starterType));
+  const lead = [first, own].filter((id): id is string => !!id);
+  return finaleLast([...lead, ...DUNGEON_ORDER.filter((id) => !lead.includes(id))]);
 }
 
 /** The book's end stays the last chapter, whatever order the rest arrive in. */
@@ -696,6 +700,8 @@ export interface FloorWon {
 
 /** Paint Drops a boss pays the first time each rank falls: first-pass (docs/campaign.md §8b). */
 export const FIRST_CLEAR_PAINT = 15;
+/** Essence for a rank's first clear, in the element of a party hero the player picks. The book's very first pays none: Quill's gift stands for it. */
+export const FIRST_CLEAR_ESSENCE = 50;
 
 /** Each foe's own element, Ink paying nothing. */
 function foeEssence(fight: FloorEncounter, heroes: HeroLookup, perFoe: number): Record<string, number> {
@@ -743,12 +749,29 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : prize && !owned(prize) ? prize : null;
     const paint = clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0;
     const bookmarks = clearsBefore === 0 ? FIRST_CLEAR_BOOKMARKS : 0;
+    const bounty = clearsBefore === 0 && Object.keys(grown.cleared).length > 0 ? FIRST_CLEAR_ESSENCE : 0;
     const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;
-    const home = goHome({ ...written, coins: banked, paint: grown.paint + paint, bookmarks: grown.bookmarks + bookmarks, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, items: item ? [...grown.items, item] : grown.items });
+    const home = goHome({ ...written, bounty: grown.bounty + bounty, coins: banked, paint: grown.paint + paint, bookmarks: grown.bookmarks + bookmarks, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, items: item ? [...grown.items, item] : grown.items });
     return { state: home, report, coins, cleared: true, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), item, paint, bookmarks };
   }
   const next = advance(expedition, stopIndex, coins);
   return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, coins, cleared: false, essence, met, guideLeft: false, item: null, paint: 0, bookmarks: 0 };
+}
+
+/** The elements the party can take a bounty in, each with its heroes. */
+export function bountyChoices(state: CampaignState, heroes: HeroLookup): { type: string; rosterIds: string[] }[] {
+  const out: { type: string; rosterIds: string[] }[] = [];
+  for (const entry of partyEntries(state)) {
+    const type = heroes[entry.heroId].types[0];
+    const held = out.find((c) => c.type === type);
+    if (held) held.rosterIds.push(entry.rosterId);
+    else out.push({ type, rosterIds: [entry.rosterId] });
+  }
+  return out;
+}
+
+export function takeBounty(state: CampaignState, type: string): CampaignState {
+  return state.bounty > 0 ? { ...state, bounty: 0, essence: addCounts(state.essence, { [type]: state.bounty }) } : state;
 }
 
 /** The rank of the Library whose first clear is the true ending. */

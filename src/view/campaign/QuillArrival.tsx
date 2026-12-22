@@ -5,14 +5,11 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import campArt from '../../../art/campaign/camp.png';
 import quillArt from '../../../art/heroes/apprentice/quill.png';
 import { rosterHeroes } from '../../data/content';
-import { dungeons } from '../../data/dungeons';
-import { locations } from '../../data/locations';
-import { QUILL_CHOOSE, QUILL_ELEMENTS, QUILL_INTRO, QUILL_STARTER_ASK, quillSetOff } from '../../data/quillLines';
-import { STARTER_IDS, dungeonOrderFor } from '../../run/campaign';
+import { QUILL_CHOOSE, QUILL_INTRO, quillSetOff } from '../../data/quillLines';
+import { STARTER_IDS } from '../../run/campaign';
 import { PlateButton } from '../shared/PlateButton';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
-import { ElementChart } from './ElementChart';
 import { CampFire } from './CampScene';
 import { StarterCard } from './StarterCard';
 import { playSfx } from '../../audio/sfx';
@@ -27,6 +24,8 @@ const PARTNER_BESIDE = { x: 80, y: 304 };
 const QUILL_GONE = { x: 52, y: 470 };
 const PARTNER_GONE = { x: 86, y: 474 };
 const LEAVE_MS = 1500;
+/** The partner falls in beside Quill and he speaks, before they go. */
+const SET_OFF_MS = 1100;
 const STARTER_SPOTS = [
   { x: 108, y: 276 },
   { x: 139, y: 254 },
@@ -45,7 +44,7 @@ const ASIDE_MS = 500;
 const FLY_MS = 700;
 const POP_GAP_MS = 260;
 
-type Phase = 'talk' | 'summon' | 'chart' | 'reader' | 'pick' | 'setoff' | 'leave';
+type Phase = 'talk' | 'summon' | 'pick' | 'setoff' | 'leave';
 
 const at = (p: { x: number; y: number }) => ({ '--at-x': p.x, '--at-y': p.y }) as CSSProperties;
 
@@ -86,24 +85,21 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
         }, cast + FLY_MS + i * POP_GAP_MS),
       ),
     );
-    timers.push(setTimeout(() => setPhase('chart'), cast + FLY_MS + STARTER_IDS.length * POP_GAP_MS + 700));
+    timers.push(setTimeout(() => setPhase('pick'), cast + FLY_MS + STARTER_IDS.length * POP_GAP_MS + 700));
     return () => timers.forEach(clearTimeout);
   }, [phase]);
 
   const quillSpot = !walked ? QUILL_OFF : phase === 'talk' ? QUILL_MID : phase === 'leave' ? QUILL_GONE : QUILL_ASIDE;
   const partnerSpot = phase === 'leave' ? PARTNER_GONE : PARTNER_BESIDE;
-  const firstPlace = (id: string) => locations[dungeons[dungeonOrderFor(rosterHeroes[id].types[0])[0]].locationId].name;
   const said =
-    phase === 'talk' ? QUILL_INTRO[line] : phase === 'chart' ? QUILL_ELEMENTS : phase === 'reader' ? QUILL_STARTER_ASK : phase === 'pick' && !viewing ? QUILL_CHOOSE : phase === 'setoff' && chosen ? quillSetOff(rosterHeroes[chosen].name, firstPlace(chosen)) : null;
+    phase === 'talk' ? QUILL_INTRO[line] : phase === 'pick' && !viewing ? QUILL_CHOOSE : (phase === 'setoff' || phase === 'leave') && chosen ? quillSetOff(rosterHeroes[chosen].name) : null;
   const setOff = (id: string) => {
     playSfx('switchIn');
     setViewing(null);
     setChosen(id);
     setPhase('setoff');
-  };
-  const leave = () => {
-    setPhase('leave');
-    setTimeout(() => chosen && onPick(chosen), LEAVE_MS + 500);
+    setTimeout(() => setPhase('leave'), SET_OFF_MS);
+    setTimeout(() => onPick(id), SET_OFF_MS + LEAVE_MS + 500);
   };
   const choose = (id: string) => {
     if (phase !== 'pick') return;
@@ -179,23 +175,8 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
             </PlateButton>
           </div>
         )}
-        {phase === 'setoff' && (
-          <div className="qar-go is-on">
-            <PlateButton className="cmp-coach-go" onClick={leave}>
-              Set off
-            </PlateButton>
-          </div>
-        )}
-        {phase === 'reader' && (
-          <div className="qar-go is-on">
-            <PlateButton className="cmp-coach-go" onClick={() => setPhase('pick')}>
-              Go on
-            </PlateButton>
-          </div>
-        )}
       </div>
 
-      {phase === 'chart' && <ElementChart onClose={() => setPhase('reader')} />}
       <div className="qar-white" />
       {viewing && <StarterCard heroId={viewing} onBack={() => setViewing(null)} onChoose={() => setOff(viewing)} />}
     </div>

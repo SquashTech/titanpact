@@ -33,6 +33,7 @@ import {
   practiceDue,
   practiceEncounter,
   winPractice,
+  takeBounty,
   winTutorial,
   loseExpedition,
   partyEntries,
@@ -81,6 +82,8 @@ import { welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
 import { eraseAllData } from '../../app/profileStorage';
 import { useArmedTap } from '../shared/useArmedTap';
+import { BountyPick } from './BountyPick';
+import { ElementChart } from './ElementChart';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
@@ -128,6 +131,7 @@ type View =
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number };
 
 const GO = '.cmp-coach-go .plate-cta';
+const ELEMENTS_LESSON = 'elements';
 
 /** The guided opening, until the first dungeon's Rank I falls: the one tap each screen asks for (docs/campaign-tutorial.md). */
 function coachStep(state: CampaignState, view: View): CoachStep | null {
@@ -208,10 +212,18 @@ function Campaign({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (view.kind === 'dungeon') setTaught(false);
   }, [view.kind]);
+  const picking = !!state && state.bounty > 0 && view.kind === 'home';
+  /** The chart comes when a second element is the question: ahead of the first recruit. */
+  const charting = !!state && isGuided(state) && state.hires === 0 && view.kind === 'home' && view.tab === 'shop' && !state.lessons.includes(ELEMENTS_LESSON);
   const visiting = !!state && (state.camp.homecoming || !!state.camp.gift) && view.kind === 'home' && view.tab === 'base';
-  const lesson = state && !coach && !visiting && view.kind === 'home' ? lessonFor(state, taught) : null;
+  const lesson = state && !coach && !visiting && !picking && view.kind === 'home' ? lessonFor(state, taught) : null;
   const coached = (screen: ReactElement) =>
-    coach && state ? (
+    charting ? (
+      <>
+        {screen}
+        <ElementChart onClose={() => setState((s) => s && { ...s, lessons: [...s.lessons, ELEMENTS_LESSON] })} />
+      </>
+    ) : coach && state ? (
       <>
         {screen}
         <Coach step={coach} guideHeroId={guideEntry(state, content, 0).heroId} />
@@ -239,6 +251,8 @@ function Campaign({ onExit }: { onExit: () => void }) {
         }}
       />
     );
+
+  if (picking) return <BountyPick state={state} onTake={(type) => setState(takeBounty(state, type))} />;
 
   if (view.kind === 'tutorial') {
     return coached(<TutorialIntro state={state} again={view.again} onFight={() => setView({ kind: 'tutorialFight', fight: tutorialEncounter(state, content) })} />);

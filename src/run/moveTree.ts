@@ -8,6 +8,36 @@ import type { MoveTreeRow } from '../data/moveTrees';
 import type { BoardMove, BoardTier } from './moveBoard';
 import { fightingShares, gradesFor, FIGHTING_STATS } from './growth';
 
+/** Essence a move costs off the roads, by tier: first-pass, flagged. */
+export const MOVE_PRICE: Record<BoardTier, number> = { early: 30, mid: 80, late: 200 };
+/** A stat sphere off the roads, a third of the move above it. */
+export const SPHERE_PRICE: Record<BoardTier, number> = { early: 10, mid: 25, late: 60 };
+/** Essence a whole road costs from the starting kit, the same for every road of every hero: the first form's pace. */
+export const ROAD_PRICE = 400;
+/** A road's move against its gem, and how much dearer each step is than the one below it. */
+const ROAD_MOVE_SHARE = 3;
+const ROAD_CLIMB = 0.35;
+
+/** A road's price split over the steps the starting kit leaves to buy, dearer toward the form, in fives. */
+function roadPrices(ids: readonly string[], kit: readonly string[]): Map<string, number> {
+  const steps = ids.flatMap((id, i) => {
+    const climb = 1 + i * ROAD_CLIMB;
+    const gem = { id: sphereNodeId(id), weight: climb };
+    return kit.includes(id) ? [gem] : [gem, { id: moveNodeId(id), weight: ROAD_MOVE_SHARE * climb }];
+  });
+  const total = steps.reduce((sum, s) => sum + s.weight, 0);
+  const out = new Map<string, number>();
+  let spent = 0;
+  let share = 0;
+  for (const step of steps) {
+    share += step.weight;
+    const upTo = Math.round((ROAD_PRICE * share) / total / 5) * 5;
+    out.set(step.id, Math.max(5, upTo - spent));
+    spent = upTo;
+  }
+  return out;
+}
+
 /** Points a stat sphere grants, bought on the way to a move. */
 export const SPHERE_POINTS = 2;
 
@@ -15,8 +45,8 @@ export type TreeZone = 'trunk' | 'spur' | 'road0' | 'road1' | 'meet' | 'crown0' 
 
 export type TreeNode =
   | { id: 'root'; kind: 'root'; parents: readonly string[] }
-  | { id: string; kind: 'move'; moveId: string; tier: BoardTier; signature: boolean; zone: TreeZone; parents: readonly string[] }
-  | { id: string; kind: 'sphere'; stat: StatKey; tier: BoardTier; zone: TreeZone; parents: readonly string[] }
+  | { id: string; kind: 'move'; moveId: string; tier: BoardTier; price: number; signature: boolean; zone: TreeZone; parents: readonly string[] }
+  | { id: string; kind: 'sphere'; stat: StatKey; tier: BoardTier; price: number; zone: TreeZone; parents: readonly string[] }
   | { id: string; kind: 'form'; formIndex: 0 | 1; formId: string; parents: readonly string[] }
   | { id: 'cap'; kind: 'cap'; parents: readonly string[] };
 
@@ -123,21 +153,22 @@ export function derivedRow(hero: HeroDefinition, pool: readonly BoardMove[], for
   };
 }
 
-/** The tree off a row: nodes with their parents and the sphere on the way into each move. */
-export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], row: MoveTreeRow): MoveTree {
+/** The tree off a row: nodes with their parents and the sphere on the way into each move. `kit` is what the hero knows at the start, free on its roads. */
+export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], row: MoveTreeRow, kit: readonly string[]): MoveTree {
   const tierOf = (id: string): BoardTier => pool.find((m) => m.moveId === id)?.tier ?? 'mid';
   const shares = fightingShares(gradesFor(hero));
   const best = [...FIGHTING_STATS].sort((a, b) => shares[b] - shares[a]).slice(0, 2) as StatKey[];
   const nodes: TreeNode[] = [{ id: 'root', kind: 'root', parents: [] }];
+  const onRoad = new Map([...roadPrices(row.roads[0], kit), ...roadPrices(row.roads[1], kit)]);
   const chain = (ids: readonly string[], zone: TreeZone, from: readonly string[], stats: readonly StatKey[] | null): string[] => {
     let parents = from;
     ids.forEach((moveId, i) => {
       const id = moveNodeId(moveId);
       if (stats) {
-        nodes.push({ id: sphereNodeId(moveId), kind: 'sphere', stat: stats[i % stats.length], tier: tierOf(moveId), zone, parents });
+        nodes.push({ id: sphereNodeId(moveId), kind: 'sphere', stat: stats[i % stats.length], tier: tierOf(moveId), price: onRoad.get(sphereNodeId(moveId)) ?? SPHERE_PRICE[tierOf(moveId)], zone, parents });
         parents = [sphereNodeId(moveId)];
       }
-      nodes.push({ id, kind: 'move', moveId, tier: tierOf(moveId), signature: moveId === hero.signatureMoveId, zone, parents });
+      nodes.push({ id, kind: 'move', moveId, tier: tierOf(moveId), price: onRoad.get(id) ?? MOVE_PRICE[tierOf(moveId)], signature: moveId === hero.signatureMoveId, zone, parents });
       parents = [id];
     });
     return [...parents];

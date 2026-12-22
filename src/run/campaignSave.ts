@@ -75,6 +75,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     hires: value.hires === undefined ? 0 : isInt(value.hires, 0) ? (value.hires as number) : reject('hires is not a count'),
     // Absent on a file written before Bookmarks: what the rules would have paid, less one a hire.
     bookmarks: value.bookmarks === undefined ? bookmarksOwed(value) : isInt(value.bookmarks, 0) ? (value.bookmarks as number) : reject('bookmarks is not a count'),
+    // Absent on a file written before first clears paid essence: none owed.
+    bounty: isInt(value.bounty, 0) ? (value.bounty as number) : 0,
     prized: value.prized === undefined ? [] : isStringArray(value.prized) ? (value.prized as string[]).filter((id) => index.heroIds.has(id)) : reject('prized is not a list'),
     // Absent on a file written before lessons: none taught.
     lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),

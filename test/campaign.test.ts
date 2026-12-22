@@ -59,6 +59,9 @@ import {
   swapMove,
   winFloor,
   FIRST_CLEAR_PAINT,
+  FIRST_CLEAR_ESSENCE,
+  bountyChoices,
+  takeBounty,
   FIRST_ITEM_ID,
   holdItem,
   ELITE_LEVEL_BONUS,
@@ -143,6 +146,14 @@ test('campaign: the board regulars never wander, and the first dungeon\'s boss c
   const twice = winFloor(again, content, forest, floorEncounter(again, content, forest, locations.forbiddenForest, enemies), createCombatStateFromEncounters(boss, {}), allCombatants);
   assert.strictEqual(twice.paint, 0, 'and a second clear pays none');
   assert.strictEqual(twice.bookmarks, 0);
+  assert.strictEqual(won.state.bounty, 0, 'the book\'s first clear pays no essence: Quill brings it');
+  const second = { ...won.state, expedition: { ...startExpedition(won.state, content, forest, 2).expedition!, floor: forest.floors.length - 1 } };
+  const paid = winFloor(second, content, forest, floorEncounter(second, content, forest, locations.forbiddenForest, enemies), createCombatStateFromEncounters(boss, {}), allCombatants).state;
+  assert.strictEqual(paid.bounty, FIRST_CLEAR_ESSENCE);
+  const { type } = bountyChoices(paid, rosterHeroes)[0];
+  const taken = takeBounty(paid, type);
+  assert.strictEqual(taken.essence[type], (paid.essence[type] ?? 0) + FIRST_CLEAR_ESSENCE);
+  assert.strictEqual(takeBounty(taken, type), taken, 'taken once');
 });
 
 test('campaign: each starter opens on the dungeon it beats, which takes the first place\'s levels', () => {
@@ -150,6 +161,7 @@ test('campaign: each starter opens on the dungeon it beats, which takes the firs
   for (const starter of STARTER_IDS) {
     const state = createCampaign(content, starter, 1);
     assert.strictEqual(state.order[0], expected[starter]);
+    assert.ok(dungeons[state.order[1]].drops.includes(rosterHeroes[starter].types[0]), `${starter}'s own element comes second`);
     assert.deepStrictEqual([...state.order].sort(), [...DUNGEON_ORDER].sort());
     assert.strictEqual(campaignDungeon(state, state.order[0]).ranks[0].recommendedLevel, STARTING_LEVEL);
     assert.ok(dungeonOpen(state, state.order[0]));

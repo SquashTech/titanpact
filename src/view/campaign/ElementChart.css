@@ -1,8 +1,8 @@
-/* The element chart over the starter pick. */
+/* The element chart over the first recruit. */
 .elc-veil {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -42,6 +42,11 @@
   font-size: 12px;
   font-weight: 800;
   fill: #22303a;
+}
+/* Its own height: the arrival's stretch would fill the veil's column. */
+.elc-said {
+  flex: none;
+  min-height: 0;
 }
 .elc-go {
   width: 260px;

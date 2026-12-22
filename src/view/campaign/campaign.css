@@ -3822,3 +3822,56 @@
     animation: none;
   }
 }
+
+/* A first clear's essence, a card an element the party holds. */
+.cmp-bounty {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 160px));
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 14px;
+}
+.cmp-bounty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 10px;
+  border: 3px solid #233041;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card-el) 38%, #fffdf6);
+  box-shadow: 0 4px 0 #233041;
+}
+.cmp-bounty-card.is-picked {
+  background: color-mix(in srgb, var(--card-el) 65%, #fffdf6);
+  outline: 4px solid #ffd36b;
+  outline-offset: 1px;
+}
+.cmp-bounty-heroes {
+  display: flex;
+  justify-content: center;
+}
+.cmp-bounty-hero {
+  width: 64px;
+  height: 64px;
+}
+.cmp-bounty-hero + .cmp-bounty-hero {
+  margin-left: -18px;
+}
+.cmp-bounty-pay {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #fffdf6;
+  color: #233041;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cmp-bounty-pay img {
+  width: 22px;
+  image-rendering: pixelated;
+}

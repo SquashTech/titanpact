@@ -1108,6 +1108,23 @@ is committed.
 >   buys to its count.
 > Everything below about steps, caps, the pour and the eraser is superseded by this.
 >
+> **Every road costs the same, and first clears pay essence** (2026-12-22, per user direction). The tier prices
+> made a road cost whatever its moves happened to be (Riptide 420, Cinder 265, Sprig 290), and the first form
+> came at expedition ~50 or never. Three changes, with the first form aimed at **about level 20**:
+> - **A road is priced whole, at 400** (`ROAD_PRICE`, `moveTree.ts`), split over the steps the starting kit
+>   leaves to buy and dearer toward the form. This replaces the tier price on the roads only; the trunk, the
+>   spurs, the meeting and the crown keep 30 / 80 / 200 and 10 / 25 / 60. A recruit who already knows moves on a
+>   road pays that much less.
+> - **A rank's first clear pays 50 essence** (`FIRST_CLEAR_ESSENCE`) in the element of a party hero the player
+>   picks (`BountyPick`, raised on the way home, kept in the save as `bounty` until taken). The book's very first
+>   clear pays none: Quill's gift of 100 stands for it.
+> - **The dungeon that pays the starter's own element comes second** (`dungeonOrderFor`), which moves Riptide's
+>   Coast ahead of the Forest that beats it. An old save keeps its order.
+>
+> Measured (`essencePace.ts`, 4 runs a starter, on the campaign's own learnsets): the first form at level 20 for
+> Cinder (expedition 21), 20 for Riptide (26) and 18 for Sprig (15); the second at 29, 25 and 27 (expedition 63,
+> 44, 36). Every run reached both. Directional: the pilot farms where it walls.
+>
 > **Decided (2026-12-22, per user direction): the board becomes a TREE** (mock `art/concepts/sphere-grid/branching.html`;
 > FFX's sphere grid as the reference, fixed nodes rather than a blank canvas). **Built the same day:** `src/run/moveTree.ts` (the model), `src/data/moveTrees.ts`
 > (Cinder, Riptide, Valor and Kappa authored, every other hero split off its pool by fit to each form),

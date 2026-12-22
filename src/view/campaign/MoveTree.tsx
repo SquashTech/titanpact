@@ -3,7 +3,7 @@ import { moves } from '../../data/moves';
 import { rosterHeroes } from '../../data/content';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
-import { essenceTypeOf, MOVE_PRICE, progressOf, SPHERE_PRICE, treeFor } from '../../run/moveBoard';
+import { essenceTypeOf, progressOf, treeFor } from '../../run/moveBoard';
 import { leadsOn, nodeLit, nodeReachable, SPHERE_POINTS, type TreeNode } from '../../run/moveTree';
 import { formStatus, formsFor } from '../../run/campaignForms';
 import { innatePassiveOf, masteredInnateOf } from '../../run/innate';
@@ -40,7 +40,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
   const formReady = (formId: string) => formStatus(state, entry, formId).kind === 'ready';
 
   const waits = (n: TreeNode) => open(n) || (n.kind === 'form' && formReady(n.formId));
-  const affords = (n: TreeNode) => (n.kind === 'move' ? bank >= MOVE_PRICE[n.tier] : n.kind === 'sphere' ? bank >= SPHERE_PRICE[n.tier] && leadsOn(n.id, got.known) : waits(n));
+  const affords = (n: TreeNode) => (n.kind === 'move' ? bank >= n.price : n.kind === 'sphere' ? bank >= n.price && leadsOn(n.id, got.known) : waits(n));
   const aside = (n: TreeNode) => n.kind === 'move' && n.zone === 'spur';
   const frontier = [...layout.placed.values()].filter((p) => waits(p.node)).sort((a, b) => Number(affords(b.node)) - Number(affords(a.node)) || Number(aside(a.node)) - Number(aside(b.node)) || b.y - a.y)[0];
   /** The lowest step that can be taken and leads somewhere new, a side move only when no road has one. */
@@ -131,7 +131,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
           if (n.kind === 'sphere') {
             const on = lit(n);
             const next = !on && open(n);
-            const price = SPHERE_PRICE[n.tier];
+            const price = n.price;
             return (
               <Spot key={n.id} at={p} className={`cmp-tree-sphere${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.id === landed ? ' is-landed' : ''}`} label={`+${SPHERE_POINTS} ${STAT_LABELS[n.stat]}`} labelClass="is-sphere" onTap={() => onTap({ kind: 'sphere', sphereId: n.id })}>
                 <span className="cmp-tree-sphere-gem">
@@ -150,7 +150,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
           const def = moves[n.moveId];
           const on = lit(n);
           const next = !on && open(n);
-          const price = MOVE_PRICE[n.tier];
+          const price = n.price;
           const cls = `cmp-tree-move${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.signature ? ' is-signature' : ''}${n.zone === 'spur' ? ' is-spur' : ''}${n.id === landed ? ' is-landed' : ''}`;
           return (
             <Spot key={n.id} at={p} className={cls} style={{ '--move-el': getTypeColor(def.type) } as CSSProperties} label={def.name} labelClass={n.signature ? 'is-signature' : ''} onTap={() => onTap({ kind: 'move', moveId: n.moveId })}>

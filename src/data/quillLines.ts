@@ -1,23 +1,17 @@
 // What Quill says before the campaign has a save: the frame, one tap a line, then the starter pick.
 
 export const QUILL_INTRO: readonly string[] = [
-  'Ah, it seems the Inkmaster has trapped you in here as well.',
-  'This is his storybook. In it are Chapters that will take you to all sorts of magical lands. You must make it to the end of the book to escape.',
-  "This is Chapter One. We're safe here, but the further we go, the more danger we will find.",
-  "Nobody gets there alone. I'll teach you everything I know.",
+  'Ah, the Inkmaster has trapped you in here as well. This is his storybook, and the only way out is its last page.',
+  "You're a Reader, though! The Heroes in here will fight for you. Let me call some over.",
 ];
-
-export const QUILL_STARTER_ASK =
-  "You are what is known as a Reader, which means you have the power to command the Heroes inside the Inkmaster's story.";
 
 /** Once the three stand on the grass: the player taps one to read its card. */
 export const QUILL_CHOOSE = "Choose which one you'd like to take with you.";
-/** The partner chosen, before the two set off down the path to the first chapter's place. */
-export const quillSetOff = (hero: string, place: string) =>
-  `${hero} it is! The way out of this Chapter runs through the ${place}. Stay close, the paths are full of Doodles.`;
+/** The partner chosen, as the two walk off down the path. */
+export const quillSetOff = (hero: string) => `${hero} it is! Stay close.`;
 /** With his gift of the starter's own essence, ahead of the tree's lesson. */
 export const quillEssence = (hero: string, element: string) => `I've been saving this ${element} essence for ${hero}. Open it, and I'll show you what it does.`;
-/** Over the element chart, ahead of the starter pick. */
+/** Over the element chart, ahead of the first recruit. */
 export const QUILL_ELEMENTS = "Every hero has an element. Hit one with what it's weak to, and it hurts twice as much.";
 
 /** Quill's word on each starter, once it is picked. */

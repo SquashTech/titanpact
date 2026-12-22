@@ -141,7 +141,7 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose, onEditMo
               <div className="tab-subhead">Battle moves</div>
               <div className="cmp-board-moves cmp-sheet-kit">
                 {entry.unlockedMoveIds.map((id) => (
-                  <MoveCard key={id} move={{ moveId: id, tier: 'early', signature: id === hero.signatureMoveId }} owned open short={false} landed={false} essenceType="" onTap={() => setDetail(id)} />
+                  <MoveCard key={id} move={{ moveId: id, tier: 'early', signature: id === hero.signatureMoveId }} owned open short={false} landed={false} onTap={() => setDetail(id)} />
                 ))}
               </div>
               {onEditMoves && (

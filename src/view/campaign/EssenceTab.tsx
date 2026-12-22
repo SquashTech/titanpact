@@ -11,7 +11,7 @@ import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { swapMove, type CampaignState } from '../../run/campaign';
 import { MOVE_CAP } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
-import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceTypeOf, knownMoveIds, MOVE_PRICE, SPHERE_PRICE, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
+import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceTypeOf, knownMoveIds, movePrice, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
 import { SPHERE_POINTS } from '../../run/moveTree';
 import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { closeOnTap, TapToClose } from './TapToClose';
@@ -288,7 +288,7 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
             if (!id) return <span key={`empty-${i}`} className="cmp-board-slot" aria-label="An empty move slot" />;
             return (
               <span key={id} className={`cmp-tree-kit-slot${swapping === id ? ' is-picked' : swapping ? ' is-other' : ''}`}>
-                <MoveCard move={moveOf(id)} owned open short={false} landed={false} essenceType={type} onTap={() => tapKit(id)} />
+                <MoveCard move={moveOf(id)} owned open short={false} landed={false} onTap={() => tapKit(id)} />
               </span>
             );
           })}
@@ -404,7 +404,7 @@ function SphereCard({ state, entry, sphereId, onBuy, onClose }: { state: Campaig
         ) : (
           <PlateButton className="cmp-board-buy" disabled={why === 'short'} onClick={onBuy}>
             <img src={essenceIcon(essenceTypeOf(hero))} alt="" draggable={false} />
-            {why === 'short' ? `Not enough ${essenceTypeOf(hero)} essence` : `Buy · ${SPHERE_PRICE[node.tier]}`}
+            {why === 'short' ? `Not enough ${essenceTypeOf(hero)} essence` : `Buy · ${node.price}`}
           </PlateButton>
         )}
         <TapToClose />
@@ -432,7 +432,7 @@ function TreeHeader({ state, entry }: { state: CampaignState; entry: RosterEntry
   );
 }
 
-export function MoveCard({ move, owned, open, short, carried = false, landed, essenceType, onTap }: { move: BoardMove; owned: boolean; open: boolean; short: boolean; carried?: boolean; landed: boolean; essenceType: string; onTap: () => void }) {
+export function MoveCard({ move, owned, open, short, carried = false, landed, onTap }: { move: BoardMove; owned: boolean; open: boolean; short: boolean; carried?: boolean; landed: boolean; onTap: () => void }) {
   const def = moves[move.moveId];
   const buyable = !owned && open && !short;
   const state = owned ? 'is-owned' : open ? 'is-open' : 'is-back';
@@ -451,12 +451,6 @@ export function MoveCard({ move, owned, open, short, carried = false, landed, es
             {owned && <span className="cmp-board-move-check">✓</span>}
           </span>
           <span className="cmp-board-move-name">{def.name}</span>
-          {!owned && (
-            <span className={`cmp-board-move-price${short ? ' is-short' : ''}`}>
-              <img src={essenceIcon(essenceType)} alt="" draggable={false} />
-              {MOVE_PRICE[move.tier]}
-            </span>
-          )}
         </>
       )}
     </button>
@@ -468,7 +462,7 @@ function BuyButton({ state, entry, move, onBuy }: { state: CampaignState; entry:
   const why = buyRefusal(state, entry, move.moveId);
   if (why === 'known') return null;
   if (why === 'locked') return <span className="cmp-board-why">{lockedReason(entry, `m:${move.moveId}`)}</span>;
-  const price = MOVE_PRICE[move.tier];
+  const price = movePrice(entry.heroId, move.moveId);
   return (
     <PlateButton className="cmp-board-buy" disabled={why === 'short'} onClick={onBuy}>
       <img src={essenceIcon(essenceTypeOf(hero))} alt="" draggable={false} />

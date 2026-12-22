@@ -53,6 +53,9 @@ player has done each thing once.
   (2026-12-19, per user direction): the Inkmaster makes him stand beside the Guardians, so when he
   stands across the field it is against his will, and his first line is true. The starter pick carries his
   line on the triangle, and a word on whichever starter is tapped (lines in `src/data/quillLines.ts`).
+- **The opening is five taps to the first fight, from ten** (2026-12-22, per user direction): two lines, a starter,
+  Choose, Fight. The element chart waits for the first recruit, where a second element is the question and round 1
+  has already shown a super-effective hit; the Reader's word is folded into his second line; Set off is gone.
 - **Quill speaks only where a step teaches something**: hiring, heading out, why Rank I, the first
   floor, the Rest keeping coins safe, the Guardian.
 - **No glove while Quill talks at the camp, or on the screen before the first fight** (2026-12-21, per
@@ -71,12 +74,12 @@ player has done each thing once.
 
 | Screen | The glove | Quill |
 |---|---|---|
-| Quill's intro (no save yet) | Go on, three times | Trapped too; the Guardians; I'll teach you |
-| Starter pick | Begin, once a starter is chosen | The triangle, then the picked starter's strength |
+| Quill's intro (no save yet) | two lines, no glove | Trapped too, and the way out is the last page; you're a Reader |
+| Starter pick | the starter's card, then Choose | the picked starter's strength; the two walk off on their own |
 | Intro | Fight | the existing line |
 | Opening fight, round 1 | the move, then its target, for each hero | the type and the plan |
 | Report | To the Recruit Board | — |
-| Recruit Board | a hire | anyone here fights for coins |
+| Recruit Board | the element chart once, then a hire | anyone here fights for coins |
 | Hired | Try them out | — |
 | Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card named, then the tap | try the new hero; hold anything to see it up close |
 | Report | To the camp | — |

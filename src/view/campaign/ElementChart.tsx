@@ -1,7 +1,12 @@
 import { ELEMENT_PATHS } from '../shared/elementIcons';
 import { getContrastText, getTypeColor } from '../combat/typeColors';
 import { PlateButton } from '../shared/PlateButton';
+import { createPortal } from 'react-dom';
+import { overlayHost } from '../shared/overlayHost';
+import { APPRENTICE_NAME } from '../../data/apprentice';
+import { QUILL_ELEMENTS } from '../../data/quillLines';
 import './ElementChart.css';
+import './QuillArrival.css';
 
 const INK = '#22303a';
 // Each beats the next, round the triangle.
@@ -84,7 +89,7 @@ function Triangle({ types, cx, cy }: { types: readonly string[]; cx: number; cy:
 export function ElementChart({ onClose }: { onClose: () => void }) {
   const left: Pt = [113, 244];
   const right: Pt = [233, 244];
-  return (
+  return createPortal(
     <div className="elc-veil">
       <div className="elc-card">
         <h2 className="elc-title">Elements</h2>
@@ -100,9 +105,14 @@ export function ElementChart({ onClose }: { onClose: () => void }) {
           </text>
         </svg>
       </div>
+      <div className="qar-bubble is-on elc-said">
+        <b>{APPRENTICE_NAME}</b>
+        “{QUILL_ELEMENTS}”
+      </div>
       <PlateButton className="cmp-coach-go elc-go" onClick={onClose}>
         Got it
       </PlateButton>
-    </div>
+    </div>,
+    overlayHost()
   );
 }

@@ -4,23 +4,19 @@
 import type { HeroDefinition, MoveDefinition } from '../engine/content';
 import type { ProgressionTable } from './progression';
 import type { RosterEntry } from './state';
-import type { CampaignState } from './campaign';
+import { STARTING_LEVEL, type CampaignState } from './campaign';
 import { learnsetFor, type LearnsetEntry } from './learnset';
 import { MOVE_CAP } from './progression';
 import { rosterHeroes, campaignProgression } from '../data/content';
 import { moves as allMoves } from '../data/moves';
 import { forms } from '../data/forms';
 import { moveTrees } from '../data/moveTrees';
-import { buildTree, derivedRow, leadsOn, nodeReachable, roadNodesLeft, sphereGrants, treeComplete, type MoveTree, type TreeProgress } from './moveTree';
+import { buildTree, derivedRow, leadsOn, moveNodeId, nodeReachable, roadNodesLeft, sphereGrants, treeComplete, type MoveTree, type TreeProgress } from './moveTree';
 
 export type BoardTier = 'early' | 'mid' | 'late';
 
 /** Board slots a tier: 20 in all, the signature taking one of Mid's. */
 export const BOARD_SLOTS: Record<BoardTier, number> = { early: 8, mid: 8, late: 4 };
-/** Essence a move costs, by tier: first-pass, flagged (a full pool is about 1,700). */
-export const MOVE_PRICE: Record<BoardTier, number> = { early: 30, mid: 80, late: 200 };
-/** A stat sphere, a third of the move above it. */
-export const SPHERE_PRICE: Record<BoardTier, number> = { early: 10, mid: 25, late: 60 };
 
 export interface BoardMove {
   moveId: string;
@@ -67,6 +63,12 @@ export function poolMovesKnown(entry: RosterEntry, pool: readonly BoardMove[] = 
   return pool.filter((m) => known.has(m.moveId)).length;
 }
 
+/** The pool moves a hero knows at the starting level. */
+export function startingMoves(heroId: string): string[] {
+  const hero = rosterHeroes[heroId];
+  return [...new Set([...hero.moveIds, ...movesOnJoining(learnsetFor(hero, campaignProgression, allMoves), boardFor(heroId), STARTING_LEVEL)])];
+}
+
 const treeCache = new Map<string, MoveTree>();
 /** The hero's tree: its authored row, or the one its pool and forms derive. */
 export function treeFor(heroId: string): MoveTree {
@@ -75,11 +77,18 @@ export function treeFor(heroId: string): MoveTree {
     const hero = rosterHeroes[heroId];
     const pool = boardFor(heroId);
     const heroForms = forms[heroId] ?? [];
-    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves));
+    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves), startingMoves(heroId));
     treeCache.set(heroId, tree);
   }
   return tree;
 }
+
+/** Essence a move or a sphere costs on the hero's tree. */
+export function nodePrice(heroId: string, nodeId: string): number {
+  const node = treeFor(heroId).nodes.find((n) => n.id === nodeId);
+  return node?.kind === 'move' || node?.kind === 'sphere' ? node.price : 0;
+}
+export const movePrice = (heroId: string, moveId: string) => nodePrice(heroId, moveNodeId(moveId));
 
 /** What the hero has of its tree. */
 export function progressOf(entry: RosterEntry, formsTaken: readonly string[] = []): TreeProgress {
@@ -112,7 +121,7 @@ export function buyRefusal(state: CampaignState, entry: RosterEntry, moveId: str
   const tree = treeFor(entry.heroId);
   const node = tree.nodes.find((n) => n.kind === 'move' && n.moveId === moveId);
   if (!node || !nodeReachable(tree, node, progressOf(entry, state.forms[entry.rosterId] ?? []))) return 'locked';
-  if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < MOVE_PRICE[move.tier]) return 'short';
+  if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < movePrice(entry.heroId, moveId)) return 'short';
   return null;
 }
 
@@ -135,7 +144,7 @@ export function buyMove(state: CampaignState, rosterId: string, moveId: string):
   const pool = boardFor(entry.heroId);
   if (buyRefusal(state, entry, moveId, pool)) return state;
   const type = essenceTypeOf(rosterHeroes[entry.heroId]);
-  const price = MOVE_PRICE[pool.find((m) => m.moveId === moveId)!.tier];
+  const price = movePrice(entry.heroId, moveId);
   return {
     ...state,
     essence: { ...state.essence, [type]: state.essence[type] - price },
@@ -149,7 +158,7 @@ export function sphereRefusal(state: CampaignState, entry: RosterEntry, sphereId
   if (!node || node.kind !== 'sphere') return 'notInPool';
   if ((entry.treeSpheres ?? []).includes(sphereId)) return 'known';
   if (!nodeReachable(tree, node, progressOf(entry, state.forms[entry.rosterId] ?? []))) return 'locked';
-  if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < SPHERE_PRICE[node.tier]) return 'short';
+  if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < node.price) return 'short';
   return null;
 }
 
@@ -157,9 +166,8 @@ export function sphereRefusal(state: CampaignState, entry: RosterEntry, sphereId
 export function buySphere(state: CampaignState, rosterId: string, sphereId: string): CampaignState {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   if (!entry || sphereRefusal(state, entry, sphereId)) return state;
-  const node = treeFor(entry.heroId).nodes.find((n) => n.id === sphereId)!;
   const type = essenceTypeOf(rosterHeroes[entry.heroId]);
-  const price = node.kind === 'sphere' ? SPHERE_PRICE[node.tier] : 0;
+  const price = nodePrice(entry.heroId, sphereId);
   return {
     ...state,
     essence: { ...state.essence, [type]: state.essence[type] - price },

@@ -15,13 +15,13 @@ import { awardXp, campaignHero, createCampaign, type CampaignState } from '../sr
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { buildContentIndex } from '../src/run/save';
 import { learnsetFor } from '../src/run/learnset';
-import { BOARD_SLOTS, MOVE_PRICE, SPHERE_PRICE, boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, knownMoveIds, legacyPourRefund, movePool, poolMovesKnown, sphereRefusal, treeFor } from '../src/run/moveBoard';
+import { BOARD_SLOTS, boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, knownMoveIds, legacyPourRefund, movePool, movePrice, poolMovesKnown, sphereRefusal, startingMoves, treeFor } from '../src/run/moveBoard';
 import type { TreeNode } from '../src/run/moveTree';
 import { unlockForm } from '../src/run/campaignForms';
 import { forms } from '../src/data/forms';
 import { moveTrees } from '../src/data/moveTrees';
 import { campaignPoolChanges } from '../src/data/campaignPools';
-import { SPHERE_POINTS } from '../src/run/moveTree';
+import { ROAD_PRICE, SPHERE_POINTS, SPHERE_PRICE } from '../src/run/moveTree';
 import { isInnateMastered } from '../src/run/mastery';
 
 const content = { heroes, moves, progression: progressionTable };
@@ -62,7 +62,7 @@ test('move board: a move is bought once in the hero\'s own element, kept, and an
   const id = state.roster[0].rosterId;
   const target = boardFor('cinderKnight').find((m) => buyRefusal(state, state.roster[0], m.moveId) === null)!;
   const bought = buyMove(state, id, target.moveId);
-  assert.strictEqual(bought.essence.Fire, 1000 - MOVE_PRICE[target.tier]);
+  assert.strictEqual(bought.essence.Fire, 1000 - movePrice('cinderKnight', target.moveId));
   assert.ok(knownMoveIds(bought.roster[0]).includes(target.moveId));
   assert.strictEqual(buyRefusal(bought, bought.roster[0], target.moveId), 'known');
   assert.strictEqual(buyMove(bought, id, target.moveId), bought);
@@ -91,6 +91,18 @@ test('move tree: every hero\'s tree holds its whole pool once, two roads to two 
   }
 });
 
+test('move tree: every road of every hero costs the same from its starting kit, in rising steps', () => {
+  for (const hero of Object.values(rosterHeroes)) {
+    if (!forms[hero.id]) continue;
+    for (const zone of ['road0', 'road1'] as const) {
+      const buys = treeFor(hero.id).nodes.flatMap((n) => ((n.kind === 'move' && !startingMoves(hero.id).includes(n.moveId)) || n.kind === 'sphere') && n.zone === zone ? [n] : []);
+      assert.strictEqual(buys.reduce((sum, n) => sum + n.price, 0), ROAD_PRICE, `${hero.id} ${zone}`);
+      const walked = buys.filter((n) => n.kind === 'move').map((n) => n.price);
+      assert.deepStrictEqual([...walked].sort((a, b) => a - b), walked, `${hero.id} ${zone} rises`);
+    }
+  }
+});
+
 test('move tree: a move opens once the one below it is known, the meeting waits on a form, the whole tree masters the innate', () => {
   let state = withFire(100000);
   const id = state.roster[0].rosterId;
@@ -107,8 +119,8 @@ test('move tree: a move opens once the one below it is known, the meeting waits 
   assert.strictEqual(buyRefusal(state, state.roster[0], behind.moveId), 'locked', 'a move waits on the sphere below it');
   const before = state.essence.Fire;
   state = buySphere(state, id, firstSphere.id);
-  assert.ok(firstSphere.kind === 'sphere' && state.essence.Fire === before - SPHERE_PRICE[firstSphere.tier], 'a sphere is paid for');
-  assert.ok(SPHERE_PRICE[firstSphere.tier] < MOVE_PRICE[firstSphere.tier], 'a sphere costs less than its move');
+  assert.ok(firstSphere.kind === 'sphere' && state.essence.Fire === before - firstSphere.price, 'a sphere is paid for');
+  assert.ok(firstSphere.price < behind.price, 'a sphere costs less than its move');
   assert.strictEqual(sphereRefusal(state, state.roster[0], firstSphere.id), 'known');
   const reread = decodeCampaign(encodeCampaign(state), index(), new Set(Object.keys(dungeons)));
   assert.ok(reread.ok && reread.state.roster[0].treeSpheres?.includes(firstSphere.id), 'a bought sphere survives the save');
@@ -128,7 +140,7 @@ test('move tree: a move opens once the one below it is known, the meeting waits 
 });
 
 test('move board: a hero can climb only when its essence buys a step toward something unlearned', () => {
-  const poor = withFire(Math.min(...Object.values(SPHERE_PRICE)) - 1);
+  const poor = withFire(4);
   assert.ok(!canClimb(poor, poor.roster[0]));
   const able = withFire(SPHERE_PRICE.early);
   assert.ok(canClimb(able, able.roster[0]));

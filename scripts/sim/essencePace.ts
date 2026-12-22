@@ -1,13 +1,12 @@
 // How long a starter takes to earn the essence that buys its way to each form (docs/campaign.md §9, §15): each starter walks the
 // dungeon ladder with three hires, pushing the lowest rank not yet cleared once the party is near its
 // level and farming the best cleared rank until then. Nothing is spent, so the count is everything of
-// the starter's element earned; camp visitors' gifts are left out.
+// the starter's element earned, Quill's gift and every first clear's bounty in it; other visitors' gifts are left out.
 //
 //   node dist/scripts/sim/essencePace.js --runs 6
 
 import { moves } from '../../src/data/moves';
-import { progressionTable } from '../../src/data/progression';
-import { allCombatants, rosterHeroes } from '../../src/data/content';
+import { allCombatants, campaignProgression, rosterHeroes } from '../../src/data/content';
 import { locations } from '../../src/data/locations';
 import { enemies } from '../../src/data/enemies';
 import {
@@ -28,6 +27,7 @@ import {
   rankOpen,
   restFloor,
   startExpedition,
+  takeBounty,
   takeItem,
   tutorialEncounter,
   winFloor,
@@ -37,30 +37,24 @@ import {
   type FloorEncounter,
 } from '../../src/run/campaign';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
-import { MOVE_PRICE, SPHERE_PRICE, boardFor, knownMoveIds, treeFor } from '../../src/run/moveBoard';
+import { knownMoveIds, treeFor } from '../../src/run/moveBoard';
+import { GIFT_ESSENCE } from '../../src/run/campaignCamp';
 import type { RosterEntry } from '../../src/run/state';
 import { levelOf } from '../../src/run/growth';
 import { simulateFight } from './fight';
 import { makeRng, withRandom } from './rng';
 
-const content = { heroes: rosterHeroes, moves, progression: progressionTable };
+const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const MAX_EXPEDITIONS = 160;
 const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink' && h.types[0] !== 'Basic').map((h) => h.id).sort();
 /** The essence that walks the hero to its first form (the cheaper road, trunk included) and then its second. */
 function formTargets(entry: RosterEntry): number[] {
   const tree = treeFor(entry.heroId);
-  const pool = boardFor(entry.heroId);
   const known = new Set(knownMoveIds(entry));
   const bought = new Set(entry.treeSpheres ?? []);
-  const sphereCost = (id: string) => {
-    const n = tree.nodes.find((x) => x.id === `s:${id}`);
-    return n && n.kind === 'sphere' && !bought.has(n.id) ? SPHERE_PRICE[n.tier] : 0;
-  };
-  const price = (ids: readonly string[]) => ids.reduce((sum, id) => sum + (known.has(id) ? 0 : MOVE_PRICE[pool.find((m) => m.moveId === id)?.tier ?? 'mid']) + sphereCost(id), 0);
-  const trunk = tree.nodes.flatMap((n) => (n.kind === 'move' && n.zone === 'trunk' ? [n.moveId] : []));
-  const [a, b] = [price(tree.roads[0]), price(tree.roads[1])].sort((x, y) => x - y);
-  const first = price(trunk) + a;
-  return [first, first + b];
+  const price = (zone: string) => tree.nodes.reduce((sum, n) => sum + ((n.kind === 'move' && n.zone === zone && !known.has(n.moveId)) || (n.kind === 'sphere' && n.zone === zone && !bought.has(n.id)) ? n.price : 0), 0);
+  const [a, b] = [price('road0'), price('road1')].sort((x, y) => x - y);
+  return [a, a + b];
 }
 
 function fight(encounter: FloorEncounter, seed: number) {
@@ -116,6 +110,7 @@ function runOne(starterId: string, seed: number): Run {
   let stuck: string | null = null;
   let exp = 0;
   let losses = 0;
+  let gifted = false;
   while (exp < MAX_EXPEDITIONS && crossings.some((c) => c === null)) {
     const interlude = INTERLUDES.find((i) => interludeOpen(state, i) && !interludeWon(state, i));
     const target = pick(state);
@@ -156,6 +151,11 @@ function runOne(starterId: string, seed: number): Run {
         }
         state = winFloor(state, content, dungeon, encounter, outcome.final, allCombatants).state;
       }
+    }
+    state = takeBounty(state, element);
+    if (Object.keys(state.cleared).length > 0 && !gifted) {
+      gifted = true;
+      state = { ...state, essence: { ...state.essence, [element]: (state.essence[element] ?? 0) + GIFT_ESSENCE } };
     }
     if ((state.cleared[target.dungeonId] ?? 0) >= target.rank) firstClears[`${target.dungeonId} ${target.rank}`] ??= exp;
     const earned = state.essence[element] ?? 0;
