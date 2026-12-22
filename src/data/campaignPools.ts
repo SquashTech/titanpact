@@ -7,6 +7,7 @@ export interface PoolChange {
 }
 
 export const campaignPoolChanges: Record<string, PoolChange> = {
+  kettle: { add: ['backdraft', 'immolate'], drop: ['consecrate', 'benediction'] },
   crimson: { add: ['requiem'], drop: ['radiantBeam'] },
   brimstone: { add: ['rockfall', 'magicGrowth', 'greenwood'], drop: ['poltergeist', 'chainLightning', 'umbralBeam', 'ionCascade', 'banish'] },
   drake: { add: ['wardblade', 'skyfall'], drop: ['rendingLeap'] },

@@ -16,9 +16,9 @@ export const moveTrees: Record<string, MoveTreeRow> = {
     spurs: ['serratedSlice'],
     roads: [
       ['sear', 'kindle', 'moltenLash', 'blazingRetreat', 'firebrand'],
-      ['ironFist', 'heavyBlow', 'pinDown', 'openingStrike', 'rendArmor', 'momentumSwing'],
+      ['ironFist', 'heavyBlow', 'pinDown', 'openingStrike', 'momentumSwing'],
     ],
-    meet: ['metallicBlade'],
+    meet: ['rendArmor', 'metallicBlade'],
     crown: [['volcanicSurge'], ['swingingChain', 'onslaught']],
   },
   tidecaller: {
@@ -45,10 +45,10 @@ export const moveTrees: Record<string, MoveTreeRow> = {
     trunk: ['undertow', 'refresh'],
     spurs: ['siphon'],
     roads: [
-      ['tideGuard', 'rockToss', 'heavyBlow', 'aquaSlice', 'rendArmor', 'rubbleRush'],
+      ['tideGuard', 'rockToss', 'heavyBlow', 'aquaSlice', 'rubbleRush'],
       ['claw', 'phantomStrike', 'lacerate', 'spookySlice', 'maul'],
     ],
-    meet: [],
+    meet: ['rendArmor'],
     crown: [['waveShred', 'titanicCrush'], ['wailingFlight', 'eviscerate']],
   },
 };

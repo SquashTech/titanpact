@@ -1119,7 +1119,7 @@ is committed.
 > **Roster pass, 2026-12-22 (per user direction): every road reads as its form.** A form that adds an element
 > carries at least two of that element's moves on its side (`data/campaignPools.ts` adds them to the campaign's pools
 > only, dropping what makes room on the board; the roguelike's pools are untouched). The derived row splits the crown by
-> form as it does the roads, keeps the roads within two moves of each other, and meets at the hero's own-element Mid that
+> form as it does the roads, keeps the two roads the same length (an odd move out joins the meeting), and meets at the hero's own-element Mid that
 > suits both forms most evenly. Riptide, Kappa and Valor's authored rows took Fire, Spirit and Light/Fire moves.
 > `test/moveBoard` pins both rules.
 > - **The fork is the first form.** From a short trunk the tree splits into two roads, one a form each, each

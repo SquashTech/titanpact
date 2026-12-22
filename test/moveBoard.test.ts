@@ -160,7 +160,7 @@ test('move board: bought moves survive a save', () => {
   assert.deepStrictEqual(read.ok && read.state, bought);
 });
 
-test("move tree: a form that adds an element finds two of that element's moves on its own side, and the roads are within two moves of each other", () => {
+test("move tree: a form that adds an element finds two of that element's moves on its own side, and both roads are the same length", () => {
   for (const heroId of Object.keys(forms)) {
     const hero = rosterHeroes[heroId];
     const tree = treeFor(heroId);
@@ -170,7 +170,7 @@ test("move tree: a form that adds an element finds two of that element's moves o
         assert.ok(side(i as 0 | 1).filter((m) => m.type === type).length >= 2, `${heroId}'s ${form.name} has two ${type} moves on its side`);
       }
     });
-    assert.ok(Math.abs(tree.roads[0].length - tree.roads[1].length) <= 2, `${heroId}'s roads are ${tree.roads[0].length} and ${tree.roads[1].length}`);
+    assert.equal(tree.roads[0].length, tree.roads[1].length, `${heroId}'s roads are the same length`);
   }
 });
 

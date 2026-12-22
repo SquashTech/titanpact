@@ -101,20 +101,21 @@ export function derivedRow(hero: HeroDefinition, pool: readonly BoardMove[], for
     .sort((x, y) => lean(x.moveId) - lean(y.moveId))
     .slice(0, 1)
     .map((m) => m.moveId);
-  const roads = splitByFit(
-    walk.filter((m) => !meet.includes(m.moveId)).map((m) => m.moveId),
-    hero,
-    forms,
-    moves,
-    1,
-  );
+  let between = walk.filter((m) => !meet.includes(m.moveId)).map((m) => m.moveId);
+  // An odd move out joins the meeting, so the two roads are always the same length.
+  if (between.length % 2 === 1) {
+    const even = [...between].sort((x, y) => lean(x) - lean(y) || (moves[x].tier === 'mid' ? -1 : 1))[0];
+    meet.push(even);
+    between = between.filter((id) => id !== even);
+  }
+  const roads = splitByFit(between, hero, forms, moves, 0);
   const order = (ids: string[]) => pool.filter((m) => ids.includes(m.moveId)).map((m) => m.moveId);
   const crown = splitByFit(late, hero, forms, moves, 1);
   return {
     trunk: kit,
     spurs,
     roads: [order(roads[0]), order(roads[1])],
-    meet,
+    meet: order(meet),
     crown: [order(crown[0]), order(crown[1])],
   };
 }
