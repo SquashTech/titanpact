@@ -154,9 +154,10 @@ export const SPAWN_TIER_BY_ACT: readonly SpawnTier[] = ['early', 'early', 'mid',
 /**
  * A spawn's grown combat line, scaled by chapter so a Doodle sits at a steady share of a hero at
  * par (about 55 / 65 / 75 / 80 / 85%) instead of jumping where the tier does. Mana and regen are
- * not scaled. Acts past the table hold at its last entry (2026-12-08, per user direction).
+ * not scaled. Acts past the table hold at its last entry (2026-12-08, per user direction); each +0.05 when a
+ * level began paying a fixed budget (2026-12-22), about half a level.
  */
-export const SPAWN_BODY_BY_ACT: readonly number[] = [1.15, 1.4, 0.8, 0.85, 0.65];
+export const SPAWN_BODY_BY_ACT: readonly number[] = [1.2, 1.45, 0.85, 0.9, 0.7];
 
 export function spawnBodyFor(actNumber: number): number {
   const act = clampAct(actNumber);

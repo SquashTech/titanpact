@@ -247,7 +247,9 @@ Measured on each hero against itself five levels up (time to knock the other out
 1.15×), 10 over 5 is 1.8×, 55 over 50 is 1.3× and 100 over 95 is 1.2×, Pokémon's shape, where a gap shrinks as
 levels rise. 15 points a level measured 1.7× at 20 and read as a wall. The open cost is **healing**: the heal
 formula reads Wisdom against a fixed 50, so a 60-power heal goes from 28% of a median hero's HP to 42% at
-level 30 and 62% at 100. Flagged for the designer; the formula is locked.
+level 30 and 62% at 100. **Kept as it is for now** (2026-12-22, per user direction), to be adjusted if it plays
+too strong. **Doodles took a slight buff with it**: every chapter's body (`SPAWN_BODY_BY_ACT`) +0.05, about half
+a level. At equal levels the change moved nothing for them; a party arriving over-levelled now feels it more.
 
 **Decided (2026-12-17, per user direction): learnsets are derived from each hero's move pool**
 (`src/run/learnset.ts`), with per-hero overrides to come from play:
