@@ -26,6 +26,8 @@ export interface DungeonRank {
   rival: boolean;
   /** The chapter's Doodles waiting on the boss's bench. */
   escorts?: number;
+  /** The interlude whose win opens this Rank III; one without it waits on the book's first ending. */
+  opensAfter?: string;
 }
 
 export interface DungeonDefinition {
@@ -157,42 +159,42 @@ export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
   [
     { rank: 1, act: 1, fightLevels: [4, 5, 6, 7], bossLevel: 6, recommendedLevel: 5, coinsPerFight: 10, bossCoins: 40, essencePerFoe: 3, bossEssencePerFoe: 12, lossShare: 0.1, rival: false },
     { rank: 2, act: 3, fightLevels: [14, 15, 16, 17], bossLevel: 16, recommendedLevel: 15, coinsPerFight: 25, bossCoins: 100, essencePerFoe: 6, bossEssencePerFoe: 24, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [65, 66, 67, 68], bossLevel: 67, recommendedLevel: 66, coinsPerFight: 80, bossCoins: 320, essencePerFoe: 16, bossEssencePerFoe: 64, lossShare: 0.2, rival: true, escorts: 2 },
+    { rank: 3, act: 4, fightLevels: [36, 37, 38, 39], bossLevel: 38, recommendedLevel: 37, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.2, rival: true, opensAfter: 'quillsRematch' },
   ],
   [
     { rank: 1, act: 2, fightLevels: [8, 9, 10, 11], bossLevel: 10, recommendedLevel: 9, coinsPerFight: 15, bossCoins: 60, essencePerFoe: 4, bossEssencePerFoe: 16, lossShare: 0.1, rival: true },
     { rank: 2, act: 4, fightLevels: [18, 19, 20, 21], bossLevel: 20, recommendedLevel: 19, coinsPerFight: 30, bossCoins: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [69, 70, 71, 72], bossLevel: 71, recommendedLevel: 70, coinsPerFight: 82, bossCoins: 328, essencePerFoe: 16, bossEssencePerFoe: 64, lossShare: 0.2, rival: true, escorts: 2 },
+    { rank: 3, act: 5, fightLevels: [42, 43, 44, 45], bossLevel: 44, recommendedLevel: 43, coinsPerFight: 45, bossCoins: 180, essencePerFoe: 10, bossEssencePerFoe: 40, lossShare: 0.2, rival: true, opensAfter: 'quillsRematch' },
   ],
   [
     { rank: 1, act: 2, fightLevels: [11, 12, 13, 14], bossLevel: 13, recommendedLevel: 12, coinsPerFight: 20, bossCoins: 80, essencePerFoe: 5, bossEssencePerFoe: 20, lossShare: 0.1, rival: true },
     { rank: 2, act: 4, fightLevels: [21, 22, 23, 24], bossLevel: 23, recommendedLevel: 22, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [72, 73, 74, 75], bossLevel: 74, recommendedLevel: 73, coinsPerFight: 85, bossCoins: 340, essencePerFoe: 17, bossEssencePerFoe: 68, lossShare: 0.2, rival: true, escorts: 2 },
+    { rank: 3, act: 5, fightLevels: [49, 50, 51, 52], bossLevel: 51, recommendedLevel: 50, coinsPerFight: 55, bossCoins: 220, essencePerFoe: 12, bossEssencePerFoe: 48, lossShare: 0.2, rival: true, opensAfter: 'quillsRematch' },
   ],
   [
     { rank: 1, act: 3, fightLevels: [15, 16, 17, 18], bossLevel: 17, recommendedLevel: 16, coinsPerFight: 25, bossCoins: 100, essencePerFoe: 6, bossEssencePerFoe: 24, lossShare: 0.1, rival: true },
     { rank: 2, act: 4, fightLevels: [23, 24, 25, 26], bossLevel: 25, recommendedLevel: 24, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [76, 77, 78, 79], bossLevel: 78, recommendedLevel: 77, coinsPerFight: 87, bossCoins: 348, essencePerFoe: 17, bossEssencePerFoe: 68, lossShare: 0.2, rival: true, escorts: 2 },
+    { rank: 3, act: 5, fightLevels: [65, 66, 67, 68], bossLevel: 67, recommendedLevel: 66, coinsPerFight: 80, bossCoins: 320, essencePerFoe: 16, bossEssencePerFoe: 64, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
     { rank: 1, act: 3, fightLevels: [19, 20, 21, 22], bossLevel: 21, recommendedLevel: 20, coinsPerFight: 30, bossCoins: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.1, rival: true },
     { rank: 2, act: 4, fightLevels: [25, 26, 27, 28], bossLevel: 27, recommendedLevel: 26, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [79, 80, 81, 82], bossLevel: 81, recommendedLevel: 80, coinsPerFight: 90, bossCoins: 360, essencePerFoe: 18, bossEssencePerFoe: 72, lossShare: 0.2, rival: true, escorts: 2 },
+    { rank: 3, act: 5, fightLevels: [70, 71, 72, 73], bossLevel: 72, recommendedLevel: 71, coinsPerFight: 84, bossCoins: 336, essencePerFoe: 17, bossEssencePerFoe: 68, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
     { rank: 1, act: 3, fightLevels: [22, 23, 24, 25], bossLevel: 24, recommendedLevel: 23, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
     { rank: 2, act: 4, fightLevels: [26, 27, 28, 29], bossLevel: 28, recommendedLevel: 27, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [83, 84, 85, 86], bossLevel: 85, recommendedLevel: 84, coinsPerFight: 92, bossCoins: 368, essencePerFoe: 18, bossEssencePerFoe: 72, lossShare: 0.2, rival: true, escorts: 2 },
+    { rank: 3, act: 5, fightLevels: [76, 77, 78, 79], bossLevel: 78, recommendedLevel: 77, coinsPerFight: 88, bossCoins: 352, essencePerFoe: 18, bossEssencePerFoe: 72, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
     { rank: 1, act: 4, fightLevels: [32, 33, 34, 35], bossLevel: 34, recommendedLevel: 33, coinsPerFight: 35, bossCoins: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
     { rank: 2, act: 5, fightLevels: [45, 46, 47, 48], bossLevel: 47, recommendedLevel: 46, coinsPerFight: 50, bossCoins: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [86, 87, 88, 89], bossLevel: 88, recommendedLevel: 87, coinsPerFight: 95, bossCoins: 380, essencePerFoe: 19, bossEssencePerFoe: 76, lossShare: 0.2, rival: true, escorts: 2 },
+    { rank: 3, act: 5, fightLevels: [85, 86, 87, 88], bossLevel: 87, recommendedLevel: 86, coinsPerFight: 93, bossCoins: 372, essencePerFoe: 19, bossEssencePerFoe: 76, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
     { rank: 1, act: 4, fightLevels: [39, 40, 41, 42], bossLevel: 41, recommendedLevel: 40, coinsPerFight: 40, bossCoins: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.1, rival: true },
     { rank: 2, act: 5, fightLevels: [53, 54, 55, 56], bossLevel: 55, recommendedLevel: 54, coinsPerFight: 60, bossCoins: 240, essencePerFoe: 13, bossEssencePerFoe: 52, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [90, 91, 92, 93], bossLevel: 92, recommendedLevel: 91, coinsPerFight: 97, bossCoins: 388, essencePerFoe: 19, bossEssencePerFoe: 76, lossShare: 0.2, rival: true, escorts: 2 },
+    { rank: 3, act: 5, fightLevels: [89, 90, 91, 92], bossLevel: 91, recommendedLevel: 90, coinsPerFight: 97, bossCoins: 388, essencePerFoe: 19, bossEssencePerFoe: 76, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
     { rank: 1, act: 5, fightLevels: [47, 48, 49, 50], bossLevel: 49, recommendedLevel: 48, coinsPerFight: 50, bossCoins: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.1, rival: true },

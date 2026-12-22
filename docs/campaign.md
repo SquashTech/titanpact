@@ -347,12 +347,26 @@ A walk saved before forks resumes on its old line, the wanderer where it stood.
 
 ### 7b. Rank III, the postgame (DECIDED and BUILT, 2026-12-22, per user direction)
 
+> **The first three chapters' Rank III opens early** (2026-12-22, per user direction): on Quill's rematch, not the
+> ending (`DungeonRank.opensAfter`), to bridge levels 30 to 60, where two dungeons stood alone. The other six stay
+> the postgame.
+> - **Bosses from the rematch at 30:** Sanctum I 34, **first chapter III 38**, Runepeak I 41, **second III 44**,
+>   Sanctum II 47, **third III 51**, Runepeak II 55, the last challenge at 60. All three are optional.
+> - **These three field no extra Doodles.** They keep the new kit and the item. Two Doodles on the bench measured as
+>   the wall: a party of six won 60 / 33 / 35% with them (75 fights each) and 86 / 77 / 78% without (150 each), against
+>   95–98% for the Sanctum and Runepeak bosses around them. Directional: the party wears no items and one form.
+> - **The first is chapter 4's body and Doodle tier**, the other two chapter 5's; they pay 40, 45 and 55 coins a fight,
+>   9, 10 and 12 essence a foe.
+> - **The postgame's six**, by place: bosses at 67, 72, 78, 87, 91 and 95, with the Library's Rank II between the
+>   third and the fourth.
+> - Quill's line on losing the rematch says they are open. **Watch:** three Guardian items now arrive before 60.
+
 Every chapter has three ranks, shown as bronze, silver and gold seals on the expedition book. **Rank III is the
 postgame**, the "second volume" §13 proposed: a chapter's Rank III opens once its Rank II is cleared **and** the
 book's first ending has played (`POSTGAME_RANK`, `rankOpen`). The book ends around 63; Rank III fills the climb
 from there to 100, which held only the level 100 Library before.
 
-- **Levels by place** (`DUNGEON_SLOTS`), chapters 2–10: recommended 66, 70, 73, 77, 80, 84, 87, 91, 94. Fights run
+- **Levels by place** (`DUNGEON_SLOTS`), chapters 2–10: recommended 37, 43, 50, 66, 71, 77, 86, 90, 94. Fights run
   one under to two over, the boss one over, as Ranks I and II do. Late Doodles (act 5), the Rival beside the Guardian.
 - **The Library has three ranks too.** Rank I at 63 is the first ending, a new Rank II at 82 sits mid-postgame, and
   **Rank III at 100 is the true ending** (`TRUE_ENDING_RANK` = 3). The true ending stays at level 100; only its
@@ -1849,6 +1863,6 @@ three dungeons away, so Cinder's second form took far longer than the others'. T
   (41) / 53–56 (55), then the last challenge at 60. Rank III, the Shrine and the Library are unmoved.
 - **Measured** (`essencePace.ts`, 4 runs a starter, directional): the second form at expedition 45 for Cinder, 43 for
   Riptide and 35 for Sprig, from 63 / 44 / 36; the first at level 18–21.
-- **Watch:** two dungeons now cover levels 30 to 60, where three did.
+- **Watch:** two dungeons now cover levels 30 to 60, where three did. The first three chapters' Rank III fills it (§7b).
 - **Saves** keep their order, but levels and the rematch go by place: on an old order the sixth dungeon stands lower
   and comes before the rematch.

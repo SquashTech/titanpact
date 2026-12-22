@@ -481,13 +481,14 @@ export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
   return before === null || (state.cleared[before] ?? 0) >= 1;
 }
 
-/** The rank that is the postgame: a chapter's opens only once the book's first ending is reached. */
-export const POSTGAME_RANK = 3;
+/** The rank that waits on more than the one below it: the interlude it names, or the book's first ending. */
+export const GATED_RANK = 3;
 
-/** A rank opens once the dungeon is open and the rank below it is cleared; a chapter's postgame rank waits on the first ending too. */
+/** A rank opens once the dungeon is open and the rank below it is cleared; a chapter's Rank III waits on its gate too. */
 export function rankOpen(state: CampaignState, dungeon: Dungeon, rank: number): boolean {
-  const postgame = rank >= POSTGAME_RANK && !dungeon.finale && !state.clears[`${FINALE_DUNGEON_ID}:1`];
-  return dungeonOpen(state, dungeon.id) && rank <= (state.cleared[dungeon.id] ?? 0) + 1 && !postgame;
+  const gate = dungeon.ranks.find((r) => r.rank === rank)?.opensAfter;
+  const shut = rank >= GATED_RANK && !dungeon.finale && !(gate ? state.interludes.includes(gate) : state.clears[`${FINALE_DUNGEON_ID}:1`]);
+  return dungeonOpen(state, dungeon.id) && rank <= (state.cleared[dungeon.id] ?? 0) + 1 && !shut;
 }
 
 export function partyEntries(state: CampaignState): RosterEntry[] {

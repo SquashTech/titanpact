@@ -766,18 +766,27 @@ test('campaign: a save holding a starter on the board before the last challenge 
   assert.ok(kept.ok && kept.state.met.cinderKnight === 14);
 });
 
-test("campaign: a chapter's Rank III is the postgame, shut until the book's first ending", () => {
+test("campaign: the first three chapters' Rank III opens on Quill's rematch, the rest on the book's first ending", () => {
   const placing = createCampaign(content, 'sprig', 5);
   const first = campaignDungeon(placing, placing.order[0]);
   assert.ok(first.ranks.length >= 3, 'every chapter has three ranks');
-  const state = { ...placing, cleared: { [first.id]: 2 } };
-  assert.ok(!rankOpen(state, first, 3), 'not before the ending');
-  assert.ok(rankOpen({ ...state, clears: { 'inkmastersLibrary:1': 1 } }, first, 3), 'open after it');
-  assert.ok(!rankOpen({ ...placing, cleared: { [first.id]: 1 }, clears: { 'inkmastersLibrary:1': 1 } }, first, 3), 'and still after its Rank II');
+  const cleared = Object.fromEntries(placing.order.map((id) => [id, 2]));
+  const before = { ...placing, cleared, interludes: ['quillsChallenge'] };
+  const beaten = { ...before, interludes: ['quillsChallenge', 'quillsRematch'] };
+  const ended = { ...beaten, interludes: INTERLUDES.map((x) => x.id), clears: { 'inkmastersLibrary:1': 1 } };
+  placing.order.filter((id) => !dungeons[id].finale).forEach((id, place) => {
+    const dungeon = campaignDungeon(placing, id);
+    assert.ok(!rankOpen(before, dungeon, 3), `${id} is shut before the rematch`);
+    assert.strictEqual(rankOpen(beaten, dungeon, 3), place < 3, `${id} after the rematch`);
+    assert.ok(rankOpen(ended, dungeon, 3), `${id} after the ending`);
+  });
+  assert.ok(!rankOpen({ ...beaten, cleared: { ...cleared, [first.id]: 1 } }, first, 3), 'and still after its Rank II');
+  const climb = placing.order.flatMap((id, place) => campaignDungeon(placing, id).ranks.filter((r) => r.rank < 3 || place < 3).map((r) => r.bossLevel)).filter((l) => l > REMATCH.level && l < LAST.level).sort((a, b) => a - b);
+  [REMATCH.level, ...climb, LAST.level].reduce((from, to) => (assert.ok(to - from <= 5, `no gap over five levels between ${from} and ${to}`), to));
   for (const id of placing.order) for (const rank of campaignDungeon(placing, id).ranks) assert.ok(rank.bossLevel <= 100 && Math.max(...rank.fightLevels) <= 100, `${id} ${rank.rank} past the cap`);
 });
 
-test('campaign: a Rank III Guardian fields its own kit and item with two Doodles behind it, and its item is paid once', () => {
+test('campaign: a Rank III Guardian fields its own kit and item, two Doodles behind it in the postgame, and its item is paid once', () => {
   const placing = createCampaign(content, 'cinderKnight', 2);
   const ready = { ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((id) => [id, 2])), clears: { 'inkmastersLibrary:1': 1 }, interludes: INTERLUDES.map((x) => x.id) };
   for (const id of placing.order) {
@@ -795,8 +804,9 @@ test('campaign: a Rank III Guardian fields its own kit and item with two Doodles
     const guardian = fight.ai.run.roster.find((e) => e.heroId === location.guardianFinalEnemyId)!;
     assert.deepStrictEqual(guardian.unlockedMoveIds, kit);
     assert.deepStrictEqual(guardian.equipment, [prize]);
-    assert.strictEqual(fight.ai.run.roster.length, 4, `${id}: Guardian, Rival and two Doodles`);
-    assert.strictEqual(fight.ai.squad.benchIds.length, 2);
+    const escorts = placing.order.indexOf(id) < 3 ? 0 : 2;
+    assert.strictEqual(fight.ai.run.roster.length, 2 + escorts, `${id}: Guardian, Rival and ${escorts} Doodles`);
+    assert.strictEqual(fight.ai.squad.benchIds.length, escorts);
     const won = winFloor(boss, content, dungeon, fight, createCombatStateFromEncounters(fight, {}), allCombatants);
     assert.strictEqual(won.item, prize, `${id} pays its item`);
     assert.ok(won.state.items.includes(prize));

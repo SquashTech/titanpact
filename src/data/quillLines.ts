@@ -33,7 +33,7 @@ export const QUILL_INTERLUDE: Record<string, { name: string; intro: string; agai
     name: "Quill's Rematch",
     intro: "It's made me stand here again, and it picked the rest of my team this time: every one chosen against yours.",
     again: 'It knew your weaknesses before you did. Come back once you know them better.',
-    won: "It's letting you through. None of them wanted this fight either. Ask them along.",
+    won: "It's letting you through. The first three chapters have a Rank III now, too, and their Guardians are worse for it. Take this lot along: none of them wanted this fight either.",
   },
   quillsLastChallenge: {
     name: "Quill's Last Challenge",
