@@ -27,6 +27,7 @@ import { MoveKindGlyph, StatGlyph } from '../shared/statIcons';
 import { moveKindGlyph } from '../shared/moveKind';
 import { PlateButton } from '../shared/PlateButton';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
+import { MoveButtonReplica } from '../shared/MoveTile';
 import { getTypeColor } from '../combat/typeColors';
 import { essenceIcon } from './campaignIcons';
 import { EvolveOffer, FormsPanel } from './Forms';
@@ -304,7 +305,7 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
         )}
       </section>
       {swapping ? (
-        <SwapList outId={swapping} spare={spare} onSwap={swapIn} onInspect={inspect} onClose={() => setSwapping(null)} />
+        <SwapList outId={swapping} spare={spare} caster={caster} onSwap={swapIn} onInspect={inspect} onClose={() => setSwapping(null)} />
       ) : (
         <MoveTree state={state} entry={entry} landed={landed} onTap={tap} />
       )}
@@ -353,38 +354,29 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
   );
 }
 
-/** The hero's other known moves, for the kit slot picked: tap one to take its place. */
-function SwapList({ outId, spare, onSwap, onInspect, onClose }: { outId: string; spare: readonly string[]; onSwap: (id: string) => void; onInspect: (id: string) => void; onClose: () => void }) {
+/** The hero's other known moves, for the kit slot picked: tap one to take its place, hold to read it. */
+function SwapList({ outId, spare, caster, onSwap, onInspect, onClose }: { outId: string; spare: readonly string[]; caster: ReturnType<typeof casterOf>; onSwap: (id: string) => void; onInspect: (id: string) => void; onClose: () => void }) {
   return (
     <div className="cmp-swap">
       <div className="cmp-swap-head">
-        <span className="cmp-swap-title">
-          Swap out <b>{moves[outId].name}</b>
-        </span>
+        <span className="cmp-swap-title">Swap out</span>
         <button className="cmp-swap-close" aria-label="Close" onClick={onClose}>
           ✕
         </button>
       </div>
+      <div className="cmp-swap-out">
+        <MoveButtonReplica move={moves[outId]} caster={caster} selected onClick={() => onInspect(outId)} onLongPress={() => onInspect(outId)} />
+      </div>
+      <span className="cmp-swap-arrow" aria-hidden="true">
+        ⇅
+      </span>
       <div className="cmp-swap-list">
         {spare.length === 0 && <p className="cmp-swap-empty">No other moves known yet.</p>}
-        {spare.map((id) => {
-          const def = moves[id];
-          return (
-            <div key={id} className="cmp-swap-row" style={{ '--move-el': getTypeColor(def.type) } as CSSProperties}>
-              <button className="cmp-swap-pick" onClick={() => onSwap(id)}>
-                <span className="cmp-swap-disc">
-                  <MoveKindGlyph kind={moveKindGlyph(def)} className="cmp-swap-glyph" />
-                </span>
-                <span className="cmp-swap-name">{def.name}</span>
-                {def.basePower ? <span className="cmp-swap-power">{def.basePower}</span> : null}
-                <span className="cmp-swap-mana">{def.manaCost}</span>
-              </button>
-              <button className="cmp-swap-info" aria-label={`About ${def.name}`} onClick={() => onInspect(id)}>
-                i
-              </button>
-            </div>
-          );
-        })}
+        {spare.map((id, i) => (
+          <div key={id} className="cmp-swap-row" style={{ animationDelay: `${i * 0.04}s` }}>
+            <MoveButtonReplica move={moves[id]} caster={caster} onClick={() => onSwap(id)} onLongPress={() => onInspect(id)} />
+          </div>
+        ))}
       </div>
     </div>
   );
