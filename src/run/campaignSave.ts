@@ -9,7 +9,7 @@ import { looks } from '../data/looks';
 import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 import { rosterHeroes } from '../data/content';
-import { legacyPourRefund, withTree } from './moveBoard';
+import { legacyPourRefund, treeFor, withTree } from './moveBoard';
 import { rerolledGrowth } from './growth';
 
 /** What an eraser cost when essence still bought stats: a held one is paid back at it. */
@@ -35,7 +35,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   if (!isObject(value)) reject('the campaign is not an object');
   if (value.version !== CAMPAIGN_SAVE_VERSION) reject(`campaign version ${String(value.version)} is not ${CAMPAIGN_SAVE_VERSION}`);
   if (!Array.isArray(value.roster) || value.roster.length === 0) reject('the campaign holds no heroes');
-  const read = value.roster.map((entry, i) => decodeRosterEntry(entry, index, `roster[${i}]`));
+  const read = value.roster.map((entry, i) => withSpheres(decodeRosterEntry(entry, index, `roster[${i}]`), entry));
   // A file grown under an older level roll: every hero re-rolled from level 1 under this one.
   const regrow = value.growthRule !== GROWTH_RULE;
   const random = seeded((isInt(value.seed, 0) ? (value.seed as number) : 0) * 31 + 7);
@@ -99,6 +99,13 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
 }
 
 /** A file written before essence bought moves: every stat step poured is handed back in the hero's own element. */
+/** The tree spheres a hero bought, kept as long as its tree still has them. */
+function withSpheres(entry: RosterEntry, raw: unknown): RosterEntry {
+  if (!isObject(raw) || !isStringArray(raw.treeSpheres)) return entry;
+  const ids = new Set(treeFor(entry.heroId).nodes.filter((n) => n.kind === 'sphere').map((n) => n.id));
+  return { ...entry, treeSpheres: raw.treeSpheres.filter((id) => ids.has(id)) };
+}
+
 function refundPours(essence: Record<string, number>, roster: unknown[]): Record<string, number> {
   const out = { ...essence };
   for (const entry of roster) {

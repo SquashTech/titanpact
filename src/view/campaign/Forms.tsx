@@ -12,6 +12,7 @@ import { TypeBadge } from '../shared/TypeBadge';
 import { EvolutionRite } from '../shared/EvolutionRite';
 import { getTypeColor } from '../combat/typeColors';
 import { playSfx } from '../../audio/sfx';
+import { closeOnTap, TapToClose } from './TapToClose';
 
 const formTint = (form: FormDefinition): CSSProperties =>
   ({ '--path-lead': getTypeColor(form.types[1] ?? form.types[0]), '--path-trail': getTypeColor(form.types[0]) }) as CSSProperties;
@@ -121,13 +122,11 @@ export function FormsPanel({ state, entry, onChange, onRiteDone, children }: { s
 export function EvolveOffer({ state, entry, onChange, onDone }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void; onDone: () => void }) {
   const hero = rosterHeroes[entry.heroId];
   return (
-    <div className="cmp-altar-veil">
-      <div className="cmp-altar is-ready" style={{ '--glow': getTypeColor(hero.types[0]) } as CSSProperties}>
+    <div className="cmp-altar-veil" onClick={closeOnTap(onDone)}>
+      <div className="cmp-altar is-ready" data-keep-open style={{ '--glow': getTypeColor(hero.types[0]) } as CSSProperties}>
         <h3 className="cmp-altar-title">{hero.name} can evolve!</h3>
         <FormsPanel state={state} entry={entry} onChange={onChange} onRiteDone={onDone}>
-          <button className="cmp-quiet-button" onClick={onDone}>
-            Later
-          </button>
+          <TapToClose />
         </FormsPanel>
       </div>
     </div>

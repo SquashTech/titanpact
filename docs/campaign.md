@@ -1113,6 +1113,9 @@ is committed.
 > `src/view/campaign/MoveTree.tsx` (a scrolling night sky in the hero's element). A move opens once one below it is
 > known; the meeting waits on a form; the last move masters the innate (`RosterEntry.innateMastered`), and the
 > spheres land on `RosterEntry.treeStatGrants`. Forms a save already wears stay worn.
+> **Revised the same day (per user direction): a sphere is a node of its own, BOUGHT** (`RosterEntry.treeSpheres`), at a third
+> of the move above it (10 / 25 / 60, first pass, `SPHERE_PRICE`); the move waits on it, a road's spheres count toward
+> its form, and mastery wants every sphere too. The kit swaps from a list: tap a carried move, pick a known one.
 > - **The fork is the first form.** From a short trunk the tree splits into two roads, one a form each, each
 >   road holding the moves that play toward that form (Valor: a guardian road to Paladin, a striker road to
 >   Forgeheart). Walking a road to its end opens its form. A starting kit may hold a move on each road.

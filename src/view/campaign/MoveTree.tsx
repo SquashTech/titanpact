@@ -3,8 +3,8 @@ import { moves } from '../../data/moves';
 import { rosterHeroes } from '../../data/content';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
-import { essenceTypeOf, knownMoveIds, MOVE_PRICE, nodeLit, nodeReachable, treeFor } from '../../run/moveBoard';
-import { SPHERE_POINTS, type TreeNode } from '../../run/moveTree';
+import { essenceTypeOf, MOVE_PRICE, progressOf, SPHERE_PRICE, treeFor } from '../../run/moveBoard';
+import { nodeLit, nodeReachable, SPHERE_POINTS, type TreeNode } from '../../run/moveTree';
 import { formStatus, formsFor } from '../../run/campaignForms';
 import { innatePassiveOf, masteredInnateOf } from '../../run/innate';
 import { formIdFor } from '../../run/progression';
@@ -18,7 +18,7 @@ import { essenceIcon } from './campaignIcons';
 import { edgePath, layoutTree, TREE_WIDTH, type Placed } from './moveTreeLayout';
 import './moveTree.css';
 
-export type TreeTap = { kind: 'move'; moveId: string } | { kind: 'form'; formId: string } | { kind: 'root' } | { kind: 'cap' };
+export type TreeTap = { kind: 'move'; moveId: string } | { kind: 'sphere'; sphereId: string } | { kind: 'form'; formId: string } | { kind: 'root' } | { kind: 'cap' };
 
 const GOLD = '#ffd24a';
 const CAP_VIOLET = '#b98cff';
@@ -28,16 +28,15 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
   const hero = rosterHeroes[entry.heroId];
   const tree = treeFor(entry.heroId);
   const layout = useMemo(() => layoutTree(tree), [tree]);
-  const known = new Set(knownMoveIds(entry));
-  const taken = state.forms[entry.rosterId] ?? [];
+  const got = progressOf(entry, state.forms[entry.rosterId] ?? []);
   const carried = new Set(entry.unlockedMoveIds);
   const forms = formsFor(entry.heroId);
   const type = essenceTypeOf(hero);
   const bank = state.essence[type] ?? 0;
   const scroller = useRef<HTMLDivElement>(null);
 
-  const lit = (n: TreeNode) => nodeLit(n, known, taken, tree);
-  const open = (n: TreeNode) => !lit(n) && nodeReachable(tree, n, known, taken);
+  const lit = (n: TreeNode) => nodeLit(tree, n, got);
+  const open = (n: TreeNode) => !lit(n) && nodeReachable(tree, n, got);
   const formReady = (formId: string) => formStatus(state, entry, formId).kind === 'ready';
 
   // Open on the lowest move that can be bought, so the next step is always in view.
@@ -66,7 +65,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
           {layout.edges.map((e) => {
             const on = lit(e.from.node) && lit(e.to.node);
             const next = lit(e.from.node) && !on && (open(e.to.node) || (e.to.node.kind === 'form' && formReady(e.to.node.formId)));
-            const fresh = on && e.to.node.kind === 'move' && e.to.node.moveId === landed;
+            const fresh = on && e.to.node.id === landed;
             const d = edgePath(e);
             return (
               <g key={`${e.from.node.id}-${e.to.node.id}`} className={`cmp-tree-edge${on ? ' is-lit' : next ? ' is-next' : ''}${fresh ? ' is-fresh' : ''}`}>
@@ -77,9 +76,6 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
             );
           })}
         </svg>
-        {[...layout.placed.values()].map((p) =>
-          p.node.kind === 'move' && p.node.sphere ? <Sphere key={`s-${p.node.id}`} at={p} stat={p.node.sphere} on={known.has(p.node.moveId)} fresh={p.node.moveId === landed} /> : null
-        )}
         {[...layout.placed.values()].map((p) => {
           const n = p.node;
           if (n.kind === 'root')
@@ -126,11 +122,30 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
               </Spot>
             );
           }
+          if (n.kind === 'sphere') {
+            const on = lit(n);
+            const next = !on && open(n);
+            const price = SPHERE_PRICE[n.tier];
+            return (
+              <Spot key={n.id} at={p} className={`cmp-tree-sphere${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === landed ? ' is-landed' : ''}`} label={`+${SPHERE_POINTS} ${STAT_LABELS[n.stat]}`} labelClass="is-sphere" onTap={() => onTap({ kind: 'sphere', sphereId: n.id })}>
+                <span className="cmp-tree-sphere-gem">
+                  <StatGlyph stat={n.stat} tone={on ? 'inherit' : 'stat'} className="cmp-tree-sphere-glyph" />
+                </span>
+                {next && (
+                  <span className={`cmp-tree-price is-small${bank < price ? ' is-short' : ''}`}>
+                    <img src={essenceIcon(type)} alt="" draggable={false} />
+                    {price}
+                  </span>
+                )}
+                {n.id === landed && <span className="cmp-tree-sphere-pop">+{SPHERE_POINTS} {STAT_LABELS[n.stat]}</span>}
+              </Spot>
+            );
+          }
           const def = moves[n.moveId];
-          const on = known.has(n.moveId);
+          const on = lit(n);
           const next = !on && open(n);
           const price = MOVE_PRICE[n.tier];
-          const cls = `cmp-tree-move${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.signature ? ' is-signature' : ''}${n.zone === 'spur' ? ' is-spur' : ''}${n.moveId === landed ? ' is-landed' : ''}`;
+          const cls = `cmp-tree-move${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.signature ? ' is-signature' : ''}${n.zone === 'spur' ? ' is-spur' : ''}${n.id === landed ? ' is-landed' : ''}`;
           return (
             <Spot key={n.id} at={p} className={cls} style={{ '--move-el': getTypeColor(def.type) } as CSSProperties} label={def.name} labelClass={n.signature ? 'is-signature' : ''} onTap={() => onTap({ kind: 'move', moveId: n.moveId })}>
               <span className="cmp-tree-move-disc">
@@ -158,19 +173,6 @@ function Spot({ at, className, style, label, labelClass, onTap, children }: { at
       {children}
       <span className={`cmp-tree-label ${labelClass ?? ''}`}>{label}</span>
     </button>
-  );
-}
-
-function Sphere({ at, stat, on, fresh }: { at: Placed; stat: Parameters<typeof StatGlyph>[0]['stat']; on: boolean; fresh: boolean }) {
-  return (
-    <span className={`cmp-tree-sphere${on ? ' is-lit' : ''}${fresh ? ' is-fresh' : ''}`} style={{ left: at.x, top: at.y + 68 }} aria-hidden="true">
-      <StatGlyph stat={stat} tone={on ? 'inherit' : 'stat'} className="cmp-tree-sphere-glyph" />
-      {fresh && (
-        <span className="cmp-tree-sphere-pop">
-          +{SPHERE_POINTS} {STAT_LABELS[stat]}
-        </span>
-      )}
-    </span>
   );
 }
 

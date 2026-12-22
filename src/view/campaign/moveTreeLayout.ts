@@ -4,7 +4,7 @@
 import type { MoveTree, TreeNode } from '../../run/moveTree';
 
 export const TREE_WIDTH = 380;
-const STEP = 118;
+const STEP = 140;
 const MID = TREE_WIDTH / 2;
 const ROAD_X = [92, TREE_WIDTH - 92] as const;
 const CROWN_X = [112, TREE_WIDTH - 112] as const;
@@ -60,6 +60,17 @@ export function layoutTree(tree: MoveTree): TreeLayout {
   crowns.forEach((c, side) => c.forEach((n, j) => put(n, CROWN_X[side], meetTop + STEP * (j + 1.05))));
   const crownTop = meetTop + STEP * (Math.max(0, crowns[0].length, crowns[1].length) + 0.05);
   put(tree.nodes.find((n) => n.kind === 'cap')!, MID, crownTop + STEP * 1.15);
+  // A sphere halfway along the way into its move.
+  for (const n of tree.nodes) {
+    if (n.kind !== 'sphere') continue;
+    const child = tree.nodes.find((c) => c.parents.includes(n.id));
+    const to = child && up.get(child.id);
+    const from = n.parents.map((p) => up.get(p)).filter((p): p is { x: number; up: number } => !!p);
+    if (!to || from.length === 0) continue;
+    const fx = from.reduce((s, p) => s + p.x, 0) / from.length;
+    const fu = from.reduce((s, p) => s + p.up, 0) / from.length;
+    put(n, (fx + to.x) / 2, (fu + to.up) / 2);
+  }
 
   const height = Math.max(...[...up.values()].map((p) => p.up)) + 130;
   const placed = new Map<string, Placed>();
@@ -92,7 +103,3 @@ export function edgePath(e: Edge): string {
   return `M${e.from.x},${e.from.y} C${e.from.x},${mid} ${e.to.x},${mid} ${e.to.x},${e.to.y}`;
 }
 
-/** The middle of an edge, where its stat sphere sits. */
-export function edgeMid(e: Edge): { x: number; y: number } {
-  return { x: (e.from.x + e.to.x) / 2, y: (e.from.y + e.to.y) / 2 };
-}

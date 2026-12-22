@@ -13,6 +13,7 @@ import { hirePrice } from '../../run/campaign';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
+import { closeOnTap, TapToClose } from './TapToClose';
 
 const BOX = 'box';
 const CANDY = 'candy';
@@ -124,8 +125,8 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
         </section>
       )}
       {chosen && (
-        <div className="log-overlay cmp-item-picker-veil" onClick={() => setChosen(null)}>
-          <div className="cmp-item-picker" data-coach-keep onClick={(e) => e.stopPropagation()}>
+        <div className="log-overlay cmp-item-picker-veil" onClick={closeOnTap(() => setChosen(null))}>
+          <div className="cmp-item-picker" data-coach-keep>
             {item ? (
               <ItemCard item={item} />
             ) : chosen === BOX ? (
@@ -136,9 +137,7 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
             <PlateButton className="cmp-shop-buy" disabled={!afford} onClick={buy}>
               {afford ? `${chosen === BOX ? 'Open' : 'Buy'} · ${price} coins` : 'Not enough coins'}
             </PlateButton>
-            <button className="cmp-quiet-button" onClick={() => setChosen(null)}>
-              Back
-            </button>
+            <TapToClose />
           </div>
         </div>
       )}

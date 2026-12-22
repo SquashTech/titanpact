@@ -46,6 +46,8 @@
 /* The sky. */
 .cmp-tree-frame {
   position: relative;
+  isolation: isolate;
+  z-index: 0;
   flex: 1;
   min-height: 0;
   background:
@@ -139,44 +141,65 @@
   }
 }
 
-/* Stat spheres. */
-.cmp-tree-sphere {
-  position: absolute;
-  z-index: 1;
+/* Stat spheres: small gems bought on the way to a move. */
+.cmp-tree-sphere-gem {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 2.5px solid rgba(255, 255, 255, 0.28);
+  width: 34px;
+  height: 34px;
+  border: 3px solid #233041;
   border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: #1c2547;
-  pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #3a4672 0%, #1c2547 70%);
+  box-shadow: 0 2px 0 #0c1124;
+  transition: transform 0.12s;
 }
 .cmp-tree-sphere-glyph {
-  width: 13px;
-  height: 13px;
+  width: 17px;
+  height: 17px;
 }
-.cmp-tree-sphere.is-lit {
-  border-color: #233041;
+.cmp-tree-sphere.is-dark .cmp-tree-sphere-gem {
+  filter: brightness(0.55) saturate(0.4);
+}
+.cmp-tree-sphere.is-next .cmp-tree-sphere-gem {
+  background: radial-gradient(circle at 35% 30%, #fffdf6 0%, #e6e9f2 70%);
+}
+.cmp-tree-sphere.is-next .cmp-tree-sphere-gem::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 2.5px dashed #ffd24a;
+  border-radius: 50%;
+  animation: cmp-tree-spin 7s linear infinite;
+}
+.cmp-tree-sphere.is-lit .cmp-tree-sphere-gem {
   background: radial-gradient(circle at 35% 30%, #fff8d6 0%, #ffd24a 55%, #e09a1c 100%);
   color: #233041;
-  box-shadow: 0 0 10px rgba(255, 210, 74, 0.7);
+  box-shadow:
+    0 0 12px 2px rgba(255, 210, 74, 0.6),
+    0 2px 0 #0c1124;
 }
-.cmp-tree-sphere.is-fresh {
-  animation: cmp-tree-sphere-pop 0.5s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+.cmp-tree-sphere.is-landed .cmp-tree-sphere-gem {
+  animation: cmp-tree-land 0.9s ease-out;
 }
-@keyframes cmp-tree-sphere-pop {
-  from {
-    transform: translate(-50%, -50%) scale(0.3);
-  }
+.cmp-tree-label.is-sphere {
+  display: none;
+}
+.cmp-tree-price.is-small {
+  top: -12px;
+  right: -30px;
+  font-size: 11px;
+}
+.cmp-tree-price.is-small img {
+  width: 15px;
+  height: 15px;
 }
 .cmp-tree-sphere-pop {
   position: absolute;
   left: 50%;
   bottom: 100%;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 900;
   color: #ffe58a;
   text-shadow:
@@ -184,7 +207,8 @@
     2px 0 0 #233041,
     -2px 0 0 #233041,
     0 -2px 0 #233041;
-  animation: cmp-tree-pop-rise 1.4s 0.3s ease-out both;
+  pointer-events: none;
+  animation: cmp-tree-pop-rise 1.4s 0.1s ease-out both;
 }
 @keyframes cmp-tree-pop-rise {
   0% {
@@ -203,6 +227,187 @@
     opacity: 0;
     transform: translate(-50%, -26px) scale(1);
   }
+}
+
+/* A sphere, read and bought. */
+.cmp-tree-sphere-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 240px;
+  padding-top: 18px;
+}
+.cmp-tree-sphere-card-gem {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 3.5px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8d6 0%, #ffd24a 55%, #e09a1c 100%);
+  color: #233041;
+  box-shadow:
+    0 0 18px 4px rgba(255, 210, 74, 0.55),
+    0 3px 0 #0c1124;
+}
+.cmp-tree-sphere-card-glyph {
+  width: 32px;
+  height: 32px;
+}
+.cmp-tree-sphere-card-name {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* The kit's slot picked for a swap, and the moves that can take its place. */
+.cmp-tree-kit-slot {
+  display: contents;
+}
+.cmp-tree-kit-slot.is-picked > .cmp-board-move {
+  outline: 3px solid #ffd24a;
+  outline-offset: 2px;
+  transform: translateY(-3px);
+  box-shadow: 0 0 14px 3px rgba(255, 210, 74, 0.55);
+}
+.cmp-tree-kit-slot.is-other > .cmp-board-move {
+  opacity: 0.55;
+}
+.cmp-swap {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1a1840 0%, color-mix(in srgb, var(--board-el) 24%, #172244) 100%);
+  animation: cmp-swap-in 0.2s ease-out;
+}
+@keyframes cmp-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.cmp-swap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+}
+.cmp-swap-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #fffdf6;
+}
+.cmp-swap-title b {
+  color: #ffe58a;
+}
+.cmp-swap-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2.5px solid #233041;
+  border-radius: 50%;
+  background: #fffdf6;
+  color: #233041;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 2px 0 #0c1124;
+}
+.cmp-swap-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 12px 16px;
+  scrollbar-width: none;
+}
+.cmp-swap-list::-webkit-scrollbar {
+  display: none;
+}
+.cmp-swap-empty {
+  margin: 24px 0;
+  text-align: center;
+  color: rgba(255, 253, 246, 0.7);
+  font-weight: 700;
+}
+.cmp-swap-row {
+  display: flex;
+  gap: 6px;
+  animation: cmp-swap-in 0.25s ease-out both;
+}
+.cmp-swap-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 12px 6px 6px;
+  border: 3px solid #233041;
+  border-radius: 14px;
+  background: #fffdf6;
+  color: #233041;
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 3px 0 #0c1124;
+}
+.cmp-swap-pick:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0c1124;
+}
+.cmp-swap-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2.5px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--move-el) 45%, #fff) 0%, var(--move-el) 60%);
+}
+.cmp-swap-glyph {
+  width: 22px;
+  height: 22px;
+  color: #fffdf6;
+}
+.cmp-swap-name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 900;
+}
+.cmp-swap-power,
+.cmp-swap-mana {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 6px;
+  border: 2px solid #233041;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.cmp-swap-power {
+  background: #f3e3c4;
+}
+.cmp-swap-mana {
+  background: #3f8fe0;
+  color: #fffdf6;
+}
+.cmp-swap-info {
+  flex: none;
+  width: 40px;
+  border: 3px solid #233041;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--move-el) 30%, #fffdf6);
+  color: #233041;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  font-style: italic;
+  box-shadow: 0 3px 0 #0c1124;
 }
 
 /* Every node. */
@@ -671,4 +876,33 @@
     transform: scale(0.6);
     opacity: 0;
   }
+}
+
+/* A popup any tap dismisses. */
+.cmp-tap-close {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, #233041 50%, transparent);
+  text-align: center;
+  animation: cmp-tap-close-in 0.4s 0.5s ease-out both;
+}
+@keyframes cmp-tap-close-in {
+  from {
+    opacity: 0;
+  }
+}
+.cmp-board-detail {
+  align-items: stretch !important;
+  width: min(360px, 100%);
+}
+.cmp-board-detail > .cmp-board-buy,
+.cmp-board-detail > .cmp-board-why,
+.cmp-board-detail > .cmp-tap-close {
+  align-self: center;
+}
+.cmp-board-detail > .cmp-tap-close {
+  color: rgba(255, 253, 246, 0.75);
 }

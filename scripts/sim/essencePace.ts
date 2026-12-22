@@ -37,7 +37,7 @@ import {
   type FloorEncounter,
 } from '../../src/run/campaign';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
-import { MOVE_PRICE, boardFor, knownMoveIds, treeFor } from '../../src/run/moveBoard';
+import { MOVE_PRICE, SPHERE_PRICE, boardFor, knownMoveIds, treeFor } from '../../src/run/moveBoard';
 import type { RosterEntry } from '../../src/run/state';
 import { levelOf } from '../../src/run/growth';
 import { simulateFight } from './fight';
@@ -51,7 +51,12 @@ function formTargets(entry: RosterEntry): number[] {
   const tree = treeFor(entry.heroId);
   const pool = boardFor(entry.heroId);
   const known = new Set(knownMoveIds(entry));
-  const price = (ids: readonly string[]) => ids.filter((id) => !known.has(id)).reduce((sum, id) => sum + MOVE_PRICE[pool.find((m) => m.moveId === id)?.tier ?? 'mid'], 0);
+  const bought = new Set(entry.treeSpheres ?? []);
+  const sphereCost = (id: string) => {
+    const n = tree.nodes.find((x) => x.id === `s:${id}`);
+    return n && n.kind === 'sphere' && !bought.has(n.id) ? SPHERE_PRICE[n.tier] : 0;
+  };
+  const price = (ids: readonly string[]) => ids.reduce((sum, id) => sum + (known.has(id) ? 0 : MOVE_PRICE[pool.find((m) => m.moveId === id)?.tier ?? 'mid']) + sphereCost(id), 0);
   const trunk = tree.nodes.flatMap((n) => (n.kind === 'move' && n.zone === 'trunk' ? [n.moveId] : []));
   const [a, b] = [price(tree.roads[0]), price(tree.roads[1])].sort((x, y) => x - y);
   const first = price(trunk) + a;

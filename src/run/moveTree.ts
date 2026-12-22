@@ -8,14 +8,15 @@ import type { MoveTreeRow } from '../data/moveTrees';
 import type { BoardMove, BoardTier } from './moveBoard';
 import { fightingShares, gradesFor, FIGHTING_STATS } from './growth';
 
-/** Points a stat sphere grants, walked into on the way to a move. */
+/** Points a stat sphere grants, bought on the way to a move. */
 export const SPHERE_POINTS = 2;
 
 export type TreeZone = 'trunk' | 'spur' | 'road0' | 'road1' | 'meet' | 'crown0' | 'crown1';
 
 export type TreeNode =
   | { id: 'root'; kind: 'root'; parents: readonly string[] }
-  | { id: string; kind: 'move'; moveId: string; tier: BoardTier; signature: boolean; zone: TreeZone; parents: readonly string[]; sphere: StatKey | null }
+  | { id: string; kind: 'move'; moveId: string; tier: BoardTier; signature: boolean; zone: TreeZone; parents: readonly string[] }
+  | { id: string; kind: 'sphere'; stat: StatKey; tier: BoardTier; zone: TreeZone; parents: readonly string[] }
   | { id: string; kind: 'form'; formIndex: 0 | 1; formId: string; parents: readonly string[] }
   | { id: 'cap'; kind: 'cap'; parents: readonly string[] };
 
@@ -28,6 +29,15 @@ export interface MoveTree {
 }
 
 export const moveNodeId = (moveId: string) => `m:${moveId}`;
+/** The sphere on the way into a move. */
+export const sphereNodeId = (moveId: string) => `s:${moveId}`;
+
+/** What a hero has of its tree: the moves known, the spheres bought, the forms taken. */
+export interface TreeProgress {
+  known: ReadonlySet<string>;
+  spheres: ReadonlySet<string>;
+  forms: readonly string[];
+}
 export const formNodeId = (i: 0 | 1) => `form${i}`;
 
 const OFFENSE: Record<'physical' | 'magical', StatKey> = { physical: 'attack', magical: 'intelligence' };
@@ -104,7 +114,11 @@ export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], form
     let parents = from;
     ids.forEach((moveId, i) => {
       const id = moveNodeId(moveId);
-      nodes.push({ id, kind: 'move', moveId, tier: tierOf(moveId), signature: moveId === hero.signatureMoveId, zone, parents, sphere: stats ? stats[i % stats.length] : null });
+      if (stats) {
+        nodes.push({ id: sphereNodeId(moveId), kind: 'sphere', stat: stats[i % stats.length], tier: tierOf(moveId), zone, parents });
+        parents = [sphereNodeId(moveId)];
+      }
+      nodes.push({ id, kind: 'move', moveId, tier: tierOf(moveId), signature: moveId === hero.signatureMoveId, zone, parents });
       parents = [id];
     });
     return [...parents];
@@ -126,16 +140,39 @@ export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], form
   return { nodes, roads: [row.roads[0], row.roads[1]], moveIds };
 }
 
-/** The stat spheres walked into by the moves known. */
-export function sphereGrants(tree: MoveTree, known: ReadonlySet<string>): Partial<Record<StatKey, number>> {
+/** The stats the bought spheres grant. */
+export function sphereGrants(tree: MoveTree, spheres: ReadonlySet<string>): Partial<Record<StatKey, number>> {
   const out: Partial<Record<StatKey, number>> = {};
   for (const n of tree.nodes) {
-    if (n.kind === 'move' && n.sphere && known.has(n.moveId)) out[n.sphere] = (out[n.sphere] ?? 0) + SPHERE_POINTS;
+    if (n.kind === 'sphere' && spheres.has(n.id)) out[n.stat] = (out[n.stat] ?? 0) + SPHERE_POINTS;
   }
   return out;
 }
 
-/** Every move on the tree known: the crown closed and the innate mastered. */
-export function treeComplete(tree: MoveTree, known: ReadonlySet<string>): boolean {
-  return tree.moveIds.every((id) => known.has(id));
+/** Every move known and every sphere bought: the crown closed and the innate mastered. */
+export function treeComplete(tree: MoveTree, got: TreeProgress): boolean {
+  return tree.nodes.every((n) => (n.kind === 'move' ? got.known.has(n.moveId) : n.kind === 'sphere' ? got.spheres.has(n.id) : true));
+}
+
+/** A node reached: the root always, a move known, a sphere bought, a form taken, the cap with the tree whole. */
+export function nodeLit(tree: MoveTree, node: TreeNode, got: TreeProgress): boolean {
+  if (node.kind === 'root') return true;
+  if (node.kind === 'move') return got.known.has(node.moveId);
+  if (node.kind === 'sphere') return got.spheres.has(node.id);
+  if (node.kind === 'form') return got.forms.includes(node.formId);
+  return treeComplete(tree, got);
+}
+
+/** A node with a lit node below it: the way to it is open. */
+export function nodeReachable(tree: MoveTree, node: TreeNode, got: TreeProgress): boolean {
+  return node.parents.some((p) => {
+    const parent = tree.nodes.find((n) => n.id === p);
+    return !!parent && nodeLit(tree, parent, got);
+  });
+}
+
+/** Moves and spheres left on a road before its form opens. */
+export function roadNodesLeft(tree: MoveTree, road: 0 | 1, got: TreeProgress): number {
+  const zone = road === 0 ? 'road0' : 'road1';
+  return tree.nodes.filter((n) => (n.kind === 'move' || n.kind === 'sphere') && n.zone === zone && !nodeLit(tree, n, got)).length;
 }

@@ -67,11 +67,14 @@ test('forms: a form opens when its road is walked, either first, the other road 
   const crag = state.roster[0].rosterId;
   const [first, second] = forms.crag;
   const roads = treeFor('crag').roads;
-  const walk = (s: CampaignState, ids: readonly string[]) => ({ ...s, roster: s.roster.map((e, i) => (i === 0 ? learnMoves(e, ids) : e)) });
+  const walk = (s: CampaignState, ids: readonly string[]) => ({
+    ...s,
+    roster: s.roster.map((e, i) => (i === 0 ? learnMoves({ ...e, treeSpheres: [...(e.treeSpheres ?? []), ...ids.map((m) => `s:${m}`)] }, ids) : e)),
+  });
   assert.deepStrictEqual(formStatus(state, state.roster[0], first.id).kind, 'locked');
   assert.strictEqual(canEvolve(state, state.roster[0]), false);
   const short = walk(state, roads[0].slice(0, -1));
-  assert.deepStrictEqual(formStatus(short, short.roster[0], first.id), { kind: 'locked', moves: 1 });
+  assert.deepStrictEqual(formStatus(short, short.roster[0], first.id), { kind: 'locked', moves: 2 });
   assert.strictEqual(unlockForm(short, crag, first.id).roster[0].formId, undefined, 'refused a move short');
   state = walk(state, roads[1]);
   assert.deepStrictEqual(formStatus(state, state.roster[0], second.id), { kind: 'ready' }, 'either road may come first');

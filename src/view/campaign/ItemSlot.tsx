@@ -17,6 +17,7 @@ import { ActiveItemFace } from '../shared/ActiveItemFace';
 import { LocketFace } from '../shared/ItemTriggerBadge';
 import { ItemStickerRing } from '../shared/ItemRecipe';
 import { getTypeColor } from '../combat/typeColors';
+import { closeOnTap, TapToClose } from './TapToClose';
 
 const elementOf = (item: EquipmentDefinition): string => item.requiresType ?? 'Basic';
 const bandOf = (item: EquipmentDefinition) => ({ '--item-band': getTypeColor(item.requiresType ?? 'Light') }) as CSSProperties;
@@ -99,10 +100,10 @@ function ItemPicker({ state, rosterId, onChange, onClose }: { state: CampaignSta
       className="log-overlay cmp-item-picker-veil"
       onClick={(e) => {
         e.stopPropagation();
-        close();
+        closeOnTap(close)(e);
       }}
     >
-      <div className="cmp-item-picker" onClick={(e) => e.stopPropagation()}>
+      <div className="cmp-item-picker">
         <div className="cmp-item-who">
           <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-item-who-face" />
           <h3 className="cmp-item-who-title">{name}'s item</h3>
@@ -111,7 +112,7 @@ function ItemPicker({ state, rosterId, onChange, onClose }: { state: CampaignSta
           </button>
         </div>
         {elements.length > 1 && (
-          <div className="cmp-item-chips">
+          <div className="cmp-item-chips" data-keep-open>
             <button className={`cmp-item-chip is-all${shown === 'all' ? ' is-on' : ''}`} onClick={() => setFilter('all')}>
               All
             </button>
@@ -123,7 +124,7 @@ function ItemPicker({ state, rosterId, onChange, onClose }: { state: CampaignSta
           </div>
         )}
         {pool.length > 0 && (
-          <div className="cmp-item-grid">
+          <div className="cmp-item-grid" data-keep-open>
             {pool
               .filter(({ item }) => shown === 'all' || elementOf(item) === shown)
               .map(({ item, holder }) => (
@@ -157,9 +158,7 @@ function ItemPicker({ state, rosterId, onChange, onClose }: { state: CampaignSta
         ) : (
           pool.length === 0 && <p className="cmp-line">No items yet.</p>
         )}
-        <button className="cmp-quiet-button" onClick={close}>
-          Back
-        </button>
+        <TapToClose />
       </div>
     </div>
   );

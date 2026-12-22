@@ -11,7 +11,7 @@ import { rosterHeroes, campaignProgression } from '../data/content';
 import { moves as allMoves } from '../data/moves';
 import { forms } from '../data/forms';
 import { moveTrees } from '../data/moveTrees';
-import { buildTree, derivedRow, sphereGrants, treeComplete, type MoveTree, type TreeNode } from './moveTree';
+import { buildTree, derivedRow, nodeReachable, roadNodesLeft, sphereGrants, treeComplete, type MoveTree, type TreeProgress } from './moveTree';
 
 export type BoardTier = 'early' | 'mid' | 'late';
 
@@ -19,6 +19,8 @@ export type BoardTier = 'early' | 'mid' | 'late';
 export const BOARD_SLOTS: Record<BoardTier, number> = { early: 8, mid: 8, late: 4 };
 /** Essence a move costs, by tier: first-pass, flagged (a full pool is about 1,700). */
 export const MOVE_PRICE: Record<BoardTier, number> = { early: 30, mid: 80, late: 200 };
+/** A stat sphere, a third of the move above it. */
+export const SPHERE_PRICE: Record<BoardTier, number> = { early: 10, mid: 25, late: 60 };
 
 export interface BoardMove {
   moveId: string;
@@ -79,33 +81,21 @@ export function treeFor(heroId: string): MoveTree {
   return tree;
 }
 
-/** Moves left on a road before its form opens. */
+/** What the hero has of its tree. */
+export function progressOf(entry: RosterEntry, formsTaken: readonly string[] = []): TreeProgress {
+  return { known: new Set(knownMoveIds(entry)), spheres: new Set(entry.treeSpheres ?? []), forms: formsTaken };
+}
+
+/** Moves and spheres left on a road before its form opens. */
 export function roadLeft(entry: RosterEntry, road: 0 | 1): number {
-  const known = new Set(knownMoveIds(entry));
-  return treeFor(entry.heroId).roads[road].filter((id) => !known.has(id)).length;
+  return roadNodesLeft(treeFor(entry.heroId), road, progressOf(entry));
 }
 
-/** A node reached: the root always, a move known, a form taken, the cap with every move known. */
-export function nodeLit(node: TreeNode, known: ReadonlySet<string>, formsTaken: readonly string[], tree: MoveTree): boolean {
-  if (node.kind === 'root') return true;
-  if (node.kind === 'move') return known.has(node.moveId);
-  if (node.kind === 'form') return formsTaken.includes(node.formId);
-  return treeComplete(tree, known);
-}
-
-/** A node with a lit node below it: the way to it is open. */
-export function nodeReachable(tree: MoveTree, node: TreeNode, known: ReadonlySet<string>, formsTaken: readonly string[]): boolean {
-  return node.parents.some((p) => {
-    const parent = tree.nodes.find((n) => n.id === p);
-    return !!parent && nodeLit(parent, known, formsTaken, tree);
-  });
-}
-
-/** The sphere grants and the mastered innate, read off the moves known. */
+/** The sphere grants and the mastered innate, read off what the hero has bought. */
 export function withTree(entry: RosterEntry): RosterEntry {
   const tree = treeFor(entry.heroId);
-  const known = new Set(knownMoveIds(entry));
-  return { ...entry, treeStatGrants: sphereGrants(tree, known), innateMastered: treeComplete(tree, known) };
+  const got = progressOf(entry);
+  return { ...entry, treeStatGrants: sphereGrants(tree, got.spheres), innateMastered: treeComplete(tree, got) };
 }
 
 /** The element a hero's moves are bought with: its own. */
@@ -121,7 +111,7 @@ export function buyRefusal(state: CampaignState, entry: RosterEntry, moveId: str
   if (knownMoveIds(entry).includes(moveId)) return 'known';
   const tree = treeFor(entry.heroId);
   const node = tree.nodes.find((n) => n.kind === 'move' && n.moveId === moveId);
-  if (!node || !nodeReachable(tree, node, new Set(knownMoveIds(entry)), state.forms[entry.rosterId] ?? [])) return 'locked';
+  if (!node || !nodeReachable(tree, node, progressOf(entry, state.forms[entry.rosterId] ?? []))) return 'locked';
   if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < MOVE_PRICE[move.tier]) return 'short';
   return null;
 }
@@ -153,10 +143,35 @@ export function buyMove(state: CampaignState, rosterId: string, moveId: string):
   };
 }
 
-/** A hero with a move it can buy now. */
+export function sphereRefusal(state: CampaignState, entry: RosterEntry, sphereId: string): BuyRefusal | null {
+  const tree = treeFor(entry.heroId);
+  const node = tree.nodes.find((n) => n.id === sphereId);
+  if (!node || node.kind !== 'sphere') return 'notInPool';
+  if ((entry.treeSpheres ?? []).includes(sphereId)) return 'known';
+  if (!nodeReachable(tree, node, progressOf(entry, state.forms[entry.rosterId] ?? []))) return 'locked';
+  if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < SPHERE_PRICE[node.tier]) return 'short';
+  return null;
+}
+
+/** Buys one stat sphere for the hero, paid in its own element; the state unchanged when it can't be. */
+export function buySphere(state: CampaignState, rosterId: string, sphereId: string): CampaignState {
+  const entry = state.roster.find((e) => e.rosterId === rosterId);
+  if (!entry || sphereRefusal(state, entry, sphereId)) return state;
+  const node = treeFor(entry.heroId).nodes.find((n) => n.id === sphereId)!;
+  const type = essenceTypeOf(rosterHeroes[entry.heroId]);
+  const price = node.kind === 'sphere' ? SPHERE_PRICE[node.tier] : 0;
+  return {
+    ...state,
+    essence: { ...state.essence, [type]: state.essence[type] - price },
+    roster: state.roster.map((e) => (e === entry ? withTree({ ...e, treeSpheres: [...(e.treeSpheres ?? []), sphereId] }) : e)),
+  };
+}
+
+/** A hero with a move or a sphere it can buy now. */
 export function canBuyAny(state: CampaignState, entry: RosterEntry): boolean {
   const pool = boardFor(entry.heroId);
-  return pool.some((m) => buyRefusal(state, entry, m.moveId, pool) === null);
+  if (pool.some((m) => buyRefusal(state, entry, m.moveId, pool) === null)) return true;
+  return treeFor(entry.heroId).nodes.some((n) => n.kind === 'sphere' && sphereRefusal(state, entry, n.id) === null);
 }
 
 /** The pool moves a hero joining at `level` arrives knowing: what its learnset had reached, trained on the way. */
