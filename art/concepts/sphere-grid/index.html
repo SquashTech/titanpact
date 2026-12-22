@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Move board vs sphere grid</title>
+<style>
+  :root { --ink: #233041; --cream: #fffdf6; --gold: #ffc93c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px; background: #9fdcf0; font-family: Fredoka, 'Trebuchet MS', system-ui, sans-serif; color: var(--ink); }
+  h1 { margin: 0 0 14px; font-size: 24px; }
+  .row { display: flex; gap: 24px; align-items: flex-start; }
+  .opt { width: 360px; }
+  .opt h3 { margin: 0 0 4px; font-size: 18px; }
+  .opt p { margin: 0 0 10px; font-size: 13px; line-height: 1.35; min-height: 88px; }
+  .phone { position: relative; width: 360px; height: 900px; border: 4px solid var(--ink); border-radius: 30px; overflow: hidden; box-shadow: 0 5px 0 var(--ink); }
+  img { image-rendering: pixelated; }
+  .outline { color: var(--cream); text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); }
+  .top { position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: center; gap: 8px; padding: 0 14px; z-index: 5; }
+  .top .nm { font-size: 20px; font-weight: 900; }
+  .top .ess { margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 3px 10px; border: 3px solid var(--ink); border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 900; }
+  .top .ess i { width: 14px; height: 14px; border-radius: 50%; background: #9aa3ad; border: 2px solid var(--ink); }
+
+  /* A: today's board, cards under a stage. */
+  .a { background: #f6ecd6; }
+  .a .stage { position: absolute; left: 0; right: 0; top: 0; height: 190px; background: linear-gradient(#c9d3de, #9aa3ad); border-bottom: 4px solid var(--ink); }
+  .a .stage img.h { position: absolute; left: 50%; top: 52px; width: 120px; transform: translateX(-50%); }
+  .a .stage img.f { position: absolute; top: 80px; width: 72px; opacity: .45; filter: grayscale(1); }
+  .a .shelf { position: absolute; left: 10px; right: 10px; }
+  .a .shelf h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; opacity: .6; }
+  .a .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .card { height: 70px; border: 3px solid var(--ink); border-radius: 10px; background: #e8e3d6; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3px; font-size: 9.5px; font-weight: 900; text-align: center; line-height: 1.05; position: relative; }
+  .card .art { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 6px 6px 0 0; background: var(--c); display: grid; place-items: center; color: #fff; font-size: 18px; }
+  .card.dim { opacity: .45; }
+  .card.sig { box-shadow: 0 0 0 2px var(--gold); }
+  .card .price { position: absolute; top: -7px; right: -5px; padding: 0 4px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); font-size: 9px; }
+
+  /* B: the sphere grid. */
+  .b { background: radial-gradient(circle at 50% 50%, #2c3e66, #141c33 80%); }
+  .b .top, .c .top { color: var(--cream); }
+  svg { position: absolute; left: 0; top: 0; }
+  .lbl { font-size: 9px; font-weight: 900; fill: var(--cream); paint-order: stroke; stroke: var(--ink); stroke-width: 3px; text-anchor: middle; }
+  .legend { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); font-size: 10.5px; font-weight: 900; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+
+  /* C: the road. */
+  .c { background: linear-gradient(#3b5f45, #6f9c63 40%, #9cc178); }
+</style>
+</head>
+<body>
+<h1>Valor's moves: today's board against two grids</h1>
+<div class="row" id="row"></div>
+<script>
+const H = '../../heroes/starters/valor.png';
+const PAL = '../../evolutions/valor-paladin.png';
+const FORGE = '../../evolutions/valor-forgeheart.png';
+const COL = { Steel: '#8e98a4', Nature: '#6bbf59', Water: '#4a90d9', Light: '#e8c23a', Fire: '#e2683c' };
+const MOVES = [
+  ['early', 'Iron Fist', 'Steel', 'd'], ['early', 'Sharpen', 'Steel', 'b'], ['early', 'Provoke', 'Nature', 'b'], ['early', 'Opening Strike', 'Steel', 'd'],
+  ['early', 'Heavy Blow', 'Steel', 'd'], ['early', 'Undertow', 'Water', 'd'], ['early', 'Rock Toss', 'Nature', 'd'], ['early', 'Pin Down', 'Steel', 'b'],
+  ['mid', 'Momentum Swing', 'Steel', 'd'], ['mid', 'Serrated Slice', 'Steel', 'd'], ['mid', 'Reinforce', 'Steel', 'b'], ['mid', 'Metallic Blade', 'Steel', 'd'],
+  ['mid', 'Rend Armor', 'Steel', 'd'], ['mid', 'Bastion', 'Nature', 'b'], ['mid', 'Shield Bash', 'Steel', 'd'],
+  ['late', 'Swinging Chain', 'Steel', 'd'], ['late', 'Juggernaut', 'Steel', 'b'], ['late', 'Onslaught', 'Steel', 'd'], ['late', 'Deity Blade', 'Light', 'd'],
+];
+const SIG = ['mid', 'Oathstrike', 'Steel', 'd'];
+const KNOWN = new Set(['Iron Fist', 'Sharpen', 'Provoke', 'Opening Strike', 'Heavy Blow']);
+const PRICE = { early: 30, mid: 80, late: 200 };
+const glyph = (k) => (k === 'd' ? '⚔' : '⛨');
+const STATS = [['ATK', '#e0574f'], ['DEF', '#8e98a4'], ['WIS', '#4cc3c9'], ['SPD', '#e8c23a'], ['INT', '#b468d6']];
+const topBar = (dark) => `<div class="top"><img src="${H}" style="width:40px"><span class="nm${dark ? ' outline' : ''}">Valor</span><span class="ess"><i></i>140</span></div>`;
+
+// A: today.
+function boardA() {
+  const shelf = (tier, y, label, list) => `<div class="shelf" style="top:${y}px"><h4>${label}</h4><div class="cards">${list.map((m) => `<div class="card${KNOWN.has(m[1]) ? '' : ' dim'}${m === SIG ? ' sig' : ''}" style="--c:${COL[m[2]]}"><span class="art">${glyph(m[3])}</span>${m[1]}${KNOWN.has(m[1]) ? '' : `<span class="price">${PRICE[tier]}</span>`}</div>`).join('')}</div></div>`;
+  const mid = MOVES.filter((m) => m[0] === 'mid').concat([SIG]);
+  return `<div class="phone a"><div class="stage"><img class="f" src="${PAL}" style="left:20px"><img class="h" src="${H}"><img class="f" src="${FORGE}" style="right:20px"></div>${topBar(false)}
+    ${shelf('early', 206, 'EARLY', MOVES.filter((m) => m[0] === 'early'))}
+    ${shelf('mid', 384, 'MID · OPENS AT 6 KNOWN', mid)}
+    ${shelf('late', 562, 'LATE · OPENS AT 14 KNOWN', MOVES.filter((m) => m[0] === 'late'))}</div>`;
+}
+
+// B: FFX-style grid. Three rings joined by two gates, stat spheres on every edge, the signature on its own spur.
+function gridB() {
+  const nodes = [], edges = [];
+  const add = (n) => (nodes.push(n), nodes.length - 1);
+  const start = add({ x: 180, y: 820, kind: 'start' });
+  const ring = (cx, cy, rx, ry, list, phase) => {
+    const ids = list.map((m, i) => {
+      const a = phase + (Math.PI * 2 * i) / list.length;
+      return add({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a), kind: 'move', m });
+    });
+    ids.forEach((id, i) => {
+      const nx = ids[(i + 1) % ids.length];
+      const a = nodes[id], b = nodes[nx];
+      const s = add({ x: (a.x + b.x) / 2 + (a.x + b.x - 2 * cx) * 0.08, y: (a.y + b.y) / 2 + (a.y + b.y - 2 * cy) * 0.08, kind: 'stat', st: STATS[(i + list.length) % STATS.length] });
+      edges.push([id, s], [s, nx]);
+    });
+    return ids;
+  };
+  const early = ring(180, 690, 128, 82, MOVES.filter((m) => m[0] === 'early'), Math.PI / 2);
+  edges.push([start, early[0]]);
+  const g1 = add({ x: 180, y: 548, kind: 'gate', img: PAL, label: 'Paladin · 6 known', open: false });
+  edges.push([early[4], g1]);
+  const mid = ring(180, 420, 128, 82, MOVES.filter((m) => m[0] === 'mid').concat([MOVES[0]]).slice(0, 7).concat([]), Math.PI / 2);
+  edges.push([g1, mid[0]]);
+  const sig = add({ x: 330, y: 330, kind: 'sig', m: SIG });
+  edges.push([mid[5], sig]);
+  const g2 = add({ x: 180, y: 290, kind: 'gate', img: FORGE, label: 'Forgeheart · 14 known', open: false });
+  edges.push([mid[3] , g2]);
+  const late = MOVES.filter((m) => m[0] === 'late');
+  const lp = [[110, 210], [250, 210], [110, 130], [250, 130]];
+  const lids = late.map((m, i) => add({ x: lp[i][0], y: lp[i][1], kind: 'move', m }));
+  const ls = [[g2, lids[0]], [g2, lids[1]], [lids[0], lids[2]], [lids[1], lids[3]]];
+  for (const [a, b] of ls) { const s = add({ x: (nodes[a].x + nodes[b].x) / 2, y: (nodes[a].y + nodes[b].y) / 2, kind: 'stat', st: STATS[(a + b) % 5] }); edges.push([a, s], [s, b]); }
+  const cap = add({ x: 180, y: 86, kind: 'cap' });
+  edges.push([lids[2], cap], [lids[3], cap]);
+
+  // Lit: the start, the known moves and the stat spheres walked between them.
+  const lit = new Set([start]);
+  nodes.forEach((n, i) => { if (n.kind === 'move' && KNOWN.has(n.m[1])) lit.add(i); });
+  edges.forEach(([a, b]) => { if (nodes[a].kind === 'stat' && edges.some(([c, d]) => d === a && lit.has(c)) && edges.some(([c, d]) => c === a && lit.has(d))) lit.add(a); });
+  const pathLit = (a, b) => lit.has(a) && lit.has(b);
+
+  let s = `<svg width="360" height="900" viewBox="0 0 360 900">`;
+  for (const [a, b] of edges) s += `<line x1="${nodes[a].x}" y1="${nodes[a].y}" x2="${nodes[b].x}" y2="${nodes[b].y}" stroke="${pathLit(a, b) ? '#ffd24a' : 'rgba(255,255,255,.22)'}" stroke-width="${pathLit(a, b) ? 4 : 3}"/>`;
+  nodes.forEach((n, i) => {
+    const on = lit.has(i);
+    if (n.kind === 'stat') s += `<circle cx="${n.x}" cy="${n.y}" r="7" fill="${on ? n.st[1] : '#3a4a6b'}" stroke="${on ? '#fff3b0' : n.st[1]}" stroke-width="2"/>`;
+    if (n.kind === 'move') {
+      const next = !on && edges.some(([a, b]) => (a === i && lit.has(b)) || (b === i && lit.has(a)));
+      s += `<circle cx="${n.x}" cy="${n.y}" r="17" fill="${on ? COL[n.m[2]] : '#243352'}" stroke="${on ? '#fff' : next ? '#ffd24a' : COL[n.m[2]]}" stroke-width="${next ? 3.5 : 3}"/>`;
+      s += `<text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="15" fill="${on ? '#fff' : COL[n.m[2]]}">${glyph(n.m[3])}</text>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y + 30}">${n.m[1]}</text>`;
+      if (!on) s += `<text class="lbl" x="${n.x}" y="${n.y - 21}" style="fill:#ffd24a">${PRICE[n.m[0]]}</text>`;
+    }
+    if (n.kind === 'sig') {
+      s += `<polygon points="${star(n.x, n.y, 26, 12)}" fill="#3a3010" stroke="#ffd24a" stroke-width="3"/>`;
+      s += `<text class="lbl" x="${n.x - 8}" y="${n.y + 40}" style="fill:#ffd24a">Oathstrike ★</text>`;
+    }
+    if (n.kind === 'gate') {
+      s += `<rect x="${n.x - 34}" y="${n.y - 30}" width="68" height="60" rx="14" fill="#1a2440" stroke="#ffd24a" stroke-width="3" stroke-dasharray="6 4"/>`;
+      s += `<image href="${n.img}" x="${n.x - 26}" y="${n.y - 30}" width="52" height="52" style="image-rendering:pixelated;opacity:.55"/>`;
+      s += `<text x="${n.x}" y="${n.y + 18}" text-anchor="middle" font-size="16">🔒</text>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y + 44}" style="fill:#ffd24a">${n.label}</text>`;
+    }
+    if (n.kind === 'start') {
+      s += `<circle cx="${n.x}" cy="${n.y}" r="26" fill="#f6ecd6" stroke="#ffd24a" stroke-width="4"/>`;
+      s += `<image href="${H}" x="${n.x - 24}" y="${n.y - 26}" width="48" height="48" style="image-rendering:pixelated"/>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y + 42}">Rallying Standard</text>`;
+    }
+    if (n.kind === 'cap') {
+      s += `<circle cx="${n.x}" cy="${n.y}" r="24" fill="#3a2a5a" stroke="#c49bff" stroke-width="4"/>`;
+      s += `<text x="${n.x}" y="${n.y + 7}" text-anchor="middle" font-size="20" fill="#c49bff">✦</text>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y - 32}" style="fill:#e3d0ff">Rallying Standard+</text>`;
+    }
+  });
+  s += `</svg>`;
+  return `<div class="phone b">${s}${topBar(true)}<div class="legend"><span><i style="background:#8e98a4"></i>move</span><span><i style="background:#e0574f;width:9px;height:9px"></i>+1 stat</span><span>🔒 form</span><span style="color:#b8860b">★ signature</span><span style="color:#7a4fc0">✦ mastered innate</span></div></div>`;
+}
+function star(cx, cy, R, r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (Math.PI * i) / 5; const d = i % 2 ? r : R; p.push(`${(cx + d * Math.cos(a)).toFixed(1)},${(cy + d * Math.sin(a)).toFixed(1)}`); } return p.join(' '); }
+
+// C: one road up, moves on stops beside it, branches for the off-element picks.
+function roadC() {
+  const stops = [];
+  const seq = [
+    ['start'], ['stat', 0], ['move', 'Iron Fist'], ['stat', 1], ['move', 'Sharpen'], ['move', 'Opening Strike', 'Provoke'], ['stat', 3], ['move', 'Heavy Blow'],
+    ['stat', 0], ['move', 'Undertow', 'Rock Toss'], ['move', 'Pin Down'], ['gate', PAL, 'Paladin'],
+    ['stat', 2], ['move', 'Momentum Swing', 'Bastion'], ['stat', 1], ['move', 'Serrated Slice'], ['move', 'Reinforce', 'Metallic Blade'], ['sig'], ['stat', 0], ['move', 'Rend Armor', 'Shield Bash'],
+    ['gate', FORGE, 'Forgeheart'], ['move', 'Swinging Chain', 'Juggernaut'], ['stat', 3], ['move', 'Onslaught', 'Deity Blade'], ['cap'],
+  ];
+  const step = 780 / (seq.length - 1);
+  const xAt = (i) => 180 + Math.sin(i * 0.75) * 70;
+  let path = '', s = '';
+  seq.forEach((e, i) => { const x = xAt(i), y = 860 - i * step; path += `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)} `; stops.push({ e, x, y }); });
+  s += `<path d="${path}" fill="none" stroke="#e8d7a8" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<path d="${path}" fill="none" stroke="#c9b27a" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+  const known = (n) => KNOWN.has(n);
+  const here = stops.findIndex((p) => p.e[0] === 'move' && !known(p.e[1]));
+  const byName = Object.fromEntries(MOVES.map((m) => [m[1], m]));
+  stops.forEach(({ e, x, y }, i) => {
+    const past = i < here;
+    if (e[0] === 'stat') s += `<circle cx="${x}" cy="${y}" r="6" fill="${past ? STATS[e[1]][1] : '#fffaf0'}" stroke="var(--ink)" stroke-width="2"/>`;
+    if (e[0] === 'move') {
+      const pills = e.slice(1);
+      pills.forEach((name, k) => {
+        const m = byName[name], side = pills.length === 1 ? (x < 180 ? 1 : -1) : k ? 1 : -1;
+        const bx = x + side * 62 - 46, on = known(name);
+        s += `<line x1="${x}" y1="${y}" x2="${bx + 46}" y2="${y}" stroke="#e8d7a8" stroke-width="5"/>`;
+        s += `<rect x="${bx}" y="${y - 13}" width="92" height="26" rx="9" fill="${on ? COL[m[2]] : '#fffaf0'}" stroke="var(--ink)" stroke-width="2.5" opacity="${on || i <= here ? 1 : .6}"/>`;
+        s += `<text x="${bx + 46}" y="${y + 4}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${on ? '#fff' : 'var(--ink)'}">${glyph(m[3])} ${name}</text>`;
+        if (!on) s += `<text x="${bx + 88}" y="${y - 10}" text-anchor="end" font-size="9" font-weight="900" fill="#b8860b">${PRICE[m[0]]}</text>`;
+      });
+      s += `<circle cx="${x}" cy="${y}" r="9" fill="${pills.some(known) ? '#ffd24a' : '#fffaf0'}" stroke="var(--ink)" stroke-width="2.5"/>`;
+    }
+    if (e[0] === 'gate') {
+      s += `<rect x="${x - 40}" y="${y - 22}" width="80" height="44" rx="10" fill="#5a4636" stroke="var(--ink)" stroke-width="3"/>`;
+      s += `<image href="${e[1]}" x="${x - 22}" y="${y - 30}" width="44" height="44" style="image-rendering:pixelated;opacity:.6"/>`;
+      s += `<text class="lbl" x="${x}" y="${y + 18}" style="fill:#ffe9a8">🔒 ${e[2]}</text>`;
+    }
+    if (e[0] === 'sig') {
+      s += `<polygon points="${star(x, y, 20, 9)}" fill="#ffd24a" stroke="var(--ink)" stroke-width="2.5"/>`;
+      s += `<text class="lbl" x="${x + (x < 180 ? 66 : -66)}" y="${y + 4}" style="fill:#ffe9a8">★ Oathstrike</text>`;
+    }
+    if (e[0] === 'start') { s += `<circle cx="${x}" cy="${y}" r="12" fill="#ffd24a" stroke="var(--ink)" stroke-width="3"/>`; }
+    if (e[0] === 'cap') {
+      s += `<circle cx="${x}" cy="${y}" r="18" fill="#c49bff" stroke="var(--ink)" stroke-width="3"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16" fill="#fff">✦</text>`;
+      s += `<text class="lbl" x="${x}" y="${y + 32}">Rallying Standard+</text>`;
+    }
+    if (i === here) s += `<image href="${H}" x="${x - 30}" y="${y - 58}" width="44" height="44" style="image-rendering:pixelated"/>`;
+  });
+  return `<div class="phone c"><svg width="360" height="900">${s}</svg>${topBar(true)}</div>`;
+}
+
+const OPTS = [
+  ['A · Today’s board', 'Every move on a shelf by tier, priced, bought in any order once its tier is open. The forms stand on the stage and open at 6 and 14 known. Fast to scan and to buy; nothing between one move and the next.', boardA],
+  ['B · The sphere grid', 'FFX’s grid on three rings: Early, then a locked gate that is the first form, Mid, the second form’s gate, then Late and the mastered innate at the top. A +1 stat sphere sits between every two moves; you buy along lit paths only, so each sphere is a step toward a named move. The signature hangs off the Mid ring on its own spur. Sizing: 23 stat spheres at +2 each is +46 over the whole grid, under five levels’ worth (a level pays 10), so the grid never outweighs the level gap.', gridB],
+  ['C · The road', 'The same grid straightened into one road up a portrait screen, like a world map. Most stops offer a fork of two moves (take either, come back for the other), stat steps in between, the two forms as gates, the signature as its own stop, the mastered innate at the summit.', roadC],
+];
+document.getElementById('row').innerHTML = OPTS.map(([h, p, f]) => `<div class="opt"><h3>${h}</h3><p>${p}</p>${f()}</div>`).join('');
+</script>
+</body>
+</html>

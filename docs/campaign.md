@@ -1106,6 +1106,24 @@ is committed.
 >   finished board is not built yet. `scripts/sim/essencePace.ts` now prices each form as the cheapest
 >   buys to its count.
 > Everything below about steps, caps, the pour and the eraser is superseded by this.
+>
+> **Decided (2026-12-22, per user direction): the board becomes a TREE** (mock `art/concepts/sphere-grid/branching.html`;
+> FFX's sphere grid as the reference, fixed nodes rather than a blank canvas). Not built; the shelves stand until it is.
+> - **The fork is the first form.** From a short trunk the tree splits into two roads, one a form each, each
+>   road holding the moves that play toward that form (Valor: a guardian road to Paladin, a striker road to
+>   Forgeheart). Walking a road to its end opens its form. A starting kit may hold a move on each road.
+> - **A first choice, not a final one:** the other road stays open, and its end is the second form. The
+>   endgame still owns the whole pool.
+> - **The roads meet at the signature**, which either form opens. The Late moves sit above it on two short
+>   branches that close at the **mastered innate**, the top of the tree.
+> - **Off-element moves** hang off the trunk as spurs, on the way to nothing.
+> - **Stat spheres** sit between moves, each a small fixed grant leaning toward its road's style (first
+>   pass +2, about a level's worth over a road). They are steps toward a named move, never a choice on
+>   their own, and the whole tree stays well under the level gap.
+> - **The screen scrolls**, bottom to top, so the nodes can breathe; the mocks are too dense to ship as one
+>   screen. Tier prices carry over; the 6 and 14 counts give way to the road ends.
+> - **Each hero's tree is authored as data**: which moves sit on which road. Heroes whose two forms differ
+>   mostly by element split their pool by element instead of by role.
 
 **Decided (2026-12-17, per user direction): heroes grow on ESSENCE, one currency per element** (none
 for Ink). It reverses the roguelike's ban on stat investment (§11): there a stat point vanished when

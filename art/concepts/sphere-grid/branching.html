@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Valor's tree: two roads to a form</title>
+<style>
+  :root { --ink: #233041; --cream: #fffdf6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px; background: #9fdcf0; font-family: Fredoka, 'Trebuchet MS', system-ui, sans-serif; color: var(--ink); }
+  h1 { margin: 0 0 14px; font-size: 24px; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .opt { width: 380px; }
+  .opt h3 { margin: 0 0 4px; font-size: 18px; }
+  .opt p { margin: 0 0 10px; font-size: 13px; line-height: 1.35; min-height: 52px; }
+  .phone { position: relative; width: 380px; height: 920px; border: 4px solid var(--ink); border-radius: 30px; overflow: hidden; box-shadow: 0 5px 0 var(--ink); background: radial-gradient(circle at 50% 40%, #2f4170, #141c33 85%); }
+  .top { position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: center; gap: 8px; padding: 0 14px; z-index: 5; color: var(--cream); background: linear-gradient(#141c33, rgba(20, 28, 51, 0)); }
+  .top img { width: 44px; image-rendering: pixelated; }
+  .top .nm { font-size: 20px; font-weight: 900; text-shadow: 0 2px 0 var(--ink); }
+  .top .ess { margin-left: auto; padding: 3px 10px; border: 3px solid var(--ink); border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 900; }
+  svg { position: absolute; left: 0; top: 0; }
+  .lbl { font-size: 9.5px; font-weight: 900; fill: var(--cream); paint-order: stroke; stroke: #141c33; stroke-width: 3.5px; text-anchor: middle; }
+  .notes { width: 420px; font-size: 13.5px; line-height: 1.45; }
+  .notes h3 { margin: 0 0 6px; font-size: 18px; }
+  .notes li { margin-bottom: 7px; }
+</style>
+</head>
+<body>
+<h1>Valor's tree: pick a road, earn that form</h1>
+<div class="row" id="row"></div>
+<script>
+const ART = { valor: '../../heroes/starters/valor.png', paladin: '../../evolutions/valor-paladin.png', forgeheart: '../../evolutions/valor-forgeheart.png' };
+const COL = { Steel: '#9aa6b4', Nature: '#6bbf59', Water: '#4a90d9', Light: '#f0c93a', Fire: '#ee6a3a' };
+const STAT = { ATK: '#e0574f', DEF: '#9aa6b4', WIS: '#4cc3c9', SPD: '#f0c93a', INT: '#b468d6' };
+const PAL = '#f0c93a', FORGE = '#ee6a3a';
+const PRICE = { early: 30, mid: 80, late: 200 };
+
+// x, y on a 380 x 920 phone. Kind: move | form | sig | cap | start. Stat spheres are drawn on edges.
+const N = {
+  start: { x: 190, y: 872, kind: 'start' },
+  ironFist: { x: 190, y: 808, kind: 'move', n: 'Iron Fist', t: 'Steel', tier: 'early', d: 1 },
+  sharpen: { x: 190, y: 748, kind: 'move', n: 'Sharpen', t: 'Steel', tier: 'early', d: 0 },
+  undertow: { x: 76, y: 760, kind: 'move', n: 'Undertow', t: 'Water', tier: 'early', d: 1 },
+  rockToss: { x: 304, y: 760, kind: 'move', n: 'Rock Toss', t: 'Nature', tier: 'early', d: 1 },
+  // The guardian road: Paladin.
+  provoke: { x: 104, y: 676, kind: 'move', n: 'Provoke', t: 'Nature', tier: 'early', d: 0 },
+  pinDown: { x: 70, y: 610, kind: 'move', n: 'Pin Down', t: 'Steel', tier: 'early', d: 0 },
+  reinforce: { x: 96, y: 544, kind: 'move', n: 'Reinforce', t: 'Steel', tier: 'mid', d: 0 },
+  bastion: { x: 62, y: 478, kind: 'move', n: 'Bastion', t: 'Nature', tier: 'mid', d: 0 },
+  shieldBash: { x: 98, y: 412, kind: 'move', n: 'Shield Bash', t: 'Steel', tier: 'mid', d: 1 },
+  paladin: { x: 92, y: 340, kind: 'form', n: 'Paladin', img: 'paladin', c: PAL, types: 'Steel · Light' },
+  // The striker road: Forgeheart.
+  heavyBlow: { x: 276, y: 676, kind: 'move', n: 'Heavy Blow', t: 'Steel', tier: 'early', d: 1 },
+  openingStrike: { x: 310, y: 610, kind: 'move', n: 'Opening Strike', t: 'Steel', tier: 'early', d: 1 },
+  momentumSwing: { x: 284, y: 544, kind: 'move', n: 'Momentum Swing', t: 'Steel', tier: 'mid', d: 1 },
+  serratedSlice: { x: 318, y: 478, kind: 'move', n: 'Serrated Slice', t: 'Steel', tier: 'mid', d: 1 },
+  rendArmor: { x: 282, y: 412, kind: 'move', n: 'Rend Armor', t: 'Steel', tier: 'mid', d: 1 },
+  forgeheart: { x: 288, y: 340, kind: 'form', n: 'Forgeheart', img: 'forgeheart', c: FORGE, types: 'Steel · Fire' },
+  // Where the roads meet.
+  metallicBlade: { x: 190, y: 300, kind: 'move', n: 'Metallic Blade', t: 'Steel', tier: 'mid', d: 1 },
+  oathstrike: { x: 190, y: 236, kind: 'sig', n: 'Oathstrike' },
+  swingingChain: { x: 92, y: 190, kind: 'move', n: 'Swinging Chain', t: 'Steel', tier: 'late', d: 1 },
+  juggernaut: { x: 288, y: 190, kind: 'move', n: 'Juggernaut', t: 'Steel', tier: 'late', d: 0 },
+  deityBlade: { x: 120, y: 128, kind: 'move', n: 'Deity Blade', t: 'Light', tier: 'late', d: 1 },
+  onslaught: { x: 260, y: 128, kind: 'move', n: 'Onslaught', t: 'Steel', tier: 'late', d: 1 },
+  mastered: { x: 190, y: 92, kind: 'cap', n: 'Rallying Standard+' },
+};
+// [from, to, stat sphere on the way, or null]
+const E = [
+  ['start', 'ironFist', null], ['ironFist', 'sharpen', 'ATK'], ['ironFist', 'undertow', null], ['ironFist', 'rockToss', null],
+  ['sharpen', 'provoke', 'DEF'], ['provoke', 'pinDown', 'WIS'], ['pinDown', 'reinforce', 'DEF'], ['reinforce', 'bastion', 'WIS'], ['bastion', 'shieldBash', 'DEF'], ['shieldBash', 'paladin', 'WIS'],
+  ['sharpen', 'heavyBlow', 'ATK'], ['heavyBlow', 'openingStrike', 'SPD'], ['openingStrike', 'momentumSwing', 'ATK'], ['momentumSwing', 'serratedSlice', 'SPD'], ['serratedSlice', 'rendArmor', 'ATK'], ['rendArmor', 'forgeheart', 'SPD'],
+  ['paladin', 'metallicBlade', 'DEF'], ['forgeheart', 'metallicBlade', 'ATK'], ['metallicBlade', 'oathstrike', null],
+  ['oathstrike', 'swingingChain', 'ATK'], ['oathstrike', 'juggernaut', 'DEF'], ['swingingChain', 'deityBlade', 'WIS'], ['juggernaut', 'onslaught', 'SPD'],
+  ['deityBlade', 'mastered', null], ['onslaught', 'mastered', null],
+];
+
+function star(cx, cy, R, r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (Math.PI * i) / 5; const d = i % 2 ? r : R; p.push(`${(cx + d * Math.cos(a)).toFixed(1)},${(cy + d * Math.sin(a)).toFixed(1)}`); } return p.join(' '); }
+
+function tree(lit, takenForm) {
+  const has = (id) => lit.has(id);
+  const reachable = (id) => !has(id) && E.some(([a, b]) => (b === id && has(a)));
+  let s = '<svg width="380" height="920">';
+  // The two roads, tinted faintly under their edges so the fork reads as a choice of style.
+  s += `<path d="M190,748 C150,720 104,700 104,676 L70,610 96,544 62,478 98,412 92,340" fill="none" stroke="${PAL}" stroke-opacity=".13" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<path d="M190,748 C230,720 276,700 276,676 L310,610 284,544 318,478 282,412 288,340" fill="none" stroke="${FORGE}" stroke-opacity=".13" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for (const [a, b, st] of E) {
+    const A = N[a], B = N[b], on = has(a) && has(b);
+    s += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${on ? '#ffd24a' : 'rgba(255,255,255,.2)'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    if (st) {
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      s += `<circle cx="${mx}" cy="${my}" r="6.5" fill="${on ? STAT[st] : '#26355a'}" stroke="${on ? '#fff3b0' : STAT[st]}" stroke-width="2"/>`;
+    }
+  }
+  for (const [id, n] of Object.entries(N)) {
+    const on = has(id), next = reachable(id);
+    if (n.kind === 'move') {
+      const c = COL[n.t];
+      s += `<circle cx="${n.x}" cy="${n.y}" r="16" fill="${on ? c : '#1d2a4a'}" stroke="${on ? '#fff' : next ? '#ffd24a' : c}" stroke-width="${next ? 3.5 : 2.5}" ${next ? '' : on ? '' : 'stroke-opacity=".7"'}/>`;
+      s += `<text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="14" fill="${on ? '#fff' : c}">${n.d ? '⚔' : '⛨'}</text>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y + 29}">${n.n}</text>`;
+      if (!on) s += `<text class="lbl" x="${n.x + 20}" y="${n.y - 12}" style="fill:#ffd24a;text-anchor:start">${PRICE[n.tier]}</text>`;
+    }
+    if (n.kind === 'form') {
+      const taken = takenForm === id, open = has(id);
+      s += `<rect x="${n.x - 38}" y="${n.y - 34}" width="76" height="66" rx="16" fill="${taken ? n.c : '#141c33'}" fill-opacity="${taken ? .35 : 1}" stroke="${n.c}" stroke-width="3.5" ${open ? '' : 'stroke-dasharray="7 4"'}/>`;
+      s += `<image href="${ART[n.img]}" x="${n.x - 30}" y="${n.y - 38}" width="60" height="60" style="image-rendering:pixelated;opacity:${open ? 1 : .45}"/>`;
+      if (!open) s += `<text x="${n.x}" y="${n.y + 26}" text-anchor="middle" font-size="15">🔒</text>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y + 46}" style="fill:${n.c};font-size:11px">${n.n}</text>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y + 58}" style="font-size:8.5px">${n.types}</text>`;
+    }
+    if (n.kind === 'sig') {
+      s += `<polygon points="${star(n.x, n.y, 28, 13)}" fill="${on ? '#ffd24a' : '#3a3010'}" stroke="#ffd24a" stroke-width="3"/>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y + 42}" style="fill:#ffd24a;font-size:11px">★ Oathstrike</text>`;
+      if (!on) s += `<text class="lbl" x="${n.x + 34}" y="${n.y - 14}" style="fill:#ffd24a;text-anchor:start">${PRICE.mid * 2}</text>`;
+    }
+    if (n.kind === 'cap') {
+      s += `<circle cx="${n.x}" cy="${n.y}" r="22" fill="${on ? '#c49bff' : '#2f2350'}" stroke="#c49bff" stroke-width="3.5"/><text x="${n.x}" y="${n.y + 7}" text-anchor="middle" font-size="19" fill="${on ? '#fff' : '#c49bff'}">✦</text>`;
+      s += `<text class="lbl" x="${n.x}" y="${n.y + 36}" style="fill:#e3d0ff;font-size:10.5px">Rallying Standard+</text>`;
+    }
+    if (n.kind === 'start') {
+      s += `<circle cx="${n.x}" cy="${n.y}" r="24" fill="#f6ecd6" stroke="#ffd24a" stroke-width="4"/>`;
+      s += `<image href="${ART[takenForm ?? 'valor']}" x="${n.x - 22}" y="${n.y - 24}" width="44" height="44" style="image-rendering:pixelated"/>`;
+      s += `<text class="lbl" x="${n.x + 34}" y="${n.y + 4}" style="text-anchor:start">Rallying Standard</text>`;
+    }
+  }
+  return s + '</svg>';
+}
+
+const phone = (lit, form, ess) => `<div class="phone"><div class="top"><img src="${ART[form ?? 'valor']}"><span class="nm">${form ? N[form].n : 'Valor'}</span><span class="ess">◎ ${ess}</span></div>${tree(new Set(lit), form)}</div>`;
+
+const fresh = ['start', 'ironFist', 'sharpen', 'provoke', 'heavyBlow', 'openingStrike'];
+const climbed = fresh.concat(['pinDown', 'reinforce', 'bastion', 'shieldBash', 'paladin', 'undertow']);
+
+document.getElementById('row').innerHTML = `
+  <div class="opt"><h3>Fresh hire</h3><p>He joins knowing a move up each road. Gold rings are the next buys; both forms are locked and either is in reach.</p>${phone(fresh, null, 140)}</div>
+  <div class="opt"><h3>Took the guardian road</h3><p>The Paladin road is walked and he has turned. Forgeheart's road stays open to finish later; the signature is next.</p>${phone(climbed, 'paladin', 420)}</div>
+  <div class="notes"><h3>How it reads</h3><ul>
+    <li><b>The fork is the playstyle.</b> Left is the guardian road (Provoke, Bastion, Shield Bash, DEF and WIS spheres) ending in Paladin. Right is the striker road (Heavy Blow, Momentum Swing, Rend Armor, ATK and SPD spheres) ending in Forgeheart.</li>
+    <li><b>Either form opens the middle.</b> Metallic Blade and the star Oathstrike sit where the roads meet, so the signature needs one form, not both.</li>
+    <li><b>Late moves and the mastered innate</b> sit above the signature, two small branches closing at Rallying Standard+.</li>
+    <li><b>Side spurs</b> off the trunk hold the off-element picks (Undertow, Rock Toss): cheap, never on the way to anything.</li>
+    <li><b>Stat spheres</b> at +2 each lean toward their road's style. Each road holds six, so walking one is +12, about one level's worth.</li>
+  </ul></div>`;
+</script>
+</body>
+</html>
