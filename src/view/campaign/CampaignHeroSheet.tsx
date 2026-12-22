@@ -7,9 +7,9 @@ import { forms } from '../../data/forms';
 import { STAT_ORDER, type StatKey } from '../../engine/content';
 import { entryGradesFor, levelOf, xpProgress } from '../../run/growth';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
-import { formIdFor, rosterEntryTypes, MOVE_CAP } from '../../run/progression';
+import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { innatePassiveIdsFor } from '../../run/innate';
-import { candyCap, feedCandy, swapMove, type CampaignState } from '../../run/campaign';
+import { candyCap, feedCandy, type CampaignState } from '../../run/campaign';
 import { playSfx } from '../../audio/sfx';
 import { campaignIcon } from './campaignIcons';
 import { HeroSheetBanner } from '../shared/HeroSheetBanner';
@@ -25,7 +25,7 @@ import { FormsPanel } from './Forms';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { useTabSwipe } from '../shared/useTabSwipe';
 
-type SheetTab = 'moves' | 'forms' | 'traits' | 'looks';
+type SheetTab = 'hero' | 'forms' | 'matchups' | 'looks';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 
@@ -70,8 +70,8 @@ function CandyButton({ state, rosterId, level, onChange }: { state: CampaignStat
   );
 }
 
-/** A hero's sheet at camp: who it is, how it grows, and its moves, a known one swapped in the deck's way. */
-export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void }) {
+/** A hero's sheet at camp: who it is, its innate first, how it grows; its moves are changed on the board. */
+export function CampaignHeroSheet({ state, rosterId, onChange, onClose, onEditMoves }: { state: CampaignState; rosterId: string; onChange: (next: CampaignState) => void; onClose: () => void; onEditMoves?: () => void }) {
   const entry = state.roster.find((e) => e.rosterId === rosterId)!;
   const hero = rosterHeroes[entry.heroId];
   const types = rosterEntryTypes(hero, entry);
@@ -83,22 +83,17 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
   const innate = innatePassiveIdsFor(hero, entry) ?? [];
 
   const [detail, setDetail] = useState<string | null>(null);
-  const [using, setUsing] = useState<string | null>(null);
-  const roomy = entry.unlockedMoveIds.length < MOVE_CAP;
-  const [tab, setTab] = useState<SheetTab>('moves');
+  const [tab, setTab] = useState<SheetTab>('hero');
   const tabs: TabSpec<SheetTab>[] = [
-    { id: 'moves', label: 'Moves', glyph: 'moves' },
+    { id: 'hero', label: 'Hero', glyph: 'heroes' },
     ...(forms[hero.id] ? [{ id: 'forms', label: 'Forms', glyph: 'mastery' } as const] : []),
-    { id: 'traits', label: 'Traits', glyph: 'passives' },
+    { id: 'matchups', label: 'Matchups', glyph: 'matchups' },
     { id: 'looks', label: 'Palettes', glyph: 'looks' },
   ];
   const { pageRef, select, pageClass, swipeHandlers } = useTabSwipe(
     tabs.map((t) => t.id),
     tab,
-    (next) => {
-      setUsing(null);
-      setTab(next);
-    }
+    setTab
   );
 
   return (
@@ -127,57 +122,23 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
         <div className="cmp-coach-dock" />
 
         <div key={tab} ref={pageRef} className={`cmp-sheet-body detail-tab-body${pageClass}`} role="tabpanel" {...swipeHandlers}>
-          {tab === 'moves' && (
+          {tab === 'hero' && (
             <>
-              <div className={`cmp-sheet-kit${using ? ' is-choosing' : ''}`}>
+              {innate.map((id) => (
+                <div key={id} className="cmp-sheet-innate">
+                  <PassiveReadout passive={passives[id]} />
+                </div>
+              ))}
+              <div className="tab-subhead">Battle moves</div>
+              <div className="cmp-sheet-kit">
                 {entry.unlockedMoveIds.map((id) => (
-                  <MoveButtonReplica
-                    key={id}
-                    move={moves[id]}
-                    caster={caster}
-                    onClick={() => {
-                      if (!using) return setDetail(id);
-                      onChange(swapMove(state, rosterId, id, using));
-                      setUsing(null);
-                    }}
-                  />
+                  <MoveButtonReplica key={id} move={moves[id]} caster={caster} onClick={() => setDetail(id)} />
                 ))}
               </div>
-
-              {using ? (
-                <div className="cmp-sheet-using">
-                  <MoveButtonReplica move={moves[using]} caster={caster} selected onClick={() => setDetail(using)} />
-                  <span className="cmp-sheet-using-actions">
-                    {roomy && (
-                      <button
-                        className="cmp-sheet-add"
-                        onClick={() => {
-                          onChange(swapMove(state, rosterId, null, using));
-                          setUsing(null);
-                        }}
-                      >
-                        Add
-                      </button>
-                    )}
-                    <button className="cmp-quiet-button" onClick={() => setDetail(using)}>
-                      Info
-                    </button>
-                    <button className="cmp-quiet-button" onClick={() => setUsing(null)}>
-                      Cancel
-                    </button>
-                  </span>
-                </div>
-              ) : (
-                entry.spareMoveIds.length > 0 && (
-                  <>
-                    <div className="tab-subhead">Known</div>
-                    <div className="cmp-sheet-known">
-                      {entry.spareMoveIds.map((id) => (
-                        <MoveButtonReplica key={id} move={moves[id]} caster={caster} onClick={() => setUsing(id)} />
-                      ))}
-                    </div>
-                  </>
-                )
+              {onEditMoves && (
+                <button className="cmp-sheet-edit-moves" onClick={onEditMoves}>
+                  Change moves
+                </button>
               )}
             </>
           )}
@@ -186,23 +147,10 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
 
           {tab === 'forms' && <div className="cmp-sheet-forms"><FormsPanel state={state} entry={entry} onChange={onChange} /></div>}
 
-          {tab === 'traits' && (
-            <>
-              {innate.length > 0 && (
-                <>
-                  <div className="tab-subhead">Passive</div>
-                  <div className="tab-readout-list">
-                    {innate.map((id) => (
-                      <PassiveReadout key={id} passive={passives[id]} />
-                    ))}
-                  </div>
-                </>
-              )}
-              <div className="tab-subhead">Matchups</div>
-              <div className="cmp-sheet-matchups">
-                <TypeMatchups types={types} />
-              </div>
-            </>
+          {tab === 'matchups' && (
+            <div className="cmp-sheet-matchups">
+              <TypeMatchups types={types} />
+            </div>
           )}
         </div>
 

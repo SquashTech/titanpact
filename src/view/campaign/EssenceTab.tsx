@@ -8,7 +8,8 @@ import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { innatePassiveIdsFor } from '../../run/innate';
 import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
-import type { CampaignState } from '../../run/campaign';
+import { swapMove, type CampaignState } from '../../run/campaign';
+import { MOVE_CAP } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
 import { boardFor, buyMove, buyRefusal, canBuyAny, essenceTypeOf, FORM_MOVES, knownMoveIds, MOVE_PRICE, poolMovesKnown, tierOpen, type BoardMove, type BoardTier } from '../../run/moveBoard';
 import { canEvolve, formsFor } from '../../run/campaignForms';
@@ -56,9 +57,9 @@ function rosterOrder(state: CampaignState): RosterEntry[] {
 }
 
 /** Essence buys moves (docs/campaign.md §15): the picked hero's board above, every hero held along the foot. */
-export function EssenceTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
+export function EssenceTab({ state, focus, onChange }: { state: CampaignState; focus?: string; onChange: (next: CampaignState) => void }) {
   const order = rosterOrder(state);
-  const [picked, setPicked] = useState(() => (order.find((e) => canBuyAny(state, e)) ?? order[0]).rosterId);
+  const [picked, setPicked] = useState(() => (order.find((e) => e.rosterId === focus) ?? order.find((e) => canBuyAny(state, e)) ?? order[0]).rosterId);
   const [drawer, setDrawer] = useState(false);
   const entry = state.roster.find((e) => e.rosterId === picked) ?? order[0];
 
@@ -161,7 +162,33 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
   const [detail, setDetail] = useState<BoardMove | null>(null);
   const [landed, setLanded] = useState<string | null>(null);
   const [evolving, setEvolving] = useState(false);
+  const [using, setUsing] = useState<string | null>(null);
   const caster = casterOf(entry);
+  const kit = entry.unlockedMoveIds;
+  const carried = new Set(kit);
+  const onBoard = new Set(pool.map((m) => m.moveId));
+  const others: BoardMove[] = knownMoveIds(entry).filter((id) => !onBoard.has(id)).map((moveId) => ({ moveId, tier: 'early', signature: false }));
+
+  const inspect = (m: BoardMove) => {
+    playSfx('ui.select');
+    setUsing(null);
+    setDetail(m);
+  };
+  const carry = (moveId: string) => {
+    setDetail(null);
+    if (kit.length < MOVE_CAP) {
+      playSfx('card.flip');
+      onChange(swapMove(state, entry.rosterId, null, moveId));
+      setLanded(moveId);
+    } else setUsing(moveId);
+  };
+  const swapInto = (outId: string) => {
+    if (!using) return;
+    playSfx('card.flip');
+    onChange(swapMove(state, entry.rosterId, outId, using));
+    setLanded(using);
+    setUsing(null);
+  };
 
   const buy = (move: BoardMove) => {
     const next = buyMove(state, entry.rosterId, move.moveId);
@@ -178,6 +205,40 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
     <div className="cmp-board" style={{ '--board-el': getTypeColor(type) } as CSSProperties}>
       <BoardStage state={state} entry={entry} count={count} total={pool.length} />
       <div className="cmp-board-shelves">
+        <section className={`cmp-board-tier is-kit${using ? ' is-choosing' : ''}`}>
+          <h4 className="cmp-board-ribbon">
+            <b>Battle</b>
+          </h4>
+          <div className="cmp-board-moves">
+            {Array.from({ length: MOVE_CAP }, (_, i) => {
+              const id = kit[i];
+              if (!id) return <span key={`empty-${i}`} className="cmp-board-slot" aria-label="An empty move slot" />;
+              const m = pool.find((b) => b.moveId === id) ?? { moveId: id, tier: 'early' as const, signature: false };
+              return (
+                <MoveCard
+                  key={id}
+                  move={m}
+                  owned
+                  open
+                  short={false}
+                  landed={landed === id}
+                  essenceType={type}
+                  onTap={() => (using ? swapInto(id) : inspect(m))}
+                />
+              );
+            })}
+          </div>
+          {using && (
+            <div className="cmp-board-using">
+              <span>
+                Swap in <b>{moves[using].name}</b>
+              </span>
+              <button className="cmp-quiet-button" onClick={() => setUsing(null)}>
+                Cancel
+              </button>
+            </div>
+          )}
+        </section>
         {TIERS.map(({ tier, label }, t) => {
           const open = tierOpen(tier, count);
           const tiles = pool.filter((m) => m.tier === tier);
@@ -196,24 +257,42 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
                     owned={known.has(m.moveId)}
                     open={open}
                     short={(state.essence[type] ?? 0) < MOVE_PRICE[tier]}
+                    carried={carried.has(m.moveId)}
                     landed={landed === m.moveId}
                     essenceType={type}
-                    onTap={() => {
-                      playSfx('ui.select');
-                      setDetail(m);
-                    }}
+                    onTap={() => inspect(m)}
                   />
                 ))}
               </div>
             </section>
           );
         })}
+        {others.length > 0 && (
+          <section className="cmp-board-tier">
+            <h4 className="cmp-board-ribbon">
+              <b>Other</b>
+            </h4>
+            <div className="cmp-board-moves">
+              {others.map((m) => (
+                <MoveCard key={m.moveId} move={m} owned open short={false} carried={carried.has(m.moveId)} landed={landed === m.moveId} essenceType={type} onTap={() => inspect(m)} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
       {detail && (
         <div className="log-overlay" onClick={() => setDetail(null)}>
           <div className="log-panel move-popup-panel cmp-board-detail" onClick={(e) => e.stopPropagation()}>
             <MoveDetailCard move={moves[detail.moveId]} caster={caster} />
-            <BuyButton state={state} entry={entry} move={detail} onBuy={() => buy(detail)} />
+            {known.has(detail.moveId) ? (
+              !carried.has(detail.moveId) && (
+                <PlateButton className="cmp-board-buy" onClick={() => carry(detail.moveId)}>
+                  {kit.length < MOVE_CAP ? 'Use in battle' : 'Swap in'}
+                </PlateButton>
+              )
+            ) : (
+              <BuyButton state={state} entry={entry} move={detail} onBuy={() => buy(detail)} />
+            )}
             <button className="cmp-quiet-button" onClick={() => setDetail(null)}>
               Back
             </button>
@@ -264,13 +343,13 @@ function BoardStage({ state, entry, count, total }: { state: CampaignState; entr
   );
 }
 
-function MoveCard({ move, owned, open, short, landed, essenceType, onTap }: { move: BoardMove; owned: boolean; open: boolean; short: boolean; landed: boolean; essenceType: string; onTap: () => void }) {
+function MoveCard({ move, owned, open, short, carried = false, landed, essenceType, onTap }: { move: BoardMove; owned: boolean; open: boolean; short: boolean; carried?: boolean; landed: boolean; essenceType: string; onTap: () => void }) {
   const def = moves[move.moveId];
   const buyable = !owned && open && !short;
   const state = owned ? 'is-owned' : open ? 'is-open' : 'is-back';
   return (
     <button
-      className={`cmp-board-move ${state}${buyable ? ' is-buyable' : ''}${move.signature && open ? ' is-signature' : ''}${landed ? ' is-landed' : ''}`}
+      className={`cmp-board-move ${state}${buyable ? ' is-buyable' : ''}${move.signature && open ? ' is-signature' : ''}${carried ? ' is-carried' : ''}${landed ? ' is-landed' : ''}`}
       style={{ '--move-el': getTypeColor(def.type) } as CSSProperties}
       aria-label={open ? def.name : 'A move not open yet'}
       onClick={onTap}

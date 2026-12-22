@@ -1023,6 +1023,10 @@ is committed.
 >   keeps fewer (Glyph, Crag). Prices are first-pass: **Early 30, Mid 80, Late 200**. A tier opens on the
 >   COUNT known (6, 14), whether or not the form is picked. A bought move goes to the kit below four,
 >   spare past it.
+> - **The board is where the four carried moves are chosen** (2026-12-22, per user direction): a Battle row of
+>   four above the shelves, an owned card carried or swapped in the Clash Royale way (tap, then the slot it
+>   replaces). The hero sheet leads with the innate, the four read-only and a button to the board; its Moves
+>   and Traits tabs are gone, Matchups a tab of its own.
 > - **A hero joining or hired arrives knowing moves** (2026-12-22, per user direction): the pool moves its
 >   learnset reached at its level, so a Lv 12 recruit may join with Mid open.
 > - **Flagged, not decided:** an old save keeps the moves it learned by level, so its forms may be ready at once; its

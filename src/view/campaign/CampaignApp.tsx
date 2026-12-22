@@ -102,7 +102,7 @@ const TABS: readonly { id: Tab; label: string; icon: CampaignIconId }[] = [
 ];
 
 type View =
-  | { kind: 'home'; tab: Tab }
+  | { kind: 'home'; tab: Tab; focus?: string }
   | { kind: 'chapters' }
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
@@ -534,8 +534,8 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   return coached(
     <div className="cmp-screen cmp-home">
       <div className="cmp-page">
-        {tab === 'party' && <PartyTab state={state} onChange={setState} />}
-        {tab === 'essence' && <EssenceTab state={state} onChange={setState} />}
+        {tab === 'party' && <PartyTab state={state} onChange={setState} onEditMoves={(rosterId) => setView({ kind: 'home', tab: 'essence', focus: rosterId })} />}
+        {tab === 'essence' && <EssenceTab key={view.kind === 'home' ? view.focus : undefined} state={state} focus={view.kind === 'home' ? view.focus : undefined} onChange={setState} />}
         {tab === 'shop' && (
           <ShopTab
             state={state}
@@ -643,7 +643,7 @@ function HeroCard({ entry, lifted, onTap }: { entry: RosterEntry; lifted?: boole
 }
 
 /** Clash Royale's deck screen: the six who go on top, every other hero below; Use, then the seat it takes. */
-function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
+function PartyTab({ state, onChange, onEditMoves }: { state: CampaignState; onChange: (next: CampaignState) => void; onEditMoves: (rosterId: string) => void }) {
   const [menu, setMenu] = useState<string | null>(null);
   const [using, setUsing] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -763,7 +763,7 @@ function PartyTab({ state, onChange }: { state: CampaignState; onChange: (next: 
           </div>
         </>
       )}
-      {info && <CampaignHeroSheet state={state} rosterId={info} onChange={onChange} onClose={() => setInfo(null)} />}
+      {info && <CampaignHeroSheet state={state} rosterId={info} onChange={onChange} onClose={() => setInfo(null)} onEditMoves={() => onEditMoves(info)} />}
     </div>
   );
 }
