@@ -8,3 +8,6 @@ export function chapterName(dungeon: { finale?: boolean }, place: number): strin
 }
 
 export const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+
+/** A rank's seal: bronze, silver, then gold from Rank III up. */
+export const sealClass = (rank: number) => ['xb-r1', 'xb-r2', 'xb-r3'][Math.min(Math.max(rank, 1), 3) - 1];

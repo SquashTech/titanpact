@@ -16,7 +16,7 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { PlateButton } from '../shared/PlateButton';
 import { prefersReducedMotion } from '../shared/reducedMotion';
-import { ROMAN, chapterName, pageTier } from './bookPages';
+import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { essenceIcon } from './campaignIcons';
 import { HeldMark, ItemCard } from './ItemSlot';
 import { closeOnTap, TapToClose } from './TapToClose';
@@ -61,7 +61,7 @@ export function SetOutPage({ state, dungeon, rank, onChange, onBack, onSetOut }:
           </button>
           <span className="xb-chapter">{chapterName(dungeon, place)}</span>
           <h2 className="xb-name">{location.name}</h2>
-          <span className={`xb-seal xb-r${Math.min(rank, 3)} sop-seal`} aria-label={`Rank ${ROMAN[rank]}`}>
+          <span className={`xb-seal ${sealClass(rank)} sop-seal`} aria-label={`Rank ${ROMAN[rank]}`}>
             <span className="xb-disc">{ROMAN[rank]}</span>
           </span>
           <div className="xb-plate" style={{ backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` }}>

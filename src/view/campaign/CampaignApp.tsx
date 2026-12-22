@@ -59,6 +59,7 @@ import { getTypeColor } from '../combat/typeColors';
 import { TYPES, WHEEL_ELEMENTS } from '../../data/typechart';
 import type { RosterEntry } from '../../run/state';
 import { locationBackdrop } from '../shared/locationBackdrops';
+import { SpokenLine, useSpoken } from './Spoken';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
@@ -84,7 +85,7 @@ import { useArmedTap } from '../shared/useArmedTap';
 import { BountyPick } from './BountyPick';
 import { ElementChart } from './ElementChart';
 import { SetOutPage } from './SetOutPage';
-import { ROMAN, chapterName, pageTier } from './bookPages';
+import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
@@ -603,29 +604,35 @@ function Campaign({ onExit }: { onExit: () => void }) {
 /** Quill wears one look in every element, so any body draws him before a starter exists. */
 const QUILL_PORTRAIT = apprenticeId('Fire');
 
-/** Before the first fight: the two of them face the chapter's Doodles on its own painting. */
+// Spots on the fight's own painting (196×228), the party near and the Doodles up the ground from them.
+const FACE_OFF_PARTY = [{ x: 66, y: 134 }, { x: 88, y: 156 }];
+const FACE_OFF_FOES = [{ x: 110, y: 98 }, { x: 133, y: 114 }];
+/** Sprites drawn looking right; the rest look left. */
+const LOOKS_RIGHT = new Set([QUILL_PORTRAIT, 'cinderKnight', 'seedsower']);
+
+/** Before the first fight: the two of them face the chapter's Doodles on the ground they fight on. */
 function TutorialIntro({ state, again, onFight }: { state: CampaignState; again: boolean; onFight: () => void }) {
   const starter = rosterHeroes[state.roster[0].heroId];
-  const guideId = guideEntry(state, content, 0).heroId;
   const dungeon = campaignDungeon(state, state.order[0]);
+  const line = again
+    ? `Up you get. Again, and lead with ${starter.name} this time.`
+    : 'Doodles, already! They belong to the Inkmaster: lost drawings he never finished, and every one of them does as he says.';
+  const speech = useSpoken(line);
+  const figure = (id: string, spot: { x: number; y: number }, foe: boolean, i: number) => (
+    <span key={`${id}${i}`} className={`cmp-face-off-fig${LOOKS_RIGHT.has(id) === foe ? ' is-turned' : ''}`} style={{ left: `${(spot.x / 196) * 100}%`, top: `${(spot.y / 228) * 100}%`, zIndex: spot.y }}>
+      <HeroPortrait heroId={id} seed={`${id}${i}`} className="cmp-face-off-hero" />
+    </span>
+  );
   return (
-    <div className="cmp-screen cmp-face-off" style={{ backgroundImage: `url(${locationBackdrop(dungeon.locationId) ?? ''})` }}>
-      <div className="cmp-face-off-ground">
-        <HeroPortrait heroId={guideId} className="cmp-face-off-hero" />
-        <HeroPortrait heroId={starter.id} className="cmp-face-off-hero" />
-        <span className="cmp-face-off-gap" />
-        {dungeon.tutorialDoodles.map((id, i) => (
-          <HeroPortrait key={i} heroId={id} seed={`${id}${i}`} className="cmp-face-off-hero is-foe" />
-        ))}
+    <div className="cmp-screen cmp-face-off" onClick={speech.finish}>
+      <div className="cmp-face-off-stage" style={{ backgroundImage: `url(${locationBackdrop(dungeon.locationId, 'battle') ?? ''})` }}>
+        {[QUILL_PORTRAIT, starter.id].map((id, i) => figure(id, FACE_OFF_PARTY[i], false, i))}
+        {dungeon.tutorialDoodles.map((id, i) => figure(id, FACE_OFF_FOES[i], true, i))}
       </div>
       <div className="qar-foot">
         <div className="qar-bubble is-on">
           <b>{APPRENTICE_NAME}</b>
-          <span>
-            {again
-              ? `“Up you get. Again, and lead with ${starter.name} this time.”`
-              : '“Doodles, already! They belong to the Inkmaster: lost drawings he never finished, and every one of them does as he says.”'}
-          </span>
+          <SpokenLine line={line} count={speech.count} />
         </div>
         <div className="qar-go is-on">
           <PlateButton className="cmp-coach-go" onClick={onFight}>
@@ -979,7 +986,7 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
               const can = rankOpen(state, dungeon, rank.rank);
               const done = cleared >= rank.rank;
               return (
-                <button key={rank.rank} data-rank={`${id}:${rank.rank}`} className={`xb-seal xb-r${Math.min(rank.rank, 3)}${done ? ' is-cleared' : ''}${can ? '' : ' is-locked'}${can && !done ? ' is-next' : ''}`} disabled={!can} onClick={() => onPick(id, rank.rank)}>
+                <button key={rank.rank} data-rank={`${id}:${rank.rank}`} className={`xb-seal ${sealClass(rank.rank)}${done ? ' is-cleared' : ''}${can ? '' : ' is-locked'}${can && !done ? ' is-next' : ''}`} disabled={!can} onClick={() => onPick(id, rank.rank)}>
                   {rank.rank >= 3 && <span className="xb-rays" aria-hidden="true" />}
                   <span className="xb-disc">{ROMAN[rank.rank]}</span>
                   <span className="xb-level">Lv {rank.recommendedLevel}</span>
