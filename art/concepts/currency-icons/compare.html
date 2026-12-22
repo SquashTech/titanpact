@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Currency icons: now, sticker crystal, element orb</title>
+<style>
+  body { margin: 0; padding: 24px; background: #9fdcf0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; color: #233041; }
+  h1 { margin: 0 0 18px; font-size: 22px; }
+  .set { margin-bottom: 22px; padding: 14px 16px; border: 3px solid #233041; border-radius: 20px; background: #fffdf6; box-shadow: 0 4px 0 #233041; max-width: 820px; }
+  .set h2 { margin: 0 0 2px; font-size: 18px; }
+  .set p { margin: 0 0 12px; font-size: 13px; }
+  .big { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; }
+  .big figure { margin: 0; text-align: center; font-size: 11px; font-weight: 800; }
+  .big img { display: block; width: 96px; height: 96px; image-rendering: pixelated; }
+  .ctx { display: flex; gap: 24px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .purse { display: flex; gap: 6px; }
+  .pill { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border: 3px solid #233041; border-radius: 999px; background: #fffdf6; font-weight: 800; font-size: 16px; }
+  .pill img { width: 24px; height: 24px; image-rendering: pixelated; }
+  .haul { display: flex; gap: 14px; padding: 8px 14px; border-radius: 14px; background: radial-gradient(#fff3cf, #f5dfa8); }
+  .haul span { display: flex; flex-direction: column; align-items: center; font-weight: 900; font-size: 18px; }
+  .haul img { width: 48px; height: 48px; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<h1>Currency icons</h1>
+<div id="sets"></div>
+<script>
+const names = ['Fire', 'Water', 'Shadow', 'coins', 'bookmark'];
+const sets = [
+  ['now', 'Now', 'The icons in the game today.'],
+  ['a', 'A · Sticker crystal', 'Chunky faceted crystals with a small symbol inside, in the item-sticker style.'],
+  ['b', 'B · Element orb', 'Glossy bubbles with the element\'s symbol large inside, so a pile reads by shape as well as colour. Coins become one big coin and the bookmark a badge.'],
+];
+document.getElementById('sets').innerHTML = sets.map(([dir, title, blurb]) => `
+  <div class="set"><h2>${title}</h2><p>${blurb}</p>
+    <div class="big">${names.map((n) => `<figure><img src="${dir}/${n}.png" alt="">${n}</figure>`).join('')}</div>
+    <div class="ctx">
+      <div class="purse">${[['coins', 154], ['Fire', 52], ['Water', 22], ['bookmark', 3]].map(([n, v]) => `<span class="pill"><img src="${dir}/${n}.png" alt="">${v}</span>`).join('')}</div>
+      <div class="haul">${[['coins', '+34'], ['Fire', '+12'], ['Shadow', '+7']].map(([n, v]) => `<span><img src="${dir}/${n}.png" alt="">${v}</span>`).join('')}</div>
+    </div>
+  </div>`).join('');
+</script>
+</body>
+</html>

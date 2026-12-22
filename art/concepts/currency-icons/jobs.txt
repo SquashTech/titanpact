@@ -1,0 +1,5 @@
+A sticker crystal: Fire 2518f329 / bec3c8c9-eb02-55c5-bea2-78ded5d961fc, Water 230d6861 / 178e4716-32ca-53ff-8a19-c6dfbce9eae6, Shadow 96ffd07f / de95338a-c26a-5a63-ad89-353b1d5873c1, coins 9b03dc87, bookmark 1704e179
+B element orb: Fire 982b178c / 555c0ad6-32d2-5e40-82c4-8773765f41ff, Water d13a5595, Shadow 410ad4c5, coins 946a1087, bookmark 10bc0e97
+Recipe: create_image_pro_flash 48x48 seed 11, style source_image_id a2a068da-2226-5a11-91ad-5816faa7959c, palette off.
+Full B set (anchor: B Water aa77afba-58c2-5816-8165-a639c898c05c): Nature 6120caff, Light 8a2186a8, Arcane b64b8f0e, Spirit 329caa63, Steel e4953ca7, Basic 59978f72, Fire a35ee487, coins 3548b1c1, paint cd1b2a7f, candy cb8258f2, essenceBox 78762bf1
+Redrawn without sparkle: Water 75efdf7d, Shadow 6842cabb (anchor Nature c1d33254)
