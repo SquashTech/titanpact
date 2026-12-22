@@ -67,10 +67,25 @@ function fit(move: MoveDefinition, hero: HeroDefinition, form: FormDefinition | 
   return form.statGrants[leanOf(move)] ?? 0;
 }
 
+/** Moves split between two sides by which form suits each, strongest preference first, neither side more than `slack` longer. */
+function splitByFit(ids: readonly string[], hero: HeroDefinition, forms: readonly FormDefinition[], moves: Record<string, MoveDefinition>, slack: number): [string[], string[]] {
+  const sides: [string[], string[]] = [[], []];
+  const cap = Math.ceil((ids.length + slack) / 2);
+  const ranked = ids
+    .map((id) => ({ id, d: fit(moves[id], hero, forms[0]) - fit(moves[id], hero, forms[1]) }))
+    .sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  for (const { id, d } of ranked) {
+    const want = d > 0 ? 0 : d < 0 ? 1 : sides[0].length <= sides[1].length ? 0 : 1;
+    const side = sides[want].length < cap ? want : ((1 - want) as 0 | 1);
+    sides[side].push(id);
+  }
+  return sides;
+}
+
 /**
  * The row a hero walks when none is authored: the kit as the trunk, moves outside both forms' elements as
  * spurs (three at most), every other Early and Mid split between the roads by which form suits it, the
- * last Mid before the signature as the meeting, the Late moves halved into the crown.
+ * Mid that suits both forms most evenly as the meeting, the Late moves split the same way into the crown.
  */
 export function derivedRow(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], moves: Record<string, MoveDefinition>): MoveTreeRow {
   const kit = hero.moveIds.filter((id) => pool.some((m) => m.moveId === id));
@@ -80,27 +95,27 @@ export function derivedRow(hero: HeroDefinition, pool: readonly BoardMove[], for
   const formTypes = new Set(forms.flatMap((f) => f.types));
   const spurs = body.filter((m) => !formTypes.has(moves[m.moveId].type) && !hero.types.includes(moves[m.moveId].type)).slice(0, 3).map((m) => m.moveId);
   const walk = body.filter((m) => !spurs.includes(m.moveId));
-  const meet = walk.filter((m) => m.tier === 'mid').slice(-1).map((m) => m.moveId);
-  const roads: [string[], string[]] = [[], []];
-  const each = walk.filter((m) => !meet.includes(m.moveId));
-  const half = Math.ceil(each.length / 2);
-  // Strongest preference first, so a clear fit is never squeezed out by the balance.
-  const ranked = each
-    .map((m) => ({ m, d: fit(moves[m.moveId], hero, forms[0]) - fit(moves[m.moveId], hero, forms[1]) }))
-    .sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
-  for (const { m, d } of ranked) {
-    const want = d > 0 ? 0 : d < 0 ? 1 : roads[0].length <= roads[1].length ? 0 : 1;
-    const side = roads[want].length < half ? want : ((1 - want) as 0 | 1);
-    roads[side].push(m.moveId);
-  }
+  const lean = (id: string) => Math.abs(fit(moves[id], hero, forms[0]) - fit(moves[id], hero, forms[1]));
+  const meet = walk
+    .filter((m) => m.tier === 'mid' && hero.types.includes(moves[m.moveId].type))
+    .sort((x, y) => lean(x.moveId) - lean(y.moveId))
+    .slice(0, 1)
+    .map((m) => m.moveId);
+  const roads = splitByFit(
+    walk.filter((m) => !meet.includes(m.moveId)).map((m) => m.moveId),
+    hero,
+    forms,
+    moves,
+    1,
+  );
   const order = (ids: string[]) => pool.filter((m) => ids.includes(m.moveId)).map((m) => m.moveId);
-  const lateHalf = Math.ceil(late.length / 2);
+  const crown = splitByFit(late, hero, forms, moves, 1);
   return {
     trunk: kit,
     spurs,
     roads: [order(roads[0]), order(roads[1])],
     meet,
-    crown: [late.slice(0, lateHalf), late.slice(lateHalf)],
+    crown: [order(crown[0]), order(crown[1])],
   };
 }
 

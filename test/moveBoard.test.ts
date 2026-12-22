@@ -20,6 +20,7 @@ import type { TreeNode } from '../src/run/moveTree';
 import { unlockForm } from '../src/run/campaignForms';
 import { forms } from '../src/data/forms';
 import { moveTrees } from '../src/data/moveTrees';
+import { campaignPoolChanges } from '../src/data/campaignPools';
 import { SPHERE_POINTS } from '../src/run/moveTree';
 import { isInnateMastered } from '../src/run/mastery';
 
@@ -157,4 +158,26 @@ test('move board: bought moves survive a save', () => {
   const read = decodeCampaign(encodeCampaign(bought), index(), new Set(Object.keys(dungeons)));
   assert.ok(read.ok, read.ok ? '' : read.reason);
   assert.deepStrictEqual(read.ok && read.state, bought);
+});
+
+test("move tree: a form that adds an element finds two of that element's moves on its own side, and the roads are within two moves of each other", () => {
+  for (const heroId of Object.keys(forms)) {
+    const hero = rosterHeroes[heroId];
+    const tree = treeFor(heroId);
+    const side = (i: 0 | 1) => tree.nodes.flatMap((n) => (n.kind === 'move' && (n.zone === `road${i}` || n.zone === `crown${i}`) ? [moves[n.moveId]] : []));
+    forms[heroId].forEach((form, i) => {
+      for (const type of form.types.filter((t) => !hero.types.includes(t))) {
+        assert.ok(side(i as 0 | 1).filter((m) => m.type === type).length >= 2, `${heroId}'s ${form.name} has two ${type} moves on its side`);
+      }
+    });
+    assert.ok(Math.abs(tree.roads[0].length - tree.roads[1].length) <= 2, `${heroId}'s roads are ${tree.roads[0].length} and ${tree.roads[1].length}`);
+  }
+});
+
+test('campaign pools: every move a change adds lands on the board, and every move it drops was in the shared pool', () => {
+  for (const [heroId, change] of Object.entries(campaignPoolChanges)) {
+    const board = new Set(boardFor(heroId).map((m) => m.moveId));
+    for (const moveId of change.add) assert.ok(board.has(moveId), `${heroId}: ${moveId} is on the board`);
+    for (const moveId of change.drop) assert.ok(progressionTable.moveTiers[heroId].includes(moveId), `${heroId}: ${moveId} was in the shared pool`);
+  }
 });

@@ -1116,6 +1116,12 @@ is committed.
 > **Revised the same day (per user direction): a sphere is a node of its own, BOUGHT** (`RosterEntry.treeSpheres`), at a third
 > of the move above it (10 / 25 / 60, first pass, `SPHERE_PRICE`); the move waits on it, a road's spheres count toward
 > its form, and mastery wants every sphere too. The kit swaps from a list: tap a carried move, pick a known one.
+> **Roster pass, 2026-12-22 (per user direction): every road reads as its form.** A form that adds an element
+> carries at least two of that element's moves on its side (`data/campaignPools.ts` adds them to the campaign's pools
+> only, dropping what makes room on the board; the roguelike's pools are untouched). The derived row splits the crown by
+> form as it does the roads, keeps the roads within two moves of each other, and meets at the hero's own-element Mid that
+> suits both forms most evenly. Riptide, Kappa and Valor's authored rows took Fire, Spirit and Light/Fire moves.
+> `test/moveBoard` pins both rules.
 > - **The fork is the first form.** From a short trunk the tree splits into two roads, one a form each, each
 >   road holding the moves that play toward that form (Valor: a guardian road to Paladin, a striker road to
 >   Forgeheart). Walking a road to its end opens its form. A starting kit may hold a move on each road.

@@ -8,6 +8,7 @@ import { titanspawn } from './titanspawn';
 import { doodles } from './doodles';
 import { apprentices, quillHero, QUILL_HERO_ID, QUILL_POOL } from './apprentice';
 import { progressionTable } from './progression';
+import { campaignPoolChanges } from './campaignPools';
 import type { ProgressionTable } from '../run/progression';
 
 // The unsealed champions and the Titanspawn are battlefield-only content (docs/lore.md §6,
@@ -18,5 +19,12 @@ export const allCombatants: Record<string, HeroDefinition> = { ...heroes, ...ene
 /** Everything a ROSTER entry may name — the recruitable pool, now that no spawn joins one. */
 export const rosterHeroes: Record<string, HeroDefinition> = { ...heroes, [QUILL_HERO_ID]: quillHero };
 
-/** The campaign's learnsets: the roguelike's pools, and Quill's, which no roguelike pool may hold. */
-export const campaignProgression: ProgressionTable = { ...progressionTable, moveTiers: { ...progressionTable.moveTiers, [QUILL_HERO_ID]: [...QUILL_POOL] } };
+const campaignPools = Object.fromEntries(
+  Object.entries(progressionTable.moveTiers).map(([id, pool]) => {
+    const change = campaignPoolChanges[id];
+    return [id, change ? [...pool.filter((m) => !change.drop.includes(m)), ...change.add] : pool];
+  }),
+);
+
+/** The campaign's learnsets: the roguelike's pools with the campaign's changes, and Quill's, which no roguelike pool may hold. */
+export const campaignProgression: ProgressionTable = { ...progressionTable, moveTiers: { ...campaignPools, [QUILL_HERO_ID]: [...QUILL_POOL] } };
