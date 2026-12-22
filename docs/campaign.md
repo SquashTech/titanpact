@@ -1023,9 +1023,9 @@ is committed.
 >   keeps fewer (Glyph, Crag). Prices are first-pass: **Early 30, Mid 80, Late 200**. A tier opens on the
 >   COUNT known (6, 14), whether or not the form is picked. A bought move goes to the kit below four,
 >   spare past it.
-> - **Flagged, not decided:** a hero joining or hired arrives knowing the pool moves its learnset reached
->   at its level (the contract precedent: a finished hire, not a raw one), so a Lv 12 recruit may join with
->   Mid open. An old save keeps the moves it learned by level, so its forms may be ready at once; its
+> - **A hero joining or hired arrives knowing moves** (2026-12-22, per user direction): the pool moves its
+>   learnset reached at its level, so a Lv 12 recruit may join with Mid open.
+> - **Flagged, not decided:** an old save keeps the moves it learned by level, so its forms may be ready at once; its
 >   poured steps come back as essence of the hero's element at their old price, and a held eraser as
 >   150 coins. A pending eraser gift is dropped; Peekaboo now brings a box. The mastered innate on a
 >   finished board is not built yet. `scripts/sim/essencePace.ts` now prices each form as the cheapest

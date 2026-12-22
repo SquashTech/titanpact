@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Move board: three looks</title>
+<style>
+  :root { --ink: #233041; --cream: #fffdf6; --gold: #ffc93c; --el: #9aa3ad; --el-deep: #5d6875; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px; background: #9fdcf0; font-family: Fredoka, 'Trebuchet MS', system-ui, sans-serif; color: var(--ink); }
+  h1 { margin: 0 0 14px; font-size: 24px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  .opt { width: 340px; }
+  .opt h3 { margin: 0 0 4px; font-size: 18px; }
+  .opt p { margin: 0 0 10px; font-size: 13px; line-height: 1.35; min-height: 72px; }
+  .phone { position: relative; width: 340px; height: 720px; border: 4px solid var(--ink); border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 5px 0 var(--ink); background: #cfeef8; }
+  img { image-rendering: pixelated; }
+
+  /* Shared: the stage. The hero on its element, its two forms as the goal. */
+  .stage { position: relative; flex: none; height: 150px; padding: 10px 12px; background: radial-gradient(120% 90% at 30% 100%, #dfe7ef 0%, #a9b6c4 45%, #6f7d8d 100%); border-bottom: 3px solid var(--ink); overflow: hidden; }
+  .stage::before { content: ''; position: absolute; left: -10px; right: -10px; bottom: -40px; height: 80px; border-radius: 50%; background: rgba(35,48,65,.18); }
+  .stage .hero { position: absolute; left: 6px; bottom: 6px; width: 104px; height: 104px; filter: drop-shadow(0 3px 0 rgba(35,48,65,.35)); }
+  .stage .id { position: absolute; left: 108px; top: 14px; }
+  .stage .nm { font-size: 24px; font-weight: 900; line-height: 1; color: var(--cream); text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); }
+  .stage .lv { margin-top: 3px; display: inline-block; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 9px; background: var(--cream); font-size: 12px; font-weight: 900; }
+  .bank { position: absolute; right: 10px; top: 10px; display: flex; align-items: center; gap: 2px; padding: 2px 9px 2px 3px; border: 2.5px solid var(--ink); border-radius: 13px; background: var(--cream); font-weight: 900; font-size: 15px; }
+  .bank img { width: 24px; height: 24px; }
+  .goal { position: absolute; left: 108px; right: 10px; bottom: 10px; }
+  .goal .bar { position: relative; height: 14px; border: 2.5px solid var(--ink); border-radius: 8px; background: rgba(255,253,246,.85); overflow: visible; }
+  .goal .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: linear-gradient(#ffe48a, var(--gold)); box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+  .goal .gate { position: absolute; bottom: 4px; transform: translateX(-50%); display: flex; gap: 0; align-items: flex-end; }
+  .goal .gate img { width: 40px; height: 40px; margin: 0 -7px; }
+  .goal .gate.off img { filter: brightness(0) opacity(.35); }
+  .goal .gate.on img { filter: drop-shadow(0 0 4px #fff7c2) drop-shadow(0 2px 0 rgba(35,48,65,.4)); animation: bob 1.6s ease-in-out infinite; }
+  .goal .gate.on img + img { animation-delay: .3s; }
+  .goal .pin { position: absolute; top: 50%; width: 15px; height: 15px; transform: translate(-50%, -50%) rotate(45deg); border: 2.5px solid var(--ink); background: var(--cream); }
+  .goal .pin.on { background: var(--gold); }
+  .goal .count { position: absolute; left: 0; top: -19px; font-size: 12px; font-weight: 900; color: var(--cream); text-shadow: 0 1.5px 0 var(--ink), 1.5px 0 0 var(--ink), -1.5px 0 0 var(--ink), 0 -1.5px 0 var(--ink); }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+
+  .body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+
+  /* Shared: the strip and the tab bar. */
+  .dock { position: relative; flex: none; padding: 10px 0 8px; border-top: 3px solid var(--ink); background: #e9f7fc; }
+  .handle { position: absolute; left: 50%; top: -17px; width: 56px; height: 24px; transform: translateX(-50%); border: 3px solid var(--ink); border-bottom: none; border-radius: 12px 12px 0 0; background: #e9f7fc; text-align: center; font-size: 12px; font-weight: 900; line-height: 22px; }
+  .strip { display: flex; gap: 6px; padding: 4px 10px 0; overflow: hidden; }
+  .face { position: relative; flex: none; width: 50px; height: 50px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); box-shadow: inset 0 -5px 0 var(--gold); }
+  .face img.h { width: 100%; height: 100%; }
+  .face.on { background: #ffe7a8; transform: translateY(-4px); box-shadow: 0 4px 0 var(--ink), inset 0 -5px 0 var(--gold); }
+  .face .gl { position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; }
+  .tabs { display: flex; border-top: 3px solid var(--ink); background: #2b3a4c; }
+  .tabs span { flex: 1; text-align: center; padding: 11px 0 13px; font-size: 11px; font-weight: 800; color: #c9d6e2; }
+  .tabs span.on { background: #3f8fe0; color: #fff; }
+
+  .sheen { position: relative; overflow: hidden; }
+  .sheen::after { content: ''; position: absolute; top: -20%; bottom: -20%; width: 30%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-18deg); animation: sweep 2.4s ease-in-out infinite; }
+  @keyframes sweep { 60%, 100% { left: 130%; } }
+
+  /* ---------- A: the road ---------- */
+  .road { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#bfe6c9, #9ed59f); padding: 8px 0 20px; }
+  .road svg { position: absolute; left: 0; top: 0; }
+  .node { position: absolute; width: 66px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .med { position: relative; width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, #fff 0%, var(--mc) 55%, color-mix(in srgb, var(--mc) 70%, #000) 100%); display: grid; place-items: center; box-shadow: 0 3px 0 var(--ink); }
+  .med img.k { width: 26px; height: 26px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+  .med .pw { position: absolute; left: -6px; bottom: -4px; min-width: 22px; padding: 0 3px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); font-size: 10px; font-weight: 900; text-align: center; }
+  .med .ok { position: absolute; right: -5px; top: -5px; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%; background: var(--gold); font-size: 11px; font-weight: 900; display: grid; place-items: center; }
+  .node.own .med { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px rgba(255,201,60,.55); }
+  .node.open .med { background: radial-gradient(circle at 35% 30%, #fff 0%, #e6e9ee 60%, #b9c0c9 100%); }
+  .node.open .med img.k { opacity: .55; }
+  .node.buy .med { animation: pulse 1.3s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 3px 0 var(--ink), 0 0 0 7px rgba(255,201,60,.6); } }
+  .node.lock .med { background: #8f9aa6; filter: grayscale(1); opacity: .65; }
+  .node .lb { max-width: 74px; font-size: 10px; font-weight: 900; line-height: 1.05; text-align: center; color: var(--ink); text-shadow: 0 1px 0 #fff; }
+  .price { display: inline-flex; align-items: center; gap: 1px; padding: 0 5px 0 1px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); font-size: 10px; font-weight: 900; }
+  .price img { width: 13px; height: 13px; }
+  .price.short { color: #d23a2a; }
+  .node.sig .med { border-color: #b8860b; box-shadow: 0 3px 0 var(--ink), 0 0 0 3px var(--gold); }
+  .plinth { position: absolute; left: 14px; right: 14px; height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 3px solid var(--ink); border-radius: 14px; background: linear-gradient(#fff4c8, #ffd977); box-shadow: 0 3px 0 var(--ink); font-weight: 900; font-size: 13px; }
+  .plinth.off { background: linear-gradient(#e7ebef, #c4ccd5); }
+  .plinth img { width: 40px; height: 40px; margin: -8px -4px 0; }
+  .plinth.off img { filter: brightness(0) opacity(.35); }
+  .plinth .dm { width: 13px; height: 13px; transform: rotate(45deg); border: 2.5px solid var(--ink); background: var(--gold); }
+  .plinth.off .dm { background: var(--cream); }
+
+  /* ---------- B: the cards ---------- */
+  .cards { position: absolute; inset: 0; overflow: hidden; padding: 8px 9px; background: #f3ece2; }
+  .shelf { margin-bottom: 8px; }
+  .ribbon { display: flex; align-items: center; gap: 6px; margin: 2px 0 6px; }
+  .ribbon b { padding: 2px 12px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--ink); color: var(--cream); font-size: 12px; letter-spacing: .06em; }
+  .ribbon .dm { width: 12px; height: 12px; transform: rotate(45deg); border: 2.5px solid var(--ink); background: var(--cream); }
+  .ribbon .dm.on { background: var(--gold); }
+  .ribbon i { flex: 1; height: 3px; border-radius: 2px; background: rgba(35,48,65,.18); }
+  .deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px 6px; }
+  .card { position: relative; height: 96px; border: 3px solid var(--ink); border-radius: 11px; background: var(--cream); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 3px 0 var(--ink); }
+  .card .art { position: relative; flex: 1; display: grid; place-items: center; background: linear-gradient(160deg, color-mix(in srgb, var(--mc) 55%, #fff) 0%, var(--mc) 60%, color-mix(in srgb, var(--mc) 65%, #000) 100%); border-bottom: 2.5px solid var(--ink); }
+  .card .art img.k { width: 30px; height: 30px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.3)); }
+  .card .art .pw { position: absolute; left: 3px; top: 3px; min-width: 22px; padding: 0 3px; border: 2px solid var(--ink); border-radius: 50%; background: var(--cream); font-size: 10px; font-weight: 900; text-align: center; line-height: 16px; }
+  .card .nm { height: 28px; display: grid; place-items: center; padding: 0 3px; font-size: 9.5px; font-weight: 900; line-height: 1.02; text-align: center; }
+  .card .ok { position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 50%; background: var(--gold); font-size: 10px; font-weight: 900; display: grid; place-items: center; }
+  .card.open .art { filter: saturate(.25) brightness(1.08); }
+  .card.open { border-style: solid; }
+  .card .tag { position: absolute; right: -2px; bottom: 26px; }
+  .card.sig { border-color: #b8860b; box-shadow: 0 3px 0 var(--ink), 0 0 0 2px var(--gold); }
+  .card.back { background: repeating-linear-gradient(45deg, #4b5c71 0 6px, #425266 6px 12px); }
+  .card.back .art, .card.back .nm { display: none; }
+  .card.back::before { content: ''; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; transform: rotate(45deg); border: 3px solid var(--ink); background: #6d7d90; }
+  .card.buy { box-shadow: 0 3px 0 var(--ink), 0 0 0 3px rgba(255,201,60,.85); }
+
+  /* ---------- C: the ledger ---------- */
+  .ledger { position: absolute; inset: 0; overflow: hidden; padding: 6px 9px; background: #f7f1e8; }
+  .gaterow { display: flex; align-items: center; gap: 7px; margin: 8px 0 5px; padding: 4px 8px; border-radius: 10px; background: var(--ink); color: var(--cream); font-size: 12px; font-weight: 900; letter-spacing: .05em; }
+  .gaterow img { width: 30px; height: 30px; margin: -8px -6px -6px; }
+  .gaterow.off img { filter: brightness(0) invert(1) opacity(.3); }
+  .gaterow .dm { width: 11px; height: 11px; transform: rotate(45deg); border: 2px solid var(--cream); background: var(--gold); }
+  .gaterow.off .dm { background: transparent; }
+  .gaterow span.sp { flex: 1; }
+  .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .line { position: relative; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 4px; border: 2.5px solid var(--ink); border-radius: 20px; background: var(--cream); }
+  .line .mm { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid var(--ink); background: radial-gradient(circle at 35% 30%, #fff, var(--mc) 60%, color-mix(in srgb, var(--mc) 70%, #000)); display: grid; place-items: center; }
+  .line .mm img { width: 16px; height: 16px; }
+  .line .tx { display: flex; flex-direction: column; min-width: 0; }
+  .line .tx b { font-size: 11px; line-height: 1.05; }
+  .line .tx small { font-size: 9.5px; font-weight: 800; opacity: .55; }
+  .line .end { margin-left: auto; }
+  .line .ok { width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 50%; background: var(--gold); font-size: 10px; font-weight: 900; display: grid; place-items: center; }
+  .line.own { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) 32%, #fff), var(--cream) 80%); }
+  .line.open .mm { filter: saturate(.2); }
+  .line.lock { opacity: .4; filter: grayscale(.8); }
+  .line.sig { border-color: #b8860b; box-shadow: 0 0 0 2px var(--gold); }
+  .line.buy { box-shadow: 0 0 0 3px rgba(255,201,60,.85); }
+</style>
+</head>
+<body>
+<h1>Move board: three looks, same hero, same moves</h1>
+<div class="row" id="row"></div>
+<script>
+const A = '../../';
+const ESS = A + 'campaign/icons/essence/Steel.png';
+const KIND = { attack: A + 'icons/move-kind/physical.png', status: A + 'icons/move-kind/buff.png' };
+const COL = { Steel: '#9aa3ad', Nature: '#6bbf59', Water: '#4a90d9', Light: '#e8d16a', Fire: '#e2683c' };
+const FORMS = [A + 'evolutions/valor-paladin.png', A + 'evolutions/valor-forgeheart.png'];
+const PRICE = { e: 30, m: 80, l: 200 };
+const BANK = 60, KNOWN = 7;
+const RAW = [["e",0,"Iron Fist","Steel",40],["e",0,"Sharpen","Steel",0],["e",0,"Provoke","Nature",0],["e",0,"Opening Strike","Steel",25],["e",0,"Heavy Blow","Steel",45],["e",0,"Undertow","Water",35],["e",0,"Rock Toss","Nature",40],["e",0,"Pin Down","Steel",0],["m",0,"Momentum Swing","Steel",60],["m",0,"Serrated Slice","Steel",60],["m",0,"Reinforce","Steel",0],["m",0,"Metallic Blade","Steel",50],["m",0,"Rend Armor","Steel",55],["m",0,"Bastion","Nature",0],["m",0,"Shield Bash","Steel",55],["m",1,"Oathstrike","Steel",70],["l",0,"Swinging Chain","Steel",70],["l",0,"Juggernaut","Steel",0],["l",0,"Onslaught","Steel",100],["l",0,"Deity Blade","Light",90]];
+const MOVES = RAW.map(([t, sig, name, type, pw], i) => {
+  const own = i < KNOWN;
+  const lock = (t === 'm' && KNOWN < 6) || (t === 'l' && KNOWN < 14);
+  const short = BANK < PRICE[t];
+  return { t, sig, name, type, pw, own, lock, short, buy: !own && !lock && !short, kind: pw ? 'attack' : 'status', col: COL[type] };
+});
+const STRIP = ['cinder.png', 'starters/riptide.png', 'starters/sprig.png', 'starters/valor.png', 'Widow.png', 'aegis.png', 'starters/solace.png'];
+const ON = 3, GLINTS = { 0: 'Fire', 1: 'Water', 2: 'Nature', 3: 'Steel' };
+
+const price = (m) => `<span class="price${m.short ? ' short' : ''}"><img src="${ESS}">${PRICE[m.t]}</span>`;
+const stage = () => `
+  <div class="stage">
+    <img class="hero" src="${A}heroes/starters/valor.png">
+    <div class="id"><div class="nm">Valor</div><span class="lv">Lv 12</span></div>
+    <span class="bank"><img src="${ESS}">${BANK}</span>
+    <div class="goal">
+      <span class="count">${KNOWN} / 20</span>
+      <div class="bar"><div class="fill" style="width:${KNOWN / 20 * 100}%"></div>
+        <span class="pin on" style="left:30%"></span><span class="pin" style="left:70%"></span>
+      </div>
+      <span class="gate on" style="left:30%; bottom:16px">${FORMS.map((f) => `<img src="${f}">`).join('')}</span>
+      <span class="gate off" style="left:70%; bottom:16px">${FORMS.map((f) => `<img src="${f}">`).join('')}</span>
+    </div>
+  </div>`;
+const dock = () => `
+  <div class="dock"><div class="handle">▲</div><div class="strip">${STRIP.map((s, i) => `<span class="face${i === ON ? ' on' : ''}"><img class="h" src="${A}heroes/${s}">${GLINTS[i] ? `<img class="gl" src="${A}campaign/icons/essence/${GLINTS[i]}.png">` : ''}</span>`).join('')}</div></div>
+  <div class="tabs"><span>Shop</span><span>Party</span><span>Camp</span><span class="on">Essence</span><span>Book</span></div>`;
+
+function road() {
+  const W = 340, ROW = 92, xs = [62, 170, 278];
+  const items = []; let y = 14; const pts = [];
+  const tiers = [['e', null], ['m', 0], ['l', 1]];
+  for (const [t, gate] of tiers) {
+    if (gate !== null) {
+      const on = gate === 0 ? KNOWN >= 6 : KNOWN >= 14;
+      items.push(`<div class="plinth${on ? '' : ' off'}" style="top:${y}px"><span class="dm"></span>${FORMS.map((f) => `<img src="${f}">`).join('')}<span>${gate === 0 ? '6' : '14'} moves</span></div>`);
+      pts.push([W / 2, y + 23]);
+      y += 62;
+    }
+    const ms = MOVES.filter((m) => m.t === t);
+    ms.forEach((m, i) => {
+      const r = Math.floor(i / 3), c = i % 3, x = r % 2 ? xs[2 - c] : xs[c];
+      const top = y + r * ROW;
+      pts.push([x, top + 26]);
+      const cls = ['node', m.own ? 'own' : m.lock ? 'lock' : 'open', m.buy ? 'buy' : '', m.sig ? 'sig' : ''].join(' ');
+      items.push(`<div class="${cls}" style="left:${x}px; top:${top}px; --mc:${m.col}">
+        <div class="med"><img class="k" src="${KIND[m.kind]}">${m.pw ? `<span class="pw">${m.pw}</span>` : ''}${m.own ? '<span class="ok">✓</span>' : ''}</div>
+        <span class="lb">${m.name}</span>${!m.own && !m.lock ? price(m) : ''}</div>`);
+    });
+    y += Math.ceil(ms.length / 3) * ROW + 4;
+  }
+  const lit = pts.slice(0, KNOWN + 1);
+  const path = (p) => p.map(([x, yy], i) => `${i ? 'L' : 'M'}${x} ${yy}`).join(' ');
+  const svg = `<svg width="${W}" height="${y}"><path d="${path(pts)}" fill="none" stroke="#e9d9b0" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="${path(pts)}" fill="none" stroke="#233041" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round" opacity=".35"/><path d="${path(lit)}" fill="none" stroke="#ffc93c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  return `<div class="road">${svg}${items.join('')}</div>`;
+}
+
+function cards() {
+  const shelf = (t, label, gate) => {
+    const on = gate === null || (gate === 0 ? KNOWN >= 6 : KNOWN >= 14);
+    return `<div class="shelf"><div class="ribbon">${gate !== null ? `<span class="dm${on ? ' on' : ''}"></span>` : ''}<b>${label}</b><i></i></div><div class="deck">${MOVES.filter((m) => m.t === t).map((m) => {
+      if (m.lock) return `<div class="card back"></div>`;
+      const cls = ['card', m.own ? 'own' : 'open', m.buy ? 'buy sheen' : '', m.sig ? 'sig' : ''].join(' ');
+      return `<div class="${cls}" style="--mc:${m.col}"><div class="art"><img class="k" src="${KIND[m.kind]}">${m.pw ? `<span class="pw">${m.pw}</span>` : ''}${m.own ? '<span class="ok">✓</span>' : ''}</div><div class="nm">${m.name}</div>${!m.own ? `<span class="tag">${price(m)}</span>` : ''}</div>`;
+    }).join('')}</div></div>`;
+  };
+  return `<div class="cards">${shelf('e', 'EARLY', null)}${shelf('m', 'MID', 0)}${shelf('l', 'LATE', 1)}</div>`;
+}
+
+function ledger() {
+  const block = (t, label, gate) => {
+    const on = gate === null || (gate === 0 ? KNOWN >= 6 : KNOWN >= 14);
+    const head = gate === null ? `<div class="gaterow">${label}</div>` : `<div class="gaterow${on ? '' : ' off'}"><span class="dm"></span>${label}<span class="sp"></span>${FORMS.map((f) => `<img src="${f}">`).join('')}</div>`;
+    return head + `<div class="lines">${MOVES.filter((m) => m.t === t).map((m) => {
+      const cls = ['line', m.own ? 'own' : m.lock ? 'lock' : 'open', m.buy ? 'buy sheen' : '', m.sig ? 'sig' : ''].join(' ');
+      return `<div class="${cls}" style="--mc:${m.col}"><span class="mm"><img src="${KIND[m.kind]}"></span><span class="tx"><b>${m.name}</b><small>${m.type}${m.pw ? ' · ' + m.pw : ''}</small></span><span class="end">${m.own ? '<span class="ok">✓</span>' : m.lock ? '' : price(m)}</span></div>`;
+    }).join('')}</div>`;
+  };
+  return `<div class="ledger">${block('e', 'EARLY', null)}${block('m', 'MID', 0)}${block('l', 'LATE', 1)}</div>`;
+}
+
+const OPTS = [
+  ['A · The road', 'Every move is a medallion on a winding road, the way Clash Royale lays out its trophy road. A gold line runs up to the last move bought. The forms stand on plinths across the road where they open, so you see the evolution you are walking toward.', road],
+  ['B · The cards', 'Every move is a card, like a Clash Royale collection. A card you own is in full colour with a gold tick, one you can buy is faded with its price hanging off it and a shine on it, and a row that is still shut shows card backs.', cards],
+  ['C · The ledger', 'Two columns of rounded rows, each with a medallion, the move\u2019s element and power, and its price or tick. Calmer and easiest to read, closest to Octopath or FF Tactics. The forms sit on the dark bar of the row they open.', ledger],
+];
+document.getElementById('row').innerHTML = OPTS.map(([h, p, f]) => `<div class="opt"><h3>${h}</h3><p>${p}</p><div class="phone">${stage()}<div class="body">${f()}</div>${dock()}</div></div>`).join('');
+</script>
+</body>
+</html>
