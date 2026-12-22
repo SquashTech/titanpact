@@ -14,7 +14,8 @@ import { resolveTypeMult } from '../engine/damage/typeMult';
 import { createRosterEntry, createRunState, type RosterEntry } from './state';
 import { gapScaledXp, grantXp, levelOf, MAX_LEVEL, xpForLevel } from './growth';
 import { MOVE_CAP, type ProgressionTable } from './progression';
-import { learnsetFor, movesLearnedBetween } from './learnset';
+import { learnsetFor } from './learnset';
+import { learnMoves, movePool, movesOnJoining } from './moveBoard';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { openingSquad } from './squad';
 import { mendRoster, recordWounds, standingRoster } from './wounds';
@@ -142,8 +143,6 @@ export interface CampaignState {
   prized: string[];
   /** The opening fight is still to win. */
   tutorial: boolean;
-  /** Erasers held: each rubs out one hero's pours (essence.ts). */
-  erasers: number;
   /** Lessons already taught, by id (campaignLessons.ts). */
   lessons: string[];
   /** Interlude bosses beaten, by id (docs/campaign.md §17). */
@@ -170,7 +169,7 @@ export interface CampaignState {
 
 export type CampGift =
   | { kind: 'box'; essence: Record<string, number> }
-  | { kind: 'candy' | 'paint' | 'eraser'; count: number };
+  | { kind: 'candy' | 'paint'; count: number };
 
 export interface CampVisit {
   /** The party is home and nobody has come to meet it yet. */
@@ -215,31 +214,20 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** A move learned off the learnset: into the kit while it has room, otherwise spare. */
-function learn(entry: RosterEntry, moveIds: readonly string[]): RosterEntry {
-  let unlocked = [...entry.unlockedMoveIds];
-  let spare = [...entry.spareMoveIds];
-  for (const id of moveIds) {
-    if (unlocked.includes(id) || spare.includes(id)) continue;
-    if (unlocked.length < MOVE_CAP) unlocked = [...unlocked, id];
-    else spare = [...spare, id];
-  }
-  return { ...entry, unlockedMoveIds: unlocked, spareMoveIds: spare };
-}
-
-/** A hero joining at `level`: its growth rolled level by level and every move its learnset has reached. */
+/** A hero joining at `level`: its growth rolled level by level, arriving with the pool moves its learnset had reached. */
 export function campaignHero(content: CampaignContent, heroId: string, rosterId: string, level: number, random: () => number): RosterEntry {
   const hero = content.heroes[heroId];
   const fresh = createRosterEntry(rosterId, heroId, hero.moveIds);
   const grown = grantXp(fresh, hero, xpForLevel(level) - fresh.xp, random).entry;
-  return learn(grown, movesLearnedBetween(learnsetFor(hero, content.progression, content.moves), 1, level));
+  const learnset = learnsetFor(hero, content.progression, content.moves);
+  return learnMoves(grown, movesOnJoining(learnset, movePool(hero, content.progression, content.moves), level));
 }
 
 export function createCampaign(content: CampaignContent, starterId: string, seed = Date.now()): CampaignState {
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, bookmarks: 0, prized: [], tutorial: true, erasers: 0, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [] };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, bookmarks: 0, prized: [], tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [] };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */
@@ -340,16 +328,6 @@ export function winPractice(state: CampaignState, content: CampaignContent, figh
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, false, state.seed + 31);
   return { state: { ...grown, lessons: [...grown.lessons, PRACTICE_LESSON] }, report };
-}
-
-/** Erasers turn up at the second dungeon's Rank II, and are sold from then on (docs/campaign.md §15). */
-export const ERASER_DUNGEON_INDEX = 1;
-export const ERASER_RANK = 2;
-export const ERASER_PRICE = 150;
-
-export function erasersOnSale(state: CampaignState): boolean {
-  const id = state.order[ERASER_DUNGEON_INDEX];
-  return !!id && (state.cleared[id] ?? 0) >= ERASER_RANK;
 }
 
 /** Bookmarks a met hero costs: a starter or a hero met at a Rival beat is prized. */
@@ -648,7 +626,6 @@ export interface HeroGrowth {
   xp: number;
   fromLevel: number;
   toLevel: number;
-  learned: string[];
 }
 
 /** XP for one won fight, enemy by enemy on the level gap, to every party hero. */
@@ -664,29 +641,23 @@ export function awardXp(state: CampaignState, content: CampaignContent, enemyLev
       (sum, level) => sum + gapScaledXp(XP_PER_ENEMY_LEVEL * level * (boss ? BOSS_XP_MULTIPLIER : 1), level, fromLevel),
       0
     );
-    let next = grantXp(entry, hero, xp, random).entry;
-    const toLevel = levelOf(next);
-    const learned = movesLearnedBetween(learnsetFor(hero, content.progression, content.moves), fromLevel, toLevel);
-    next = learn(next, learned);
-    report.push({ rosterId: entry.rosterId, heroId: entry.heroId, xp, fromLevel, toLevel, learned });
+    const next = grantXp(entry, hero, xp, random).entry;
+    report.push({ rosterId: entry.rosterId, heroId: entry.heroId, xp, fromLevel, toLevel: levelOf(next) });
     return next;
   });
   return { state: { ...state, roster }, report };
 }
 
-/** One Exp. Candy fed to a hero: a whole level and the moves it reaches, never past the highest hero's level. */
+/** One Exp. Candy fed to a hero: a whole level, never past the highest hero's level. */
 export function feedCandy(state: CampaignState, content: CampaignContent, rosterId: string): { state: CampaignState; growth: HeroGrowth | null } {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   if (!entry || state.candy <= 0 || levelOf(entry) >= candyCap(state)) return { state, growth: null };
   const hero = content.heroes[entry.heroId];
   const fromLevel = levelOf(entry);
   const xp = xpForLevel(fromLevel + 1) - entry.xp;
-  let next = grantXp(entry, hero, xp, seeded(state.seed * 17 + entry.xp + 3)).entry;
-  const toLevel = levelOf(next);
-  const learned = movesLearnedBetween(learnsetFor(hero, content.progression, content.moves), fromLevel, toLevel);
-  next = learn(next, learned);
+  const next = grantXp(entry, hero, xp, seeded(state.seed * 17 + entry.xp + 3)).entry;
   const roster = state.roster.map((e) => (e.rosterId === rosterId ? next : e));
-  return { state: { ...state, roster, candy: state.candy - 1 }, growth: { rosterId, heroId: entry.heroId, xp, fromLevel, toLevel, learned } };
+  return { state: { ...state, roster, candy: state.candy - 1 }, growth: { rosterId, heroId: entry.heroId, xp, fromLevel, toLevel: levelOf(next) } };
 }
 
 /** How high a candy lifts: the highest hero held, so it catches a hero up and never pushes one ahead. */
@@ -706,8 +677,6 @@ export interface FloorWon {
   met: string | null;
   /** This clear sent the guide on its way. */
   guideLeft: boolean;
-  /** This clear found the first eraser. */
-  eraser: boolean;
   /** An item found, now in the stash. */
   item: string | null;
   /** Paint Drops for a rank's first clear. */
@@ -760,16 +729,15 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
     const key = `${dungeon.id}:${rank.rank}`;
     const clearsBefore = grown.clears[key] ?? 0;
-    const eraser = !erasersOnSale(grown) && erasersOnSale({ ...grown, cleared });
     const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : null;
     const paint = clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0;
     const bookmarks = clearsBefore === 0 ? FIRST_CLEAR_BOOKMARKS : 0;
     const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;
-    const home = goHome({ ...written, coins: banked, paint: grown.paint + paint, bookmarks: grown.bookmarks + bookmarks, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, erasers: grown.erasers + (eraser ? 1 : 0), items: item ? [...grown.items, item] : grown.items });
-    return { state: home, report, coins, cleared: true, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), eraser, item, paint, bookmarks };
+    const home = goHome({ ...written, coins: banked, paint: grown.paint + paint, bookmarks: grown.bookmarks + bookmarks, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, items: item ? [...grown.items, item] : grown.items });
+    return { state: home, report, coins, cleared: true, essence, met: null, guideLeft: isGuided(state) && !isGuided(home), item, paint, bookmarks };
   }
   const next = advance(expedition, stopIndex, coins);
-  return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, coins, cleared: false, essence, met, guideLeft: false, eraser: false, item: null, paint: 0, bookmarks: 0 };
+  return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, coins, cleared: false, essence, met, guideLeft: false, item: null, paint: 0, bookmarks: 0 };
 }
 
 /** The rank of the Library whose first clear is the true ending. */

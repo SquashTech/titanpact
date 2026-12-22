@@ -84,7 +84,7 @@ import './campaign.test';
 import './campaignShop.test';
 import './sketchbook.test';
 import './campaignCamp.test';
-import './essence.test';
+import './moveBoard.test';
 import './campaignForms.test';
 import './campaignTutorial.test';
 import './resume.test';

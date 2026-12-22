@@ -69,7 +69,7 @@ function GiftFace({ gift }: { gift: CampGift }) {
   );
 }
 
-const GIFT_NAMES: Record<CampGift['kind'], string> = { box: 'An Essence Box', candy: 'Exp. Candy', paint: 'Paint Drops', eraser: 'An eraser' };
+const GIFT_NAMES: Record<CampGift['kind'], string> = { box: 'An Essence Box', candy: 'Exp. Candy', paint: 'Paint Drops' };
 
 /** The camp painting brought to life: the fire burning, the starter beside it, and whoever came to meet the party, gift in hand. */
 export function CampScene({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {

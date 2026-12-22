@@ -66,8 +66,6 @@ export interface RosterEntry {
    * apart from the gear so the sheet can say which is which.
    */
   bonusStatusGrants: Record<StatusId, number>;
-  /** Steps of essence poured, a stat (run/essence.ts): the campaign only. */
-  essenceSteps?: Partial<Record<StatKey, number>>;
   /** Everything this hero's levels have rolled up (run/growth.ts). Automatic; never a decision. */
   growthStatGrants: Partial<Record<StatKey, number>>;
   /**

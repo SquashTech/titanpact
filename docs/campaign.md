@@ -993,7 +993,7 @@ is committed.
 
 ## 15. Essence
 
-> **Essence buys MOVES, not stats** (2026-12-21, per user direction; decided, nothing built). The pour
+> **Essence buys MOVES, not stats** (2026-12-21, per user direction; BUILT 2026-12-22 but for the mastered innate and Tomes). The pour
 > played as busy work: the points went into whatever the hero was already good at. Final Fantasy
 > Tactics' JP is the anchor: every ability is priced, you buy them in any order, and a maxed job owns
 > everything.
@@ -1010,11 +1010,26 @@ is committed.
 >   grows the hero, other elements buy it coverage.
 > - **The eraser and the Library's relearn are CUT**: nothing bought can be undone, and nothing is
 >   lost, since the kit is swapped freely.
-> - **Spending must be fast across the whole party**; where the board lives (the Party tab or its own
->   tab) is open, on a comparison page.
+> - **The board is its own tab, and the Party tab stays as it is** (same day, per user direction; mock
+>   `art/concepts/move-board/`): the chosen hero's board fills the screen, and every owned hero runs
+>   along a strip at the foot, the party first. A face bobs a crystal when that hero can buy. A handle
+>   pulls the strip up into a drawer that filters by element and sorts, for a big collection. The tab's
+>   name is open. Tomes stay at the Library in camp.
 > - **Open:** the +150 points the pour gave (about a fifth of a level-100 hero) leave every hero. Either
 >   `GROWTH_PER_LEVEL` rises or the dungeons are re-fitted. Saves refund what was poured.
 >
+> - **Built** (2026-12-22, `src/run/moveBoard.ts`, `EssenceTab.tsx`): a board of 8 Early, 8 Mid (the
+>   signature one of them) and 4 Late, read off the learnset in order and trimmed; a pool short of a tier
+>   keeps fewer (Glyph, Crag). Prices are first-pass: **Early 30, Mid 80, Late 200**. A tier opens on the
+>   COUNT known (6, 14), whether or not the form is picked. A bought move goes to the kit below four,
+>   spare past it.
+> - **Flagged, not decided:** a hero joining or hired arrives knowing the pool moves its learnset reached
+>   at its level (the contract precedent: a finished hire, not a raw one), so a Lv 12 recruit may join with
+>   Mid open. An old save keeps the moves it learned by level, so its forms may be ready at once; its
+>   poured steps come back as essence of the hero's element at their old price, and a held eraser as
+>   150 coins. A pending eraser gift is dropped; Peekaboo now brings a box. The mastered innate on a
+>   finished board is not built yet. `scripts/sim/essencePace.ts` now prices each form as the cheapest
+>   buys to its count.
 > Everything below about steps, caps, the pour and the eraser is superseded by this.
 
 **Decided (2026-12-17, per user direction): heroes grow on ESSENCE, one currency per element** (none

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { rosterHeroes } from '../../data/content';
-import { erasersOnSale, isGuided, partyEntries, type CampaignState } from '../../run/campaign';
-import { canPourAny, essenceTypeOf, stepsHeld } from '../../run/essence';
+import { isGuided, partyEntries, type CampaignState } from '../../run/campaign';
+import { canBuyAny, essenceTypeOf } from '../../run/moveBoard';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
 import { PALETTE_PRICE, shopOpen } from '../../run/campaignShop';
@@ -19,8 +19,7 @@ interface Lesson {
   apart?: boolean;
 }
 
-const pourable = (state: CampaignState) => partyEntries(state).find((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
-const poured = (state: CampaignState) => partyEntries(state).find((e) => stepsHeld(e) > 0);
+const buyer = (state: CampaignState) => partyEntries(state).find((e) => canBuyAny(state, e));
 const nameOf = (rosterId: string | undefined, state: CampaignState) => {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   return entry ? rosterHeroes[entry.heroId].name : 'this hero';
@@ -43,31 +42,16 @@ const LESSONS: readonly Lesson[] = [
     },
   },
   {
-    id: 'essence',
+    id: 'learn',
     apart: true,
-    ready: (state) => state.roster.every((e) => stepsHeld(e) === 0) && !!pourable(state),
+    ready: (state) => !!buyer(state),
     steps: (state) => {
-      const entry = pourable(state);
+      const entry = buyer(state);
       const name = nameOf(entry?.rosterId, state);
       const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
       return [
-        { point: '.cmp-ess-tube:not(.is-off)', free: true, line: `Each tap spends ${type} essence to raise one of ${name}'s stats, for good. Pick whichever you like, or save it for later.` },
-        { point: '.cmp-tab[data-tab="essence"]', line: "You've found essence! It makes heroes of its element stronger." },
-      ];
-    },
-  },
-  {
-    id: 'eraser',
-    ready: (state) => erasersOnSale(state) && state.erasers > 0 && !!poured(state),
-    steps: (state) => {
-      const entry = poured(state);
-      const name = nameOf(entry?.rosterId, state);
-      return [
-        { point: '.cmp-erase-button', free: true, line: 'An eraser undoes every raise on a hero and gives all the essence back.' },
-        { point: '.cmp-sheet .tab-button[data-tab="essence"]', free: true, line: 'The eraser is on the Essence page.' },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, free: true },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, free: true, line: `Want to rebuild ${name}? Open their sheet.` },
-        { point: '.cmp-tab[data-tab="party"]', free: true, line: 'You found an eraser! It lets you redo a hero.' },
+        { point: '.cmp-board-move.is-buyable', free: true, line: `Tap a move to buy it with ${type} essence. ${name} keeps it for good. Learn a few more and ${name} can evolve!` },
+        { point: '.cmp-tab[data-tab="essence"]', line: "You've found essence! It teaches heroes of its element new moves." },
       ];
     },
   },
@@ -76,7 +60,7 @@ const LESSONS: readonly Lesson[] = [
     ready: (state) => shopOpen(state),
     steps: () => [
       { point: '.cmp-shop-ware', free: true, line: 'Tap one to see it. What you buy goes with your items.' },
-      { point: '.cmp-tab[data-tab="shop"]', free: true, line: 'The Shop is open! Coins buy items there, and erasers once you find them.' },
+      { point: '.cmp-tab[data-tab="shop"]', free: true, line: 'The Shop is open! Coins buy items and supplies there.' },
     ],
   },
   {

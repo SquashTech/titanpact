@@ -2,7 +2,7 @@
 // followed the party home once its chapter's Rank I fell; Quill is always about. Each brings one kind
 // of gift, every time. A resident's id is its Doodle line's, which is also its art.
 
-export type GiftKind = 'box' | 'candy' | 'paint' | 'eraser';
+export type GiftKind = 'box' | 'candy' | 'paint';
 
 export interface CampVisitorDefinition {
   id: string;
@@ -57,10 +57,10 @@ export const CAMP_VISITORS: readonly CampVisitorDefinition[] = [
   {
     id: 'peekaboo',
     name: 'Peekaboo',
-    gift: 'eraser',
+    gift: 'box',
     home: 'blightedShrine',
     hello: "Boo! Sorry. You weren't scared of me at the Shrine, so I followed you.",
-    lines: ['Take this eraser away, please. It keeps looking at me.', 'An eraser! Rub out a hero and draw them again. Not me, though.', 'I hid it from the Inkmaster. Use it before he notices.'],
+    lines: ['Take this box away, please. It keeps looking at me.', 'Found it in the dark. It rattles when nobody is watching.', 'I hid it from the Inkmaster. Open it before he notices.'],
     idle: '...peekaboo.',
   },
 ];

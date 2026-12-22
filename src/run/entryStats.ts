@@ -12,7 +12,6 @@ import { equipmentPassiveGrants, mergePassiveGrants, passiveStatModifiers } from
 import { mergeStatMods } from './statMods';
 import { curseStatDelta } from './curse';
 import { gemStatModifiers } from './gems';
-import { essenceStatModifiers } from './essence';
 import { rosterHeroes } from '../data/content';
 import { progressionTable } from '../data/progression';
 import { matchedOffenseDelta } from './progression';
@@ -57,7 +56,6 @@ export function entryStatModifiers(
     entry.bonusStatGrants,
     entry.growthStatGrants,
     gemStatModifiers(entry),
-    essenceStatModifiers(entry),
     rankStatModifiers(entry),
     teamStatModifiers,
     passiveStatModifiers(passiveCounts, passiveDefs)

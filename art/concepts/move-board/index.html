@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Essence buys moves: its own tab, the roster at the foot</title>
+<style>
+  :root { --ink: #233041; --cream: #fffdf6; --panel: #fbe4dc; }
+  body { margin: 0; padding: 24px; background: #9fdcf0; font-family: Fredoka, system-ui, sans-serif; color: var(--ink); }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  .blurb { margin: 0 0 16px; max-width: 1000px; font-size: 14px; line-height: 1.4; }
+  .row { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start; }
+  .opt { width: 350px; }
+  .opt h3 { margin: 0 0 4px; font-size: 18px; }
+  .opt p { margin: 0 0 10px; font-size: 13px; line-height: 1.35; min-height: 54px; }
+  .phone { position: relative; width: 340px; height: 700px; border: 4px solid var(--ink); border-radius: 30px; background: #cfeef8; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 5px 0 var(--ink); }
+  .screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 10px 0; gap: 8px; }
+  .tabs { position: relative; z-index: 5; display: flex; border-top: 3px solid var(--ink); background: var(--cream); }
+  .tabs span { flex: 1; text-align: center; padding: 10px 0 12px; font-size: 12px; font-weight: 800; opacity: .55; }
+  .tabs span.on { opacity: 1; background: #ffe7a8; }
+
+  .crys { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px 2px 3px; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--cream); font-weight: 900; font-size: 13px; }
+  .crys img { width: 20px; height: 20px; image-rendering: pixelated; }
+
+  /* The board */
+  .board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 8px 8px; border: 3px solid var(--ink); border-radius: 18px; background: var(--panel); }
+  .who { display: flex; align-items: center; gap: 8px; }
+  .who img.face { width: 52px; height: 52px; image-rendering: pixelated; }
+  .who .nm { font-weight: 900; font-size: 19px; line-height: 1; }
+  .who .lv { font-size: 12px; font-weight: 700; opacity: .6; }
+  .who .crys { margin-left: auto; }
+  .track { position: relative; margin: 14px 4px 4px; }
+  .segs { display: flex; gap: 2px; height: 10px; padding: 2px; border: 2.5px solid var(--ink); border-radius: 7px; background: var(--cream); }
+  .segs i { flex: 1; border-radius: 2px; background: rgba(35,48,65,.1); }
+  .segs i.u { background: var(--el); }
+  .dia { position: absolute; top: -13px; width: 14px; height: 14px; transform: translateX(-50%) rotate(45deg); border: 2.5px solid var(--ink); background: var(--cream); }
+  .dia.on { background: #ffc93c; }
+  .tier { display: flex; flex-direction: column; gap: 4px; }
+  .tier h4 { margin: 2px 0 0; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .tier h4 .dia-s { width: 10px; height: 10px; transform: rotate(45deg); border: 2px solid var(--ink); background: var(--cream); }
+  .tier h4 .dia-s.on { background: #ffc93c; }
+  .tier.locked .grid { opacity: .38; filter: grayscale(.7); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .mv { position: relative; display: flex; flex-direction: column; justify-content: center; height: 32px; padding: 0 4px 0 9px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--cream); font-size: 11px; font-weight: 800; line-height: 1.05; overflow: hidden; cursor: pointer; }
+  .mv::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+  .mv .pw { font-size: 10px; font-weight: 700; opacity: .55; }
+  .mv.own { background: color-mix(in srgb, var(--c) 32%, #fff); }
+  .mv.own::after { content: '✓'; position: absolute; right: 4px; top: 2px; font-size: 11px; }
+  .mv.sig { box-shadow: inset 0 0 0 2px #ffc93c; }
+  .mv .pr { position: absolute; right: 3px; bottom: 1px; display: flex; align-items: center; gap: 1px; font-size: 10px; font-weight: 900; }
+  .mv .pr img { width: 11px; height: 11px; image-rendering: pixelated; }
+  .mv .pr.short { color: #d23a2a; }
+  .mv.pop { animation: pop .35s ease-out; }
+  @keyframes pop { 40% { transform: scale(1.12); } }
+
+  /* The roster dock */
+  .dock { position: relative; z-index: 4; margin: 0 -10px; padding: 14px 0 8px; border-top: 3px solid var(--ink); background: #e9f7fc; }
+  .handle { position: absolute; left: 50%; top: -17px; width: 54px; height: 26px; transform: translateX(-50%); border: 3px solid var(--ink); border-radius: 13px 13px 0 0; border-bottom: 0; background: #e9f7fc; font-weight: 900; font-size: 13px; text-align: center; line-height: 24px; cursor: pointer; }
+  .strip { display: flex; gap: 6px; overflow-x: auto; padding: 4px 10px 6px; scrollbar-width: thin; }
+  .fb { position: relative; flex: none; width: 50px; height: 50px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); cursor: pointer; }
+  .fb img.f { width: 100%; height: 100%; image-rendering: pixelated; }
+  .fb.party { box-shadow: inset 0 -5px 0 #ffc93c; }
+  .fb.on { background: #ffe7a8; transform: translateY(-4px); box-shadow: 0 4px 0 var(--ink); }
+  .fb.on.party { box-shadow: 0 4px 0 var(--ink), inset 0 -5px 0 #ffc93c; }
+  .fb .g { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; image-rendering: pixelated; animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-3px) rotate(8deg); } }
+  .sep { flex: none; width: 3px; margin: 6px 2px; border-radius: 2px; background: rgba(35,48,65,.25); }
+
+  /* The drawer */
+  .drawer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 0; overflow: hidden; display: flex; flex-direction: column; background: #e9f7fc; border-top: 3px solid var(--ink); transition: height .28s ease-out; }
+  .drawer.open { height: 78%; }
+  .drawer .inner { display: flex; flex-direction: column; gap: 8px; padding: 26px 10px 10px; min-height: 0; flex: 1; }
+  .filters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--cream); cursor: pointer; font-size: 11px; font-weight: 900; }
+  .chip img { width: 22px; height: 22px; image-rendering: pixelated; }
+  .chip.on { background: #ffe7a8; transform: translateY(-2px); box-shadow: 0 2px 0 var(--ink); }
+  .chip.all { width: auto; padding: 0 8px; }
+  .sorts { display: flex; gap: 4px; }
+  .sorts button { flex: 1; padding: 6px 0; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--cream); font: inherit; font-size: 11px; font-weight: 800; color: var(--ink); cursor: pointer; }
+  .sorts button.on { background: #ffe7a8; }
+  .dgrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 6px; align-content: start; padding: 6px 2px 70px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 10px; font-weight: 800; cursor: pointer; }
+  .cell .fb { width: 52px; height: 52px; }
+  .cell .lv { opacity: .6; }
+
+  .note { margin-top: 22px; max-width: 1000px; font-size: 13px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<h1>Essence buys moves</h1>
+<p class="blurb">The Party tab stays as it is. This screen is its own tab: the chosen hero's board on top and every owned hero along the bottom. The party comes first and wears a gold underline. A bobbing crystal means that hero can buy something. Pull the handle up to search: filter by element, then sort. Both phones work.</p>
+
+<div class="row" id="row"></div>
+
+<p class="note"><b>The board:</b> the diamonds on the track sit at 6 and 14 moves bought, the two forms. A locked tier is greyed under its diamond, and a gold rim marks the signature. Prices are placeholders: Early 30, Mid 80, Late 200.<br>
+<b>Pools are evened to 20</b> (8 Early, 8 Mid with the signature, 4 Late), taken off each hero's real pool. Glyph and Crag come up short of 20.<br>
+<b>The tab is still called Essence</b>; the name is open. Tomes live at the Library in camp.</p>
+
+<script>
+const ESS = '../../campaign/icons/essence/';
+const H = '../../heroes/';
+const COL = { Fire: '#e2683c', Water: '#4a90d9', Nature: '#6bbf59', Light: '#e8d16a', Shadow: '#6a637a', Arcane: '#c356d0', Spirit: '#5fcfc0', Steel: '#9aa3ad', Basic: '#b9a684' };
+const ELEMENTS = Object.keys(COL);
+const PRICE = { early: 30, mid: 80, late: 200, sig: 80 };
+const FORMS = [6, 14];
+const P = (s) => s.split(';').map((m) => { const [name, tier, type, pw] = m.split('|'); return { name, tier, type, pw: pw === '-' ? '' : pw }; });
+const hero = (id, name, el, lv, img, owned, party, pool) => ({ id, name, el, lv, img: H + img, owned, party, pool: P(pool) });
+const HEROES = [
+  hero('cinder', 'Cinder', 'Fire', 18, 'cinder.png', 9, true, 'Singe|early|Fire|40;Set Alight|early|Fire|-;Sear|early|Fire|30;Kindle|early|Fire|-;Heavy Blow|early|Steel|45;Iron Fist|early|Steel|40;Opening Strike|early|Steel|25;Pin Down|early|Steel|-;Molten Lash|mid|Fire|50;Firebrand|mid|Fire|75;Blazing Retreat|mid|Fire|55;Momentum Swing|mid|Steel|60;Serrated Slice|mid|Steel|60;Rend Armor|mid|Steel|55;Metallic Blade|mid|Steel|50;Emberlance|sig|Fire|80;Volcanic Surge|late|Fire|120;Onslaught|late|Steel|100;Swinging Chain|late|Steel|70;Holy Strike|early|Light|40'),
+  hero('riptide', 'Riptide', 'Water', 16, 'starters/riptide.png', 5, true, 'Splash|early|Water|45;Tide Guard|early|Water|-;Refresh|early|Water|-;Siphon|early|Water|30;Undertow|early|Water|35;Ice Shard|early|Water|40;Psi Bolt|early|Spirit|40;Glimmer|early|Light|45;Torrent|mid|Water|65;Engulf|mid|Water|50;Crest|mid|Water|45;Deluge|mid|Water|45;Oasis|mid|Water|-;Aqua Slice|mid|Water|60;Shock Bubble|mid|Water|55;Lizard Rush|sig|Water|75;Tsunami|late|Water|90;High Tide|late|Water|-;Seawall|late|Water|-;Wave Shred|late|Water|80'),
+  hero('sprig', 'Sprig', 'Nature', 15, 'starters/sprig.png', 7, true, 'Seed Shot|early|Nature|35;Regrowth|early|Nature|-;Leaf Dart|early|Nature|35;Sow|early|Nature|-;Toxic Spores|early|Nature|-;Focus|early|Arcane|-;Glimmer|early|Light|45;Bless|early|Light|-;Full Bloom|mid|Nature|-;Corrode|mid|Nature|50;Blight|mid|Nature|-;Magic Growth|mid|Nature|-;Rootbind|mid|Nature|-;Radiant Beam|mid|Light|60;Tailbloom|sig|Nature|60;Leech|late|Nature|75;Miasma|late|Nature|50;Overgrowth|late|Nature|-;Solar Flare|late|Light|70;Greenwood|late|Nature|-'),
+  hero('aegis', 'Aegis', 'Light', 14, 'aegis.png', 3, true, 'Holy Strike|early|Light|40;Mend|early|Light|-;Prayer|early|Light|-;Second Wind|early|Spirit|-;Blind|early|Light|-;Purify|early|Light|-;Bless|early|Light|-;Piston Punch|early|Steel|35;Holy Slice|mid|Light|60;Consecrate|mid|Light|-;Benediction|mid|Light|-;Reinforce|mid|Steel|-;Radiant Beam|mid|Light|60;Smite|mid|Light|50;Sunlance|mid|Light|55;Bulwark Strike|sig|Light|70;Exalt|late|Light|-;Divine Grace|late|Light|-;Solar Flare|late|Light|70;Judgment|late|Light|150'),
+  hero('valor', 'Valor', 'Steel', 17, 'starters/valor.png', 6, true, 'Iron Fist|early|Steel|40;Sharpen|early|Steel|-;Provoke|early|Nature|-;Opening Strike|early|Steel|25;Heavy Blow|early|Steel|45;Undertow|early|Water|35;Rock Toss|early|Nature|40;Pin Down|early|Steel|-;Momentum Swing|mid|Steel|60;Serrated Slice|mid|Steel|60;Reinforce|mid|Steel|-;Metallic Blade|mid|Steel|50;Rend Armor|mid|Steel|55;Bastion|mid|Nature|-;Shield Bash|mid|Steel|55;Oathstrike|sig|Steel|70;Swinging Chain|late|Steel|70;Juggernaut|late|Steel|-;Onslaught|late|Steel|100;Deity Blade|late|Light|90'),
+  hero('widow', 'Widow', 'Shadow', 15, 'Widow.png', 4, true, 'Backstab|early|Shadow|35;Venom Bite|early|Nature|30;Hone|early|Steel|-;Lie in Wait|early|Shadow|-;Hamstring|early|Shadow|40;Fade Strike|early|Shadow|45;Phantom Strike|early|Spirit|45;Weaken|early|Shadow|-;Cutthroat|mid|Shadow|40;Rend|mid|Shadow|45;Shadow Slice|mid|Shadow|60;Smoke Bomb|mid|Shadow|-;Shadowstrike|mid|Shadow|50;Lacerate|mid|Basic|50;Toxic Fangs|mid|Nature|50;Widowbite|sig|Shadow|75;Dusk Blade|late|Shadow|85;Shadow Form|late|Shadow|-;Rending Leap|late|Basic|80;Shadowsweep|late|Shadow|65'),
+  hero('solace', 'Solace', 'Light', 9, 'starters/solace.png', 2, false, 'Glimmer|early|Light|45;Mend|early|Light|-;Prayer|early|Light|-;Purify|early|Light|-;Blind|early|Light|-;Bless|early|Light|-;Vigil|early|Light|-;Psi Bolt|early|Spirit|40;Radiant Beam|mid|Light|60;Consecrate|mid|Light|-;Benediction|mid|Light|-;Smite|mid|Light|50;Radiance|mid|Light|-;Blinding Flash|mid|Light|40;Corrode|mid|Nature|50;Daybreak|sig|Light|-;Solar Flare|late|Light|70;Divine Grace|late|Light|-;Judgment|late|Light|150;Exalt|late|Light|-'),
+  hero('crag', 'Crag', 'Nature', 12, 'starters/Crag.png', 4, false, 'Rock Toss|early|Nature|40;Toughen Up|early|Nature|-;Second Wind|early|Spirit|-;Provoke|early|Nature|-;Weaken|early|Shadow|-;Heavy Blow|early|Steel|45;Ice Shard|early|Water|40;Claw|early|Basic|45;Fault Line|mid|Nature|60;Rubble Rush|mid|Nature|75;Retribution|mid|Nature|-;Body Blow|mid|Nature|60;Bastion|mid|Nature|-;Spire Claw|mid|Nature|55;Groundsplit|sig|Nature|60;Boulder Slam|late|Nature|100;Body Crush|late|Nature|105;Stoneheart|late|Nature|-;Rampart|late|Nature|-'),
+  hero('tempest', 'Tempest', 'Arcane', 11, 'starters/Tempest.png', 3, false, 'Rune Dart|early|Arcane|40;Rising Runes|early|Arcane|-;Quicken|early|Arcane|-;Sigil Strike|early|Arcane|45;Mote|early|Arcane|30;Magic Bolt|early|Arcane|45;Iron Fist|early|Steel|40;Undertow|early|Water|35;Rune Lash|mid|Arcane|55;Rune Scatter|mid|Arcane|30;Spellburst|mid|Arcane|70;Spellchain|mid|Arcane|50;Sigil Slice|mid|Arcane|60;Tailwind|mid|Arcane|-;Binding Bolt|mid|Arcane|50;Twinbolt|sig|Arcane|60;Overwrite|late|Arcane|80;Runebolt|late|Arcane|90;Battle Runes|late|Arcane|-;Quickspell|late|Arcane|65'),
+  hero('rime', 'Rime', 'Water', 13, 'starters/rime.png', 5, false, 'Ice Shard|early|Water|40;Deep Chill|early|Water|-;Second Wind|early|Spirit|-;Rime Coat|early|Water|-;Claw|early|Basic|45;Frost Armor|early|Water|-;Rock Toss|early|Nature|40;Undertow|early|Water|35;Icicle Thrust|mid|Water|60;Cold Snap|mid|Water|55;Permafrost|mid|Water|-;Ice Shell|mid|Water|-;Rubble Rush|mid|Nature|75;Serrated Slice|mid|Steel|60;Spire Claw|mid|Nature|55;Icefall|sig|Water|45;Ice Shatter|late|Water|80;Frost Wall|late|Water|-;Titanic Crush|late|Nature|80;Swinging Chain|late|Steel|70'),
+  hero('glyph', 'Glyph', 'Arcane', 10, 'starters/glyph.png', 2, false, 'Magic Bolt|early|Arcane|45;Focus|early|Arcane|-;Barrier|early|Arcane|-;Infuse|early|Arcane|-;Mana Font|early|Arcane|-;Mana Tap|early|Arcane|20;Backfire|early|Steel|50;Psi Bolt|early|Spirit|40;Study|mid|Arcane|-;Arcane Blast|mid|Arcane|80;Overload|mid|Arcane|70;Magic Cloak|mid|Arcane|-;Empower|mid|Arcane|-;Erasure|sig|Arcane|65;Singularity|late|Arcane|200;Cataclysm|late|Arcane|90;Conjured Sword|late|Steel|120;Conduit|late|Arcane|-'),
+  hero('nightshade', 'Nightshade', 'Shadow', 8, 'starters/nightshade.png', 2, false, 'Backstab|early|Shadow|35;Lie in Wait|early|Shadow|-;Hone|early|Steel|-;Weaken|early|Shadow|-;Fade Strike|early|Shadow|45;Claw|early|Basic|45;Umbra Bolt|early|Shadow|35;Vine Lash|early|Nature|35;Shadowstrike|mid|Shadow|50;Cutthroat|mid|Shadow|40;Shadow Slice|mid|Shadow|60;Rend|mid|Shadow|45;Enfeeble|mid|Shadow|-;Leaf Slice|mid|Nature|60;Smoke Bomb|mid|Shadow|-;Nightfall|sig|Shadow|85;Dusk Blade|late|Shadow|85;Shadow Form|late|Shadow|-;Thousand Cuts|late|Shadow|25;Ice Shatter|late|Water|80'),
+  hero('revenant', 'Revenant', 'Spirit', 12, 'starters/revenant.png', 3, false, 'Wisp|early|Spirit|40;Torment|early|Spirit|-;Unbound|early|Spirit|-;Second Wind|early|Spirit|-;Spite|early|Spirit|40;Psi Bolt|early|Spirit|40;Siphon|early|Water|30;Deep Chill|early|Water|-;Soul Rend|mid|Spirit|55;Poltergeist|mid|Spirit|50;Soul Offering|mid|Spirit|-;Vengeance|mid|Spirit|60;Flicker|mid|Spirit|50;Stasis|mid|Spirit|-;Hindsight|mid|Spirit|55;Soul Tithe|sig|Spirit|65;Banish|late|Spirit|100;Last Rites|late|Spirit|120;Ascendant|late|Spirit|-;Break Will|late|Spirit|-'),
+  hero('fang', 'Fang', 'Basic', 14, 'starters/fang.png', 6, false, 'Claw|early|Basic|45;Howl|early|Basic|-;Prowl|early|Basic|-;Pounce|early|Basic|30;Fade Strike|early|Shadow|45;Singe|early|Fire|40;Provoke|early|Nature|-;Vine Lash|early|Nature|35;Lacerate|mid|Basic|50;Maul|mid|Basic|65;Toxic Fangs|mid|Nature|50;Thrash|mid|Basic|45;Pack Hunt|mid|Basic|40;Gore|mid|Basic|65;Blood Trail|mid|Basic|45;Pack Call|sig|Basic|65;Eviscerate|late|Basic|100;Apex Predator|late|Basic|-;Pack Leader|late|Basic|-;Dusk Blade|late|Shadow|85'),
+  hero('ursa', 'Ursa', 'Basic', 10, 'ursa.png', 2, false, 'Claw|early|Basic|45;Prowl|early|Basic|-;Provoke|early|Nature|-;Howl|early|Basic|-;Pounce|early|Basic|30;Venom Bite|early|Nature|30;Rock Toss|early|Nature|40;Heavy Blow|early|Steel|45;Gore|mid|Basic|65;Rampage|mid|Basic|85;Maul|mid|Basic|65;Lacerate|mid|Basic|50;Thrash|mid|Basic|45;Blood Trail|mid|Basic|45;Spire Claw|mid|Nature|55;Overbear|sig|Basic|105;Eviscerate|late|Basic|100;Apex Predator|late|Basic|-;Rending Leap|late|Basic|80;Pack Leader|late|Basic|-'),
+  hero('zenith', 'Zenith', 'Arcane', 9, 'zenith.png', 2, false, 'Magic Bolt|early|Arcane|45;Mana Font|early|Arcane|-;Barrier|early|Arcane|-;Infuse|early|Arcane|-;Focus|early|Arcane|-;Glimmer|early|Light|45;Psi Bolt|early|Spirit|40;Mana Tap|early|Arcane|20;Battery Pack|mid|Steel|-;Empower|mid|Arcane|-;Arc Pulse|mid|Arcane|45;Magic Cloak|mid|Arcane|-;Arcane Blast|mid|Arcane|80;Overload|mid|Arcane|70;Study|mid|Arcane|-;Culmination|sig|Arcane|70;Conduit|late|Arcane|-;Font of Power|late|Arcane|-;Arcane Overflow|late|Arcane|-;Cataclysm|late|Arcane|90'),
+  hero('marrow', 'Marrow', 'Shadow', 11, 'marrow.png', 3, false, 'Umbra Bolt|early|Shadow|35;Weaken|early|Shadow|-;Purify|early|Light|-;Lie in Wait|early|Shadow|-;Torment|early|Spirit|-;Wisp|early|Spirit|40;Rune Dart|early|Arcane|40;Siphon|early|Water|30;Umbral Beam|mid|Shadow|60;Poltergeist|mid|Spirit|50;Enfeeble|mid|Shadow|-;Soul Rend|mid|Spirit|55;Flicker|mid|Spirit|50;Spellburst|mid|Arcane|70;Binding Bolt|mid|Arcane|50;Deathdrink|sig|Shadow|75;Umbral Wave|late|Shadow|60;Last Rites|late|Spirit|120;Quickspell|late|Arcane|65;Maelstrom|late|Water|70'),
+  hero('rex', 'Rex', 'Steel', 13, 'rex.png', 5, false, 'Steam Vent|early|Steel|40;Overclock|early|Steel|-;Spark Plug|early|Steel|30;Piston Punch|early|Steel|35;Cog Bop|early|Steel|40;Pounce|early|Basic|30;Rock Toss|early|Nature|40;Heavy Blow|early|Steel|45;Rocket Pod|mid|Steel|55;Whirling Blades|mid|Steel|45;Cog Slam|mid|Steel|65;Shock Coil|mid|Steel|45;Jury-Rig|mid|Steel|-;Patch Up|mid|Steel|-;Momentum Swing|mid|Steel|60;Devour|sig|Steel|90;Jackpot|late|Steel|-;Salvo|late|Steel|70;Overdrive|late|Steel|-;Onslaught|late|Steel|100'),
+];
+const START_BANK = { Fire: 240, Water: 60, Nature: 130, Light: 15, Steel: 90, Shadow: 45, Arcane: 20, Spirit: 0, Basic: 110 };
+const SORTS = [['party', 'Party'], ['ready', 'Can learn'], ['level', 'Level'], ['element', 'Element']];
+
+const tierOf = (m) => (m.tier === 'sig' ? 'mid' : m.tier);
+const openTiers = (n) => ({ early: true, mid: n >= FORMS[0], late: n >= FORMS[1] });
+function makeState(drawer) {
+  return { bank: { ...START_BANK }, own: Object.fromEntries(HEROES.map((h) => [h.id, new Set(h.pool.map((_, i) => i).filter((i) => h.pool[i].tier === 'early').slice(0, h.owned))])), sel: 'cinder', drawer, filter: null, sort: 'party' };
+}
+const buyable = (st, h, i) => !st.own[h.id].has(i) && openTiers(st.own[h.id].size)[tierOf(h.pool[i])] && st.bank[h.el] >= PRICE[h.pool[i].tier];
+const anyBuy = (st, h) => h.pool.some((_, i) => buyable(st, h, i));
+
+function moveTile(st, h, i, pop) {
+  const m = h.pool[i];
+  const own = st.own[h.id].has(i);
+  const open = openTiers(st.own[h.id].size)[tierOf(m)];
+  const price = PRICE[m.tier];
+  return `<div class="mv${own ? ' own' : ''}${m.tier === 'sig' ? ' sig' : ''}${pop === i ? ' pop' : ''}" style="--c:${COL[m.type]}" data-h="${h.id}" data-i="${i}">
+    ${m.name}${m.pw ? `<span class="pw">${m.pw}</span>` : ''}
+    ${own || !open ? '' : `<span class="pr${st.bank[h.el] < price ? ' short' : ''}"><img src="${ESS}${h.el}.png">${price}</span>`}</div>`;
+}
+function board(st, h, pop) {
+  const n = st.own[h.id].size;
+  const open = openTiers(n);
+  const tier = (t, label, gated) => {
+    const ids = h.pool.map((m, i) => [m, i]).filter(([m]) => tierOf(m) === t).map(([, i]) => i);
+    return `<div class="tier${open[t] ? '' : ' locked'}"><h4>${gated ? `<span class="dia-s${open[t] ? ' on' : ''}"></span>` : ''}${label}</h4><div class="grid">${ids.map((i) => moveTile(st, h, i, pop)).join('')}</div></div>`;
+  };
+  return `<div class="board">
+    <div class="who"><img class="face" src="${h.img}"><div><div class="nm">${h.name}</div><div class="lv">Lv ${h.lv}</div></div>
+      <span class="crys"><img src="${ESS}${h.el}.png">${st.bank[h.el]}</span></div>
+    <div class="track" style="--el:${COL[h.el]}"><div class="segs">${h.pool.map((_, i) => `<i class="${i < n ? 'u' : ''}"></i>`).join('')}</div>${FORMS.map((f) => `<span class="dia${n >= f ? ' on' : ''}" style="left:calc(4px + (100% - 8px) * ${f / h.pool.length})"></span>`).join('')}</div>
+    ${tier('early', 'Early')}${tier('mid', 'Mid', true)}${tier('late', 'Late', true)}
+  </div>`;
+}
+const faceBtn = (st, h) => `<div class="fb${h.party ? ' party' : ''}${st.sel === h.id ? ' on' : ''}" data-sel="${h.id}"><img class="f" src="${h.img}">${anyBuy(st, h) ? `<img class="g" src="${ESS}${h.el}.png">` : ''}</div>`;
+function sorted(st) {
+  const list = HEROES.filter((h) => !st.filter || h.el === st.filter);
+  const by = {
+    party: (a, b) => b.party - a.party,
+    ready: (a, b) => anyBuy(st, b) - anyBuy(st, a),
+    level: (a, b) => b.lv - a.lv,
+    element: (a, b) => ELEMENTS.indexOf(a.el) - ELEMENTS.indexOf(b.el),
+  }[st.sort];
+  return [...list].sort(by);
+}
+function render(st, pop) {
+  const h = HEROES.find((x) => x.id === st.sel);
+  const party = HEROES.filter((x) => x.party), rest = HEROES.filter((x) => !x.party);
+  const strip = party.map((x) => faceBtn(st, x)).join('') + '<span class="sep"></span>' + rest.map((x) => faceBtn(st, x)).join('');
+  const chips = `<span class="chip all${st.filter ? '' : ' on'}" data-filter="">All</span>` + ELEMENTS.map((el) => `<span class="chip${st.filter === el ? ' on' : ''}" data-filter="${el}"><img src="${ESS}${el}.png"></span>`).join('');
+  const cells = sorted(st).map((x) => `<div class="cell" data-sel="${x.id}">${faceBtn(st, x)}<span>${x.name}</span><span class="lv">Lv ${x.lv}</span></div>`).join('');
+  return `<div class="screen">${board(st, h, pop)}
+      <div class="dock"><span class="handle" data-toggle>${st.drawer ? '▼' : '▲'}</span><div class="strip">${strip}</div></div>
+      <div class="drawer${st.drawer ? ' open' : ''}"><div class="inner">
+        <div class="filters">${chips}</div>
+        <div class="sorts">${SORTS.map(([k, l]) => `<button class="${st.sort === k ? 'on' : ''}" data-sort="${k}">${l}</button>`).join('')}</div>
+        <div class="dgrid">${cells}</div></div></div>
+    </div>
+    <div class="tabs"><span>Party</span><span class="on">Essence</span><span>Camp</span><span>Shop</span><span>Sketchbook</span></div>`;
+}
+
+const row = document.getElementById('row');
+[[false, 'The board and the strip', 'Scroll the strip sideways for every owned hero. Tap a face to bring its board up. Tap a priced move to buy it.'],
+ [true, 'The handle pulled up', 'The search, for a big collection: elements across the top, sorts under them. Tap a hero to pick it and close the drawer.']].forEach(([drawer, title, blurb]) => {
+  const st = makeState(drawer);
+  const wrap = document.createElement('div');
+  wrap.className = 'opt';
+  wrap.innerHTML = `<h3>${title}</h3><p>${blurb}</p><div class="phone"></div>`;
+  row.appendChild(wrap);
+  const phone = wrap.querySelector('.phone');
+  const draw = (pop) => {
+    const scroll = phone.querySelector('.strip')?.scrollLeft ?? 0;
+    phone.innerHTML = render(st, pop);
+    phone.querySelector('.strip').scrollLeft = scroll;
+  };
+  draw();
+  phone.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-h],[data-sel],[data-toggle],[data-filter],[data-sort]');
+    if (!t) return;
+    if (t.dataset.toggle !== undefined) { st.drawer = !st.drawer; return draw(); }
+    if (t.dataset.filter !== undefined) { st.filter = t.dataset.filter || null; return draw(); }
+    if (t.dataset.sort) { st.sort = t.dataset.sort; return draw(); }
+    if (t.dataset.sel) { st.sel = t.dataset.sel; if (t.classList.contains('cell') || t.closest('.cell')) st.drawer = false; return draw(); }
+    const h = HEROES.find((x) => x.id === t.dataset.h);
+    const i = +t.dataset.i;
+    if (!buyable(st, h, i)) return;
+    st.bank[h.el] -= PRICE[h.pool[i].tier];
+    st.own[h.id].add(i);
+    draw(i);
+  });
+});
+</script>
+</body>
+</html>

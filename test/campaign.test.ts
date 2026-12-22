@@ -482,16 +482,14 @@ test('campaign: a loss never counts as a boss clear', () => {
   assert.strictEqual(state.clears['moltenFoundry:1'], 3);
 });
 
-test('campaign: XP is scaled by the gap, and a level reached teaches its learnset moves', () => {
+test('campaign: XP is scaled by the gap', () => {
   const state = createCampaign(content, 'rime', 4);
   const even = awardXp(state, content, [STARTING_LEVEL], false, 1).report[0].xp;
   const above = awardXp(state, content, [STARTING_LEVEL + 5], false, 1).report[0].xp;
   assert.ok(above > even * 1.5);
-  const { state: grown, report } = awardXp(state, content, [40, 40, 40], true, 1);
+  const { report } = awardXp(state, content, [40, 40, 40], true, 1);
   const line = report.find((r) => r.heroId === 'rime')!;
   assert.ok(line.toLevel > line.fromLevel);
-  const entry = grown.roster.find((e) => e.heroId === 'rime')!;
-  for (const id of line.learned) assert.ok(entry.unlockedMoveIds.includes(id) || entry.spareMoveIds.includes(id));
 });
 
 test('campaign: a win carries wounds and coins forward, a Rest heals and banks, the boss clears and banks all', () => {

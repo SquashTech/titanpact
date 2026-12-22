@@ -1,14 +1,10 @@
-// Evolution forms in the campaign (docs/campaign.md §9, §9a): essence poured into a hero opens one of its
-// two forms, picked the moment the pour crosses it or later from its sheet. An eraser takes them back (essence.ts). An open form is worn by switching at camp, free.
+// Evolution forms in the campaign (docs/campaign.md §9, §9a, §15): moves bought off the board open a hero's two
+// forms, picked the moment the count is crossed or later from its sheet. An open form is worn by switching at camp, free.
 
 import type { RosterEntry } from './state';
 import type { CampaignState } from './campaign';
 import { forms, type FormDefinition } from '../data/forms';
-
-/** Essence steps poured that open the first form, then the second: first-pass, opened by levels 30 and 54 (mid-campaign, then its last chapters). */
-export const FORM_STEPS: readonly number[] = [9, 16];
-
-const stepsPoured = (entry: RosterEntry) => Object.values(entry.essenceSteps ?? {}).reduce((sum, n) => sum + (n ?? 0), 0);
+import { FORM_MOVES, poolMovesKnown } from './moveBoard';
 
 export function formsFor(heroId: string): readonly FormDefinition[] {
   return forms[heroId] ?? [];
@@ -22,15 +18,15 @@ export type FormStatus =
   | { kind: 'worn' }
   | { kind: 'open' }
   | { kind: 'ready' }
-  | { kind: 'locked'; steps: number };
+  | { kind: 'locked'; moves: number };
 
-/** A form: worn, open to switch to, ready to unlock, or the steps poured it waits for. */
+/** A form: worn, open to switch to, ready to unlock, or the pool moves known it waits for. */
 export function formStatus(state: CampaignState, entry: RosterEntry, formId: string): FormStatus {
   if (entry.formId === formId) return { kind: 'worn' };
   const open = unlockedForms(state, entry.rosterId);
   if (open.includes(formId)) return { kind: 'open' };
-  const steps = FORM_STEPS[open.length];
-  return steps !== undefined && stepsPoured(entry) >= steps ? { kind: 'ready' } : { kind: 'locked', steps: steps ?? Infinity };
+  const moves = FORM_MOVES[open.length];
+  return moves !== undefined && poolMovesKnown(entry) >= moves ? { kind: 'ready' } : { kind: 'locked', moves: moves ?? Infinity };
 }
 
 /** Wears a form: its look, its typing in the secondary slot (the primary itself for a mono form), its points. */

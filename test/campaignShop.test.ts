@@ -12,8 +12,8 @@ import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
 import { buildContentIndex } from '../src/run/save';
-import { createCampaign, ERASER_DUNGEON_INDEX, ERASER_PRICE, ERASER_RANK, restock, SHOP_STOCK_SIZE } from '../src/run/campaign';
-import { BOX_PRICE, buyBox, buyCandy, buyEraser, CANDY_PRICE, buyItem, buyPalette, ITEM_PRICE, PALETTE_PRICE, REROLL_PRICE, REROLL_STEP, rerollPrice, rerollShop, shopItems, shopOpen, shopStock, wearLook } from '../src/run/campaignShop';
+import { createCampaign, restock, SHOP_STOCK_SIZE } from '../src/run/campaign';
+import { BOX_PRICE, buyBox, buyCandy, CANDY_PRICE, buyItem, buyPalette, ITEM_PRICE, PALETTE_PRICE, REROLL_PRICE, REROLL_STEP, rerollPrice, rerollShop, shopItems, shopOpen, shopStock, wearLook } from '../src/run/campaignShop';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 
 const content = { heroes, moves, progression: progressionTable };
@@ -60,15 +60,6 @@ test('shop: an Essence Box is always for sale once it opens, and banks a random 
     state = next;
   }
   assert.ok(draws.size > 1, 'boxes draw differently');
-});
-
-test('shop: erasers are sold once they turn up', () => {
-  const base = { ...createCampaign(content, 'cinderKnight', 5), coins: 1000 };
-  assert.strictEqual(buyEraser(base), base);
-  const open = { ...base, cleared: { [base.order[ERASER_DUNGEON_INDEX]]: ERASER_RANK } };
-  const bought = buyEraser(open);
-  assert.strictEqual(bought.erasers, 1);
-  assert.strictEqual(bought.coins, 1000 - ERASER_PRICE);
 });
 
 test('shop: Exp. Candy is on the counter once the Shop opens', () => {

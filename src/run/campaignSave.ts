@@ -8,6 +8,11 @@ import { locations } from '../data/locations';
 import { looks } from '../data/looks';
 import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
+import { rosterHeroes } from '../data/content';
+import { legacyPourRefund } from './moveBoard';
+
+/** What an eraser cost when essence still bought stats: a held one is paid back at it. */
+const LEGACY_ERASER_PRICE = 150;
 
 export const CAMPAIGN_SAVE_VERSION = 1;
 
@@ -47,7 +52,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     roster,
     party: value.party as string[],
     order,
-    coins: value.coins as number,
+    // A file written before essence bought moves: held erasers are paid back in coins.
+    coins: (value.coins as number) + (isInt(value.erasers, 0) ? (value.erasers as number) * LEGACY_ERASER_PRICE : 0),
     cleared,
     // Absent on a file written before the second dungeon: no clear counted.
     clears: decodeCounts(value.clears, 'clears'),
@@ -58,15 +64,14 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before forms: nothing opened.
     forms: decodeForms(value.forms, ids, index),
     // Absent on a file written before essence: none held.
-    essence: decodeCounts(value.essence, 'essence'),
+    essence: refundPours(decodeCounts(value.essence, 'essence'), value.roster),
     // Absent on a file written before recruiting: nobody met, nobody hired.
     met: decodeMet(value.met, index),
     hires: value.hires === undefined ? 0 : isInt(value.hires, 0) ? (value.hires as number) : reject('hires is not a count'),
     // Absent on a file written before Bookmarks: what the rules would have paid, less one a hire.
     bookmarks: value.bookmarks === undefined ? bookmarksOwed(value) : isInt(value.bookmarks, 0) ? (value.bookmarks as number) : reject('bookmarks is not a count'),
     prized: value.prized === undefined ? [] : isStringArray(value.prized) ? (value.prized as string[]).filter((id) => index.heroIds.has(id)) : reject('prized is not a list'),
-    // Absent on a file written before erasers and lessons: none held, none taught.
-    erasers: value.erasers === undefined ? 0 : isInt(value.erasers, 0) ? (value.erasers as number) : reject('erasers is not a count'),
+    // Absent on a file written before lessons: none taught.
     lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),
     interludes: decodeInterludes(value.interludes, order, cleared),
     items: decodeItems(value.items, roster, cleared, index),
@@ -85,6 +90,18 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   const board = state.interludes.includes(STARTERS_FREED_BY) ? state : { ...state, met: Object.fromEntries(Object.entries(state.met).filter(([id]) => !STARTER_IDS.includes(id))) };
   // Absent on a file written before the rotating shelf: its first shelf is rolled now.
   return value.shop === undefined ? restock(board) : board;
+}
+
+/** A file written before essence bought moves: every stat step poured is handed back in the hero's own element. */
+function refundPours(essence: Record<string, number>, roster: unknown[]): Record<string, number> {
+  const out = { ...essence };
+  for (const entry of roster) {
+    if (!isObject(entry) || !isObject(entry.essenceSteps) || typeof entry.heroId !== 'string' || !rosterHeroes[entry.heroId]) continue;
+    const steps = Object.values(entry.essenceSteps).reduce<number>((sum, n) => sum + (isInt(n, 0) ? (n as number) : 0), 0);
+    const type = rosterHeroes[entry.heroId].types[0];
+    if (steps > 0) out[type] = (out[type] ?? 0) + legacyPourRefund(steps);
+  }
+  return out;
 }
 
 function bookmarksOwed(value: Record<string, unknown>): number {
@@ -107,7 +124,7 @@ function decodeCamp(value: unknown): CampVisit {
 function decodeGift(value: unknown): CampGift | null {
   if (!isObject(value)) return null;
   if (value.kind === 'box' && isObject(value.essence) && Object.values(value.essence).every((n) => isInt(n, 0))) return { kind: 'box', essence: { ...(value.essence as Record<string, number>) } };
-  if ((value.kind === 'candy' || value.kind === 'paint' || value.kind === 'eraser') && isInt(value.count, 1)) return { kind: value.kind, count: value.count as number };
+  if ((value.kind === 'candy' || value.kind === 'paint') && isInt(value.count, 1)) return { kind: value.kind, count: value.count as number };
   return null;
 }
 

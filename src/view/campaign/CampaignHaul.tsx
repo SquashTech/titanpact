@@ -1,10 +1,7 @@
 import { useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
-import { moves } from '../../data/moves';
-import { swapMove, type CampaignState, type HeroGrowth } from '../../run/campaign';
-import { levelOf } from '../../run/growth';
-import { MoveOfferOverlay } from '../run/MoveOfferOverlay';
+import type { CampaignState, HeroGrowth } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
 import { LandedContext, LootPile, PartyMember, type LootPiece } from '../combat/FightResultOverlay';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
@@ -40,8 +37,6 @@ export interface HaulProps {
   cleared: boolean;
   essence: Record<string, number>;
   met: string | null;
-  /** The first eraser turned up. */
-  eraser: boolean;
   /** Paint Drops for a rank's first clear. */
   paint?: number;
   /** Bookmarks for the opening fight or a rank's first clear. */
@@ -50,8 +45,6 @@ export interface HaulProps {
   item?: string | null;
   continueLabel: string;
   onContinue: () => void;
-  /** A move learned into a full kit is offered once the haul is read: swapped in, or left known for later. */
-  onChange?: (next: CampaignState) => void;
 }
 
 interface HaulRow {
@@ -61,9 +54,9 @@ interface HaulRow {
 
 /**
  * A won floor, as a sequence: the strike, the haul popping out, every hero's bar sweeping its XP
- * through each level it lands, then what the fight taught and who it met. A tap lands it all.
+ * through each level it lands, then who it met. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, essence, met, eraser, item = null, paint = 0, bookmarks = 0, continueLabel, onContinue, onChange }: HaulProps) {
+export function CampaignHaul({ state, report, coins, cleared, essence, met, item = null, paint = 0, bookmarks = 0, continueLabel, onContinue }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -92,16 +85,6 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, eras
       sub: 'Essence',
     });
   }
-  if (eraser) {
-    loot.push({
-      key: 'eraser',
-      color: '#f08fb4',
-      art: <img className="cmp-haul-loot-art" src={campaignIcon('eraser')} alt="" draggable={false} />,
-      label: 'An eraser',
-      sub: "Redo a hero's essence",
-    });
-  }
-
   if (bookmarks > 0) {
     loot.push({
       key: 'bookmark',
@@ -160,23 +143,6 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, eras
     });
   }
 
-  const learning = entries.some((e) => e.line.learned.length > 0);
-  const [offers] = useState(() =>
-    onChange ? entries.flatMap((e) => e.line.learned.filter((id) => e.after.spareMoveIds.includes(id)).map((moveId) => ({ rosterId: e.line.rosterId, moveId }))) : []
-  );
-  const [offerAt, setOfferAt] = useState<number | null>(null);
-  const offer = offerAt === null ? null : offers[offerAt];
-  const offerEntry = offer ? state.roster.find((e) => e.rosterId === offer.rosterId) : undefined;
-  const goOn = () => {
-    if (offers.length > 0 && offerAt === null) setOfferAt(0);
-    else onContinue();
-  };
-  const resolveOffer = (replaceId: string | null, take: boolean) => {
-    if (offer && take && replaceId && onChange) onChange(swapMove(state, offer.rosterId, replaceId, offer.moveId));
-    const next = (offerAt ?? 0) + 1;
-    if (next >= offers.length) onContinue();
-    else setOfferAt(next);
-  };
   const done = STAGE_ROWS + 1 + rows.length;
   const [stage, setStage] = useState(() => (prefersReducedMotion() ? done : STAGE_TITLE));
   const landed = stage >= done;
@@ -194,11 +160,7 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, eras
     ticks.forEach((tick, level) => at(t + tick, () => playSfx('xp.orb', { pitch: 1 + level * 0.12 })));
     if (ticks.length > 0) at(t + ticks[0], () => playSfx('levelUp'));
     t += xpBarTotalMs(longest) + HERO_STAGGER_MS * entries.length + 160;
-    at(t, () => {
-      setStage((s) => Math.max(s, STAGE_ROWS));
-      if (learning) playSfx('class.learn');
-    });
-    if (learning) t += ROW_STAGGER_MS * 2;
+    at(t, () => setStage((s) => Math.max(s, STAGE_ROWS)));
     rows.forEach((_, i) => {
       at(t, () => {
         setStage((s) => Math.max(s, STAGE_ROWS + i + 2));
@@ -229,15 +191,6 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, eras
         <span className={`fight-result-xp-chip cmp-haul-xp${stage >= STAGE_FILL ? ' is-shown' : ''}`}>
           <i aria-hidden="true">XP</i>+{e.line.xp}
         </span>
-        {e.line.learned.map((id) => {
-          const move = moves[id];
-          return move ? (
-            <span key={id} className={`cmp-haul-learn${stage >= STAGE_ROWS ? ' is-shown' : ''}`} style={{ '--learn-el': getTypeColor(move.type) } as CSSProperties}>
-              <TypeBadge type={move.type} iconOnly />
-              {move.name}
-            </span>
-          ) : null;
-        })}
       </div>
     );
   };
@@ -289,21 +242,11 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, eras
         className={`fight-result-cta cmp-coach-go${landed ? ' is-lit' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
-          goOn();
+          onContinue();
         }}
       >
         {continueLabel}
       </PlateButton>
-      {offer && offerEntry && (
-        <MoveOfferOverlay
-          key={`${offer.rosterId}-${offer.moveId}`}
-          run={{ relics: [] }}
-          entry={offerEntry}
-          moveId={offer.moveId}
-          eyebrow={`Reached level ${levelOf(offerEntry)}`}
-          onResolve={resolveOffer}
-        />
-      )}
     </div>
   );
 }

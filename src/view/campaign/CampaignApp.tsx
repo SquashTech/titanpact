@@ -107,7 +107,7 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; essence: Record<string, number>; met: string | null; eraser: boolean; item: string | null; paint: number; bookmarks: number; ending?: Ending }
+  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; essence: Record<string, number>; met: string | null; item: string | null; paint: number; bookmarks: number; ending?: Ending }
   | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
@@ -260,7 +260,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={view.coins} bookmarks={view.bookmarks} cleared={false} essence={{}} met={null} eraser={false} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
+    return coached(<CampaignHaul state={state} report={view.report} coins={view.coins} bookmarks={view.bookmarks} cleared={false} essence={{}} met={null} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
   }
 
   if (view.kind === 'practiceFight') {
@@ -291,7 +291,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'practiceWon') {
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} essence={{}} met={null} eraser={false} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
+    return coached(<CampaignHaul state={state} report={view.report} coins={0} cleared={false} essence={{}} met={null} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
   }
 
   if (view.kind === 'challenge') {
@@ -324,7 +324,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'challengeWon') {
     const { interlude } = view;
-    return coached(<CampaignHaul state={state} onChange={setState} report={view.report} coins={0} cleared={false} essence={{}} met={null} eraser={false} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, met: view.met })} />);
+    return coached(<CampaignHaul state={state} report={view.report} coins={0} cleared={false} essence={{}} met={null} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, met: view.met })} />);
   }
   if (view.kind === 'challengeJoin') {
     return coached(
@@ -366,7 +366,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
               const rank = state.expedition!.rank;
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, essence: won.essence, met: won.met, eraser: won.eraser, item: won.item, paint: won.paint, bookmarks: won.bookmarks, ending });
+              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, essence: won.essence, met: won.met, item: won.item, paint: won.paint, bookmarks: won.bookmarks, ending });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -388,13 +388,11 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     return coached(
       <CampaignHaul
         state={state}
-        onChange={setState}
         report={view.report}
         coins={view.coins}
         cleared={view.cleared}
         essence={view.essence}
         met={view.met}
-        eraser={view.eraser}
         item={view.item}
         paint={view.paint}
         bookmarks={view.bookmarks}

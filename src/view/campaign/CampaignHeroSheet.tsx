@@ -19,20 +19,19 @@ import { PassiveReadout } from '../shared/passiveIcons';
 import { MoveButtonReplica } from '../shared/MoveTile';
 import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
-import { EssencePour } from './EssencePour';
 import { ItemSlot } from './ItemSlot';
 import { HeroLooks } from './HeroLooks';
 import { FormsPanel } from './Forms';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
 import { useTabSwipe } from '../shared/useTabSwipe';
 
-type SheetTab = 'moves' | 'essence' | 'forms' | 'traits' | 'looks';
+type SheetTab = 'moves' | 'forms' | 'traits' | 'looks';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 
 /** Exp. Candy beside the XP bar while any is held: a tap is a level, up to the highest hero's. */
 function CandyButton({ state, rosterId, level, onChange }: { state: CampaignState; rosterId: string; level: number; onChange: (next: CampaignState) => void }) {
-  const [fed, setFed] = useState<{ n: number; learned: string[] } | null>(null);
+  const [fed, setFed] = useState<{ n: number } | null>(null);
   const [refused, setRefused] = useState(0);
   if (state.candy <= 0 && !fed) return null;
   const caught = level >= candyCap(state);
@@ -50,7 +49,7 @@ function CandyButton({ state, rosterId, level, onChange }: { state: CampaignStat
           const out = feedCandy(state, content, rosterId);
           if (!out.growth) return;
           playSfx('levelUp');
-          setFed({ n: (fed?.n ?? 0) + 1, learned: out.growth.learned });
+          setFed({ n: (fed?.n ?? 0) + 1 });
           onChange(out.state);
         }}
       >
@@ -64,7 +63,7 @@ function CandyButton({ state, rosterId, level, onChange }: { state: CampaignStat
       )}
       {fed && (
         <span key={fed.n} className="cmp-candy-pop">
-          Lv {level}!{fed.learned.length > 0 && ` Learned ${fed.learned.map((id) => moves[id].name).join(', ')}`}
+          Lv {level}!
         </span>
       )}
     </span>
@@ -89,7 +88,6 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
   const [tab, setTab] = useState<SheetTab>('moves');
   const tabs: TabSpec<SheetTab>[] = [
     { id: 'moves', label: 'Moves', glyph: 'moves' },
-    { id: 'essence', label: 'Essence', glyph: 'essence' },
     ...(forms[hero.id] ? [{ id: 'forms', label: 'Forms', glyph: 'mastery' } as const] : []),
     { id: 'traits', label: 'Traits', glyph: 'passives' },
     { id: 'looks', label: 'Palettes', glyph: 'looks' },
@@ -187,8 +185,6 @@ export function CampaignHeroSheet({ state, rosterId, onChange, onClose }: { stat
           {tab === 'looks' && <HeroLooks state={state} entry={entry} onChange={onChange} />}
 
           {tab === 'forms' && <div className="cmp-sheet-forms"><FormsPanel state={state} entry={entry} onChange={onChange} /></div>}
-
-          {tab === 'essence' && <EssencePour state={state} entry={entry} hero={hero} stats={stats} onChange={onChange} />}
 
           {tab === 'traits' && (
             <>

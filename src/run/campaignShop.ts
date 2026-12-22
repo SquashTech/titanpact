@@ -1,7 +1,7 @@
 // What coins buy at camp: the Shop's rotating shelf, Essence Boxes and supplies, and a hero's looks (docs/campaign.md §8, §14).
 
 import { looks } from '../data/looks';
-import { campaignDungeon, ERASER_PRICE, erasersOnSale, restock, rollBox, shopItems, type CampaignState } from './campaign';
+import { campaignDungeon, restock, rollBox, shopItems, type CampaignState } from './campaign';
 
 export { shopItems } from './campaign';
 
@@ -17,7 +17,7 @@ export const REROLL_STEP = 25;
 
 /** The Shop opens with the first clear: Essence Boxes are always on its counter. */
 export function shopOpen(state: CampaignState): boolean {
-  return erasersOnSale(state) || Object.keys(state.cleared).length > 0;
+  return Object.keys(state.cleared).length > 0;
 }
 
 /** The shelf as it stands, anything since held elsewhere left off. */
@@ -51,11 +51,6 @@ export function buyBox(state: CampaignState): { state: CampaignState; essence: R
   const banked = { ...state.essence };
   for (const [type, n] of Object.entries(essence)) banked[type] = (banked[type] ?? 0) + n;
   return { state: { ...state, coins: state.coins - BOX_PRICE, essence: banked, shop: { ...state.shop, boxes: state.shop.boxes + 1 } }, essence };
-}
-
-export function buyEraser(state: CampaignState): CampaignState {
-  if (!erasersOnSale(state) || state.coins < ERASER_PRICE) return state;
-  return { ...state, coins: state.coins - ERASER_PRICE, erasers: state.erasers + 1 };
 }
 
 /** Exp. Candy, on the counter whenever the Shop is open. */

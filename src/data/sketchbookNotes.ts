@@ -11,7 +11,7 @@ export type NoteGoal =
   | { kind: 'palette' }
   | { kind: 'armed' };
 
-export type NoteReward = { kind: 'paint' | 'candy' | 'eraser' | 'box' | 'bookmark'; count: number };
+export type NoteReward = { kind: 'paint' | 'candy' | 'box' | 'bookmark'; count: number };
 
 export interface SketchbookNote {
   id: string;

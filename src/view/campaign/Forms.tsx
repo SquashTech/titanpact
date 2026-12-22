@@ -64,7 +64,7 @@ export function FormsPanel({ state, entry, onChange, onRiteDone, children }: { s
                 ))}
               </span>
               {status.kind === 'open' && <span className="cmp-form-act is-switch">Wear</span>}
-              {status.kind === 'locked' && Number.isFinite(status.steps) && <span className="cmp-form-needs">{status.steps} pours</span>}
+              {status.kind === 'locked' && Number.isFinite(status.moves) && <span className="cmp-form-needs">{status.moves} moves</span>}
             </button>
           );
         })}

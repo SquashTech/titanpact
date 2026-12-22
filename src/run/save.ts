@@ -338,7 +338,6 @@ export function decodeRosterEntry(value: unknown, index: SaveContentIndex, label
     bonusStatGrants: decodeStatGrants(value.bonusStatGrants, `${label}.bonusStatGrants`),
     bonusStatusGrants: decodeStatusGrants(value.bonusStatusGrants, index, `${label}.bonusStatusGrants`),
     growthStatGrants: decodeStatGrants(value.growthStatGrants, `${label}.growthStatGrants`),
-    ...(value.essenceSteps === undefined ? {} : { essenceSteps: decodeStatGrants(value.essenceSteps, `${label}.essenceSteps`) }),
     scheduleTaken: value.scheduleTaken,
     mastery: value.mastery,
     // Absent on a file written before copies: what its pips had opened stays open.

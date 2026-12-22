@@ -7,7 +7,6 @@ import { boxPerFoe } from './campaignShop';
 /** First-pass gift sizes (docs/campaign.md §8b). */
 export const GIFT_PAINT = 10;
 export const GIFT_CANDY = 1;
-export const GIFT_ERASERS = 1;
 
 /** Residents living at camp: one a chapter whose Rank I has fallen. */
 export function residents(state: CampaignState): string[] {
@@ -28,8 +27,6 @@ export function giftFor(state: CampaignState, visitorId: string, seed: number): 
       return { kind: 'candy', count: GIFT_CANDY };
     case 'paint':
       return { kind: 'paint', count: GIFT_PAINT };
-    case 'eraser':
-      return { kind: 'eraser', count: GIFT_ERASERS };
   }
 }
 
@@ -67,7 +64,5 @@ export function takeGift(state: CampaignState): CampaignState {
       return { ...state, candy: state.candy + gift.count, camp };
     case 'paint':
       return { ...state, paint: state.paint + gift.count, camp };
-    case 'eraser':
-      return { ...state, erasers: state.erasers + gift.count, camp };
   }
 }

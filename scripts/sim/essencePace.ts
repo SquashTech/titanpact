@@ -1,4 +1,4 @@
-// How long a starter takes to earn its forms' essence (docs/campaign.md §9, §15): each starter walks the
+// How long a starter takes to earn the essence that buys its way to each form (docs/campaign.md §9, §15): each starter walks the
 // dungeon ladder with three hires, pushing the lowest rank not yet cleared once the party is near its
 // level and farming the best cleared rank until then. Nothing is spent, so the count is everything of
 // the starter's element earned; camp visitors' gifts are left out.
@@ -37,8 +37,8 @@ import {
   type FloorEncounter,
 } from '../../src/run/campaign';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
-import { essencePoured } from '../../src/run/essence';
-import { FORM_STEPS } from '../../src/run/campaignForms';
+import { FORM_MOVES, MOVE_PRICE, boardFor, knownMoveIds, tierOpen } from '../../src/run/moveBoard';
+import type { RosterEntry } from '../../src/run/state';
 import { levelOf } from '../../src/run/growth';
 import { simulateFight } from './fight';
 import { makeRng, withRandom } from './rng';
@@ -46,8 +46,23 @@ import { makeRng, withRandom } from './rng';
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 const MAX_EXPEDITIONS = 160;
 const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink' && h.types[0] !== 'Basic').map((h) => h.id).sort();
-const stepsCost = (steps: number) => essencePoured({ essenceSteps: { attack: steps } } as never);
-const TARGETS = FORM_STEPS.map(stepsCost);
+/** The cheapest essence that takes the hero from what it knows to each form's count, buying the cheapest open move each time. */
+function formTargets(entry: RosterEntry): number[] {
+  const pool = boardFor(entry.heroId);
+  const known = new Set(knownMoveIds(entry));
+  let count = pool.filter((m) => known.has(m.moveId)).length;
+  let spent = 0;
+  return FORM_MOVES.map((need) => {
+    while (count < need) {
+      const next = pool.filter((m) => !known.has(m.moveId) && tierOpen(m.tier, count)).sort((a, b) => MOVE_PRICE[a.tier] - MOVE_PRICE[b.tier])[0];
+      if (!next) return Infinity;
+      known.add(next.moveId);
+      spent += MOVE_PRICE[next.tier];
+      count++;
+    }
+    return spent;
+  });
+}
 
 function fight(encounter: FloorEncounter, seed: number) {
   const rng = makeRng(seed);
@@ -96,7 +111,8 @@ function runOne(starterId: string, seed: number): Run {
     const id = RECRUITS[(seed * 7 + i * 11) % RECRUITS.length];
     state = hire({ ...state, bookmarks: state.bookmarks + 2, met: { ...state.met, [id]: STARTING_LEVEL } }, content, id, seed + i);
   }
-  const crossings: (Crossing | null)[] = TARGETS.map(() => null);
+  const targets = formTargets(state.roster[0]);
+  const crossings: (Crossing | null)[] = targets.map(() => null);
   const firstClears: Record<string, number> = {};
   let stuck: string | null = null;
   let exp = 0;
@@ -144,7 +160,7 @@ function runOne(starterId: string, seed: number): Run {
     }
     if ((state.cleared[target.dungeonId] ?? 0) >= target.rank) firstClears[`${target.dungeonId} ${target.rank}`] ??= exp;
     const earned = state.essence[element] ?? 0;
-    TARGETS.forEach((need, i) => {
+    targets.forEach((need, i) => {
       if (!crossings[i] && earned >= need) crossings[i] = { expedition: exp, level: levelOf(state.roster[0]), where: `${target.dungeonId} ${target.rank}` };
     });
   }
@@ -161,11 +177,11 @@ function main(): void {
     for (let seed = 1; seed <= runs; seed++) results.push(runOne(starterId, seed));
     const element = rosterHeroes[starterId].types[0];
     console.log(`== ${starterId} (${element}), ${runs} runs`);
-    TARGETS.forEach((need, i) => {
+    formTargets(createCampaign(content, starterId, 1).roster[0]).forEach((need, i) => {
       const hit = results.map((r) => r.crossings[i]).filter((c): c is Crossing => !!c);
       const where: Record<string, number> = {};
       for (const c of hit) where[c.where] = (where[c.where] ?? 0) + 1;
-      console.log(`  form ${i + 1} (${FORM_STEPS[i]} steps, ${need} ${element}): reached ${hit.length}/${runs}, expedition ${mean(hit.map((c) => c.expedition))}, starter level ${mean(hit.map((c) => c.level))}, at ${Object.entries(where).map(([k, n]) => `${k} ×${n}`).join(', ')}`);
+      console.log(`  form ${i + 1} (${FORM_MOVES[i]} moves, ${need} ${element}): reached ${hit.length}/${runs}, expedition ${mean(hit.map((c) => c.expedition))}, starter level ${mean(hit.map((c) => c.level))}, at ${Object.entries(where).map(([k, n]) => `${k} ×${n}`).join(', ')}`);
     });
     const order = createCampaign(content, starterId, 1).order;
     const marks = order.flatMap((id) => [1, 2].map((rank) => `${id} ${rank}`)).map((key) => {

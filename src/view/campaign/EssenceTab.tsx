@@ -1,291 +1,271 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { equipment } from '../../data/equipment';
+import { moves } from '../../data/moves';
 import { passives } from '../../data/passives';
 import { rosterHeroes } from '../../data/content';
-import { STAT_ORDER, type GrowthStatKey, type HeroDefinition, type StatKey } from '../../engine/content';
+import { STAT_ORDER, type StatKey } from '../../engine/content';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { innatePassiveIdsFor } from '../../run/innate';
 import { levelOf } from '../../run/growth';
-import { formIdFor } from '../../run/progression';
+import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
-import { canPourAny, essenceTypeOf, nextStepCost, pour, pourRefusal, POUR_STATS, STAT_STEP_CAP, stepSize, HERO_STEP_CAP, stepsHeld, type PourRefusal } from '../../run/essence';
-import { FORM_STEPS, formsFor } from '../../run/campaignForms';
+import { boardFor, buyMove, buyRefusal, canBuyAny, essenceTypeOf, FORM_MOVES, knownMoveIds, MOVE_PRICE, poolMovesKnown, tierOpen, type BoardMove, type BoardTier } from '../../run/moveBoard';
+import { canEvolve } from '../../run/campaignForms';
 import { playSfx } from '../../audio/sfx';
-import { STAT_COLORS, STAT_LABELS, StatGlyph } from '../shared/StatBars';
 import { HeroPortrait } from '../shared/HeroPortrait';
+import { PlateButton } from '../shared/PlateButton';
+import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
 import { essenceIcon } from './campaignIcons';
-
-const FIRST_REPEAT_MS = 420;
-const FASTEST_REPEAT_MS = 110;
-const SHARDS = 5;
-
-/** How far a bar starts filled, by the hero's grade for that stat, so its strengths read as a shape before any pour. */
-const GRADE_START: Record<string, number> = { S: 0.62, A: 0.5, B: 0.36, C: 0.27, D: 0.19, E: 0.12, F: 0.07 };
+import { EvolveOffer } from './Forms';
 
 const ELEMENT_ORDER = ['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow', 'Basic'];
+const TIERS: readonly { tier: BoardTier; label: string }[] = [
+  { tier: 'early', label: 'Early' },
+  { tier: 'mid', label: 'Mid' },
+  { tier: 'late', label: 'Late' },
+];
+type Sort = 'party' | 'ready' | 'level' | 'element';
+const SORTS: readonly { id: Sort; label: string }[] = [
+  { id: 'party', label: 'Party' },
+  { id: 'ready', label: 'Can learn' },
+  { id: 'level', label: 'Level' },
+  { id: 'element', label: 'Element' },
+];
 
-function statsOf(entry: RosterEntry, hero: HeroDefinition): Record<StatKey, number> {
+/** Some party hero with a move it can buy now. */
+export function essenceWaiting(state: CampaignState): boolean {
+  return state.roster.some((e) => state.party.includes(e.rosterId) && canBuyAny(state, e));
+}
+
+function casterOf(entry: RosterEntry) {
+  const hero = rosterHeroes[entry.heroId];
   const counts = entryPassiveCounts(entry, equipment, {}, innatePassiveIdsFor(hero, entry));
   const grants = entryStatModifiers(entry, equipment, passives, counts);
-  return Object.fromEntries(STAT_ORDER.map((stat) => [stat, hero.baseStats[stat] + (grants[stat] ?? 0)])) as Record<StatKey, number>;
+  const stats = Object.fromEntries(STAT_ORDER.map((stat) => [stat, hero.baseStats[stat] + (grants[stat] ?? 0)])) as Record<StatKey, number>;
+  return { wisdom: stats.wisdom, types: rosterEntryTypes(hero, entry), stats };
 }
 
-function refusalLine(why: PourRefusal, hero: HeroDefinition): string {
-  if (why === 'statFull') return "Can't go any higher";
-  if (why === 'heroFull') return `${hero.name} can't take any more`;
-  return `Not enough ${essenceTypeOf(hero)} essence`;
+/** The party first, then everyone else in the order they joined. */
+function rosterOrder(state: CampaignState): RosterEntry[] {
+  const party = state.party.map((id) => state.roster.find((e) => e.rosterId === id)!).filter(Boolean);
+  return [...party, ...state.roster.filter((e) => !state.party.includes(e.rosterId))];
 }
 
-/** Some hero, any element, with the essence for its next raise and room for it. */
-export function essenceWaiting(state: CampaignState): boolean {
-  return state.roster.some((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
-}
-
-/** Every essence the account holds as a crystal; under the one picked, its heroes one at a time, and a tube a stat to spend it on. */
+/** Essence buys moves (docs/campaign.md §15): the picked hero's board above, every hero held along the foot. */
 export function EssenceTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
-  const heroesOf = (type: string) =>
-    [...state.party.map((id) => state.roster.find((e) => e.rosterId === id)!), ...state.roster.filter((e) => !state.party.includes(e.rosterId))].filter(
-      (e) => essenceTypeOf(rosterHeroes[e.heroId]) === type
-    );
-  const elements = ELEMENT_ORDER.filter((t) => (state.essence[t] ?? 0) > 0 || heroesOf(t).length > 0);
-  const pourable = (t: string) => heroesOf(t).some((e) => canPourAny(state, e, rosterHeroes[e.heroId]));
-  const firstPourable = elements.find(pourable);
-  const [element, setElement] = useState<string>(firstPourable ?? elements[0] ?? 'Basic');
-  const [index, setIndex] = useState(0);
-  const heroes = heroesOf(element);
-  const entry = heroes[Math.min(index, heroes.length - 1)];
+  const order = rosterOrder(state);
+  const [picked, setPicked] = useState(() => (order.find((e) => canBuyAny(state, e)) ?? order[0]).rosterId);
+  const [drawer, setDrawer] = useState(false);
+  const entry = state.roster.find((e) => e.rosterId === picked) ?? order[0];
+
+  const pick = (rosterId: string) => {
+    if (rosterId !== picked) playSfx('card.flip');
+    setPicked(rosterId);
+    setDrawer(false);
+  };
 
   return (
-    <div className="cmp-tab-page cmp-essence-page" aria-label="Essence" style={{ '--ess-color': getTypeColor(element) } as CSSProperties}>
-      <div className="cmp-ess-panel" role="tabpanel">
-        {entry ? (
-          <EssenceCarousel
-            key={element}
-            state={state}
-            entries={heroes}
-            index={Math.min(index, heroes.length - 1)}
-            onIndex={setIndex}
-            onChange={onChange}
-          />
-        ) : (
-          <p className="cmp-line">No {element} hero takes this essence yet.</p>
-        )}
+    <div className="cmp-board-page" aria-label="Essence">
+      <MoveBoard key={entry.rosterId} state={state} entry={entry} onChange={onChange} />
+      <div className={`cmp-board-dock${drawer ? ' is-open' : ''}`}>
+        <button className="cmp-board-handle" aria-label={drawer ? 'Close the search' : 'Search your heroes'} onClick={() => setDrawer(!drawer)}>
+          {drawer ? '▼' : '▲'}
+        </button>
+        {drawer && <RosterDrawer state={state} picked={entry.rosterId} onPick={pick} />}
+        <div className="cmp-board-strip">
+          {order.map((e, i) => (
+            <span key={e.rosterId} className="cmp-board-strip-slot">
+              {i === state.party.length && i > 0 && <span className="cmp-board-strip-gap" aria-hidden="true" />}
+              <RosterFace state={state} entry={e} on={e.rosterId === entry.rosterId} onPick={pick} />
+            </span>
+          ))}
+        </div>
       </div>
-      {/* Folder tabs under the panel: the lit one is joined to it, so the rest read as other pages. */}
-      <div className="cmp-ess-rail" role="tablist">
+    </div>
+  );
+}
+
+function RosterFace({ state, entry, on, onPick }: { state: CampaignState; entry: RosterEntry; on: boolean; onPick: (rosterId: string) => void }) {
+  const hero = rosterHeroes[entry.heroId];
+  const party = state.party.includes(entry.rosterId);
+  return (
+    <button
+      className={`cmp-board-face${on ? ' is-on' : ''}${party ? ' is-party' : ''}`}
+      aria-label={`${hero.name}, level ${levelOf(entry)}`}
+      aria-pressed={on}
+      onClick={() => onPick(entry.rosterId)}
+    >
+      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-board-face-art" />
+      {canBuyAny(state, entry) && <img className="cmp-board-glint" src={essenceIcon(essenceTypeOf(hero))} alt="" draggable={false} />}
+    </button>
+  );
+}
+
+function RosterDrawer({ state, picked, onPick }: { state: CampaignState; picked: string; onPick: (rosterId: string) => void }) {
+  const [filter, setFilter] = useState<string | null>(null);
+  const [sort, setSort] = useState<Sort>('party');
+  const order = rosterOrder(state);
+  const held = new Set(state.roster.map((e) => essenceTypeOf(rosterHeroes[e.heroId])));
+  const elements = ELEMENT_ORDER.filter((t) => held.has(t));
+  const rank = (e: RosterEntry) => order.indexOf(e);
+  const by: Record<Sort, (a: RosterEntry, b: RosterEntry) => number> = {
+    party: (a, b) => rank(a) - rank(b),
+    ready: (a, b) => Number(canBuyAny(state, b)) - Number(canBuyAny(state, a)) || rank(a) - rank(b),
+    level: (a, b) => levelOf(b) - levelOf(a) || rank(a) - rank(b),
+    element: (a, b) => ELEMENT_ORDER.indexOf(essenceTypeOf(rosterHeroes[a.heroId])) - ELEMENT_ORDER.indexOf(essenceTypeOf(rosterHeroes[b.heroId])) || rank(a) - rank(b),
+  };
+  const shown = order.filter((e) => !filter || essenceTypeOf(rosterHeroes[e.heroId]) === filter).sort(by[sort]);
+
+  return (
+    <div className="cmp-board-drawer">
+      <div className="cmp-board-filters">
+        <button className={`cmp-board-chip is-all${filter ? '' : ' is-on'}`} onClick={() => setFilter(null)}>
+          All
+        </button>
         {elements.map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={t === element}
-            className={`cmp-ess-crystal${t === element ? ' is-on' : ''}${pourable(t) ? ' has-pip' : ''}`}
-            data-element={t}
-            style={{ '--chip-color': getTypeColor(t) } as CSSProperties}
-            aria-label={`${t} heroes, ${state.essence[t] ?? 0} essence`}
-            onClick={() => {
-              if (t !== element) playSfx('card.flip');
-              setElement(t);
-              setIndex(0);
-            }}
-          >
+          <button key={t} className={`cmp-board-chip${filter === t ? ' is-on' : ''}`} aria-label={t} onClick={() => setFilter(filter === t ? null : t)}>
             <img src={essenceIcon(t)} alt="" draggable={false} />
-            <span className="cmp-ess-count">{state.essence[t] ?? 0}</span>
           </button>
+        ))}
+      </div>
+      <div className="cmp-board-sorts">
+        {SORTS.map((s) => (
+          <button key={s.id} className={sort === s.id ? 'is-on' : ''} onClick={() => setSort(s.id)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div className="cmp-board-grid">
+        {shown.map((e) => (
+          <span key={e.rosterId} className="cmp-board-cell">
+            <RosterFace state={state} entry={e} on={e.rosterId === picked} onPick={onPick} />
+            <span className="cmp-board-cell-name">{rosterHeroes[e.heroId].name}</span>
+            <span className="cmp-board-cell-level">Lv {levelOf(e)}</span>
+          </span>
         ))}
       </div>
     </div>
   );
 }
 
-function EssenceCarousel({
-  state,
-  entries,
-  index,
-  onIndex,
-  onChange,
-}: {
-  state: CampaignState;
-  entries: RosterEntry[];
-  index: number;
-  onIndex: (i: number) => void;
-  onChange: (next: CampaignState) => void;
-}) {
-  const entry = entries[index];
+function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void }) {
   const hero = rosterHeroes[entry.heroId];
   const type = essenceTypeOf(hero);
-  const latest = useRef(state);
-  latest.current = state;
-  const timer = useRef<number | null>(null);
-  const streak = useRef(0);
-  const swipe = useRef<number | null>(null);
-  const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
-  const [landed, setLanded] = useState<{ stat: StatKey; key: number; amount: number } | null>(null);
-  const [slide, setSlide] = useState<'left' | 'right' | null>(null);
+  const pool = boardFor(entry.heroId);
+  const known = new Set(knownMoveIds(entry));
+  const count = poolMovesKnown(entry, pool);
+  const [detail, setDetail] = useState<BoardMove | null>(null);
+  const [landed, setLanded] = useState<string | null>(null);
+  const [evolving, setEvolving] = useState(false);
+  const caster = casterOf(entry);
 
-  const stop = () => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = null;
-    streak.current = 0;
-  };
-  useEffect(() => stop, []);
-
-  const go = (step: number) => {
-    if (entries.length < 2) return;
-    stop();
-    setSlide(step > 0 ? 'left' : 'right');
-    playSfx('card.flip');
-    onIndex((index + step + entries.length) % entries.length);
-  };
-
-  const pourOnce = (stat: StatKey): boolean => {
-    const now = latest.current;
-    const current = now.roster.find((e) => e.rosterId === entry.rosterId)!;
-    const why = pourRefusal(now, current, hero, stat);
-    if (why) {
-      setToast({ text: refusalLine(why, hero), key: Date.now() });
-      playSfx('ui.denied');
-      return false;
-    }
-    const next = pour(now, entry.rosterId, hero, stat);
-    latest.current = next;
+  const buy = (move: BoardMove) => {
+    const next = buyMove(state, entry.rosterId, move.moveId);
+    if (next === state) return playSfx('ui.denied');
+    playSfx('class.learn');
     onChange(next);
-    playSfx('loot.twinkle', { pitch: 1 + Math.min(streak.current, 12) * 0.06 });
-    streak.current++;
-    setLanded({ stat, key: Date.now(), amount: stepSize(stat) });
-    return true;
+    setLanded(move.moveId);
+    setDetail(null);
+    const after = next.roster.find((e) => e.rosterId === entry.rosterId)!;
+    if (canEvolve(next, after) && !canEvolve(state, entry)) setEvolving(true);
   };
-
-  const press = (stat: StatKey) => {
-    stop();
-    if (!pourOnce(stat)) return;
-    let gap = FIRST_REPEAT_MS;
-    const again = () => {
-      timer.current = window.setTimeout(() => {
-        if (!pourOnce(stat)) return stop();
-        gap = Math.max(FASTEST_REPEAT_MS, gap * 0.75);
-        again();
-      }, gap);
-    };
-    again();
-  };
-
-  const stats = statsOf(entry, hero);
-  const held = stepsHeld(entry);
-  const open = HERO_STEP_CAP;
-  const cost = nextStepCost(entry);
-  const evolves = formsFor(entry.heroId).length > 0 ? FORM_STEPS : [];
-  const landedIndex = landed ? POUR_STATS.indexOf(landed.stat) : -1;
 
   return (
-    <div className="cmp-ess-stage">
-      <div
-        className="cmp-ess-hero"
-        onPointerDown={(e) => (swipe.current = e.clientX)}
-        onPointerUp={(e) => {
-          if (swipe.current !== null && Math.abs(e.clientX - swipe.current) > 40) go(e.clientX < swipe.current ? 1 : -1);
-          swipe.current = null;
-        }}
-      >
-        {entries.length > 1 && (
-          <button className="cmp-ess-arrow is-prev" aria-label="Previous hero" onClick={() => go(-1)}>
-            ◀
-          </button>
-        )}
-        <div key={entry.rosterId} className={`cmp-ess-who${slide ? ` is-from-${slide}` : ''}`}>
-          <span className="cmp-ess-pedestal" />
-          <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-ess-face" />
-          <span className="cmp-ess-name">{hero.name}</span>
-          <span className="cmp-ess-level">Lv {levelOf(entry)}</span>
-        </div>
-        {entries.length > 1 && (
-          <button className="cmp-ess-arrow is-next" aria-label="Next hero" onClick={() => go(1)}>
-            ▶
-          </button>
-        )}
-      </div>
-      {entries.length > 1 && (
-        <div className="cmp-ess-dots" aria-hidden="true">
-          {entries.map((e, i) => (
-            <i key={e.rosterId} className={i === index ? 'is-on' : ''} />
-          ))}
-        </div>
-      )}
-      <div className="cmp-ess-budget">
-        <span className="cmp-ess-track" aria-label={`${held} of ${open} raises poured${evolves.length ? `, evolves at ${evolves.join(' and ')}` : ''}`}>
-          <span className="cmp-ess-segs">
-            {Array.from({ length: open }, (_, i) => (
-              <i key={i} className={i < held ? 'is-used' : ''} />
-            ))}
-          </span>
-          {evolves.map((at) => (
-            <span key={at} className={`cmp-ess-evolve${held >= at ? ' is-reached' : ''}`} style={{ '--at': at / open } as CSSProperties}>
-              ★
-            </span>
-          ))}
+    <div className="cmp-board" style={{ '--board-el': getTypeColor(type) } as CSSProperties}>
+      <div className="cmp-board-who">
+        <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-board-who-art" />
+        <span className="cmp-board-who-text">
+          <span className="cmp-board-name">{hero.name}</span>
+          <span className="cmp-board-level">Lv {levelOf(entry)}</span>
         </span>
-        <span className={`cmp-ess-price${(state.essence[type] ?? 0) < cost ? ' is-short' : ''}`} aria-label={`Costs ${cost} ${type} essence`}>
-          <span className="cmp-ess-price-label">Cost</span>
+        <span className="cmp-board-bank" aria-label={`${state.essence[type] ?? 0} ${type} essence`}>
           <img src={essenceIcon(type)} alt="" draggable={false} />
-          <b>{cost}</b>
+          {state.essence[type] ?? 0}
         </span>
       </div>
-      <div className="cmp-ess-tubes">
-        {POUR_STATS.map((stat, i) => {
-          const steps = entry.essenceSteps?.[stat] ?? 0;
-          const start = GRADE_START[hero.growthGrades?.[stat as GrowthStatKey] ?? 'B'];
-          const live = pourRefusal(state, entry, hero, stat) === null;
-          const hit = landed?.stat === stat ? landed.key : undefined;
-          return (
-            <button
-              key={stat}
-              className={`cmp-ess-tube${live ? '' : ' is-off'}`}
-              data-stat={stat}
-              style={{ '--stat-color': STAT_COLORS[stat] } as CSSProperties}
-              aria-label={`Raise ${STAT_LABELS[stat]} with ${type} essence, raised ${steps} times`}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                press(stat);
-              }}
-              onPointerUp={stop}
-              onPointerLeave={stop}
-              onPointerCancel={stop}
-            >
-              <span className="cmp-ess-stat">
-                <StatGlyph stat={stat} />
-                {STAT_LABELS[stat]}
-              </span>
-              <span className="cmp-ess-glass">
-                <span className="cmp-ess-liquid" style={{ width: `${(start + (steps / STAT_STEP_CAP) * (1 - start)) * 100}%` }} />
-                <span className="cmp-ess-natural" style={{ width: `${start * 100}%` }} />
-                {Array.from({ length: STAT_STEP_CAP - 1 }, (_, n) => (
-                  <i key={n} className={`cmp-ess-notch${n < steps ? ' is-full' : ''}`} style={{ left: `${(start + ((n + 1) / STAT_STEP_CAP) * (1 - start)) * 100}%` }} />
-                ))}
-                {hit && <span key={`s${hit}`} className="cmp-ess-splash" style={{ left: `${(start + (steps / STAT_STEP_CAP) * (1 - start)) * 100}%` }} />}
-              </span>
-              <span key={hit} className={`cmp-ess-value${hit ? ' is-landed' : ''}`}>{stats[stat]}</span>
-              {hit && (
-                <span key={`p${hit}`} className="cmp-ess-plus">
-                  +{landed!.amount}
-                </span>
-              )}
+      <div className="cmp-board-track" aria-label={`${count} of ${pool.length} moves known`}>
+        <span className="cmp-board-segs">
+          {pool.map((m, i) => (
+            <i key={m.moveId} className={i < count ? 'is-on' : ''} />
+          ))}
+        </span>
+        {FORM_MOVES.map((at) => (
+          <span key={at} className={`cmp-board-diamond${count >= at ? ' is-on' : ''}`} style={{ '--at': at / pool.length } as CSSProperties} />
+        ))}
+      </div>
+      {TIERS.map(({ tier, label }, t) => {
+        const open = tierOpen(tier, count);
+        const tiles = pool.filter((m) => m.tier === tier);
+        if (tiles.length === 0) return null;
+        return (
+          <section key={tier} className={`cmp-board-tier${open ? '' : ' is-locked'}`}>
+            <h4 className="cmp-board-tier-head">
+              {t > 0 && <span className={`cmp-board-diamond-mark${open ? ' is-on' : ''}`} aria-hidden="true" />}
+              {label}
+            </h4>
+            <div className="cmp-board-moves">
+              {tiles.map((m) => {
+                const move = moves[m.moveId];
+                const owned = known.has(m.moveId);
+                const short = (state.essence[type] ?? 0) < MOVE_PRICE[tier];
+                const buyable = !owned && open && !short;
+                return (
+                  <button
+                    key={m.moveId}
+                    className={`cmp-board-move${owned ? ' is-owned' : ''}${buyable ? ' is-buyable' : ''}${m.signature ? ' is-signature' : ''}${landed === m.moveId ? ' is-landed' : ''}`}
+                    style={{ '--move-el': getTypeColor(move.type) } as CSSProperties}
+                    onClick={() => {
+                      playSfx('ui.select');
+                      setDetail(m);
+                    }}
+                  >
+                    <span className="cmp-board-move-name">{move.name}</span>
+                    {move.basePower ? <span className="cmp-board-move-power">{move.basePower}</span> : null}
+                    {owned ? (
+                      <span className="cmp-board-move-check" aria-label="Known">
+                        ✓
+                      </span>
+                    ) : open ? (
+                      <span className={`cmp-board-move-price${short ? ' is-short' : ''}`}>
+                        <img src={essenceIcon(type)} alt="" draggable={false} />
+                        {MOVE_PRICE[tier]}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+      {detail && (
+        <div className="log-overlay" onClick={() => setDetail(null)}>
+          <div className="log-panel move-popup-panel cmp-board-detail" onClick={(e) => e.stopPropagation()}>
+            <MoveDetailCard move={moves[detail.moveId]} caster={caster} />
+            <BuyButton state={state} entry={entry} move={detail} onBuy={() => buy(detail)} />
+            <button className="cmp-quiet-button" onClick={() => setDetail(null)}>
+              Back
             </button>
-          );
-        })}
-        {landed && landedIndex >= 0 && (
-          <span key={landed.key} className="cmp-ess-stream" style={{ '--to': landedIndex } as CSSProperties} aria-hidden="true">
-            {Array.from({ length: SHARDS }, (_, n) => (
-              <img key={n} src={essenceIcon(type)} alt="" draggable={false} style={{ '--n': n } as CSSProperties} />
-            ))}
-          </span>
-        )}
-      </div>
-      {toast && (
-        <span key={toast.key} className="cmp-pour-toast" onAnimationEnd={() => setToast(null)}>
-          {toast.text}
-        </span>
+          </div>
+        </div>
       )}
+      {evolving && <EvolveOffer state={state} entry={state.roster.find((e) => e.rosterId === entry.rosterId)!} onChange={onChange} onDone={() => setEvolving(false)} />}
     </div>
+  );
+}
+
+function BuyButton({ state, entry, move, onBuy }: { state: CampaignState; entry: RosterEntry; move: BoardMove; onBuy: () => void }) {
+  const hero = rosterHeroes[entry.heroId];
+  const why = buyRefusal(state, entry, move.moveId);
+  if (why === 'known') return null;
+  if (why === 'locked') return <span className="cmp-board-why">{move.tier === 'mid' ? `Learn ${FORM_MOVES[0]} moves to open the Mid row` : `Learn ${FORM_MOVES[1]} moves to open the Late row`}</span>;
+  const price = MOVE_PRICE[move.tier];
+  return (
+    <PlateButton className="cmp-board-buy" disabled={why === 'short'} onClick={onBuy}>
+      <img src={essenceIcon(essenceTypeOf(hero))} alt="" draggable={false} />
+      {why === 'short' ? `Not enough ${essenceTypeOf(hero)} essence` : `Learn · ${price}`}
+    </PlateButton>
   );
 }

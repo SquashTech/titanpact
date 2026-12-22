@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { equipment } from '../../data/equipment';
-import { boxJackpotAt, ERASER_PRICE, erasersOnSale, type CampaignState } from '../../run/campaign';
-import { BOX_PRICE, CANDY_PRICE, shopOpen, boxPerFoe, buyBox, buyCandy, buyEraser, buyItem, ITEM_PRICE, rerollPrice, rerollShop, shopItems, shopStock } from '../../run/campaignShop';
+import { boxJackpotAt, type CampaignState } from '../../run/campaign';
+import { BOX_PRICE, CANDY_PRICE, shopOpen, boxPerFoe, buyBox, buyCandy, buyItem, ITEM_PRICE, rerollPrice, rerollShop, shopItems, shopStock } from '../../run/campaignShop';
 import { playSfx } from '../../audio/sfx';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 import { PlateButton } from '../shared/PlateButton';
@@ -14,10 +14,9 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 
-const ERASER = 'eraser';
 const BOX = 'box';
 const CANDY = 'candy';
-const SUPPLY_PRICES: Record<string, number> = { [ERASER]: ERASER_PRICE, [BOX]: BOX_PRICE, [CANDY]: CANDY_PRICE };
+const SUPPLY_PRICES: Record<string, number> = { [BOX]: BOX_PRICE, [CANDY]: CANDY_PRICE };
 
 /** The recruits, for Bookmarks; then what coins buy: an Essence Box and supplies on the counter, a rotating shelf of items behind them. */
 export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onChange: (next: CampaignState) => void; onHire: (heroId: string) => void }) {
@@ -35,7 +34,7 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
       setOpened(bought.essence);
     } else {
       playSfx('equip');
-      onChange(chosen === ERASER ? buyEraser(state) : chosen === CANDY ? buyCandy(state) : buyItem(state, chosen!));
+      onChange(chosen === CANDY ? buyCandy(state) : buyItem(state, chosen!));
     }
     setChosen(null);
   };
@@ -95,11 +94,6 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
           <Ware id={CANDY} price={CANDY_PRICE} coins={state.coins} band="#f08cb4" count={state.candy} onTap={setChosen}>
             <img className="cmp-shop-icon" src={campaignIcon('candy')} alt="" draggable={false} />
           </Ware>
-          {erasersOnSale(state) && (
-            <Ware id={ERASER} price={ERASER_PRICE} coins={state.coins} band="#c9a87a" count={state.erasers} onTap={setChosen}>
-              <img className="cmp-shop-icon" src={campaignIcon('eraser')} alt="" draggable={false} />
-            </Ware>
-          )}
         </div>
       </section>
       )}
@@ -136,10 +130,8 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
               <ItemCard item={item} />
             ) : chosen === BOX ? (
               <SupplyCard band="#b98cf0" icon={campaignIcon('essenceBox')} name="Essence Box" desc="Cracks open into essence of any element. Nobody knows which until it does." />
-            ) : chosen === CANDY ? (
-              <SupplyCard band="#f08cb4" icon={campaignIcon('candy')} name="Exp. Candy" desc="Raises one hero a level, up to your highest hero's. Fed from a hero's sheet." />
             ) : (
-              <SupplyCard band="#c9a87a" icon={campaignIcon('eraser')} name="Eraser" desc="Undoes every essence raise on one hero and gives the essence back." />
+              <SupplyCard band="#f08cb4" icon={campaignIcon('candy')} name="Exp. Candy" desc="Raises one hero a level, up to your highest hero's. Fed from a hero's sheet." />
             )}
             <PlateButton className="cmp-shop-buy" disabled={!afford} onClick={buy}>
               {afford ? `${chosen === BOX ? 'Open' : 'Buy'} · ${price} coins` : 'Not enough coins'}
