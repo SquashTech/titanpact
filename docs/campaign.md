@@ -232,7 +232,22 @@ stand unchanged. The cost is that most levels pay little, so a level-up is a qui
 gets a spotlight of its own (`LevelSpotlight`): a beam in its element, the new level struck, each raised stat
 chiming in, one hero a tap. A fed candy shows its gains in the pop. The rays every reward screen uses are
 kept off it. Raised the same day: a level can roll nothing, and five levels apart is about 8% in a fight,
-which reads as no gap at all. Under review.
+which reads as no gap at all.
+
+**Decided (2026-12-22, per user direction): a level pays a fixed budget, and five levels apart is a hard fight.**
+Level 20 against 25 should be winnable but very difficult: a gap you feel, never a wall. Every level pays
+**10 points** (`FIGHTING_POINTS_PER_LEVEL`) across Attack, Defense, Intelligence, Wisdom and Speed, split by grade
+weight (cost + 1), each stat landing on its share rounded up or down, so a level never pays fewer than 6.
+Damage reads only the ratio of those stats, so they can grow fast without lengthening a fight between equals.
+HP and Mana keep the slow 0.3 roll: HP is what a fight's length is made of, and move prices are fixed. Every
+hero gets the same fighting points; grades decide where they go. A save grown under the old roll is re-rolled
+from level 1 when read (`growthRule`).
+
+Measured on each hero against itself five levels up (time to knock the other out): 25 over 20 is 1.5× (it was
+1.15×), 10 over 5 is 1.8×, 55 over 50 is 1.3× and 100 over 95 is 1.2×, Pokémon's shape, where a gap shrinks as
+levels rise. 15 points a level measured 1.7× at 20 and read as a wall. The open cost is **healing**: the heal
+formula reads Wisdom against a fixed 50, so a 60-power heal goes from 28% of a median hero's HP to 42% at
+level 30 and 62% at 100. Flagged for the designer; the formula is locked.
 
 **Decided (2026-12-17, per user direction): learnsets are derived from each hero's move pool**
 (`src/run/learnset.ts`), with per-hero overrides to come from play:

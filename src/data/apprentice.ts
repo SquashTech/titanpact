@@ -44,6 +44,7 @@ export const apprenticeMoves: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'singleEnemy',
   },
+  // Quick, so the practice's hire never drops a Doodle before the splash promised to reach both.
   [GUIDE_SPREAD_ID]: {
     id: GUIDE_SPREAD_ID,
     name: 'Ink Splash',
@@ -52,7 +53,7 @@ export const apprenticeMoves: Record<string, MoveDefinition> = {
     kind: 'damage',
     basePower: 30,
     manaCost: 30,
-    priority: 0,
+    priority: 1,
     target: 'bothEnemies',
   },
 };

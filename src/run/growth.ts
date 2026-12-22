@@ -53,7 +53,7 @@ export const GRADE_ROLL: Record<GrowthGrade, readonly number[]> = {
   F: [97, 3],
 };
 
-/** The share of the old cap-30 roll a level pays now. */
+/** The share of the old cap-30 roll HP and Mana take a level now. */
 export const GROWTH_PER_LEVEL = 0.3;
 
 /** Chance a level's roll for that stat lands at all — everything in the row past the miss. */
@@ -69,6 +69,33 @@ export function gradeExpectedPoints(grade: GrowthGrade): number {
 /** The most points one level can land on a stat of that grade. */
 export function gradeMaxPoints(grade: GrowthGrade): number {
   return GRADE_ROLL[grade].length - 1;
+}
+
+/**
+ * The stats a level pays in bulk (2026-12-22, per user direction, docs/campaign.md §6): five levels apart
+ * should be a hard fight, and damage reads only their ratio, so these can grow fast without
+ * lengthening a fight between equals. HP and Mana keep the slow roll above: HP is what a fight's
+ * length is made of, and a move's price is fixed.
+ */
+export const FIGHTING_STATS: readonly GrowthStatKey[] = ['attack', 'defense', 'intelligence', 'wisdom', 'speed'];
+
+/** Points every level pays across the fighting stats, whatever the hero: grades decide where, never how much. */
+export const FIGHTING_POINTS_PER_LEVEL = 10;
+
+export function isFightingStat(stat: StatKey): boolean {
+  return (FIGHTING_STATS as readonly StatKey[]).includes(stat);
+}
+
+/** Expected points a level pays each fighting stat: the fixed budget split by grade weight, cost + 1. */
+export function fightingShares(grades: GrowthGrades): Record<string, number> {
+  const weight = (stat: GrowthStatKey) => GRADE_COST[grades[stat]] + 1;
+  const total = FIGHTING_STATS.reduce((sum, stat) => sum + weight(stat), 0);
+  return Object.fromEntries(FIGHTING_STATS.map((stat) => [stat, (FIGHTING_POINTS_PER_LEVEL * weight(stat)) / total]));
+}
+
+/** Mean raw growth a level pays one stat of this line. */
+export function expectedLevelGain(grades: GrowthGrades, stat: GrowthStatKey): number {
+  return isFightingStat(stat) ? fightingShares(grades)[stat] : gradeExpectedPoints(grades[stat]) * growthUnitFor(stat);
 }
 
 /**
@@ -130,7 +157,7 @@ export function expectedGrowthAt(hero: HeroDefinition | undefined, level: number
   const levels = Math.max(0, level - 1);
   const grants: Partial<Record<StatKey, number>> = {};
   for (const stat of GROWTH_STATS) {
-    const amount = Math.round(levels * gradeExpectedPoints(grades[stat]) * growthUnitFor(stat));
+    const amount = Math.round(levels * expectedLevelGain(grades, stat));
     if (amount !== 0) grants[stat] = amount;
   }
   return grants;
@@ -288,16 +315,28 @@ export const LEVEL_AFTER_ENCOUNTER: readonly number[] = Array.from({ length: TOT
 
 // --- The roll ---
 
-/** One level's worth of growth for one hero: each stat rolled independently against its grade. */
+/**
+ * One level's worth of growth for one hero. Each fighting stat lands on its share rounded up or down,
+ * the mean exact, so a level pays at least 6 of its 10; HP and Mana roll their grade's row.
+ */
 export function rollLevelGrowth(
   grades: GrowthGrades,
   random: () => number = Math.random
 ): Partial<Record<StatKey, number>> {
   const gained: Partial<Record<StatKey, number>> = {};
+  const shares = fightingShares(grades);
   for (const stat of GROWTH_STATS) {
-    const points = rollGradePoints(grades[stat], random);
-    if (points > 0) gained[stat] = points * growthUnitFor(stat);
+    const amount = isFightingStat(stat) ? Math.floor(shares[stat] + random()) : rollGradePoints(grades[stat], random) * growthUnitFor(stat);
+    if (amount > 0) gained[stat] = amount;
   }
+  return gained;
+}
+
+/** A hero's growth re-rolled from level 1 to where it stands, for a save written under an older roll. */
+export function rerolledGrowth(entry: RosterEntry, hero: HeroDefinition | undefined, random: () => number): Partial<Record<StatKey, number>> {
+  const grades = entryGradesFor(hero, entry);
+  let gained: Partial<Record<StatKey, number>> = {};
+  for (let level = 1; level < levelOf(entry); level++) gained = mergeStatMods(gained, rollLevelGrowth(grades, random));
   return gained;
 }
 

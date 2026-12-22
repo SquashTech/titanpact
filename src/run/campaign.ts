@@ -165,7 +165,12 @@ export interface CampaignState {
   sketched: string[];
   /** Sketchbook pages and notes already paid (sketchbook.ts). */
   claimed: string[];
+  /** Which level roll the roster grew under; a save on an older one is re-rolled when read. */
+  growthRule: number;
 }
+
+/** The fighting stats' fixed budget a level (2026-12-22). */
+export const GROWTH_RULE = 2;
 
 export type CampGift =
   | { kind: 'box'; essence: Record<string, number> }
@@ -205,7 +210,7 @@ export interface CampaignContent {
   progression: ProgressionTable;
 }
 
-function seeded(seed: number): () => number {
+export function seeded(seed: number): () => number {
   let state = createRng(seed);
   return () => {
     const { value, nextState } = nextFloat(state);
@@ -227,7 +232,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, bookmarks: 0, prized: [], tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [] };
+  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, met: Object.fromEntries(BOARD_REGULARS.map((id) => [id, STARTING_LEVEL])), hires: 0, bookmarks: 0, prized: [], tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
 }
 
 /** The dungeon whose element the starter beats goes first; the rest keep their order. */

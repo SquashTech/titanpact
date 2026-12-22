@@ -10,7 +10,7 @@ import { STAT_ORDER } from '../engine/content';
 import type { StatModifiers } from '../engine/state';
 import { relics } from '../data/relics';
 import { heroes } from '../data/heroes';
-import { gradeExpectedPoints, gradesFor, GROWTH_STATS, growthUnitFor, levelAfterEncounters, levelOf } from './growth';
+import { expectedLevelGain, gradesFor, GROWTH_STATS, levelAfterEncounters, levelOf } from './growth';
 import { relicTeamStatModifiers } from './relics';
 import type { RunState } from './state';
 
@@ -35,7 +35,7 @@ export const STAT_SCALE_LOADOUT_MARGIN = 1.35;
 function expectedStat(baseStats: StatLine, grades: ReturnType<typeof gradesFor>, stat: StatKey, level: number): number {
   const grade = (GROWTH_STATS as readonly StatKey[]).includes(stat) ? grades[stat as keyof typeof grades] : undefined;
   if (!grade) return baseStats[stat];
-  return baseStats[stat] + gradeExpectedPoints(grade) * growthUnitFor(stat) * (level - 1);
+  return baseStats[stat] + expectedLevelGain(grades, stat as keyof typeof grades) * (level - 1);
 }
 
 const POOL = Object.values(heroes);

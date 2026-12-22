@@ -50,6 +50,10 @@ import {
   type GrowthGrade,
   ENCOUNTERS_PER_ACT,
   GROWTH_PER_LEVEL,
+  expectedLevelGain,
+  fightingShares,
+  FIGHTING_POINTS_PER_LEVEL,
+  FIGHTING_STATS,
 } from '../src/run/growth';
 import { STAT_ORDER, type StatKey } from '../src/engine/content';
 
@@ -126,17 +130,41 @@ test('growth: the all-B fallback is exactly on budget, so an un-authored hero is
 
 // The per-hero budget check lives in roster.test.ts, beside the 550 it is the second half of.
 
-test('growth: a point is +1, or +3 HP, or +1 Mana, and a miss grants nothing', () => {
+test('growth: HP and Mana roll their grade, +3 HP or +1 Mana a point, and a miss grants nothing', () => {
   const all = rollLevelGrowth(DEFAULT_GRADES, ALWAYS);
-  assert.strictEqual(Object.keys(all).length, GROWTH_STATS.length, 'every stat rolled and every roll landed');
   const top = gradeMaxPoints('B');
   assert.strictEqual(all.hp, top * GROWTH_UNIT_HP);
   assert.strictEqual(all.manaPool, top * GROWTH_UNIT_MANA, 'mana grows 1 a point — a deeper pool is bought');
-  for (const stat of GROWTH_STATS) {
-    if (stat === 'hp' || stat === 'manaPool') continue;
-    assert.strictEqual(all[stat], top * GROWTH_UNIT, `${stat} should gain its grade's top`);
+  const none = rollLevelGrowth(DEFAULT_GRADES, NEVER);
+  assert.strictEqual(none.hp, undefined);
+  assert.strictEqual(none.manaPool, undefined);
+});
+
+test('growth: every level pays the fighting stats within one of their share, never nothing', () => {
+  for (const hero of Object.values(heroes)) {
+    const grades = gradesFor(hero);
+    const shares = fightingShares(grades);
+    assert.ok(Math.abs(FIGHTING_STATS.reduce((sum, stat) => sum + shares[stat], 0) - FIGHTING_POINTS_PER_LEVEL) < 1e-9, hero.id);
+    for (const draw of [NEVER, ALWAYS, () => 0.5]) {
+      const gained = rollLevelGrowth(grades, draw);
+      const total = FIGHTING_STATS.reduce((sum, stat) => sum + (gained[stat] ?? 0), 0);
+      assert.ok(total >= FIGHTING_POINTS_PER_LEVEL - FIGHTING_STATS.length + 1, `${hero.id} paid ${total}`);
+      for (const stat of FIGHTING_STATS) assert.ok(Math.abs((gained[stat] ?? 0) - shares[stat]) < 1, `${hero.id} ${stat}`);
+    }
   }
-  assert.deepStrictEqual(rollLevelGrowth(DEFAULT_GRADES, NEVER), {}, 'nothing lands when nothing succeeds');
+  // The mean is exact: a sweep of draws averages the share.
+  const shares = fightingShares(DEFAULT_GRADES);
+  let attack = 0;
+  for (let i = 0; i < 1000; i++) attack += rollLevelGrowth(DEFAULT_GRADES, () => (i + 0.5) / 1000).attack ?? 0;
+  assert.ok(Math.abs(attack / 1000 - shares.attack) < 0.01);
+});
+
+test('growth: five levels apart at 20 is a hard fight, not a coin flip', () => {
+  // Attack and Defense each ~8% ahead: the higher one wins about one and a half times as fast.
+  const grades = gradesFor(heroes.cinderKnight);
+  const at = (level: number) => heroes.cinderKnight.baseStats.attack + expectedLevelGain(grades, 'attack') * (level - 1);
+  const edge = at(25) / at(20);
+  assert.ok(edge > 1.05 && edge < 1.15, `attack 25 over 20 is ${edge.toFixed(3)}`);
 });
 
 test('growth: an F stat is nearly never granted and an S stat about half its levels', () => {

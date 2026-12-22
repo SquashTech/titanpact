@@ -11,7 +11,7 @@ import { TRIAL_CLEAR_STARDUST, createProfile, decodeProfile, recordTrialCleared,
 import { stardustEarned } from '../src/run/starShop';
 import { parseEquipmentId } from '../src/run/equipment';
 import { buildCombatState } from '../src/run/buildCombatState';
-import { gradeExpectedPoints, levelOf } from '../src/run/growth';
+import { expectedLevelGain, gradeExpectedPoints, gradesFor, levelOf } from '../src/run/growth';
 import { innatePassiveIdsFor } from '../src/run/innate';
 import { MASTERY_CAP } from '../src/run/mastery';
 import {
@@ -55,7 +55,7 @@ function typeTeam(type: string): Team {
 test('constructed: growth is the expected line, every roll at its grade mean', () => {
   const grants = expectedGrowthGrants(heroes.cinderKnight);
   assert.strictEqual(grants.hp, Math.round((CONSTRUCTED_LEVEL - 1) * gradeExpectedPoints('S') * 3));
-  assert.strictEqual(grants.attack, Math.round((CONSTRUCTED_LEVEL - 1) * gradeExpectedPoints('A')));
+  assert.strictEqual(grants.attack, Math.round((CONSTRUCTED_LEVEL - 1) * expectedLevelGain(gradesFor(heroes.cinderKnight), 'attack')));
   assert.deepStrictEqual(expectedGrowthGrants(heroes.cinderKnight), grants);
 });
 

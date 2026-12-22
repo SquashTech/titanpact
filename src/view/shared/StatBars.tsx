@@ -1,6 +1,6 @@
 import type { StatKey, StatLine } from '../../engine/content';
 import { STAT_ORDER } from '../../engine/content';
-import { GRADE_CHANCE, gradeMaxPoints, growthUnitFor, type GrowthGrade, type GrowthGrades } from '../../run/growth';
+import { expectedLevelGain, GRADE_CHANCE, gradeMaxPoints, growthUnitFor, isFightingStat, type GrowthGrade, type GrowthGrades } from '../../run/growth';
 import { BASE_STAT_SCALE, type StatScale } from '../../run/statScale';
 import { STAT_COLORS, StatGlyph } from './statIcons';
 import { STAT_LABELS } from './moveKind';
@@ -8,6 +8,13 @@ import { STAT_LABELS } from './moveKind';
 // Re-exported so screens keep one import site for the stat-block vocabulary.
 export { STAT_ORDER, STAT_LABELS };
 export { STAT_COLORS, StatGlyph } from './statIcons';
+
+/** A grade's hover: what a level pays that stat on this line. */
+export function growthTitle(grades: GrowthGrades, stat: keyof GrowthGrades): string {
+  const grade = grades[stat];
+  if (isFightingStat(stat)) return `Growth ${grade}: about +${Math.round(expectedLevelGain(grades, stat) * 10) / 10} ${STAT_LABELS[stat]} a level`;
+  return `Growth ${grade}: ${Math.round(GRADE_CHANCE[grade] * 100)}% chance each level raises ${STAT_LABELS[stat]}, by up to +${gradeMaxPoints(grade) * growthUnitFor(stat)}`;
+}
 
 /**
  * A stat's 0-1 fraction of the reference ceiling (run/statScale.ts) — every stat readout draws on
@@ -184,7 +191,7 @@ export function StatBars({ baseStats, deltas = {}, totals: totalOverrides = {}, 
                 <span
                   className="stat-bar-grade"
                   style={{ color: GRADE_TONE[grade].color, opacity: GRADE_TONE[grade].opacity, fontWeight: GRADE_TONE[grade].weight }}
-                  title={`Growth ${grade} — ${Math.round(GRADE_CHANCE[grade] * 100)}% chance each level raises ${STAT_LABELS[stat]}, by up to +${gradeMaxPoints(grade) * growthUnitFor(stat)}`}
+                  title={growthTitle(grades, stat as keyof GrowthGrades)}
                 >
                   {grade}
                 </span>

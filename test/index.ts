@@ -87,6 +87,7 @@ import './campaignCamp.test';
 import './moveBoard.test';
 import './campaignForms.test';
 import './campaignTutorial.test';
+import './campaignGrowthSave.test';
 import './resume.test';
 import './wounds.test';
 import './leadPick.test';

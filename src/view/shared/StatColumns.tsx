@@ -1,7 +1,7 @@
 import type { StatKey, StatLine } from '../../engine/content';
-import { GRADE_CHANCE, type GrowthGrades } from '../../run/growth';
+import type { GrowthGrades } from '../../run/growth';
 import { BASE_STAT_SCALE, type StatScale } from '../../run/statScale';
-import { STAT_COLORS, StatGlyph, STAT_LABELS, statFraction } from './StatBars';
+import { growthTitle, STAT_COLORS, StatGlyph, STAT_LABELS, statFraction } from './StatBars';
 
 /** The seven stats the 550 budget covers. MP Regen is a flat 10 on every hero, so it has no column unless asked. */
 const COLUMN_STATS: readonly StatKey[] = ['hp', 'attack', 'defense', 'intelligence', 'wisdom', 'speed', 'manaPool'];
@@ -40,7 +40,7 @@ export function StatColumns({ baseStats, totals = {}, fightDeltas = {}, grades, 
         const gradeMark = grades && (
           <span
             className={`stat-column-grade is-${grade ?? 'none'}`}
-            title={grade ? `Growth ${grade} — ${Math.round(GRADE_CHANCE[grade] * 100)}% chance each level raises ${STAT_LABELS[stat]}` : `${STAT_LABELS[stat]} does not grow`}
+            title={grade && grades ? growthTitle(grades, stat as keyof GrowthGrades) : `${STAT_LABELS[stat]} does not grow`}
           >
             {grade ?? '–'}
           </span>

@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, FIRST_CLEAR_BOOKMARKS, STARTER_IDS, TUTORIAL_BOOKMARKS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, GROWTH_RULE, seeded, FIRST_CLEAR_BOOKMARKS, STARTER_IDS, TUTORIAL_BOOKMARKS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { CHAMPION_IDS } from '../data/enemies';
@@ -10,6 +10,7 @@ import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 import { rosterHeroes } from '../data/content';
 import { legacyPourRefund } from './moveBoard';
+import { rerolledGrowth } from './growth';
 
 /** What an eraser cost when essence still bought stats: a held one is paid back at it. */
 const LEGACY_ERASER_PRICE = 150;
@@ -34,7 +35,11 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   if (!isObject(value)) reject('the campaign is not an object');
   if (value.version !== CAMPAIGN_SAVE_VERSION) reject(`campaign version ${String(value.version)} is not ${CAMPAIGN_SAVE_VERSION}`);
   if (!Array.isArray(value.roster) || value.roster.length === 0) reject('the campaign holds no heroes');
-  const roster = value.roster.map((entry, i) => decodeRosterEntry(entry, index, `roster[${i}]`));
+  const read = value.roster.map((entry, i) => decodeRosterEntry(entry, index, `roster[${i}]`));
+  // A file grown under an older level roll: every hero re-rolled from level 1 under this one.
+  const regrow = value.growthRule !== GROWTH_RULE;
+  const random = seeded((isInt(value.seed, 0) ? (value.seed as number) : 0) * 31 + 7);
+  const roster = regrow ? read.map((e) => ({ ...e, growthStatGrants: rerolledGrowth(e, rosterHeroes[e.heroId], random) })) : read;
   const ids = new Set(roster.map((e) => e.rosterId));
   if (!isStringArray(value.party) || value.party.some((id) => !ids.has(id))) reject('the party names a hero the campaign does not hold');
   if (!isInt(value.coins, 0)) reject('coins is not a count');
@@ -85,6 +90,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before the Sketchbook: every cleared chapter's Guardian sketched, nothing paid.
     sketched: value.sketched === undefined ? clearedGuardians(cleared) : isStringArray(value.sketched) ? [...value.sketched] : reject('sketched is not a list'),
     claimed: value.claimed === undefined ? [] : isStringArray(value.claimed) ? [...value.claimed] : reject('claimed is not a list'),
+    growthRule: GROWTH_RULE,
   };
   // A file written before the last challenge may hold a starter on the board early: it waits on that win.
   const board = state.interludes.includes(STARTERS_FREED_BY) ? state : { ...state, met: Object.fromEntries(Object.entries(state.met).filter(([id]) => !STARTER_IDS.includes(id))) };
