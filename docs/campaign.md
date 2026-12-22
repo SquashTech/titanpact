@@ -542,6 +542,7 @@ twice the size with its fire animated (four flame frames, sparks, smoke, a pulsi
 the fire (a tap makes it hop), and the visitor beside it (a tap is a line). Quill always; Burrfox (Forest,
 boxes), Boilerpop (Foundry, candy), Staticrab (Coast, boxes), Peekaboo (Shrine, erasers). A newcomer comes first,
 with a hello; otherwise anyone but the last visitor. Candy is fed from a button beside a hero's XP bar.
+One visit of Quill's, early on, brings an Essence Box of the starter's element (2026-12-22, `docs/campaign-tutorial.md` §3a).
 Nothing visits during the guided opening, and no lesson starts while a gift is waiting. A resident is drawn
 as its Doodle sprite.
 

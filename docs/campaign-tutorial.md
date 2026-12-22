@@ -111,6 +111,11 @@ or pictured, nearest the glove. A line that repeats the screen is cut: the Rest'
 | Palettes (*waits*) | enough Paint Drops for one | five, free |
 | Four moves (*waits*) | a hero knows a fifth move | two, free: a carried move, then the one that replaces it |
 
+**Quill brings the starter its own essence** (2026-12-22, per user direction): the first dungeon drops the
+element the starter beats, never its own, so its tree sat idle. On the first visit after a resident has moved in
+he gives an Essence Box of **100** of the starter's element (`GIFT_ESSENCE`, first-pass, flagged), once, and the
+Tree lesson follows on the same visit. Not the first visit home, which already teaches items and the Shop.
+
 What the review changed:
 
 - **The Essence lesson had stranded every new player.** It pointed at the old board's buy buttons, which the

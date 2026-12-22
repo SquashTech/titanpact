@@ -30,3 +30,7 @@ export function loadCampaign(): CampaignState | null {
 export function storeCampaign(state: CampaignState): void {
   localStorage.setItem(KEY, encodeCampaign(state));
 }
+
+export function clearCampaign(): void {
+  localStorage.removeItem(KEY);
+}

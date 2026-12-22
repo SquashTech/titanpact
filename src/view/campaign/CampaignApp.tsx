@@ -79,6 +79,8 @@ import { QuillArrival } from './QuillArrival';
 import { BookEnding, type CreditLine } from './BookEnding';
 import { welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
+import { eraseAllData } from '../../app/profileStorage';
+import { useArmedTap } from '../shared/useArmedTap';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
@@ -822,6 +824,10 @@ function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState;
 /** Sound, the connection and the rules; in a dev build, a way out to the old title and its Dev menu. */
 function CampOptions({ onClose, onExit }: { onClose: () => void; onExit: () => void }) {
   const [rules, setRules] = useState(false);
+  const erase = useArmedTap(() => {
+    eraseAllData();
+    window.location.reload();
+  }, true);
   if (rules) return <ReferenceOverlay initialTab="howto" onClose={() => setRules(false)} />;
   return (
     <div className="log-overlay" onClick={onClose}>
@@ -844,6 +850,12 @@ function CampOptions({ onClose, onExit }: { onClose: () => void; onExit: () => v
               Dev title
             </button>
           )}
+          <button ref={erase.ref} className={`options-item options-item-danger${erase.armed ? ' armed' : ''}`} onClick={erase.onClick}>
+            <span className="options-item-glyph" aria-hidden="true">
+              <HubGlyph name={erase.armed ? 'warn' : 'discard'} />
+            </span>
+            {erase.armed ? 'Tap again to erase your save' : 'Delete all data'}
+          </button>
           <button className="options-item" onClick={onClose}>
             <span className="options-item-glyph" aria-hidden="true">
               ▶

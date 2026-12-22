@@ -1,12 +1,23 @@
 import { CAMP_VISITORS, campVisitors } from '../data/campVisitors';
 import { dungeons } from '../data/dungeons';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
-import { quillGone, rollBox, type CampaignState, type CampGift } from './campaign';
+import { isGuided, quillGone, rollBox, type CampaignState, type CampGift } from './campaign';
 import { boxPerFoe } from './campaignShop';
+import { essenceTypeOf } from './moveBoard';
+import { rosterHeroes } from '../data/content';
 
 /** First-pass gift sizes (docs/campaign.md §8b). */
 export const GIFT_PAINT = 10;
 export const GIFT_CANDY = 1;
+/** Quill's one gift of the starter's own essence, ahead of the tree's lesson: its first new move and change. */
+export const GIFT_ESSENCE = 100;
+/** Kept with the lessons once he has given it. */
+export const ESSENCE_GIFT_LESSON = 'essenceGift';
+
+/** Owed on the first visit after a resident has moved in, so it never lands on the visit that teaches items and the Shop. */
+function essenceGiftDue(state: CampaignState): boolean {
+  return !isGuided(state) && !quillGone(state) && !state.lessons.includes(ESSENCE_GIFT_LESSON) && state.camp.welcomed.length > 0 && state.camp.visitor !== 'quill';
+}
 
 /** Residents living at camp: one a chapter whose Rank I has fallen. */
 export function residents(state: CampaignState): string[] {
@@ -34,6 +45,10 @@ export function giftFor(state: CampaignState, visitorId: string, seed: number): 
 export function welcomeHome(state: CampaignState): CampaignState {
   const camp = state.camp;
   if (!camp.homecoming) return state;
+  if (essenceGiftDue(state)) {
+    const essence = { [essenceTypeOf(rosterHeroes[state.roster[0].heroId])]: GIFT_ESSENCE };
+    return { ...state, lessons: [...state.lessons, ESSENCE_GIFT_LESSON], camp: { ...camp, homecoming: false, visitor: 'quill', gift: { kind: 'box', essence }, hello: false, visits: camp.visits + 1 } };
+  }
   const living = residents(state);
   const newcomer = living.find((id) => !camp.welcomed.includes(id)) ?? null;
   const seed = state.seed * 41 + camp.visits * 7919 + 11;

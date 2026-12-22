@@ -6,6 +6,7 @@ import { progressionTable } from '../data/progression';
 import { createProfile, decodeProfile, type Profile } from '../run/profile';
 import { withBackfilledWardens } from '../run/wardens';
 import { clearSave } from './saveStorage';
+import { clearCampaign } from './campaignStorage';
 
 const PROFILE_KEY = 'titanpact.profile';
 
@@ -47,7 +48,7 @@ export function updateProfile(apply: (profile: Profile) => Profile): Profile {
 }
 
 /**
- * Erases the profile and any parked run. Audio settings are left alone: they are preferences,
+ * Erases the campaign, the profile and any parked run. Audio settings are left alone: they are preferences,
  * not a record of play, and wiping them makes a reset feel broken rather than clean.
  */
 export function eraseAllData(): void {
@@ -57,4 +58,5 @@ export function eraseAllData(): void {
     /* Nothing readable to erase. */
   }
   clearSave();
+  clearCampaign();
 }

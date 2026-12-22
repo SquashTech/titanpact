@@ -41,8 +41,9 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
 
   const waits = (n: TreeNode) => open(n) || (n.kind === 'form' && formReady(n.formId));
   const affords = (n: TreeNode) => (n.kind === 'move' ? bank >= MOVE_PRICE[n.tier] : n.kind === 'sphere' ? bank >= SPHERE_PRICE[n.tier] && leadsOn(n.id, got.known) : waits(n));
-  const frontier = [...layout.placed.values()].filter((p) => waits(p.node)).sort((a, b) => Number(affords(b.node)) - Number(affords(a.node)) || b.y - a.y)[0];
-  /** The lowest step that can be taken and leads somewhere new. */
+  const aside = (n: TreeNode) => n.kind === 'move' && n.zone === 'spur';
+  const frontier = [...layout.placed.values()].filter((p) => waits(p.node)).sort((a, b) => Number(affords(b.node)) - Number(affords(a.node)) || Number(aside(a.node)) - Number(aside(b.node)) || b.y - a.y)[0];
+  /** The lowest step that can be taken and leads somewhere new, a side move only when no road has one. */
   const wayUp = frontier && affords(frontier.node) ? frontier.node.id : null;
 
   // Open on the way up, so it is always in view.

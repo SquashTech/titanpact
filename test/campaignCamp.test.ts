@@ -14,9 +14,10 @@ import { dungeons } from '../src/data/dungeons';
 import { CAMP_VISITORS } from '../src/data/campVisitors';
 import { doodles } from '../src/data/doodles';
 import { buildContentIndex } from '../src/run/save';
-import { campaignDungeon, campaignHero, candyCap, createCampaign, feedCandy, loseExpedition, startExpedition } from '../src/run/campaign';
-import { GIFT_PAINT, residents, takeGift, welcomeHome } from '../src/run/campaignCamp';
+import { STARTER_IDS, campaignDungeon, campaignHero, candyCap, createCampaign, feedCandy, loseExpedition, startExpedition } from '../src/run/campaign';
+import { ESSENCE_GIFT_LESSON, GIFT_ESSENCE, GIFT_PAINT, residents, takeGift, welcomeHome } from '../src/run/campaignCamp';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
+import { canClimb } from '../src/run/moveBoard';
 import { levelOf } from '../src/run/growth';
 
 const content = { heroes, moves, progression: progressionTable };
@@ -58,6 +59,27 @@ test('camp: a resident moves in on its chapter\'s first clear and comes first, t
     const last = state.camp.visitor;
     state = welcomeHome({ ...takeGift(state), camp: { ...state.camp, gift: null, homecoming: true } });
     assert.notStrictEqual(state.camp.visitor, last, 'never the same visitor twice running');
+  }
+});
+
+test('camp: Quill brings the starter its own essence once, on the visit after the first resident moves in, and it buys a step', () => {
+  for (const starterId of STARTER_IDS) {
+    const base = createCampaign(content, starterId, 5);
+    const cleared = { ...base, tutorial: false, essence: {}, cleared: { [base.order[0]]: 1 } };
+    const home = (s: typeof base) => welcomeHome({ ...s, camp: { ...s.camp, gift: null, homecoming: true } });
+    const first = home(cleared);
+    assert.notStrictEqual(first.camp.visitor, 'quill', 'the resident comes first');
+    const second = home(first);
+    assert.strictEqual(second.camp.visitor, 'quill');
+    assert.deepStrictEqual(second.camp.gift, { kind: 'box', essence: { [rosterHeroes[starterId].types[0]]: GIFT_ESSENCE } });
+    const taken = takeGift(second);
+    assert.ok(canClimb(taken, taken.roster[0]), `${starterId} can buy its way to a new move`);
+    assert.ok(taken.lessons.includes(ESSENCE_GIFT_LESSON));
+    let state = taken;
+    for (let i = 0; i < 8; i++) {
+      state = home(state);
+      assert.ok(state.camp.visitor !== 'quill' || state.camp.gift?.kind === 'paint', 'given once');
+    }
   }
 });
 

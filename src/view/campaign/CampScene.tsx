@@ -1,6 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { campVisitors } from '../../data/campVisitors';
 import { boxJackpotAt, type CampaignState, type CampGift } from '../../run/campaign';
+import { rosterHeroes } from '../../data/content';
+import { quillEssence } from '../../data/quillLines';
 import { takeGift } from '../../run/campaignCamp';
 import { boxPerFoe } from '../../run/campaignShop';
 import { formIdFor } from '../../run/progression';
@@ -98,7 +100,9 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
     return () => clearTimeout(t);
   }, [said]);
 
-  const line = visitor ? (camp.hello && visitor.hello ? visitor.hello : visitor.lines[camp.visits % visitor.lines.length]) : '';
+  // Quill's only box is the starter's own essence.
+  const starterEssence = visitor?.id === 'quill' && camp.gift?.kind === 'box' ? Object.keys(camp.gift.essence)[0] : null;
+  const line = starterEssence ? quillEssence(rosterHeroes[starter.heroId].name, starterEssence) : visitor ? (camp.hello && visitor.hello ? visitor.hello : visitor.lines[camp.visits % visitor.lines.length]) : '';
 
   return (
     <div className="cmp-camp-view">
