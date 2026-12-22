@@ -230,18 +230,6 @@
   height: 60%;
   image-rendering: pixelated;
 }
-.xb-r1 .xb-disc {
-  width: 58px;
-  height: 58px;
-  font-size: 20px;
-  background: radial-gradient(circle at 35% 30%, #f3c48f, #c98a4b 70%);
-}
-.xb-r2 .xb-disc {
-  width: 66px;
-  height: 66px;
-  font-size: 22px;
-  background: radial-gradient(circle at 35% 30%, #fff, #b9c4d4 70%);
-}
 .xb-r3 .xb-disc {
   width: 76px;
   height: 76px;

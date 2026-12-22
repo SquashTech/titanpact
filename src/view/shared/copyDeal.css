@@ -20,7 +20,6 @@
 .copy-deal-card.is-held.is-revealing { animation: none; }
 .copy-deal-card .copy-bar-track { height: 22px; border-width: 3px; border-radius: 11px; }
 .copy-deal-card .copy-bar-count { font-size: 14px; line-height: 16px; }
-.copy-deal-card .copy-bar-star { width: 24px; height: 24px; left: -11px; }
 .copy-deal-card.is-flyer {
   position: absolute !important;
   left: 50%;

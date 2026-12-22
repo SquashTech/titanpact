@@ -115,19 +115,7 @@ body,
 .plate-socket.is-disabled .plate-cta { color: #8a7d5e; text-shadow: none; }
 .plate-socket.is-disabled .plate-label::before,
 .plate-socket.is-disabled .plate-label::after { background: #8a7d5e; filter: none; }
-
-/* The title's pact buttons, on the same round plate. */
-.title-cta-socket { filter: none; }
-.title-cta-socket::before,
-.title-cta-socket::after,
-.title-cta-wing-tip,
 .title-cta::before { display: none; }
-.title-cta-frame {
-  inset: -3px;
-  clip-path: none;
-  border-radius: 21px;
-  background: color-mix(in oklab, rgb(var(--plate-rgb)) 62%, #3a2208);
-}
 .title-cta {
   clip-path: none;
   border-radius: 18px;
@@ -189,33 +177,16 @@ body,
     linear-gradient(180deg, #fffaf0, #fff1d2) !important;
   border: 2px solid #e3cfa4 !important;
 }
-.switch-pick {
-  background: linear-gradient(180deg, rgba(var(--rgb), 0.22), #fffaf0 70%) !important;
-  border-color: #e3cfa4;
-}
 .switch-close { color: var(--text-dim) !important; }
 .switch-handoff-name,
 .switch-duel-line span,
 .switch-foe-name { color: var(--text-dim) !important; }
 .switch-mult.good { color: #1f9a4a !important; }
 .switch-mult.bad { color: #d23a3a !important; }
-
-/* The Roster sheet and the map's tray: paper cards tinted by the hero, ink and amber words. */
-.roster-sheet-card::before {
-  background:
-    linear-gradient(160deg, rgba(var(--hero-rgb, 120, 128, 142), 0.32), rgba(var(--hero-rgb, 120, 128, 142), 0.08) 45%, transparent 75%),
-    #fffaf0 !important;
-  filter: drop-shadow(0 2px 0 #e3cfa4);
-}
-.roster-sheet-xp,
 .wound-bar-track {
   background: #fffaf0 !important;
   box-shadow: 0 0 0 1.5px var(--ink) !important;
 }
-.roster-sheet-alcove { background: none !important; }
-.roster-sheet-header span,
-.roster-sheet-level,
-.mastery-mark.is-reached,
 .roster-close-button { color: #94490a !important; text-shadow: none !important; }
 .map-stat {
   background: #fffaf0 !important;
@@ -229,11 +200,6 @@ body,
 /* Gear sockets everywhere: a cream well, the piece's colour a whisper in it. */
 .item-box { background: #fff3d8 padding-box !important; }
 .item-box.filled { background: color-mix(in srgb, var(--rarity-color, #e3cfa4) 14%, #fff3d8) padding-box !important; }
-.roster-sheet-mount .item-box { background: none !important; }
-.roster-sheet-mount .item-box.empty::before {
-  background: linear-gradient(180deg, rgba(255, 250, 240, 0.9), rgba(243, 230, 198, 0.9)), rgba(var(--hero-rgb, 120, 128, 142), 0.25) !important;
-  outline: 1.5px solid #c9a96b;
-}
 
 /* An empty seat on the field and the console's panel title. */
 .combatant-card.empty-slot .combatant-name {
@@ -255,9 +221,7 @@ body,
   background-image: linear-gradient(180deg, #ffe680 0%, #ffbe3a 45%, #ff8a1e 100%) !important;
   filter: drop-shadow(1.5px 0 0 #2b2340) drop-shadow(-1.5px 0 0 #2b2340) drop-shadow(0 1.5px 0 #2b2340) drop-shadow(0 -1.5px 0 #2b2340) drop-shadow(0 3px 0 #2b2340) !important;
 }
-.fight-result-lv-num,
-.fight-result-xp-gain { color: var(--ink) !important; text-shadow: none !important; }
-.fight-result-caption { color: #94490a !important; text-shadow: none !important; }
+.fight-result-lv-num { color: var(--ink) !important; text-shadow: none !important; }
 .fight-result-gains-button {
   background: #fffaf0 !important;
   border: 2px solid #e3cfa4 !important;
@@ -307,9 +271,6 @@ body,
   color: var(--ink) !important;
   box-shadow: 0 2px 0 #d8bd87 !important;
 }
-
-/* The Evolution screen: paper cards in each path's lead colour. */
-.evolve-cinematic-veil { background: radial-gradient(circle at 50% 42%, #fffaf0, #fbefd2 68%) !important; }
 .evo-form-card {
   background:
     radial-gradient(120% 45% at 50% 28%, color-mix(in srgb, var(--path-lead) 30%, transparent), transparent 72%),
@@ -318,37 +279,13 @@ body,
   color: var(--ink) !important;
 }
 .evo-form-name,
-.evo-form-rewire,
-.evo-form-grant-name { color: var(--ink) !important; text-shadow: none !important; }
-
-/* The path showcase. */
-.evo-show {
-  background:
-    radial-gradient(90% 40% at 50% 18%, color-mix(in srgb, var(--path-lead) 26%, transparent), transparent 75%),
-    #fbf3df !important;
-  color: var(--ink);
-}
-.evo-gift-card { background: #fffaf0 !important; box-shadow: inset 0 0 0 2px #e3cfa4; }
-.evo-show-arrow {
-  background: #fffaf0 !important;
-  border-color: #f3b95a !important;
-  color: #a5520a !important;
-  box-shadow: 0 3px 0 #d88f2a !important;
-}
-.evo-gift-kind { color: #94490a !important; }
+.evo-form-rewire { color: var(--ink) !important; text-shadow: none !important; }
 .matchup-side.matchup-good,
-.matchup-mult.matchup-good,
-.evo-show-swap-stat,
-.evo-show-swap-stat strong { color: #1f9a4a !important; }
+.matchup-mult.matchup-good { color: #1f9a4a !important; }
 .evolve-button {
   background: linear-gradient(150deg, color-mix(in srgb, var(--path-lead) 70%, #ffffff), var(--path-lead) 60%) !important;
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), inset 0 -6px 0 color-mix(in srgb, var(--path-lead) 70%, #4a2a08) !important;
   text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), -1px -1px var(--ink), 1px -1px var(--ink), -1px 1px var(--ink), 1px 1px var(--ink), 0 3px 0 var(--ink);
-}
-.evo-gift-name { color: color-mix(in srgb, var(--gift-color, #8a46a8) 70%, #2b2340) !important; text-shadow: none !important; }
-.evo-show-name {
-  color: #fff !important;
-  text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 3px 0 var(--ink) !important;
 }
 
 /* Every move button is paper washed in its type; every icon keeps its own colour. */
@@ -409,8 +346,7 @@ body,
   border-color: #e3cfa4 !important;
 }
 .offer-hero-eyebrow { color: #7a4fc9 !important; text-shadow: none !important; }
-.level-up-title,
-.moveoffer-eyebrow {
+.level-up-title {
   color: #fff !important;
   text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), -1px -1px var(--ink), 1px -1px var(--ink), -1px 1px var(--ink), 1px 1px var(--ink), 0 3px 0 var(--ink) !important;
 }
@@ -421,11 +357,6 @@ body,
   box-shadow: inset 0 1px 2px rgba(120, 90, 40, 0.25), 0 0 0 1.5px #c9a96b !important;
   outline: none !important;
 }
-:is(.item-ledger-name, .roster-sheet-mount) .item-box .item-piece-facet {
-  box-shadow:
-    0 0 0 2px var(--ink),
-    0 0 0 3.5px color-mix(in srgb, var(--rarity-color, var(--border)) 55%, #f6dfa2) !important;
-}
 
 /* A tip's dim layer, and Leave it. */
 .tip-overlay { background: rgba(43, 35, 64, 0.3) !important; }
@@ -434,8 +365,6 @@ body,
   border-color: #e3cfa4 !important;
 }
 .sell-press-verb { color: #7b5a2a !important; text-shadow: none !important; }
-.sell-press-gold,
-.sell-press-arrow { color: #94490a !important; }
 
 /* The resolve plate (Continue, Done, Close): the round flat button, in its --cta-rgb. */
 .resolve-button {
@@ -489,14 +418,6 @@ body,
 }
 .moveoffer-decline .moveoffer-label,
 .moveoffer-decline .moveoffer-icon { color: #7b5a2a !important; text-shadow: none !important; }
-
-/* Pick cards (drafts, roster picks, dismissals): paper with the type's tint. */
-.pick-card {
-  background:
-    radial-gradient(ellipse 130% 95% at 10% -10%, rgba(var(--type-rgb), 0.26), transparent 64%) padding-box,
-    #fffaf0 padding-box !important;
-  color: var(--ink);
-}
 
 /* Confirm on an offer: the round green plate; waiting, a paper one. */
 .moveoffer-confirm {
@@ -563,8 +484,7 @@ button * { text-shadow: none !important; }
 .ref-dock-title { color: var(--ink) !important; text-shadow: none !important; }
 .ref-dock-tab-label { color: #94490a !important; }
 .manual-emblem { background: radial-gradient(circle at 50% 38%, #fffdf6 0%, #fff1d2 75%) !important; }
-.manual-entry,
-.manual-entry-row { background: #fffaf0 !important; border-color: #e3cfa4 !important; }
+.manual-entry { background: #fffaf0 !important; border-color: #e3cfa4 !important; }
 .manual-sky-core { fill: #ffb230 !important; stroke: #94490a; stroke-width: 0.6px; filter: none !important; }
 .manual-sky line,
 .manual-sky path { stroke: #d9a25a !important; }
@@ -588,25 +508,9 @@ button * { text-shadow: none !important; }
     radial-gradient(ellipse 100% 45% at 50% 100%, rgba(255, 190, 110, 0.3), transparent 72%),
     linear-gradient(180deg, #fff3d8, #fbe6c0 55%, #f6dbb0) !important;
 }
-.camp-door {
-  background: #fffaf0 !important;
-  border: 2px solid #f0c98a !important;
-  border-radius: 14px;
-  box-shadow: 0 3px 0 #e2b878;
-}
-.camp-door-name { color: var(--ink) !important; text-shadow: none !important; }
-.camp-door-plus,
 .rite-eyebrow { color: #a5520a !important; text-shadow: none !important; }
-
-/* Every node's ground: warm paper with the node's own glow overhead. */
-.academy-ground { --sb-glow: 150, 175, 60; }
-.forge-ground { --sb-glow: 255, 130, 50; }
-.ley-ground { --sb-glow: 230, 100, 60; }
 .mentor-ground { --sb-glow: 63, 184, 175; }
-.scribe-ground { --sb-glow: 224, 180, 100; }
-.shrine-ground { --sb-glow: 150, 100, 240; }
 .tutor-ground { --sb-glow: 72, 190, 232; }
-.well-ground { --sb-glow: 74, 144, 217; }
 .pick-ground { --sb-glow: 255, 170, 70; }
 :is(.academy-ground, .forge-ground, .ley-ground, .mentor-ground, .scribe-ground, .shrine-ground, .tutor-ground, .well-ground, .pick-ground) {
   background:
@@ -614,34 +518,12 @@ button * { text-shadow: none !important; }
     radial-gradient(ellipse 100% 45% at 50% 100%, rgba(var(--sb-glow), 0.16), transparent 72%),
     linear-gradient(180deg, #fffaf0, #fbefd4 60%, #f7e6c4) !important;
 }
-
-/* Offer cards (Boons, Classes, Wells, Ley Lines…): paper, the rite's colour along the edge. */
-.verb-card { --rite-card: #fffaf0; --rite-card-lit: #fffdf6; color: var(--ink); }
-.verb-card-name { color: var(--ink) !important; text-shadow: none !important; }
-.verb-card-socket,
-.verb-card.is-picked .verb-card-socket { filter: drop-shadow(0 2px 0 #d8bd87); }
-
-/* The Forge's benches: light wood, cream sockets, ink names. */
-.smithy-bench {
-  background: linear-gradient(90deg, rgba(226, 104, 60, 0.14), transparent 50%), #f7e2b8 !important;
-  border-color: #d9b47a !important;
-}
-.smithy-socket-box { background: radial-gradient(circle at 50% 42%, #fffaf0, #f3e2bc 78%) !important; }
-.smithy-socket-lift { background: #fffaf0 !important; }
-.smithy-bench-name,
-.smithy-socket-name { color: var(--ink) !important; text-shadow: none !important; }
-.keeper-tag,
 .keeper-terms { color: #94490a !important; text-shadow: none !important; }
-.verb-card-verb-name { color: color-mix(in srgb, var(--rite-color, #c76a12) 65%, #2b2340) !important; text-shadow: none !important; }
 .item-tile strong,
 .item-tile span,
 .item-ledger-colhead em,
 .item-ledger-cell.is-best,
 .equip-showcase-tier { filter: brightness(0.62) saturate(1.4); text-shadow: none !important; }
-.rite-reveal-name {
-  color: #ffd25a !important;
-  text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 3px 0 var(--ink) !important;
-}
 
 /* Road encounters (events): a paper speech box over the place, no dark shade. */
 .road-encounter-shade { background: linear-gradient(180deg, transparent 60%, rgba(43, 35, 64, 0.18)) !important; }
@@ -668,7 +550,6 @@ button * { text-shadow: none !important; }
 .tutor-band-label,
 .move-rider-odds,
 .move-rider-amount { filter: brightness(0.62) saturate(1.4); }
-.road-gem-gift-grant { color: var(--ink) !important; text-shadow: none !important; }
 
 /* The Lapidary's hand: the current Gem on a paper card, its tray in cream sockets. */
 .gem-hand {
@@ -792,24 +673,12 @@ button * { text-shadow: none !important; }
   text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 3px 0 var(--ink) !important;
 }
 .hub-head-balance { background: #fffaf0 !important; border-color: #e3cfa4 !important; color: var(--ink) !important; }
-.coll-card { background: #fffaf0 !important; color: var(--ink); }
-.coll-card.is-locked { background: linear-gradient(180deg, #f3e6c6, #ecdcb6) !important; }
 .coll-card-price,
 .coll-card-price.is-constellation { color: #94490a !important; text-shadow: none !important; }
-
-/* Bubbly cards (chosen 2026-11-24 from art/concepts/whimsy/): very round, a puffy highlight, and a
-   chunky lip in the card's own colour. Each card names its tint in --bub. */
-.pick-card,
-.coll-card { --bub: rgb(var(--type-rgb, 255, 154, 61)); }
-.switch-pick { --bub: rgb(var(--rgb, 255, 154, 61)); }
-.verb-card { --bub: var(--rite-color, #ff9a3d); }
 .evo-form-card { --bub: var(--path-lead, #ff9a3d); }
 .gem-hand { --bub: var(--gem-color, #ff9a3d); }
 .counter-good { --bub: var(--rarity-color, var(--gem-color, #f0a040)); }
-.camp-door,
-.smithy-bench,
-.options-item,
-.camp-door-piece { --bub: #f0a040; }
+.options-item { --bub: #f0a040; }
 
 :is(.pick-card, .coll-card, .switch-pick, .verb-card, .evo-form-card, .camp-door, .smithy-bench, .gem-hand, .counter-good) {
   border: 3px solid color-mix(in srgb, var(--bub) 70%, #2b2340) !important;
@@ -831,22 +700,6 @@ button * { text-shadow: none !important; }
     0 0 0 3px rgba(255, 138, 61, 0.35),
     0 8px 0 #d36a1a !important;
 }
-.coll-card.is-locked,
-.pick-card.is-locked { filter: saturate(0.55); }
-
-/* The Roster's card is drawn by its ::before: the same bubble, no slanted top. */
-.roster-sheet-card { --bub: rgb(var(--hero-rgb, 255, 154, 61)); }
-.roster-sheet-card::before {
-  clip-path: none !important;
-  border: 3px solid color-mix(in srgb, var(--bub) 70%, #2b2340);
-  border-radius: 22px;
-  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--bub) 14%, #fffaf0) 100%) !important;
-  box-shadow:
-    inset 0 4px 0 #ffffff,
-    inset 0 -6px 0 color-mix(in srgb, var(--bub) 22%, #fffaf0),
-    0 5px 0 color-mix(in srgb, var(--bub) 60%, #2b2340);
-  filter: none !important;
-}
 
 /* Gear sockets: little bubbly squares; a filled one takes its rarity's colour. */
 .item-box {
@@ -865,7 +718,6 @@ button * { text-shadow: none !important; }
 
 /* The Roster and ledger mounts drew diamonds: stand them upright as rounded squares. */
 :is(.item-ledger-name, .roster-sheet-mount) .item-box { box-shadow: none !important; border: 0 !important; background: none !important; }
-:is(.item-ledger-name, .roster-sheet-mount) .item-box .item-piece-facet,
 :is(.item-ledger-name, .roster-sheet-mount) .item-box.empty::before {
   display: block !important;
   rotate: 0deg !important;
@@ -874,10 +726,6 @@ button * { text-shadow: none !important; }
 :is(.item-ledger-name, .roster-sheet-mount) .item-box.empty::before {
   background: linear-gradient(180deg, #ffffff, #fff1d2) !important;
   box-shadow: 0 0 0 2.5px #e7b35a, 0 3px 0 2px #c98a2a !important;
-}
-:is(.item-ledger-name, .roster-sheet-mount) .item-box .item-piece-facet {
-  background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--rarity-color, #e7b35a) 30%, #fffaf0)) !important;
-  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--rarity-color, #e7b35a) 75%, #2b2340), 0 3px 0 2px color-mix(in srgb, var(--rarity-color, #e7b35a) 60%, #2b2340) !important;
 }
 
 /* The title's tab bar: a warm wooden shelf; Play a big orange coin; labels in amber ink. */
@@ -901,17 +749,6 @@ button * { text-shadow: none !important; }
   color: var(--ink) !important;
 }
 
-/* The title's corner buttons: cream coins. */
-.title-icon-button,
-.title-records-button {
-  background: #fffaf0 !important;
-  border: 2px solid #e3cfa4 !important;
-  border-radius: 12px !important;
-  color: var(--ink) !important;
-  box-shadow: 0 3px 0 #d8bd87 !important;
-}
-.title-dev-button { background: #fffaf0 !important; color: #7b5a2a !important; border-color: #c9a96b !important; }
-
 
 /* Readability (Clash Royale as the bar): every label on a coloured plate is heavy. */
 :is(.plate-cta, .title-cta, .resolve-button, .moveoffer-confirm, .bottom-action-battle, .evolve-button, .book-ribbon) { font-weight: 900 !important; }
@@ -923,19 +760,14 @@ button * { text-shadow: none !important; }
 .opening-slab-name,
 .combatant-level,
 .hero-name-text,
-.console-commander-text,
-.bottom-action-bag-count { color: #fff !important; text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), -1px -1px var(--ink), 1px -1px var(--ink), -1px 1px var(--ink), 1px 1px var(--ink), 0 3px 0 var(--ink) !important; }
+.console-commander-text { color: #fff !important; text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), -1px -1px var(--ink), 1px -1px var(--ink), -1px 1px var(--ink), 1px 1px var(--ink), 0 3px 0 var(--ink) !important; }
 .battlefield-vs { color: rgba(43, 35, 64, 0.5) !important; text-shadow: none !important; }
 .combat-banner-hint { color: #94490a !important; text-shadow: none !important; }
-.roster-sheet-level small,
-.mastery-mark { color: #675b78 !important; text-shadow: none !important; }
-.mastery-mark.is-reached { color: #94490a !important; }
 :is(.plate-cta, .title-cta, .evolve-button) {
   text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), -1px -1px var(--ink), 1px -1px var(--ink), -1px 1px var(--ink), 1px 1px var(--ink), 0 3px 0 var(--ink) !important;
 }
 .plate-socket.is-disabled .plate-cta { text-shadow: none !important; }
 .kw-word { filter: brightness(0.62) saturate(1.4); }
-.verb-card.is-dimmed { opacity: 0.85 !important; filter: saturate(0.6); }
 
 /* The mana gem as a bubble (ManaCost.tsx), per user direction 2026-11-25. */
 .mana-gem-cut { filter: drop-shadow(0 1.5px 0 var(--ink)) !important; }
@@ -1289,26 +1121,7 @@ button * { text-shadow: none !important; }
   filter: none !important;
   text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink) !important;
 }
-.bottom-action-bag-coin > .coin { display: none; }
-.bottom-action-bag .bottom-action-bag-glyph { width: 24px; height: 24px; }
 :is(.bottom-action-back) .bottom-action-glyph > svg { width: 22px; height: 22px; }
-.bottom-action-bag-count {
-  position: absolute;
-  right: -9px !important;
-  bottom: -7px !important;
-  min-width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  border: 2px solid var(--ink);
-  background: #fffaf0;
-  color: var(--ink) !important;
-  font-size: 12px !important;
-  font-weight: 900;
-  text-shadow: none !important;
-  filter: none !important;
-}
 :is(.bottom-action-back, .bottom-action-switch, .bottom-action-rest, .bottom-action-bag):disabled { opacity: 1 !important; color: rgba(43, 35, 64, 0.4) !important; }
 :is(.bottom-action-back, .bottom-action-switch, .bottom-action-rest, .bottom-action-bag):disabled .bottom-action-glyph {
   background: #d8cfbb !important;

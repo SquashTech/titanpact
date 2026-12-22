@@ -330,19 +330,6 @@
   display: flex;
 }
 
-/* A weave waiting in Records: a quiet gold spark on the title's Records button. */
-.title-records-button.is-fresh::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ffd98a;
-  box-shadow: 0 0 6px #ffd98a;
-}
-
 /* The hanging is cut for the full screen; a page is a little narrower. */
 .tp-root.is-embedded .tp-cloth {
   zoom: 0.9;

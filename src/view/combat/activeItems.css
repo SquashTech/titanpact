@@ -204,11 +204,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.item-move-charge-glyph {
-  width: 11px;
-  height: 11px;
-}
-
 /* The beat when an item fires: the item's art where the hero would stand, bursting in, the hero a
    badge on its corner; the label names whose item it is. */
 .combat-banner-declare-item-art {

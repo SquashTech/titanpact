@@ -7,7 +7,6 @@
 }
 .move-button.is-unguided,
 .bottom-action.is-unguided,
-.switch-pick.is-unguided,
 .switch-card.is-unguided {
   opacity: 0.35;
   pointer-events: none;
@@ -15,13 +14,6 @@
 /* A guided move's other targets step back while it is aimed: tapping them does nothing. */
 .combatant-card.is-unguided {
   opacity: 0.32;
-  filter: grayscale(0.85);
-  pointer-events: none;
-}
-
-/* A guided lead pick: the heroes not leading step back. */
-.squad-slot.is-guide-dim {
-  opacity: 0.35;
   filter: grayscale(0.85);
   pointer-events: none;
 }

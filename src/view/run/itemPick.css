@@ -355,9 +355,7 @@
   background: none;
 }
 
-:is(.counter-good.is-loot, .loot-flyer) .item-piece::after,
-:is(.counter-good.is-loot, .loot-flyer) .item-piece-facet,
-:is(.counter-good.is-loot, .loot-flyer) .item-box-pips {
+:is(.counter-good.is-loot, .loot-flyer) .item-piece::after {
   display: none;
 }
 

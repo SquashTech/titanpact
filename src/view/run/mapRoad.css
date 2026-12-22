@@ -433,9 +433,6 @@
   color: var(--text-dim);
   font-size: 11px;
 }
-.map-screen.is-road .map-purse {
-  gap: 6px;
-}
 .map-screen.is-road .map-stat {
   gap: 3px;
   min-height: 0;
@@ -447,16 +444,9 @@
   box-shadow: 0 3px 0 var(--ink);
   color: var(--ink) !important;
 }
-.map-screen.is-road .map-stat-value {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 800;
-}
 
 .map-screen.is-road .map-footer-button,
-.map-screen.is-road .map-footer-button:hover,
-.map-screen.is-road .map-footer-button.has-unopened,
-.map-screen.is-road .map-footer-button.has-unopened:hover {
+.map-screen.is-road .map-footer-button:hover {
   gap: 8px;
   padding: 6px 8px 6px 6px;
   border: 3.5px solid var(--ink);
@@ -470,9 +460,6 @@
 .map-screen.is-road .map-footer-button:active {
   transform: translateY(3px);
   box-shadow: 0 2px 0 var(--ally), 0 2px 0 3.5px var(--ink);
-}
-.map-screen.is-road .map-footer-button.has-unopened {
-  box-shadow: 0 5px 0 var(--accent), 0 5px 0 3.5px var(--ink), 0 0 0 6px rgba(255, 138, 61, 0.35);
 }
 .map-screen.is-road .map-footer-button::before,
 .map-screen.is-road .map-footer-button::after {
