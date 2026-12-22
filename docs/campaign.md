@@ -993,6 +993,30 @@ is committed.
 
 ## 15. Essence
 
+> **Essence buys MOVES, not stats** (2026-12-21, per user direction; decided, nothing built). The pour
+> played as busy work: the points went into whatever the hero was already good at. Final Fantasy
+> Tactics' JP is the anchor: every ability is priced, you buy them in any order, and a maxed job owns
+> everything.
+> - **A rank is one move bought** off the hero's own pool, in the hero's own element, at a price set by
+>   its tier (Early cheap, Late dear), so the order is free and the total fixed. **The endgame owns the
+>   whole pool**; the build is the four carried, chosen on the Moves page. **Levels pay stats only** and
+>   teach nothing; the victory screen's at-cap offer goes. The signature is bought like any move.
+> - **Every hero's pool is evened out** to one size (around 20, to be set), so every hero takes the same
+>   number of buys to finish. **The mastered innate lands with the whole pool bought.**
+> - **Gated by forms, not levels:** the Early tier is open from the start, the first form opens after a
+>   count of moves bought and **opens the Mid tier**, and the second form opens the Late tier. The two
+>   counts are the campaign's pacing dials (first pass: 6 and 14).
+> - **Tomes teach only moves outside a hero's pool**, priced in the move's element: own element
+>   grows the hero, other elements buy it coverage.
+> - **The eraser and the Library's relearn are CUT**: nothing bought can be undone, and nothing is
+>   lost, since the kit is swapped freely.
+> - **Spending must be fast across the whole party**; where the board lives (the Party tab or its own
+>   tab) is open, on a comparison page.
+> - **Open:** the +150 points the pour gave (about a fifth of a level-100 hero) leave every hero. Either
+>   `GROWTH_PER_LEVEL` rises or the dungeons are re-fitted. Saves refund what was poured.
+>
+> Everything below about steps, caps, the pour and the eraser is superseded by this.
+
 **Decided (2026-12-17, per user direction): heroes grow on ESSENCE, one currency per element** (none
 for Ink). It reverses the roguelike's ban on stat investment (§11): there a stat point vanished when
 the run ended and Gems could be re-spread freely, so spending them was admin; here a hero built over
@@ -1661,7 +1685,7 @@ two fights and added no new element, and Spirit and Shadow were first met past l
   Automaton Cog Bop and Heavy Blow.
 - **The Savanna is Basic, over the starters' triangle** (revised the same day, per user direction): a
   savanna is beast country, and Basic had no home. **Sunmane is Basic**, a lion: Howl, Maul, Scale Rake and
-  Primal Roar, and Claw and Primal Roar at Rank I. Fire, Water and Nature fill its halls, three fights borrowing
+  Gore, and Claw and Pounce at Rank I. Fire, Water and Nature fill its halls, three fights borrowing
   the Coast's and the Forest's lines (Wallow, Tall Grass, Watering Hole); Scarabright (Light) left. Its Rival is
   Fire, the first of its other types, since a Basic Guardian has no weakness to cover.
 - **The Shrine is Shadow, over the other triangle**: Arcane, Spirit and Steel, Steel borrowing the Vault's
@@ -1672,5 +1696,7 @@ two fights and added no new element, and Spirit and Shadow were first met past l
 - **Its Basic Doodles** (same day): Gnubble, Hornlet and Pecklet, the last its mender, and Sunmane redrawn with a
   golden fur mane (`docs/doodles.md` §5j). **Sunmane is all Attack** (per user direction): Basic has one magical move below
   Late, so 40 of his Intelligence moved to Attack, 140 / 50, the most Attack of any Guardian; all of it
-  would have been 190, nearly double the next.
+  would have been 190, nearly double the next. Primal Roar, his one magical move, went for Gore (Pounce at
+  Rank I, a tier down), so he swings nothing with the Intelligence he kept. He is the one Guardian exempt from
+  "a full kit on both pipelines" (per user direction, `test/guardians.test.ts`): Defense alone answers him.
 - **Saves** keep their order. On an old order the rematch now stands one place later than it did.

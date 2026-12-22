@@ -28,7 +28,8 @@ test('guardians: every champion is a mono 550 line, its doubled HP aside, at 20 
     assert.strictEqual(champion.baseStats.mpRegen, 20, `${id} moves the regen ceiling`);
     assert.strictEqual(champion.moveIds.length, MOVE_CAP);
     const categories = new Set(champion.moveIds.map((m) => moves[m].category));
-    assert.ok(categories.has('physical') && categories.has('magical'), `${id} swings on one pipeline only`);
+    // Sunmane alone is all claws: Basic has one magical move below Late (docs/campaign.md).
+    if (id !== 'sunmane') assert.ok(categories.has('physical') && categories.has('magical'), `${id} swings on one pipeline only`);
     for (const stat of Object.keys(champion.baseStats)) {
       if (stat === 'mpRegen') continue;
       assert.strictEqual(champion.baseStats[stat as keyof typeof champion.baseStats] % 5, 0, `${id}.${stat} is not a multiple of 5`);

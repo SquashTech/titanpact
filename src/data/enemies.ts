@@ -214,7 +214,7 @@ export const enemies: Record<string, HeroDefinition> = {
     name: 'Sunmane',
     types: ['Basic'],
     baseStats: { hp: 680, attack: 140, defense: 70, intelligence: 50, wisdom: 55, speed: 65, manaPool: 150, mpRegen: 20 },
-    moveIds: ['howl', 'maul', 'scaleRake', 'primalRoar'],
+    moveIds: ['howl', 'maul', 'scaleRake', 'gore'],
     growthGrades: CHAMPION_GRADES,
   },
 

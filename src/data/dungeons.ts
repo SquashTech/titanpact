@@ -122,7 +122,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'emberSavanna',
     floors: SHORT_LINE,
     drops: ['Basic', 'Fire', 'Water', 'Nature'],
-    bossKits: { 1: ['wardingSigil', 'abide', 'claw', 'primalRoar'] },
+    bossKits: { 1: ['wardingSigil', 'abide', 'claw', 'pounce'] },
     tutorialDoodles: ['cinderhog', 'cackle'],
   },
   inkmastersLibrary: {
