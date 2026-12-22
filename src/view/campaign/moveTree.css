@@ -350,6 +350,474 @@
   width: 100%;
 }
 
+/* Every node. */
+.cmp-tree-spot {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cmp-tree-spot:active > :first-child {
+  transform: scale(0.94);
+}
+.cmp-tree-label {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  width: 104px;
+  margin-left: -52px;
+  font-size: 11.5px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  color: #fffdf6;
+  text-shadow:
+    0 1.5px 0 #141b31,
+    1.5px 0 0 #141b31,
+    -1.5px 0 0 #141b31,
+    0 -1.5px 0 #141b31,
+    0 0 6px #141b31;
+  pointer-events: none;
+}
+
+/* A move. */
+.cmp-tree-move-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--move-el) 45%, #fff) 0%, var(--move-el) 55%, color-mix(in srgb, var(--move-el) 60%, #1a2440) 100%);
+  box-shadow: 0 3px 0 #0c1124;
+  transition: transform 0.12s;
+}
+.cmp-tree-move-glyph {
+  width: 28px;
+  height: 28px;
+  color: #fffdf6;
+  filter: drop-shadow(0 1.5px 0 rgba(35, 48, 65, 0.6));
+}
+.cmp-tree-move.is-lit .cmp-tree-move-disc {
+  box-shadow:
+    0 0 0 3px #ffd24a,
+    0 0 16px 4px rgba(255, 210, 74, 0.45),
+    0 3px 0 3px #0c1124;
+}
+.cmp-tree-move.is-next .cmp-tree-move-disc {
+  filter: saturate(0.75) brightness(0.92);
+}
+.cmp-tree-move.is-next .cmp-tree-move-disc::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 3px dashed #ffd24a;
+  border-radius: 50%;
+  animation: cmp-tree-spin 7s linear infinite;
+}
+.cmp-tree-move.is-next {
+  animation: cmp-tree-bob 2.2s ease-in-out infinite;
+}
+@keyframes cmp-tree-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cmp-tree-bob {
+  50% {
+    transform: translate(-50%, calc(-50% - 3px));
+  }
+}
+.cmp-tree-move.is-dark .cmp-tree-move-disc {
+  filter: grayscale(0.85) brightness(0.45);
+  box-shadow: 0 3px 0 #0c1124;
+}
+.cmp-tree-move.is-dark .cmp-tree-label {
+  color: rgba(255, 253, 246, 0.5);
+}
+.cmp-tree-move.is-spur .cmp-tree-move-disc {
+  width: 44px;
+  height: 44px;
+}
+.cmp-tree-move.is-spur .cmp-tree-move-glyph {
+  width: 22px;
+  height: 22px;
+}
+.cmp-tree-move-carried {
+  position: absolute;
+  right: -4px;
+  bottom: 18px;
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid #233041;
+  border-radius: 50%;
+  background: #3f8fe0;
+}
+.cmp-tree-price {
+  position: absolute;
+  top: -16px;
+  right: -26px;
+  display: flex;
+  align-items: center;
+  padding: 1px 7px 1px 1px;
+  border: 2.5px solid #233041;
+  border-radius: 11px;
+  background: #fffdf6;
+  font-size: 12px;
+  font-weight: 900;
+  color: #233041;
+  box-shadow: 0 2px 0 #0c1124;
+}
+.cmp-tree-price img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+.cmp-tree-price.is-short {
+  color: #a1a8b3;
+}
+.cmp-tree-move.is-landed .cmp-tree-move-disc {
+  animation: cmp-tree-land 0.9s ease-out;
+}
+@keyframes cmp-tree-land {
+  0% {
+    box-shadow:
+      0 0 0 3px #ffd24a,
+      0 0 0 0 rgba(255, 238, 160, 0.9);
+  }
+  100% {
+    box-shadow:
+      0 0 0 3px #ffd24a,
+      0 0 0 34px rgba(255, 238, 160, 0);
+  }
+}
+
+/* The signature: a star of its own. */
+.cmp-tree-move.is-signature .cmp-tree-move-disc {
+  width: 84px;
+  height: 84px;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 61.5% 35%, 98% 35%, 68.5% 57%, 79.5% 92%, 50% 70.5%, 20.5% 92%, 31.5% 57%, 2% 35%, 38.5% 35%);
+  background: #233041;
+  box-shadow: none;
+}
+.cmp-tree-move.is-signature .cmp-tree-move-disc::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  clip-path: inherit;
+  background: radial-gradient(circle at 50% 40%, #fff6c8 0%, #ffd24a 45%, #e8961c 100%);
+}
+.cmp-tree-move.is-signature .cmp-tree-move-glyph {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  margin-top: 8px;
+  color: #233041;
+  filter: none;
+}
+.cmp-tree-move.is-signature {
+  filter: drop-shadow(0 3px 0 #0c1124);
+}
+.cmp-tree-move.is-signature.is-lit {
+  filter: drop-shadow(0 0 14px rgba(255, 210, 74, 0.8)) drop-shadow(0 3px 0 #0c1124);
+}
+.cmp-tree-move.is-signature.is-next .cmp-tree-move-disc::after {
+  display: none;
+}
+.cmp-tree-move.is-signature.is-next {
+  filter: drop-shadow(0 0 10px rgba(255, 210, 74, 0.6)) drop-shadow(0 3px 0 #0c1124);
+}
+.cmp-tree-label.is-signature {
+  color: #ffe58a;
+  font-size: 13px;
+}
+
+/* The hero at the root. */
+.cmp-tree-root-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 3.5px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--tree-el) 30%, #fff) 0%, var(--tree-el) 60%, color-mix(in srgb, var(--tree-el) 55%, #1a2440) 100%);
+  box-shadow:
+    0 0 0 4px #ffd24a,
+    0 0 24px 6px color-mix(in srgb, var(--tree-el) 60%, transparent),
+    0 4px 0 4px #0c1124;
+  overflow: hidden;
+}
+.cmp-tree-root-hero {
+  width: 84px;
+  height: 84px;
+  margin-top: 8px;
+}
+.cmp-tree-label.is-innate {
+  top: calc(100% + 8px);
+  width: 160px;
+  margin-left: -80px;
+  padding: 2px 10px;
+  border: 2.5px solid #233041;
+  border-radius: 10px;
+  background: #fffdf6;
+  color: #233041;
+  text-shadow: none;
+  font-size: 12px;
+}
+
+/* A form's gate. */
+.cmp-tree-gate-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 3.5px solid #233041;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--gate) 45%, #fff) 0%, var(--gate) 55%, color-mix(in srgb, var(--gate) 50%, #141b31) 100%);
+  box-shadow: 0 4px 0 #0c1124;
+  overflow: hidden;
+  transition: transform 0.12s;
+}
+.cmp-tree-gate-hero {
+  width: 88px;
+  height: 88px;
+  margin-top: 6px;
+}
+.cmp-tree-gate.is-locked .cmp-tree-gate-frame {
+  background: #1c2547;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--gate) 70%, #fff);
+}
+.cmp-tree-gate.is-locked .cmp-tree-gate-hero {
+  filter: brightness(0) drop-shadow(0 0 1px color-mix(in srgb, var(--gate) 80%, #fff));
+  opacity: 0.85;
+}
+.cmp-tree-lock {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 26px;
+  height: 26px;
+}
+.cmp-tree-gate-halo {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  width: 170px;
+  height: 170px;
+  margin: -85px 0 0 -85px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--gate) 55%, #fff6c8) 20deg, transparent 40deg, transparent 90deg, color-mix(in srgb, var(--gate) 55%, #fff6c8) 110deg, transparent 130deg, transparent 180deg, color-mix(in srgb, var(--gate) 55%, #fff6c8) 200deg, transparent 220deg, transparent 270deg, color-mix(in srgb, var(--gate) 55%, #fff6c8) 290deg, transparent 310deg);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.cmp-tree-gate.is-ready .cmp-tree-gate-halo {
+  opacity: 1;
+  animation: cmp-tree-spin 9s linear infinite;
+}
+.cmp-tree-gate.is-ready .cmp-tree-gate-frame {
+  animation: cmp-tree-gate-pulse 1.6s ease-in-out infinite;
+}
+@keyframes cmp-tree-gate-pulse {
+  50% {
+    box-shadow:
+      0 0 0 4px #ffd24a,
+      0 0 26px 8px color-mix(in srgb, var(--gate) 70%, transparent),
+      0 4px 0 4px #0c1124;
+  }
+}
+.cmp-tree-gate.is-open .cmp-tree-gate-frame,
+.cmp-tree-gate.is-worn .cmp-tree-gate-frame {
+  box-shadow:
+    0 0 0 4px #ffd24a,
+    0 0 20px 6px color-mix(in srgb, var(--gate) 55%, transparent),
+    0 4px 0 4px #0c1124;
+}
+.cmp-tree-gate-types {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+.cmp-tree-label.is-gate {
+  top: calc(100% + 6px);
+  font-size: 14px;
+  color: color-mix(in srgb, var(--gate) 30%, #fff);
+}
+.cmp-tree-gate-cta,
+.cmp-tree-gate-left {
+  position: absolute;
+  top: calc(100% + 24px);
+  left: 50%;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border: 2.5px solid #233041;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.cmp-tree-gate-cta {
+  background: linear-gradient(#ffe58a, #ffc93c);
+  color: #233041;
+  box-shadow: 0 2px 0 #0c1124;
+  animation: cmp-tree-cta 1s ease-in-out infinite;
+}
+@keyframes cmp-tree-cta {
+  50% {
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+.cmp-tree-gate-left {
+  background: #1c2547;
+  border-color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 253, 246, 0.75);
+}
+.cmp-tree-gate-worn {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid #233041;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8d6, #ffd24a 60%, #e09a1c);
+}
+
+/* The summit: the mastered innate. */
+.cmp-tree-cap-gem {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border: 3.5px solid #233041;
+  border-radius: 18px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #e6d6ff 0%, #b98cff 45%, #6f45c9 100%);
+  box-shadow: 0 4px 0 #0c1124;
+  filter: grayscale(0.7) brightness(0.5);
+}
+.cmp-tree-sparkle {
+  width: 34px;
+  height: 34px;
+  transform: rotate(-45deg);
+}
+.cmp-tree-cap.is-lit .cmp-tree-cap-gem {
+  filter: none;
+  box-shadow:
+    0 0 0 4px #ffd24a,
+    0 0 30px 10px rgba(185, 140, 255, 0.7),
+    0 4px 0 4px #0c1124;
+  animation: cmp-tree-cap-glow 2.4s ease-in-out infinite;
+}
+@keyframes cmp-tree-cap-glow {
+  50% {
+    box-shadow:
+      0 0 0 4px #ffd24a,
+      0 0 44px 16px rgba(185, 140, 255, 0.85),
+      0 4px 0 4px #0c1124;
+  }
+}
+.cmp-tree-label.is-cap {
+  top: calc(100% + 14px);
+  width: 150px;
+  margin-left: -75px;
+  font-size: 13px;
+  color: #e3d0ff;
+}
+
+/* The innate and the mastered innate, read. */
+.cmp-tree-passive {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 320px;
+  text-align: center;
+}
+.cmp-tree-passive-kicker {
+  padding: 1px 10px;
+  border: 2px solid #233041;
+  border-radius: 9px;
+  background: var(--board-el);
+  color: #fffdf6;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cmp-tree-passive.is-mastered .cmp-tree-passive-kicker {
+  background: #8a5fe0;
+}
+.cmp-tree-passive-name {
+  margin: 0;
+  font-size: 20px;
+}
+.cmp-tree-passive-text {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* The prizes still ahead: veiled, never dead. */
+.cmp-tree-move.is-signature.is-dark .cmp-tree-move-disc {
+  filter: saturate(0.6) brightness(0.62);
+}
+.cmp-tree-move.is-signature.is-dark {
+  filter: drop-shadow(0 0 8px rgba(255, 210, 74, 0.35)) drop-shadow(0 3px 0 #0c1124);
+  animation: cmp-tree-veil 3.2s ease-in-out infinite;
+}
+.cmp-tree-move.is-signature.is-dark .cmp-tree-label {
+  color: rgba(255, 229, 138, 0.7);
+}
+@keyframes cmp-tree-veil {
+  50% {
+    filter: drop-shadow(0 0 14px rgba(255, 210, 74, 0.55)) drop-shadow(0 3px 0 #0c1124);
+  }
+}
+.cmp-tree-cap:not(.is-lit) .cmp-tree-cap-gem {
+  filter: saturate(0.7) brightness(0.6);
+  animation: cmp-tree-cap-veil 3.6s ease-in-out infinite;
+}
+@keyframes cmp-tree-cap-veil {
+  50% {
+    box-shadow:
+      0 0 22px 6px rgba(185, 140, 255, 0.45),
+      0 4px 0 #0c1124;
+  }
+}
+.cmp-tree-passive.is-mastered {
+  border-color: #6f45c9;
+  box-shadow:
+    0 0 0 4px rgba(185, 140, 255, 0.45),
+    0 0 48px 10px rgba(185, 140, 255, 0.55);
+  animation: cmp-tree-mastered 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes cmp-tree-mastered {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
 /* A popup any tap dismisses. */
 .cmp-tap-close {
   display: block;
