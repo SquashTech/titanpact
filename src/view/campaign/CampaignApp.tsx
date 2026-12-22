@@ -3,7 +3,6 @@ import { rosterHeroes, allCombatants, campaignProgression } from '../../data/con
 import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
 import { locations } from '../../data/locations';
-import type { Dungeon } from '../../data/dungeons';
 import type { CombatState } from '../../engine/state';
 import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
@@ -66,7 +65,7 @@ import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons'
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
-import { HeldMark, ItemCard, ItemSlot } from './ItemSlot';
+import { HeldMark, ItemCard } from './ItemSlot';
 import { EssenceTab, essenceWaiting } from './EssenceTab';
 import { useWearLooks } from '../shared/looks';
 import { ShopTab } from './ShopTab';
@@ -84,6 +83,8 @@ import { eraseAllData } from '../../app/profileStorage';
 import { useArmedTap } from '../shared/useArmedTap';
 import { BountyPick } from './BountyPick';
 import { ElementChart } from './ElementChart';
+import { SetOutPage } from './SetOutPage';
+import { ROMAN, chapterName, pageTier } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
@@ -91,7 +92,7 @@ import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
 import { OfflineStatus } from '../shared/OfflineStatus';
 import { guidedFirstFloor, practiceGuide, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
-import { APPRENTICE_NAME, apprenticeId, apprentices, QUILL_HERO_ID } from '../../data/apprentice';
+import { APPRENTICE_NAME, apprenticeId, QUILL_HERO_ID } from '../../data/apprentice';
 import './campaign.css';
 import './ExpeditionBook.css';
 
@@ -476,7 +477,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   if (view.kind === 'lockIn') {
     const target = campaignDungeon(state, view.dungeonId);
     return coached(
-      <LockIn
+      <SetOutPage
         state={state}
         dungeon={target}
         rank={view.rank}
@@ -1032,17 +1033,8 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
   }
 }
 
-/** Paper for the first chapters, a gilt frame through the middle, dark leaf and gold from the seventh on. */
-function pageTier(place: number, finale?: boolean): number {
-  return finale || place >= 6 ? 3 : place >= 3 ? 2 : 1;
-}
-
 /** Which ending a Library clear owes: the first, the true one at its level 100 rank, or none. */
 type Ending = 'first' | 'true' | null;
-
-function chapterName(dungeon: { finale?: boolean }, place: number): string {
-  return dungeon.finale ? 'The End of the Book' : `Chapter ${place + 2}`;
-}
 
 /** The credits: every chapter with the Guardian that held it, the party that walked it, and Quill. */
 function creditsFor(state: CampaignState): CreditLine[] {
@@ -1087,65 +1079,6 @@ function ChallengeIntro({ state, interlude, again, onFight, onBack }: { state: C
   );
 }
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV'];
-
-function LockIn({ state, dungeon, rank, onChange, onBack, onSetOut }: { state: CampaignState; dungeon: Dungeon; rank: number; onChange: (next: CampaignState) => void; onBack: () => void; onSetOut: () => void }) {
-  const location = locations[dungeon.locationId];
-  return (
-    <div className="cmp-screen cmp-lockin">
-      <h2 className="cmp-title">
-        {location.name} · Rank {ROMAN[rank]}
-      </h2>
-      <div className="cmp-list">
-        {partyEntries(state).map((entry) => {
-          const hero = rosterHeroes[entry.heroId];
-          return (
-            <div key={entry.rosterId} className="cmp-hero-row is-static">
-              <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-row-portrait" />
-              <span className="cmp-row-body">
-                <span className="cmp-name">{hero.name}</span>
-                <span className="cmp-row-meta">
-                  {rosterEntryTypes(hero, entry).map((t) => (
-                    <TypeBadge key={t} type={t} iconOnly />
-                  ))}
-                  <span className="cmp-level">Lv {levelOf(entry)}</span>
-                </span>
-              </span>
-              <ItemSlot state={state} rosterId={entry.rosterId} onChange={onChange} />
-            </div>
-          );
-        })}
-        {isGuided(state) && <GuideRow state={state} />}
-      </div>
-      <div className="cmp-actions">
-        <PlateButton className="cmp-coach-go" onClick={onSetOut}>Set out</PlateButton>
-        <button className="cmp-quiet-button" onClick={onBack}>
-          Back
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function PlateIcon({ kind }: { kind: 'fight' | 'rest' | 'boss' }) {
   return <img className="cmp-plate-icon" src={campaignIcon(kind)} alt="" draggable={false} />;
-}
-
-/** The Rival beside a lone starter, on the lock-in: it goes too, and it earns nothing. */
-function GuideRow({ state }: { state: CampaignState }) {
-  const guide = guideEntry(state, content, 0);
-  return (
-    <div className="cmp-hero-row is-static is-guide">
-      <HeroPortrait heroId={guide.heroId} className="cmp-row-portrait" />
-      <span className="cmp-row-body">
-        <span className="cmp-name">{APPRENTICE_NAME}</span>
-        <span className="cmp-row-meta">
-          {apprentices[guide.heroId].types.map((t) => (
-            <TypeBadge key={t} type={t} iconOnly />
-          ))}
-          <span className="cmp-level">Lv {levelOf(guide)}</span>
-        </span>
-      </span>
-    </div>
-  );
 }

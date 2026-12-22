@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
 import { rosterHeroes } from '../../data/content';
@@ -16,6 +17,7 @@ import { PassiveText } from '../shared/PassiveText';
 import { ActiveItemFace } from '../shared/ActiveItemFace';
 import { LocketFace } from '../shared/ItemTriggerBadge';
 import { ItemStickerRing } from '../shared/ItemRecipe';
+import { overlayHost } from '../shared/overlayHost';
 import { getTypeColor } from '../combat/typeColors';
 import { closeOnTap, TapToClose } from './TapToClose';
 
@@ -51,7 +53,7 @@ export function HeldMark({ state, entry, onChange, hanging = false }: { state: C
       <button className={`cmp-held-mark${item ? '' : ' is-empty'}`} style={item ? bandOf(item) : undefined} aria-label={item ? item.name : 'No item'} onClick={() => setOpen(true)}>
         {item && <EquipmentIcon item={item} />}
       </button>
-      {open && <ItemPicker state={state} rosterId={entry.rosterId} onChange={onChange} onClose={() => setOpen(false)} />}
+      {open && createPortal(<ItemPicker state={state} rosterId={entry.rosterId} onChange={onChange} onClose={() => setOpen(false)} />, overlayHost())}
     </>
   );
 }

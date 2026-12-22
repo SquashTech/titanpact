@@ -642,6 +642,13 @@ export interface HeroGrowth {
   gained: Partial<Record<StatKey, number>>;
 }
 
+/** The Guardian's own item a rank still owes: its first clear pays it, unless it is held already. */
+export function prizeFor(state: CampaignState, dungeon: Dungeon, rank: number): string | null {
+  const prize = dungeon.bossItems?.[rank];
+  if (!prize || (state.clears[`${dungeon.id}:${rank}`] ?? 0) > 0) return null;
+  return state.items.includes(prize) || state.roster.some((e) => e.equipment.includes(prize)) ? null : prize;
+}
+
 /** XP for one won fight, enemy by enemy on the level gap, to every party hero. */
 export function awardXp(state: CampaignState, content: CampaignContent, enemyLevels: readonly number[], boss: boolean, seed: number): { state: CampaignState; report: HeroGrowth[] } {
   const random = seeded(seed);
@@ -745,9 +752,7 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
     const key = `${dungeon.id}:${rank.rank}`;
     const clearsBefore = grown.clears[key] ?? 0;
-    const owned = (id: string) => grown.items.includes(id) || grown.roster.some((e) => e.equipment.includes(id));
-    const prize = clearsBefore === 0 ? dungeon.bossItems?.[rank.rank] : undefined;
-    const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : prize && !owned(prize) ? prize : null;
+    const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : prizeFor(grown, dungeon, rank.rank);
     const paint = clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0;
     const bookmarks = clearsBefore === 0 ? FIRST_CLEAR_BOOKMARKS : 0;
     const bounty = clearsBefore === 0 && Object.keys(grown.cleared).length > 0 ? FIRST_CLEAR_ESSENCE : 0;

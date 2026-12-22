@@ -423,6 +423,13 @@ currency's sink is seen. The tabs: Party, Heroes, Base, Expeditions (the Shop fo
 **Decided (2026-12-16, per user direction): the lock-in screen shows each hero's equipment** beside
 its level and element, so the loadout is checked where it is committed.
 
+**Decided (2026-12-22, per user direction): the lock-in is THE PAGE.** The list of rows became the chapter's
+own page out of the Inkmaster's Book (`SetOutPage`): its painting and Guardian, the rank as a seal (bronze,
+silver, gold), the Guardian's item while that rank still owes it (`prizeFor`) over the essence it drops, and
+the party as cards, a tap on one giving it an item. The painting takes whatever height the party leaves, so
+a party of two is not half a page of nothing. Set out turns the page. Compared beside two others in
+`art/concepts/set-out/`.
+
 **Decided (2026-12-17, per user direction): the base is a meadow camp**, drawn flat (Pixflux, flat
 shading, no outlines, low detail). It starts as a tent and a campfire and grows by buildings, each its
 own sprite over the backdrop. Drafts: `art/concepts/base/flat/`.
@@ -808,7 +815,8 @@ What it does:
   - **Camp**: the meadow drawing and the coins.
   - **Expeditions**: one card a dungeon, a button a rank with its recommended level and a star when
     cleared. A locked rank says what opens it.
-- **The lock-in** shows each hero's level, element and an empty item slot. Items wait on §14.
+- **The lock-in** showed each hero's level, element and an empty item slot; it is The Page since
+  2026-12-22 (§8).
 - **Inside**, the floors stand as a ladder, with the party's HP and the coins carried shown. Wounds
   carry from floor to floor. The Rest heals the party and banks the coins carried. The boss clear
   banks everything and marks the rank. The party comes home whole either way.

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Set Out screen</title>
+<style>
+:root{--ink:#233041;--cream:#fffdf6;--gold:#f6c24a}
+*{box-sizing:border-box;user-select:none}
+body{margin:0;background:#e9e4d8;color:var(--ink);font-family:Fredoka,"Segoe UI",system-ui,sans-serif;font-weight:600}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:18px 24px 0}
+h1{font-size:22px;margin:0 12px 0 0}
+header button{border:3px solid var(--ink);border-radius:12px;background:var(--cream);font:inherit;padding:7px 14px;cursor:pointer;color:var(--ink)}
+header button.on{background:var(--gold)}
+main{display:flex;flex-wrap:wrap;gap:28px;padding:18px 24px 40px}
+figure{margin:0;width:394px}figcaption{padding:0 4px 10px;font-size:17px;font-weight:800}
+figcaption small{display:block;font-size:14px;font-weight:500;line-height:1.4;min-height:60px;margin-top:2px}
+.ph{position:relative;width:394px;height:780px;overflow:hidden;border-radius:26px;border:4px solid var(--ink);background:#9edcf0}
+img{image-rendering:pixelated;display:block;-webkit-user-drag:none}
+.rim{color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-weight:900}
+button.go{position:absolute;left:22px;right:22px;bottom:26px;height:64px;border:3px solid #2f5b3f;border-radius:18px;background:#5cc182;color:#fff;font:900 20px Fredoka,"Segoe UI",sans-serif;letter-spacing:.06em;box-shadow:inset 0 3px 0 #ffffff70,inset 0 -6px 0 #3f9a63;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;cursor:pointer;z-index:20}
+button.back{position:absolute;left:14px;top:14px;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--cream);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;z-index:20;padding:0;cursor:pointer}
+.seal{display:grid;place-items:center;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 35% 30%,#fff6c8,#f6c24a 65%,#e09a1c);box-shadow:0 4px 0 var(--ink);font-weight:900;color:var(--ink)}
+.item{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);background:var(--cream);display:grid;place-items:center;box-shadow:0 2px 0 var(--ink)}
+.item img{width:28px;height:28px}.item.none{border-style:dashed;background:#fffdf6b8;box-shadow:none;font-weight:900;font-size:20px;line-height:1}
+.lv{font-size:13px;font-weight:800;background:var(--cream);border:2px solid var(--ink);border-radius:9px;padding:0 7px;white-space:nowrap}
+.hero{cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit}
+@keyframes breathe{50%{transform:translateY(-3px)}}@keyframes hop{40%{transform:translateY(-16px)}}
+.hero .sp{animation:breathe 2.6s ease-in-out infinite;transform-origin:bottom}.hero.hop .sp{animation:hop .35s}
+/* sheet */
+.sheet{position:absolute;inset:auto 0 0;z-index:900;background:var(--cream);border-top:4px solid var(--ink);border-radius:24px 24px 0 0;padding:16px 18px 24px;transform:translateY(105%);transition:transform .22s cubic-bezier(.2,1.2,.4,1)}
+.sheet.up{transform:none}.sheet b{font-size:18px}.sheet div{display:flex;gap:12px;margin-top:12px}
+.sheet button{flex:1;height:76px;border:3px solid var(--ink);border-radius:16px;background:#fff3cf;box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;cursor:pointer;font:800 15px inherit;color:var(--ink)}
+.sheet button img{width:48px;height:48px}
+/* now */
+.now{background:linear-gradient(#a6ddf0,#dff3e6 55%,#9bd08a)}.now h2{font-size:20px;text-align:center;margin:16px 0 14px}
+.now .row{display:flex;align-items:center;gap:12px;margin:0 14px 9px;padding:7px 12px;border:3px solid var(--ink);border-radius:12px;background:var(--cream);width:calc(100% - 28px);text-align:left}.now .row .sp{width:52px;height:52px;animation:none}.now .row>span:not(.item){flex:1}.now .row small{display:block;font-weight:800}
+/* A */
+.a .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.a .head{position:absolute;top:18px;left:70px;right:14px;display:flex;align-items:center;gap:10px;justify-content:flex-end;z-index:3}.a .head .rim{font-size:27px;flex:1;text-align:center}
+.a .seal{width:56px;height:56px;font-size:20px}
+.a .boss{position:absolute;left:14px;top:270px;width:192px;animation:breathe 3.4s ease-in-out infinite;transform-origin:bottom}
+.a .bosstag{position:absolute;top:240px;left:22px;width:180px;display:flex;gap:7px;justify-content:center;align-items:center;font-size:19px}.bosstag img{width:26px}
+.a .squad{position:absolute;inset:0;transition:none}
+.a .hero{position:absolute;width:112px;height:128px;margin-left:-56px}
+.a .hero .sp{width:96px;height:96px;margin:0 auto;filter:drop-shadow(0 2px 0 #23304155)}
+.a .hero::before{content:"";position:absolute;left:22px;right:22px;top:86px;height:14px;border-radius:50%;background:#2330414d}
+.a .meta{position:absolute;left:0;right:0;top:94px;display:flex;gap:3px;justify-content:center;align-items:center}.a .item{width:34px;height:34px}.a .item img{width:25px;height:25px}
+.a.leave .hero{transition:all 1.25s ease-in;transform:translate(var(--dx),-250px) scale(.35);opacity:0}.a.leave .hero .sp{animation:hop .28s infinite}.a.leave .meta{opacity:0}.a.leave .boss{animation:none;transform:scale(1.18);transition:transform 1.2s}
+.a::after,.b::after,.c::after{content:"";position:absolute;inset:0;background:#17131f;opacity:0;pointer-events:none;z-index:950}
+.leave::after{opacity:1!important;transition:opacity .45s 1s}
+/* B */
+.b{background:#3d2b56;perspective:1400px}
+.b .page{position:absolute;inset:14px 12px 104px;background:var(--cream);border:3px solid var(--ink);border-radius:8px 18px 18px 8px;box-shadow:5px 5px 0 #d8cdb4,8px 8px 0 var(--ink);transform-origin:left;padding:12px;background-image:linear-gradient(90deg,#23304122,transparent 16px)}
+.b .plate{position:relative;height:292px;border:3px solid var(--ink);border-radius:12px;overflow:hidden}.b .plate .bg{position:absolute;width:100%;bottom:-92px}
+.b .plate .boss{position:absolute;width:192px;left:50%;bottom:4px;margin-left:-96px;animation:breathe 3.4s ease-in-out infinite}
+.b .title{position:absolute;left:34px;right:66px;top:16px;font-size:23px;white-space:nowrap;text-align:center}
+.b .seal{position:absolute;right:22px;top:22px;width:56px;height:56px;font-size:20px;z-index:4;transform:rotate(8deg)}
+.b .loot{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}.b .loot span{width:46px;height:46px;border-radius:13px;border:3px solid var(--ink);background:var(--cream);display:grid;place-items:center;box-shadow:0 3px 0 var(--ink)}.b .loot img{width:34px}
+.b .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 10px;margin-top:24px}
+.b .hero{position:relative;height:138px;border:3px solid var(--ink);border-radius:15px;background:linear-gradient(var(--el) 0 64%,var(--cream) 64%);box-shadow:0 4px 0 var(--ink)}
+.b .hero .sp{width:96px;height:96px;margin:-14px auto 0}.b .hero .nm{display:block;font-weight:900;font-size:15px;line-height:1.15;margin-top:4px}.b .hero small{font-size:13px;font-weight:700}
+.b .item{position:absolute;right:-8px;top:-13px;z-index:2}
+.b.leave .page{transition:transform 1.1s ease-in;transform:rotateY(-105deg)}
+/* C */
+.c{background:#17131f}
+.c .top{position:absolute;inset:0 0 360px;clip-path:polygon(0 0,100% 0,100% 80%,0 100%);overflow:hidden}.c .top .bg{position:absolute;width:100%;top:-190px}
+.c .top .glow{position:absolute;inset:0;background:radial-gradient(circle at 62% 58%,#ff9a3c88,transparent 60%)}
+.c .boss{position:absolute;width:256px;right:6px;top:84px;animation:breathe 3.4s ease-in-out infinite}
+.c .foe{position:absolute;left:18px;top:150px}.c .foe .rim{font-size:36px;line-height:1}.c .foe .els{display:flex;gap:6px;margin-top:8px}.c .foe .els img{width:34px}
+.c .place{position:absolute;top:21px;left:68px;right:74px;font-size:20px;text-align:center}.c .seal{position:absolute;right:14px;top:12px;width:50px;height:50px;font-size:18px}
+.c .slash{position:absolute;left:-10px;right:-10px;top:334px;height:100px;background:var(--gold);clip-path:polygon(0 84%,100% 0,100% 11%,0 95%);z-index:3}
+.c .bot{position:absolute;inset:334px 0 0;background:linear-gradient(170deg,#4fa8e8,#2d63b8 70%);clip-path:polygon(0 19%,100% 0,100% 100%,0 100%)}
+.c .grid{position:absolute;left:10px;right:10px;top:410px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;z-index:4}
+.c .hero{position:relative;height:134px}.c .hero .sp{width:96px;height:96px;margin:0 auto}
+.c .hero:nth-child(3n){top:-26px}.c .hero:nth-child(3n+2){top:-13px}
+.c .hero .nm{position:absolute;left:0;right:0;top:92px;font-size:17px;-webkit-text-stroke-width:4px}.c .hero .lv{position:absolute;left:8px;top:2px}.c .item{position:absolute;right:4px;top:56px}
+.c .edge{position:absolute;right:8px;top:4px;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:13px}.edge.up{background:#6fdc7d}.edge.dn{background:#ff7d6b}
+.c.leave .top{transition:transform .35s ease-in;transform:translateY(26px)}.c.leave .grid,.c.leave .bot{transition:transform .35s ease-in;transform:translateY(-26px)}.c.leave .slash{transition:all .4s .25s;transform:scaleY(14);background:#fff}
+@media(max-width:460px){main{padding:14px 0;gap:26px;justify-content:center}figcaption{padding:0 12px 10px}}
+</style></head><body>
+<header><h1>Set Out screen</h1><button data-n="3">Party of 3</button><button data-n="6" class="on">Party of 6</button></header><main></main>
+<script>
+const ART=/*ART*/;
+const H=[['riptide','Riptide',38,'#7fc0f5',1,'shield'],['selkie','Selkie',37,'#7fc0f5',1,'caster'],['valor','Valor',37,'#c3cbd6',0,'claws'],['kappa','Kappa',36,'#7fc0f5',1,null],['crimson','Crimson',35,'#ff9d7a',0,null],['mordrax','Mordrax',36,'#8fd88a',-1,null]];
+let n=6;const img=(k,c='')=>`<img class="${c}" src="${ART[k]}" alt="">`;
+const item=h=>h[5]?`<span class="item">${img(h[5])}</span>`:'<span class="item none">+</span>';
+const hero=(h,i,inner,st='',c='')=>`<button class="hero ${c}" data-i="${i}" style="--el:${h[3]};${st}">${inner}</button>`;
+const back='<button class="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M13 3 6 10l7 7" fill="none" stroke="#233041" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+const go='<button class="go">SET OUT</button>',sheet='<div class="sheet"></div>';
+const spots={3:[[84,530],[197,510],[310,530]],6:[[74,440],[197,430],[320,440],[74,552],[197,542],[320,552]]};
+const V=[
+['Now','A list on a gradient. The painting, the Guardian and the seal all vanish on the way in.','now',p=>`<h2 class="rim">Molten Foundry · Rank III</h2>${p.map((h,i)=>hero(h,i,`${img(h[0],'sp')}<span>${h[1]}<small>Lv ${h[2]}</small></span>${item(h)}`,'','row')).join('')}${go}`],
+['A · The Road In','You are already there. The party stands in the place itself with the Guardian ahead. Set Out walks them in.','a',p=>`${img('map','bg')}${back}<div class="head"><span class="rim">Molten Foundry</span><span class="seal">III</span></div><div class="bosstag"><span class="rim">Dragon</span>${img("fire")}</div>${img('dragon','boss')}<div class="squad">${p.map((h,i)=>{const [x,y]=spots[p.length][i];return hero(h,i,`${img(h[0],'sp')}<span class="meta"><span class="lv">Lv ${h[2]}</span>${item(h)}</span>`,`left:${x}px;top:${y}px;--dx:${(197-x)*.8}px;z-index:${y}`)}).join('')}</div>${go}`],
+['B · The Page','You never leave the book. The chapter page fills in with your party, and what the Guardian drops. Set Out turns the page.','b',p=>`<div class="page"><div class="plate">${img('map','bg')}<span class="title rim">Molten Foundry</span>${img('dragon','boss')}<div class="loot"><span>${img('dragonheart')}</span><span>${img('fire')}</span><span>${img('steel')}</span></div></div><div class="grid">${p.map((h,i)=>hero(h,i,`${item(h)}${img(h[0],'sp')}<span class="nm">${h[1]}</span><small>Lv ${h[2]}</small>`)).join('')}</div><span class="seal">III</span></div>${back}${go}`],
+['C · Face-Off','A fighting game’s versus screen. The Guardian looms, and an arrow marks who beats it and who it beats. Set Out slams the halves together.','c',p=>`<div class="top">${img('hall','bg')}<div class="glow"></div>${img('dragon','boss')}<div class="foe"><div class="rim">Dragon</div><div class="els">${img("fire")}</div></div></div><span class="place rim">Molten Foundry</span><span class="seal">III</span><div class="bot"></div><div class="slash"></div><div class="grid">${p.map((h,i)=>hero(h,i,`${img(h[0],'sp')}<span class="lv">Lv ${h[2]}</span>${h[4]?`<span class="edge ${h[4]>0?'up':'dn'}">${h[4]>0?'▲':'▼'}</span>`:''}${item(h)}<span class="nm rim">${h[1]}</span>`)).join('')}</div>${back}${go}`]];
+const main=document.querySelector('main');
+function draw(){main.innerHTML=V.map(v=>`<figure><figcaption>${v[0]}<small>${v[1]}</small></figcaption><div class="ph ${v[2]}">${v[3](H.slice(0,n))}${sheet}</div></figure>`).join('')}
+document.onclick=e=>{const ph=e.target.closest('.ph'),t=e.target.closest('button');
+ if(t&&t.dataset.n){n=+t.dataset.n;document.querySelectorAll('header button').forEach(b=>b.classList.toggle('on',b===t));return draw()}
+ const open=document.querySelector('.sheet.up');
+ if(t&&t.dataset.item!==undefined){H[open.dataset.i][5]=t.dataset.item||null;return draw()}
+ if(open&&!e.target.closest('.sheet')){open.classList.remove('up');return}
+ if(!ph||!t)return;
+ if(t.classList.contains('hero')){t.classList.add('hop');setTimeout(()=>t.classList.remove('hop'),360);const s=ph.querySelector('.sheet');s.dataset.i=t.dataset.i;s.innerHTML=`<b>${H[t.dataset.i][1]}</b><div>${['shield','caster','claws'].map(k=>`<button data-item="${k}">${img(k)}</button>`).join('')}<button data-item="">None</button></div>`;s.classList.add('up')}
+ if(t.classList.contains('go')&&!ph.classList.contains('now')){ph.classList.add('leave');setTimeout(()=>ph.classList.remove('leave'),2300)}};
+draw();
+</script></body></html>
