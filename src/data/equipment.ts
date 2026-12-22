@@ -4,7 +4,7 @@
 
 import type { MoveDefinition, StatKey, StatLine, TypeId } from '../engine/content';
 import { activeItemFits } from '../run/itemFit';
-import { ITEM_CATALOG } from './itemCatalog';
+import { GUARDIAN_ITEMS, ITEM_CATALOG } from './itemCatalog';
 import { itemMoves } from './itemMoves';
 import type { EquipmentDefinition, EquipmentFamilyId, EnchantmentId } from '../run/equipment';
 import {
@@ -160,7 +160,7 @@ for (const item of [...Object.values(baseEquipment), ...Object.values(uniqueEqui
 /** Every item that exists, keyed by id — the lookup, not the drop table. */
 export const equipment: Record<string, EquipmentDefinition> = {
   ...baseEquipment,
-  ...Object.fromEntries(ITEM_CATALOG.map((item) => [item.id, item])),
+  ...Object.fromEntries([...ITEM_CATALOG, ...GUARDIAN_ITEMS].map((item) => [item.id, item])),
   ...enchanted,
 };
 

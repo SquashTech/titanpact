@@ -763,3 +763,33 @@ test("campaign: a chapter's Rank III is the postgame, shut until the book's firs
   assert.ok(!rankOpen({ ...placing, cleared: { [first.id]: 1 }, clears: { 'inkmastersLibrary:1': 1 } }, first, 3), 'and still after its Rank II');
   for (const id of placing.order) for (const rank of campaignDungeon(placing, id).ranks) assert.ok(rank.bossLevel <= 100 && Math.max(...rank.fightLevels) <= 100, `${id} ${rank.rank} past the cap`);
 });
+
+test('campaign: a Rank III Guardian fields its own kit and item with two Doodles behind it, and its item is paid once', () => {
+  const placing = createCampaign(content, 'cinderKnight', 2);
+  const ready = { ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((id) => [id, 2])), clears: { 'inkmastersLibrary:1': 1 }, interludes: INTERLUDES.map((x) => x.id) };
+  for (const id of placing.order) {
+    const dungeon = campaignDungeon(placing, id);
+    if (dungeon.finale) continue;
+    const location = locations[dungeon.locationId];
+    const kit = dungeon.bossKits[3]!;
+    const prize = dungeon.bossItems?.[3];
+    assert.ok(kit && prize && equipment[prize], `${id} has a Rank III kit and item`);
+    for (const move of kit) assert.ok(moves[move], `${id}: ${move}`);
+    assert.ok(moves[equipment[prize].active!.moveId], `${prize} fires a move`);
+    const at = startExpedition(ready, content, dungeon, 3);
+    const boss = { ...at, expedition: { ...at.expedition!, floor: dungeon.floors.length - 1 } };
+    const fight = floorEncounter(boss, content, dungeon, location, enemies);
+    const guardian = fight.ai.run.roster.find((e) => e.heroId === location.guardianFinalEnemyId)!;
+    assert.deepStrictEqual(guardian.unlockedMoveIds, kit);
+    assert.deepStrictEqual(guardian.equipment, [prize]);
+    assert.strictEqual(fight.ai.run.roster.length, 4, `${id}: Guardian, Rival and two Doodles`);
+    assert.strictEqual(fight.ai.squad.benchIds.length, 2);
+    const won = winFloor(boss, content, dungeon, fight, createCombatStateFromEncounters(fight, {}), allCombatants);
+    assert.strictEqual(won.item, prize, `${id} pays its item`);
+    assert.ok(won.state.items.includes(prize));
+    const again = startExpedition(won.state, content, dungeon, 3);
+    const bossAgain = { ...again, expedition: { ...again.expedition!, floor: dungeon.floors.length - 1 } };
+    const fightAgain = floorEncounter(bossAgain, content, dungeon, location, enemies);
+    assert.strictEqual(winFloor(bossAgain, content, dungeon, fightAgain, createCombatStateFromEncounters(fightAgain, {}), allCombatants).item, null, `${id} pays it once`);
+  }
+});

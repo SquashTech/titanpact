@@ -32,12 +32,12 @@ import {
   type EquipmentRarity,
 } from '../src/run/equipment';
 import { EQUIPMENT_DROP_POOL, UNIQUE_EQUIPMENT, rollEquipmentDrops } from '../src/data/equipment';
-import { ITEM_CATALOG } from '../src/data/itemCatalog';
+import { GUARDIAN_ITEMS, ITEM_CATALOG } from '../src/data/itemCatalog';
 import { moves } from '../src/data/moves';
 import { ITEM_POWER } from '../src/data/itemMoves';
 
 /** Everything priced by stats: the old ladder. The catalog is priced by its move. */
-const catalog = Object.values(equipment).filter((item) => !ITEM_CATALOG.some((named) => named.id === item.id.split('.')[0]));
+const catalog = Object.values(equipment).filter((item) => ![...ITEM_CATALOG, ...GUARDIAN_ITEMS].some((named) => named.id === item.id.split('.')[0]));
 const ACTS = [1, 2, 3, 4, 5];
 const STAT_KEYS = ['hp', 'attack', 'defense', 'intelligence', 'wisdom', 'speed', 'manaPool', 'mpRegen'] as const;
 

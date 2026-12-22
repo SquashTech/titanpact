@@ -124,6 +124,19 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Nature', L, 'bloodMoonIdol', 'Blood Moon Idol', 'crest', finishingBlow(1), 'Blood Moon Rite', 'self', { ...heal(50), fieldEffectApplication: 'bloodMoon' }),
 ];
 
+/** Each Guardian's own item: held in its Rank III fight and paid once, on that rank's first clear. In no pool. */
+export const GUARDIAN_ITEM_ROWS: readonly ActiveItemRow[] = [
+  row('Nature', L, 'heartwood', 'Heartwood', 'ring', takesHit(3), 'Sap Surge', 'bothAllies', heal(60)),
+  row('Fire', L, 'dragonheart', 'Dragonheart', 'orb', spendsMana(100), 'Dragonfire', 'bothEnemies', { ...power(90), ...burn() }),
+  row('Water', L, 'deepcoil', 'Deepcoil', 'ring', hitsBothFoes(2), 'Undertow', 'bothEnemies', { ...power(70), ...down('speed') }),
+  row('Spirit', L, 'boneCrown', 'Bone Crown', 'crest', landsHit('magical', 3), 'Grave Toll', 'bothEnemies', { ...power(80), statusApplication: rider('Haunt') }),
+  row('Steel', L, 'mainspring', 'Mainspring', 'plate', takesHit(3), 'Wind Up', 'self', { kind: 'buff', statDeltas: [{ stat: 'attack', stages: 1 }, { stat: 'defense', stages: 1 }] }),
+  row('Basic', L, 'sunFang', 'Sun Fang', 'dagger', landsHit('physical', 2), 'Solar Pounce', 'singleEnemy', { ...power(120), ...bleed }),
+  row('Light', L, 'seraphHalo', "Seraph's Halo", 'crest', heals(2), 'Wings of Dawn', 'bothAllies', heal(70)),
+  row('Arcane', L, 'rocTalon', 'Roc Talon', 'spear', landsHit('physical', 2), 'Thunderdive', 'bothEnemies', { ...power(80), ...rune }),
+  row('Shadow', L, 'voidMaw', 'Void Maw', 'orb', landsHit('magical', 2), 'Devour', 'singleEnemy', power(120)),
+];
+
 export const itemMoveIdFor = (itemId: string) => `item${itemId[0].toUpperCase()}${itemId.slice(1)}`;
 
 function moveFor(row: ActiveItemRow): MoveDefinition {
@@ -142,4 +155,4 @@ function moveFor(row: ActiveItemRow): MoveDefinition {
   };
 }
 
-export const itemMoves: Record<string, MoveDefinition> = Object.fromEntries(ACTIVE_ITEM_ROWS.map((r) => [itemMoveIdFor(r.itemId), moveFor(r)]));
+export const itemMoves: Record<string, MoveDefinition> = Object.fromEntries([...ACTIVE_ITEM_ROWS, ...GUARDIAN_ITEM_ROWS].map((r) => [itemMoveIdFor(r.itemId), moveFor(r)]));

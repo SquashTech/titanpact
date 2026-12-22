@@ -6,14 +6,14 @@
 import type { EquipmentDefinition, EnchantmentId, EquipmentRarity, ItemTier } from '../run/equipment';
 import { ENCHANTMENTS, ITEM_TIERS } from '../run/equipment';
 import type { TypeId } from '../engine/content';
-import { ACTIVE_ITEM_ROWS, itemMoveIdFor } from './itemMoves';
+import { ACTIVE_ITEM_ROWS, GUARDIAN_ITEM_ROWS, itemMoveIdFor, type ActiveItemRow } from './itemMoves';
 
 const LOOK_FOR_TYPE = Object.fromEntries(Object.entries(ENCHANTMENTS).map(([look, type]) => [type, look])) as Record<string, EnchantmentId>;
 
 /** The old ladder's colour a tier still draws with, until the plates are redrawn. */
 export const RARITY_FOR_TIER: Record<ItemTier, EquipmentRarity> = { early: 'common', mid: 'epic', late: 'legendary' };
 
-const actives: EquipmentDefinition[] = ACTIVE_ITEM_ROWS.map((row) => ({
+const activeItem = (row: ActiveItemRow): EquipmentDefinition => ({
   id: row.itemId,
   name: row.name,
   tier: row.tier,
@@ -23,7 +23,12 @@ const actives: EquipmentDefinition[] = ACTIVE_ITEM_ROWS.map((row) => ({
   look: LOOK_FOR_TYPE[row.type],
   requiresType: row.type,
   active: { moveId: itemMoveIdFor(row.itemId), trigger: row.trigger },
-}));
+});
+
+const actives: EquipmentDefinition[] = ACTIVE_ITEM_ROWS.map(activeItem);
+
+/** The Guardians' own items: outside the catalog, so no faucet or shelf ever rolls one. */
+export const GUARDIAN_ITEMS: readonly EquipmentDefinition[] = GUARDIAN_ITEM_ROWS.map(activeItem);
 
 const locket = (type: TypeId, tier: ItemTier, id: string, name: string, kind: EquipmentDefinition['familyId'], passiveId: string): EquipmentDefinition =>
   ({ id, name, tier, rarity: RARITY_FOR_TIER[tier], familyId: kind, statGrants: {}, look: LOOK_FOR_TYPE[type], requiresType: type, grantsPassiveIds: [passiveId] });

@@ -564,7 +564,7 @@ export function floorEncounter(
   const playerRun = { ...createRunState(), roster: party };
   const player: Encounter = { run: playerRun, squad: openingSquad(party) };
   if (stop.kind === 'boss' && dungeon.finale) return { player, ai: lastPageEncounter(state, content, rank, enemies, seed), boss: true, stopIndex };
-  if (stop.kind === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided, dungeon.bossKits[rank.rank]), boss: true, stopIndex };
+  if (stop.kind === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided, dungeon.bossKits[rank.rank], dungeon.bossItems?.[rank.rank]), boss: true, stopIndex };
   if (stop.kind === 'pair') {
     const pair = stop.guardianIds ?? gauntletFloor(gauntletPool(state), foughtOnWalk(expedition), expedition.seed + expedition.floor * 13)[stopIndex]?.guardianIds ?? [];
     return { player, ai: pairEncounter(pair, enemies, seed, floorLevel(dungeon, rank, expedition.floor)), boss: false, stopIndex };
@@ -609,13 +609,13 @@ function lastPageEncounter(state: CampaignState, content: CampaignContent, rank:
   return { run: { ...encounter.run, roster }, squad: { activeIds: [ids[0] ?? null, ids[1] ?? null], benchIds: ids.slice(2) } };
 }
 
-function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withRival: boolean, kit?: readonly string[]): Encounter {
+function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withRival: boolean, kit?: readonly string[], item?: string): Encounter {
   const scaling = { level: rank.bossLevel, mastery: 0 };
   let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
   const guardianId = location.guardianFinalEnemyId;
   if (guardianId) encounter = appendFinalEnemy(encounter, guardianId, enemies, seed, scaling);
-  if (guardianId && kit) {
-    const roster = encounter.run.roster.map((e) => (e.heroId === guardianId ? { ...e, unlockedMoveIds: [...kit] } : e));
+  if (guardianId && (kit || item)) {
+    const roster = encounter.run.roster.map((e) => (e.heroId === guardianId ? { ...e, ...(kit ? { unlockedMoveIds: [...kit] } : {}), ...(item ? { equipment: [item] } : {}) } : e));
     encounter = { ...encounter, run: { ...encounter.run, roster } };
   }
   if (!withRival) {
@@ -624,7 +624,8 @@ function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies:
   }
   const rival = rivalFor({ locationIds: Array.from({ length: rank.act }, () => location.id), actNumber: rank.act });
   const rivalEntry = buildRivalEntry(APPRENTICE_ROSTER_ID, rival.heroId, rival.moveIds, apprentices, seed + 1, scaling);
-  const roster = rivalEntry ? [...encounter.run.roster, rivalEntry] : encounter.run.roster;
+  const escorts = rank.escorts ? hallwayEncounter(location, rank.act, seed + 5, 0, scaling).run.roster.slice(0, rank.escorts) : [];
+  const roster = [...encounter.run.roster, ...(rivalEntry ? [rivalEntry] : []), ...escorts];
   const leads = roster.map((r) => r.rosterId);
   return { run: { ...encounter.run, roster }, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
 }
@@ -740,7 +741,9 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
     const key = `${dungeon.id}:${rank.rank}`;
     const clearsBefore = grown.clears[key] ?? 0;
-    const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : null;
+    const owned = (id: string) => grown.items.includes(id) || grown.roster.some((e) => e.equipment.includes(id));
+    const prize = clearsBefore === 0 ? dungeon.bossItems?.[rank.rank] : undefined;
+    const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : prize && !owned(prize) ? prize : null;
     const paint = clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0;
     const bookmarks = clearsBefore === 0 ? FIRST_CLEAR_BOOKMARKS : 0;
     const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;

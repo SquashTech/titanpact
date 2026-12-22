@@ -362,14 +362,36 @@ from there to 100, which held only the level 100 Library before.
   bank, against 10% at Rank I and 15% at Rank II. Each first clear pays its Paint Drops and Bookmark as any rank's does.
 
 **Every figure is a first pass, flagged for the designer:**
-- **The Guardian's Rank III kit** is its own full kit, the same as Rank II (§16 left "Ranks III and up get their own
-  kits as they are built"). Rank III differs from II only in level until it has one. §7's proposed table puts one
-  Elite affix on Rank III; not built.
+- ~~**The Guardian's Rank III kit** is its own full kit.~~ Replaced the same day, below.
 - **First-clear rewards grow by half:** nine more Rank III clears and the Library's Rank II pay about 150 Paint Drops
   and 10 Bookmarks more over a campaign.
 - **The Rival is Quill's part**, and Rank III is played while Quill is gone (§13). That was already true of a Rank II
   replayed after the credits; Rank III makes it the usual case.
 - **A shut Rank III seal says nothing.** It is grey with its level; what opens it is never shown on the book.
+
+**Decided and built (2026-12-22, per user direction): a Rank III Guardian is a fight of its own, and pays a
+prize once.** Monster Hunter's G-rank is the anchor: the same monster with new attacks, guarding a reward no
+lower rank drops. Pokémon's gym rematches are the other: the leader brings a bigger team and holds an item.
+
+- **A harder kit** (`bossKits[3]`): four Late moves of its element, a spread hit beside a big single hit and a
+  field, heal or buff. Elder Bough: Force of Nature, Titanic Crush, Branch Slam, Greenwood. Dragon: Spreading
+  Blaze, Firestorm, Volcanic Surge, Inferno. Kraken: Maelstrom, Tsunami, Absolute Zero, High Tide. Skeleton King:
+  Requiem, Last Rites, Psionic Wave, Wailing Flight. Automaton: Juggernaut, Onslaught, Salvo, Overdrive. Sunmane:
+  Apex Predator, Eviscerate, Rending Leap, Thrash. Seraph: Consecrate, Judgment, Solar Flare, Dawnsong. Roc:
+  Skyfall, Stormpiercer, Cataclysm, Storm Surge. Yugzulach: Eclipse, Dusk Blade, Umbral Wave, Shadow Form.
+- **A bigger team** (`DungeonRank.escorts`): the Guardian and the Rival lead, and two of the chapter's Late
+  Doodles wait on the bench at the boss's level. Four foes, so lock-in comes at two down.
+- **Its own item** (`bossItems[3]`, `GUARDIAN_ITEM_ROWS` in `data/itemMoves.ts`): the Guardian holds it in
+  the fight, and the rank's first clear gives it to the player, once. Each is a Late item outside the catalog, so
+  no faucet or shelf ever rolls one. Heartwood (hit 3 times: heal both allies 60), Dragonheart (spend 100 Mana:
+  Dragonfire on both foes, 90 and a Burn), Deepcoil (hit both foes twice: Undertow on both, 70 and Speed down),
+  Bone Crown (land 3 magical hits: Grave Toll on both, 80 and Haunt), Mainspring (hit 3 times: Attack and
+  Defense up), Sun Fang (land 2 physical hits: Solar Pounce, 120 and a Bleed), Seraph's Halo (heal twice: heal
+  both allies 70), Roc Talon (land 2 physical hits: Thunderdive on both, 80 and a Rune), Void Maw (land 2
+  magical hits: Devour, 120). Sticker art in `art/equipment/`.
+
+**First pass, flagged:** the kits, the item payoffs and two escorts are untested in play; the sim hasn't walked a
+Rank III fight. The prize shows on the victory screen as any item found does, not as a moment of its own.
 
 ## 8. Home base and expeditions
 
