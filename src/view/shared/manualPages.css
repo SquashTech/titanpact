@@ -610,10 +610,6 @@
   color: var(--text);
 }
 
-.manual-entry.is-open .manual-entry-title {
-  color: #e8c66a;
-}
-
 .manual-entry .manual-page-body {
   padding: 0 0 10px;
 }

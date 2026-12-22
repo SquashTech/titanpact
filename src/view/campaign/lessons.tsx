@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { rosterHeroes } from '../../data/content';
-import { isGuided, partyEntries, type CampaignState } from '../../run/campaign';
-import { canBuyAny, essenceTypeOf } from '../../run/moveBoard';
+import { FIRST_WANDERER_ID, isGuided, partyEntries, type CampaignState } from '../../run/campaign';
+import { canClimb, essenceTypeOf } from '../../run/moveBoard';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
 import { PALETTE_PRICE, shopOpen } from '../../run/campaignShop';
@@ -19,7 +19,9 @@ interface Lesson {
   apart?: boolean;
 }
 
-const buyer = (state: CampaignState) => partyEntries(state).find((e) => canBuyAny(state, e));
+/** A bottom tab to open: never the one already open, whose glove would hold the screen for nothing. */
+const tab = (id: string) => `.cmp-tab[data-tab="${id}"]:not(.is-on)`;
+const climber = (state: CampaignState) => partyEntries(state).find((e) => canClimb(state, e));
 const nameOf = (rosterId: string | undefined, state: CampaignState) => {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   return entry ? rosterHeroes[entry.heroId].name : 'this hero';
@@ -37,31 +39,36 @@ const LESSONS: readonly Lesson[] = [
         { point: '.cmp-item-give', line: `Give it to ${name}.` },
         { point: '.cmp-item-tile', line: 'Items work on their own in a fight. Tap one to see it.' },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-held-sticker`, line: 'Each hero holds one item, hanging under its card. Tap the empty ring.' },
-        { point: '.cmp-tab[data-tab="party"]', line: `You found a ${item}! Let me show you how items work.` },
-      ];
-    },
-  },
-  {
-    id: 'learn',
-    apart: true,
-    ready: (state) => !!buyer(state),
-    steps: (state) => {
-      const entry = buyer(state);
-      const name = nameOf(entry?.rosterId, state);
-      const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
-      return [
-        { point: '.cmp-board-move.is-buyable', free: true, line: `Tap a move to buy it with ${type} essence. ${name} keeps it for good. Learn a few more and ${name} can evolve!` },
-        { point: '.cmp-tab[data-tab="essence"]', line: "You've found essence! It teaches heroes of its element new moves." },
+        { point: tab('party'), line: `You found a ${item}! Let me show you how items work.` },
       ];
     },
   },
   {
     id: 'shop',
     ready: (state) => shopOpen(state),
-    steps: () => [
-      { point: '.cmp-shop-ware', free: true, line: 'Tap one to see it. What you buy goes with your items.' },
-      { point: '.cmp-tab[data-tab="shop"]', free: true, line: 'The Shop is open! Coins buy items and supplies there.' },
-    ],
+    steps: (state) => {
+      const waiting = state.bookmarks > 0 && FIRST_WANDERER_ID in state.met ? rosterHeroes[FIRST_WANDERER_ID].name : null;
+      const line = waiting
+        ? `I stay by the fire from here, so you'll want another hero. ${waiting} is waiting at the Shop, and coins buy supplies there now.`
+        : 'Coins buy items and supplies at the Shop now.';
+      return [{ point: tab('shop'), free: true, line }];
+    },
+  },
+  {
+    id: 'tree',
+    apart: true,
+    ready: (state) => !!climber(state),
+    steps: (state) => {
+      const entry = climber(state);
+      const name = nameOf(entry?.rosterId, state);
+      const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
+      const line = `Two roads, and each ends in a new form for ${name}. Gems and moves are the steps: buy one to reach the next.`;
+      return [
+        { point: '.cmp-board-buy .plate-cta:not(:disabled)', free: true },
+        { point: '.cmp-tree-spot.is-way-up', free: true, line },
+        { point: tab('essence'), line: `You have ${type} essence to spend! It teaches ${name} new moves.` },
+      ];
+    },
   },
   {
     id: 'looks',
@@ -75,9 +82,18 @@ const LESSONS: readonly Lesson[] = [
         { point: '.cmp-sheet .tab-button[data-tab="looks"]', free: true, line: 'Palettes have their own page.' },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, free: true },
         { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, free: true, line: `Open ${name}'s sheet.` },
-        { point: '.cmp-tab[data-tab="party"]', free: true, line: "You've got enough paint for a Palette! Let me show you." },
+        { point: tab('party'), free: true, line: "You've got enough paint for a Palette! Let me show you." },
       ];
     },
+  },
+  {
+    id: 'kit',
+    apart: true,
+    ready: (state) => state.roster.some((e) => e.spareMoveIds.length > 0),
+    steps: () => [
+      { point: '.cmp-swap-row', free: true, line: 'Now the one that takes its place.' },
+      { point: '.cmp-tree-kit.has-spare .cmp-tree-kit-slot', free: true, line: 'Only four moves go into battle. Tap one to swap it for another this hero knows.' },
+    ],
   },
 ];
 
@@ -92,7 +108,7 @@ const OPEN_OVERLAY = '.log-overlay, .cmp-sheet';
 /** Runs one lesson: re-finds its step as the screen changes, and calls `onTaught` on the last tap. */
 export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Lesson; state: CampaignState; speaker: string; onTaught: () => void }) {
   const steps = lesson.steps(state);
-  const [at, setAt] = useState(steps.length - 1);
+  const [at, setAt] = useState(-1);
   const key = steps.map((s) => s.point).join('|');
 
   useEffect(() => {

@@ -3,7 +3,7 @@
 // (src/data/tips.ts); a page's pictures are keyed by its id in tipScenes.ts.
 // A page that lists rules lists them: a line opening `- ` is a bullet.
 
-import type { ManualPage } from '../run/manual';
+import type { ManualMode, ManualPage } from '../run/manual';
 import { statuses } from './statuses';
 import { fieldEffects } from './fieldEffects';
 import { fieldOwner, markOwner } from './elementLines';
@@ -27,6 +27,11 @@ const RUN = null;
 function page(id: string, title: string, lesson: string | null, emblem: readonly string[], ...pages: string[]): ManualPage {
   return { id: `howto.${id}`, title, ...(lesson ? { lesson } : {}), emblem, pages };
 }
+
+/** A page true only of the shelved roguelike. */
+const runPage = (...args: Parameters<typeof page>): ManualPage => ({ ...page(...args), mode: 'run' });
+/** A page true only of the campaign. */
+const campPage = (id: string, ...rest: Parameters<typeof page> extends [string, ...infer R] ? R : never): ManualPage => ({ ...page(`camp.${id}`, ...rest), mode: 'campaign' });
 
 /** The lesson that teaches a status, where one does. */
 const TAUGHT_BY: Readonly<Record<string, string>> = { Burn: BURN };
@@ -219,7 +224,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
       '- Every hero has a *passive*. It works *by itself*, and its name shows when it fires.\n- *Tap* a hero to read it.\n- It affects each hero at most *once a round*.'
     ),
   },
-  page(
+  runPage(
     'map',
     'The Map',
     RUN,
@@ -227,7 +232,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Tap a place ahead to read what happens there.\n- Tap it again to go.',
     'The track across the top shows the way to the Guardian, and how many stops are left before it.'
   ),
-  page(
+  runPage(
     'items',
     'Items',
     GEAR,
@@ -235,7 +240,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Each of the *six places* in your party holds one item. Swap a hero out and the item *stays in that place* for whoever comes in.\n- An item is a move its hero uses *free*, on top of its own move.',
     '- An item fills as its hero *spends Mana*. Once full it can be used, and using it empties it.\n- Every item starts *empty* in every fight. The rarer ones take more Mana to fill.'
   ),
-  page(
+  runPage(
     'levels',
     'Levels and Moves',
     RUN,
@@ -243,7 +248,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Every hero on your roster gains XP from each won fight, *benched heroes too*.',
     "- Each level can raise a hero's stats.\n- New moves come from *ranks*: collect copies of a hero to rank it up.\n- A hero carries *four* moves; the rest wait on its Moves page."
   ),
-  page(
+  runPage(
     'wounds',
     'Wounds',
     RUN,
@@ -253,7 +258,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
   ),
 
   page('heals', 'Heals', RUN, ['kind:heal'], "- [heal] A *heal* restores an ally's HP.\n- It grows with the healer's *Wisdom*.\n- It can't raise a hero who has been knocked out."),
-  page(
+  runPage(
     'packs',
     'Packs',
     RUN,
@@ -261,7 +266,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- A *pack* holds *15* copies of three heroes, and you keep every one.\n- Each pack is one kind of hero: *Fighters*, *Casters*, *Supports*, *Tanks*, or one type.',
     'Two packs wait in every chapter. Choose one.'
   ),
-  page(
+  runPage(
     'fork',
     'Hero Fights',
     RUN,
@@ -269,7 +274,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- At a *hero fight*, pick which type of heroes to fight.\n- Win, and take *3 copies* of one hero you beat.',
     'Tap the tile to see the three types on offer.'
   ),
-  page(
+  runPage(
     'recruit',
     'Recruiting',
     RECRUITS,
@@ -278,7 +283,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Your roster holds *six*.\n- For a seventh, one has to leave.'
   ),
 
-  page(
+  runPage(
     'journey',
     'The Infinite',
     RUN,
@@ -286,7 +291,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     "- Each chapter ends with a *Guardian*.\n- Defeat all five to lock the seal, then win one last fight.",
     'If all your heroes fall, the run is over.'
   ),
-  page(
+  runPage(
     'ranks',
     'Copies and Ranks',
     GEMS,
@@ -294,7 +299,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Copies of a hero fill its bar. A full bar is a new *rank*.\n- Every rank pays: a *move*, more *HP and MP*, or something bigger.',
     '- At rank *4*, the hero Evolves.\n- Its *signature* move comes at rank 5, 7 or 9.\n- At rank *10*, its passive grows stronger.'
   ),
-  page(
+  runPage(
     'shop',
     'The Shop',
     RUN,
@@ -311,8 +316,8 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- The *Inkmaster*’s own pieces are *Ink*: his Hands.\n- An Ink move hits every other type *super effectively* (2×).',
     'Every type hits Ink at normal strength (1×), so no matchup protects you from it.'
   ),
-  page('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick *two* of *four* of the rarest items, and a hero for each.'),
-  page(
+  runPage('banner', 'The Hoard', RUN, ['glyph:banner'], '- Beating a Guardian opens its *Hoard*.\n- Pick *two* of *four* of the rarest items, and a hero for each.'),
+  runPage(
     'nextAct',
     'The Next Chapter',
     RUN,
@@ -343,7 +348,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Each element has one *mark*: a status only its moves put on a foe.\n- See the mark, and you know which element is at work.',
     '- *Basic* has no mark.\n- Shield, heals and buffs belong to every element.'
   ),
-  page(
+  runPage(
     'inkmaster',
     'The Inkmaster',
     RUN,
@@ -351,7 +356,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Leave one foe standing and the *Inkmaster* grows impatient: every *3* rounds it sends a stronger one in.\n- From round *20*, its side grows *stronger* every round.',
     'A fight you are winning is best finished.'
   ),
-  page(
+  runPage(
     'cycles',
     'Cycles',
     RUN,
@@ -359,7 +364,70 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     '- Clearing a run opens the next *Cycle*, each harder than the last.\n- From Cycle II, the heroes who first cleared it stand beside its Guardians, and the Guardians wake.'
   ),
   ...STATUS_PAGES.filter((p) => !p.lesson),
+
+  campPage(
+    'items',
+    'Items',
+    GEAR,
+    ['node:equipmentReward'],
+    "- Each hero holds *one* item, given in the *Party* tab.\n- It works *by itself*, on top of the hero's own move, each time its hero does what the card asks.",
+    "- Items change hands freely at camp, and never once the party has set out."
+  ),
+  campPage(
+    'essence',
+    'Essence',
+    GEMS,
+    ['type:Fire'],
+    "- Every foe beaten leaves *essence* of its own element.\n- Spend it in the *Essence* tab, on heroes of that element.",
+    '- *Gems* raise a stat. *Moves* are learned for good.\n- Buy one to reach the next above it.',
+    "- Two roads climb the tree, and each ends in a new *form*.\n- Finish the whole tree and the hero's *passive* grows stronger."
+  ),
+  campPage(
+    'moves',
+    'Four Moves',
+    GEMS,
+    ['kind:physical', 'kind:magical'],
+    '- A hero takes *four* moves into battle. The rest wait beside its tree.\n- Tap a move under the tree to swap it, for free.'
+  ),
+  campPage(
+    'recruit',
+    'Recruiting',
+    RECRUITS,
+    ['node:recruitReward'],
+    '- Heroes wander the chapters. Beat one, and it waits for you at the *Shop*.\n- It joins for *Bookmarks*. The first clear of every rank pays one.',
+    '- *Six* go out together. Everyone else stays at camp, and you can change the six there.'
+  ),
+  campPage(
+    'levels',
+    'Levels',
+    RUN,
+    ['resource:xp'],
+    '- All six in the party gain XP from each won fight, *benched heroes too*. Heroes left at camp gain none.\n- Each level raises stats.',
+    '- Foes far *below* a hero teach it little. Foes *above* it teach it more.\n- *Exp. Candy* lifts a hero a level, up to your strongest.'
+  ),
+  campPage(
+    'wounds',
+    'Wounds and Rest',
+    RUN,
+    ['stat:hp'],
+    '- *HP* carries over from fight to fight. *Mana* is full at the start of each.\n- A knocked-out hero sits out.',
+    '- A *Rest* heals everyone, stands the fallen up and keeps your coins safe.\n- Coins found after it are lost if the party falls. XP and essence are always kept.'
+  ),
+  campPage(
+    'chapters',
+    'Chapters and Ranks',
+    RUN,
+    ['node:boss'],
+    '- Each chapter ends with a *Guardian*. Beat it at Rank I to open the next chapter.\n- Every rank above is harder, and pays more.'
+  ),
+  campPage('inkmaster', 'The Inkmaster', RUN, ['glyph:clock'], '- From round *20*, the Inkmaster makes his side *stronger* every round.', 'A fight you are winning is best finished.'),
 ];
+
+/** The book as one game reads it, the campaign's own pages ahead of the shared glossary. */
+export function manualPagesFor(mode: ManualMode): readonly ManualPage[] {
+  const book = MANUAL_PAGES.filter((p) => !p.mode || p.mode === mode);
+  return mode === 'run' ? book : [...book.filter((p) => p.mode), ...book.filter((p) => !p.mode)];
+}
 
 const BY_ID: Readonly<Record<string, ManualPage>> = Object.fromEntries(MANUAL_PAGES.map((p) => [p.id, p]));
 

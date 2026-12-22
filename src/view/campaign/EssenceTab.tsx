@@ -11,7 +11,7 @@ import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { swapMove, type CampaignState } from '../../run/campaign';
 import { MOVE_CAP } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
-import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, essenceTypeOf, knownMoveIds, MOVE_PRICE, SPHERE_PRICE, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
+import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceTypeOf, knownMoveIds, MOVE_PRICE, SPHERE_PRICE, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
 import { SPHERE_POINTS } from '../../run/moveTree';
 import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { closeOnTap, TapToClose } from './TapToClose';
@@ -63,7 +63,7 @@ function rosterOrder(state: CampaignState): RosterEntry[] {
 /** Essence buys moves (docs/campaign.md §15): the picked hero's board above, every hero held along the foot. */
 export function EssenceTab({ state, focus, onChange }: { state: CampaignState; focus?: string; onChange: (next: CampaignState) => void }) {
   const order = rosterOrder(state);
-  const [picked, setPicked] = useState(() => (order.find((e) => e.rosterId === focus) ?? order.find((e) => canBuyAny(state, e)) ?? order[0]).rosterId);
+  const [picked, setPicked] = useState(() => (order.find((e) => e.rosterId === focus) ?? order.find((e) => canClimb(state, e)) ?? order.find((e) => canBuyAny(state, e)) ?? order[0]).rosterId);
   const [drawer, setDrawer] = useState(false);
   const entry = state.roster.find((e) => e.rosterId === picked) ?? order[0];
 
@@ -281,7 +281,7 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
   return (
     <div className="cmp-board is-tree" ref={page} style={{ '--board-el': getTypeColor(type) } as CSSProperties}>
       <TreeHeader state={state} entry={entry} />
-      <section className={`cmp-board-tier is-kit cmp-tree-kit${using ? ' is-choosing' : ''}${swapping ? ' is-swapping' : ''}`}>
+      <section className={`cmp-board-tier is-kit cmp-tree-kit${spare.length > 0 ? ' has-spare' : ''}${using ? ' is-choosing' : ''}${swapping ? ' is-swapping' : ''}`}>
         <div className="cmp-board-moves">
           {Array.from({ length: MOVE_CAP }, (_, i) => {
             const id = kit[i];

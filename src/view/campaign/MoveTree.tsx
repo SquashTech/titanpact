@@ -4,7 +4,7 @@ import { rosterHeroes } from '../../data/content';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
 import { essenceTypeOf, MOVE_PRICE, progressOf, SPHERE_PRICE, treeFor } from '../../run/moveBoard';
-import { nodeLit, nodeReachable, SPHERE_POINTS, type TreeNode } from '../../run/moveTree';
+import { leadsOn, nodeLit, nodeReachable, SPHERE_POINTS, type TreeNode } from '../../run/moveTree';
 import { formStatus, formsFor } from '../../run/campaignForms';
 import { innatePassiveOf, masteredInnateOf } from '../../run/innate';
 import { formIdFor } from '../../run/progression';
@@ -39,11 +39,16 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
   const open = (n: TreeNode) => !lit(n) && nodeReachable(tree, n, got);
   const formReady = (formId: string) => formStatus(state, entry, formId).kind === 'ready';
 
-  // Open on the lowest move that can be bought, so the next step is always in view.
+  const waits = (n: TreeNode) => open(n) || (n.kind === 'form' && formReady(n.formId));
+  const affords = (n: TreeNode) => (n.kind === 'move' ? bank >= MOVE_PRICE[n.tier] : n.kind === 'sphere' ? bank >= SPHERE_PRICE[n.tier] && leadsOn(n.id, got.known) : waits(n));
+  const frontier = [...layout.placed.values()].filter((p) => waits(p.node)).sort((a, b) => Number(affords(b.node)) - Number(affords(a.node)) || b.y - a.y)[0];
+  /** The lowest step that can be taken and leads somewhere new. */
+  const wayUp = frontier && affords(frontier.node) ? frontier.node.id : null;
+
+  // Open on the way up, so it is always in view.
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const frontier = [...layout.placed.values()].filter((p) => open(p.node) || (p.node.kind === 'form' && formReady(p.node.formId))).sort((a, b) => b.y - a.y)[0];
     const target = frontier ? frontier.y : lit(tree.nodes.find((n) => n.kind === 'cap')!) ? 0 : layout.height;
     el.scrollTop = Math.max(0, target - el.clientHeight * 0.62);
     // Only on a fresh hero: buying must never yank the page.
@@ -127,7 +132,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
             const next = !on && open(n);
             const price = SPHERE_PRICE[n.tier];
             return (
-              <Spot key={n.id} at={p} className={`cmp-tree-sphere${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === landed ? ' is-landed' : ''}`} label={`+${SPHERE_POINTS} ${STAT_LABELS[n.stat]}`} labelClass="is-sphere" onTap={() => onTap({ kind: 'sphere', sphereId: n.id })}>
+              <Spot key={n.id} at={p} className={`cmp-tree-sphere${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.id === landed ? ' is-landed' : ''}`} label={`+${SPHERE_POINTS} ${STAT_LABELS[n.stat]}`} labelClass="is-sphere" onTap={() => onTap({ kind: 'sphere', sphereId: n.id })}>
                 <span className="cmp-tree-sphere-gem">
                   <StatGlyph stat={n.stat} tone={on ? 'inherit' : 'stat'} className="cmp-tree-sphere-glyph" />
                 </span>
@@ -145,7 +150,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
           const on = lit(n);
           const next = !on && open(n);
           const price = MOVE_PRICE[n.tier];
-          const cls = `cmp-tree-move${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.signature ? ' is-signature' : ''}${n.zone === 'spur' ? ' is-spur' : ''}${n.id === landed ? ' is-landed' : ''}`;
+          const cls = `cmp-tree-move${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.signature ? ' is-signature' : ''}${n.zone === 'spur' ? ' is-spur' : ''}${n.id === landed ? ' is-landed' : ''}`;
           return (
             <Spot key={n.id} at={p} className={cls} style={{ '--move-el': getTypeColor(def.type) } as CSSProperties} label={def.name} labelClass={n.signature ? 'is-signature' : ''} onTap={() => onTap({ kind: 'move', moveId: n.moveId })}>
               <span className="cmp-tree-move-disc">

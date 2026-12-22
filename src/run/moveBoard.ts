@@ -11,7 +11,7 @@ import { rosterHeroes, campaignProgression } from '../data/content';
 import { moves as allMoves } from '../data/moves';
 import { forms } from '../data/forms';
 import { moveTrees } from '../data/moveTrees';
-import { buildTree, derivedRow, nodeReachable, roadNodesLeft, sphereGrants, treeComplete, type MoveTree, type TreeProgress } from './moveTree';
+import { buildTree, derivedRow, leadsOn, nodeReachable, roadNodesLeft, sphereGrants, treeComplete, type MoveTree, type TreeProgress } from './moveTree';
 
 export type BoardTier = 'early' | 'mid' | 'late';
 
@@ -172,6 +172,14 @@ export function canBuyAny(state: CampaignState, entry: RosterEntry): boolean {
   const pool = boardFor(entry.heroId);
   if (pool.some((m) => buyRefusal(state, entry, m.moveId, pool) === null)) return true;
   return treeFor(entry.heroId).nodes.some((n) => n.kind === 'sphere' && sphereRefusal(state, entry, n.id) === null);
+}
+
+/** A hero with a buy that leads on up its tree: a move, or a sphere below a move not yet known. */
+export function canClimb(state: CampaignState, entry: RosterEntry): boolean {
+  const pool = boardFor(entry.heroId);
+  const known = new Set(knownMoveIds(entry));
+  if (pool.some((m) => buyRefusal(state, entry, m.moveId, pool) === null)) return true;
+  return treeFor(entry.heroId).nodes.some((n) => n.kind === 'sphere' && leadsOn(n.id, known) && sphereRefusal(state, entry, n.id) === null);
 }
 
 /** The pool moves a hero joining at `level` arrives knowing: what its learnset had reached, trained on the way. */

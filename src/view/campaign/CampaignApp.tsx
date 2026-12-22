@@ -50,6 +50,8 @@ import {
   type HeroGrowth,
 } from '../../run/campaign';
 import { FightScreen } from '../combat/FightScreen';
+import { ManualModeContext } from '../shared/ManualPages';
+import { ReferenceOverlay } from '../shared/ReferenceOverlay';
 import { LocationProvider } from '../shared/LocationContext';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
@@ -149,11 +151,11 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
           ? { point: other, line: `Anyone here will join you for a Bookmark. Take one who isn't ${own}: two elements have an answer for more foes.` }
           : { point: '.cmp-tab[data-tab="shop"]' };
       }
-      if (practiceDue(state)) return view.tab === 'base' ? { point: '.cmp-venture', line: "Before the first chapter, let's see what your new hero can do." } : { point: '.cmp-tab[data-tab="base"]' };
+      if (practiceDue(state)) return view.tab === 'base' ? { point: '.cmp-venture', line: "Before we go anywhere, let's see what your new hero can do." } : { point: '.cmp-tab[data-tab="base"]' };
       return view.tab === 'base' ? { point: '.cmp-venture', line: 'A party of two. This camp is the first chapter of his book. Time to turn the page.' } : { point: '.cmp-tab[data-tab="base"]' };
     }
     case 'chapters':
-      return { point: `.xb-seal[data-rank="${state.order[0]}:1"]`, line: 'Every place in the book is a chapter. Rank I first: every rank above it is harder, and pays more.' };
+      return { point: `.xb-seal[data-rank="${state.order[0]}:1"]`, line: 'Rank I first. Every rank above it is harder, and pays more.' };
     case 'dungeon': {
       const expedition = state.expedition;
       // A fork is the player's to choose: the coach lets go of the screen.
@@ -177,6 +179,14 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
 }
 
 export function CampaignApp({ onExit }: { onExit: () => void }) {
+  return (
+    <ManualModeContext.Provider value="campaign">
+      <Campaign onExit={onExit} />
+    </ManualModeContext.Provider>
+  );
+}
+
+function Campaign({ onExit }: { onExit: () => void }) {
   const [state, setState] = useState<CampaignState | null>(() => loadCampaign());
   const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : state?.tutorial ? { kind: 'tutorial', again: false } : { kind: 'home', tab: 'base' }));
 
@@ -578,13 +588,11 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
 /** Quill wears one look in every element, so any body draws him before a starter exists. */
 const QUILL_PORTRAIT = apprenticeId('Fire');
 
-/** Before the first fight: the two of them face the chapter's Doodles on its own painting, and the guide names who the starter hits hard. */
+/** Before the first fight: the two of them face the chapter's Doodles on its own painting. */
 function TutorialIntro({ state, again, onFight }: { state: CampaignState; again: boolean; onFight: () => void }) {
   const starter = rosterHeroes[state.roster[0].heroId];
   const guideId = guideEntry(state, content, 0).heroId;
   const dungeon = campaignDungeon(state, state.order[0]);
-  const prey = dungeon.drops[0];
-  const [told, setTold] = useState(again);
   return (
     <div className="cmp-screen cmp-face-off" style={{ backgroundImage: `url(${locationBackdrop(dungeon.locationId) ?? ''})` }}>
       <div className="cmp-face-off-ground">
@@ -598,25 +606,17 @@ function TutorialIntro({ state, again, onFight }: { state: CampaignState; again:
       <div className="qar-foot">
         <div className="qar-bubble is-on">
           <b>{APPRENTICE_NAME}</b>
-          <span key={String(told)}>
+          <span>
             {again
               ? `“Up you get. Again, and lead with ${starter.name} this time.”`
-              : told
-                ? `“${starter.name}'s ${starter.types[0]} hits ${prey} hard. I'll keep up.”`
-                : '“Doodles, already! They belong to the Inkmaster: lost drawings he never finished, and every one of them does as he says.”'}
+              : '“Doodles, already! They belong to the Inkmaster: lost drawings he never finished, and every one of them does as he says.”'}
           </span>
         </div>
         <div className="qar-go is-on">
-          {told ? (
-            <PlateButton className="cmp-coach-go" onClick={onFight}>
-              <PlateIcon kind="fight" />
-              Fight
-            </PlateButton>
-          ) : (
-            <PlateButton className="cmp-coach-go" onClick={() => setTold(true)}>
-              Go on
-            </PlateButton>
-          )}
+          <PlateButton className="cmp-coach-go" onClick={onFight}>
+            <PlateIcon kind="fight" />
+            Fight
+          </PlateButton>
         </div>
       </div>
     </div>
@@ -821,8 +821,10 @@ function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState;
   );
 }
 
-/** Sound and the connection; in a dev build, a way out to the old title and its Dev menu. */
+/** Sound, the connection and the rules; in a dev build, a way out to the old title and its Dev menu. */
 function CampOptions({ onClose, onExit }: { onClose: () => void; onExit: () => void }) {
+  const [rules, setRules] = useState(false);
+  if (rules) return <ReferenceOverlay initialTab="howto" onClose={() => setRules(false)} />;
   return (
     <div className="log-overlay" onClick={onClose}>
       <div className="log-panel options-panel is-gilt-sheet" onClick={(e) => e.stopPropagation()}>
@@ -830,6 +832,12 @@ function CampOptions({ onClose, onExit }: { onClose: () => void; onExit: () => v
         <div className="options-list">
           <AudioSettings />
           <OfflineStatus />
+          <button className="options-item" onClick={() => setRules(true)}>
+            <span className="options-item-glyph" aria-hidden="true">
+              ?
+            </span>
+            Rules
+          </button>
           {import.meta.env.DEV && (
             <button className="options-item" onClick={onExit}>
               <span className="options-item-glyph" aria-hidden="true">

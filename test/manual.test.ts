@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { test } from './harness';
-import { MANUAL_CHAPTERS, MANUAL_PAGES, manualPage } from '../src/data/howToPlay';
+import { MANUAL_CHAPTERS, MANUAL_PAGES, manualPage, manualPagesFor } from '../src/data/howToPlay';
 import { statuses } from '../src/data/statuses';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { passives } from '../src/data/passives';
@@ -39,6 +39,15 @@ test('manual: every chapter has its pages, one concept a chapter', () => {
   assert.deepStrictEqual(of('chapter.mana'), ['howto.mana', 'howto.rest']);
   assert.deepStrictEqual(of('chapter.burn'), ['howto.statuses', 'howto.status.Burn']);
   assert.deepStrictEqual(of('chapter.open'), ['howto.leads', 'howto.passives']);
+});
+
+test('manual: the campaign and the roguelike each read a whole book of their own', () => {
+  for (const mode of ['run', 'campaign'] as const) {
+    const book = manualPagesFor(mode);
+    for (const chapter of MANUAL_CHAPTERS) assert.ok(book.some((p) => p.lesson === chapter), `${mode} has a page in ${chapter}`);
+    assert.strictEqual(new Set(book.map((p) => p.title)).size, book.length, `${mode} titles each page once`);
+  }
+  for (const p of manualPagesFor('campaign')) for (const text of p.pages) assert.ok(!/\bcopies\b|\bPages\b|\bCycle|\bHoard\b|\bpack\b/.test(text), `${p.id} speaks of the roguelike`);
 });
 
 test('manual: a status has a page, and every page sits in a chapter or among the run pages', () => {

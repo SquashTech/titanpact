@@ -58,8 +58,10 @@ player has done each thing once.
 - **No glove while Quill talks at the camp, or on the screen before the first fight** (2026-12-21, per
   user direction): Go on and Fight explain themselves.
 - **The screen before the first fight stands on the first chapter's painting** (2026-12-21, per user
-  direction), Quill and the starter facing its two Doodles. It is two beats: what Doodles are (the
-  Inkmaster's lost, unfinished drawings, and they do as he says), then who the starter hits hard.
+  direction), Quill and the starter facing its two Doodles. It says what Doodles are (the
+  Inkmaster's lost, unfinished drawings, and they do as he says) and goes. The second beat, who the
+  starter hits hard, was cut in the review of 2026-12-22: round 1's own bubble says it seconds later, over
+  the field it is about.
 - **The tutorial walk has no forks** (2026-12-21, per user direction): the first dungeon's first walk
   takes one stop a floor, so no Elite or treat, and Fang's floor is Fang alone. Quill names it: *"Look,
   a lost hero! Defeat Fang in battle, and we will be able to recruit it back at the campsite."* At the
@@ -96,14 +98,38 @@ seat for it (`.cmp-coach-dock`: the trail, above the stop card; the hero sheet, 
 line in its flow; anywhere else the bubble is set down where it covers the least that is tappable, worded
 or pictured, nearest the glove. A line that repeats the screen is cut: the Rest's was.
 
+## 3a. The lessons after the guide leaves (reviewed 2026-12-22)
+
+`src/view/campaign/lessons.tsx`. Each is taught once, the first time it has something to do. One marked
+*waits* never follows another on the same visit to camp.
+
+| Lesson | When | Taps |
+|---|---|---|
+| Items | the first item in the stash | four: Party, the ring, the item, Give |
+| Shop | the first Rank I clear | one, free: Quill stays behind, Fang is waiting (while a Bookmark is held), coins buy supplies |
+| Tree (*waits*) | a party hero can afford a step toward a move it lacks | Essence, then free: the lowest such step, its Buy |
+| Palettes (*waits*) | enough Paint Drops for one | five, free |
+| Four moves (*waits*) | a hero knows a fifth move | two, free: a carried move, then the one that replaces it |
+
+What the review changed:
+
+- **The Essence lesson had stranded every new player.** It pointed at the old board's buy buttons, which the
+  tree no longer draws, and held the Essence tab, already open, for ever. The lesson has a new id, so a save
+  that finished the old one is taught the tree. **No step may hold a tab that is already open** (`tab()`).
+- **The tree opens on its way up** (`.is-way-up`): the lowest step that is affordable and leads somewhere
+  new. The glove points at the same one. A gem under a move already known counts for neither.
+- **The Shop is one tap, not two**, because it follows the items lesson on the first homecoming.
+- **The Rules hold the campaign** (`ManualPage.mode`, `manualPagesFor`), opened from the camp's Options and in
+  a fight. The book still taught copies, ranks, packs, Pages and Cycles; those pages are the roguelike's now.
+
 ## 4. Open — for the designer
 
 1. **The victory screen of the opening fight has no glove.** It is the fight screen's own, one button.
-2. **Rest is still untaught.** It only matters once a hero can't pay for a move, which floor 0 never
-   reaches; a guided Rest would need a fight set up to drain a hero's Mana.
+2. **Rest has no lesson, and needs none** (2026-12-22): a hero that can't pay for any move is shown one row,
+   Rest, and what it does.
 3. **The opening fight, the practice and floor 0 all field the first chapter's two Doodles** (the
    Foundry's are two Kindlers in all three); floor 0 adds the arrival.
 4. **Ink Splash's 30 power and 30 Mana are a first pass.** At level 5 it takes a Seedsower to about a
    quarter of its HP and a Brambleback to two thirds: weaker per foe than a single hit, stronger in sum.
-5. **The Shrine and Party management** (seating, the hero sheet) have no guided step; they come
-   after the guide leaves.
+5. **Party management** (seating, the hero sheet) has no guided step.
+6. **A form has no lesson.** The tree's own line names it, and a road that is done glows.

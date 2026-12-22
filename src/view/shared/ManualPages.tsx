@@ -1,9 +1,9 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { playSfx } from '../../audio/sfx';
 import type { StatKey } from '../../engine/content';
 import type { MapNodeType } from '../../run/map';
-import type { ManualPage } from '../../run/manual';
+import type { ManualMode, ManualPage } from '../../run/manual';
 import type { ResourceKind } from './RunGlyph';
 import { ResourceGlyph, RESOURCE_COLORS } from './RunGlyph';
 import { MoveKindGlyph, StatGlyph, STAT_COLORS } from './statIcons';
@@ -20,7 +20,7 @@ import { PageText } from '../run/TipOverlay';
 import { TIP_SCENES } from '../../data/tipScenes';
 import { overlayHost } from './overlayHost';
 import { useProfile } from './ProfileContext';
-import { MANUAL_CHAPTERS, MANUAL_PAGES } from '../../data/howToPlay';
+import { MANUAL_CHAPTERS, manualPagesFor } from '../../data/howToPlay';
 import { sky } from '../../data/sky';
 import { isConstellationLit } from '../../run/sky';
 import './manualPages.css';
@@ -331,6 +331,9 @@ export function learnedBookMs(count: number): number {
   return BOOK_OPEN_MS + count * LEAF_MS;
 }
 
+/** Which game the book is opened from. */
+export const ManualModeContext = createContext<ManualMode>('run');
+
 /** The book's contents: a star a chapter, in a gentle wave, then the Infinite's mark for the pages about a run. */
 const SKY_W = 300;
 const SKY_H = 92;
@@ -362,11 +365,13 @@ function ringsPath(cx: number, cy: number, r: number): string {
  */
 export function ManualBook() {
   const profile = useProfile();
+  const mode = useContext(ManualModeContext);
+  const book = manualPagesFor(mode);
   const stars = MANUAL_CHAPTERS.map((id, i) => ({ id, x: i / (MANUAL_CHAPTERS.length - 1), y: i % 2 ? 0.7 : 0.3 }));
   const chapters = [...MANUAL_CHAPTERS, RUN_CHAPTER];
-  const pagesOf = (id: string) => MANUAL_PAGES.filter((p) => (id === RUN_CHAPTER ? !p.lesson : p.lesson === id));
+  const pagesOf = (id: string) => book.filter((p) => (id === RUN_CHAPTER ? !p.lesson : p.lesson === id));
   // Opens on the first chapter until the tutorial is won, then on the run.
-  const [chapter, setChapter] = useState<string>(() => (isConstellationLit(profile, sky.constellations.firstLight) ? RUN_CHAPTER : chapters[0]));
+  const [chapter, setChapter] = useState<string>(() => (mode === 'run' && isConstellationLit(profile, sky.constellations.firstLight) ? RUN_CHAPTER : chapters[0]));
   const [openId, setOpenId] = useState<string | null>(null);
   const pages = pagesOf(chapter);
 

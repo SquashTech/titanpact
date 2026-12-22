@@ -32,6 +32,9 @@ export const moveNodeId = (moveId: string) => `m:${moveId}`;
 /** The sphere on the way into a move. */
 export const sphereNodeId = (moveId: string) => `s:${moveId}`;
 
+/** Whether the move above a sphere is still to learn. */
+export const leadsOn = (sphereId: string, known: ReadonlySet<string>) => !known.has(sphereId.slice(2));
+
 /** What a hero has of its tree: the moves known, the spheres bought, the forms taken. */
 export interface TreeProgress {
   known: ReadonlySet<string>;

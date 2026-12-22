@@ -15,7 +15,7 @@ import { awardXp, campaignHero, createCampaign, type CampaignState } from '../sr
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { buildContentIndex } from '../src/run/save';
 import { learnsetFor } from '../src/run/learnset';
-import { BOARD_SLOTS, MOVE_PRICE, SPHERE_PRICE, boardFor, buyMove, buyRefusal, buySphere, canBuyAny, knownMoveIds, legacyPourRefund, movePool, poolMovesKnown, sphereRefusal, treeFor } from '../src/run/moveBoard';
+import { BOARD_SLOTS, MOVE_PRICE, SPHERE_PRICE, boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, knownMoveIds, legacyPourRefund, movePool, poolMovesKnown, sphereRefusal, treeFor } from '../src/run/moveBoard';
 import type { TreeNode } from '../src/run/moveTree';
 import { unlockForm } from '../src/run/campaignForms';
 import { forms } from '../src/data/forms';
@@ -123,7 +123,17 @@ test('move tree: a move opens once the one below it is known, the meeting waits 
   state = climb(state, id, () => true);
   assert.strictEqual(poolMovesKnown(state.roster[0]), tree.moveIds.length, 'the whole pool can be owned');
   assert.ok(!canBuyAny(state, state.roster[0]));
+  assert.ok(!canClimb(state, state.roster[0]));
   assert.ok(isInnateMastered(state.roster[0]), 'the finished tree masters the innate');
+});
+
+test('move board: a hero can climb only when its essence buys a step toward something unlearned', () => {
+  const poor = withFire(Math.min(...Object.values(SPHERE_PRICE)) - 1);
+  assert.ok(!canClimb(poor, poor.roster[0]));
+  const able = withFire(SPHERE_PRICE.early);
+  assert.ok(canClimb(able, able.roster[0]));
+  const spent = { ...able, roster: able.roster.map((e) => ({ ...e, spareMoveIds: treeFor(e.heroId).moveIds.filter((m) => !e.unlockedMoveIds.includes(m)) })) };
+  assert.ok(!canClimb(spent, spent.roster[0]), 'gems below moves already known lead nowhere');
 });
 
 test('move board: a level teaches nothing; a hero joining arrives with the pool moves its level reached', () => {

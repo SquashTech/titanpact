@@ -3,7 +3,11 @@
 
 import type { Tip } from './tips';
 
+/** Which game a page is true of; unset, both. */
+export type ManualMode = 'run' | 'campaign';
+
 export interface ManualPage extends Tip {
+  mode?: ManualMode;
   /** The chapter it sits in (MANUAL_CHAPTERS); unset, a page about a run. */
   lesson?: string;
   /**
