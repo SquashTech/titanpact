@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { rosterHeroes, allCombatants, campaignProgression } from '../../data/content';
 import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
@@ -88,6 +88,7 @@ import { OfflineStatus } from '../shared/OfflineStatus';
 import { guidedFirstFloor, practiceGuide, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
 import { APPRENTICE_NAME, apprenticeId, apprentices, QUILL_HERO_ID } from '../../data/apprentice';
 import './campaign.css';
+import './ExpeditionBook.css';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 
@@ -152,7 +153,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       return view.tab === 'base' ? { point: '.cmp-venture', line: 'A party of two. This camp is the first chapter of his book. Time to turn the page.' } : { point: '.cmp-tab[data-tab="base"]' };
     }
     case 'chapters':
-      return { point: `.cmp-rank[data-rank="${state.order[0]}:1"]`, line: 'Every place in the book is a chapter. Rank I first: every rank above it is harder, and pays more.' };
+      return { point: `.xb-seal[data-rank="${state.order[0]}:1"]`, line: 'Every place in the book is a chapter. Rank I first: every rank above it is harder, and pays more.' };
     case 'dungeon': {
       const expedition = state.expedition;
       // A fork is the player's to choose: the coach lets go of the screen.
@@ -870,65 +871,141 @@ function EssenceRow({ essence }: { essence: Record<string, number> }) {
   );
 }
 
+type BookPage = { kind: 'chapter'; id: string; place: number } | { kind: 'interlude'; interlude: Interlude; place: number };
+
+const PAGE_GAP = 18;
+
+/** The Inkmaster's Book: a chapter a page, turned sideways, with every chapter a tab on the fore edge. */
 function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; onPick: (dungeonId: string, rank: number) => void; onChallenge: (interlude: Interlude) => void }) {
-  const interludesAt = (place: number) =>
-    INTERLUDES.filter((i) => (place < state.order.length ? i.place === place : i.place >= place)).map((i) => <ChallengeCard key={i.id} state={state} interlude={i} onChallenge={() => onChallenge(i)} />);
+  const interludesAt = (place: number): BookPage[] =>
+    INTERLUDES.filter((i) => (place < state.order.length ? i.place === place : i.place >= place)).map((interlude) => ({ kind: 'interlude', interlude, place }));
+  const pages: BookPage[] = [...state.order.flatMap((id, place): BookPage[] => [...interludesAt(place), { kind: 'chapter', id, place }]), ...interludesAt(state.order.length)];
+  const pageOpen = (page: BookPage) => (page.kind === 'chapter' ? dungeonOpen(state, page.id) || !dungeonBefore(state, page.id) : interludeOpen(state, page.interlude));
+  const reading = pages.reduce((last, page, i) => (pageOpen(page) ? i : last), 0);
+  const [at, setAt] = useState(reading);
+  const strip = useRef<HTMLDivElement>(null);
+
+  const turnTo = (i: number, smooth: boolean) => {
+    const el = strip.current;
+    if (el) el.scrollTo({ left: i * (el.clientWidth + PAGE_GAP), behavior: smooth ? 'smooth' : 'auto' });
+  };
+  useLayoutEffect(() => turnTo(reading, false), []);
+
   return (
-    <div className="cmp-tab-page">
-      <h2 className="cmp-title">The Inkmaster's Book</h2>
-      {state.order.map((id, place) => [...interludesAt(place), dungeonCard(id, place)])}
-      {interludesAt(state.order.length)}
+    <div className="xb-book">
+      <h2 className="xb-title">The Inkmaster's Book</h2>
+      <div
+        ref={strip}
+        className="xb-pages"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setAt(Math.round(el.scrollLeft / (el.clientWidth + PAGE_GAP)));
+        }}
+      >
+        {pages.map((page, i) => (page.kind === 'chapter' ? chapterPage(page.id, page.place, i) : interludePage(page.interlude, page.place, i)))}
+      </div>
+      <div className="xb-thumbs">
+        {pages.map((page, i) => {
+          const open = pageOpen(page);
+          if (page.kind === 'interlude')
+            return <button key={page.interlude.id} className={`xb-thumb is-interlude${open ? '' : ' is-locked'}${i === at ? ' is-on' : ''}`} aria-label={QUILL_INTERLUDE[page.interlude.id].name} onClick={() => turnTo(i, true)} />;
+          const dungeon = campaignDungeon(state, page.id);
+          const done = (state.cleared[page.id] ?? 0) >= dungeon.ranks.length;
+          return (
+            <button key={page.id} className={`xb-thumb${open ? '' : ' is-locked'}${i === at ? ' is-on' : ''}`} style={{ '--tint': locations[dungeon.locationId].tintRgb } as CSSProperties} aria-label={chapterName(dungeon, page.place)} onClick={() => turnTo(i, true)}>
+              {dungeon.finale ? '✦' : page.place + 2}
+              {done && <span className="xb-thumb-star">★</span>}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 
-  function dungeonCard(id: string, place: number) {
-        const dungeon = campaignDungeon(state, id);
-        const location = locations[dungeon.locationId];
-        const cleared = state.cleared[id] ?? 0;
-        const before = dungeonBefore(state, id);
-        if (!dungeonOpen(state, id) && before) {
-          const lock = INTERLUDES.some((i) => i.place === place && interludeOpen(state, i)) ? `Beat ${APPRENTICE_NAME} to open` : `Clear ${locations[campaignDungeon(state, before).locationId].name} Rank I to open`;
-          return (
-            <div key={id} className="cmp-dungeon-card is-locked" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
-              <div className="cmp-dungeon-head">
-                <span className="cmp-name">
-                  <span className="cmp-chapter">{chapterName(dungeon, place)}</span>
-                  {location.name}
-                </span>
-              </div>
-              <span className="cmp-dungeon-lock">{lock}</span>
-            </div>
-          );
-        }
-        return (
-          <div key={id} className="cmp-dungeon-card" style={{ '--tint': location.tintRgb, backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` } as CSSProperties}>
-            <div className="cmp-dungeon-head">
-              <span className="cmp-name">
-                <span className="cmp-chapter">{chapterName(dungeon, place)}</span>
-                {location.name}
-              </span>
-              <span className="cmp-row-meta">
-                {(dungeon.finale ? [] : location.spawnTypes ?? []).map((t) => (
-                  <TypeBadge key={t} type={t} iconOnly />
-                ))}
-              </span>
-            </div>
-            <div className="cmp-ranks">
-              {dungeon.ranks.map((rank) => {
-                const open = rankOpen(state, dungeon, rank.rank);
-                return (
-                  <button key={rank.rank} data-rank={`${id}:${rank.rank}`} className={`cmp-rank${open ? '' : ' is-locked'}${cleared >= rank.rank ? ' is-cleared' : ''}`} disabled={!open} onClick={() => onPick(id, rank.rank)}>
-                    <span className="cmp-rank-name">Rank {ROMAN[rank.rank]}</span>
-                    <span className="cmp-rank-level">Lv {rank.recommendedLevel}</span>
-                    {cleared >= rank.rank && <span className="cmp-rank-mark" aria-label="Cleared">★</span>}
-                    {!open && <span className="cmp-rank-lock">Clear Rank {ROMAN[rank.rank - 1]} to open</span>}
-                  </button>
-                );
-              })}
-            </div>
+  function chapterPage(id: string, place: number, index: number) {
+    const dungeon = campaignDungeon(state, id);
+    const location = locations[dungeon.locationId];
+    const cleared = state.cleared[id] ?? 0;
+    const open = pageOpen({ kind: 'chapter', id, place });
+    const before = dungeonBefore(state, id);
+    const lock = !before ? '' : INTERLUDES.some((i) => i.place === place && interludeOpen(state, i)) ? `Beat ${APPRENTICE_NAME} to open` : `Clear ${locations[campaignDungeon(state, before).locationId].name} Rank I to open`;
+    return (
+      <div key={id} className={`xb-page xb-tier-${pageTier(place, dungeon.finale)}${open ? '' : ' is-locked'}`} style={{ '--tint': location.tintRgb } as CSSProperties}>
+        {index === reading && <span className="xb-ribbon" aria-hidden="true" />}
+        <span className="xb-chapter">{chapterName(dungeon, place)}</span>
+        <h3 className="xb-name">{location.name}</h3>
+        <div className="xb-plate" style={{ backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` }}>
+          <span className="xb-types">
+            {(dungeon.finale ? [] : location.spawnTypes ?? []).map((t) => {
+              const icon = essenceIcon(t);
+              return icon ? <img key={t} src={icon} alt={t} draggable={false} /> : null;
+            })}
+          </span>
+          {location.guardianFinalEnemyId && <HeroPortrait heroId={location.guardianFinalEnemyId} className="xb-guardian" />}
+        </div>
+        {open ? (
+          <div className="xb-seals">
+            {dungeon.ranks.map((rank) => {
+              const can = rankOpen(state, dungeon, rank.rank);
+              const done = cleared >= rank.rank;
+              return (
+                <button key={rank.rank} data-rank={`${id}:${rank.rank}`} className={`xb-seal xb-r${Math.min(rank.rank, 3)}${done ? ' is-cleared' : ''}${can ? '' : ' is-locked'}${can && !done ? ' is-next' : ''}`} disabled={!can} onClick={() => onPick(id, rank.rank)}>
+                  {rank.rank >= 3 && <span className="xb-rays" aria-hidden="true" />}
+                  <span className="xb-disc">{ROMAN[rank.rank]}</span>
+                  <span className="xb-level">Lv {rank.recommendedLevel}</span>
+                </button>
+              );
+            })}
           </div>
-        );
+        ) : (
+          <span className="xb-clasp">{lock}</span>
+        )}
+      </div>
+    );
   }
+
+  function interludePage(interlude: Interlude, place: number, index: number) {
+    const open = interludeOpen(state, interlude);
+    const won = interludeWon(state, interlude);
+    const before = state.order[interlude.place - 1];
+    return (
+      <div key={interlude.id} className={`xb-page xb-interlude xb-tier-${pageTier(place, false)}${open ? '' : ' is-locked'}`}>
+        {index === reading && <span className="xb-ribbon" aria-hidden="true" />}
+        <span className="xb-chapter">Interlude</span>
+        <h3 className="xb-name">{QUILL_INTERLUDE[interlude.id].name}</h3>
+        <div className="xb-plate" style={{ backgroundImage: `url(${locationBackdrop(interludeGround(state, interlude).id, 'map') ?? ''})` }}>
+          <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="xb-guardian" />
+          <span className="xb-team">
+            {interludeTeam(state, content, interlude)
+              .slice(0, unpickedStarters(state).length)
+              .map((id) => (
+                <HeroPortrait key={id} heroId={id} className="xb-team-face" />
+              ))}
+          </span>
+        </div>
+        {open ? (
+          <div className="xb-seals">
+            <button className={`xb-seal xb-r3 xb-challenge${won ? ' is-cleared' : ' is-next'}`} disabled={won} onClick={() => onChallenge(interlude)}>
+              <span className="xb-rays" aria-hidden="true" />
+              <span className="xb-disc">
+                <img src={campaignIcon('fight')} alt="Challenge" draggable={false} />
+              </span>
+              <span className="xb-level">Lv {interlude.level}</span>
+            </button>
+          </div>
+        ) : (
+          <span className="xb-clasp">
+            Clear {locations[campaignDungeon(state, before).locationId].name} Rank {ROMAN[interlude.opensOnRank]} to open
+          </span>
+        )}
+      </div>
+    );
+  }
+}
+
+/** Paper for the first chapters, a gilt frame through the middle, dark leaf and gold from the seventh on. */
+function pageTier(place: number, finale?: boolean): number {
+  return finale || place >= 6 ? 3 : place >= 3 ? 2 : 1;
 }
 
 /** Which ending a Library clear owes: the first, the true one at its level 100 rank, or none. */
@@ -959,39 +1036,6 @@ function interludeGround(state: CampaignState, interlude: Interlude) {
 
 function quillSays(state: CampaignState, interlude: Interlude, line: 'intro' | 'again' | 'won'): string {
   return `“${QUILL_INTERLUDE[interlude.id][line].replace('{place}', interludeGround(state, interlude).name)}”`;
-}
-
-/** An interlude between two dungeons: shut, open, or beaten. */
-function ChallengeCard({ state, interlude, onChallenge }: { state: CampaignState; interlude: Interlude; onChallenge: () => void }) {
-  const before = state.order[interlude.place - 1];
-  const open = interludeOpen(state, interlude);
-  const won = interludeWon(state, interlude);
-  return (
-    <div className={`cmp-dungeon-card cmp-challenge-card${open ? '' : ' is-locked'}`}>
-      <div className="cmp-dungeon-head">
-        <span className="cmp-name">{QUILL_INTERLUDE[interlude.id].name}</span>
-      </div>
-      <div className="cmp-challenge-faces">
-        <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-challenge-face" />
-        {interludeTeam(state, content, interlude)
-          .slice(0, unpickedStarters(state).length)
-          .map((id) => (
-            <HeroPortrait key={id} heroId={id} className="cmp-challenge-face" />
-          ))}
-      </div>
-      {open ? (
-        <button className={`cmp-rank cmp-challenge-go${won ? ' is-cleared' : ''}`} disabled={won} onClick={onChallenge}>
-          <span className="cmp-rank-name">{won ? 'Beaten' : 'Challenge'}</span>
-          <span className="cmp-rank-level">Lv {interlude.level}</span>
-          {won && <span className="cmp-rank-mark" aria-label="Beaten">★</span>}
-        </button>
-      ) : (
-        <span className="cmp-dungeon-lock">
-          Clear {locations[campaignDungeon(state, before).locationId].name} Rank {ROMAN[interlude.opensOnRank]} to open
-        </span>
-      )}
-    </div>
-  );
 }
 
 /** Before an interlude: Quill's one line, made to stand in the way. */
