@@ -7,10 +7,10 @@ import quillArt from '../../../art/heroes/apprentice/quill.png';
 import { rosterHeroes } from '../../data/content';
 import { QUILL_CHOOSE, QUILL_INTRO, quillSetOff } from '../../data/quillLines';
 import { STARTER_IDS } from '../../run/campaign';
-import { PlateButton } from '../shared/PlateButton';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { CampFire } from './CampScene';
+import { SpokenLine, useSpoken } from './Spoken';
 import { StarterCard } from './StarterCard';
 import { playSfx } from '../../audio/sfx';
 import './QuillArrival.css';
@@ -27,9 +27,9 @@ const LEAVE_MS = 1500;
 /** The partner falls in beside Quill and he speaks, before they go. */
 const SET_OFF_MS = 1100;
 const STARTER_SPOTS = [
-  { x: 108, y: 276 },
-  { x: 139, y: 254 },
-  { x: 168, y: 276 },
+  { x: 112, y: 282 },
+  { x: 138, y: 250 },
+  { x: 168, y: 278 },
 ];
 // Where his quill's tip is, from the spot he stands on.
 const TIP = { x: 12, y: -38 };
@@ -93,6 +93,15 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
   const partnerSpot = phase === 'leave' ? PARTNER_GONE : PARTNER_BESIDE;
   const said =
     phase === 'talk' ? QUILL_INTRO[line] : phase === 'pick' && !viewing ? QUILL_CHOOSE : (phase === 'setoff' || phase === 'leave') && chosen ? quillSetOff(rosterHeroes[chosen].name) : null;
+  const speech = useSpoken(said, ready);
+  const tapped = () => {
+    if (!ready || !said || phase === 'leave') return;
+    if (!speech.done) return speech.finish();
+    if (phase !== 'talk') return;
+    playSfx('ui.tap');
+    if (lastLine) setPhase('summon');
+    else setLine(line + 1);
+  };
   const setOff = (id: string) => {
     playSfx('switchIn');
     setViewing(null);
@@ -108,7 +117,7 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
   };
 
   return (
-    <div className={`qar is-${phase}`}>
+    <div className={`qar is-${phase}`} onClick={tapped}>
       <div className="qar-stage">
         <img className="qar-camp" src={campArt} alt="" draggable={false} />
         <CampFire />
@@ -120,7 +129,10 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
               key={id}
               className={`qar-fig qar-starter${chosen === id ? ' is-chosen' : chosen ? ' is-gone' : ''}`}
               style={at(chosen === id ? partnerSpot : STARTER_SPOTS[i])}
-              onClick={() => choose(id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                choose(id);
+              }}
             >
               <span className="qar-blot" />
               <HeroPortrait heroId={id} className="qar-starter-sprite" />
@@ -165,14 +177,8 @@ export function QuillArrival({ name, onPick }: { name: string; onPick: (heroId: 
         {said && (
           <div className={`qar-bubble${ready ? ' is-on' : ''}`}>
             <b>{name}</b>
-            <span key={said}>“{said}”</span>
-          </div>
-        )}
-        {phase === 'talk' && (
-          <div className={`qar-go${ready ? ' is-on' : ''}`}>
-            <PlateButton className="cmp-coach-go" disabled={!ready} onClick={() => (lastLine ? setPhase('summon') : setLine(line + 1))}>
-              {lastLine ? 'Choose a partner' : 'Go on'}
-            </PlateButton>
+            <SpokenLine line={said} count={speech.count} />
+            {phase === 'talk' && speech.done && <i className="qar-more" aria-hidden="true" />}
           </div>
         )}
       </div>

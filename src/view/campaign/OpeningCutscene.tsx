@@ -6,7 +6,7 @@ import libraryArt from '../../../art/campaign/opening/library.png';
 import shelfArt from '../../../art/campaign/opening/shelf.png';
 import deskBookArt from '../../../art/campaign/opening/desk-book.png';
 import writingHandArt from '../../../art/campaign/opening/writing-hand.png';
-import shadowArt from '../../../art/campaign/opening/shadow.png';
+import inkmasterArt from '../../../art/campaign/ending/inkmaster.png';
 import openHandArt from '../../../art/heroes/titan/righteye.png';
 import closedHandArt from '../../../art/heroes/titan/righteyeclosed.png';
 import { playSfx } from '../../audio/sfx';
@@ -42,23 +42,29 @@ function style(e: HTMLElement, s: Partial<CSSStyleDeclaration>) {
   Object.assign(e.style, s);
 }
 
-function pageBox(parent: HTMLElement, left: number, top: number, width: number): HTMLElement {
+function pageBox(parent: HTMLElement, left: number, width: number): HTMLElement {
   const d = el('div', 'opn-flow', parent);
-  style(d, { left: `${left}px`, top: `${top}px`, width: `${width}px` });
+  style(d, { left: `${left}px`, width: `${width}px` });
   return d;
 }
-/** A line of letters, each word held whole so a line only breaks between words. */
-function flowLine(box: HTMLElement, text: string, size = 10, gap = 0): HTMLElement {
-  const row = el('div', '', box);
-  row.style.marginTop = `${gap}px`;
-  const d = el('div', 'opn-ink', row);
-  d.style.fontSize = `${size}px`;
-  text.split(' ').forEach((word, i) => {
-    if (i) d.appendChild(document.createTextNode(' '));
-    const w = el('span', 'opn-word', d);
-    for (const ch of word) el('span', 'opn-ch', w).textContent = ch;
-  });
+/** One thought alone in the middle of a page, broken only where it is written to break. */
+function thought(page: HTMLElement, lines: readonly string[]): HTMLElement {
+  const d = el('div', 'opn-ink', page);
+  for (const text of lines) {
+    const row = el('div', 'opn-row', d);
+    text.split(' ').forEach((word, i) => {
+      if (i) row.appendChild(document.createTextNode(' '));
+      const w = el('span', 'opn-word', row);
+      for (const ch of word) el('span', 'opn-ch', w).textContent = ch;
+    });
+  }
   return d;
+}
+/** The page drinks a thought in, clearing it for the next. */
+async function soak(line: HTMLElement, hand: HTMLElement, tok: Token) {
+  hand.style.opacity = '0';
+  line.classList.add('is-soaked');
+  await sleep(750, tok);
 }
 
 /** Writes a line a letter at a time: the nib draws across each letter as it is revealed, and lifts between words. */
@@ -93,8 +99,37 @@ function blotsIn(frame: HTMLElement): HTMLElement[] {
   });
 }
 
+/** The finale's hooded figure as ink: a rim of light, the hood's trim, and nothing where the face is. */
+async function hooded(): Promise<HTMLCanvasElement> {
+  const src = new Image();
+  src.src = inkmasterArt;
+  await src.decode();
+  const cv = document.createElement('canvas');
+  const w = (cv.width = 100);
+  const h = (cv.height = 100);
+  const c = cv.getContext('2d')!;
+  c.imageSmoothingEnabled = false;
+  c.drawImage(src, 0, 0, w, h);
+  const from = c.getImageData(0, 0, w, h).data;
+  c.clearRect(0, 0, w, h);
+  const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && from[(y * w + x) * 4 + 3] > 127;
+  // His mask, on the portrait's own grid: left as shadow.
+  const masked = (x: number, y: number) => (((x / w) * src.width - 62) / 24) ** 2 + (((y / h) * src.height - 52) / 26) ** 2 < 1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!solid(x, y)) continue;
+      const [r, g, b] = from.subarray((y * w + x) * 4);
+      const trim = r > 120 && b < 110 && g > 70 && !masked(x, y);
+      const rim = !solid(x, y - 1) || !solid(x - 1, y) || !solid(x + 1, y);
+      c.fillStyle = rim ? INK[4] : trim ? INK[3] : INK[0];
+      c.fillRect(x, y, 1, 1);
+    }
+  }
+  return cv;
+}
+
 /** The ink out of the book: drips down both shelf walls, then a tide with gold letters lifting off it, on the painting's grid. */
-async function inkFlood(cv: HTMLCanvasElement, tok: Token, ms: number) {
+async function inkFlood(cv: HTMLCanvasElement, tok: Token, ms: number, figure: HTMLCanvasElement) {
   const c = cv.getContext('2d');
   if (!c) return;
   const W = 100;
@@ -133,8 +168,11 @@ async function inkFlood(cv: HTMLCanvasElement, tok: Token, ms: number) {
       px(x, len + 2, INK[3]);
       px(x + 1, len, INK[4]);
     }
-    const k = Math.max(0, Math.min(1, (t - 0.5) / 4.6));
-    const e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+    // He rises out of it, stands over the shelves, and the tide closes on him.
+    const up = Math.max(0, Math.min(1, (t - 0.9) / 2.2));
+    if (up > 0) c.drawImage(figure, (W - figure.width) >> 1, Math.round(H - (H - 52) * (1 - (1 - up) ** 3)));
+    const k = Math.max(0, Math.min(1, (t - 3.8) / 2.6));
+    const e = 0.16 * Math.min(1, Math.max(0, t - 0.4) / 1.6) + 0.84 * k * k * (3 - 2 * k);
     const level = H + 3 - (H + 9) * e;
     for (let x = 0; x < W; x++) {
       const wave = Math.sin(x * 0.45 + t * 5);
@@ -236,17 +274,16 @@ async function play(frame: HTMLElement, tok: Token) {
   el('div', 'opn-face opn-front', cover);
   const back = el('div', 'opn-face opn-back', cover);
   back.style.backgroundImage = `url(${deskBookArt})`;
-  const left = pageBox(cam, 38, 198, 72);
-  const right = pageBox(cam, 159, 198, 84);
-  const wanders = flowLine(left, 'Someone wanders into my library.');
-  const noticed = flowLine(left, 'Ah. A Reader. I thought I had rid the world of your kind.', 10, 8);
-  const room = flowLine(right, 'No matter. There is always room for one more.');
-  const closer = flowLine(right, "Come closer. The story can't start without you...", 10, 8);
+  const left = pageBox(cam, 28, 112);
+  const right = pageBox(cam, 150, 112);
+  const wanders = thought(left, ['Someone wanders', 'into my library.']);
+  const reader = thought(left, ['Ah. A Reader.']);
+  const rid = thought(left, ['I thought I had', 'rid the world', 'of your kind.']);
+  const room = thought(right, ['No matter.', 'There is always', 'room for one more.']);
+  const closer = thought(right, ['Come closer.', "The story can't", 'start without you...']);
   const words = closer.querySelectorAll<HTMLElement>('.opn-word');
   const you = words[words.length - 1];
   const under = el('div', 'opn-underline', you);
-  // His shadow over the spread while he writes: the finale's hood, never his face (scripts/art/inkmaster-shadow.mjs).
-  const shade = img(shadowArt, 'opn-shade', cam);
   const hand = img(writingHandArt, 'opn-nibhand', frame);
   hand.style.transform = NIB;
   const blots = blotsIn(frame);
@@ -260,20 +297,23 @@ async function play(frame: HTMLElement, tok: Token) {
   cover.remove();
   await sleep(300, tok);
   cam.style.transform = 'translate(4px,-186px) scale(1.7)';
-  shade.style.opacity = '0.45';
   await sleep(1500, tok);
   style(hand, { left: '300px', top: '300px' });
   await sleep(50, tok);
   await pen(wanders, tok, frame, hand, 65);
-  await sleep(1000, tok);
-  await pen(noticed, tok, frame, hand, 60);
+  await sleep(700, tok);
+  await soak(wanders, hand, tok);
+  await pen(reader, tok, frame, hand, 90);
+  await sleep(900, tok);
+  await soak(reader, hand, tok);
+  await pen(rid, tok, frame, hand, 55);
   await sleep(800, tok);
   hand.style.opacity = '0';
   cam.style.transform = 'translate(-195px,-186px) scale(1.7)';
-  shade.style.left = '147px';
   await sleep(1500, tok);
   await pen(room, tok, frame, hand, 55);
   await sleep(700, tok);
+  await soak(room, hand, tok);
   await pen(closer, tok, frame, hand, 70);
   await sleep(300, tok);
   const lastY = you.querySelectorAll<HTMLElement>('.opn-ch')[2];
@@ -282,7 +322,6 @@ async function play(frame: HTMLElement, tok: Token) {
 
   // The underline comes off the page at the reader.
   hand.style.opacity = '0';
-  shade.style.opacity = '0';
   playSfx('entrance.dread');
   style(under, { transition: 'all .35s ease-in', left: '-300%', width: '700%', top: '500%', height: '6px' });
   for (const b of blots) b.style.transform = 'scale(1)';
@@ -307,7 +346,7 @@ async function play(frame: HTMLElement, tok: Token) {
   await sleep(100, tok);
   view.style.transform = 'scale(1)';
   playSfx('titan.stir');
-  await inkFlood(cv, tok, 5800);
+  await inkFlood(cv, tok, 7000, await hooded());
   white.style.opacity = '1';
   await sleep(700, tok);
   s4.remove();

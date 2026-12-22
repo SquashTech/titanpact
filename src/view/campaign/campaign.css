@@ -2843,6 +2843,26 @@
 }
 .opn-flow {
   position: absolute;
+  top: 186px;
+  height: 132px;
+}
+.opn-flow .opn-ink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+  transition: opacity 0.7s ease-in, filter 0.7s ease-in;
+}
+.opn-ink.is-soaked {
+  opacity: 0;
+  filter: blur(1.5px);
+}
+.opn-row {
+  white-space: nowrap;
 }
 .opn-ink {
   position: relative;
@@ -3047,51 +3067,44 @@
 
 /* --- Before the first fight: the chapter's painting, the two of them facing its Doodles --- */
 .cmp-face-off {
+  padding: 0;
   overflow: hidden;
-  background-size: cover;
-  background-position: center bottom;
-  image-rendering: pixelated;
+  container-type: size;
 }
-.cmp-face-off-ground {
+.cmp-face-off-stage {
   position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 56%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  left: 50%;
+  bottom: 0;
+  width: max(100cqw, 100cqh * 196 / 228);
+  aspect-ratio: 196 / 228;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  transform: translateX(-50%);
+}
+.cmp-face-off-fig {
+  position: absolute;
+  width: 104px;
+  transform: translate(-50%, -92%);
+}
+.cmp-face-off-fig::before {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 3%;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(34, 48, 58, 0.3);
+}
+.cmp-face-off-fig.is-turned {
+  transform: translate(-50%, -92%) scaleX(-1);
 }
 .cmp-face-off-hero {
-  width: 21%;
+  position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
   image-rendering: pixelated;
-  filter: drop-shadow(0 3px 0 rgba(34, 48, 58, 0.35));
-}
-.cmp-face-off-hero.is-foe {
-  transform: scaleX(-1);
-}
-.cmp-face-off-gap {
-  width: 8%;
-}
-
-/* The opening's desk: his shadow over the spread, on the painting's 3px grid, and it only ever moves whole painting pixels. */
-.opn-shade {
-  position: absolute;
-  left: 21px;
-  top: 150px;
-  width: 126px;
-  height: 126px;
-  opacity: 0;
-  transition:
-    opacity 1.6s ease-in-out,
-    left 1.4s steps(42);
-  animation: opn-sway 4s steps(1) infinite;
-  pointer-events: none;
-}
-@keyframes opn-sway {
-  50% {
-    transform: translate(3px, 3px);
-  }
 }
 
 /* The Essence tab buys moves (2026-12-21, per user direction): the picked hero's board above, every hero held along the foot. */

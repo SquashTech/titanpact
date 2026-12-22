@@ -939,16 +939,19 @@ before the starter pick, and ends on Quill's first line (`QUILL_INTRO`):
    each letter as it appears, writes inside the margins: *"Someone wanders into my library."*, then
    *"Ah. A Reader. I thought I had rid the world of your kind."* On the right page: *"No matter.
    There is always room for one more."* / *"Come closer. The story can't start without you..."*, its
-   last *you* underlined (lines revised 2026-12-20, per user direction).
+   last *you* underlined (lines revised 2026-12-20, per user direction). **One thought has the page to
+   itself**, centred and broken only where it is authored to break; the page drinks it in before the next
+   (2026-12-22, per user direction).
 5. **The flood.** The underline comes off the page at the reader, the ink spreads, and the cut is
    back to the library, pulling back while ink runs down both shelf walls and a tide rises with gold
-   letters lifting out of it. Pixel art on the painting's own grid.
+   letters lifting out of it. **The Inkmaster rises out of the tide as a silhouette**, hood and shoulders
+   over the shelves, before it closes on him. Pixel art on the painting's own grid.
 6. **White, then "Chapter One"** at the camp, and Quill: *"Ah, it seems the Inkmaster has trapped
    you in here as well."*
 
-His face stays unseen (the finale keeps it); he is a Hand and his writing, **and his shadow** (2026-12-21,
-per user direction): while he writes, the finale's hooded figure falls across the spread as a shadow,
-hood and shoulders only, drawn on the painting's own pixels (`scripts/art/inkmaster-shadow.mjs`). **The cold launch is his desk** (2026-12-21, per user direction, mock
+His face stays unseen (the finale keeps it); he is a Hand, his writing and that silhouette, drawn from
+the finale's portrait with the mask left as shadow. His shadow over the desk (2026-12-21) is cut
+(2026-12-22, per user direction): it read badly over the page. **The cold launch is his desk** (2026-12-21, per user direction, mock
 `art/concepts/opening-polish/compare.html`, A): the plum book shut by candlelight with the wordmark on
 its cover. A first launch waits on *Tap to begin*, which fades into the cutscene (the cover never
 swings open: it read as a lid over a book already open, per user direction) and is the
@@ -957,6 +960,10 @@ touch that lets its music play; with a save it fades on its own. **The opening's
 Inkmaster frame, so if the frame above changes, it changes with it. It replaces the roguelike's
 six-card comic (`src/data/opening.ts`) for the campaign. **Built** (2026-12-20,
 `src/view/campaign/OpeningCutscene.tsx`): it plays whenever there is no save, before Quill, with a Skip.
+
+**Quill speaks his lines out** (2026-12-22, per user direction): a letter at a time, a tap anywhere
+finishing the line and the next tap moving on, with no button (`Spoken.tsx`). **Before the first fight** the party
+and the Doodles stand facing each other on the fight's own battle painting, so the fight opens on the same ground.
 
 **Decided (2026-12-20, per user direction): the player is a Reader.** A Reader can command the Heroes
 inside the Inkmaster's story, which is why the starter pick, every recruit and every fight answer to the

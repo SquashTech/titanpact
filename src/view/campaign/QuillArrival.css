@@ -239,6 +239,7 @@
   padding: 0 16px;
 }
 .qar-bubble {
+  position: relative;
   align-self: stretch;
   min-height: 74px;
   padding: 8px 12px 10px;
@@ -258,6 +259,24 @@
   display: block;
   font-size: 13px;
   color: #a0601e;
+}
+.qar-unsaid {
+  visibility: hidden;
+}
+/* The line is said: a tap anywhere brings the next. */
+.qar-more {
+  position: absolute;
+  right: 14px;
+  bottom: 9px;
+  border: 7px solid transparent;
+  border-top: 9px solid #a0601e;
+  border-bottom: 0;
+  animation: qar-more 0.8s steps(2) infinite;
+}
+@keyframes qar-more {
+  50% {
+    transform: translateY(3px);
+  }
 }
 .qar-go {
   align-self: stretch;
