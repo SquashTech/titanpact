@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level up: three looks</title>
+<style>
+  :root { --ink: #233041; --cream: #fffdf6; --gold: #ffc93c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px; background: #9fdcf0; font-family: Fredoka, 'Trebuchet MS', system-ui, sans-serif; color: var(--ink); }
+  h1 { margin: 0 0 14px; font-size: 24px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  .opt { width: 340px; }
+  .opt h3 { margin: 0 0 4px; font-size: 18px; }
+  .opt p { margin: 0 0 10px; font-size: 13px; line-height: 1.35; min-height: 72px; }
+  .phone { position: relative; width: 340px; height: 720px; border: 4px solid var(--ink); border-radius: 30px; overflow: hidden; box-shadow: 0 5px 0 var(--ink); background: #1d2a3a; }
+  img { image-rendering: pixelated; }
+  .outline { color: var(--cream); text-shadow: 0 3px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink); }
+  .rays { position: absolute; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 220, 120, .55) 0 9deg, transparent 9deg 22deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%); animation: spin 18s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .banner { position: absolute; left: 50%; transform: translateX(-50%) rotate(-3deg); padding: 6px 26px 8px; border: 4px solid var(--ink); border-radius: 14px; background: linear-gradient(#ffe48a, #ffb92e); box-shadow: 0 5px 0 var(--ink); font-size: 30px; font-weight: 900; letter-spacing: .04em; white-space: nowrap; }
+  .go { position: absolute; left: 30px; right: 30px; bottom: 22px; height: 58px; display: grid; place-items: center; border: 4px solid var(--ink); border-radius: 18px; background: #5cc27a; box-shadow: 0 5px 0 var(--ink), inset 0 -6px 0 rgba(0,0,0,.12); font-size: 20px; font-weight: 900; letter-spacing: .08em; }
+  .dots { position: absolute; left: 0; right: 0; bottom: 92px; display: flex; justify-content: center; gap: 7px; }
+  .dots i { width: 10px; height: 10px; border: 2.5px solid var(--cream); border-radius: 50%; }
+  .dots i.on { background: var(--gold); border-color: var(--gold); }
+
+  /* A: one hero's moment, the Fire Emblem list. */
+  .a { background: radial-gradient(circle at 50% 30%, #3e5d86, #1b2636 75%); }
+  .a .rays { left: -80px; top: -60px; width: 500px; height: 500px; }
+  .a .banner { top: 34px; }
+  .a .hero { position: absolute; left: 50%; top: 92px; width: 168px; height: 168px; transform: translateX(-50%); filter: drop-shadow(0 6px 0 rgba(0,0,0,.35)); }
+  .a .lv { position: absolute; left: 0; right: 0; top: 262px; text-align: center; font-size: 22px; font-weight: 900; }
+  .a .lv b { font-size: 40px; color: var(--gold); }
+  .a .name { position: absolute; left: 0; right: 0; top: 248px; text-align: center; font-size: 15px; font-weight: 900; opacity: 0; }
+  .a .list { position: absolute; left: 26px; right: 26px; top: 320px; padding: 8px 12px; border: 4px solid var(--ink); border-radius: 18px; background: var(--cream); box-shadow: 0 5px 0 var(--ink); }
+  .a .st { display: flex; align-items: center; gap: 8px; height: 34px; font-weight: 900; font-size: 15px; border-bottom: 2px dashed rgba(35,48,65,.12); }
+  .a .st:last-child { border-bottom: none; }
+  .a .st .k { width: 44px; padding: 1px 0; border-radius: 8px; color: #fff; text-align: center; font-size: 12px; }
+  .a .st .v { flex: 1; font-size: 18px; }
+  .a .st .plus { min-width: 44px; padding: 1px 8px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--gold); text-align: center; font-size: 15px; box-shadow: 0 0 12px rgba(255, 201, 60, .9); animation: pop .5s cubic-bezier(.3,1.8,.5,1) backwards; }
+  .a .st.dim { opacity: .35; }
+  @keyframes pop { from { transform: scale(0) rotate(-20deg); } }
+
+  /* B: the whole party at once, Clash Royale's chest reveal. */
+  .b { background: radial-gradient(circle at 50% 40%, #7a4fb3, #2a1d4a 75%); }
+  .b .banner { top: 24px; }
+  .b .grid { position: absolute; left: 12px; right: 12px; top: 96px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px 12px; }
+  .b .card { position: relative; height: 150px; border: 4px solid var(--ink); border-radius: 18px; background: linear-gradient(170deg, color-mix(in srgb, var(--c) 45%, #fff), var(--c) 70%); box-shadow: 0 5px 0 var(--ink); overflow: visible; }
+  .b .card .rays { left: -20px; top: -30px; width: 190px; height: 190px; opacity: .8; }
+  .b .card .sp { position: absolute; left: 50%; bottom: 26px; width: 96px; height: 96px; transform: translateX(-50%); filter: drop-shadow(0 4px 0 rgba(0,0,0,.3)); }
+  .b .card .badge { position: absolute; left: -10px; top: -14px; width: 46px; height: 46px; display: grid; place-items: center; border: 4px solid var(--ink); border-radius: 50%; background: var(--gold); font-size: 20px; font-weight: 900; box-shadow: 0 3px 0 var(--ink); }
+  .b .card .nm { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 14px; font-weight: 900; }
+  .b .gains { position: absolute; right: -8px; top: -16px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .b .chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 4px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--cream); font-size: 12px; font-weight: 900; box-shadow: 0 2px 0 var(--ink); animation: rise .5s cubic-bezier(.3,1.8,.5,1) backwards; }
+  .b .chip i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+  @keyframes rise { from { transform: translateY(20px) scale(.2); opacity: 0; } }
+
+  /* C: the sheet's tubes rising, one hero at a time. */
+  .c { background: radial-gradient(circle at 50% 25%, #2f7d5b, #143327 75%); }
+  .c .rays { left: -40px; top: -40px; width: 420px; height: 420px; }
+  .c .banner { top: 28px; }
+  .c .hero { position: absolute; left: 22px; top: 108px; width: 132px; height: 132px; filter: drop-shadow(0 6px 0 rgba(0,0,0,.35)); }
+  .c .who { position: absolute; left: 166px; top: 128px; }
+  .c .who .n { font-size: 24px; font-weight: 900; }
+  .c .who .l { margin-top: 4px; font-size: 18px; font-weight: 900; }
+  .c .who .l b { font-size: 34px; color: var(--gold); }
+  .c .tubes { position: absolute; left: 18px; right: 18px; top: 268px; height: 300px; display: flex; justify-content: space-between; align-items: flex-end; padding: 46px 12px 14px; border: 4px solid var(--ink); border-radius: 18px; background: var(--cream); box-shadow: 0 5px 0 var(--ink); }
+  .c .tube { position: relative; width: 30px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 900; }
+  .c .glass { position: relative; width: 26px; height: 170px; border: 3px solid var(--ink); border-radius: 13px; background: #eef0f2; overflow: hidden; }
+  .c .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); }
+  .c .new { position: absolute; left: 0; right: 0; background: linear-gradient(#fff3b0, var(--gold)); box-shadow: 0 0 10px #ffe48a; animation: grow .8s ease-out backwards; transform-origin: bottom; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .c .val { font-size: 13px; }
+  .c .lab { font-size: 10px; opacity: .6; }
+  .c .plus { position: absolute; top: -30px; padding: 0 6px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--gold); font-size: 13px; box-shadow: 0 0 10px rgba(255,201,60,.9); animation: pop .5s cubic-bezier(.3,1.8,.5,1) backwards; }
+  .c .tube.dim .val { opacity: .4; }
+</style>
+</head>
+<body>
+<h1>Level up: three looks</h1>
+<div class="row" id="row"></div>
+<script>
+const H = '../../heroes/';
+const COL = { hp: '#5fbf6a', atk: '#e0574f', def: '#8e98a4', int: '#b468d6', wis: '#4cc3c9', spd: '#e8c23a', mp: '#4a8fe0' };
+const LAB = { hp: 'HP', atk: 'ATK', def: 'DEF', int: 'INT', wis: 'WIS', spd: 'SPD', mp: 'MP' };
+const ORDER = ['hp', 'atk', 'def', 'int', 'wis', 'spd', 'mp'];
+const VALOR = { hp: 220, atk: 60, def: 65, int: 40, wis: 45, spd: 60, mp: 60 };
+const VALOR_GAIN = { hp: 6, atk: 1, def: 1, spd: 1 };
+const PARTY = [
+  ['Cinder', 'cinder.png', '#e2683c', 6, { hp: 3, atk: 2, spd: 1 }],
+  ['Riptide', 'starters/riptide.png', '#4a90d9', 9, { hp: 3, int: 1, wis: 1, mp: 1 }],
+  ['Sprig', 'starters/sprig.png', '#6bbf59', 11, { wis: 2, int: 1, spd: 1 }],
+  ['Valor', 'starters/valor.png', '#9aa3ad', 14, VALOR_GAIN],
+  ['Widow', 'Widow.png', '#7a5aa8', 15, { hp: 3, atk: 1, spd: 2 }],
+  ['Aegis', 'aegis.png', '#e8d16a', 17, { hp: 3, def: 2, wis: 1 }],
+];
+const dots = (n, on) => `<div class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i === on ? 'on' : ''}"></i>`).join('')}</div>`;
+
+const a = () => `<div class="phone a"><div class="rays"></div>
+  <div class="banner outline">LEVEL UP!</div>
+  <img class="hero" src="${H}starters/valor.png">
+  <div class="lv outline">Valor &nbsp;13 → <b>14</b></div>
+  <div class="list">${ORDER.map((s, i) => `<div class="st${VALOR_GAIN[s] ? '' : ' dim'}"><span class="k" style="background:${COL[s]}">${LAB[s]}</span><span class="v">${VALOR[s] + (VALOR_GAIN[s] ?? 0)}</span>${VALOR_GAIN[s] ? `<span class="plus" style="animation-delay:${.3 + i * .15}s">+${VALOR_GAIN[s]}</span>` : ''}</div>`).join('')}</div>
+  ${dots(6, 3)}<div class="go outline">NEXT</div></div>`;
+
+const b = () => `<div class="phone b">
+  <div class="banner outline">LEVEL UP!</div>
+  <div class="grid">${PARTY.map(([n, img, c, lv, g], k) => `<div class="card" style="--c:${c}"><div class="rays"></div><img class="sp" src="${H}${img}"><span class="badge">${lv}</span><span class="nm outline">${n}</span>
+    <span class="gains">${ORDER.filter((s) => g[s]).map((s, i) => `<span class="chip" style="animation-delay:${.2 + k * .15 + i * .1}s"><i style="background:${COL[s]}"></i>+${g[s]} ${LAB[s]}</span>`).join('')}</span></div>`).join('')}</div>
+  <div class="go outline">GO ON</div></div>`;
+
+const MAX = 240;
+const c = () => `<div class="phone c"><div class="rays"></div>
+  <div class="banner outline">LEVEL UP!</div>
+  <img class="hero" src="${H}starters/valor.png">
+  <div class="who"><div class="n outline">Valor</div><div class="l outline">13 → <b>14</b></div></div>
+  <div class="tubes">${ORDER.map((s, i) => {
+    const base = VALOR[s], gain = VALOR_GAIN[s] ?? 0, scale = s === 'hp' ? 3 : 1;
+    const h = (v) => Math.min(100, (v / scale) / (MAX / 3) * 100);
+    return `<div class="tube${gain ? '' : ' dim'}">${gain ? `<span class="plus" style="animation-delay:${.6 + i * .15}s">+${gain}</span>` : ''}
+      <div class="glass"><div class="fill" style="height:${h(base)}%; --c:${COL[s]}"></div>${gain ? `<div class="new" style="bottom:${h(base)}%; height:${Math.max(4, h(base + gain) - h(base) + 3)}%; animation-delay:${.3 + i * .15}s"></div>` : ''}</div>
+      <span class="val">${base + gain}</span><span class="lab">${LAB[s]}</span></div>`;
+  }).join('')}</div>
+  ${dots(6, 3)}<div class="go outline">NEXT</div></div>`;
+
+const OPTS = [
+  ['A · The spotlight', 'Fire Emblem\u2019s level-up. Each hero who levelled gets their own moment: big sprite on spinning rays, LEVEL UP slammed on, the new level in gold, and each raised stat\u2019s +N popping in with a chime, one after another. Tap through the party; the dots say how many are left.', a],
+  ['B · The fanfare', 'Clash Royale\u2019s chest reveal. The whole party on one screen, each card bursting on its own rays with its new level in a gold badge and its gains flying out of it one chip at a time. One tap, and only the gains are shown, no empty cells.', b],
+  ['C · The tubes', 'The spotlight, drawn in the hero sheet\u2019s own stat tubes. Each raised tube grows a glowing gold cap with its +N above it, so you watch the hero get stronger in the same picture you read on their sheet.', c],
+];
+document.getElementById('row').innerHTML = OPTS.map(([h, p, f]) => `<div class="opt"><h3>${h}</h3><p>${p}</p>${f()}</div>`).join('');
+</script>
+</body>
+</html>

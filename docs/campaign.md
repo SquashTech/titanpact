@@ -228,6 +228,12 @@ is BasePower × the stat ratio. Growing every stat together keeps the ratio, but
 3× would make a level-100 fight about three times as long. The 550 budget and `GRADE_BUDGET` = 28
 stand unchanged. The cost is that most levels pay little, so a level-up is a quieter moment.
 
+**Decided (2026-12-22, per user direction): a level-up is shown.** After a won fight, each hero who levelled
+gets a spotlight of its own (`LevelSpotlight`): a beam in its element, the new level struck, each raised stat
+chiming in, one hero a tap. A fed candy shows its gains in the pop. The rays every reward screen uses are
+kept off it. Raised the same day: a level can roll nothing, and five levels apart is about 8% in a fight,
+which reads as no gap at all. Under review.
+
 **Decided (2026-12-17, per user direction): learnsets are derived from each hero's move pool**
 (`src/run/learnset.ts`), with per-hero overrides to come from play:
 

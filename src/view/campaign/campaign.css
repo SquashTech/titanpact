@@ -4089,26 +4089,254 @@
   }
 }
 
-/* After the haul, when anyone levelled: every stat's roll, misses included. */
-.cmp-gains .level-gains-panel {
+/* After the haul, each hero who levelled: a beam in its element, the level struck, every raised stat ringing in. */
+.cmp-spot {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
+  align-items: center;
+  padding: 26px 22px 22px;
+  background: radial-gradient(120% 70% at 50% 28%, color-mix(in srgb, var(--spot) 55%, #2b2340), #1c1630 72%);
+  animation: cmp-spot-in 0.25s ease-out both;
 }
-.cmp-gains-go {
-  align-self: center;
+@keyframes cmp-spot-in {
+  from {
+    opacity: 0;
+  }
 }
-.cmp-gains .level-up-list {
-  gap: 5px;
+.cmp-spot-beam {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  width: 230px;
+  height: 62%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--spot) 45%, #fff6d0) 55%, transparent);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  opacity: 0.55;
+  filter: blur(6px);
+  animation: cmp-spot-beam 2.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes cmp-spot-beam {
+  to {
+    opacity: 0.8;
+    width: 250px;
+  }
+}
+.cmp-spot-sparks {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: 240px;
+  height: 46%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.cmp-spot-sparks i {
+  position: absolute;
+  left: var(--x);
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--spot) 35%, #fff8d8);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--spot) 60%, #fff);
+  opacity: 0;
+  animation: cmp-spot-spark var(--s) ease-out var(--d) infinite;
+}
+@keyframes cmp-spot-spark {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-190px) rotate(180deg) scale(0.3);
+    opacity: 0;
+  }
+}
+.cmp-spot-title {
+  position: relative;
   margin: 0;
+  font-size: 44px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(180deg, #ffe680 0%, #ffbe3a 45%, #ff8a1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(2px 0 0 #2b2340) drop-shadow(-2px 0 0 #2b2340) drop-shadow(0 2px 0 #2b2340) drop-shadow(0 -2px 0 #2b2340) drop-shadow(0 4px 0 #2b2340);
+  opacity: 0;
+  transform: scale(2.2) rotate(-4deg);
 }
-.cmp-gains .level-up-xp {
-  display: none;
+.cmp-spot-title.is-in {
+  opacity: 1;
+  transform: rotate(-4deg);
+  transition: transform 0.32s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.12s;
 }
-.cmp-gains .level-up-body {
-  gap: 3px;
+.cmp-spot-hero {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin-top: 6px;
+  transform: translateY(-260px);
+  opacity: 0;
 }
-.cmp-gains .level-up-cell {
-  padding-block: 1px;
+.cmp-spot-hero.is-in {
+  transform: none;
+  opacity: 1;
+  transition: transform 0.38s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.1s;
+}
+.cmp-spot-hero img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+}
+.cmp-spot-pool {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 150px;
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--spot) 55%, #fff4c0), transparent);
+}
+.cmp-spot-who {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 2px;
+  color: #fffaf0;
+  font-weight: 900;
+  text-shadow: 0 2px 0 #2b2340;
+}
+.cmp-spot-name {
+  font-size: 24px;
+}
+.cmp-spot-lv {
+  font-size: 17px;
+}
+.cmp-spot-arrow {
+  opacity: 0.7;
+}
+.cmp-spot-lv b {
+  display: inline-block;
+  font-size: 32px;
+  color: #ffd24a;
+}
+.cmp-spot-lv b.is-in {
+  animation: cmp-spot-num 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+@keyframes cmp-spot-num {
+  from {
+    transform: scale(2.4);
+  }
+}
+.cmp-spot-list {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  margin-top: 12px;
+  padding: 6px 14px;
+  border: 3px solid #2b2340;
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 0 5px 0 #2b2340;
+}
+.cmp-spot-stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 33px;
+  color: #2b2340;
+  font-weight: 900;
+}
+.cmp-spot-stat + .cmp-spot-stat {
+  border-top: 2px dashed rgba(43, 35, 64, 0.1);
+}
+.cmp-spot-stat.is-flat {
+  opacity: 0.4;
+}
+.cmp-spot-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  color: var(--stat-color);
+  font-size: 13px;
+}
+.cmp-spot-val {
+  flex: 1;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-spot-stat.is-lit .cmp-spot-val {
+  animation: cmp-spot-num 0.35s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.cmp-spot-plus {
+  min-width: 46px;
+  padding: 1px 8px;
+  border: 2.5px solid #2b2340;
+  border-radius: 10px;
+  background: #ffd24a;
+  text-align: center;
+  font-size: 15px;
+  box-shadow: 0 0 12px rgba(255, 201, 60, 0.85);
+  animation: cmp-spot-plus 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+@keyframes cmp-spot-plus {
+  from {
+    transform: scale(0) rotate(-20deg);
+  }
+}
+.cmp-spot-dots {
+  position: relative;
+  display: flex;
+  gap: 7px;
+  margin-top: auto;
+  margin-bottom: 12px;
+}
+.cmp-spot-dots i {
+  width: 10px;
+  height: 10px;
+  border: 2.5px solid #fffaf0;
+  border-radius: 50%;
+}
+.cmp-spot-dots i.is-on,
+.cmp-spot-dots i.is-past {
+  background: #ffd24a;
+  border-color: #ffd24a;
+}
+.cmp-spot-dots i.is-past {
+  opacity: 0.5;
+}
+.cmp-spot-go {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+}
+.cmp-spot-list + .cmp-spot-go {
+  margin-top: auto;
+}
+.cmp-spot-go:not(.is-ready) {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-spot-beam,
+  .cmp-spot-sparks i {
+    animation: none;
+  }
 }

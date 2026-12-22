@@ -14,8 +14,7 @@ import { TypeBadge } from '../shared/TypeBadge';
 import { entryHp } from '../shared/WoundBar';
 import { xpBarSegments, xpBarTickTimes, xpBarTotalMs } from '../shared/xpBar';
 import { campaignIcon, essenceIcon } from './campaignIcons';
-import { LevelUpList } from '../run/LevelUpList';
-import { formIdFor } from '../../run/progression';
+import { LevelSpotlight } from './LevelSpotlight';
 import { equipment } from '../../data/equipment';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 
@@ -324,31 +323,13 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, item
         onClick={(e) => {
           e.stopPropagation();
           if (levelled.length > 0 && !gains) {
-            playSfx('levelUp');
             setGains(true);
           } else onContinue();
         }}
       >
         {continueLabel}
       </PlateButton>
-      {gains && (
-        <div className="detail-overlay cmp-gains" onClick={(e) => e.stopPropagation()}>
-          <div className="detail-panel level-gains-panel">
-            <h3 className="level-gains-title">Level up!</h3>
-            <LevelUpList
-              report={levelled.map((e) => ({ rosterId: e.line.rosterId, heroId: e.line.heroId, fromLevel: e.line.fromLevel, toLevel: e.line.toLevel, fromXp: e.before.xp, toXp: e.after.xp, gained: e.line.gained }))}
-              gains
-              formFor={(rosterId) => {
-                const entry = state.roster.find((r) => r.rosterId === rosterId);
-                return entry ? formIdFor(entry) : null;
-              }}
-            />
-            <PlateButton className="cmp-coach-go cmp-gains-go" onClick={onContinue}>
-              {continueLabel}
-            </PlateButton>
-          </div>
-        </div>
-      )}
+      {gains && <LevelSpotlight lines={levelled.map((e) => ({ entry: e.after, fromLevel: e.line.fromLevel, toLevel: e.line.toLevel, gained: e.line.gained }))} doneLabel={continueLabel} onDone={onContinue} />}
     </div>
   );
 }
