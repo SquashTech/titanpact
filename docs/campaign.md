@@ -343,6 +343,32 @@ as it stands.
 **Not built:** the **Event** stop (the roguelike's event engine runs on `RunState` and needs porting).
 A walk saved before forks resumes on its old line, the wanderer where it stood.
 
+### 7b. Rank III, the postgame (DECIDED and BUILT, 2026-12-22, per user direction)
+
+Every chapter has three ranks, shown as bronze, silver and gold seals on the expedition book. **Rank III is the
+postgame**, the "second volume" §13 proposed: a chapter's Rank III opens once its Rank II is cleared **and** the
+book's first ending has played (`POSTGAME_RANK`, `rankOpen`). The book ends around 63; Rank III fills the climb
+from there to 100, which held only the level 100 Library before.
+
+- **Levels by place** (`DUNGEON_SLOTS`), chapters 2–10: recommended 66, 70, 73, 77, 80, 84, 87, 91, 94. Fights run
+  one under to two over, the boss one over, as Ranks I and II do. Late Doodles (act 5), the Rival beside the Guardian.
+- **The Library has three ranks too.** Rank I at 63 is the first ending, a new Rank II at 82 sits mid-postgame, and
+  **Rank III at 100 is the true ending** (`TRUE_ENDING_RANK` = 3). The true ending stays at level 100; only its
+  rank moved. Quill stays gone through the Library's Rank II.
+- **Pay:** coins 80 rising to 100 a fight across the chapters (×4 on the boss), essence 16 rising to 20 a foe (×4
+  on the boss); the Library's Rank II pays 90 / 18, its Rank III keeps the old 100 / 20. A loss costs 20% of the
+  bank, against 10% at Rank I and 15% at Rank II. Each first clear pays its Paint Drops and Bookmark as any rank's does.
+
+**Every figure is a first pass, flagged for the designer:**
+- **The Guardian's Rank III kit** is its own full kit, the same as Rank II (§16 left "Ranks III and up get their own
+  kits as they are built"). Rank III differs from II only in level until it has one. §7's proposed table puts one
+  Elite affix on Rank III; not built.
+- **First-clear rewards grow by half:** nine more Rank III clears and the Library's Rank II pay about 150 Paint Drops
+  and 10 Bookmarks more over a campaign.
+- **The Rival is Quill's part**, and Rank III is played while Quill is gone (§13). That was already true of a Rank II
+  replayed after the credits; Rank III makes it the usual case.
+- **A shut Rank III seal says nothing.** It is grey with its level; what opens it is never shown on the book.
+
 ## 8. Home base and expeditions
 
 **Decided (2026-12-16):** **a home base** where the player sets the party, movesets and
@@ -907,7 +933,7 @@ Four near 60, the Battle Tower after). Its shape is open.
 - **Ink stays his.** An all-Ink hallway would hit every hero at double with no answer, so the halls hold the
   old chapters' Doodles re-inked, or the eight Guardians as shelved books in the Elite Four's shape.
 - ~~**One rank.**~~ Two since 2026-12-20, per user direction: the second, at level 100, is the true ending ("The Inkmaster's Library" below).
-- **The postgame is a second volume**: a Rank III in each dungeon, Quill's rematches, the Library replayable.
+- **The postgame is a second volume**: a Rank III in each dungeon (decided and built 2026-12-22, §7b), Quill's rematches, the Library replayable.
 - ~~**Open: Quill's ending.**~~ Decided below.
 
 **Decided (2026-12-20, per user direction): Quill's rule is the page and the margin.** Wherever the
@@ -1684,9 +1710,9 @@ he was made of the book.
 
 **Built (same day), every figure a first pass:**
 
-- **Gone** (`quillGone`): from the Library's first clear to its Rank II's, Quill never visits camp. His
+- **Gone** (`quillGone`): from the Library's first clear to its true ending's, Quill never visits camp. His
   interludes are behind the player by then, so nothing else needs him.
-- **The level 100 Library** is the Library's Rank II (`TRUE_ENDING_RANK`), open as soon as the credits roll:
+- **The level 100 Library** is the Library's Rank III since 2026-12-22 (§7b; it was Rank II, open as soon as the credits roll), `TRUE_ENDING_RANK`:
   every fight and the Inkmaster at 100, coins 100 / 400, essence 20 / 80. The same gauntlet, and the book
   writes Quill back onto the bench behind the Hands.
 - **The true ending** (`BookEnding` with `truly`) plays on its first clear. The Hands sink and the pen drops,

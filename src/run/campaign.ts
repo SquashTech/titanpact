@@ -480,9 +480,13 @@ export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
   return before === null || (state.cleared[before] ?? 0) >= 1;
 }
 
-/** A rank opens once the dungeon is open and the rank below it is cleared. */
+/** The rank that is the postgame: a chapter's opens only once the book's first ending is reached. */
+export const POSTGAME_RANK = 3;
+
+/** A rank opens once the dungeon is open and the rank below it is cleared; a chapter's postgame rank waits on the first ending too. */
 export function rankOpen(state: CampaignState, dungeon: Dungeon, rank: number): boolean {
-  return dungeonOpen(state, dungeon.id) && rank <= (state.cleared[dungeon.id] ?? 0) + 1;
+  const postgame = rank >= POSTGAME_RANK && !dungeon.finale && !state.clears[`${FINALE_DUNGEON_ID}:1`];
+  return dungeonOpen(state, dungeon.id) && rank <= (state.cleared[dungeon.id] ?? 0) + 1 && !postgame;
 }
 
 export function partyEntries(state: CampaignState): RosterEntry[] {
@@ -748,14 +752,14 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
 }
 
 /** The rank of the Library whose first clear is the true ending. */
-export const TRUE_ENDING_RANK = 2;
+export const TRUE_ENDING_RANK = 3;
 
 /** The book's own id: the chapter that is always last. */
 export const FINALE_DUNGEON_ID = DUNGEON_ORDER.find((id) => dungeons[id].finale)!;
 
 /** Between the ending and the true ending Quill is gone: freed from the book, so nothing of him is left (docs/campaign.md §13). */
 export function quillGone(state: CampaignState): boolean {
-  return !!state.clears[`${FINALE_DUNGEON_ID}:1`] && !state.clears[`${FINALE_DUNGEON_ID}:${TRUE_ENDING_RANK}`];
+  return !!state.clears[`${FINALE_DUNGEON_ID}:1`] && !state.clears[`${FINALE_DUNGEON_ID}:${TRUE_ENDING_RANK}`] && !state.roster.some((e) => e.heroId === QUILL_HERO_ID);
 }
 
 /** The true ending: the player writes Quill into the margin, and he joins as a hero at the cap, into the party if a seat is free. */

@@ -436,13 +436,13 @@ test('campaign: Rank II opens once Rank I is cleared', () => {
 });
 
 test('campaign: every floor of every rank fields a fight, the boss the Guardian and, where the rank says, the Rival', () => {
-  const allCleared = Object.fromEntries(DUNGEON_ORDER.map((id) => [id, 1]));
+  const allCleared = Object.fromEntries(DUNGEON_ORDER.map((id) => [id, 2]));
   const placing = createCampaign(content, 'cinderKnight', 2);
   for (const id of DUNGEON_ORDER) {
     const dungeon = campaignDungeon(placing, id);
     const location = locations[dungeon.locationId];
     for (const { rank, rival } of dungeon.ranks) {
-      let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared, interludes: INTERLUDES.map((x) => x.id) }, content, dungeon, rank);
+      let state = startExpedition({ ...withSecond(createCampaign(content, 'cinderKnight', 2)), cleared: allCleared, clears: { 'inkmastersLibrary:1': 1 }, interludes: INTERLUDES.map((x) => x.id) }, content, dungeon, rank);
       assert.ok(state.expedition, `${id} rank ${rank} opens`);
       dungeon.floors.forEach((floor, i) => {
         state = { ...state, expedition: { ...state.expedition!, floor: i } };
@@ -664,7 +664,7 @@ test('campaign: between the endings Quill is gone, and the level 100 Library wri
   const campaign = { heroes: rosterHeroes, moves, progression: campaignProgression };
   const placing = createCampaign(campaign, 'sprig', 5);
   const dungeon = campaignDungeon(placing, 'inkmastersLibrary');
-  assert.deepStrictEqual(dungeon.ranks.map((r) => [r.rank, r.bossLevel]), [[1, 65], [TRUE_ENDING_RANK, 100]]);
+  assert.deepStrictEqual(dungeon.ranks.map((r) => [r.rank, r.bossLevel]), [[1, 65], [2, 83], [TRUE_ENDING_RANK, 100]]);
   const allCleared = Object.fromEntries(placing.order.filter((id) => id !== dungeon.id).map((id) => [id, 2]));
   const ready = { ...withSecond(placing), cleared: allCleared, interludes: INTERLUDES.map((x) => x.id) };
   const walk = (state: CampaignState, rank: number) => {
@@ -676,14 +676,17 @@ test('campaign: between the endings Quill is gone, and the level 100 Library wri
 
   const ended = walk(ready, 1).won;
   assert.ok(quillGone(ended));
-  assert.ok(rankOpen(ended, dungeon, TRUE_ENDING_RANK), 'the level 100 Library opens on the first ending');
+  assert.ok(rankOpen(ended, dungeon, 2) && !rankOpen(ended, dungeon, TRUE_ENDING_RANK), 'the Library climbs a rank at a time after the first ending');
   let camp = ended;
   for (let i = 0; i < 12; i++) {
     camp = welcomeHome({ ...camp, camp: { ...camp.camp, homecoming: true } });
     assert.notStrictEqual(camp.camp.visitor, 'quill', 'he never visits camp');
   }
 
-  const { fight, won: freed } = walk(ended, TRUE_ENDING_RANK);
+  const between = walk(ended, 2).won;
+  assert.ok(quillGone(between), 'still gone at Rank II');
+  assert.ok(rankOpen(between, dungeon, TRUE_ENDING_RANK), 'the level 100 Library opens on Rank II');
+  const { fight, won: freed } = walk(between, TRUE_ENDING_RANK);
   assert.ok(fight.ai.run.roster.some((e) => e.rosterId === APPRENTICE_ROSTER_ID), 'the book writes him back in');
   assert.ok(!quillGone(freed));
   const quill = freed.roster.find((e) => e.heroId === QUILL_HERO_ID)!;
@@ -748,4 +751,15 @@ test('campaign: a save holding a starter on the board before the last challenge 
   const freed = { ...early, interludes: INTERLUDES.map((i) => i.id) };
   const kept = decodeCampaign(encodeCampaign(freed), index, new Set(Object.keys(dungeons)));
   assert.ok(kept.ok && kept.state.met.cinderKnight === 14);
+});
+
+test("campaign: a chapter's Rank III is the postgame, shut until the book's first ending", () => {
+  const placing = createCampaign(content, 'sprig', 5);
+  const first = campaignDungeon(placing, placing.order[0]);
+  assert.ok(first.ranks.length >= 3, 'every chapter has three ranks');
+  const state = { ...placing, cleared: { [first.id]: 2 } };
+  assert.ok(!rankOpen(state, first, 3), 'not before the ending');
+  assert.ok(rankOpen({ ...state, clears: { 'inkmastersLibrary:1': 1 } }, first, 3), 'open after it');
+  assert.ok(!rankOpen({ ...placing, cleared: { [first.id]: 1 }, clears: { 'inkmastersLibrary:1': 1 } }, first, 3), 'and still after its Rank II');
+  for (const id of placing.order) for (const rank of campaignDungeon(placing, id).ranks) assert.ok(rank.bossLevel <= 100 && Math.max(...rank.fightLevels) <= 100, `${id} ${rank.rank} past the cap`);
 });
