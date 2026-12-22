@@ -72,11 +72,14 @@ export function practiceGuide(fight: FloorEncounter, heroes: Record<string, Hero
   if (guideId) round1.push({ actor: guideId, moveId: GUIDE_SPREAD_ID });
   const name = heroes[recruit.heroId].name;
   const speaker = guideId ?? recruit.rosterId;
+  const spread = moves[GUIDE_SPREAD_ID].name;
   return {
     // No crit or high roll: a lucky first hit would drop a Doodle before the spread the guide promised.
     script: { seed, enemyScript: [], fixedRolls: true, guide: [round1] },
     cues: [
-      { round: 1, point: true, anatomy: GUIDE_SPREAD_ID, actor: guideId ?? undefined, lines: [{ by: speaker, text: `Let's see what you can do, ${name}. Hit that one, and I'll get both of them.` }] },
+      { round: 1, point: true, anatomy: GUIDE_SPREAD_ID, actor: guideId ?? undefined, lines: [{ by: speaker, text: hit ? `${hit.name} on that one, ${name}.` : `Hit that one, ${name}.` }],
+        holdLine: { by: speaker, text: `My turn. Press and hold ${spread} to see what it does.` },
+        heldLine: { by: speaker, text: `Hold any move or hero to read it like that. Now tap ${spread}, and I'll hit them both.` } },
       { round: 2, lines: [{ by: speaker, text: 'Your call now. Try what they can do.' }] },
     ],
   };

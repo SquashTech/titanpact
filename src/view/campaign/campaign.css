@@ -1212,6 +1212,9 @@
   height: 20px;
   image-rendering: pixelated;
 }
+.cmp-hero-row.is-closed {
+  opacity: 0.5;
+}
 .cmp-hire:disabled {
   background: #e4e0d4;
   opacity: 0.6;

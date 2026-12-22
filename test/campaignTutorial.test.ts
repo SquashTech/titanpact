@@ -124,7 +124,9 @@ test('campaignTutorial: the practice fight leads the hire and the guide, holds t
       const fight = practiceEncounter(state, content);
       assert.deepStrictEqual(fight.player.squad.activeIds, [state.party[1], APPRENTICE_ROSTER_ID]);
       const { script, cues } = practiceGuide(fight, allCombatants, moves, 1);
-      assert.strictEqual(cues.find((c) => c.round === 1)?.anatomy, GUIDE_SPREAD_ID);
+      const cue = cues.find((c) => c.round === 1)!;
+      assert.strictEqual(cue.anatomy, GUIDE_SPREAD_ID);
+      assert.ok(/hold/i.test(cue.holdLine!.text), 'the hold is asked for in words');
       const { rounds } = playGuided(fight, script);
       const splashed = rounds[0].filter((e) => e.type === 'DamageDealt' && e.moveId === GUIDE_SPREAD_ID).map((e) => (e as { targetCombatantId: string }).targetCombatantId);
       assert.strictEqual(new Set(splashed).size, 2, `${starterId}+${recruitId}: Ink Splash reaches both`);

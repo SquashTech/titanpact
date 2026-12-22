@@ -91,7 +91,7 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, item
   const homes: Home[] = [];
   // A floor's coins go in the carried pouch; only a clear, or a fight outside an expedition, banks them.
   const carried = !cleared && state.expedition !== null;
-  loot.push({
+  if (coins > 0) loot.push({
     key: 'coins',
     color: '#f5b93a',
     art: <img className="cmp-haul-loot-art" src={campaignIcon('coins')} alt="" draggable={false} />,

@@ -14,6 +14,8 @@ export interface CoachStep {
   line?: string;
   /** The glove only points: the rest of the screen stays live, for a choice the player may decline. */
   free?: boolean;
+  /** No glove: the line says it, and which one is the player's pick. */
+  quiet?: boolean;
 }
 
 /** The campaign's guided opening (docs/campaign-tutorial.md): a glove on the one tap, and the rest of the screen held still. */
@@ -34,8 +36,8 @@ export function Coach({ step, guideHeroId }: { step: CoachStep; guideHeroId: str
   }, [step.point, allow, step.free]);
   return (
     <>
-      {step.line && guideHeroId && <CoachLine heroId={guideHeroId} line={step.line} near={step.point} />}
-      <GuideHand selector={step.point} raised />
+      {step.line && guideHeroId && <CoachLine heroId={guideHeroId} line={step.line} near={step.quiet ? undefined : step.point} />}
+      {!step.quiet && <GuideHand selector={step.point} raised />}
     </>
   );
 }

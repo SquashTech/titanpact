@@ -20,7 +20,7 @@ const CANDY = 'candy';
 const SUPPLY_PRICES: Record<string, number> = { [BOX]: BOX_PRICE, [CANDY]: CANDY_PRICE };
 
 /** The recruits, for Bookmarks; then what coins buy: an Essence Box and supplies on the counter, a rotating shelf of items behind them. */
-export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onChange: (next: CampaignState) => void; onHire: (heroId: string) => void }) {
+export function ShopTab({ state, onChange, onHire, closedTo }: { state: CampaignState; onChange: (next: CampaignState) => void; onHire: (heroId: string) => void; /** The first hire's one rule: not the starter's own element. */ closedTo?: string }) {
   const met = Object.entries(state.met).sort(([, a], [, b]) => b - a);
   const [chosen, setChosen] = useState<string | null>(null);
   const [opened, setOpened] = useState<Record<string, number> | null>(null);
@@ -64,7 +64,7 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
               const hero = rosterHeroes[heroId];
               const hire = hirePrice(state, heroId);
               return (
-                <div key={heroId} className="cmp-hero-row is-static">
+                <div key={heroId} className={`cmp-hero-row is-static${hero.types[0] === closedTo ? ' is-closed' : ''}`}>
                   <HeroPortrait heroId={heroId} className="cmp-row-portrait" />
                   <span className="cmp-row-body">
                     <span className="cmp-name">{hero.name}</span>
@@ -75,7 +75,7 @@ export function ShopTab({ state, onChange, onHire }: { state: CampaignState; onC
                       <span className="cmp-level">Lv {level}</span>
                     </span>
                   </span>
-                  <button className="cmp-hire" data-type={hero.types[0]} disabled={state.bookmarks < hire} onClick={() => onHire(heroId)}>
+                  <button className="cmp-hire" data-type={hero.types[0]} disabled={state.bookmarks < hire || hero.types[0] === closedTo} onClick={() => onHire(heroId)}>
                     <img src={campaignIcon('bookmark')} alt="Bookmarks" draggable={false} />
                     {hire}
                   </button>

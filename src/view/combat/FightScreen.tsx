@@ -779,6 +779,8 @@ export function FightScreen({
   /** The move dossier, opened by holding a move row. Carries the holder: every number on the card is relative to the commanding hero. */
   const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; } | null>(null);
   const [anatomySeenRound, setAnatomySeenRound] = useState(0);
+  /** Quick taps on the move a lesson asks to be held: each one is answered, and the third opens the card anyway. */
+  const [shortTaps, setShortTaps] = useState(0);
   const popupSeq = useRef(0);
   const beatQueue = useRef<Beat[]>([]);
   /** The beat last revealed, for the auto pace (startAutoPlay) — `beat` is a render behind inside a timer. */
@@ -961,6 +963,13 @@ export function FightScreen({
   const storyCue = storyCues ? cueFor(storyCues, combat.round) : null;
   /** A guided move to hold before it is tapped, until its card has been opened and closed this round. */
   const anatomyId = storyCue?.anatomy && guide?.kind === 'move' && guide.moveId === storyCue.anatomy && anatomySeenRound !== combat.round ? storyCue.anatomy : null;
+
+  const cueLines =
+    anatomyId && storyCue?.holdLine
+      ? [storyCue.holdLine]
+      : storyCue?.heldLine && guide?.kind === 'move' && guide.moveId === storyCue.anatomy
+        ? [storyCue.heldLine]
+        : storyCue?.lines;
 
   /** Drives the target panel and the Back button (exit targeting rather than step to the previous hero). */
   const showingTargetPanel = selecting !== null && selecting.combatantId === actingId;
@@ -1204,7 +1213,11 @@ export function FightScreen({
   // even with one legal target, the cheap "are you sure" (2026-10-05, per user direction).
   function handleMoveClick(combatantId: string, move: MoveDefinition) {
     if (guide && (guide.kind !== 'move' || guide.moveId !== move.id)) return;
-    if (anatomyId === move.id) return;
+    if (anatomyId === move.id) {
+      if (shortTaps >= 2) setMovePopup({ combatantId, move });
+      setShortTaps(shortTaps + 1);
+      return;
+    }
     setSelecting({ combatantId, move });
   }
 
@@ -1869,10 +1882,10 @@ export function FightScreen({
         <EnemyPips combat={combat} side={AI_SIDE} />
 
         {/* A lesson's hero calls the round's plan, over its own side of the field. */}
-        {cueShown && canAct && storyCue?.lines && (
+        {cueShown && canAct && cueLines && (
           <HeroCallout
-            key={combat.round}
-            lines={storyCue.lines}
+            key={`${combat.round}:${cueLines[0].text}`}
+            lines={cueLines}
             sideOf={(rosterId) => {
               const slot = combat.active[PLAYER_SIDE].indexOf(combatantIdFor(PLAYER_SIDE, rosterId));
               return slot < 0 ? null : slot === 0 ? 'left' : 'right';
@@ -2549,7 +2562,7 @@ export function FightScreen({
         const singles = kit.filter((m) => m.kind === 'damage' && m.target === 'singleEnemy');
         const single = singles.find((m) => m.type === movePopup.move.type) ?? singles[0] ?? movePopup.move;
         const typed = playerActiveAlive.flatMap((id) => kitOf(id).map((m) => moves[m]).filter(Boolean)).find((m) => m.kind === 'damage' && m.target === 'singleEnemy' && m.type !== 'Basic' && m.type !== 'Ink') ?? single;
-        return <MoveAnatomy held={movePopup.move} single={single} typed={typed} speakerHeroId={caster.heroId} line="Hold anything to see it up close. Read the line under the power." />;
+        return <MoveAnatomy held={movePopup.move} single={single} typed={typed} speakerHeroId={caster.heroId} line={`One long line under the power: ${movePopup.move.name} hits both foes at once.`} />;
       })()}
 
       {logOpen && (
@@ -2637,6 +2650,7 @@ export function FightScreen({
       {cueShown && storyCue?.point && guide && !movePopup && (
         <GuideHand
           hold={anatomyId !== null}
+          missed={shortTaps}
           selector={
             guide.kind === 'rest'
               ? '.rest-move, .bottom-action-rest'

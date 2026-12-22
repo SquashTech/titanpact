@@ -40,7 +40,7 @@ const AIM_Y = 0.42;
  * spreading from its fingertip on each press, found by `selector` and re-found as the console
  * changes under it. Above everything, catching nothing.
  */
-export function GuideHand({ selector, raised = false, hold = false }: { /** Several: the first that finds something. */ selector: string | readonly string[]; /** Over the full-screen scenes too. */ raised?: boolean; /** A long press, not a tap. */ hold?: boolean }) {
+export function GuideHand({ selector, raised = false, hold = false, missed = 0 }: { /** Several: the first that finds something. */ selector: string | readonly string[]; /** Over the full-screen scenes too. */ raised?: boolean; /** A long press, not a tap. */ hold?: boolean; /** Quick taps given where a hold was asked. */ missed?: number }) {
   const key = typeof selector === 'string' ? selector : selector.join('|');
   const [at, setAt] = useState<{ x: number; y: number; above: boolean } | null>(null);
   useEffect(() => {
@@ -69,6 +69,11 @@ export function GuideHand({ selector, raised = false, hold = false }: { /** Seve
           ))}
         </svg>
       </div>
+      {hold && (
+        <span key={missed} className={`guide-hand-hold${missed > 0 ? ' is-missed' : ''}`} style={{ left: at.x, top: at.y - 24 }}>
+          {missed > 0 ? 'Keep holding' : 'Hold'}
+        </span>
+      )}
     </>,
     overlayHost()
   );

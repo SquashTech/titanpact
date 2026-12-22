@@ -327,6 +327,29 @@
   0%, 100% { transform: translate(6px, 12px); }
   15%, 75% { transform: translate(0, 1px) scale(0.94); }
 }
+/* The one word that tells a hold from a tap, over the finger. */
+.guide-hand-hold {
+  position: absolute;
+  z-index: 55;
+  padding: 5px 12px 6px;
+  border: 3px solid #233041;
+  border-radius: 999px;
+  background: #ffb347;
+  color: #233041;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+.guide-hand-hold.is-missed {
+  animation: guide-hand-missed 0.35s ease-out;
+}
+@keyframes guide-hand-missed {
+  25% { transform: translate(calc(-50% - 7px), -100%); }
+  60% { transform: translate(calc(-50% + 6px), -100%); }
+}
 .guide-hand-ring.is-hold {
   width: 34px;
   height: 34px;

@@ -84,6 +84,7 @@ import { useArmedTap } from '../shared/useArmedTap';
 import { BountyPick } from './BountyPick';
 import { ElementChart } from './ElementChart';
 import { SetOutPage } from './SetOutPage';
+import { JoinScene } from './JoinScene';
 import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
@@ -119,6 +120,7 @@ type View =
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
   | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number; bookmarks: number }
+  | { kind: 'practiceIntro'; heroId: string; again: boolean }
   | { kind: 'practiceFight'; fight: FloorEncounter }
   | { kind: 'practiceWon'; report: HeroGrowth[] }
   | { kind: 'challenge'; interlude: Interlude; again: boolean }
@@ -133,6 +135,11 @@ type View =
 
 const GO = '.cmp-coach-go .plate-cta';
 const ELEMENTS_LESSON = 'elements';
+
+/** The practice's lead-in: the first hire, on the first chapter's ground. */
+function practiceIntro(state: CampaignState, again = false): View {
+  return { kind: 'practiceIntro', heroId: partyEntries(state)[1].heroId, again };
+}
 
 /** The guided opening, until the first dungeon's Rank I falls: the one tap each screen asks for (docs/campaign-tutorial.md). */
 function coachStep(state: CampaignState, view: View): CoachStep | null {
@@ -153,7 +160,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
         const own = rosterHeroes[state.roster[0].heroId].types[0];
         const other = `.cmp-hire:not(:disabled):not([data-type="${own}"])`;
         return view.tab === 'shop'
-          ? { point: other, line: `Anyone here will join you for a Bookmark. Take one who isn't ${own}: two elements have an answer for more foes.` }
+          ? { point: other, quiet: true, line: `Anyone here will join you for a Bookmark. Take one who isn't ${own}: two elements have an answer for more foes.` }
           : { point: '.cmp-tab[data-tab="shop"]' };
       }
       if (practiceDue(state)) return view.tab === 'base' ? { point: '.cmp-venture', line: "Before we go anywhere, let's see what your new hero can do." } : { point: '.cmp-tab[data-tab="base"]' };
@@ -205,7 +212,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
 
-  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : location && hasMusic(location.id) ? location.id : 'titleScreen';
+  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' || view.kind === 'practiceFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : location && hasMusic(location.id) ? location.id : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
   const coach = state ? coachStep(state, view) : null;
@@ -289,6 +296,9 @@ function Campaign({ onExit }: { onExit: () => void }) {
     return coached(<CampaignHaul state={state} report={view.report} coins={view.coins} bookmarks={view.bookmarks} cleared={false} essence={{}} met={null} continueLabel="To the recruits" onContinue={() => setView({ kind: 'home', tab: 'shop' })} />);
   }
 
+  if (view.kind === 'practiceIntro') {
+    return <JoinScene heroId={view.heroId} dungeon={campaignDungeon(state, state.order[0])} again={view.again} onFight={() => setView({ kind: 'practiceFight', fight: practiceEncounter(state, content) })} />;
+  }
   if (view.kind === 'practiceFight') {
     const fight = view.fight;
     const guide = practiceGuide(fight, allCombatants, moves, state.seed + 19);
@@ -305,7 +315,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           story={guide.script}
           storyCues={guide.cues}
           onResolved={(outcome) => {
-            if (outcome !== 'win') return setView({ kind: 'practiceFight', fight: practiceEncounter(state, content) });
+            if (outcome !== 'win') return setView(practiceIntro(state, true));
             const won = winPractice(state, content, fight);
             setState(won.state);
             setView({ kind: 'practiceWon', report: won.report });
@@ -438,11 +448,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
         <h2 className="cmp-title">{hero.name} joins you</h2>
         {!view.seated && <p className="cmp-line">The party is full, so {hero.name} waits with the collection.</p>}
         <div className="cmp-actions">
-          {practiceDue(state) ? (
-            <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'practiceFight', fight: practiceEncounter(state, content) })}>Try them out</PlateButton>
-          ) : (
-            <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
-          )}
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'home', tab: 'party' })}>To the party</PlateButton>
         </div>
       </div>
     );
@@ -564,18 +570,19 @@ function Campaign({ onExit }: { onExit: () => void }) {
         {tab === 'essence' && <EssenceTab key={view.kind === 'home' ? view.focus : undefined} state={state} focus={view.kind === 'home' ? view.focus : undefined} onChange={setState} />}
         {tab === 'shop' && (
           <ShopTab
+            closedTo={isGuided(state) && state.hires === 0 ? rosterHeroes[state.roster[0].heroId].types[0] : undefined}
             state={state}
             onChange={setState}
             onHire={(heroId) => {
               const next = hire(state, content, heroId);
               if (next === state) return;
               setState(next);
-              setView({ kind: 'hired', heroId, seated: next.party.includes(heroId) });
+              setView(practiceDue(next) ? practiceIntro(next) : { kind: 'hired', heroId, seated: next.party.includes(heroId) });
             }}
           />
         )}
         {tab === 'sketchbook' && <SketchbookTab state={state} onChange={setState} />}
-        {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onVenture={() => setView(practiceDue(state) ? { kind: 'practiceFight', fight: practiceEncounter(state, content) } : { kind: 'chapters' })} />}
+        {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onVenture={() => setView(practiceDue(state) ? practiceIntro(state) : { kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
         {TABS.map((t) => ({ ...t, locked: (t.id === 'shop' && !shopOpen(state) && Object.keys(state.met).length === 0) || (t.id === 'sketchbook' && !sketchbookOpen(state)) })).map((t) => (

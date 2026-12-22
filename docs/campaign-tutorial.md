@@ -21,8 +21,9 @@ player has done each thing once.
 - **Every tap but the pointed one is swallowed** while the pointed control is on screen. A step
   whose control isn't drawn holds nothing, so the player is never stranded.
 - **Real choices stay the player's.** The starter pick has no glove until a starter is chosen; the
-  glove then sits on Begin, and the cards stay open. On the Recruit Board the glove sits on the
-  first hire, and any hire is allowed.
+  glove then sits on Begin, and the cards stay open. On the Recruit Board there is **no glove**
+  (2026-12-22, per user direction): Quill's line gives the one rule, the recruit of the starter's own
+  element is greyed out, and the pick is the player's.
 - **The opening fight guides round 1 only**: the starter's best hit on the first Doodle by
   matchup, Quill's on the second, the glove on the move and then its target, Quill calling the
   plan over the field. From round 2 the fight is the player's (in practice the guided round wins it).
@@ -30,7 +31,7 @@ player has done each thing once.
   fight after the first hire, and the first dungeon's floor 0. Sending Quill out only to swap him
   straight back taught switching as a chore; each fight now teaches one thing when it matters.
 - **The practice fight teaches spread moves and holding to inspect** (2026-12-20, per user direction).
-  The Hired screen's button is *Try them out*: the new hire and Quill lead against the first chapter's
+  The new hire and Quill lead against the first chapter's
   two Doodles, the starter on the bench. Quill's kit gains **Ink Splash** (Basic, physical, both foes,
   30 power, 30 Mana; `GUIDE_SPREAD_ID`). In round 1 the glove puts the hire's best hit on the first
   Doodle, then HOLDS Ink Splash with a filling ring. The held card opens with its parts named over the
@@ -40,6 +41,16 @@ player has done each thing once.
   up close. Read the line under the power."* Once the card is closed the glove taps Ink Splash and it
   hits both. From round 2 the fight is the player's. It pays XP only, is owed once (`practiceDue`, the
   `practice` lesson), is played again on a loss, and after a reload the Camp's Venture forth leads to it.
+- **The hire and the practice fight are one scene** (2026-12-22, per user direction: the fight started
+  abruptly, with no change of music, and never said how to hold). `JoinScene` replaces the Hired screen for
+  the first hire: the hero joins Quill on the first chapter's battle painting, its two Doodles drop in, Quill
+  says why there is a fight, then Fight. A loss, or the camp's Play after a reload, comes back to it. The
+  practice fight plays the battle theme.
+- **The hold is asked for in words** (same day). Quill's turn has lines of its own (`StoryCue.holdLine`,
+  `heldLine`): *"Press and hold Ink Splash to see what it does"*, then, its card closed, that any move or hero
+  can be held, and to tap it. The glove carries the word **Hold**; a quick tap is answered *Keep holding*, and
+  the third opens the card anyway. On the card Quill reads the one line the lesson is about: one long line
+  under the power hits both foes.
 - **Floor 0 teaches the switch by an arrival** (2026-12-20, per user direction, replacing the round-1
   swap of 2026-12-19). It fields the dungeon's two `tutorialDoodles` and a third on the bench, its
   `tutorialArrival`: Quill's element, which the starter is weak to (Water in the Forest, Nature in the
@@ -79,9 +90,9 @@ player has done each thing once.
 | Intro | Fight | the existing line |
 | Opening fight, round 1 | the move, then its target, for each hero | the type and the plan |
 | Report | To the Recruit Board | — |
-| Recruit Board | the element chart once, then a hire | anyone here fights for coins |
-| Hired | Try them out | — |
-| Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card named, then the tap | try the new hero; hold anything to see it up close |
+| Recruit Board | the element chart once, then no glove | anyone here, but not the starter's own element |
+| The hire joins, the Doodles drop in | — | good timing, let's see what the new hero can do |
+| Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card named, then the tap | press and hold it; then hold any move or hero, and tap |
 | Report | To the camp | — |
 | Camp | Venture forth | a party of two, head out |
 | Expeditions | the first dungeon's Rank I | each rank harder, pays more |
