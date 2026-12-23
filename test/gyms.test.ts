@@ -43,7 +43,8 @@ test('gyms: every hero of a team fights with what a player could have: moves lea
         const level = boutLevel(state, gym, bout);
         const team = boutTeam(state, gym, bout);
         assert.ok(team.length >= 2 && team.length <= 6);
-        assert.strictEqual(team[team.length - 1].heroId, gym.signatureHeroId, `${bout.id}: the Reader's own hero comes last`);
+        // Brand's Taper leads: at that level nobody else can set the field.
+        assert.strictEqual(team[bout.id === 'gym:fire' ? 0 : team.length - 1].heroId, gym.signatureHeroId, `${bout.id}: the Reader's own hero comes last`);
         for (const member of team) {
           const hero = rosterHeroes[member.heroId];
           const pool = new Set(movePool(hero, campaignProgression, moves).map((m) => m.moveId));
@@ -254,4 +255,51 @@ test("gyms: the AI sets its Reader's field while it is down, most of the time, a
   const up = sets({ ...board, activeFieldEffect: { fieldEffectId: gym.fieldEffectId, roundsRemaining: 5 } });
   assert.ok(down > 0.4, `set ${down} of the time while down`);
   assert.ok(up < 0.3, `set ${up} of the time while up`);
+});
+
+/** Two a side, the first of A holding its innate; `edit` changes any of them. */
+function board(heroId: string, passiveId: string, edit: (id: string) => object = () => ({}), field: string | null = null): CombatState {
+  const seat = (id: string, side: 'A' | 'B') => ({ combatantId: `${side}:${id}`, heroId: id, side });
+  const state = createFightState(77, [seat(heroId, 'A'), seat('valor', 'A')], [seat('ursa', 'B'), seat('crag', 'B')]);
+  const combatants = Object.fromEntries(
+    Object.entries(state.combatants).map(([id, c]) => [id, { ...c, currentMana: 90, ...(id === `A:${heroId}` ? { passives: { [passiveId]: { passiveId, stacks: 1 } } } : {}), ...edit(id) }])
+  );
+  return { ...state, combatants, activeFieldEffect: field ? { fieldEffectId: field, roundsRemaining: 5, rules: fieldEffects[field] } : null } as CombatState;
+}
+
+test('Catching Fire: a Burn that ticks lights the foe beside it, once, and Downpour keeps it from taking', () => {
+  const lit = resolveRound(board('taper', 'catchingFire'), [cast('A:taper', 'longBurn', 'B:ursa')], ROUND);
+  assert.ok(lit.state.combatants['B:ursa'].statuses.Burn && lit.state.combatants['B:crag'].statuses.Burn);
+  assert.ok(!lit.state.combatants['A:valor'].statuses.Burn && !lit.state.combatants['A:taper'].statuses.Burn);
+  const again = resolveRound(lit.state, [], ROUND);
+  assert.ok(!again.events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Burn'), 'a Burn already lit is left to burn down');
+});
+
+test('Cold Welcome: whoever comes in against Mizzle is Frozen, and only them', () => {
+  const seat = (id: string, side: 'A' | 'B') => ({ combatantId: `${side}:${id}`, heroId: id, side });
+  const base = createFightState(77, [seat('mizzle', 'A'), seat('valor', 'A'), seat('zenith', 'A')], [seat('ursa', 'B'), seat('crag', 'B'), seat('drift', 'B')]);
+  const mizzle = base.combatants['A:mizzle'];
+  const state = { ...base, combatants: { ...base.combatants, 'A:mizzle': { ...mizzle, passives: { coldWelcome: { passiveId: 'coldWelcome', stacks: 1 } } } } };
+  const swap = (side: 'A' | 'B', out: string, id: string) => ({ kind: 'switch' as const, combatantId: `${side}:${out}`, benchedCombatantId: `${side}:${id}` });
+  const after = resolveRound(state, [swap('A', 'valor', 'zenith'), swap('B', 'crag', 'drift')] as never, ROUND).state;
+  assert.ok(after.combatants['B:drift'].statuses.Freeze);
+  for (const id of ['B:ursa', 'A:zenith', 'A:mizzle']) assert.ok(!after.combatants[id].statuses.Freeze, id);
+});
+
+test('Light Fingers: a hit on a Bleeding foe takes 15 of its Mana, and a clean one keeps its own', () => {
+  const taken = (bleeding: boolean) => {
+    const state = board('pilfer', 'lightFingers', (id) => (id === 'B:ursa' && bleeding ? { statuses: { Bleed: { statusId: 'Bleed', magnitude: 0 } } } : {}));
+    const { events } = resolveRound(state, [cast('A:pilfer', 'fadeStrike', 'B:ursa')], ROUND);
+    return { lost: events.flatMap((e) => (e.type === 'ManaChanged' && e.combatantId === 'B:ursa' && e.newMana < e.previousMana ? [e.previousMana - e.newMana] : [])), won: events.some((e) => e.type === 'ManaGranted' && e.targetCombatantId === 'A:pilfer' && e.amount === 15) };
+  };
+  assert.deepStrictEqual(taken(true), { lost: [15], won: true });
+  assert.deepStrictEqual(taken(false), { lost: [], won: false });
+});
+
+test("Pollinate: a hit gives the partner Renew, Honeyflow heals Bumble, and Verdant Earth turns what's over into Shield", () => {
+  const { state, events } = resolveRound(board('bumble', 'pollinate'), [cast('A:bumble', 'honeyflow', 'B:ursa')], ROUND);
+  assert.ok(events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Renew' && e.combatantId === 'A:valor'));
+  assert.ok(!state.combatants['A:bumble'].statuses.Renew);
+  assert.strictEqual(state.activeFieldEffect?.fieldEffectId, 'verdantEarth');
+  assert.ok((state.combatants['A:valor'].statuses.Shield?.magnitude ?? 0) > 0);
 });

@@ -1520,6 +1520,94 @@ const innatePassives: Record<string, PassiveDefinition> = {
     description: 'This hero deals 50% more damage to a foe with no stats raised or lowered.',
     damageModifier: { requiresTargetUnstaged: true, amount: 0.5 },
   },
+  // Taper: one candle lights the next.
+  catchingFire: {
+    id: 'catchingFire',
+    name: 'Catching Fire',
+    description: 'When an enemy takes Burn damage, its partner is set Burning if it isn’t already.',
+    reactive: {
+      hook: 'StatusTicked',
+      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Burn', kind: 'damage' } },
+      effect: { kind: 'applyStatus', target: 'triggerTargetPartner', statusId: 'Burn', onlyIfAbsent: true },
+    },
+  },
+  candleToCandle: {
+    id: 'candleToCandle',
+    name: 'Candle to Candle',
+    description: 'When an enemy takes Burn damage, its partner is set Burning if it isn’t already, and this hero gains 10 Mana.',
+    reactive: {
+      hook: 'StatusTicked',
+      condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Burn', kind: 'damage' } },
+      effect: { kind: 'applyStatus', target: 'triggerTargetPartner', statusId: 'Burn', onlyIfAbsent: true },
+      alsoEffect: { kind: 'manaGrant', target: 'self', amount: { kind: 'flat', value: 10 } },
+    },
+  },
+  // Mizzle: nobody comes in out of the rain dry, and Downpour won't let them switch it off.
+  coldWelcome: {
+    id: 'coldWelcome',
+    name: 'Cold Welcome',
+    description: 'When an enemy enters the field, it is Frozen.',
+    reactive: {
+      hook: 'SwitchedIn',
+      condition: { relativeTo: 'enemy' },
+      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Freeze' },
+    },
+  },
+  bitterWelcome: {
+    id: 'bitterWelcome',
+    name: 'Bitter Welcome',
+    description: 'When an enemy enters the field, it is Frozen and loses DEF ▼ and WIS ▼.',
+    reactive: {
+      hook: 'SwitchedIn',
+      condition: { relativeTo: 'enemy' },
+      effect: { kind: 'applyStatus', target: 'triggerSubject', statusId: 'Freeze' },
+      alsoEffect: { kind: 'statDelta', target: 'triggerSubject', stat: ['defense', 'wisdom'], stages: -1 },
+    },
+  },
+  // Pilfer: a foe looking at its wounds isn't watching its pockets.
+  lightFingers: {
+    id: 'lightFingers',
+    name: 'Light Fingers',
+    description: 'Steals 15 Mana from a Bleeding foe.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source', eventTargetHasStatus: 'Bleed' },
+      effect: { kind: 'loseMana', target: 'triggerTarget', amount: 15 },
+      alsoEffect: { kind: 'manaGrant', target: 'self', amount: { kind: 'flat', value: 15 } },
+    },
+  },
+  emptyPockets: {
+    id: 'emptyPockets',
+    name: 'Empty Pockets',
+    description: 'Steals 30 Mana from a Bleeding foe.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source', eventTargetHasStatus: 'Bleed' },
+      effect: { kind: 'loseMana', target: 'triggerTarget', amount: 30 },
+      alsoEffect: { kind: 'manaGrant', target: 'self', amount: { kind: 'flat', value: 30 } },
+    },
+  },
+  // Bumble: it works, and whoever stands beside it blooms.
+  pollinate: {
+    id: 'pollinate',
+    name: 'Pollinate',
+    description: 'Partner gains Renew.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'applyStatus', target: 'ally', statusId: 'Renew' },
+    },
+  },
+  inFullFlower: {
+    id: 'inFullFlower',
+    name: 'In Full Flower',
+    description: 'This hero and its partner gain Renew.',
+    reactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'applyStatus', target: 'bothAllies', statusId: 'Renew' },
+    },
+  },
   // Potluck: a bowl for whoever stands beside the pot, regen included, which Magical Surge doubles.
   seconds: {
     id: 'seconds',

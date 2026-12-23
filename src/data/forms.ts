@@ -115,6 +115,10 @@ const formRows: Record<string, readonly [FormRow, FormRow]> = {
   dozer: [['bullion', 'Bullion', ['Steel'], { defense: 20, wisdom: 30 }], ['crucible', 'Crucible', ['Steel', 'Fire'], { attack: 40, speed: 10 }]],
   potluck: [['fullBoil', 'Full Boil', ['Arcane'], { intelligence: 30, manaPool: 20 }], ['witchsBrew', "Witch's Brew", ['Arcane', 'Shadow'], { intelligence: 20, speed: 30 }]],
   tarry: [['lighthouse', 'Lighthouse', ['Spirit', 'Light'], { hp: 20, wisdom: 30 }], ['mausoleum', 'Mausoleum', ['Spirit'], { intelligence: 30, defense: 20 }]],
+  taper: [['bonfire', 'Bonfire', ['Fire'], { intelligence: 30, manaPool: 20 }], ['candlelight', 'Candlelight', ['Fire', 'Light'], { wisdom: 30, speed: 20 }]],
+  mizzle: [['commodore', 'Commodore', ['Water'], { hp: 20, intelligence: 30 }], ['thunderhead', 'Thunderhead', ['Water', 'Arcane'], { intelligence: 20, speed: 30 }]],
+  pilfer: [['mastermind', 'Mastermind', ['Shadow'], { attack: 30, manaPool: 20 }], ['safecracker', 'Safecracker', ['Shadow', 'Steel'], { attack: 20, defense: 30 }]],
+  bumble: [['queenBee', 'Queen Bee', ['Nature'], { defense: 20, wisdom: 30 }], ['honeycomb', 'Honeycomb', ['Nature', 'Light'], { attack: 30, hp: 20 }]],
 };
 
 export const FORM_POINTS = 50;

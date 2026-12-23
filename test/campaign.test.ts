@@ -324,7 +324,7 @@ test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields
     const base = createCampaign(content, starter, 6);
     const last = base.order[REMATCH.place - 1];
     const roster = [base.roster[0], ...['kappa', 'crimson'].map((id) => campaignHero(content, id, id, 30, () => 0.5))];
-    let state = { ...base, roster, party: roster.map((e) => e.rosterId), interludes: ['quillsChallenge'], cleared: Object.fromEntries(base.order.slice(0, REMATCH.place).map((id) => [id, 1])) };
+    let state = { ...base, roster, party: roster.map((e) => e.rosterId), interludes: [...FIRST_BOUTS, 'quillsChallenge'], cleared: Object.fromEntries(base.order.slice(0, REMATCH.place).map((id) => [id, 1])) };
     assert.ok(!interludeOpen(state, REMATCH));
     state = { ...state, cleared: { ...state.cleared, [last]: REMATCH.opensOnRank } };
     assert.ok(interludeOpen(state, REMATCH));
@@ -638,7 +638,7 @@ test('campaign: Quill\'s last challenge guards Chapter 10, opens on the Vault\'s
     const hired = STARTER_IDS.find((id) => id !== starter)!;
     const roster = [base.roster[0], ...[hired, 'kappa', 'crimson'].filter((id) => id !== starter).slice(0, 2).map((id) => campaignHero(content, id, id, 54, () => 0.5))];
     const walked = Object.fromEntries(base.order.slice(0, LAST.place).map((id) => [id, 1]));
-    let state = { ...base, roster, party: roster.map((e) => e.rosterId), interludes: ['quillsChallenge', 'quillsRematch'], cleared: walked };
+    let state = { ...base, roster, party: roster.map((e) => e.rosterId), interludes: [...FIRST_BOUTS, 'quillsChallenge', 'quillsRematch'], cleared: walked };
     const tenth = state.order[LAST.place];
     assert.ok(!interludeOpen(state, LAST) && !dungeonOpen(state, tenth));
     state = { ...state, cleared: { ...walked, [state.order[LAST.place - 1]]: LAST.opensOnRank } };

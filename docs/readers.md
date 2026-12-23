@@ -1,6 +1,6 @@
 # Readers and their gyms
 
-Started 2026-12-23. **Four gyms are built, both fights each: Dawn, Greta, Fitz (§3c) and Edith (§3b)**; Fire, Water, Shadow and Nature are not. Each line says whether it is
+Started 2026-12-23. **All eight gyms are built, both fights each: Edith (§3b), Dawn, Greta, Fitz (§3c), Brand, Barnaby, Corvin and Fern (§3d).** Each line says whether it is
 decided or proposed.
 
 ## 1. What it is for
@@ -89,8 +89,7 @@ Proposed, except where §3a and §3b say otherwise.
   Edith to open*. A loss costs nothing. A chapter already walked stays open in an old save.
 - **Built: levels by place on the road** (`GYM_LEVELS`, `REMATCH_LEVELS`), since the starter decides the order of the
   first three chapters. Each first fight sits between its chapter's Rank I Guardian and the next one's. Every rematch
-  opens at the book's first ending (Library Rank I, 65) and needs no Rank III; the True Ending is 100. The heroes and extras rows are
-  the plan for the four to come; its figures and the levels are a first pass:
+  opens at the book's first ending (Library Rank I, 65) and needs no Rank III; the True Ending is 100. Every figure is a first pass:
 
 | Gym | 1 | 2 | 3 | 4 | 5 | 6 | 7 (Edith) | 8 |
 |---|---|---|---|---|---|---|---|---|
@@ -181,6 +180,40 @@ on Sunup and one partner. **Watch:** Greta's rematch is harder than the later Ed
 starter): a Tidecaller player waits about 11 expeditions between the second chapter and the third, 7 of them there before these gyms,
 since the Forest's Guardian beats Water.
 
+## 3d. The last four gyms, as built
+
+Every number here is a first pass. Each stands at one fixed place on the road.
+
+| | Brand, Fire | Barnaby, Water | Corvin, Shadow | Fern, Nature |
+|---|---|---|---|---|
+| Chapter and field | Ember Savanna, Scorched Land | Necropolis, Downpour | Clockwork Vault, Blood Moon | Runepeak, Verdant Earth |
+| First fight | Taper, Crimson, Kiln, Kitsu | Leviathan, Flurry, Hush, Mizzle | Vex, Marrow, Widow, Lucius, Pilfer | Lotus, Mordrax, Sylva, Hollowbark, Crag, Bumble |
+| Rematch | Crimson, Kitsu, Tinder, Kiln, Drake, Taper | Leviathan, Flurry, Rime, Hush, Floe, Mizzle | Vex, Marrow, Widow, Nightshade, Lucius, Pilfer | Lotus, Sprig, Mordrax, Hollowbark, Crag, Bumble |
+| What it asks | Rest or switch the Burn out | choose when to switch, since Freeze follows | keep Bleed off, and heal before it lands | burst one hero down |
+
+- **Taper**, the flame giraffe. **Catching Fire**: when an enemy takes Burn damage its partner is set Burning if it isn't
+  (mastered, Taper gains 10 Mana too). Signature **Long Burn** Burns and sets Scorched Land. Forms: Bonfire (Fire),
+  Candlelight (Fire/Light). It **leads** Brand's first fight: nobody else can set the field by level 19.
+- **Mizzle**, the rain penguin. **Cold Welcome**: an enemy entering the field is Frozen, leads included (mastered, it loses
+  DEF ▼ and WIS ▼ too). Signature **Rain Check** Freezes and sets Downpour. Forms: Commodore (Water), Thunderhead
+  (Water/Arcane).
+- **Pilfer**, the raccoon. **Light Fingers**: a hit on a Bleeding foe steals 15 Mana (30 mastered). Signature **Moonlight
+  Robbery** Bleeds both foes and sets Blood Moon. Forms: Mastermind (Shadow), Safecracker (Shadow/Steel).
+- **Bumble**, the bumblebee. **Pollinate**: its hits give its partner Renew (itself too, mastered). Signature **Honeyflow**
+  heals it for half the damage and sets Verdant Earth. Forms: Queen Bee (Nature), Honeycomb (Nature/Light).
+
+**Measured** (`scripts/sim/gyms.ts --gym <id>`, 60 fights a line, random parties of six, directional):
+
+| | First fight | Rounds | Rematch | Rounds |
+|---|---|---|---|---|
+| Brand | 93 to 95% | 10 | 43 to 50% | 13 |
+| Barnaby | 100% | 7 | 70 to 80% | 14 |
+| Corvin | 92% | 10 | 43 to 50% | 11 |
+| Fern | 82% | 16 | 58 to 73% | 14 |
+
+No stuck fights. Brand's and Corvin's rematches first read 28 to 35%; their items and hardest moves came down. **Watch:**
+Barnaby's first fight reads easier than Brand's before it, and the rematches don't climb in order of level.
+
 ## 4. How a Reader looks and sounds
 
 **Decided (2026-12-23, per user direction):** Readers need telling apart from heroes better, in an art pass at
@@ -227,6 +260,6 @@ placeholders.
 
 ## 6. Next
 
-Fire (Ember Savanna), Water (Necropolis), Shadow (Clockwork Vault) and Nature (Runepeak). Each needs a signature hero, a
-team, its lines and two portraits (the portraits exist). They stand at fixed places, 4, 5, 6 and 8, so their teams needn't
-grow. **Playtesters are wanted around the beginning of 2027** (per user direction).
+Play them: every level, team, line and number is a first draft. Then the art and sound that are still one for all: a song an
+element in place of the one `reader` theme, which nobody has judged by ear. **Playtesters are wanted around the beginning of
+2027** (per user direction).
