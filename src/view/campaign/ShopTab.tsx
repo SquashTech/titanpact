@@ -9,10 +9,6 @@ import { PlateButton } from '../shared/PlateButton';
 import { getTypeColor } from '../combat/typeColors';
 import { campaignIcon } from './campaignIcons';
 import { ItemCard } from './ItemSlot';
-import { rosterHeroes } from '../../data/content';
-import { hirePrice } from '../../run/campaign';
-import { HeroPortrait } from '../shared/HeroPortrait';
-import { TypeBadge } from '../shared/TypeBadge';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { closeOnTap, TapToClose } from './TapToClose';
 import { burst, pointIn, squashPunch } from '../shared/juice';
@@ -26,9 +22,8 @@ const CANDY_BAND = '#f08cb4';
 const SHELF_WIDTH = 3;
 const SUPPLY_PRICES: Record<string, number> = { [BOX]: BOX_PRICE, [CANDY]: CANDY_PRICE };
 
-/** The market stall: recruits for Bookmarks, then what coins buy, supplies on the counter and a rotating shelf of items. */
-export function ShopTab({ state, onChange, onHire, closedTo }: { state: CampaignState; onChange: (next: CampaignState) => void; onHire: (heroId: string) => void; /** The first hire's one rule: not the starter's own element. */ closedTo?: string }) {
-  const met = Object.entries(state.met).sort(([, a], [, b]) => b - a);
+/** The market stall: what coins buy, supplies on the counter and a rotating shelf of items. */
+export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [opened, setOpened] = useState<Record<string, number> | null>(null);
   const stock = shopStock(state);
@@ -70,46 +65,12 @@ export function ShopTab({ state, onChange, onHire, closedTo }: { state: Campaign
         <img className="cmp-stall-keeper" src={keeper} alt="" draggable={false} />
         <h2 className="cmp-title cmp-stall-sign">Shop</h2>
         <div className="cmp-purse cmp-stall-purse" data-coach-keep>
-          {(met.length > 0 || state.bookmarks > 0) && (
-            <div className="cmp-coins is-bookmark">
-              <img src={campaignIcon('bookmark')} alt="Bookmarks" draggable={false} />
-              {state.bookmarks}
-            </div>
-          )}
           <div className="cmp-coins" ref={purse}>
             <img src={campaignIcon('coins')} alt="" draggable={false} />
             {state.coins}
           </div>
         </div>
       </header>
-      {met.length > 0 && (
-        <section className="cmp-stall-group">
-          <h3 className="cmp-stall-title">Recruits</h3>
-          <div className="cmp-recruits">
-            {met.map(([heroId, level]) => {
-              const hero = rosterHeroes[heroId];
-              const hire = hirePrice(state, heroId);
-              const closed = hero.types[0] === closedTo;
-              return (
-                <div key={heroId} className={`cmp-recruit${closed ? ' is-closed' : ''}`} style={{ '--item-band': getTypeColor(hero.types[0]) } as CSSProperties}>
-                  <HeroPortrait heroId={heroId} className="cmp-recruit-portrait" />
-                  <span className="cmp-recruit-name">{hero.name}</span>
-                  <span className="cmp-row-meta">
-                    {hero.types.map((t) => (
-                      <TypeBadge key={t} type={t} iconOnly />
-                    ))}
-                    <span className="cmp-level">Lv {level}</span>
-                  </span>
-                  <button className="cmp-hire" data-type={hero.types[0]} aria-label={`Hire ${hero.name}`} disabled={state.bookmarks < hire || closed} onClick={() => onHire(heroId)}>
-                    <img src={campaignIcon('bookmark')} alt="Bookmarks" draggable={false} />
-                    {hire}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
       {shopOpen(state) && (
         <section className="cmp-stall-group">
           <h3 className="cmp-stall-title">Counter</h3>

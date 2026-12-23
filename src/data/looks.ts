@@ -13,4 +13,7 @@ export const LOOKS: readonly LookDefinition[] = [
   { id: 'verdigris', name: 'Verdigris', stops: ['#0e1d19', '#1f4a40', '#3f8a72', '#8fd1b0', '#e6f6ea'] },
 ];
 
+/** The Inkmaster's hold on a hero, never sold (docs/campaign.md §16b). */
+export const INKED_LOOK: LookDefinition = { id: 'inked', name: 'Inked', stops: ['#0b0816', '#221a3d', '#453673', '#8b74c9', '#f0e8ff'] };
+
 export const looks: Record<string, LookDefinition> = Object.fromEntries(LOOKS.map((l) => [l.id, l]));

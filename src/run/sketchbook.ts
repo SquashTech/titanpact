@@ -51,8 +51,8 @@ export function noteProgress(state: CampaignState, goal: NoteGoal): { have: numb
   switch (goal.kind) {
     case 'sketches':
       return { have: state.sketched.length, need: goal.at };
-    case 'hires':
-      return { have: state.hires, need: goal.at };
+    case 'rescues':
+      return { have: state.rescued, need: goal.at };
     case 'party':
       return { have: state.party.length, need: goal.at };
     case 'level':
@@ -99,8 +99,6 @@ export function claim(state: CampaignState, id: string): { state: CampaignState;
       return { state: { ...paid, paint: paid.paint + reward.count }, essence: null };
     case 'candy':
       return { state: { ...paid, candy: paid.candy + reward.count }, essence: null };
-    case 'bookmark':
-      return { state: { ...paid, bookmarks: paid.bookmarks + reward.count }, essence: null };
     case 'box': {
       const essence: Record<string, number> = {};
       for (let i = 0; i < reward.count; i++) {

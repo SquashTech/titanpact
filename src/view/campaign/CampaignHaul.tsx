@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { playSfx, type SfxId } from '../../audio/sfx';
+import { INKED_LOOK } from '../../data/looks';
 import { rosterHeroes } from '../../data/content';
 import type { CampaignState, HeroGrowth } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
@@ -43,11 +44,10 @@ export interface HaulProps {
   coins: number;
   cleared: boolean;
   essence: Record<string, number>;
-  met: string | null;
+  /** The hero freed on this floor, walking along from here. */
+  freed?: string | null;
   /** Paint Drops for a rank's first clear. */
   paint?: number;
-  /** Bookmarks for the opening fight or a rank's first clear. */
-  bookmarks?: number;
   /** An item found. */
   item?: string | null;
   continueLabel: string;
@@ -72,9 +72,9 @@ interface Home {
 
 /**
  * A won floor, as a sequence: the strike, the haul dropping out and counting up, each pile flying
- * home to its counter, every hero's bar sweeping its XP, then who it met. A tap lands it all.
+ * home to its counter, every hero's bar sweeping its XP, then who it freed. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, essence, met, item = null, paint = 0, bookmarks = 0, continueLabel, onContinue }: HaulProps) {
+export function CampaignHaul({ state, report, coins, cleared, essence, freed = null, item = null, paint = 0, continueLabel, onContinue }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -117,16 +117,6 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, item
     });
     if (icon && n > 0) homes.push({ key: `essence-${type}`, at, icon, n, end: state.essence[type] ?? n, color: getTypeColor(type) });
   }
-  if (bookmarks > 0) {
-    homes.push({ key: 'bookmark', at: loot.length, icon: campaignIcon('bookmark'), n: bookmarks, end: state.bookmarks, color: '#d9534f' });
-    loot.push({
-      key: 'bookmark',
-      color: '#d9534f',
-      art: <img className="cmp-haul-loot-art" src={campaignIcon('bookmark')} alt="" draggable={false} />,
-      label: bookmarks === 1 ? 'A Bookmark' : `+${bookmarks} Bookmarks`,
-      sub: 'Hire a hero',
-    });
-  }
   if (paint > 0) {
     homes.push({ key: 'paint', at: loot.length, icon: campaignIcon('paint'), n: paint, end: state.paint, color: '#6fa8ff' });
     loot.push({
@@ -150,26 +140,26 @@ export function CampaignHaul({ state, report, coins, cleared, essence, met, item
   }
 
   const rows: HaulRow[] = [];
-  if (met) {
+  if (freed) {
     rows.push({
-      key: 'met',
+      key: 'freed',
       render: () => (
-        <div className="cmp-haul-met" style={{ '--met-rgb': getTypeColorRgb(rosterHeroes[met].types[0]) } as CSSProperties}>
+        <div className="cmp-haul-met" style={{ '--met-rgb': getTypeColorRgb(rosterHeroes[freed].types[0]) } as CSSProperties}>
           <span className="cmp-haul-met-rays" aria-hidden="true" />
-          <span className="cmp-haul-met-ribbon">New recruit!</span>
+          <span className="cmp-haul-met-ribbon">Freed!</span>
           <span className="cmp-haul-met-stage">
-            <HeroPortrait heroId={met} className="cmp-haul-met-hero" />
+            <HeroPortrait heroId={freed} className="cmp-haul-met-hero" />
+            <HeroPortrait heroId={freed} className="cmp-haul-met-hero is-inked" look={INKED_LOOK.id} />
           </span>
           <span className="cmp-haul-met-text">
             <span className="cmp-haul-met-name">
-              {rosterHeroes[met].types.map((t) => (
+              {rosterHeroes[freed].types.map((t) => (
                 <TypeBadge key={t} type={t} iconOnly />
               ))}
-              {rosterHeroes[met].name}
+              {rosterHeroes[freed].name}
             </span>
             <span className="cmp-haul-met-sub">
-              <img src={campaignIcon('board')} alt="" draggable={false} />
-              Waiting on the Recruit Board
+              Beat the Guardian to bring {rosterHeroes[freed].name} home
             </span>
           </span>
         </div>

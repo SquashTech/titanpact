@@ -19,7 +19,8 @@ import type { CombatEvent } from '../src/engine/events';
 import { resolveTypeMult } from '../src/engine/damage/typeMult';
 import { locations } from '../src/data/locations';
 import { enemies } from '../src/data/enemies';
-import { BOARD_REGULARS, STARTER_IDS, campaignDungeon, createCampaign, floorEncounter, hire, hirePrice, practiceDue, practiceEncounter, startExpedition, tutorialEncounter, winPractice, type FloorEncounter } from '../src/run/campaign';
+import { STARTER_IDS, STARTING_LEVEL, campaignDungeon, createCampaign, floorEncounter, joinHero, practiceDue, practiceEncounter, startExpedition, tutorialEncounter, winPractice, type FloorEncounter } from '../src/run/campaign';
+import { OPENING_HERO_IDS } from '../src/run/campaignRescue';
 import { guidedFirstFloor, practiceGuide, switchLesson, tutorialGuide } from '../src/run/campaignTutorial';
 import { WHEEL_ELEMENTS } from '../src/data/typechart';
 
@@ -90,10 +91,10 @@ const knockedOut = (events: CombatEvent[]) => events.filter((e) => e.type === 'F
 test('campaignTutorial: the first floor drops a Doodle, and the one that walks in is swapped away from', () => {
   const skipped: string[] = [];
   for (const starterId of STARTER_IDS) {
-    for (const recruitId of BOARD_REGULARS) {
+    for (const recruitId of OPENING_HERO_IDS) {
       for (const seed of [3, 11, 29]) {
         let state = createCampaign(content, starterId, seed);
-        state = hire({ ...state, bookmarks: hirePrice(state, recruitId) }, content, recruitId, seed);
+        state = joinHero(state, content, recruitId, STARTING_LEVEL, seed);
         const dungeon = campaignDungeon(state, state.order[0]);
         state = startExpedition(state, content, dungeon, 1);
         const fight = guidedFirstFloor(state, dungeon, floorEncounter(state, content, dungeon, locations[dungeon.locationId], enemies));
@@ -116,10 +117,10 @@ test('campaignTutorial: the first floor drops a Doodle, and the one that walks i
 
 test('campaignTutorial: the practice fight leads the hire and the guide, holds the spread, and it hits both', () => {
   for (const starterId of STARTER_IDS) {
-    for (const recruitId of BOARD_REGULARS) {
+    for (const recruitId of OPENING_HERO_IDS) {
       let state = createCampaign(content, starterId, 5);
       state = { ...state, tutorial: false };
-      state = hire({ ...state, bookmarks: hirePrice(state, recruitId) }, content, recruitId, 5);
+      state = joinHero(state, content, recruitId, STARTING_LEVEL, 5);
       assert.ok(practiceDue(state), `${starterId}+${recruitId}: the practice is owed after the hire`);
       const fight = practiceEncounter(state, content);
       assert.deepStrictEqual(fight.player.squad.activeIds, [state.party[1], APPRENTICE_ROSTER_ID]);

@@ -6,6 +6,8 @@ import { locations } from '../../data/locations';
 import { equipment } from '../../data/equipment';
 import type { Dungeon } from '../../data/dungeons';
 import { eliteAffix } from '../../run/eliteAffixes';
+import { INKED_LOOK } from '../../data/looks';
+import { levelOf } from '../../run/growth';
 import { formIdFor } from '../../run/progression';
 import {
   ELITE_REWARD,
@@ -24,6 +26,7 @@ import { WoundBar, entryHp } from '../shared/WoundBar';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 import { campaignIcon, essenceIcon } from './campaignIcons';
+import { InkBlot } from './InkBlot';
 import { ItemCard } from './ItemSlot';
 import { playSfx } from '../../audio/sfx';
 import { buildScenery, ROAD_PLACES } from '../run/roadScenery';
@@ -202,7 +205,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
                 >
                   <span className="cmp-stop-mound" aria-hidden="true" />
                   <span className="cmp-stop-face">
-                    <StopFace stop={stop} guardianId={location.guardianFinalEnemyId} />
+                    <StopFace stop={stop} guardianId={location.guardianFinalEnemyId} hidden={s.state === 'ahead'} />
                   </span>
                 </button>
               </div>
@@ -216,6 +219,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
                 </span>
                 <span className="road-token-tail" />
               </span>
+              {expedition.freed && <HeroPortrait heroId={expedition.freed.heroId} className="cmp-road-freed" />}
             </div>
           )}
         </div>
@@ -238,6 +242,11 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
                 </div>
               );
             })}
+            {expedition.freed && (
+              <div className="cmp-strip-hero is-freed">
+                <HeroPortrait heroId={expedition.freed.heroId} className="cmp-strip-portrait" />
+              </div>
+            )}
             {isGuided(state) && (
               <div className="cmp-strip-hero is-guide">
                 <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-strip-portrait" />
@@ -256,7 +265,8 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
   );
 }
 
-function StopFace({ stop, guardianId }: { stop: Stop; guardianId: string | null }) {
+/** `hidden`: still up the road, so the hero in the ink can't be made out. */
+function StopFace({ stop, guardianId, hidden }: { stop: Stop; guardianId: string | null; hidden: boolean }) {
   if (stop.kind === 'boss' && guardianId) return <HeroPortrait heroId={guardianId} className="cmp-stop-guardian" />;
   if (stop.kind === 'pair' && stop.guardianIds)
     return (
@@ -266,7 +276,7 @@ function StopFace({ stop, guardianId }: { stop: Stop; guardianId: string | null 
         ))}
       </span>
     );
-  if (stop.kind === 'wanderer' && stop.heroId) return <HeroPortrait heroId={stop.heroId} className="cmp-stop-art" />;
+  if (stop.kind === 'rescue' && stop.heroId) return hidden ? <InkBlot className="cmp-stop-art" /> : <HeroPortrait heroId={stop.heroId} className="cmp-stop-art" look={INKED_LOOK.id} />;
   const item = stop.itemId ? equipment[stop.itemId] : undefined;
   if (item) return <EquipmentIcon item={item} />;
   return <img className="cmp-stop-art" src={STOP_ICON[stop.kind] ?? campaignIcon('fight')} alt="" draggable={false} />;
@@ -280,8 +290,10 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
   const rank = rankOf(dungeon, expedition.rank);
   const here = { ...state, expedition: { ...expedition, floor } };
   const now = floor === expedition.floor;
-  const fights = stop.kind === 'fight' || stop.kind === 'elite' || stop.kind === 'wanderer' || stop.kind === 'boss' || stop.kind === 'pair';
-  const foes = useMemo(() => (fights ? floorEncounter(here, content, dungeon, location, enemies, index).ai.run.roster.map((e) => e.heroId) : []), [state, floor, index]);
+  const fights = stop.kind === 'fight' || stop.kind === 'elite' || stop.kind === 'rescue' || stop.kind === 'boss' || stop.kind === 'pair';
+  const unseen = stop.kind === 'rescue' && floor > expedition.floor;
+  const side = useMemo(() => (fights && !unseen ? floorEncounter(here, content, dungeon, location, enemies, index).ai.run.roster : []), [state, floor, index]);
+  const foes = side.map((e) => e.heroId);
   const reward = stop.kind === 'elite' ? ELITE_REWARD : 1;
   const perFoe = stop.kind === 'boss' || stop.kind === 'pair' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward;
   const essence: Record<string, number> = {};
@@ -299,8 +311,8 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
       ? stop.guardianIds ? stop.guardianIds.map((id) => allCombatants[id]?.name).join(' and ') : 'Two Guardians'
       : stop.kind === 'boss' && dungeon.finale
         ? 'The Inkmaster'
-        : stop.kind === 'wanderer' && stop.heroId
-      ? `${rosterHeroes[stop.heroId].name} wanders here`
+        : stop.kind === 'rescue' && stop.heroId
+      ? unseen ? 'A hero lost in the ink' : `Inked ${rosterHeroes[stop.heroId].name} · Lv ${side[0] ? levelOf(side[0]) : ''}`
       : stop.kind === 'elite'
         ? `Elite · ${affix?.name ?? ''}`
         : stop.kind === 'box'
@@ -315,8 +327,8 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
   const line =
     stop.kind === 'pair'
       ? stop.guardianIds ? 'Inked back onto the page, together.' : 'Which two depends on who you face before.'
-      : stop.kind === 'wanderer'
-      ? 'Win to meet it, and it waits for you in the Shop.'
+      : stop.kind === 'rescue' && stop.heroId
+      ? unseen ? 'You will see who once you have rested.' : `${affix ? `${affix.words}. ` : ''}Win here, then beat the Guardian, and ${rosterHeroes[stop.heroId].name} is yours.`
       : stop.kind === 'elite'
         ? affix?.words
         : stop.kind === 'rest'
@@ -331,10 +343,11 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
       <b className="cmp-stop-card-title">{title}</b>
       {line && <span className="cmp-stop-card-line">{line}</span>}
       {item && <ItemCard item={item} />}
+      {unseen && <InkBlot className="cmp-stop-foe" />}
       {foes.length > 0 && (
         <div className="cmp-stop-foes">
           {foes.map((id, i) => (
-            <HeroPortrait key={`${id}:${i}`} heroId={id} className="cmp-stop-foe" />
+            <HeroPortrait key={`${id}:${i}`} heroId={id} className="cmp-stop-foe" look={id === stop.heroId ? INKED_LOOK.id : undefined} />
           ))}
         </div>
       )}

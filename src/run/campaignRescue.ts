@@ -1,0 +1,83 @@
+// Rescues (docs/campaign.md §16b): heroes the ink has taken, fought on the trail and kept on a clear.
+// A rank's spots each name an element; who stands there is rolled from that element's heroes not yet held.
+
+import type { HeroDefinition, TypeId } from '../engine/content';
+import { dungeons } from '../data/dungeons';
+import { QUILL_HERO_ID } from '../data/apprentice';
+import type { Encounter } from './enemyGen';
+import { STARTER_IDS, type CampaignState } from './campaign';
+
+/** Who can join after the opening fight: the player picks one, never of the starter's own element. */
+export const OPENING_HERO_IDS: readonly string[] = ['crimson', 'kappa', 'mordax'];
+
+/** The first dungeon's Rank I holds Fang until he is freed, beside its spots and spending none. */
+export const FIRST_RESCUE_ID = 'packAlpha';
+
+/** A taken hero stands this many levels over the floor, with this many times its HP; the guided walk's is gentler. First-pass. */
+export const RESCUE_LEVEL_BONUS = 2;
+export const RESCUE_HP = 1.75;
+export const GUIDED_RESCUE_HP = 1.25;
+
+export const RESCUE_ROSTER_ID = 'rescue';
+
+type Heroes = Record<string, HeroDefinition>;
+
+export const rankKey = (dungeonId: string, rank: number) => `${dungeonId}:${rank}`;
+
+/** Heroes of an element still lost to the ink. */
+export function lostHeroes(state: CampaignState, heroes: Heroes, type: TypeId): string[] {
+  const held = new Set(state.roster.map((e) => e.heroId));
+  return Object.values(heroes)
+    .filter((h) => h.types[0] === type && !held.has(h.id) && !STARTER_IDS.includes(h.id) && h.id !== FIRST_RESCUE_ID && h.id !== QUILL_HERO_ID)
+    .map((h) => h.id);
+}
+
+function firstRescueAt(state: CampaignState, dungeonId: string, rank: number): boolean {
+  return rank === 1 && dungeonId === state.order[0] && !state.roster.some((e) => e.heroId === FIRST_RESCUE_ID);
+}
+
+/** The elements a rank can still give, an element with nobody left to free dropped. */
+export function openSpots(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number): TypeId[] {
+  const spots = [...(dungeons[dungeonId].rescues[rank] ?? [])];
+  for (const type of state.rescues[rankKey(dungeonId, rank)] ?? []) {
+    const i = spots.indexOf(type);
+    if (i >= 0) spots.splice(i, 1);
+  }
+  const left: Record<string, number> = {};
+  return spots.filter((type) => (left[type] = (left[type] ?? lostHeroes(state, heroes, type).length) - 1) >= 0);
+}
+
+/** How many a rank has given and still holds. */
+export function rescueTally(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number): { freed: number; lost: number } {
+  return {
+    freed: (state.rescues[rankKey(dungeonId, rank)] ?? []).length,
+    lost: openSpots(state, heroes, dungeonId, rank).length + (firstRescueAt(state, dungeonId, rank) ? 1 : 0),
+  };
+}
+
+/** Who the ink holds on this walk, or null once the rank has given everyone it can. */
+export function drawRescue(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number, random: () => number): string | null {
+  if (firstRescueAt(state, dungeonId, rank)) return FIRST_RESCUE_ID;
+  const spots = openSpots(state, heroes, dungeonId, rank);
+  if (spots.length === 0) return null;
+  const pool = lostHeroes(state, heroes, spots[Math.floor(random() * spots.length)]);
+  return pool[Math.floor(random() * pool.length)];
+}
+
+/** A rescue made good: its element's spot at that rank is spent. */
+export function spendSpot(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number, heroId: string): CampaignState {
+  const rescued = state.rescued + 1;
+  if (heroId === FIRST_RESCUE_ID) return { ...state, rescued };
+  const key = rankKey(dungeonId, rank);
+  return { ...state, rescued, rescues: { ...state.rescues, [key]: [...(state.rescues[key] ?? []), heroes[heroId].types[0]] } };
+}
+
+/** The ink's work on the hero it took: a boss's worth of HP. */
+export function inked(encounter: Encounter, heroes: Heroes, scale: number): Encounter {
+  const roster = encounter.run.roster.map((entry) => {
+    if (entry.rosterId !== RESCUE_ROSTER_ID) return entry;
+    const hp = heroes[entry.heroId].baseStats.hp + (entry.growthStatGrants.hp ?? 0);
+    return { ...entry, bonusStatGrants: { ...entry.bonusStatGrants, hp: (entry.bonusStatGrants.hp ?? 0) + Math.round(hp * (scale - 1)) } };
+  });
+  return { ...encounter, run: { ...encounter.run, roster } };
+}

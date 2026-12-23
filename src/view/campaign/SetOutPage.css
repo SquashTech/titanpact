@@ -224,3 +224,14 @@
     animation: none;
   }
 }
+.sop-rescues.cmp-rescue-pips {
+  position: absolute;
+  right: 8px;
+  bottom: 9px;
+  z-index: 2;
+  height: 30px;
+  padding: 0 8px;
+  border: 3px solid var(--ink);
+  border-radius: 11px;
+  background: var(--paper);
+}

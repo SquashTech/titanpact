@@ -8,6 +8,7 @@ import { equipment } from '../../data/equipment';
 import { locations } from '../../data/locations';
 import { moves } from '../../data/moves';
 import { guideEntry, isGuided, partyEntries, prizeFor, type CampaignState } from '../../run/campaign';
+import { rescueTally } from '../../run/campaignRescue';
 import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { getTypeColor } from '../combat/typeColors';
@@ -18,6 +19,7 @@ import { PlateButton } from '../shared/PlateButton';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { essenceIcon } from './campaignIcons';
+import { RescuePips } from './InkBlot';
 import { HeldMark, ItemCard } from './ItemSlot';
 import { closeOnTap, TapToClose } from './TapToClose';
 import './SetOutPage.css';
@@ -66,6 +68,7 @@ export function SetOutPage({ state, dungeon, rank, onChange, onBack, onSetOut }:
           </span>
           <div className="xb-plate" style={{ backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` }}>
             {location.guardianFinalEnemyId && <HeroPortrait heroId={location.guardianFinalEnemyId} className="xb-guardian" />}
+            <RescuePips {...rescueTally(state, rosterHeroes, dungeon.id, rank)} className="sop-rescues" />
             <div className="sop-loot">
               {prize && (
                 <button className="sop-find is-prize" aria-label={prize.name} onClick={() => setShowPrize(true)}>

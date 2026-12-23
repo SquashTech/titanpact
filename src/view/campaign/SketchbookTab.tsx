@@ -11,7 +11,7 @@ import { campaignIcon, type CampaignIconId } from './campaignIcons';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 import './sketchbook.css';
 
-const REWARD_ICONS: Record<NoteReward['kind'], CampaignIconId> = { paint: 'paint', candy: 'candy', box: 'essenceBox', bookmark: 'bookmark' };
+const REWARD_ICONS: Record<NoteReward['kind'], CampaignIconId> = { paint: 'paint', candy: 'candy', box: 'essenceBox' };
 
 function RewardFace({ reward }: { reward: NoteReward }) {
   return (

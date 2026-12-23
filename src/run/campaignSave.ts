@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, GROWTH_RULE, seeded, FIRST_CLEAR_BOOKMARKS, STARTER_IDS, TUTORIAL_BOOKMARKS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, GROWTH_RULE, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { CHAMPION_IDS } from '../data/enemies';
@@ -8,7 +8,10 @@ import { locations } from '../data/locations';
 import { looks } from '../data/looks';
 import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
-import { rosterHeroes } from '../data/content';
+import { campaignProgression, rosterHeroes } from '../data/content';
+import { moves } from '../data/moves';
+import { OPENING_HERO_IDS } from './campaignRescue';
+import type { TypeId } from '../engine/content';
 import { legacyPourRefund, treeFor, withTree } from './moveBoard';
 import { rerolledGrowth } from './growth';
 
@@ -70,14 +73,11 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     forms: decodeForms(value.forms, ids, index),
     // Absent on a file written before essence: none held.
     essence: refundPours(decodeCounts(value.essence, 'essence'), value.roster),
-    // Absent on a file written before recruiting: nobody met, nobody hired.
-    met: decodeMet(value.met, index),
-    hires: value.hires === undefined ? 0 : isInt(value.hires, 0) ? (value.hires as number) : reject('hires is not a count'),
-    // Absent on a file written before Bookmarks: what the rules would have paid, less one a hire.
-    bookmarks: value.bookmarks === undefined ? bookmarksOwed(value) : isInt(value.bookmarks, 0) ? (value.bookmarks as number) : reject('bookmarks is not a count'),
+    // Absent on a file written before rescues: the heroes it hired.
+    rescued: isInt(value.rescued, 0) ? (value.rescued as number) : isInt(value.hires, 0) ? (value.hires as number) : 0,
+    rescues: decodeRescues(value.rescues, index),
     // Absent on a file written before first clears paid essence: none owed.
     bounty: isInt(value.bounty, 0) ? (value.bounty as number) : 0,
-    prized: value.prized === undefined ? [] : isStringArray(value.prized) ? (value.prized as string[]).filter((id) => index.heroIds.has(id)) : reject('prized is not a list'),
     // Absent on a file written before lessons: none taught.
     lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),
     interludes: decodeInterludes(value.interludes, order, cleared),
@@ -94,8 +94,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     claimed: value.claimed === undefined ? [] : isStringArray(value.claimed) ? [...value.claimed] : reject('claimed is not a list'),
     growthRule: GROWTH_RULE,
   };
-  // A file written before the last challenge may hold a starter on the board early: it waits on that win.
-  const board = state.interludes.includes(STARTERS_FREED_BY) ? state : { ...state, met: Object.fromEntries(Object.entries(state.met).filter(([id]) => !STARTER_IDS.includes(id))) };
+  const board = welcomeMet(state, decodeMet(value.met, index));
   // Absent on a file written before the rotating shelf: its first shelf is rolled now.
   return value.shop === undefined ? restock(board) : board;
 }
@@ -119,10 +118,24 @@ function refundPours(essence: Record<string, number>, roster: unknown[]): Record
   return out;
 }
 
-function bookmarksOwed(value: Record<string, unknown>): number {
-  const ranks = isObject(value.clears) ? Object.keys(value.clears).length : 0;
-  const earned = (value.tutorial === true ? 0 : TUTORIAL_BOOKMARKS) + ranks * FIRST_CLEAR_BOOKMARKS;
-  return Math.max(0, earned - (isInt(value.hires, 0) ? (value.hires as number) : 0));
+/** A file written before rescues: everyone beaten and waiting on a hire joins. The board's own regulars were never beaten, and the starters wait on Quill. */
+function welcomeMet(state: CampaignState, met: Record<string, number>): CampaignState {
+  const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
+  const freed = Object.entries(met).filter(([id]) => rosterHeroes[id] && !OPENING_HERO_IDS.includes(id) && (!STARTER_IDS.includes(id) || state.interludes.includes(STARTERS_FREED_BY)));
+  const home = freed.reduce((s, [id, level], i) => joinHero(s, content, id, level, state.seed + 47 + i), state);
+  // A party already on a walk stays as it set out.
+  return state.expedition ? { ...home, party: state.party } : home;
+}
+
+function decodeRescues(value: unknown, index: SaveContentIndex): Record<string, TypeId[]> {
+  if (value === undefined) return {};
+  if (!isObject(value)) reject('rescues is not an object');
+  const out: Record<string, TypeId[]> = {};
+  for (const [key, types] of Object.entries(value)) {
+    if (!isStringArray(types) || types.some((t) => !index.typeIds.has(t as TypeId))) reject(`rescues.${key} is not a list of elements`);
+    out[key] = [...types] as TypeId[];
+  }
+  return out;
 }
 
 function clearedGuardians(cleared: Record<string, number>): string[] {
@@ -216,14 +229,14 @@ function decodeCounts(value: unknown, name: string): Record<string, number> {
   return out;
 }
 
-const STOP_KINDS: ReadonlySet<StopKind> = new Set(['fight', 'elite', 'wanderer', 'box', 'item', 'rest', 'boss', 'pair']);
+const STOP_KINDS: ReadonlySet<StopKind> = new Set(['fight', 'elite', 'rescue', 'box', 'item', 'rest', 'boss', 'pair']);
 
 function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>, index: SaveContentIndex): Expedition | null {
   if (value === null || value === undefined) return null;
   if (!isObject(value)) reject('expedition is not an object');
   if (typeof value.dungeonId !== 'string' || !dungeonIds.has(value.dungeonId)) reject('expedition names no known dungeon');
   if (!isInt(value.rank, 1) || !isInt(value.floor, 0) || !isInt(value.unsecuredCoins, 0) || !isInt(value.seed, 0)) reject('expedition has a bad count');
-  // A walk saved before forks stands on its old line, the wanderer where it was.
+  // A walk saved before forks stands on its old line, the hero it held where it was.
   const stops = value.stops === undefined ? spineStops(dungeons[value.dungeonId].floors, decodeWanderer(value.wanderer, index)) : decodeStops(value.stops, index);
   const taken = value.taken === undefined ? Array.from({ length: value.floor as number }, () => 0) : value.taken;
   if (!Array.isArray(taken) || taken.some((i) => !isInt(i, 0))) reject('expedition.taken is not a list of stops');
@@ -235,6 +248,7 @@ function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>, index
     seed: value.seed as number,
     stops,
     taken: taken as number[],
+    ...decodeFreed(value.freed, index),
   };
 }
 
@@ -243,6 +257,7 @@ function decodeStops(value: unknown, index: SaveContentIndex): Stop[][] {
   return value.map((floor) => {
     if (!Array.isArray(floor) || floor.length === 0) reject('expedition.stops holds an empty floor');
     return floor.map((stop): Stop => {
+      if (isObject(stop) && stop.kind === 'wanderer') stop.kind = 'rescue';
       if (!isObject(stop) || typeof stop.kind !== 'string' || !STOP_KINDS.has(stop.kind as StopKind)) reject('expedition.stops holds an unknown stop');
       if (stop.heroId !== undefined && (typeof stop.heroId !== 'string' || !index.heroIds.has(stop.heroId))) reject('expedition.stops names an unknown hero');
       if (stop.itemId !== undefined && (typeof stop.itemId !== 'string' || !index.equipmentIds.has(stop.itemId))) reject('expedition.stops names an unknown item');
@@ -258,6 +273,12 @@ function decodeStops(value: unknown, index: SaveContentIndex): Stop[][] {
       return out;
     });
   });
+}
+
+function decodeFreed(value: unknown, index: SaveContentIndex): Pick<Expedition, 'freed'> {
+  if (value === undefined) return {};
+  if (!isObject(value) || typeof value.heroId !== 'string' || !index.heroIds.has(value.heroId) || !isInt(value.level, 1)) reject('expedition.freed is not a hero at a level');
+  return { freed: { heroId: value.heroId, level: value.level as number } };
 }
 
 function decodeWanderer(value: unknown, index: SaveContentIndex): { floor: number; heroId: string } | null {

@@ -1524,14 +1524,8 @@
   box-shadow: 0 0 0 2px #e8902a;
 }
 
-/* --- Not found: heroes beaten greyed, heroes unmet a silhouette --- */
+/* --- Not found: a silhouette --- */
 
-.cmp-card.is-beaten {
-  background: linear-gradient(#ece6d8, #d5ccb8);
-}
-.cmp-card.is-beaten .cmp-card-portrait {
-  filter: grayscale(1) opacity(0.65);
-}
 .cmp-card.is-unseen {
   border-color: #6d6658;
   background: #c7c0b0;
@@ -1540,7 +1534,7 @@
   filter: brightness(0) opacity(0.28);
 }
 
-/* --- A wanderer met, on the victory screen --- */
+/* --- A hero freed, on the victory screen --- */
 
 .cmp-haul .fight-result-ledger:has(.cmp-haul-met) {
   padding: 0;
@@ -1558,7 +1552,7 @@
   padding: 16px 14px 12px;
   border: 3px solid #233041;
   border-radius: 18px;
-  background: linear-gradient(135deg, #fffdf6 40%, rgb(var(--met-rgb) / 0.45));
+  background: linear-gradient(135deg, #fffdf6 40%, rgba(var(--met-rgb), 0.45));
   box-shadow: 0 5px 0 #233041;
   overflow: hidden;
 }
@@ -1569,7 +1563,7 @@
   width: 360px;
   height: 360px;
   margin: -180px 0 0 -180px;
-  background: repeating-conic-gradient(rgb(var(--met-rgb) / 0.22) 0 10deg, transparent 10deg 24deg);
+  background: repeating-conic-gradient(rgba(var(--met-rgb), 0.22) 0 10deg, transparent 10deg 24deg);
   animation: cmp-rays-turn 18s linear infinite;
   pointer-events: none;
 }
@@ -1597,13 +1591,29 @@
   height: 92px;
   border: 3px solid #233041;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #fff, rgb(var(--met-rgb) / 0.6));
-  box-shadow: 0 0 0 4px rgb(var(--met-rgb) / 0.35), 0 4px 0 #233041;
+  background: radial-gradient(circle at 50% 40%, #fff, rgba(var(--met-rgb), 0.6));
+  box-shadow: 0 0 0 4px rgba(var(--met-rgb), 0.35), 0 4px 0 #233041;
 }
 .cmp-haul-met-hero {
   width: 80px;
   height: 80px;
   animation: cmp-met-hop 620ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.cmp-haul-met-hero.is-inked {
+  position: absolute;
+  animation: none;
+}
+.fight-result-ledger-slot.is-shown .cmp-haul-met-hero.is-inked {
+  animation: cmp-ink-off 900ms ease-in 250ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-haul-met-hero.is-inked {
+    display: none;
+  }
+}
+@keyframes cmp-ink-off {
+  60% { transform: translateX(3px) scale(1.04); opacity: 1; }
+  100% { transform: scale(1.7); opacity: 0; }
 }
 @keyframes cmp-met-hop {
   0% { transform: translateY(26px) scale(0.4); opacity: 0; }
@@ -1632,11 +1642,6 @@
   font-size: 13px;
   font-weight: 800;
   color: #233041;
-}
-.cmp-haul-met-sub img {
-  width: 22px;
-  height: 22px;
-  image-rendering: pixelated;
 }
 
 /* --- An Essence Box cracking open --- */
@@ -2051,9 +2056,44 @@
   width: 42px;
   height: 42px;
 }
-.cmp-road .cmp-stop.is-wanderer .cmp-stop-face {
-  border-color: #c4892b;
-  background: #fff1cf;
+.cmp-road .cmp-stop.is-rescue .cmp-stop-face {
+  background: #d9cdf5;
+}
+.cmp-road-freed {
+  position: absolute;
+  left: calc(100% - 4px);
+  bottom: 2px;
+  width: 46px;
+  height: 46px;
+  image-rendering: pixelated;
+}
+.cmp-strip-hero.is-freed {
+  border-radius: 10px;
+  background: #ffe9a8;
+}
+.cmp-lost-hero {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+.cmp-rescue-pips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 18px;
+}
+.cmp-rescue-pips svg {
+  width: 17px;
+  height: 17px;
+}
+.cmp-rescue-pips .is-freed {
+  width: 17px;
+  color: #ffcf4a;
+  font-size: 17px;
+  line-height: 1;
+  -webkit-text-stroke: 3px #233041;
+  paint-order: stroke fill;
 }
 .cmp-road .cmp-stop.is-elite .cmp-stop-face {
   background: #ffd9cf;

@@ -17,7 +17,7 @@ import {
   createCampaign,
   currentStops,
   floorEncounter,
-  hire,
+  joinHero,
   interludeEncounter,
   interludeOpen,
   interludeWon,
@@ -102,7 +102,7 @@ function runOne(starterId: string, seed: number): Run {
   }
   for (let i = 0; i < 3; i++) {
     const id = RECRUITS[(seed * 7 + i * 11) % RECRUITS.length];
-    state = hire({ ...state, bookmarks: state.bookmarks + 2, met: { ...state.met, [id]: STARTING_LEVEL } }, content, id, seed + i);
+    state = joinHero(state, content, id, STARTING_LEVEL, seed + i);
   }
   const targets = formTargets(state.roster[0]);
   const crossings: (Crossing | null)[] = targets.map(() => null);

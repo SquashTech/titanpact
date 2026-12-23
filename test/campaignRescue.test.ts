@@ -1,0 +1,224 @@
+import * as assert from 'assert';
+import { test } from './harness';
+import { moves } from '../src/data/moves';
+import { locations } from '../src/data/locations';
+import { enemies } from '../src/data/enemies';
+import { DUNGEON_ORDER, dungeons } from '../src/data/dungeons';
+import { equipment } from '../src/data/equipment';
+import { relics } from '../src/data/relics';
+import { passives } from '../src/data/passives';
+import { TYPES } from '../src/data/typechart';
+import { CHAMPION_IDS } from '../src/data/enemies';
+import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
+import { QUILL_HERO_ID } from '../src/data/apprentice';
+import { buildContentIndex } from '../src/run/save';
+import { levelOf } from '../src/run/growth';
+import {
+  INTERLUDES,
+  STARTER_IDS,
+  STARTING_LEVEL,
+  campaignDungeon,
+  createCampaign,
+  floorEncounter,
+  floorLevel,
+  joinHero,
+  loseExpedition,
+  openingDue,
+  openingHeroes,
+  seeded,
+  startExpedition,
+  winFloor,
+  type CampaignState,
+} from '../src/run/campaign';
+import { drawRescue, FIRST_RESCUE_ID, lostHeroes, openSpots, OPENING_HERO_IDS, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, rescueTally, spendSpot } from '../src/run/campaignRescue';
+import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
+import { createCombatStateFromEncounters } from './campaignFixtures';
+
+const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
+const dungeonIds = new Set(Object.keys(dungeons));
+const index = () => buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: campaignProgression, combatants: allCombatants });
+
+/** Past the guided walk: the first chapter cleared with Fang freed, the second open. */
+function pastFirst(starter = 'cinderKnight', seed = 5): CampaignState {
+  const state = joinHero(joinHero(createCampaign(content, starter, seed), content, 'kappa', STARTING_LEVEL, 1), content, FIRST_RESCUE_ID, STARTING_LEVEL, 2);
+  return { ...state, tutorial: false, cleared: { [state.order[0]]: 1 } };
+}
+
+const rescueAt = (state: CampaignState) => {
+  const floor = state.expedition!.stops.findIndex((stops) => stops.some((s) => s.kind === 'rescue'));
+  if (floor < 0) return null;
+  const stopIndex = state.expedition!.stops[floor].findIndex((s) => s.kind === 'rescue');
+  return { floor, stopIndex, heroId: state.expedition!.stops[floor][stopIndex].heroId! };
+};
+const standAt = (state: CampaignState, floor: number): CampaignState => ({ ...state, expedition: { ...state.expedition!, floor } });
+const roster = (state: CampaignState) => state.roster.map((e) => e.heroId);
+
+function winAt(state: CampaignState, dungeonId: string, floor: number, stopIndex = 0) {
+  const dungeon = campaignDungeon(state, dungeonId);
+  const at = standAt(state, floor);
+  const fight = floorEncounter(at, content, dungeon, locations[dungeon.locationId], enemies, stopIndex);
+  return { fight, won: winFloor(at, content, dungeon, fight, createCombatStateFromEncounters(fight, {}), allCombatants) };
+}
+
+test('rescue: every element has at least as many spots as lost heroes, each in a dungeon of that element', () => {
+  const spots: Record<string, number> = {};
+  for (const id of DUNGEON_ORDER) {
+    for (const [rank, types] of Object.entries(dungeons[id].rescues)) {
+      assert.ok(Number(rank) >= 1 && Number(rank) <= 3);
+      for (const type of types!) {
+        assert.ok(dungeons[id].drops.includes(type), `${id} has no ${type}`);
+        spots[type] = (spots[type] ?? 0) + 1;
+      }
+    }
+  }
+  const fresh = createCampaign(content, 'cinderKnight', 1);
+  for (const type of TYPES) {
+    const lost = lostHeroes(fresh, rosterHeroes, type).length;
+    assert.ok((spots[type] ?? 0) >= lost, `${type}: ${lost} heroes for ${spots[type] ?? 0} spots. Give its dungeon another spot.`);
+  }
+});
+
+test('rescue: any file, walked in any order, ends holding every hero', () => {
+  const everyone = Object.keys(rosterHeroes).filter((id) => id !== QUILL_HERO_ID && !STARTER_IDS.includes(id)).sort();
+  const firsts = new Set<string>();
+  for (let file = 0; file < 60; file++) {
+    const random = seeded(file * 97 + 3);
+    const starter = STARTER_IDS[file % 3];
+    let state = createCampaign(content, starter, file);
+    const opener = OPENING_HERO_IDS[Math.floor(random() * 3)];
+    const hold = (id: string) => (state = { ...state, roster: [...state.roster, { ...state.roster[0], rosterId: id, heroId: id }] });
+    hold(opener);
+    const ranks = DUNGEON_ORDER.flatMap((id) => [1, 2, 3].map((rank) => ({ id, rank })));
+    const order: string[] = [];
+    while (ranks.length > 0) {
+      const at = Math.floor(random() * ranks.length);
+      const { id, rank } = ranks[at];
+      const heroId = drawRescue(state, rosterHeroes, id, rank, random);
+      if (!heroId) {
+        ranks.splice(at, 1);
+        continue;
+      }
+      assert.ok(!roster(state).includes(heroId), `${heroId} is already held`);
+      if (random() < 0.4) continue;
+      hold(heroId);
+      state = spendSpot(state, rosterHeroes, id, rank, heroId);
+      order.push(heroId);
+    }
+    firsts.add(order.slice(0, 5).join());
+    assert.deepStrictEqual(roster(state).filter((id) => !STARTER_IDS.includes(id)).sort(), everyone, `file ${file}`);
+  }
+  assert.ok(firsts.size > 50, 'files meet heroes in their own order');
+});
+
+test("rescue: after the opening fight two heroes wait, neither of the starter's element, until one is picked", () => {
+  for (const starter of STARTER_IDS) {
+    const state = { ...createCampaign(content, starter, 2), tutorial: false };
+    assert.ok(openingDue(state));
+    const waiting = openingHeroes(state, content);
+    assert.strictEqual(waiting.length, 2);
+    assert.ok(waiting.every((id) => rosterHeroes[id].types[0] !== rosterHeroes[starter].types[0]));
+    assert.ok(!openingDue(joinHero(state, content, waiting[0], STARTING_LEVEL, 1)));
+  }
+});
+
+test('rescue: the first dungeon holds Fang after its Rest, alone on his floor, whichever starter was picked', () => {
+  for (const starter of STARTER_IDS) {
+    const state = joinHero(createCampaign(content, starter, 9), content, 'kappa', STARTING_LEVEL, 1);
+    const first = campaignDungeon(state, state.order[0]);
+    const walk = startExpedition(state, content, first, 1);
+    const rescue = rescueAt(walk)!;
+    assert.strictEqual(rescue.heroId, FIRST_RESCUE_ID);
+    assert.strictEqual(rescue.floor, first.floors.indexOf('rest') + 1);
+    assert.strictEqual(walk.expedition!.stops[rescue.floor].length, 1);
+  }
+});
+
+test('rescue: past the first chapter it forks right after the Rest against a treat, and a new walk rolls anew', () => {
+  const base = pastFirst();
+  const id = base.order[1];
+  const dungeon = campaignDungeon(base, id);
+  const seen = new Set<string>();
+  for (let walk = 0; walk < 30; walk++) {
+    const state = startExpedition({ ...base, expeditions: walk }, content, dungeon, 1);
+    const rescue = rescueAt(state)!;
+    assert.strictEqual(rescue.floor, dungeon.floors.indexOf('rest') + 1);
+    const [, other] = state.expedition!.stops[rescue.floor];
+    assert.ok(other.kind === 'box' || other.kind === 'item');
+    assert.ok(dungeon.rescues[1]!.includes(rosterHeroes[rescue.heroId].types[0]));
+    seen.add(rescue.heroId);
+  }
+  assert.ok(seen.size > 4, `${seen.size} different of 30`);
+});
+
+test('rescue: a taken hero is a mini-boss, walks along once freed without fighting, and joins on the clear', () => {
+  const base = pastFirst();
+  const id = base.order[1];
+  const dungeon = campaignDungeon(base, id);
+  const state = startExpedition(base, content, dungeon, 1);
+  const rescue = rescueAt(state)!;
+  const { fight, won } = winAt(state, id, rescue.floor, rescue.stopIndex);
+  const taken = fight.ai.run.roster[0];
+  const level = floorLevel(dungeon, dungeon.ranks[0], rescue.floor);
+  assert.strictEqual(taken.rosterId, RESCUE_ROSTER_ID);
+  assert.strictEqual(levelOf(taken), level + RESCUE_LEVEL_BONUS);
+  assert.ok(taken.bonusPassiveGrants.length > 0, 'it wears an affix');
+  const bare = rosterHeroes[rescue.heroId].baseStats.hp + (taken.growthStatGrants.hp ?? 0);
+  assert.strictEqual(taken.bonusStatGrants.hp, Math.round(bare * (RESCUE_HP - 1)));
+  assert.strictEqual(won.freed, rescue.heroId);
+  assert.deepStrictEqual(won.state.expedition!.freed, { heroId: rescue.heroId, level });
+  assert.ok(!roster(won.state).includes(rescue.heroId), 'freed is not yet home');
+
+  const { fight: boss, won: clear } = winAt(won.state, id, dungeon.floors.length - 1);
+  assert.ok(!boss.player.run.roster.some((e) => e.heroId === rescue.heroId), 'it never fights beside the party');
+  assert.strictEqual(clear.joined, rescue.heroId);
+  assert.strictEqual(levelOf(clear.state.roster.find((e) => e.heroId === rescue.heroId)!), level);
+  assert.ok(clear.state.party.includes(rescue.heroId), 'into an open seat');
+  assert.strictEqual(clear.state.rescued, 1);
+  assert.strictEqual(openSpots(clear.state, rosterHeroes, id, 1).length, dungeon.rescues[1]!.length - 1);
+  assert.deepStrictEqual(rescueTally(clear.state, rosterHeroes, id, 1), { freed: 1, lost: dungeon.rescues[1]!.length - 1 });
+});
+
+test('rescue: a walk lost after the rescue loses the hero, and spends no spot', () => {
+  const base = pastFirst();
+  const id = base.order[1];
+  const dungeon = campaignDungeon(base, id);
+  const state = startExpedition(base, content, dungeon, 1);
+  const rescue = rescueAt(state)!;
+  const { won } = winAt(state, id, rescue.floor, rescue.stopIndex);
+  const lost = loseExpedition(won.state, dungeon).state;
+  assert.ok(!roster(lost).includes(rescue.heroId));
+  assert.deepStrictEqual(lost.rescues, {});
+  assert.strictEqual(lost.expedition, null);
+  assert.ok(lostHeroes(lost, rosterHeroes, rosterHeroes[rescue.heroId].types[0]).includes(rescue.heroId), 'and can be met again');
+});
+
+test('rescue: a rank with nobody left forks its treat against a plain fight', () => {
+  const base = pastFirst();
+  const id = base.order[1];
+  const dungeon = campaignDungeon(base, id);
+  const spent = { ...base, rescues: { [`${id}:1`]: [...dungeon.rescues[1]!] } };
+  for (let walk = 0; walk < 10; walk++) assert.strictEqual(rescueAt(startExpedition({ ...spent, expeditions: walk }, content, dungeon, 1)), null);
+});
+
+test('rescue: the save keeps a freed hero and the spots spent', () => {
+  const base = pastFirst();
+  const dungeon = campaignDungeon(base, base.order[1]);
+  const walk = startExpedition(base, content, dungeon, 1);
+  const state: CampaignState = { ...walk, rescued: 2, rescues: { 'forbiddenForest:1': ['Light'] }, expedition: { ...walk.expedition!, freed: { heroId: 'dread', level: 9 } } };
+  const read = decodeCampaign(encodeCampaign(state), index(), dungeonIds);
+  assert.ok(read.ok, read.ok ? '' : read.reason);
+  assert.deepStrictEqual(read.ok && read.state, state);
+});
+
+test('rescue: a save from before it brings home everyone beaten, but not the board regulars, nor a starter still with Quill', () => {
+  const { rescued: _r, rescues: _s, ...rest } = pastFirst();
+  const old = { ...rest, hires: 1, bookmarks: 3, prized: [], interludes: ['quillsChallenge'], met: { crimson: 5, dread: 9, sprig: 14 } };
+  const read = decodeCampaign(JSON.stringify(old), index(), dungeonIds);
+  assert.ok(read.ok, read.ok ? '' : read.reason);
+  if (!read.ok) return;
+  assert.strictEqual(levelOf(read.state.roster.find((e) => e.heroId === 'dread')!), 9);
+  assert.ok(!roster(read.state).includes('crimson') && !roster(read.state).includes('sprig'));
+  assert.strictEqual(read.state.rescued, 1);
+  const after = decodeCampaign(JSON.stringify({ ...old, interludes: INTERLUDES.map((i) => i.id) }), index(), dungeonIds);
+  assert.ok(after.ok && roster(after.state).includes('sprig'));
+});

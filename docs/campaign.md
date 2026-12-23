@@ -321,15 +321,14 @@ Mocks: `art/concepts/expedition-look/` (A with B's card was the pick).
 
 **Floors fork.** The spine stays fight, fight, Rest, fight, fight, boss, so levels and the Rest hold.
 Of the three later fight floors (`drawStops`, seeded per walk):
-- one forks **a treat against the wanderer**, or against a fight when none wanders;
+- the one right after the Rest forks **a treat against a rescue** (§16b, 2026-12-22), or against a fight when the rank has nobody left to free;
 - one forks **an Elite beside a fight**: two levels up, one affix, double coins and essence;
 - one is a plain fight.
 
 So **every path keeps three fights before the boss**, and the guided first walk's coach lets go of a fork.
 
-**Recruits are meet-or-pass** (per user direction): a wanderer is one side of a fork, never forced, so
-meeting a hero costs the treat beside it. The first dungeon still always holds one; the Recruit Board's
-regulars keep a second hire certain either way.
+**A rescue is taken or passed** (per user direction): it is one side of a fork, never forced, so going for
+a hero costs the treat beside it. The guided first walk has no forks, and Fang stands on its line.
 
 **The treats:**
 - **The Essence Box** (§15's idea, placed here): no fight, three piles, each 2–4 foes' worth of
@@ -373,12 +372,12 @@ from there to 100, which held only the level 100 Library before.
   rank moved. Quill stays gone through the Library's Rank II.
 - **Pay:** coins 80 rising to 100 a fight across the chapters (×4 on the boss), essence 16 rising to 20 a foe (×4
   on the boss); the Library's Rank II pays 90 / 18, its Rank III keeps the old 100 / 20. A loss costs 20% of the
-  bank, against 10% at Rank I and 15% at Rank II. Each first clear pays its Paint Drops and Bookmark as any rank's does.
+  bank, against 10% at Rank I and 15% at Rank II. Each first clear pays its Paint Drops as any rank's does.
 
 **Every figure is a first pass, flagged for the designer:**
 - ~~**The Guardian's Rank III kit** is its own full kit.~~ Replaced the same day, below.
 - **First-clear rewards grow by half:** nine more Rank III clears and the Library's Rank II pay about 150 Paint Drops
-  and 10 Bookmarks more over a campaign.
+  more over a campaign.
 - **The Rival is Quill's part**, and Rank III is played while Quill is gone (§13). That was already true of a Rank II
   replayed after the credits; Rank III makes it the usual case.
 - **A shut Rank III seal says nothing.** It is grey with its level; what opens it is never shown on the book.
@@ -467,7 +466,7 @@ Shop folding into the Market (2026-12-17):** the Shop is a tab, standing once it
 erasers once they turn up and the early items of every dungeon cleared that the player holds nowhere.
 The Market building is open: dropped, or kept for what a tab can't do. **A Collection tab was mocked
 and folded into Party** instead: under the heroes owned, a **Not found** section shows every other
-hero, a beaten one greyed (the Recruit board hires it), an unmet one a silhouette, Clash Royale's
+hero, every one a silhouette since rescues (§16b), Clash Royale's
 locked cards. **Looks** (`docs/cosmetics.md`'s gradient maps, its first four ramps in
 `src/data/looks.ts`) are a fourth tab on the hero sheet: the hero on a stage, a tap wearing an owned
 look or previewing another, which is bought there. A worn look draws everywhere the hero does.
@@ -500,8 +499,8 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **Lessons stop forcing decisions past the opening.** A step marked `free` points without holding the
   screen, and a tap elsewhere ends the lesson. The pour, Evolve, the eraser, the Shop and Looks are free;
   the tutorial, the first hire and the first walk still hold every tap.
-- **Fang is every account's first wanderer**: the first dungeon holds Fang (Basic, wanders anywhere) on
-  every walk until it is cleared, whichever starter was picked (`FIRST_WANDERER_ID`).
+- **Fang is every account's first rescue**: the first dungeon's Rank I holds Fang on every walk until
+  Fang comes home, whichever starter was picked (`FIRST_RESCUE_ID`).
 - **The Expeditions tab is gone; the Camp has *Venture forth!*** front and centre, opening **the
   Inkmaster's Book**: every dungeon is a chapter, the camp is Chapter 1, so the first dungeon is Chapter 2.
   Quill says so in the intro and on the guided first walk.
@@ -514,7 +513,7 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   wheel element or Basic, 1–5 foes' worth each, 8% of piles ×3. In the Shop a box costs 100 and draws at
   the richest rank cleared. **All first-pass, flagged** (`BOX_PILE_COUNTS`, `BOX_PILE_FOES`,
   `BOX_JACKPOT_CHANCE`, `BOX_PRICE`). The starter dry spell the first pile used to ease is back open.
-- **Recruits are in the Shop** (same day, per user direction): the Recruit Board and its Camp door are
+- ~~**Recruits are in the Shop**~~ (replaced by rescues 2026-12-22, §16b): the Recruit Board and its Camp door are
   gone; every hero met waits at the top of the Shop, and the Shop tab stands once anyone is met. The Camp is
   bare for now, its life a later conversation.
 - **The Shop is a market stall** (2026-12-22, per user direction, picked from `art/concepts/shop-look/`): an awning
@@ -590,7 +589,7 @@ from besides Quill and first clears.
   so Scribble lands on page one. A sketch not yet drawn is a faint silhouette with *?* under it. A chapter
   without Doodles, the Library, has no page.
 - **A full page pays 15 Paint Drops** (`PAGE_PAINT`, the first clear's figure).
-- **Notes** pay for goals met anywhere: hires, a full party, an Evolution, both forms, levels 20, 30 and 50,
+- **Notes** pay for goals met anywhere: rescues, a full party, an Evolution, both forms, levels 20, 30 and 50,
   items on the whole party, a Palette worn, a Rank II clear, Quill's two fights, and 10 and 30 sketches. The
   table is data (`src/data/sketchbookNotes.ts`); its goals read the save as it stands, so nothing else records
   them. Rewards are Paint Drops, Exp. Candy or an Essence Box, which opens on the spot.
@@ -1281,6 +1280,8 @@ so a build is two stats raised and the rest left bare. Mock: `art/concepts/campa
 
 ## 16. Recruiting
 
+> **Replaced by Rescues (§16b), built 2026-12-22.** Meeting, wanderers, the Recruit Board and hiring below are history; the guide, the first dungeon and the interludes stand.
+
 **Decided (2026-12-18, per user direction): meet, then hire.** A hero joins only once the player has
 beaten it in a dungeon. Beating it puts it on the **Recruit Board** at camp, and coins hire it from
 there. The coins make the currency matter, and the fight makes the hero one the player earned: Pokémon's
@@ -1455,7 +1456,7 @@ first dungeon. Not yet measured: the second dungeon, the first walked without th
 - **Hero-specific conditions** (Suikoden's recruitment requirements) for a few special heroes.
 - **Whether the board's silhouettes say more** than the dungeon: the floor, the rank, a hint.
 
-### 16a. Bookmarks (DECIDED and BUILT, 2026-12-21, per user direction)
+### 16a. Bookmarks (BUILT 2026-12-21, DELETED 2026-12-22 for §16b, per user direction)
 
 **Hiring a hero never costs coins.** A hire spent the same coins as a box, an item or a candy, so every
 recruit was a box not bought, and the hero is the one purchase that changes who the player is. The hire
@@ -1494,12 +1495,93 @@ that chapter has a resident.
 - **Reserve space.** With hires scarce, a hire into the reserve should never be refused: §8's unlimited
   reserve.
 
+### 16b. Rescues (DECIDED and BUILT 2026-12-22, per user direction)
+
+**A new hero is rescued, never hired.** Under §16 and §16a the payoff was split: the face was known
+before the walk, the win said "New recruit!" without giving one, and the Shop charged for a hero already
+beaten. A rescue is a risk taken on the trail, with the hero as the prize. Nothing is added to the combat UI.
+
+**Decided:**
+- **The Inkmaster's magic has taken the hero**, who fights as a mini-boss version of themselves.
+- **It is a choice on the trail, after the Rest**, so what it costs is carried to the Guardian.
+- **Winning frees them for the walk; clearing the dungeon keeps them.** Falling at the Guardian loses them.
+- **A freed hero is seen on the trail and never fights** beside the party.
+- **Bookmarks and hiring at the Shop are removed**, the Recruit Board with them.
+- **A rank holds a capped number of rescues**, so an over-levelled party can't collect everyone at
+  Rank I: a complete file means every rank walked. **100% must always be possible.**
+- **Who is rolled at random, by element** (same day, per user direction), so every file meets heroes in its own
+  order. A rescued hero is crossed off every later roll. One passed or lost goes back in, and the next walk
+  rolls again. Only the elements are authored, never the heroes.
+
+**Built** (`src/run/campaignRescue.ts`):
+- **One rescue a walk**, on the floor right after the Rest.
+- **The stop is an ink blot until the Rest**, then shows who it is: name, level and inked figure.
+- **Two scenes.** The ink bursts off on the victory screen (*Freed!*); after the Guardian the hero has a screen of
+  its own (`HeroHome`). A loss shows them inked again: *The ink took Crimson back.*
+- **A freed hero walks behind the party's token** and stands in the party strip, off its bars.
+- **The mini-boss** keeps its element and wears the ink (`INKED_LOOK`), with one Doodle beside it, one Elite affix,
+  `RESCUE_LEVEL_BONUS` 2 and `RESCUE_HP` ×1.75. **Both figures are a first pass, flagged for the designer.**
+- **The other side of the fork is a treat**, so passing costs nothing but the hero. A rank with nobody
+  left to free forks a treat against a fight, as a walk with nobody to
+  meet always did.
+- **After the opening fight two heroes stand beside Quill and the player picks one**, free (`OpeningPick`), never
+  one of the starter's own element. Fang is the first dungeon's rescue, unforked, with no affix and
+  `GUIDED_RESCUE_HP` ×1.25.
+- **Quill's challenges stopped paying their counters.** The last still gives the two passed-over starters.
+- **Spots left show as ink marks** under each rank in the book and on the set-out page, clear once freed.
+- **Notes that paid Bookmarks** pay Essence Boxes or Paint Drops (first pass).
+
+**The count (2026-12-22, off the content).** 89 heroes: the starter, the two others and Quill come from the
+story, and Fang from the first dungeon. That leaves 84 to place, over 27 ranks (nine dungeons, I to III;
+the Library has no elements and holds none).
+- **Three a rank is 81, three short; four at each of the Ember Savanna's ranks makes 84 exactly.**
+- **Each rescue spot has one element**, and an element has as many spots as heroes. Then any order of rolls
+  reaches everyone. (One pool shared by a dungeon's elements does not: it stranded about four heroes a file.)
+- **A test holds it**: every element has at least as many spots as heroes. A new hero fails it until its
+  element has a spot more.
+
+Spots by dungeon, over its three ranks (first pass):
+
+| Dungeon | Spots |
+|---|---|
+| Forbidden Forest | Nature 7, Light 2 |
+| Molten Foundry | Fire 5, Steel 4 |
+| Storm Coast | Water 5, Arcane 4 |
+| Ember Savanna | Fire 4, Basic 3, Water 3, Nature 2 |
+| Necropolis | Spirit 6, Water 3 |
+| Clockwork Vault | Steel 5, Shadow 4 |
+| Holy Sanctum | Spirit 5, Light 4 |
+| Runepeak | Arcane 7, Nature 2 |
+| Blighted Shrine | Shadow 4, Steel 4, Arcane 1 |
+
+- The opening hero is one of three, so its element has a spot to spare on that file.
+
+**Measured (2026-12-22, 900 walks' stops, a full party at the rank's level, each fought fresh; directional):**
+
+| | Fight | Rescue | Elite | Guardian |
+|---|---|---|---|---|
+| Rank I | 98% | 94% | 98% | 99% |
+| Rank II | 96% | 92% | 96% | 88% |
+
+A rescue runs 11 rounds against a fight's 8, so its price is the wounds carried to the Guardian. On the guided
+first walk Fang is won 92–96% of the time.
+
+**Tensions:**
+- **Three a rank means three clears of every rank**, where the campaign asks for one: at least 84 cleared
+  walks for a full file. **Accepted** (2026-12-22, per user direction): it is the game's long-term goal.
+- **A third of the spots sit at Rank III**, most of them postgame. Anyone may be last, so a player can finish
+  the story without ever seeing a given hero.
+- **Passing is a reroll**, at the price of the walk so far.
+- **A rescued hero joins at its rank's level**, so a Rank I hero freed late needs the gap XP (§6).
+- **Old saves**: every hero already beaten joins at the level it was met, and Bookmarks go. The passed-over
+  starters still wait for Quill's last challenge.
+
 ## 17. Interludes
 
 **Decided (2026-12-19, per user direction): an interlude boss stands between the early game and the
 midgame.** Pokémon's gym badges and Monster Sanctuary's keepers both put a real boss in front of new
 ground. The first one is **Quill's challenge**: the Rival with a team of its own, in front of the
-fourth dungeon. Its reward is **the two starters the player didn't pick**, on the Recruit Board.
+fourth dungeon. Its reward was **the two starters the player didn't pick**; since 2026-12-20 they come from the last challenge.
 
 **Built (2026-12-19), every figure a first pass:**
 
@@ -1547,9 +1629,8 @@ stretch from 30 to 50, other Locations rather than higher ranks of the same four
   held, met or a starter (`counterTeam`), all at 30. A full six against six. The card shows Quill
   alone: the team is drawn at the fight.
 - **A loss costs nothing**, as at the first.
-- **A win** pays boss XP and puts the five on the Recruit Board at 30, the first interlude's
-  precedent. **Flagged**: five recruits at once is a lot; the user hasn't chosen the rematch's
-  reward.
+- **A win** pays boss XP and two Essence Boxes (its note). The five joined the Recruit Board until rescues
+  (§16b). **Flagged**: the user hasn't chosen the rematch's reward.
 
 **Measured (2026-12-19, directional, 40 fights a line):** a party of six at level 30 (the starter,
 the rest a level under) wins 15 / 11 / 14 (Cinder / Riptide / Sprig), at 33 17 / 11 / 21, and a
@@ -1587,12 +1668,10 @@ on his team** in the rematch and here, as they stood with him at the first chall
   the rematch stood four over its gate. **Every one is evolved and armed** (`finest`): each wears one of
   its two forms and holds a late-tier item of its element, Quill too. Meant as the hardest fight before
   the Library.
-- **A win** opens Chapter 10, puts the five on the Recruit Board at 60 and fills a Sketchbook note
+- **A win** opens Chapter 10, brings the two passed-over starters home at 60 (§16b) and fills a Sketchbook note
   (*Quill Bested at Last*, two boxes). A loss costs nothing.
-- **The starters can be hired only after it** (2026-12-20, per user direction). The first two challenges
-  put only their counters on the Recruit Board; this one puts the passed-over starters there too, so they
-  stand with Quill in all three fights. A save that already had a starter on the board loses it until
-  this win; a starter already hired stays hired.
+- **The starters join only after it** (2026-12-20, per user direction), so they stand with Quill in all
+  three fights. They walk in as Quill's other heroes did not: no fee, no rescue.
 - **His lines** set up the ending: "That was everything it had to give me. Next time it won't need a
   team. It'll just need me."
 

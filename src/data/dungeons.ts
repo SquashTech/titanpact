@@ -36,6 +36,8 @@ export interface DungeonDefinition {
   floors: readonly FloorKind[];
   /** Its elements; the first is the one a starter must beat to open on it. */
   drops: readonly TypeId[];
+  /** The heroes each rank can free, by element (§16b): over the book, an element has at least as many spots as lost heroes. */
+  rescues: Partial<Record<number, readonly TypeId[]>>;
   /** The Guardian's kit by rank, gentle at the bottom (§16); a rank not named fields the Guardian's own. */
   bossKits: Partial<Record<number, readonly string[]>>;
   /** The Guardian's own item by rank: it holds it in that fight and pays it on the rank's first clear. */
@@ -61,6 +63,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'forbiddenForest',
     floors: SHORT_LINE,
     drops: ['Nature', 'Light'],
+    rescues: { 1: ['Nature', 'Nature', 'Light'], 2: ['Nature', 'Nature', 'Nature'], 3: ['Nature', 'Nature', 'Light'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'vineLash', 'seedShot'], 3: ['forceOfNature', 'titanicCrush', 'branchSlam', 'greenwood'] },
     bossItems: { 3: 'heartwood' },
     tutorialDoodles: ['seedsower', 'brambleback'],
@@ -71,6 +74,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'moltenFoundry',
     floors: SHORT_LINE,
     drops: ['Fire', 'Steel'],
+    rescues: { 1: ['Fire', 'Fire', 'Steel'], 2: ['Fire', 'Steel', 'Steel'], 3: ['Fire', 'Fire', 'Steel'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'singe', 'ember'], 3: ['spreadingBlaze', 'firestorm', 'volcanicSurge', 'inferno'] },
     bossItems: { 3: 'dragonheart' },
     tutorialDoodles: ['kindler', 'kindler'],
@@ -81,6 +85,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'stormCoast',
     floors: SHORT_LINE,
     drops: ['Water', 'Arcane'],
+    rescues: { 1: ['Water', 'Water', 'Arcane'], 2: ['Water', 'Arcane', 'Arcane'], 3: ['Water', 'Water', 'Arcane'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'undertow', 'splash'], 3: ['maelstrom', 'tsunami', 'absoluteZero', 'highTide'] },
     bossItems: { 3: 'deepcoil' },
     tutorialDoodles: ['raincaller', 'tidekin'],
@@ -91,6 +96,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'blightedShrine',
     floors: SHORT_LINE,
     drops: ['Shadow', 'Arcane', 'Spirit', 'Steel'],
+    rescues: { 1: ['Shadow', 'Shadow', 'Steel'], 2: ['Shadow', 'Steel', 'Arcane'], 3: ['Shadow', 'Steel', 'Steel'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'shadowSlice', 'umbralBeam'], 3: ['eclipse', 'duskBlade', 'umbralWave', 'shadowForm'] },
     bossItems: { 3: 'voidMaw' },
     tutorialDoodles: ['gloomcap', 'peekaboo'],
@@ -100,6 +106,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'necropolis',
     floors: SHORT_LINE,
     drops: ['Spirit', 'Water'],
+    rescues: { 1: ['Spirit', 'Spirit', 'Water'], 2: ['Spirit', 'Spirit', 'Water'], 3: ['Spirit', 'Spirit', 'Water'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'phantomStrike', 'wisp'], 3: ['requiem', 'lastRites', 'psionicWave', 'wailingFlight'] },
     bossItems: { 3: 'boneCrown' },
     tutorialDoodles: ['stopclock', 'wailette'],
@@ -109,6 +116,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'holySanctum',
     floors: SHORT_LINE,
     drops: ['Light', 'Spirit'],
+    rescues: { 1: ['Light', 'Spirit', 'Spirit'], 2: ['Light', 'Light', 'Spirit'], 3: ['Light', 'Spirit', 'Spirit'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'holySlice', 'radiantBeam'], 3: ['consecrate', 'judgment', 'solarFlare', 'dawnsong'] },
     bossItems: { 3: 'seraphHalo' },
     tutorialDoodles: ['chimelet', 'haloward'],
@@ -118,6 +126,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'thunderAerie',
     floors: SHORT_LINE,
     drops: ['Arcane', 'Nature'],
+    rescues: { 1: ['Arcane', 'Arcane', 'Nature'], 2: ['Arcane', 'Arcane', 'Arcane'], 3: ['Arcane', 'Arcane', 'Nature'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'shockSlice', 'stunningBolt'], 3: ['skyfall', 'stormpiercer', 'cataclysm', 'stormSurge'] },
     bossItems: { 3: 'rocTalon' },
     tutorialDoodles: ['glyphstone', 'runepuff'],
@@ -127,6 +136,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'clockworkVault',
     floors: SHORT_LINE,
     drops: ['Steel', 'Shadow'],
+    rescues: { 1: ['Steel', 'Steel', 'Shadow'], 2: ['Steel', 'Shadow', 'Shadow'], 3: ['Steel', 'Steel', 'Shadow'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'cogBop', 'heavyBlow'], 3: ['juggernaut', 'onslaught', 'salvo', 'overdrive'] },
     bossItems: { 3: 'mainspring' },
     tutorialDoodles: ['lockjaw', 'tocklet'],
@@ -136,6 +146,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'emberSavanna',
     floors: SHORT_LINE,
     drops: ['Basic', 'Fire', 'Water', 'Nature'],
+    rescues: { 1: ['Basic', 'Fire', 'Water', 'Nature'], 2: ['Basic', 'Fire', 'Fire', 'Water'], 3: ['Basic', 'Fire', 'Water', 'Nature'] },
     bossKits: { 1: ['wardingSigil', 'abide', 'claw', 'pounce'], 3: ['apexPredator', 'eviscerate', 'rendingLeap', 'thrash'] },
     bossItems: { 3: 'sunFang' },
     tutorialDoodles: ['cinderhog', 'cackle'],
@@ -145,6 +156,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     locationId: 'inkmastersLibrary',
     floors: SHORT_LINE,
     drops: [],
+    rescues: {},
     bossKits: {},
     tutorialDoodles: [],
     finale: true,

@@ -80,6 +80,7 @@ import './doodles.test';
 import './save.test';
 import './learnset.test';
 import './campaign.test';
+import './campaignRescue.test';
 import './campaignShop.test';
 import './sketchbook.test';
 import './campaignCamp.test';

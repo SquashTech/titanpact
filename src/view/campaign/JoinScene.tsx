@@ -1,4 +1,4 @@
-// The first hire joins, and the practice fight finds the three of them (docs/campaign-tutorial.md).
+// The second hero joins, and the practice fight finds the three of them (docs/campaign-tutorial.md).
 import { useEffect, useState } from 'react';
 import { playSfx } from '../../audio/sfx';
 import { APPRENTICE_NAME, apprenticeId } from '../../data/apprentice';

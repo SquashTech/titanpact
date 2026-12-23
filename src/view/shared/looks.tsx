@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { LOOKS } from '../../data/looks';
+import { INKED_LOOK, LOOKS } from '../../data/looks';
 
 /** The look each hero wears, by hero id, set by the screen that owns them; every HeroPortrait draws its hero in it. */
 let worn: Record<string, string> = {};
@@ -33,7 +33,7 @@ const channel = (hex: string, i: number) => (parseInt(hex.slice(1 + i * 2, 3 + i
 export function LookFilters() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-      {LOOKS.map((look) => (
+      {[...LOOKS, INKED_LOOK].map((look) => (
         <filter key={look.id} id={`look-${look.id}`} colorInterpolationFilters="sRGB">
           <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" />
           <feComponentTransfer>

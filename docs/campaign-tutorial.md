@@ -6,6 +6,10 @@
 > `src/run/campaignTutorial.ts`, screen steps `coachStep` in `src/view/campaign/CampaignApp.tsx`, the
 > overlay `src/view/campaign/Coach.tsx`, pinned in `test/campaignTutorial.test.ts`.
 
+> **The first hire is a free pick since 2026-12-22** (`docs/campaign.md` §16b, per user direction): after the
+> opening fight two heroes stand beside Quill on the battle painting and the player takes one. Read "the hire"
+> below as that hero, and "the Recruit Board" as that scene.
+
 ## 1. Why
 
 The campaign opens on a starter, one fight, a hire and a first dungeon, and nothing said where to
@@ -88,8 +92,8 @@ player has done each thing once.
 | Starter pick | the starter's card, then Choose | the picked starter's strength; the two walk off on their own |
 | Intro | Fight | the existing line |
 | Opening fight, round 1 | the move, then its target, for each hero | the type and the plan |
-| Report | To the Recruit Board | — |
-| Recruit Board | the element chart once, then no glove | anyone here, but not the starter's own element |
+| Report | Go on | — |
+| The pick (`OpeningPick`) | the element chart once, then no glove | two were hiding in there; two elements answer more foes |
 | The hire joins, the Doodles drop in | — | good timing, let's see what the new hero can do |
 | Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card read, then the tap | press and hold it; then hold any move or hero, and tap |
 | Report | To the camp | — |
@@ -101,6 +105,7 @@ player has done each thing once.
 | First floor, round 2 | Switch, then Quill | that one hits the starter hard |
 | A floor | Fight | the first floor: one at a time |
 | The Rest floor | Rest | — (the stop card says it) |
+| The rescue | Fight | the ink has hold of Fang; win here, then the Guardian |
 | The boss floor | Face the Guardian | hit it with what it's weak to |
 | Rested, floor won, defeat | the one button | — |
 
@@ -119,7 +124,7 @@ or pictured, nearest the glove. A line that repeats the screen is cut: the Rest'
 | Lesson | When | Taps |
 |---|---|---|
 | Items | the first item in the stash | four: Party, the ring, the item, Give |
-| Shop | the first Rank I clear | one, free: Quill stays behind, Fang is waiting (while a Bookmark is held), coins buy supplies |
+| Shop | the first Rank I clear | one, free: Quill stays behind, coins buy supplies |
 | Tree (*waits*) | a party hero can afford a step toward a move it lacks | Essence, then free: the lowest such step, its Buy |
 | Palettes (*waits*) | enough Paint Drops for one | five, free |
 | Four moves (*waits*) | a hero knows a fifth move | two, free: a carried move, then the one that replaces it |

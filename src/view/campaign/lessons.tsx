@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { rosterHeroes } from '../../data/content';
-import { FIRST_WANDERER_ID, isGuided, partyEntries, type CampaignState } from '../../run/campaign';
+import { isGuided, partyEntries, type CampaignState } from '../../run/campaign';
 import { canClimb, essenceTypeOf } from '../../run/moveBoard';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
@@ -46,13 +46,7 @@ const LESSONS: readonly Lesson[] = [
   {
     id: 'shop',
     ready: (state) => shopOpen(state),
-    steps: (state) => {
-      const waiting = state.bookmarks > 0 && FIRST_WANDERER_ID in state.met ? rosterHeroes[FIRST_WANDERER_ID].name : null;
-      const line = waiting
-        ? `I stay by the fire from here, so you'll want another hero. ${waiting} is waiting at the Shop, and coins buy supplies there now.`
-        : 'Coins buy items and supplies at the Shop now.';
-      return [{ point: tab('shop'), free: true, line }];
-    },
+    steps: () => [{ point: tab('shop'), free: true, line: 'I stay by the fire from here. Coins buy items and supplies at the Shop now, so go and look.' }],
   },
   {
     id: 'tree',

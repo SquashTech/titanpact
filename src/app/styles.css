@@ -1860,7 +1860,7 @@ textarea,
 
 @keyframes opening-reveal {
   from { filter: brightness(3); }
-  to { filter: none; }
+  to { filter: var(--look, none); }
 }
 
 /* The name's bar runs off its own edge of the console, so it reads as having come from there. */
@@ -4081,6 +4081,11 @@ textarea,
    the figure is being looked at. */
 .team-row.enemy .combatant-portrait {
   --figure-shadow: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7)) brightness(0.93) saturate(0.9);
+}
+
+/* A look is folded in too, so a strike or a hit keeps it. */
+.team-row .combatant-portrait.has-look {
+  --figure-shadow: var(--look) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
 }
 
 /* The Herald and the Eyes are the Titan's own and drawn larger than a hero (art/heroes/titan, 128px source): they

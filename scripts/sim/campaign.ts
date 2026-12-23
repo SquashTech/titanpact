@@ -1,5 +1,5 @@
 // The campaign's opening as a fault check (docs/element-verbs.md §7, phase 4): for every starter,
-// the tutorial fight, one hire, then the first dungeon's Rank I walked until it falls. Both sides
+// the tutorial fight, one more hero, then the first dungeon's Rank I walked until it falls. Both sides
 // fly run/ai.ts, so a win rate here is directional only; what it looks for is a crash, a fight
 // that never ends, a NaN, and a mark or field that never shows up.
 //
@@ -19,8 +19,7 @@ import {
   campaignDungeon,
   createCampaign,
   floorEncounter,
-  hire,
-  hirePrice,
+  joinHero,
   isGuided,
   loseExpedition,
   restFloor,
@@ -121,10 +120,9 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
     return;
   }
 
-  // The hire cycles through every hero, so each element's mark and field meets a fight.
+  // The second hero cycles through every hero, so each element's mark and field meets a fight.
   const recruit = RECRUITS[seed % RECRUITS.length];
-  state = hire({ ...state, bookmarks: hirePrice(state, recruit), met: { ...state.met, [recruit]: STARTING_LEVEL } }, content, recruit, seed);
-  if (!state.roster.some((e) => e.heroId === recruit)) throw new Error(`${starterId}@${seed}: ${recruit} was not hired`);
+  state = joinHero(state, content, recruit, STARTING_LEVEL, seed);
   const dungeon = campaignDungeon(state, state.order[0]);
   const location = locations[dungeon.locationId];
 

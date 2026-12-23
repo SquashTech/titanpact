@@ -60,7 +60,7 @@ export function tutorialGuide(fight: FloorEncounter, heroes: Record<string, Hero
   return { script: { seed, enemyScript: [], guide: [round1] }, cues };
 }
 
-/** The practice fight's round 1: the new hire's best hit on the first Doodle, and the guide's spread, held first to show how a move reads. */
+/** The practice fight's round 1: the new hero's best hit on the first Doodle, and the guide's spread, held first to show how a move reads. */
 export function practiceGuide(fight: FloorEncounter, heroes: Record<string, HeroDefinition>, moves: Record<string, MoveDefinition>, seed: number): TutorialGuide {
   const [recruitId, guideId] = fight.player.squad.activeIds;
   const recruit = fight.player.run.roster.find((e) => e.rosterId === recruitId)!;
@@ -86,7 +86,7 @@ export function practiceGuide(fight: FloorEncounter, heroes: Record<string, Hero
 }
 
 /**
- * The first dungeon's first fight: the starter and the new hire lead and the starter knocks out the
+ * The first dungeon's first fight: the starter and the new hero lead and the starter knocks out the
  * first Doodle; the one that walks in is the guide's element, which hits the starter hard, so round 2
  * swaps the starter for the guide. Null when the floor holds no arrival or it would not threaten.
  */

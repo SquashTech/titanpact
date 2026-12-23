@@ -394,7 +394,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Recruiting',
     RECRUITS,
     ['node:recruitReward'],
-    '- Heroes wander the chapters. Beat one, and it waits for you at the *Shop*.\n- It joins for *Bookmarks*. The first clear of every rank pays one.',
+    '- The Inkmaster holds lost heroes in the chapters, one on a path, past the *Rest*. Beat one to free it.\n- Clear the chapter and it joins you *for good*. Fall first, and the ink takes it back.\n- Each rank holds only so many. A blot on its page is a hero still *lost*.',
     '- *Six* go out together. Everyone else stays at camp, and you can change the six there.'
   ),
   campPage(

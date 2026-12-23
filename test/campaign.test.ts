@@ -18,13 +18,8 @@ import { MOVE_CAP } from '../src/run/progression';
 import { apprenticeId, PVP_BANNED_HERO_IDS, QUILL_HERO_ID, QUILL_POOL } from '../src/data/apprentice';
 import { counterTypeOf } from '../src/run/rival';
 import {
-  BOOKMARK_PRICE,
-  FIRST_CLEAR_BOOKMARKS,
-  PRIZED_BOOKMARK_PRICE,
-  TUTORIAL_BOOKMARKS,
   STARTER_IDS,
   STARTING_LEVEL,
-  BOARD_REGULARS,
   TUTORIAL_COINS,
   TUTORIAL_LEVEL,
   tutorialEncounter,
@@ -33,12 +28,9 @@ import {
   gauntletFloor,
   gauntletPool,
   finaleLast,
-  WANDERER_ROSTER_ID,
   floorLevel,
-  hire,
-  hirePrice,
+  joinHero,
   isGuided,
-  wandererPool,
   type CampaignState,
   awardXp,
   createCampaign,
@@ -69,7 +61,6 @@ import {
   BOX_JACKPOT,
   BOX_PILE_COUNTS,
   BOX_PILE_FOES,
-  FIRST_WANDERER_ID,
   boxPiles,
   openBox,
   itemPool,
@@ -90,9 +81,9 @@ const [CHALLENGE, REMATCH, LAST] = INTERLUDES;
 const content = { heroes, moves, progression: progressionTable };
 const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
 
-/** A second hero of the player's own, hired off the board: the guide steps aside. */
+/** A second hero of the player's own. */
 function withSecond(state: CampaignState, heroId = 'dread'): CampaignState {
-  return hire({ ...state, bookmarks: state.bookmarks + hirePrice(state, heroId), met: { ...state.met, [heroId]: STARTING_LEVEL } }, content, heroId, 1);
+  return joinHero(state, content, heroId, STARTING_LEVEL, 1);
 }
 
 test('campaign: a new campaign is the starter alone at the starting level, guided by the Rival', () => {
@@ -106,10 +97,9 @@ test('campaign: a new campaign is the starter alone at the starting level, guide
   assert.ok(isGuided(withSecond(state)), 'a recruit walks beside the guide');
   assert.ok(!isGuided({ ...state, cleared: { [state.order[0]]: 1 } }), 'the guide leaves once the first dungeon falls');
   assert.ok(state.tutorial);
-  for (const id of BOARD_REGULARS) assert.strictEqual(state.met[id], STARTING_LEVEL, `${id} waits on the board`);
 });
 
-test('campaign: the opening fight sets the starter and the guide against two Doodles its starter beats, and pays the first hire', () => {
+test('campaign: the opening fight sets the starter and the guide against two Doodles its starter beats', () => {
   for (const starter of STARTER_IDS) {
     const state = createCampaign(content, starter, 21);
     const fight = tutorialEncounter(state, content);
@@ -124,13 +114,11 @@ test('campaign: the opening fight sets the starter and the guide against two Doo
     const won = winTutorial(state, content, fight);
     assert.ok(!won.state.tutorial);
     assert.strictEqual(won.state.coins, TUTORIAL_COINS);
-    assert.strictEqual(won.state.bookmarks, TUTORIAL_BOOKMARKS, 'the first hire\'s Bookmark');
     assert.deepStrictEqual(won.report.map((r) => r.heroId), [starter], 'the guide earns nothing');
   }
 });
 
-test('campaign: the board regulars never wander, and the first dungeon\'s boss clear sends the guide away', () => {
-  for (const id of DUNGEON_ORDER) for (const regular of BOARD_REGULARS) assert.ok(!wandererPool({ ...createCampaign(content, 'rime', 1), met: {} }, dungeons[id], heroes).includes(regular));
+test('campaign: the first dungeon\'s boss clear sends the guide away', () => {
   let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 8)), content, forest, 1);
   state = { ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } };
   const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
@@ -140,12 +128,9 @@ test('campaign: the board regulars never wander, and the first dungeon\'s boss c
   assert.ok(!isGuided(won.state));
   assert.strictEqual(won.paint, FIRST_CLEAR_PAINT, 'a rank\'s first clear pays Paint Drops');
   assert.strictEqual(won.state.paint, FIRST_CLEAR_PAINT);
-  assert.strictEqual(won.bookmarks, FIRST_CLEAR_BOOKMARKS, 'and a Bookmark');
-  assert.strictEqual(won.state.bookmarks, state.bookmarks + FIRST_CLEAR_BOOKMARKS);
   const again = { ...won.state, expedition: { ...startExpedition(won.state, content, forest, 1).expedition!, floor: forest.floors.length - 1 } };
   const twice = winFloor(again, content, forest, floorEncounter(again, content, forest, locations.forbiddenForest, enemies), createCombatStateFromEncounters(boss, {}), allCombatants);
   assert.strictEqual(twice.paint, 0, 'and a second clear pays none');
-  assert.strictEqual(twice.bookmarks, 0);
   assert.strictEqual(won.state.bounty, 0, 'the book\'s first clear pays no essence: Quill brings it');
   const second = { ...won.state, expedition: { ...startExpedition(won.state, content, forest, 2).expedition!, floor: forest.floors.length - 1 } };
   const paid = winFloor(second, content, forest, floorEncounter(second, content, forest, locations.forbiddenForest, enemies), createCombatStateFromEncounters(boss, {}), allCombatants).state;
@@ -199,22 +184,6 @@ test('campaign: the guide fights beside the starter in the element that beats it
   }
 });
 
-test('campaign: an uncleared dungeon always holds a wanderer of its elements; beating it puts it on the board', () => {
-  let state = startExpedition(createCampaign(content, 'cinderKnight', 11), content, forest, 1);
-  const wanderer = wandererOf(state.expedition!)!;
-  assert.ok(wanderer && wanderer.floor > 0 && forest.floors[wanderer.floor] === 'fight');
-  assert.ok(forest.drops.includes(heroes[wanderer.heroId].types[0]) || heroes[wanderer.heroId].types[0] === 'Basic');
-  assert.ok(!STARTER_IDS.includes(wanderer.heroId));
-  state = { ...state, expedition: { ...state.expedition!, floor: wanderer.floor } };
-  const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies, wanderer.stopIndex);
-  assert.strictEqual(fight.ai.run.roster[0].heroId, wanderer.heroId);
-  assert.strictEqual(fight.ai.squad.activeIds[0], WANDERER_ROSTER_ID);
-  const won = winFloor(state, content, forest, fight, createCombatStateFromEncounters(fight, {}), allCombatants);
-  assert.strictEqual(won.met, wanderer.heroId);
-  assert.strictEqual(won.state.met[wanderer.heroId], floorLevel(forest, forest.ranks[0], wanderer.floor));
-  assert.ok(!wandererPool(won.state, forest, heroes).includes(wanderer.heroId), 'a met hero never wanders again');
-});
-
 test('campaign: every foe beaten leaves essence of its own element, banked at once, and a boss leaves more', () => {
   let state = startExpedition(withSecond(createCampaign(content, 'cinderKnight', 12)), content, forest, 1);
   const rank = forest.ranks[0];
@@ -231,51 +200,19 @@ test('campaign: every foe beaten leaves essence of its own element, banked at on
   for (const [type, n] of Object.entries(cleared.essence)) assert.strictEqual(cleared.state.essence[type], (won.state.essence[type] ?? 0) + n);
 });
 
-test('campaign: once Fang is met, two campaigns meet different wanderers', () => {
-  const metFang = (seed: number) => {
-    const state = createCampaign(content, 'cinderKnight', seed);
-    return { ...state, met: { ...state.met, [FIRST_WANDERER_ID]: 5 } };
-  };
-  const first = new Set(Array.from({ length: 20 }, (_, i) => wandererOf(startExpedition(metFang(100 + i), content, forest, 1).expedition!)!.heroId));
-  assert.ok(first.size > 5, `${first.size} different of 20`);
-});
-
-test('campaign: a cleared dungeon holds a wanderer on some walks, never a hero already held', () => {
-  let held = withSecond(createCampaign(content, 'cinderKnight', 12));
-  held = { ...held, cleared: { forbiddenForest: 1 } };
-  let found = 0;
-  for (let walk = 0; walk < 40; walk++) {
-    const state = startExpedition({ ...held, expeditions: walk }, content, forest, 1);
-    const w = wandererOf(state.expedition!);
-    if (!w) continue;
-    found++;
-    assert.ok(!state.roster.some((e) => e.heroId === w.heroId));
-  }
-  assert.ok(found > 5 && found < 35, `${found} of 40`);
-});
-
-/** Where the walk's wanderer stands, if one does. */
-function wandererOf(expedition: Expedition): { floor: number; stopIndex: number; heroId: string } | null {
-  for (const [floor, stops] of expedition.stops.entries()) {
-    const stopIndex = stops.findIndex((s) => s.kind === 'wanderer');
-    if (stopIndex >= 0) return { floor, stopIndex, heroId: stops[stopIndex].heroId! };
-  }
-  return null;
-}
-
 /** The Forest second in the book behind a cleared first chapter, so its walk is not the tutorial's, which has no forks. */
 const pastTutorial = (state: CampaignState): CampaignState => ({ ...state, order: [state.order[1], ...state.order.filter((id) => id !== state.order[1])], cleared: { ...state.cleared, [state.order[1]]: 1 } });
 
-test('campaign: a walk forks, keeps three fights whatever is picked, and never makes the wanderer the only way on', () => {
+test('campaign: a walk forks, keeps three fights whatever is picked, and never makes the rescue the only way on', () => {
   for (let seed = 0; seed < 40; seed++) {
     const cleared: Record<string, number> = seed % 2 === 0 ? {} : { forbiddenForest: 1 };
     const state = startExpedition(pastTutorial({ ...withSecond(createCampaign(content, 'cinderKnight', 300 + seed)), cleared }), content, forest, 1);
     const stops = state.expedition!.stops;
     assert.strictEqual(stops.length, forest.floors.length);
     stops.forEach((floor, i) => assert.strictEqual(floor.length === 1 ? floor[0].kind : 'fork', i === 0 || forest.floors[i] !== 'fight' ? forest.floors[i] : floor.length === 1 ? 'fight' : 'fork'));
-    const fights = (floor: Stop[]) => floor.every((s) => s.kind === 'fight' || s.kind === 'elite' || s.kind === 'wanderer');
+    const fights = (floor: Stop[]) => floor.every((s) => s.kind === 'fight' || s.kind === 'elite' || s.kind === 'rescue');
     assert.ok(stops.filter((floor) => fights(floor)).length >= 3, 'three fights before the boss on any path');
-    for (const floor of stops) if (floor.some((s) => s.kind === 'wanderer')) assert.strictEqual(floor.length, 2, 'the wanderer is one side of a fork');
+    for (const floor of stops) if (floor.some((s) => s.kind === 'rescue')) assert.strictEqual(floor.length, 2, 'the rescue is one side of a fork');
     assert.ok(stops.flat().some((s) => s.kind === 'elite'));
     assert.ok(stops.flat().some((s) => s.kind === 'box' || s.kind === 'item'));
   }
@@ -319,17 +256,6 @@ test('campaign: an Essence Box opens to a random draw, the same on a reload, and
   assert.ok(kinds.size >= 4, 'boxes draw from across the wheel');
 });
 
-test('campaign: every account meets Fang in its first dungeon, whichever starter it picked', () => {
-  for (const starter of STARTER_IDS) {
-    for (let seed = 0; seed < 6; seed++) {
-      const state = withSecond(createCampaign(content, starter, 900 + seed));
-      const first = campaignDungeon(state, state.order[0]);
-      const stops = startExpedition(state, content, first, 1).expedition!.stops.flat();
-      assert.ok(stops.some((s) => s.kind === 'wanderer' && s.heroId === FIRST_WANDERER_ID), `${starter} meets Fang`);
-    }
-  }
-});
-
 test('campaign: items lie on the road only once a boss has fallen, never one already owned, and go to the stash', () => {
   const fresh = withSecond(createCampaign(content, 'cinderKnight', 40));
   for (let walk = 0; walk < 30; walk++) assert.ok(!startExpedition({ ...fresh, expeditions: walk }, content, forest, 1).expedition!.stops.flat().some((s) => s.kind === 'item'));
@@ -350,23 +276,6 @@ test('campaign: items lie on the road only once a boss has fallen, never one alr
     assert.ok(!itemPool(taken.state, forest).includes(itemId));
   }
   assert.ok(found > 5 && found < 50, `${found} of 60`);
-});
-
-test('campaign: a hire costs a Bookmark, never coins, a prized hero two, and joins at the level met', () => {
-  const base = { ...createCampaign(content, 'rime', 13), coins: 500, bookmarks: 3, met: { dread: 9, kettle: 4, tidecaller: 30 } };
-  assert.strictEqual(hirePrice(base, 'dread'), BOOKMARK_PRICE);
-  assert.strictEqual(hirePrice(base, 'tidecaller'), PRIZED_BOOKMARK_PRICE, 'a starter is prized');
-  assert.strictEqual(hirePrice({ ...base, prized: ['kettle'] }, 'kettle'), PRIZED_BOOKMARK_PRICE, 'so is a hero met at a Rival beat');
-  const one = hire(base, content, 'dread', 1);
-  assert.strictEqual(one.coins, 500, 'coins untouched');
-  assert.strictEqual(one.bookmarks, 3 - BOOKMARK_PRICE);
-  assert.strictEqual(levelOf(one.roster.find((e) => e.heroId === 'dread')!), 9);
-  assert.deepStrictEqual(one.party, ['rime', 'dread']);
-  assert.ok(!('dread' in one.met));
-  assert.strictEqual(hirePrice(one, 'kettle'), BOOKMARK_PRICE, 'the price never climbs');
-  assert.strictEqual(hire({ ...one, bookmarks: 1 }, content, 'tidecaller', 1).roster.length, 2, 'a prized hero needs two');
-  assert.strictEqual(hire({ ...one, bookmarks: 0 }, content, 'kettle', 1).roster.length, 2, 'no Bookmark, no hire');
-  assert.strictEqual(hire(one, content, 'cinderKnight', 1), one, 'never met');
 });
 
 test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank II', () => {
@@ -402,13 +311,12 @@ test('campaign: Quill\'s challenge fields Quill in the starter\'s counter and th
     for (const e of fight.ai.run.roster.slice(1)) assert.strictEqual(levelOf(e), CHALLENGE.level);
     const won = winInterlude(state, content, CHALLENGE, fight);
     assert.ok(interludeWon(won.state, CHALLENGE) && dungeonOpen(won.state, fourth));
-    assert.deepStrictEqual(won.met, [], 'the starters stay with Quill until his last challenge');
-    for (const id of ids.slice(1)) assert.ok(!(id in won.state.met));
+    assert.deepStrictEqual(won.joined, [], 'the starters stay with Quill until his last challenge');
     assert.ok(won.report.every((line) => line.xp > 0));
   }
 });
 
-test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields the starters passed over, then counters to the party, none held or met', () => {
+test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields the starters passed over, then counters to the party, none held', () => {
   for (const starter of STARTER_IDS) {
     const base = createCampaign(content, starter, 6);
     const last = base.order[REMATCH.place - 1];
@@ -425,7 +333,7 @@ test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields
     const counters = new Set(roster.map((e) => counterTypeOf(heroes[e.heroId].types[0])));
     for (const e of team.slice(2)) {
       assert.ok(counters.has(heroes[e.heroId].types[0]), `${starter}: ${e.heroId} counters the party`);
-      assert.ok(!(e.heroId in state.met) && !STARTER_IDS.includes(e.heroId) && !roster.some((r) => r.heroId === e.heroId));
+      assert.ok(!STARTER_IDS.includes(e.heroId) && !roster.some((r) => r.heroId === e.heroId));
       assert.strictEqual(levelOf(e), REMATCH.level);
     }
     const next = state.order[REMATCH.place];
@@ -436,7 +344,7 @@ test('campaign: Quill\'s rematch opens on the last dungeon\'s Rank II and fields
     const won = winInterlude(state, content, REMATCH, fight);
     assert.ok(interludeWon(won.state, REMATCH) && interludeWon(won.state, CHALLENGE));
     assert.ok(dungeonOpen(won.state, next), 'the rematch opens the Sanctum');
-    assert.deepStrictEqual(won.met.sort(), team.slice(2).map((e) => e.heroId).sort(), 'only the counters join the board');
+    assert.deepStrictEqual(won.joined, [], 'nobody joins from it');
   }
 });
 
@@ -556,7 +464,7 @@ test('campaign: the save round-trips, mid-expedition included', () => {
   const line = decodeCampaign(JSON.stringify({ ...walking, expedition: { ...unforked, floor: 2, wanderer: { floor: 3, heroId: 'kettle' } } }), index, new Set(Object.keys(dungeons)));
   assert.ok(line.ok, line.ok ? '' : line.reason);
   const walk = line.ok ? line.state.expedition! : null;
-  assert.deepStrictEqual(walk?.stops.map((f) => f.map((s) => s.kind)), forest.floors.map((kind, i) => [i === 3 ? 'wanderer' : kind]), 'a walk from before forks resumes on its old line');
+  assert.deepStrictEqual(walk?.stops.map((f) => f.map((s) => s.kind)), forest.floors.map((kind, i) => [i === 3 ? 'rescue' : kind]), 'a walk from before forks resumes on its old line');
   assert.deepStrictEqual(walk?.taken, [0, 0]);
 });
 
@@ -744,8 +652,8 @@ test('campaign: Quill\'s last challenge guards Chapter 10, opens on the Vault\'s
     for (const e of [quill, ...team]) assert.strictEqual(e.equipment.length, 1, `${e.heroId} holds an item`);
     const won = winInterlude(state, content, LAST, fight);
     assert.ok(dungeonOpen(won.state, tenth));
-    for (const id of passedOver) assert.strictEqual(won.state.met[id], LAST.level, 'the last challenge frees the starters to be hired');
-    for (const id of won.met) assert.strictEqual(hirePrice(won.state, id), PRIZED_BOOKMARK_PRICE, `${id} is prized`);
+    assert.deepStrictEqual([...won.joined].sort(), [...passedOver].sort(), 'the last challenge brings the starters home');
+    for (const id of passedOver) assert.strictEqual(levelOf(won.state.roster.find((e) => e.heroId === id)!), LAST.level);
   }
 });
 
@@ -753,17 +661,6 @@ test('campaign: a chapter already walked stays open when a challenge is added in
   const base = createCampaign(content, 'sprig', 9);
   const state = { ...base, interludes: ['quillsChallenge', 'quillsRematch'], cleared: Object.fromEntries(base.order.slice(0, LAST.place + 1).map((id) => [id, 1])) };
   assert.ok(dungeonOpen(state, state.order[LAST.place]));
-});
-
-test('campaign: a save holding a starter on the board before the last challenge loses it there, and keeps it after', () => {
-  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
-  const base = { ...createCampaign(content, 'sprig', 3), interludes: ['quillsChallenge'] };
-  const early = { ...base, met: { ...base.met, cinderKnight: 14 } };
-  const read = decodeCampaign(encodeCampaign(early), index, new Set(Object.keys(dungeons)));
-  assert.ok(read.ok && !('cinderKnight' in read.state.met));
-  const freed = { ...early, interludes: INTERLUDES.map((i) => i.id) };
-  const kept = decodeCampaign(encodeCampaign(freed), index, new Set(Object.keys(dungeons)));
-  assert.ok(kept.ok && kept.state.met.cinderKnight === 14);
 });
 
 test("campaign: the first three chapters' Rank III opens on Quill's rematch, the rest on the book's first ending", () => {

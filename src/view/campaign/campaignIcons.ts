@@ -17,10 +17,9 @@ import tabSketchbook from '../../../art/campaign/icons/tabs/sketchbook.png';
 
 import paint from '../../../art/campaign/icons/paint.png';
 import candy from '../../../art/campaign/icons/candy.png';
-import bookmark from '../../../art/campaign/icons/bookmark.png';
 import tabEssence from '../../../art/campaign/icons/tabs/essence.png';
 
-const ICONS = { coins, paint, candy, bookmark, fight, rest, boss, elite, essenceBox, board, eraser, tabShop, tabParty, tabItems, tabCamp, tabExpeditions, tabSketchbook, tabEssence } as const;
+const ICONS = { coins, paint, candy, fight, rest, boss, elite, essenceBox, board, eraser, tabShop, tabParty, tabItems, tabCamp, tabExpeditions, tabSketchbook, tabEssence } as const;
 
 export type CampaignIconId = keyof typeof ICONS;
 

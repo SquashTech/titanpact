@@ -25,6 +25,7 @@ don't silently override it.
 > **Phases 3–4 are IN** (2026-12-17): `MAX_LEVEL` = 100 on a 0.3× roll, learnsets off the pools, and the
 > app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and four dungeons at Ranks I–II, the starter's first and the Blighted Shrine last, behind Quill's challenge, and Quill's rematch at 30 past it (2026-12-19, §17).
 > **Phase 5's forms are IN** (2026-12-18): two forms a hero (`src/data/forms.ts`), opened by an essence breakpoint since 2026-12-21 (sigils and the Shrine cut, per user direction), picked as the pour crosses it or on the hero sheet;
+> **new heroes are RESCUED** (2026-12-22, per user direction, §16b): inked mini-bosses after the Rest, kept by clearing the dungeon, three spots a rank by element (`test/campaignRescue` holds 100% possible); Bookmarks and hiring are gone;
 > a form's +50 points reverse, for the campaign, "No path carries a stat line". Mastery waits.
 
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
