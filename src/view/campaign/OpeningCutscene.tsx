@@ -275,12 +275,12 @@ async function play(frame: HTMLElement, tok: Token) {
   const back = el('div', 'opn-face opn-back', cover);
   back.style.backgroundImage = `url(${deskBookArt})`;
   const left = pageBox(cam, 28, 112);
-  const right = pageBox(cam, 150, 112);
+  const right = pageBox(cam, 146, 112);
   const wanders = thought(left, ['Someone wanders', 'into my library.']);
   const reader = thought(left, ['Ah. A Reader.']);
   const rid = thought(left, ['I thought I had', 'rid the world', 'of your kind.']);
-  const room = thought(right, ['No matter.', 'There is always', 'room for one more.']);
-  const closer = thought(right, ['Come closer.', "The story can't", 'start without you...']);
+  const room = thought(right, ['No matter.', 'There is', 'always room', 'for one more.']);
+  const closer = thought(right, ['Come closer.', 'The story', "can't start", 'without you...']);
   const words = closer.querySelectorAll<HTMLElement>('.opn-word');
   const you = words[words.length - 1];
   const under = el('div', 'opn-underline', you);
