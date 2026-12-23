@@ -1,4 +1,4 @@
-// The chiptune soundtrack's player: four channels (lead, arp, bass, drums) stepped through a song from
+// The chiptune soundtrack's player: four channels (lead, arp, bass, drums) and an optional pad stepped through a song from
 // chipSongs.ts on a 16th-note clock, scheduled a little ahead of the audio clock. Presentation only.
 
 import type { ChipSong } from './chipSongs';
@@ -98,6 +98,41 @@ function kick(c: BaseAudioContext, out: AudioNode, at: number, peak: number): vo
   o.onended = () => g.disconnect();
 }
 
+/** A slow swell into a held chord tone, overlapping the next bar's. */
+function padTone(c: BaseAudioContext, out: AudioNode, freq: number, at: number, end: number, peak: number): void {
+  const o = c.createOscillator();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(freq, at);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(peak, at + (end - at) * 0.3);
+  g.gain.setValueAtTime(peak, at + (end - at) * 0.8);
+  g.gain.linearRampToValueAtTime(0, end + 0.35);
+  o.connect(g).connect(out);
+  o.start(at);
+  o.stop(end + 0.4);
+  o.onended = () => g.disconnect();
+}
+
+/** A dotted-eighth echo, softened each time round. Returns the node to play into. */
+function echoInto(c: BaseAudioContext, out: AudioNode, amount: number, stepDur: number): AudioNode {
+  const input = c.createGain();
+  const delay = c.createDelay(2);
+  const tone = c.createBiquadFilter();
+  const wet = c.createGain();
+  const again = c.createGain();
+  delay.delayTime.value = Math.min(2, stepDur * 3);
+  tone.type = 'lowpass';
+  tone.frequency.value = 2200;
+  wet.gain.value = amount;
+  again.gain.value = 0.4;
+  input.connect(out);
+  input.connect(delay).connect(tone);
+  tone.connect(wet).connect(out);
+  tone.connect(again).connect(delay);
+  return input;
+}
+
 export interface ChipPlayer {
   /** Fades out over `seconds` and stops scheduling. */
   stop(seconds: number): void;
@@ -132,19 +167,23 @@ export function startSong(c: AudioContext, destination: AudioNode, song: ChipSon
   const swing = song.swing ?? 0;
   let stepDur = 60 / song.bpm / 4 / rate;
   let pitch = rate;
+  const tune = song.echo ? echoInto(c, mix, song.echo, stepDur) : mix;
+  const arpWave = song.arpWave ?? 'pulse12';
+  const { lead: leadLevel = 1, arp: arpLevel = 1, bass: bassLevel = 1, drums: drumLevel = 1 } = song.levels ?? {};
 
   const length = (e: NoteEvent) => e.steps * stepDur * 0.92;
-  for (const e of compiled.lead) add(e.step, (at, p) => voice(c, lead, hz(e.midi) * p, at, at + length(e), envelope(c, mix, at, 0.075, 0.004, 0.09, 0.7, at + length(e)), true));
+  for (const e of compiled.lead) add(e.step, (at, p) => voice(c, lead, hz(e.midi) * p, at, at + length(e), envelope(c, tune, at, 0.075 * leadLevel, 0.004, 0.09, 0.7, at + length(e)), true));
   for (const e of compiled.harmony) add(e.step, (at, p) => voice(c, harmonyWave, hz(e.midi) * p, at, at + length(e), envelope(c, mix, at, 0.045, 0.004, 0.09, 0.6, at + length(e)), false));
   for (const e of compiled.arp) add(e.step, (at, p) => {
     const end = at + Math.min(length(e), stepDur * 0.8);
-    voice(c, 'pulse12', hz(e.midi) * p, at, end, envelope(c, mix, at, 0.04, 0.002, 0.06, 0.4, end), false);
+    voice(c, arpWave, hz(e.midi) * p, at, end, envelope(c, tune, at, 0.04 * arpLevel, 0.002, 0.06, 0.4, end), false);
   });
-  for (const e of compiled.bass) add(e.step, (at, p) => voice(c, 'triangle', hz(e.midi) * p, at, at + length(e), envelope(c, mix, at, 0.28, 0.003, 0.05, 0.85, at + length(e)), false));
+  for (const e of compiled.bass) add(e.step, (at, p) => voice(c, 'triangle', hz(e.midi) * p, at, at + length(e), envelope(c, mix, at, 0.28 * bassLevel, 0.003, 0.05, 0.85, at + length(e)), false));
+  for (const e of compiled.pad) add(e.step, (at, p) => padTone(c, mix, hz(e.midi) * p, at, at + e.steps * stepDur, 0.028));
   for (const d of compiled.drums) add(d.step, (at) => {
-    if (d.kind === 'kick') kick(c, mix, at, 0.5);
-    else if (d.kind === 'snare') noiseHit(c, mix, at, 0.1, 0.2, 'bandpass', 2400);
-    else noiseHit(c, mix, at, 0.03, 0.08, 'highpass', 7000);
+    if (d.kind === 'kick') kick(c, mix, at, 0.5 * drumLevel);
+    else if (d.kind === 'snare') noiseHit(c, mix, at, 0.1, 0.2 * drumLevel, 'bandpass', 2400);
+    else noiseHit(c, mix, at, 0.03, 0.08 * drumLevel, 'highpass', 7000);
   });
 
   let next = 0;

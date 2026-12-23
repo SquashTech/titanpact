@@ -3557,6 +3557,13 @@ a song). Picked over a toybox-instrument version; `art/concepts/music/` plays th
 only: an ordinary fight plays `battle`, a Guardian `boss`, the Herald and the Eyes `finale`.
 The tutorial’s two fights play `battle` too; its road plays Wild’s Edge.
 
+**The camp and the hero in the ink have their own songs** (2026-12-23, per user direction). The camp
+(`camp`) is cheery and ambient: a slow F major tune on the soft triangle, over a held pad, with an
+echo. It plays on every campaign screen off the trail, where the title's song used to. A rescue fight
+(`inkedHero`, `docs/campaign.md` §16b) plays the camp's own opening phrase in F minor, fast; halfway
+through the drums drop back and the phrase comes through in the major, then the ink closes again: the
+hero is still in there. `pad`, `echo`, `arpWave` and `levels` are what a song can now ask for.
+
 ## The book's Contents, the lead pick and the fight keys (2026-11-28)
 
 Per user direction, picked off `art/concepts/fight-console/`:

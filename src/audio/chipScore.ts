@@ -28,6 +28,12 @@ const CHORDS: Record<string, readonly string[]> = {
   Bdim: ['B', 'D', 'F'],
   'C#dim': ['C#', 'E', 'G'],
   'G#dim': ['G#', 'B', 'D'],
+  Db: ['Db', 'F', 'Ab'],
+  Bbm: ['Bb', 'Db', 'F'],
+  Bbmaj7: ['Bb', 'D', 'F', 'A'],
+  Dm7: ['D', 'F', 'A', 'C'],
+  Gm7: ['G', 'Bb', 'D', 'F'],
+  Am7: ['A', 'C', 'E', 'G'],
   Dsus: ['D', 'G', 'A'],
   Asus: ['A', 'D', 'E'],
   Csus: ['C', 'F', 'G'],
@@ -72,6 +78,7 @@ export interface CompiledSong {
   harmony: NoteEvent[];
   arp: NoteEvent[];
   bass: NoteEvent[];
+  pad: NoteEvent[];
   drums: { step: number; kind: DrumKind }[];
 }
 
@@ -117,6 +124,8 @@ export function compileSong(song: ChipSong): CompiledSong {
     if (t === 'L') return chordTone(chord, 2, octave) - 12;
     throw new Error(`chiptune: bad bass token ${t}`);
   });
+  const padOctave = song.pad;
+  const pad = padOctave === undefined ? [] : song.chords.flatMap((chord, b) => CHORDS[chord].map((_, i) => ({ step: b * 16, steps: 16, midi: chordTone(chord, i, padOctave) })));
   const drums: CompiledSong['drums'] = [];
   const kit = song.drums;
   if (kit) {
@@ -128,5 +137,5 @@ export function compileSong(song: ChipSong): CompiledSong {
       }
     }
   }
-  return { length: count * 16, lead, harmony, arp, bass, drums };
+  return { length: count * 16, lead, harmony, arp, bass, pad, drums };
 }

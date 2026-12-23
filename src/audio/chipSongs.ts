@@ -20,6 +20,13 @@ export interface ChipSong {
   harmony?: readonly string[];
   arp?: Pattern;
   arpOctave?: number;
+  arpWave?: LeadWave;
+  /** Each bar's chord held softly under the tune, at this octave. */
+  pad?: number;
+  /** 0–1: how much of the lead and arp comes back as an echo. */
+  echo?: number;
+  /** Multipliers on each channel's usual loudness. */
+  levels?: { lead?: number; arp?: number; bass?: number; drums?: number };
   bass: Pattern;
   bassOctave?: number;
   drums?: { kick: Pattern; snare: Pattern; hat: Pattern; fill?: { kick?: string; snare?: string; hat?: string }; fillEvery?: number };
@@ -74,6 +81,41 @@ const songTable = {
     ],
     bass: 'R - - - 5 - - - r - - - 5 - - -',
     drums: { kick: 'x.......x.......', snare: '....x.......x...', hat: 'x...x...x...x...' },
+  },
+
+  /** The camp between walks: a soft tune by the fire, with room around it. */
+  camp: {
+    bpm: 88,
+    swing: 0.2,
+    lead: 'triangle',
+    arpWave: 'triangle',
+    gain: 1,
+    levels: { lead: 1.5, arp: 0.9, bass: 0.6, drums: 0.35 },
+    pad: 4,
+    echo: 0.35,
+    chords: ['F', 'Bbmaj7', 'F', 'C', 'Dm7', 'Bbmaj7', 'Gm7', 'C', 'Bbmaj7', 'C', 'Am7', 'Dm7', 'Gm7', 'C', 'F', 'F'],
+    melody: [
+      'C5 - - - F5 - A5 - - - G5 - F5 - - -',
+      'D5 - - - F5 - - - - - - - . . . .',
+      'C5 - - - F5 - A5 - - - C6 - A5 - - -',
+      'G5 - - - - - - - . . . . E5 - G5 -',
+      'A5 - - - - - G5 - F5 - - - D5 - - -',
+      'F5 - - - - - D5 - C5 - - - - - - -',
+      'D5 - - - F5 - G5 - - - A5 - Bb5 - - -',
+      'G5 - - - - - - - - - - - . . . .',
+      'D6 - - - - - C6 - Bb5 - - - F5 - - -',
+      'C6 - - - - - Bb5 - G5 - - - E5 - - -',
+      'A5 - - - - - G5 - E5 - - - C5 - - -',
+      'F5 - - - A5 - - - - - - - . . . .',
+      'Bb5 - - - A5 - G5 - - - F5 - D5 - - -',
+      'E5 - - - G5 - - - C6 - - - Bb5 - G5 -',
+      'A5 - - - - - - - - - F5 - - - - -',
+      '. . . . . . . . . . . . . . . .',
+    ],
+    arp: '0 . . 1 . . 2 . . 1 . . 3 . . .',
+    arpOctave: 5,
+    bass: 'R - - - - - . . 5 - - - - - . .',
+    drums: { kick: 'x...............', snare: REST, hat: '....x.......x.x.' },
   },
 
   starterScreen: {
@@ -422,6 +464,63 @@ const songTable = {
     bassOctave: 1,
   },
 
+  /** A hero in the ink: the camp's tune in a minor key, breaking through in the major before the ink closes. */
+  inkedHero: {
+    bpm: 156,
+    fadeIn: 0.25,
+    chords: ['Fm', 'Fm', 'Db', 'Eb', 'Fm', 'Fm', 'Bbm', 'C', 'F', 'Bb', 'F', 'C', 'Db', 'Eb', 'Fm', 'C'],
+    melody: [
+      'C5 - . C5 F5 - Ab5 - - - G5 - F5 - C5 -',
+      'F5 - . F5 Ab5 - C6 - - - Bb5 - Ab5 - G5 -',
+      'Ab5 - - - F5 - Db5 - F5 - - - Ab5 - Db6 -',
+      'Bb5 - - - C6 - Bb5 - G5 - - - Eb5 - G5 -',
+      'C6 - . C6 Ab5 - F5 - C5 - - - F5 - Ab5 -',
+      'C6 - - - Eb6 - - - C6 - Ab5 - F5 - Ab5 -',
+      'Bb5 - - - Db6 - F6 - - - Db6 - Bb5 - - -',
+      'E5 - - - G5 - - - C6 - - - . . . .',
+      'C5 - - - F5 - A5 - - - G5 - F5 - - -',
+      'D5 - - - F5 - - - Bb5 - - - A5 - G5 -',
+      'C5 - - - F5 - A5 - - - C6 - A5 - - -',
+      'G5 - - - - - - - E5 - G5 - C6 - - -',
+      'F6 - - - Eb6 - Db6 - Ab5 - - - Db6 - F6 -',
+      'Eb6 - - - Db6 - Bb5 - G5 - - - Bb5 - Eb6 -',
+      'C6 - - - Ab5 - F5 - Ab5 - C6 - F6 - - -',
+      'E6 - - - - - - - C6 - - - . . . .',
+    ],
+    harmony: [
+      ...Array.from({ length: 8 }, () => REST.split('').join(' ')),
+      'A4 - - - C5 - F5 - - - E5 - C5 - - -',
+      'Bb4 - - - D5 - - - F5 - - - F5 - D5 -',
+      'A4 - - - C5 - F5 - - - A5 - F5 - - -',
+      'E5 - - - - - - - C5 - E5 - G5 - - -',
+      'Db6 - - - C6 - Ab5 - F5 - - - Ab5 - Db6 -',
+      'Bb5 - - - Bb5 - G5 - Eb5 - - - G5 - Bb5 -',
+      'Ab5 - - - F5 - C5 - F5 - Ab5 - C6 - - -',
+      'G5 - - - - - - - E5 - - - . . . .',
+    ],
+    arp: '0 1 2 0 1 2 0 1 2 0 1 2 0 1 2 1',
+    bass: [
+      ...Array.from({ length: 8 }, () => 'R . R r . R R . R . R r . R 5 .'),
+      ...Array.from({ length: 4 }, () => 'R - - . . . 5 . R - . . 5 - . .'),
+      ...Array.from({ length: 4 }, () => 'R . r . R . r . R . r . R . r .'),
+    ],
+    drums: {
+      kick: [
+        ...Array.from({ length: 8 }, () => 'x..x..x.x..x....'),
+        ...Array.from({ length: 4 }, () => 'x.........x.....'),
+        ...Array.from({ length: 4 }, () => 'x...x...x...x...'),
+      ],
+      snare: [
+        ...Array.from({ length: 8 }, () => '....x.......x...'),
+        ...Array.from({ length: 4 }, () => '........x.......'),
+        ...Array.from({ length: 4 }, () => '....x.......x...'),
+      ],
+      hat: 'x.x.x.x.x.x.x.x.',
+      fill: { snare: '....x...x.x.xxxx' },
+      fillEvery: 4,
+    },
+  },
+
   /** The act's Guardian. */
   boss: {
     bpm: 138,
@@ -514,4 +613,4 @@ export type SongId = keyof typeof songTable;
 
 export const chipSongs: Record<SongId, ChipSong> = songTable;
 
-export const FIGHT_SONGS = ['battle', 'boss', 'finale'] as const satisfies readonly SongId[];
+export const FIGHT_SONGS = ['battle', 'inkedHero', 'boss', 'finale'] as const satisfies readonly SongId[];

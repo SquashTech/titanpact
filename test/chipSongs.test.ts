@@ -31,8 +31,8 @@ test('chip songs: every note and chord parses', () => {
   }
 });
 
-test('chip songs: every place, both placeless screens and the fight themes have one', () => {
-  for (const id of [...Object.keys(locations), 'titleScreen', 'starterScreen', ...FIGHT_SONGS]) {
+test('chip songs: every place, the placeless screens and the fight themes have one', () => {
+  for (const id of [...Object.keys(locations), 'titleScreen', 'starterScreen', 'camp', ...FIGHT_SONGS]) {
     assert.ok(id in chipSongs, `${id} has no chiptune song`);
   }
 });

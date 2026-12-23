@@ -215,7 +215,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
 
-  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : 'battle') : view.kind === 'tutorialFight' || view.kind === 'practiceFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : location && hasMusic(location.id) ? location.id : 'titleScreen';
+  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : inkedId ? 'inkedHero' : 'battle') : view.kind === 'tutorialFight' || view.kind === 'practiceFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : location && hasMusic(location.id) ? location.id : state && !state.tutorial && view.kind !== 'ending' ? 'camp' : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
   const coach = state ? coachStep(state, view) : null;

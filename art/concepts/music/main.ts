@@ -3,6 +3,7 @@ import { startSong, type ChipPlayer } from '../../../src/audio/chiptune';
 
 const ROWS: [SongId, string][] = [
   ['titleScreen', 'Title'],
+  ['camp', 'Camp'],
   ['starterScreen', 'The draft'],
   ['wildsEdge', "Wild's Edge"],
   ['blightedShrine', 'Blighted Shrine'],
@@ -16,6 +17,7 @@ const ROWS: [SongId, string][] = [
   ['frozenReach', 'Frozen Reach'],
   ['theThreshold', 'The Threshold'],
   ['battle', 'Battle'],
+  ['inkedHero', 'A hero in the ink'],
   ['boss', 'Guardian'],
   ['finale', 'Finale'],
 ];
