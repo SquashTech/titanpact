@@ -80,18 +80,16 @@ figure{margin:0;width:394px;max-width:100%}figcaption{margin-top:10px;font-size:
 @media (max-width:450px){body{padding:20px 14px 60px}.phone{zoom:.88}.pick{width:calc(50vw - 24px)}.row{gap:16px}.pick .face img{width:160px;height:160px}.pick .face{height:170px}}
 @media (prefers-reduced-motion:reduce){.play *{animation:none!important}}
 
-.cast8{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:20px 18px;max-width:1000px}
-.cast8 .pick{width:100%;padding:0}.cast8 .pick .face{height:200px;background:color-mix(in srgb,var(--c) 32%,#fff)}.cast8 .pick b{margin:0;padding:9px 6px;border-top:3px solid var(--ink)}
-.cast8 .pick.on{outline-color:var(--c)}
-h3{font:400 21px 'Lilita One';margin:24px 0 12px}h3 span{font:500 16px Fredoka}
-.turn{display:flex;flex-wrap:wrap;align-items:center;gap:18px}.turn img{width:256px;height:256px}.turn .face{border:3px solid var(--ink);border-radius:18px;background:color-mix(in srgb,var(--c) 32%,#fff);overflow:hidden;width:262px}.turn .face b{display:block;padding:9px;text-align:center;border-top:3px solid var(--ink);background:var(--paper);font-size:18px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px 34px;max-width:1240px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .pick{width:100%;padding:0}.pair .pick .face{height:196px;overflow:hidden;background:color-mix(in srgb,var(--c) 32%,#fff)}.pair .pick b{margin:0;padding:9px 6px;border-top:3px solid var(--ink)}
+.pair .pick.on{outline-color:var(--c)}
+h3{font:400 21px 'Lilita One';margin:18px 0 10px}h3 span{font:500 16px Fredoka}
 .speak .say,.speak .fx{left:198px}
-@media (max-width:450px){.cast8{grid-template-columns:1fr 1fr;gap:12px}.turn .face{width:166px}.turn img{width:160px;height:160px}}
+@media (max-width:450px){.pairs{grid-template-columns:1fr}}
 </style></head><body>
 <h1>Readers, pushed to their element</h1>
-<h3 style="margin-top:0">A. Dressed for it <span>Still a person, everything about them shouting their element.</span></h3><div class="cast8" id="ra"></div>
-<h3>B. Rewritten by it <span>They stayed too long, and the chapter is turning them into it.</span></h3><div class="cast8" id="rb"></div>
-<h2>C. Both: A at the first fight, B at the rematch</h2><div class="turn" id="turn"></div>
+<div class="pairs" id="pairs"></div>
 <h2>The opening splash</h2><div class="row" id="splash"></div>
 <h2>The Spirit gym</h2><div class="row" id="fight"></div>
 <script>
@@ -103,10 +101,9 @@ let cur=['spirit','a'];
 const fig=(id,html,cap,again)=>`<figure><div class="phone play" id="${id}">${html}</div><figcaption>${cap}</figcaption>${again?`<button class="again" onclick="replay('${id}')">Play again</button>`:''}</figure>`;
 function replay(id){const e=document.getElementById(id);e.classList.remove('play');void e.offsetWidth;e.classList.add('play')}
 function pick(k,v){cur=[k,v];draw()}
-const row=v=>Object.keys(R).map(k=>`<button class="pick${cur[0]===k&&cur[1]===v?' on':''}" style="--c:${R[k][1]}" onclick="pick('${k}','${v}')"><div class="face"><img src="v2/${k}-${v}.png" alt=""></div><b>${R[k][0]}</b></button>`).join('');
+const half=(k,v,t)=>`<button class="pick${cur[0]===k&&cur[1]===v?' on':''}" style="--c:${R[k][1]}" onclick="pick('${k}','${v}')"><div class="face"><img src="v2/${k}-${v}.png" alt=""></div><b>${t}</b></button>`;
 function draw(){const [k,v]=cur,[el,c,n,say]=R[k],p=`v2/${k}-${v}.png`;
-ra.innerHTML=row('a');rb.innerHTML=row('b');
-turn.style.setProperty('--c',c);turn.innerHTML=`<div class="face"><img src="v2/${k}-a.png" alt=""><b>First fight</b></div><div class="face"><img src="v2/${k}-b.png" alt=""><b>Rematch</b></div>`;
+pairs.innerHTML=Object.keys(R).map(k=>`<div><h3>${R[k][2]} <span>${R[k][0]}</span></h3><div class="pair">${half(k,'a','First fight')}${half(k,'b','Rematch')}</div></div>`).join('');
 splash.style.setProperty('--el',c);
 splash.innerHTML=fig('sa',`<div class="bk"><div class="leaf t"><div class="plate"><img src="${p}" alt=""></div><div class="nm"><b>${n}</b><span class="tag">Reader of ${el}</span></div></div><div class="leaf b"><div class="say">“${say}”</div>${team}<div class="you">Your move, Reader</div></div></div><div class="ribbon" style="height:92px"></div>`,'<b>The book falls open</b>',1)+
 fig('sb',`<div class="rb"><img class="big" src="${p}" alt=""><div class="band"><span class="out">${n}</span></div><div class="say">${say}</div>${team}</div>`,'<b>The ribbon</b>',1);}

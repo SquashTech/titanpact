@@ -108,12 +108,18 @@ some point; how is open.
 - **The music:** one Reader theme, a lead instrument an element, lifting at the last hero. Quill's is a broken
   version of it.
 
-**Mocked (2026-12-23), no pick yet:** `art/concepts/readers/index.html`, all eight drawn two ways. **A, dressed for
-it**: a person whose hair, clothes and props shout the element. **B, rewritten by it**: the chapter is turning their
-body into the element. **C, both**: A at the first fight and B at a rematch, so the player watches what staying in the
-book does before learning it happened to Quill. C needs B redrawn from A for Fire, Nature and Light, which don't read
-as the same person. Round one, in ordinary clothes, is `round-1.html`, with Quill beside an unhooded Inkmaster.
-The fight frames are the real screen (`fight.html`). Names and lines are placeholders.
+**Decided (2026-12-23, per user direction): two looks a Reader.** At the first fight they are **dressed for their
+element**, still a person; at the rematch they are **rewritten by it**, the chapter turning their body into it. The
+player watches what staying in the book does before learning it happened to Quill. Each rematch portrait is redrawn
+from its first, so the pair is plainly one person.
+
+**Open:** where the rematch sits. Proposed: the gym guards Rank II, and the rematch opens on that chapter's Rank III
+clear. Also open: whether winning the rematch turns them back.
+
+**Mocked (2026-12-23):** `art/concepts/readers/index.html`, all eight pairs (`v2/<element>-a` first, `-b` rematch). The
+splash and how a Reader shows in the fight have no pick yet. Round one, in ordinary clothes, is `round-1.html`, with
+Quill beside an unhooded Inkmaster. The fight frames are the real screen (`fight.html`). Names and lines are
+placeholders.
 
 ## 5. To watch
 
