@@ -240,8 +240,8 @@ function flatFigure(passive: PassiveDefinition): number | null {
     const also = passive.reactive?.alsoEffect;
     return reach * (passive.reactive?.chance ?? 1) * (also?.kind === 'applyStatus' && also.statusId === effect.statusId ? 2 : 1);
   }
-  // A stage card is sized by steps × its fight cap × its reach (docs/stat-stages.md §6.3).
-  if (effect.kind === 'statDelta' && effect.stages !== undefined) return Math.abs(effect.stages) * reach;
+  // A stage card is sized by its steps, across every stat it moves, times its reach.
+  if (effect.kind === 'statDelta' && effect.stages !== undefined) return Math.abs(effect.stages) * (Array.isArray(effect.stat) ? effect.stat.length : 1) * reach;
   if (effect.kind === 'statDelta' || effect.kind === 'applyStatus') {
     const value = effect.kind === 'statDelta' ? effect.amount : effect.magnitude;
     return typeof value === 'number' ? Math.abs(value) : null;

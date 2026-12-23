@@ -225,7 +225,8 @@ Blaze, Torrent and Overgrow, so the pick is about element and personality and no
 fight, falling under 50% HP gives the starter 20 Force of its element** — Last Ember (Fire), Last Wave
 (Water), Last Bloom (Nature); mastered, the same at 40. Kindling, Drag and Taking Root and their mastered
 cards are deleted. Sprig, whose only early Nature attack was Seed Shot, learns **Leaf Dart** at level 3
-(2026-12-20, per user direction): Vine Lash's magical twin, Nature, 35 power, 20 Mana, Poisons.
+(2026-12-20, per user direction): Vine Lash's magical twin, Nature, 35 power, 20 Mana, 50% to
+Poison (certain until 2026-12-23, `docs/playtest-audit.md` §6).
 
 How the rest of the roster joins is §16.
 

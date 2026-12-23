@@ -9,7 +9,7 @@ import {
   applies, finishingBlow, hurtsItself, foeFalls, heals, hitsBothFoes, inflicts, landsHit, lowersFoe, raisesOwn, spendsMana, switchesIn, takesHit,
 } from './itemTriggers';
 
-/** A hitting payoff's power for a count of 2, by tier; a row may name its own. */
+/** A hitting payoff's power for a count of 2, by tier; a row may name its own, and a count of 1 on a common trigger pays about half. */
 export const ITEM_POWER: Record<ItemTier, number> = { early: 60, mid: 80, late: 110 };
 
 /** Which stat each object hits with. */
@@ -55,7 +55,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   // --- Fire ---
   row('Fire', E, 'emberKnife', 'Ember Knife', 'dagger', landsHit('physical', 2), 'Cinder Slash', 'singleEnemy', burn()),
   row('Fire', E, 'tinderWand', 'Tinder Wand', 'wand', inflicts('Burn', 2), 'Flare', 'singleEnemy'),
-  row('Fire', M, 'ashenBrazier', 'Ashen Brazier', 'orb', hitsBothFoes(1), 'Firestorm', 'bothEnemies', { ...power(50), ...burn(0.3) }),
+  row('Fire', M, 'ashenBrazier', 'Ashen Brazier', 'orb', hitsBothFoes(1), 'Firestorm', 'bothEnemies', { ...power(30), ...burn(0.3) }),
   // --- Water ---
   row('Water', E, 'tideRing', 'Tide Ring', 'ring', heals(2), 'Tide Blessing', 'bothAllies', renewBoth),
   row('Water', E, 'coralSpear', 'Coral Spear', 'spear', landsHit('physical', 2), 'Riptide', 'singleEnemy', down('speed')),
@@ -86,7 +86,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Nature', L, 'worldroot', 'Worldroot', 'ring', applies(['Renew'], 3), 'Worldroot', 'bothAllies', { ...renewBoth, fieldEffectApplication: 'verdantEarth' }),
   // --- Light ---
   row('Light', E, 'dawnBlade', 'Dawn Blade', 'sword', landsHit('physical', 2), 'Radiant Cut', 'singleEnemy', daze(0.3)),
-  row('Light', M, 'haloStaff', 'Halo Staff', 'staff', inflicts('Daze', 1), 'Sunlance', 'singleEnemy'),
+  row('Light', M, 'haloStaff', 'Halo Staff', 'staff', inflicts('Daze', 1), 'Sunlance', 'singleEnemy', power(50)),
   row('Light', L, 'sunfireCrown', 'Sunfire Crown', 'crest', heals(3), 'Solar Flare', 'bothEnemies', power(75)),
   // --- Shadow ---
   row('Shadow', E, 'nightKnife', 'Night Knife', 'dagger', inflicts('Bleed', 1), 'Cutthroat', 'singleEnemy'),
@@ -95,7 +95,7 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Shadow', L, 'eclipseBlade', 'Eclipse Blade', 'sword', finishingBlow(1), 'Eclipse', 'singleEnemy'),
   // --- Arcane ---
   row('Arcane', E, 'manaPrism', 'Mana Prism', 'orb', spendsMana(50), 'Arcane Bolt', 'singleEnemy'),
-  row('Arcane', M, 'runedTome', 'Runed Tome', 'tome', raisesOwn('intelligence', 1), 'Arc Pulse', 'bothEnemies', power(55)),
+  row('Arcane', M, 'runedTome', 'Runed Tome', 'tome', raisesOwn('intelligence', 1), 'Arc Pulse', 'bothEnemies', power(30)),
   row('Arcane', L, 'archonsStaff', "Archon's Staff", 'staff', spendsMana(100), 'Archon Blast', 'singleEnemy', power(120)),
   // --- Mind ---
   row('Spirit', E, 'focusRing', 'Focus Ring', 'wand', lowersFoe(2, 'wisdom'), 'Psyshock', 'singleEnemy'),
@@ -108,9 +108,9 @@ export const ACTIVE_ITEM_ROWS: readonly ActiveItemRow[] = [
   row('Spirit', M, 'graveScythe', 'Grave Scythe', 'greataxe', foeFalls(1), 'Reap', 'self', heal(50)),
   row('Spirit', L, 'wraithVeil', 'Wraith Veil', 'robe', takesHit(3), 'Wraith Veil', 'self', { kind: 'buff', statusApplication: rider('Barrier') }),
   // --- Iron ---
-  row('Steel', E, 'ironGauntlet', 'Iron Gauntlet', 'greataxe', raisesOwn('attack', 1), 'Iron Fist', 'singleEnemy'),
+  row('Steel', E, 'ironGauntlet', 'Iron Gauntlet', 'greataxe', raisesOwn('attack', 1), 'Iron Fist', 'singleEnemy', power(35)),
   row('Steel', E, 'kiteShield', 'Kite Shield', 'shield', takesHit(2), 'Brace', 'self', shield(30)),
-  row('Steel', M, 'rendingAxe', 'Rending Axe', 'greataxe', lowersFoe(1, 'defense'), 'Rend', 'singleEnemy'),
+  row('Steel', M, 'rendingAxe', 'Rending Axe', 'greataxe', lowersFoe(1, 'defense'), 'Rend', 'singleEnemy', power(45)),
   row('Steel', L, 'juggernautPlate', 'Juggernaut Plate', 'plate', raisesOwn('defense', 2), 'Juggernaut', 'self', raise('attack', 2)),
   // --- Mech ---
   row('Steel', E, 'cogWrench', 'Cog Wrench', 'sword', hitsBothFoes(1), 'Cog Spin', 'bothEnemies', power(40)),

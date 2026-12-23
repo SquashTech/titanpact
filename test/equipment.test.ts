@@ -90,7 +90,7 @@ test('equipment: an item is a trigger and a payoff, with no stats; only the thre
     assert.strictEqual(move.manaCost, 0, item.id);
     assert.strictEqual(move.type, item.requiresType, `${item.id} is offered on another type`);
     assert.ok(item.active.trigger.count > 0, `${item.id} fills on nothing`);
-    if (move.kind === 'damage') assert.ok(move.basePower! >= 40 && move.basePower! <= 120, `${item.id} power ${move.basePower}`);
+    if (move.kind === 'damage') assert.ok(move.basePower! >= 30 && move.basePower! <= 120, `${item.id} power ${move.basePower}`);
   }
   assert.strictEqual(ITEM_POWER.early < ITEM_POWER.mid && ITEM_POWER.mid < ITEM_POWER.late, true);
 });

@@ -2053,11 +2053,16 @@ const innatePassives: Record<string, PassiveDefinition> = {
   unbothered: {
     id: 'unbothered',
     name: 'Unbothered',
-    description: 'When an enemy lands a hit, that enemy loses ATK ▼ and INT ▼.',
+    description: 'When an enemy lands a physical hit, that enemy loses ATK ▼. A magical hit, INT ▼.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'enemy', subjectRole: 'source' },
-      effect: { kind: 'statDelta', target: 'triggerSubject', stat: ['attack', 'intelligence'], stages: -1 },
+      condition: { relativeTo: 'enemy', subjectRole: 'source', eventFieldEquals: { category: 'physical' } },
+      effect: { kind: 'statDelta', target: 'triggerSubject', stat: 'attack', stages: -1 },
+    },
+    alsoReactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'enemy', subjectRole: 'source', eventFieldEquals: { category: 'magical' } },
+      effect: { kind: 'statDelta', target: 'triggerSubject', stat: 'intelligence', stages: -1 },
     },
   },
 };
@@ -2153,11 +2158,12 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   sporefallPlus: {
     id: 'sporefallPlus',
     name: 'Sporefall+',
-    description: 'Both foes are Poisoned.',
+    description: 'Both foes are Poisoned and lose WIS ▼.',
     reactive: {
       hook: 'RoundEnded',
       condition: { relativeTo: 'self' },
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
+      alsoEffect: { kind: 'statDelta', target: 'activeEnemies', stat: 'wisdom', stages: -1 },
     },
   },
   stormveilPlus: {
@@ -2311,20 +2317,25 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   skewer: {
     id: 'skewer',
     name: 'Impale+',
-    description: 'Target is Poisoned.',
+    description: 'Target is Poisoned, starting at 8%.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self', subjectRole: 'source' },
-      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Poison', magnitude: 8 },
     },
   },
   thornmail: {
     id: 'thornmail',
     name: 'Barbs+',
-    description: 'Both foes are Poisoned.',
+    description: 'Both foes are Poisoned. The same when its partner is hit.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
+    },
+    alsoReactive: {
+      hook: 'DamageDealt',
+      condition: { relativeTo: 'ally' },
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
@@ -2989,11 +3000,11 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   serene: {
     id: 'serene',
     name: 'Unbothered+',
-    description: 'When an enemy lands a hit, that enemy loses ATK ▼▼ and INT ▼▼.',
+    description: 'When an enemy lands a hit, that enemy loses ATK ▼ and INT ▼.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'enemy', subjectRole: 'source' },
-      effect: { kind: 'statDelta', target: 'triggerSubject', stat: ['attack', 'intelligence'], stages: -2 },
+      effect: { kind: 'statDelta', target: 'triggerSubject', stat: ['attack', 'intelligence'], stages: -1 },
     },
   },
 };

@@ -245,8 +245,8 @@ mastered card. The table is the first 45 heroes; the rest author theirs in `src/
 | Sentinel | Stone Wall (entry: partner Shield 20) | **Fortress** — entry: partner Shield 60 |
 | Slate | Fault Line (Stone hit: Shield 10) | **Tectonic** — Stone hit: Shield 30 |
 | Sylva | Verdurous (Renew: Poison 5 on one enemy) | **Rampant Bloom** — Renew: Poison 10 on both |
-| Mordrax | Impale (hit: Poison 5) | **Skewer** — hit: Poison 12 |
-| Hollowbark | Barbs (hit taken: Poison 3 both) | **Thornmail** — hit taken: Poison 8 both |
+| Mordrax | Impale (hit: Poison 5) | **Skewer** — hit: Poison starting at 8% (2026-12-23) |
+| Hollowbark | Barbs (hit taken: Poison 3 both) | **Thornmail** — hit taken, its own or its partner's: Poison both (2026-12-23) |
 | Solace | Grace (heal: +10 Mana) | **Beatitude** — heal: +25 Mana |
 | Aegis | Consecrate (healed: +5 Def/Wis) | **Sanctified** — healed: +15 Def/Wis |
 | Empyrean | Halo (round end: partner +10 HP) | **Corona** — round end: partner +30 HP |

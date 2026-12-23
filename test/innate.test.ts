@@ -645,3 +645,46 @@ test('boiler pressure: Ironbound vents 15 Mana at every round end on the field, 
   state = resolveRound(state, restAll(state).map((a) => (a.combatantId === 'a1' ? { kind: 'move', combatantId: 'a1', moveId: 'sharpen', declaredTarget: 'a1' } as Action : a)), config).state;
   assert.ok(state.combatants.a1.currentMana >= 0);
 });
+
+test('impale+: the Poison starts at 8%, and lifts a fresh 4% to it, never a higher one down', () => {
+  const state = withPassive(twoVTwo(46, 'mordax', 'valor', 'ironWarden', 'crag'), 'a1', 'skewer');
+  const hit = (s: CombatState) => resolveRound(s, [{ kind: 'move', combatantId: 'a1', moveId: 'rockToss', declaredTarget: 'b1' }, ...restAll(s).filter((a) => a.combatantId !== 'a1')], config);
+  const first = hit(state);
+  const landed = first.events.find((e) => e.type === 'StatusApplied' && e.statusId === 'Poison') as { magnitude?: number };
+  assert.strictEqual(landed.magnitude, 8);
+  assert.strictEqual(statusMagnitude(first.state.combatants.b1, 'Poison'), 12, 'one tick on');
+  const lifted = hit(withField(state, 'b1', { statuses: { Poison: { statusId: 'Poison', magnitude: 4 } } }));
+  assert.strictEqual(statusMagnitude(lifted.state.combatants.b1, 'Poison'), 12);
+  const deep = hit(withField(state, 'b1', { statuses: { Poison: { statusId: 'Poison', magnitude: 16 } } }));
+  assert.strictEqual(statusMagnitude(deep.state.combatants.b1, 'Poison'), 20);
+});
+
+test('barbs+: a hit on the partner Poisons both foes too', () => {
+  const base = twoVTwo(46, 'hollowbark', 'valor', 'ironWarden', 'crag');
+  const strike = (passiveId: string) => {
+    const s = withPassive(base, 'a1', passiveId);
+    return resolveRound(s, [{ kind: 'move', combatantId: 'b1', moveId: 'rockToss', declaredTarget: 'a2' }, ...restAll(s).filter((a) => a.combatantId !== 'b1')], config).state.combatants;
+  };
+  assert.strictEqual(statusMagnitude(strike('barbs').b1, 'Poison'), 0);
+  assert.ok(statusMagnitude(strike('thornmail').b1, 'Poison') > 0);
+  assert.ok(statusMagnitude(strike('thornmail').b2, 'Poison') > 0);
+});
+
+test('sporefall+: both foes lose WIS at each round end, Poisoned already or not', () => {
+  let state = withPassive(twoVTwo(46, 'morel', 'valor', 'ironWarden', 'crag'), 'a1', 'sporefallPlus');
+  for (const steps of [-1, -2]) {
+    state = resolveRound(state, restAll(state), config).state;
+    assert.deepStrictEqual([state.combatants.b1.statStages?.wisdom, state.combatants.b2.statStages?.wisdom], [steps, steps]);
+  }
+});
+
+test('unbothered: a hit costs its attacker the stat it swung with; mastered, both', () => {
+  const struck = (passiveId: string, moveId: string) => {
+    const s = withPassive(twoVTwo(46, 'mellow', 'valor', 'ironWarden', 'crag'), 'a1', passiveId);
+    const { statStages } = resolveRound(s, [{ kind: 'move', combatantId: 'b1', moveId, declaredTarget: 'a1' }, ...restAll(s).filter((a) => a.combatantId !== 'b1')], config).state.combatants.b1;
+    return [statStages?.attack ?? 0, statStages?.intelligence ?? 0];
+  };
+  assert.deepStrictEqual(struck('unbothered', 'claw'), [-1, 0]);
+  assert.deepStrictEqual(struck('unbothered', 'umbraBolt'), [0, -1]);
+  assert.deepStrictEqual(struck('serene', 'claw'), [-1, -1]);
+});

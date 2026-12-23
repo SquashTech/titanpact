@@ -32,7 +32,7 @@ or another item's, so an item that Renews cannot set off a "Renew ×2" item.
 |---|---|---|---|---|---|
 | Fire | Ember Knife | dagger · ATK | Early | lands a physical hit ×2 | Cinder Slash 60, Burns |
 | Fire | Tinder Wand | wand · INT | Early | Burns a foe ×2 | Flare 60 at the Burning foe |
-| Fire | Ashen Brazier | orb · INT | Mid | hits both foes ×1 | Firestorm 50 to both, Burn 30% |
+| Fire | Ashen Brazier | orb · INT | Mid | hits both foes ×1 | Firestorm 30 to both, Burn 30% |
 | Fire | Phoenix Plume | charm | Late | is knocked out, once a fight | stands back up at 40% HP |
 | Water | Tide Ring | charm | Early | heals an ally ×2 | Renew on both allies |
 | Water | Coral Spear | spear · ATK | Early | lands a physical hit ×2 | Riptide 60, Speed ▼ |
@@ -56,7 +56,7 @@ or another item's, so an item that Renews cannot set off a "Renew ×2" item.
 | Nature | Worldroot | charm | Late | applies Renew ×3 | sets Verdant Earth, Renew on both allies |
 | Light | Dawn Blade | sword · ATK | Early | lands a physical hit ×2 | Radiant Cut 60, Daze 30% |
 | Light | Heart Locket | charm | Early | falls under half HP, once a fight | heals a fifth |
-| Light | Halo Staff | staff · INT | Mid | Dazes a foe ×1 | Sunlance 80 at it |
+| Light | Halo Staff | staff · INT | Mid | Dazes a foe ×1 | Sunlance 50 at it |
 | Light | Sunfire Crown | crest · INT | Late | heals an ally ×3 | Solar Flare 75 to both |
 | Shadow | Night Knife | dagger · ATK | Early | makes a foe Bleed ×2 | Cutthroat 60 at the Bleeding foe |
 | Shadow | Hex Doll | charm | Early | lowers a foe's stat ×2 | that foe's Defense ▼▼ |
@@ -64,7 +64,7 @@ or another item's, so an item that Renews cannot set off a "Renew ×2" item.
 | Shadow | Eclipse Blade | sword · ATK | Late | lands a finishing blow ×1 | Eclipse 110 at the other foe |
 | Arcane | Mana Prism | orb · INT | Early | spends 50 Mana | Arcane Bolt 60 |
 | Arcane | Moon Locket | charm | Early | falls under a quarter Mana, once a fight | regains 40% Mana |
-| Arcane | Runed Tome | tome · INT | Mid | raises its Intelligence ×1 | Arc Pulse 55 to both |
+| Arcane | Runed Tome | tome · INT | Mid | raises its Intelligence ×1 | Arc Pulse 30 to both |
 | Arcane | Archon's Staff | staff · INT | Late | spends 100 Mana | Archon Blast 120 |
 | Mind | Focus Ring | wand · INT | Early | lowers a foe's Wisdom ×2 | Psyshock 60 at it |
 | Mind | Mesmer Pendulum | charm | Early | lowers a foe's stat ×1 | Dazes that foe |
@@ -74,9 +74,9 @@ or another item's, so an item that Renews cannot set off a "Renew ×2" item.
 | Spirit | Spirit Bell | charm | Early | switches in ×1 | partner Speed ▲ |
 | Spirit | Grave Scythe | greataxe · ATK | Mid | a foe is knocked out ×1 | Reap: heals itself a quarter |
 | Spirit | Wraith Veil | charm | Late | takes a hit ×3 | Barrier on itself |
-| Iron | Iron Gauntlet | greataxe · ATK | Early | raises its Attack ×1 | Iron Fist 60 |
+| Iron | Iron Gauntlet | greataxe · ATK | Early | raises its Attack ×1 | Iron Fist 35 |
 | Iron | Kite Shield | charm | Early | takes a hit ×2 | Shield 30 on itself |
-| Iron | Rending Axe | greataxe · ATK | Mid | lowers a foe's Defense ×1 | Rend 80 at it |
+| Iron | Rending Axe | greataxe · ATK | Mid | lowers a foe's Defense ×1 | Rend 45 at it |
 | Iron | Juggernaut Plate | charm | Late | raises its Defense ×2 | Attack ▲▲ |
 | Mech | Cog Wrench | sword · ATK | Early | hits both foes ×1 | Cog Spin 40 to both |
 | Mech | Coolant Flask | charm | Early | Burns itself ×1 | puts out its own Burn, heals 30 |

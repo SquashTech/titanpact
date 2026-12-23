@@ -171,7 +171,7 @@ test('stone: with nothing banked, a retribution move still presses and still cos
 
 test('stone: damage taken accumulates from every source, at the one choke point', () => {
   const state = withDeepPools(stoneFixture(301));
-  const after = resolveRound(state, [{ kind: 'move', combatantId: 'b1', moveId: 'vineLash', declaredTarget: 'a1' }], config);
+  const after = resolveRound(state, [{ kind: 'move', combatantId: 'b1', moveId: 'corrode', declaredTarget: 'a1' }], config);
   const hit = after.events.find((e) => e.type === 'DamageDealt') as any;
   assert.ok(hit.amount > 0);
   // The hit and the Poison's round-end tick both count.

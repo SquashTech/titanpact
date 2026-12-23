@@ -222,10 +222,10 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
       events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, duration }],
     };
   }
-  // A rising status starts at its first step; a second one while it runs does nothing.
+  // A rising status starts at its first step, or a later one the source names; a second while it runs only lifts a lower one.
   if (def.rising) {
-    if (existing) return { state, events: [] };
-    const magnitude = def.rising.stepPercent;
+    const magnitude = Math.min(def.rising.capPercent, Math.max(def.rising.stepPercent, params.magnitude ?? 0));
+    if (existing && (existing.magnitude ?? 0) >= magnitude) return { state, events: [] };
     return {
       state: setStatus(state, combatantId, def.id, { statusId: def.id, magnitude }),
       events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, magnitude }],
