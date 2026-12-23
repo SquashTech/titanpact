@@ -1016,6 +1016,9 @@ player; it pays off his "Ah. A Reader." Quill says it on the starter pick
 direction, his opening line): the later story owes it at least one beat, in Quill, the Library or the
 ending. Open: why Quill acts without a Reader, which this history may answer.
 
+**Decided (2026-12-23, per user direction): Quill is a Reader who has forgotten he was one**, which answers the
+open line above, and **the other Readers lead gyms**, one an element (`docs/readers.md`; not built).
+
 **Decided (2026-12-20, per user direction): the book ends in the Inkmaster's Library.** After one more
 dungeon (Chapter 10; the camp is Chapter 1, the eight dungeons so far Chapters 2–9), the last chapter is
 **"The End of the Book"**, and its dungeon is the Inkmaster's Library, the room the opening cutscene
