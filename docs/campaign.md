@@ -144,7 +144,7 @@ for all three looks. Elements, stats, kits and ids are unchanged, so saves hold;
 |---|---|---|---|---|
 | Raiju, a thunder weasel | **Presto**, a magician's hare in a top hat | Showstopper, Firecracker | Sleight of Paw (was Static Wake) | Abracadabra (was Relay Strike) |
 | Drift, a jellyfish | **Nod**, a dream-eating tapir | Moontide, Dream Eater | Drowsy (was Nettle) | Sweet Dreams (was Stinging Bloom) |
-| Squall, a ranger | **Fletch**, a rune archer with a bow of light | Runebow (was Windshear), Steelstring (was Turbine) | Retrieve, kept | Opening Volley (was Gale Volley) |
+| Squall, a ranger | **Quiver** (per user direction), a rune archer with a bow of light; its move of that name is now Trick Arrow | Runebow (was Windshear), Steelstring (was Turbine) | Retrieve, kept | Opening Volley (was Gale Volley) |
 | Skyshear, an eagle | **Argus**, a white peacock with rune eyes | Hundred Eyes (was Stormeye), Frostfan (was Rimewing) | Watchful (was Stormveil) | Piercing Gaze (was Stoop) |
 
 **No loose particles on a sprite** (per user direction): no sparkles, leaves, swirls or droplets floating around the

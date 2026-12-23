@@ -96,7 +96,7 @@ export function holdsMixedKit(entry: RosterEntry, hero: HeroLookup[string]): boo
 }
 
 /**
- * A kit holding a locking metamorphic move (Quiver, docs/archers.md) carries the kit itself — so a cast
+ * A kit holding a locking metamorphic move (Trick Arrow, docs/archers.md) carries the kit itself — so a cast
  * can tell a face from a held move — and the tiers the hero's level has opened, the bands its offers
  * read. Nothing is stamped for any other kit.
  */

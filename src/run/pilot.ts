@@ -879,7 +879,7 @@ function statDeltaReceivers(
 /** Every option this caster could declare, scored. */
 function scoreOptions(state: CombatState, casterId: string, ctx: AiContext, cache: Map<string, number>): Scored[] {
   const caster = state.combatants[casterId];
-  // This round's kit: a metamorphic move (Motley's Trick, Quiver) is already its face here.
+  // This round's kit: a metamorphic move (Motley's Trick, Trick Arrow) is already its face here.
   const moveIds = kitForRound(state, casterId, ctx.moveIdsFor(casterId), moves, ctx.passives ?? passives);
   const affordable = moveIds.filter((id) => moves[id] && isMoveUsable(state, casterId, moves[id]) && caster.currentMana >= resolveManaCost(state, casterId, moves[id], allCombatants));
 

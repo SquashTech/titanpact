@@ -386,7 +386,7 @@ test('schedule: every hero authors its own — none on the default — with 4-7 
 test('move tiers: a starting kit is one attack and one move that is not — Widow alone holds two', () => {
   const TWO_ATTACKS = new Set(['widow']);
   for (const hero of Object.values(heroesById)) {
-    // Quiver (docs/archers.md) is an attack: every face it can show is an Arrow.
+    // Trick Arrow (docs/archers.md) is an attack: every face it can show is an Arrow.
     const attacks = hero.moveIds.filter((id) => moves[id]?.kind === 'damage' || typeof moves[id]?.metamorphic === 'object').length;
     assert.strictEqual(attacks, TWO_ATTACKS.has(hero.id) ? 2 : 1, `${hero.name} starts with ${attacks} attacks`);
   }

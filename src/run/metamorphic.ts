@@ -49,7 +49,7 @@ export function kitForRound(
   return moveIds.flatMap((id) => {
     const rule = moves[id]?.metamorphic;
     if (!rule) return [id];
-    // A locked slot (Quiver) is its first-cast face for the rest of the fight.
+    // A locked slot (Trick Arrow) is its first-cast face for the rest of the fight.
     const locked = typeof rule === 'object' ? combatant?.lockedFaces?.[id] : undefined;
     if (locked) return [locked];
     // Never a move the kit already holds: two identical rows would be one choice wearing two buttons.

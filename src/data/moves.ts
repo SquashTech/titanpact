@@ -892,7 +892,7 @@ export const moves: Record<string, MoveDefinition> = {
     priority: 1,
     target: 'singleEnemy',
   },
-  // Quiver (docs/archers.md): the archers' shared opener. Never cast as itself — each round it shows one
+  // Trick Arrow (docs/archers.md): the archers' shared opener. Never cast as itself — each round it shows one
   // Arrow from the whole family, of the tiers the archer has opened, and the first one cast is locked in.
   // Kata (Ronin, docs/hero-audit.md Iron): never cast as itself — each round it shows one of the eight
   // elemental Slices, from every tier, and it never locks: a new form every round.
@@ -910,7 +910,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   quiver: {
     id: 'quiver',
-    name: 'Quiver',
+    name: 'Trick Arrow',
     type: 'Steel',
     category: 'physical',
     kind: 'buff',
@@ -920,7 +920,7 @@ export const moves: Record<string, MoveDefinition> = {
     metamorphic: { poolTag: 'arrow', locksOnCast: true },
     permanent: true,
   },
-  // Fletch's Arrows (docs/charges.md): cheap and hard for their price, held to a quiver of Charges.
+  // Quiver's Arrows (docs/charges.md): cheap and hard for their price, held to a quiver of Charges.
   // Retrieve and Restock, his innate, are what give them back. First-pass figures.
   stormArrow: {
     id: 'stormArrow',

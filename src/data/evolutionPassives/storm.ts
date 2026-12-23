@@ -1,7 +1,7 @@
 import type { PassiveDefinition } from '../../engine/content';
 
 export const stormPathPassives: Record<string, PassiveDefinition> = {
-  // Fletch's Dust Devil: a sand-scoured Arrow opens the guard for the next one.
+  // Quiver's Dust Devil: a sand-scoured Arrow opens the guard for the next one.
   grit: {
     id: 'grit',
     name: 'Grit',
@@ -101,7 +101,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Daze', onlyWithStatus: 'Burn' },
     },
   },
-  // Fletch's Turbine: every shot winds the machine. The Arrows' Charges are its limit.
+  // Quiver's Turbine: every shot winds the machine. The Arrows' Charges are its limit.
   flywheel: {
     id: 'flywheel',
     name: 'Flywheel',
@@ -169,7 +169,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Bleed' },
     },
   },
-  // Fletch's Windshear, two passives and no move: the last Arrow flies first, and a full quiver bites.
+  // Quiver's Windshear, two passives and no move: the last Arrow flies first, and a full quiver bites.
   lastGust: {
     id: 'lastGust',
     name: 'Last Gust',

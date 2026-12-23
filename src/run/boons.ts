@@ -60,7 +60,7 @@ export function familyBoonTag(passive: PassiveDefinition | undefined): MoveTag |
   return def?.forceTag ?? (def?.forceHeal ? 'heal' : null);
 }
 
-/** How many of this hero's moves a family-Force Boon would power — Quiver counting as an Arrow; `null` for any other Boon. */
+/** How many of this hero's moves a family-Force Boon would power — Trick Arrow counting as an Arrow; `null` for any other Boon. */
 export function familyBoonMoveCount(passive: PassiveDefinition | undefined, entry: RosterEntry, moveLookup: Record<string, MoveDefinition> = moves): number | null {
   const tag = familyBoonTag(passive);
   if (!tag) return null;
@@ -86,7 +86,7 @@ export function chargeBoonMoveCount(passive: PassiveDefinition | undefined, entr
   if (!refill || refill.kind !== 'restoreCharge') return null;
   return entry.unlockedMoveIds.filter((id) => {
     const move = moveLookup[id];
-    // Quiver locks an Arrow in every fight, and every Arrow holds Charges.
+    // Trick Arrow locks an Arrow in every fight, and every Arrow holds Charges.
     const rule = move?.metamorphic;
     if (typeof rule === 'object') return refill.moveTag === undefined || refill.moveTag === rule.poolTag;
     return move?.chargesPerFight != null && (refill.moveTag === undefined || !!move.tags?.includes(refill.moveTag));

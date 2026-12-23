@@ -1,4 +1,4 @@
-// Quiver (docs/archers.md): a narrowed metamorphic move — one Arrow face a round, of the tiers the
+// Trick Arrow (docs/archers.md): a narrowed metamorphic move — one Arrow face a round, of the tiers the
 // archer has opened, never an Arrow the kit holds — locked in by its first cast for the fight.
 
 import * as assert from 'assert';

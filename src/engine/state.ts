@@ -69,11 +69,11 @@ export interface Combatant {
   chargesSpent?: Partial<Record<string, number>>;
   /** Entered the fight holding both a physical and a magical attack (run/buildCombatState.ts); read by `requiresMixedKit` (Either Hand). */
   mixedKit?: true;
-  /** The kit this combatant entered the fight with; stamped only for a kit holding a locking metamorphic move (Quiver), so a cast can tell a face from a held move. */
+  /** The kit this combatant entered the fight with; stamped only for a kit holding a locking metamorphic move (Trick Arrow), so a cast can tell a face from a held move. */
   kitMoveIds?: readonly string[];
   /** The move tiers this combatant's level has opened (its schedule's bands); a narrowed metamorphic move rolls faces only from these. Absent = every tier. */
   openTiers?: readonly MoveTier[];
-  /** A locking metamorphic move's id -> the face cast first, kept as that slot for the rest of the fight (Quiver). Holds through a switch. */
+  /** A locking metamorphic move's id -> the face cast first, kept as that slot for the rest of the fight (Trick Arrow). Holds through a switch. */
   lockedFaces?: Partial<Record<string, string>>;
   /** The round this combatant first acts after arriving (switching.ts performSwitch sets round + 1); unset for a lead, whose first round is 1. Read by isMoveUsable for `firstTurnOnly`. */
   firstActionRound?: number;
@@ -446,7 +446,7 @@ export function hasAffordableMoveInFight(
 }
 
 /**
- * The locking metamorphic move (Quiver) that casting `move` locks, or null: the cast is a face — not a
+ * The locking metamorphic move (Trick Arrow) that casting `move` locks, or null: the cast is a face — not a
  * move the kit holds — carrying the rule's tag, and that slot is not locked yet.
  */
 export function faceLockFor(combatant: Combatant, move: MoveDefinition, moves: Record<string, MoveDefinition>): string | null {
@@ -761,7 +761,7 @@ export function effectiveTypes(hero: HeroDefinition, combatant: Combatant): read
   return combatant.grantedTypes.length === 0 ? hero.types : [hero.types[0], ...combatant.grantedTypes.filter((t) => t !== hero.types[0])];
 }
 
-/** The chargeRider passives that answer this cast (Fletch's Windshear), read off the pre-cast Charges. */
+/** The chargeRider passives that answer this cast (Quiver's Windshear), read off the pre-cast Charges. */
 export function chargeRidersOn(
   actor: Combatant,
   move: MoveDefinition,

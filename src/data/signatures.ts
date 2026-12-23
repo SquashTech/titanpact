@@ -181,7 +181,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   },
 
   // --- Storm ---
-  // Fletch: loosed before either of them has moved.
+  // Quiver: loosed before either of them has moved.
   galeVolley: {
     id: 'galeVolley',
     name: 'Opening Volley',
