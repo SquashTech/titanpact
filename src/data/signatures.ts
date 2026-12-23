@@ -1200,6 +1200,19 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'bothAllies',
   },
+  // Tarry: the lantern opens, and the hour it keeps is slower than anyone else's.
+  lanternHour: {
+    id: 'lanternHour',
+    name: 'Lantern Hour',
+    type: 'Spirit',
+    category: 'magical',
+    kind: 'damage',
+    basePower: 60,
+    manaCost: 55,
+    priority: 0,
+    target: 'singleEnemy',
+    fieldEffectApplication: 'stasisBubble',
+  },
   // Keen: the keen for the dead, sung over the living.
   lastKeen: {
     id: 'lastKeen',

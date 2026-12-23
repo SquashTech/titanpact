@@ -51,6 +51,8 @@ export interface AiContext {
    * weighs only the type chart, as it does in every earlier Cycle.
    */
   playsEngines?: boolean;
+  /** A Reader's gym (docs/readers.md §3): the field its team is built on, set again whenever it is down. */
+  keepsField?: string;
 }
 
 // The "sharpness" dial: a super-effective option is 3x as likely as neutral,
@@ -266,6 +268,7 @@ function sideReadsField(state: CombatState, side: Side, fieldId: string, ctx: Ai
 
 /** The engine multiplier for a move at this moment: a payoff armed, or a setter for a teammate's payoff. 1 otherwise. */
 function engineWeight(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext): number {
+  if (ctx.keepsField && move.fieldEffectApplication === ctx.keepsField && state.activeFieldEffect?.fieldEffectId !== ctx.keepsField) return WEIGHT_ROLE;
   if (!ctx.playsEngines) return 1;
   const caster = state.combatants[casterId];
   const foes = Object.values(state.combatants).filter((c) => c.side !== caster.side && !c.fainted && state.active[c.side].includes(c.combatantId));

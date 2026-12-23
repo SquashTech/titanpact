@@ -1,6 +1,7 @@
 # Readers and their gyms
 
-Started 2026-12-23. Nothing here is built. Each line says whether it is decided or proposed.
+Started 2026-12-23. **Edith's Spirit gym is built, both fights (§3b)**; the other seven are not. Each line says whether it is
+decided or proposed.
 
 ## 1. What it is for
 
@@ -60,7 +61,7 @@ magic corrupted him. **The Pen could be where that magic comes from** (the desig
 
 ## 3. The gyms
 
-All proposed.
+Proposed, except where §3a and §3b say otherwise.
 
 - **A gym can't cheat.** No affixes, inflated HP or permanent field: only heroes, moves, forms and items the
   player could own.
@@ -81,12 +82,47 @@ All proposed.
 | Runepeak | Arcane | Nature |
 
   The Blighted Shrine has none, so all eight can be won before the last chapters close.
-- **It opens on the chapter's Rank I clear and guards its Rank II.** Rank I still opens the next chapter. It is
-  one fight from camp, and a loss costs nothing, as at Quill's challenges.
-- **It pays** the leader's bookmark ribbon, kept in the Sketchbook, and an item that sets the gym's field. Only
-  Nature (Worldroot) and Shadow (Blood Moon Idol) have such an item now.
+- **It opens on the chapter's Rank I clear.** It is one fight from the chapter's page, and a loss costs nothing, as at
+  Quill's challenges. It was proposed to guard Rank II; as built **it guards nothing**, following "special but not
+  necessary" (§3a). To confirm.
+- **It pays** Paint and a Sketchbook note; the rematch pays the Reader's own hero (§3a).
 - **Copies are allowed.** A gym may field a hero the player owns, in the gym's own Palette.
 - **The leaders stay at their gyms.** No hero leaves the rescue pool, so §16b's count holds.
+
+## 3a. The rematch's reward: a signature hero
+
+**Decided (2026-12-23, per user direction):**
+
+- **Each Reader has a signature hero that can't be had any other way. Beating the rematch unlocks it for good.** Not a
+  unique item: each Guardian's last version already pays one.
+- **Arriving late is fine.** They are special, never necessary: extra things to work toward.
+
+**How it is kept that way:** a signature hero is on the same 550 points and 28 grades as anyone, sits outside the 84
+rescues (`src/data/readerHeroes.ts`), never shows under *Not found*, and is never on Quill's team. Its worth is a verb
+no other hero has. It stands in both of its Reader's fights, so it is met long before it is won.
+
+## 3b. Edith's gym, as built
+
+Holy Sanctum, Spirit, under Stasis Field. Every number here is a first pass.
+
+| | First fight | Rematch |
+|---|---|---|
+| Opens on | Rank I | Rank III, the first fight won |
+| Level | 40 | 90 |
+| Team | Drift, Totem, Dread, Trance, Tarry | the same with Coil, in forms and holding items |
+| Pays | a boss's XP, 75 Paint, a note | the same, and Tarry |
+
+- **Tarry**, the lantern snail: Speed 10, Intelligence 90. **No Hurry**: 30% more damage to a foe that hasn't acted
+  this round (60% mastered), so the field that sends the slow first is what turns it on. Signature **Lantern Hour**
+  hits and sets Stasis Field. Forms: Lighthouse (Spirit/Light) and Mausoleum (Spirit).
+- **The AI keeps the field up** (`AiContext.keepsField`): it sets it again whenever it is down.
+- **The Reader speaks twice in a fight**: as the field first goes up, and in a cut-in at their last hero.
+- **The splash** is the book falling open, portrait on the top leaf, line and team on the bottom; the same page closes
+  the fight. One song, `reader`, for every Reader so far; no instrument an element, no lift at the last hero.
+
+**Measured** (`scripts/sim/gyms.ts`, 40 fights a line, random unbuilt parties at the bout's level, directional): 93% won at
+the first fight in 15 rounds, 60% at the rematch in 20. The Sanctum's Guardians beside them: 98 to 100% in 7 to 14. No
+stuck fights. **Watch the length:** the rematch runs half as long again as the longest Guardian.
 
 ## 4. How a Reader looks and sounds
 
@@ -113,11 +149,11 @@ element**, still a person; at the rematch they are **rewritten by it**, the chap
 player watches what staying in the book does before learning it happened to Quill. Each rematch portrait is redrawn
 from its first, so the pair is plainly one person.
 
-**Open:** where the rematch sits. Proposed: the gym guards Rank II, and the rematch opens on that chapter's Rank III
-clear. Also open: whether winning the rematch turns them back.
+**As built:** the rematch opens on that chapter's Rank III clear. **Open:** whether winning it turns them back. Edith
+remembers her front door, and her portrait stays rewritten.
 
 **Mocked (2026-12-23):** `art/concepts/readers/index.html`, all eight pairs (`v2/<element>-a` first, `-b` rematch). The
-splash and how a Reader shows in the fight have no pick yet. Round one, in ordinary clothes, is `round-1.html`, with
+splash and the fight cut-ins were built from these (§3b). Round one, in ordinary clothes, is `round-1.html`, with
 Quill beside an unhooded Inkmaster. The fight frames are the real screen (`fight.html`). Names and lines are
 placeholders.
 
@@ -131,6 +167,7 @@ placeholders.
 - **The enemy AI mostly reads the type chart.** `playsEngines` (`src/run/ai.ts`) plays set-up and payoff but is on only
   for the shelved Cycle IV, and it doesn't know what Stasis Field or Cold Iron are for.
 
-## 6. First step
+## 6. Next
 
-Proposed: the Spirit gym alone, with one Reader's portrait and the splash mocked up, before the other seven.
+Play Edith's two fights before drawing the other seven. Each needs a signature hero, a team, its lines and two portraits
+(the portraits exist).

@@ -1,0 +1,107 @@
+/* Over the arena, never in the way of a tap: it speaks and goes. */
+.rvo {
+  --ink: #233041;
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  pointer-events: none;
+  color: var(--ink);
+}
+.rvo-band {
+  position: absolute;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  background: color-mix(in srgb, rgb(var(--el)) 50%, #fff);
+}
+.rvo-face {
+  position: absolute;
+  image-rendering: pixelated;
+}
+.rvo-say {
+  position: absolute;
+  padding: 9px 13px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fffdf6;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* The field up: a head and a word. */
+.rvo.is-field {
+  top: 50%;
+  animation: rvo-pass 2.8s ease-out both;
+}
+.rvo.is-field .rvo-band {
+  left: 10px;
+  top: -44px;
+  width: 88px;
+  height: 88px;
+  border-radius: 18px;
+}
+.rvo.is-field .rvo-face {
+  left: -23px;
+  top: -4px;
+  width: 128px;
+  height: 128px;
+}
+.rvo.is-field .rvo-say {
+  left: 108px;
+  right: 12px;
+  top: 0;
+  transform: translateY(-50%);
+}
+
+/* The last hero: a strip torn across the arena, eyes to the page. */
+.rvo.is-last {
+  top: 50%;
+  animation: rvo-fade 2.6s linear both;
+}
+.rvo.is-last .rvo-band {
+  left: -3px;
+  right: -3px;
+  top: -104px;
+  height: 138px;
+  background: repeating-linear-gradient(100deg, rgb(var(--el)) 0 26px, color-mix(in srgb, rgb(var(--el)) 74%, #fff) 26px 52px);
+  animation: rvo-tear 0.28s ease-out both;
+}
+.rvo.is-last .rvo-face {
+  left: 50%;
+  top: -125px;
+  width: 384px;
+  height: 384px;
+  margin-left: -192px;
+  animation: rvo-drift 2.6s ease-out both;
+}
+.rvo.is-last .rvo-say {
+  left: 28px;
+  right: 28px;
+  top: 20px;
+  text-align: center;
+  animation: rvo-pop 0.25s 0.35s ease-out both;
+}
+
+@keyframes rvo-pass {
+  0% { opacity: 0; transform: translateX(-30px); }
+  8%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes rvo-fade {
+  0%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes rvo-tear {
+  from { clip-path: inset(50% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes rvo-drift {
+  from { transform: translateX(60px); }
+}
+@keyframes rvo-pop {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvo, .rvo * { animation: none !important; }
+}

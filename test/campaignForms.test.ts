@@ -19,6 +19,7 @@ import { rosterEntryTypes } from '../src/run/progression';
 import { campaignDungeon, createCampaign, startExpedition, type CampaignState } from '../src/run/campaign';
 import { canEvolve, formStatus, switchForm, unlockForm } from '../src/run/campaignForms';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
+import { isReaderHero } from '../src/data/readerHeroes';
 import { boardFor, learnMoves, treeFor } from '../src/run/moveBoard';
 
 const content = { heroes, moves, progression: progressionTable };
@@ -32,7 +33,7 @@ test('forms: every hero holds two, each a path look, the primary first, two type
     assert.ok(pair, `${hero.id} has no forms`);
     assert.notStrictEqual(pair[0].id, pair[1].id, `${hero.id}'s forms share a look`);
     for (const form of pair) {
-      assert.ok(pathIds.has(form.id), `${form.id} is no Evolution path`);
+      assert.ok(pathIds.has(form.id) || isReaderHero(hero.id), `${form.id} is no Evolution path`);
       assert.strictEqual(form.types[0], hero.types[0], `${form.id} moves the primary`);
       assert.ok(form.types.length <= 2 && form.types.every((t) => PRIMARIES.has(t)), `${form.id} types`);
       const points = Object.values(form.statGrants).reduce((a, b) => a + (b ?? 0), 0);

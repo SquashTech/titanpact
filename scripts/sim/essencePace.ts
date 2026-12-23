@@ -8,6 +8,7 @@
 import { moves } from '../../src/data/moves';
 import { allCombatants, campaignProgression, rosterHeroes } from '../../src/data/content';
 import { locations } from '../../src/data/locations';
+import { isReaderHero } from '../../src/data/readerHeroes';
 import { enemies } from '../../src/data/enemies';
 import {
   INTERLUDES,
@@ -46,7 +47,7 @@ import { makeRng, withRandom } from './rng';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const MAX_EXPEDITIONS = 160;
-const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink' && h.types[0] !== 'Basic').map((h) => h.id).sort();
+const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink' && h.types[0] !== 'Basic' && !isReaderHero(h.id)).map((h) => h.id).sort();
 /** The essence that walks the hero to its first form (the cheaper road, trunk included) and then its second. */
 function formTargets(entry: RosterEntry): number[] {
   const tree = treeFor(entry.heroId);

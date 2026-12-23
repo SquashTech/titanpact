@@ -38,6 +38,8 @@ export const sketchbookNotes: readonly SketchbookNote[] = [
   { id: 'bothForms',    name: 'Two Faces',        goal: "Open both of a hero's forms",             when: { kind: 'forms', at: 2 },     reward: { kind: 'paint', count: 100 } },
   { id: 'rematch',      name: 'Quill Bested Again', goal: "Win Quill's rematch",                   when: { kind: 'interlude', id: 'quillsRematch' }, reward: { kind: 'box', count: 2 } },
   { id: 'tenHires',     name: 'Guild',            goal: 'Rescue ten heroes',                       when: { kind: 'rescues', at: 10 },    reward: { kind: 'paint', count: 100 } },
+  { id: 'gymSpirit',    name: 'No Rush',          goal: 'Beat Edith, Reader of Spirit',            when: { kind: 'interlude', id: 'gym:spirit' }, reward: { kind: 'box', count: 1 } },
   { id: 'level50',      name: 'Legend',           goal: 'Raise a hero to level 50',                when: { kind: 'level', at: 50 },    reward: { kind: 'paint', count: 150 } },
   { id: 'lastChallenge', name: 'Quill Bested at Last', goal: "Win Quill's last challenge",            when: { kind: 'interlude', id: 'quillsLastChallenge' }, reward: { kind: 'box', count: 2 } },
+  { id: 'gymSpiritAgain', name: 'The Green Door',  goal: 'Beat Edith once the book has rewritten her', when: { kind: 'interlude', id: 'gym:spirit:rematch' }, reward: { kind: 'box', count: 2 } },
 ];

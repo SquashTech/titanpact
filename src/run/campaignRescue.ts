@@ -4,6 +4,7 @@
 import type { HeroDefinition, TypeId } from '../engine/content';
 import { dungeons } from '../data/dungeons';
 import { QUILL_HERO_ID } from '../data/apprentice';
+import { isReaderHero } from '../data/readerHeroes';
 import type { Encounter } from './enemyGen';
 import { currentStops, quillGone, STARTER_IDS, type CampaignState } from './campaign';
 
@@ -28,7 +29,7 @@ export const rankKey = (dungeonId: string, rank: number) => `${dungeonId}:${rank
 export function lostHeroes(state: CampaignState, heroes: Heroes, type: TypeId): string[] {
   const held = new Set(state.roster.map((e) => e.heroId));
   return Object.values(heroes)
-    .filter((h) => h.types[0] === type && !held.has(h.id) && !STARTER_IDS.includes(h.id) && h.id !== FIRST_RESCUE_ID && h.id !== QUILL_HERO_ID)
+    .filter((h) => h.types[0] === type && !held.has(h.id) && !STARTER_IDS.includes(h.id) && h.id !== FIRST_RESCUE_ID && h.id !== QUILL_HERO_ID && !isReaderHero(h.id))
     .map((h) => h.id);
 }
 

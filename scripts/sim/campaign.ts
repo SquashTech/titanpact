@@ -9,6 +9,7 @@ import { moves } from '../../src/data/moves';
 import { progressionTable } from '../../src/data/progression';
 import { allCombatants, rosterHeroes } from '../../src/data/content';
 import { locations } from '../../src/data/locations';
+import { isReaderHero } from '../../src/data/readerHeroes';
 import { enemies } from '../../src/data/enemies';
 import { WHEEL_ELEMENTS } from '../../src/data/typechart';
 import { ELEMENT_LINES } from '../../src/data/elementLines';
@@ -40,7 +41,7 @@ import { makeRng, withRandom } from './rng';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 const MAX_TUTORIAL_TRIES = 5;
-const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink').map((h) => h.id).sort();
+const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink' && !isReaderHero(h.id)).map((h) => h.id).sort();
 const MAX_EXPEDITIONS = 12;
 
 interface Tally {

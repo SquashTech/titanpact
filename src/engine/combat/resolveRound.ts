@@ -137,10 +137,14 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     }
   }
 
+  // Who has taken their turn, for a passive that reads who is still waiting.
+  const acted = new Set<string>();
+
   for (const action of walk()) {
     sweepPassing();
     const actor = working.combatants[action.combatantId];
     if (!actor || actor.fainted) continue;
+    if (action.kind !== 'item') acted.add(action.combatantId);
 
     // Captured before anything this action does, so a move cannot count its own recoil.
     const damageTakenBeforeTurn = actor.damageTakenSinceLastTurn;
@@ -399,7 +403,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
             // offStatOverride changes WHICH stat is read — pipeline 1, not a multiplier.
             const ratio = resolveStatRatio(move.category, attackerHero, attackerNow, defenderHero, target, fieldEffectCtx, move.offStatOverride);
 
-            const modifiers: DamageModifier[] = collectPassiveDamageModifiers(attackerNow, move, passives, target, maxHp);
+            const modifiers: DamageModifier[] = collectPassiveDamageModifiers(attackerNow, move, passives, target, maxHp, () => acted.has(targetId));
             const elementalForceBonus = resolveElementalForceBonus(attackerNow, move, statuses);
             // maxHp read here, BEFORE applyHpDelta, so an execute never doubles against HP this hit removes.
             const basePowerMultiplier = resolveConditionalPowerMultiplier(

@@ -732,7 +732,9 @@ export function collectPassiveDamageModifiers(
   /** The defender of this hit, for a modifier gated on what it holds; a forecast with none reports such a modifier unfired. */
   target?: Combatant,
   /** The defender's max HP, for its own full-HP term (Gilded Mane); omitted, that term never fires. */
-  targetMaxHp?: number
+  targetMaxHp?: number,
+  /** Whether the defender has acted this round, read only when a modifier asks; omitted, such a modifier is unfired. */
+  targetActed?: () => boolean
 ): DamageModifier[] {
   const modifiers: DamageModifier[] = [];
   const context: TriggerContext = { moveType: move.type };
@@ -741,6 +743,7 @@ export function collectPassiveDamageModifiers(
     const def = passiveDefs[instance.passiveId]?.damageModifier;
     if (!def || !matchesFields(def.eventFieldEquals, context)) continue;
     if (def.requiresTargetStatuses && !(target && def.requiresTargetStatuses.every((id) => hasStatus(target, id)))) continue;
+    if (def.requiresTargetNotActed && (!targetActed || targetActed())) continue;
     const levels = def.perTargetStatusLevel ? (target?.statuses[def.perTargetStatusLevel]?.magnitude ?? 0) : 1;
     if (levels <= 0) continue;
     for (let i = 0; i < instance.stacks; i++) {

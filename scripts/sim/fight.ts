@@ -468,6 +468,8 @@ export interface FightInput {
   aiPilot?: PilotKind;
   /** A Gathering's enemy plays its warband's engine (run/ai.ts AiContext.playsEngines). Default off. */
   aiPlaysEngines?: boolean;
+  /** A gym's enemy sets this field again whenever it is down (run/ai.ts AiContext.keepsField). */
+  aiKeepsField?: string;
 }
 
 /** Experiment: every combatant's round-end MP Regen, both sides, scaled by this. */
@@ -529,7 +531,7 @@ export function simulateFight(input: FightInput): FightOutcome {
   let beats = countBeats(opening.events, start.combatants);
 
   const playerCtx = { ...contextFor(playerRoster, [...aiRoster, ...(aiSquad.reinforcements ?? [])], state), random: rng };
-  const aiCtx = { ...contextFor(playerRoster, [...aiRoster, ...(aiSquad.reinforcements ?? [])], state), random: rng, playsEngines: input.aiPlaysEngines };
+  const aiCtx = { ...contextFor(playerRoster, [...aiRoster, ...(aiSquad.reinforcements ?? [])], state), random: rng, playsEngines: input.aiPlaysEngines, keepsField: input.aiKeepsField };
 
   let rounds = 0;
   let inkPressed = false;

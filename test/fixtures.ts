@@ -1,7 +1,7 @@
 import type { CombatState, Combatant, Side } from '../src/engine/state';
 import { createCombatant, getMaxHp, getMaxMana, applyStageDelta } from '../src/engine/state';
 import { createRng } from '../src/engine/rng/seededRng';
-import { heroes } from '../src/data/heroes';
+import { allCombatants as heroes } from '../src/data/content';
 import { allCombatants } from '../src/data/content';
 import type { MoveDefinition, StatKey } from '../src/engine/content';
 

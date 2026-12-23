@@ -11,6 +11,7 @@ import { TYPES } from '../src/data/typechart';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
 import { QUILL_HERO_ID } from '../src/data/apprentice';
+import { isReaderHero } from '../src/data/readerHeroes';
 import { buildContentIndex } from '../src/run/save';
 import { levelOf } from '../src/run/growth';
 import {
@@ -79,7 +80,7 @@ test('rescue: every element has at least as many spots as lost heroes, each in a
 });
 
 test('rescue: any file, walked in any order, ends holding every hero', () => {
-  const everyone = Object.keys(rosterHeroes).filter((id) => id !== QUILL_HERO_ID && !STARTER_IDS.includes(id)).sort();
+  const everyone = Object.keys(rosterHeroes).filter((id) => id !== QUILL_HERO_ID && !isReaderHero(id) && !STARTER_IDS.includes(id)).sort();
   const firsts = new Set<string>();
   for (let file = 0; file < 60; file++) {
     const random = seeded(file * 97 + 3);

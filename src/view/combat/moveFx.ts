@@ -114,6 +114,7 @@ const SIGNATURE_FX: Record<string, Delivery> = {
   widowbite: 'maw',
   ancestorsRise: 'halo',
   lastKeen: 'shockwave',
+  lanternHour: 'nova',
   nevermore: 'halo',
   soulTithe: 'vortex',
   dirgeOfAsh: 'shockwave',

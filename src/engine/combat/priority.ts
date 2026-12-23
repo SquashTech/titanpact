@@ -233,3 +233,20 @@ export function previewOrder(
     reversedSpeed: speedDirection === 1,
   };
 }
+
+/** Whether a cast would land before its target acts, the target taken to swing at bracket 0: what a forecast can know. A tie is no. */
+export function landsFirst(
+  state: CombatState,
+  heroes: HeroLookup,
+  casterId: string,
+  moveId: string,
+  targetId: string,
+  moves: Record<string, MoveDefinition>,
+  fieldEffects: Record<string, FieldEffectDefinition> = {},
+  passives: Record<string, PassiveDefinition> = {},
+  statusDefs: Record<string, StatusDefinition> = {}
+): boolean {
+  const cast: Action = { kind: 'move', combatantId: casterId, moveId, declaredTarget: targetId };
+  const [first, second] = previewOrder(state, heroes, [casterId, targetId], [cast], moves, fieldEffects, passives, statusDefs).entries;
+  return first.combatantId === casterId && !second.tiedWithPrevious;
+}

@@ -7,6 +7,7 @@ import { enemies, titanEyes, libraryHands, unsealedChampions } from './enemies';
 import { titanspawn } from './titanspawn';
 import { doodles } from './doodles';
 import { apprentices, quillHero, QUILL_HERO_ID, QUILL_POOL } from './apprentice';
+import { readerHeroes, readerHeroPools } from './readerHeroes';
 import { progressionTable } from './progression';
 import { campaignPoolChanges } from './campaignPools';
 import type { ProgressionTable } from '../run/progression';
@@ -14,10 +15,10 @@ import type { ProgressionTable } from '../run/progression';
 // The unsealed champions and the Titanspawn are battlefield-only content (docs/lore.md §6,
 // docs/titanspawn-overhaul.md) — they belong here, where rendering and resolution look ids up,
 // and nowhere the run pools draw from.
-export const allCombatants: Record<string, HeroDefinition> = { ...heroes, ...enemies, ...unsealedChampions, ...titanEyes, ...libraryHands, ...titanspawn, ...doodles, ...apprentices, [QUILL_HERO_ID]: quillHero };
+export const allCombatants: Record<string, HeroDefinition> = { ...heroes, ...enemies, ...unsealedChampions, ...titanEyes, ...libraryHands, ...titanspawn, ...doodles, ...apprentices, [QUILL_HERO_ID]: quillHero, ...readerHeroes };
 
 /** Everything a ROSTER entry may name — the recruitable pool, now that no spawn joins one. */
-export const rosterHeroes: Record<string, HeroDefinition> = { ...heroes, [QUILL_HERO_ID]: quillHero };
+export const rosterHeroes: Record<string, HeroDefinition> = { ...heroes, [QUILL_HERO_ID]: quillHero, ...readerHeroes };
 
 const campaignPools = Object.fromEntries(
   Object.entries(progressionTable.moveTiers).map(([id, pool]) => {
@@ -26,5 +27,5 @@ const campaignPools = Object.fromEntries(
   }),
 );
 
-/** The campaign's learnsets: the roguelike's pools with the campaign's changes, and Quill's, which no roguelike pool may hold. */
-export const campaignProgression: ProgressionTable = { ...progressionTable, moveTiers: { ...campaignPools, [QUILL_HERO_ID]: [...QUILL_POOL] } };
+/** The campaign's learnsets: the roguelike's pools with the campaign's changes, and those of Quill and the Readers' heroes, which no roguelike pool may hold. */
+export const campaignProgression: ProgressionTable = { ...progressionTable, moveTiers: { ...campaignPools, [QUILL_HERO_ID]: [...QUILL_POOL], ...readerHeroPools } };

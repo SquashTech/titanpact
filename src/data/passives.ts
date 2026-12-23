@@ -1473,6 +1473,19 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'activeEnemies', stat: 'intelligence', stages: -1 },
     },
   },
+  // Tarry: a foe still waiting its turn is off guard, so a field that lets the slow go first is its whole plan.
+  noHurry: {
+    id: 'noHurry',
+    name: 'No Hurry',
+    description: "This hero deals 30% more damage to a foe that hasn't moved yet this round.",
+    damageModifier: { requiresTargetNotActed: true, amount: 0.3 },
+  },
+  timeToSpare: {
+    id: 'timeToSpare',
+    name: 'Time to Spare',
+    description: "This hero deals 60% more damage to a foe that hasn't moved yet this round.",
+    damageModifier: { requiresTargetNotActed: true, amount: 0.6 },
+  },
   ghostlight: {
     id: 'ghostlight',
     name: 'Ghostlight',

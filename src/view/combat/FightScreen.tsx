@@ -98,6 +98,7 @@ import { applyEventToState } from './applyEventToState';
 import { buildBeats, beatDwellMs, KO_HOLD_MS, type Beat, type BeatRider } from './buildBeats';
 import { MoveFxLayer } from './MoveFxLayer';
 import { openingBeat } from './openingBeats';
+import { ReaderVoice, type FightReader } from './ReaderVoice';
 import { AUTO_PLAY_CAST_MS, AUTO_PLAY_STEP_MS, ITEM_POP_MS, readAutoPlayMode, writeAutoPlayMode, type AutoPlayMode } from './autoPlay';
 import { playBeatSfx } from '../../audio/beatSfx';
 import { setMusicRate } from '../../audio/music';
@@ -618,6 +619,8 @@ interface Props {
    * receipt read over a body. A loss still gets its overlay.
    */
   cinematicWin?: boolean;
+  /** A gym's Reader (docs/readers.md §3): the AI keeps their field up, and they speak at its big moments. */
+  reader?: FightReader;
   /** The Trials' enemy (docs/constructed.md §8): run/pilot.ts flies the AI side in place of run/ai.ts. */
   aiPilot?: boolean;
   /** A friend flies the other side (docs/versus.md): `playerRun` is this client's side, `aiRun` theirs. */
@@ -657,6 +660,7 @@ export function FightScreen({
   exitLabel = 'Back to Title Screen',
   tips,
   cinematicWin = false,
+  reader,
   aiPilot = false,
   versus,
   story,
@@ -1031,7 +1035,8 @@ export function FightScreen({
     moves,
     statuses,
     typeChart,
-    playsEngines: isGathering(playerRun),
+    playsEngines: isGathering(playerRun) || !!reader,
+    keepsField: reader?.fieldEffectId,
     moveIdsFor: (combatantId) => {
       const entry = entryFor(aiEntries, combatantId);
       if (entry.unlockedMoveIds.length > 0) return entry.unlockedMoveIds;
@@ -1880,6 +1885,7 @@ export function FightScreen({
           <OrderTrack entries={orderTrack} onInspect={resolving ? undefined : sayOrder} />
         )}
         <EnemyPips combat={combat} side={AI_SIDE} />
+        {reader && <ReaderVoice reader={reader} beat={resolving ? beat : null} beatSeq={beatSeq} combat={combat} side={AI_SIDE} />}
 
         {/* A lesson's hero calls the round's plan, over its own side of the field. */}
         {cueShown && canAct && cueLines && (

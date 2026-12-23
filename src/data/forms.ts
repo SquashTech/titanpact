@@ -110,6 +110,8 @@ const formRows: Record<string, readonly [FormRow, FormRow]> = {
   jinx: [['blackCat', 'Black Cat', ['Shadow'], { attack: 30, speed: 20 }], ['luckyCat', 'Lucky Cat', ['Shadow', 'Steel'], { defense: 25, wisdom: 25 }]],
   murk: [['lurker', 'Lurker', ['Shadow'], { attack: 20, speed: 30 }], ['bogIron', 'Bog Iron', ['Shadow', 'Steel'], { hp: 20, defense: 30 }]],
   rook: [['coven', 'Coven', ['Shadow'], { intelligence: 30, speed: 20 }], ['augur', 'Augur', ['Shadow', 'Spirit'], { wisdom: 30, manaPool: 20 }]],
+
+  tarry: [['lighthouse', 'Lighthouse', ['Spirit', 'Light'], { hp: 20, wisdom: 30 }], ['mausoleum', 'Mausoleum', ['Spirit'], { intelligence: 30, defense: 20 }]],
 };
 
 export const FORM_POINTS = 50;

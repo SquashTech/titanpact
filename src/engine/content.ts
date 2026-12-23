@@ -344,6 +344,8 @@ export interface PassiveDamageModifier {
   eventFieldEquals?: Partial<Record<string, string>>;
   /** Fires only when the defender holds EVERY one of these (Lethal Bite: Bleed and Poison). Read per hit against the live target; a forecast with no target reports it unfired. */
   requiresTargetStatuses?: readonly StatusId[];
+  /** Fires only while the defender has yet to act this round (No Hurry); one just switched in has not. */
+  requiresTargetNotActed?: boolean;
   /** The amount is PER LEVEL of this status on the defender (Top Billing: +15% a Burn level); nothing held, nothing added. */
   perTargetStatusLevel?: StatusId;
   /** damagePipeline.ts DamageModifier units — 0.2 == +20%. */

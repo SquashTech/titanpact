@@ -3,6 +3,7 @@ import type { CombatState } from '../../engine/state';
 import { activePartnerTypes, chargesLeft, effectiveTypes, getMaxHp, hitCountFor, moveForHero, resolveCastBasePower } from '../../engine/state';
 import { healBlocked } from '../../engine/combat/statusEngine';
 import { collectPassiveDamageModifiers } from '../../engine/combat/passiveEngine';
+import { landsFirst } from '../../engine/combat/priority';
 import { shieldHeld } from '../../engine/status/shield';
 import { resolveHeal } from '../../engine/heal/healPipeline';
 import { resolveTypeMult } from '../../engine/damage/typeMult';
@@ -21,6 +22,7 @@ import { allCombatants } from '../../data/content';
 import { statuses } from '../../data/statuses';
 import { passives } from '../../data/passives';
 import { fieldEffects } from '../../data/fieldEffects';
+import { moves } from '../../data/moves';
 import { typeChart } from '../../data/typechart';
 
 export interface DamageForecast {
@@ -74,7 +76,14 @@ export function forecastDamage(authored: MoveDefinition, combat: CombatState, at
 
   const fieldEffectCtx = { active: combat.activeFieldEffect, defs: fieldEffects, board: { state: combat, passives } };
   const ratio = resolveStatRatio(move.category, attackerHero, attacker, defenderHero, defender, fieldEffectCtx, move.offStatOverride);
-  const modifiers: DamageModifier[] = collectPassiveDamageModifiers(attacker, move, passives, defender, getMaxHp(defenderHero, defender));
+  const modifiers: DamageModifier[] = collectPassiveDamageModifiers(
+    attacker,
+    move,
+    passives,
+    defender,
+    getMaxHp(defenderHero, defender),
+    () => !landsFirst(combat, allCombatants, attackerId, move.id, defenderId, moves, fieldEffects, passives, statuses)
+  );
   const forceBonus = resolveElementalForceBonus(attacker, move, statuses);
   const maxHp = getMaxHp(defenderHero, defender);
   // Read against THIS defender, so a conditional move forecasts per enemy.

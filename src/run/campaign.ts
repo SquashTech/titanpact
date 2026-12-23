@@ -27,6 +27,7 @@ import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type
 import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices, QUILL_HERO_ID } from '../data/apprentice';
 import { formsFor, wearForm } from './campaignForms';
+import { isReaderHero } from '../data/readerHeroes';
 import { LOOKS } from '../data/looks';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
@@ -838,7 +839,7 @@ export function loseExpedition(state: CampaignState, dungeon: Dungeon): Defeat {
   return { state: goHome({ ...state, paint: state.paint - bankLost }), unsecuredLost: expedition.unsecuredPaint, bankLost };
 }
 
-function goHome(state: CampaignState): CampaignState {
+export function goHome(state: CampaignState): CampaignState {
   return restock({ ...state, roster: mendRoster({ ...createRunState(), roster: state.roster }).roster, expedition: null, camp: { ...state.camp, homecoming: true } });
 }
 
@@ -916,7 +917,7 @@ export function unpickedStarters(state: CampaignState): string[] {
 export function counterTeam(state: CampaignState, content: CampaignContent, size: number): string[] {
   const random = seeded(state.seed + 31);
   const taken = new Set([...state.roster.map((e) => e.heroId), ...STARTER_IDS]);
-  const free = (h: HeroDefinition) => !taken.has(h.id) && h.types[0] !== 'Basic' && h.types[0] !== 'Ink';
+  const free = (h: HeroDefinition) => !taken.has(h.id) && !isReaderHero(h.id) && h.types[0] !== 'Basic' && h.types[0] !== 'Ink';
   const elements = [...new Set(partyEntries(state).map((e) => content.heroes[e.heroId].types[0]))];
   const picks: string[] = [];
   const pickFrom = (pool: HeroDefinition[]) => {

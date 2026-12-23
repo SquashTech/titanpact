@@ -521,6 +521,54 @@ const songTable = {
     },
   },
 
+  /** A Reader's gym: a duel over a book, bouncier than a Guardian and never grim. */
+  reader: {
+    bpm: 132,
+    fadeIn: 0.25,
+    lead: 'pulse25',
+    harmonyWave: 'triangle',
+    chords: ['Dm', 'Bb', 'C', 'A', 'Dm', 'Bb', 'Gm', 'A', 'F', 'C', 'Dm', 'Bb', 'F', 'C', 'Gm', 'A'],
+    melody: [
+      'D5 - A5 - . A5 G5 - F5 - G5 - A5 - - -',
+      'Bb5 - A5 - . G5 F5 - D5 - - - F5 - - -',
+      'E5 - G5 - . G5 C6 - Bb5 - A5 - G5 - - -',
+      'A5 - - - - - - - C#5 - E5 - A5 - - -',
+      'D6 - A5 - . A5 D6 - C6 - Bb5 - A5 - - -',
+      'Bb5 - D6 - . D6 F6 - D6 - - - Bb5 - - -',
+      'G5 - Bb5 - D6 - - - C6 - Bb5 - G5 - - -',
+      'C#6 - - - A5 - - - E5 - - - . . . .',
+      'C6 - - - A5 - F5 - C6 - - - D6 - C6 -',
+      'Bb5 - A5 - G5 - - - E5 - G5 - C6 - - -',
+      'A5 - - - F5 - D5 - A5 - - - Bb5 - A5 -',
+      'G5 - F5 - D5 - - - F5 - Bb5 - D6 - - -',
+      'F6 - - - C6 - A5 - F6 - - - G6 - F6 -',
+      'E6 - D6 - C6 - - - G5 - C6 - E6 - - -',
+      'D6 - - - Bb5 - G5 - Bb5 - D6 - G6 - - -',
+      'E6 - - - C#6 - - - A5 - - - . . . .',
+    ],
+    harmony: [
+      ...Array.from({ length: 8 }, () => REST.split('').join(' ')),
+      'A4 - - - - - - - F4 - - - A4 - - -',
+      'G4 - - - - - - - C5 - - - G4 - - -',
+      'F4 - - - - - - - D5 - - - F4 - - -',
+      'F4 - - - - - - - Bb4 - - - F4 - - -',
+      'A4 - - - - - - - C5 - - - A4 - - -',
+      'G4 - - - - - - - E5 - - - G4 - - -',
+      'Bb4 - - - - - - - G4 - - - Bb4 - - -',
+      'A4 - - - - - - - C#5 - - - . . . .',
+    ],
+    arp: '0 . 1 . 2 . 1 . 0 . 1 . 2 . 1 .',
+    arpOctave: 4,
+    bass: [...Array.from({ length: 8 }, () => 'R . . R . . 5 . R . . R . . r .'), ...Array.from({ length: 8 }, () => 'R . r . R . r . 5 . r . R . r .')],
+    drums: {
+      kick: [...Array.from({ length: 8 }, () => 'x..x......x.....'), ...Array.from({ length: 8 }, () => 'x...x...x...x...')],
+      snare: '....x.......x...',
+      hat: 'x.xxx.x.x.xxx.x.',
+      fill: { snare: '....x...x.x.xxxx' },
+      fillEvery: 8,
+    },
+  },
+
   /** The act's Guardian. */
   boss: {
     bpm: 138,
@@ -613,4 +661,4 @@ export type SongId = keyof typeof songTable;
 
 export const chipSongs: Record<SongId, ChipSong> = songTable;
 
-export const FIGHT_SONGS = ['battle', 'inkedHero', 'boss', 'finale'] as const satisfies readonly SongId[];
+export const FIGHT_SONGS = ['battle', 'inkedHero', 'reader', 'boss', 'finale'] as const satisfies readonly SongId[];

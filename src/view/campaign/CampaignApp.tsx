@@ -58,7 +58,7 @@ import { LocationProvider } from '../shared/LocationContext';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { PlateButton } from '../shared/PlateButton';
-import { getTypeColor } from '../combat/typeColors';
+import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { TYPES, WHEEL_ELEMENTS } from '../../data/typechart';
 import type { RosterEntry } from '../../run/state';
 import { locationBackdrop } from '../shared/locationBackdrops';
@@ -98,6 +98,11 @@ import { RESCUE_LESSON, rescueLesson, rescueTally } from '../../run/campaignResc
 import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
+import { ReaderSplash } from './ReaderSplash';
+import { readerPortrait } from '../shared/readerArt';
+import { isReaderHero } from '../../data/readerHeroes';
+import type { Gym, GymBout } from '../../data/gyms';
+import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, nextBout, winBout } from '../../run/gyms';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
@@ -137,6 +142,10 @@ type View =
   | { kind: 'challengeFight'; interlude: Interlude; fight: FloorEncounter }
   | { kind: 'challengeWon'; interlude: Interlude; report: HeroGrowth[]; joined: string[] }
   | { kind: 'challengeJoin'; interlude: Interlude; joined: string[] }
+  | { kind: 'gym'; gym: Gym; bout: GymBout; again: boolean }
+  | { kind: 'gymFight'; gym: Gym; bout: GymBout; fight: FloorEncounter }
+  | { kind: 'gymWon'; gym: Gym; bout: GymBout; report: HeroGrowth[]; paint: number; joined: string[] }
+  | { kind: 'gymDone'; gym: Gym; bout: GymBout; joined: string[] }
   | { kind: 'heroHome'; heroIds: string[]; ending?: Ending }
   | { kind: 'rested'; banked: number }
   | { kind: 'opened'; essence: Record<string, number> }
@@ -215,7 +224,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
 
-  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : inkedId ? 'inkedHero' : 'battle') : view.kind === 'tutorialFight' || view.kind === 'practiceFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : location && hasMusic(location.id) ? location.id : state && !state.tutorial && view.kind !== 'ending' ? 'camp' : 'titleScreen';
+  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : inkedId ? 'inkedHero' : 'battle') : view.kind === 'tutorialFight' || view.kind === 'practiceFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : view.kind === 'gym' || view.kind === 'gymFight' ? 'reader' : location && hasMusic(location.id) ? location.id : state && !state.tutorial && view.kind !== 'ending' ? 'camp' : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
   const coach = state ? coachStep(state, view) : null;
@@ -379,6 +388,53 @@ function Campaign({ onExit }: { onExit: () => void }) {
   if (view.kind === 'challengeWon') {
     const { interlude } = view;
     return coached(<CampaignHaul state={state} report={view.report} paint={0} cleared={false} essence={{}} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, joined: view.joined })} />);
+  }
+  if (view.kind === 'gym') {
+    const { gym, bout } = view;
+    return (
+      <ReaderSplash
+        gym={gym}
+        bout={bout}
+        level={boutLevel(state, gym, bout)}
+        line={view.again ? 'again' : 'intro'}
+        onGo={() => setView({ kind: 'gymFight', gym, bout, fight: gymEncounter(state, content, gym, bout) })}
+        onBack={() => setView({ kind: 'chapters' })}
+      />
+    );
+  }
+  if (view.kind === 'gymFight') {
+    const { gym, bout, fight } = view;
+    const leave = () => setView({ kind: 'gym', gym, bout, again: true });
+    return (
+      <LocationProvider location={locations[campaignDungeon(state, gym.dungeonId).locationId]}>
+        <FightScreen
+          playerRun={fight.player.run}
+          playerSquad={fight.player.squad}
+          aiRun={fight.ai.run}
+          aiSquad={fight.ai.squad}
+          reader={{ name: gym.reader, portrait: readerPortrait(bout.art), element: gym.element, fieldEffectId: gym.fieldEffectId, lines: bout.lines }}
+          xpGained={0}
+          equipmentReward={null}
+          cinematicWin
+          onResolved={(outcome) => {
+            if (outcome !== 'win') return leave();
+            const won = winBout(state, content, gym, bout, fight);
+            setState(won.state);
+            setView({ kind: 'gymWon', gym, bout, report: won.report, paint: won.paint, joined: won.joined });
+          }}
+          onExitToTitle={leave}
+          exitLabel="Leave the gym"
+        />
+      </LocationProvider>
+    );
+  }
+  if (view.kind === 'gymWon') {
+    const { gym, bout, joined } = view;
+    return <CampaignHaul state={state} report={view.report} paint={view.paint} cleared={false} essence={{}} continueLabel="Go on" onContinue={() => setView({ kind: 'gymDone', gym, bout, joined })} />;
+  }
+  if (view.kind === 'gymDone') {
+    const { gym, bout, joined } = view;
+    return <ReaderSplash gym={gym} bout={bout} level={0} line="won" onGo={() => setView(joined.length > 0 ? { kind: 'heroHome', heroIds: joined } : { kind: 'home', tab: 'base' })} />;
   }
   if (view.kind === 'challengeJoin') {
     return coached(
@@ -577,7 +633,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
     return coached(
       <div className="cmp-screen cmp-home">
         <div className="cmp-page">
-          <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={(interlude) => setView({ kind: 'challenge', interlude, again: false })} />
+          <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={(interlude) => setView({ kind: 'challenge', interlude, again: false })} onGym={(gym, bout) => setView({ kind: 'gym', gym, bout, again: false })} />
         </div>
         <div className="cmp-actions cmp-chapters-back">
           <button className="cmp-quiet-button" onClick={() => setView({ kind: 'home', tab: 'base' })}>
@@ -702,7 +758,7 @@ function PartyTab({ state, onChange, onEditMoves }: { state: CampaignState; onCh
 
   const held = new Set(state.roster.map((e) => e.heroId));
   const notFound = Object.values(rosterHeroes)
-    .filter((h) => !held.has(h.id) && h.id !== QUILL_HERO_ID)
+    .filter((h) => !held.has(h.id) && h.id !== QUILL_HERO_ID && !isReaderHero(h.id))
     .sort((a, b) => TYPES.indexOf(a.types[0] as (typeof TYPES)[number]) - TYPES.indexOf(b.types[0] as (typeof TYPES)[number]) || a.name.localeCompare(b.name));
 
   const seat = (index: number) => {
@@ -913,7 +969,7 @@ type BookPage = { kind: 'chapter'; id: string; place: number } | { kind: 'interl
 const PAGE_GAP = 18;
 
 /** The Inkmaster's Book: a chapter a page, turned sideways, with every chapter a tab on the fore edge. */
-function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; onPick: (dungeonId: string, rank: number) => void; onChallenge: (interlude: Interlude) => void }) {
+function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: CampaignState; onPick: (dungeonId: string, rank: number) => void; onChallenge: (interlude: Interlude) => void; onGym: (gym: Gym, bout: GymBout) => void }) {
   const interludesAt = (place: number): BookPage[] =>
     INTERLUDES.filter((i) => (place < state.order.length ? i.place === place : i.place >= place)).map((interlude) => ({ kind: 'interlude', interlude, place }));
   const pages: BookPage[] = [...state.order.flatMap((id, place): BookPage[] => [...interludesAt(place), { kind: 'chapter', id, place }]), ...interludesAt(state.order.length)];
@@ -978,7 +1034,8 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
               return icon ? <img key={t} src={icon} alt={t} draggable={false} /> : null;
             })}
           </span>
-          {location.guardianFinalEnemyId && <HeroPortrait heroId={location.guardianFinalEnemyId} className="xb-guardian" />}
+          {location.guardianFinalEnemyId && <HeroPortrait heroId={location.guardianFinalEnemyId} className={`xb-guardian${gymAt(id) && boutOpen(state, gymAt(id)!, gymAt(id)!.bouts[0]) ? ' is-aside' : ''}`} />}
+          {gymCard(id)}
         </div>
         {open ? (
           <div className="xb-seals">
@@ -999,6 +1056,23 @@ function ExpeditionsTab({ state, onPick, onChallenge }: { state: CampaignState; 
           <span className="xb-clasp">{lock}</span>
         )}
       </div>
+    );
+  }
+
+  /** The chapter's Reader, once its first rank has fallen: a tap opens the bout that waits, or stands quiet between them. */
+  function gymCard(id: string) {
+    const gym = gymAt(id);
+    if (!gym || !boutOpen(state, gym, gym.bouts[0])) return null;
+    const next = nextBout(state, gym);
+    const shown = next ?? [...gym.bouts].reverse().find((b) => boutWon(state, b))!;
+    return (
+      <button className={`xb-reader${next ? ' is-next' : ''}`} style={{ '--el': getTypeColorRgb(gym.element) } as CSSProperties} disabled={!next} onClick={() => next && onGym(gym, next)}>
+        <span className="xb-reader-face">
+          <img src={readerPortrait(shown.art)} alt="" draggable={false} />
+        </span>
+        <span className="xb-reader-name">{gym.reader}</span>
+        {next ? <span className="xb-level">Lv {boutLevel(state, gym, next)}</span> : <span className="xb-reader-star">★</span>}
+      </button>
     );
   }
 

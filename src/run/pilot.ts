@@ -58,6 +58,7 @@ import {
 import { resolveHeal } from '../engine/heal/healPipeline';
 import { scaleStatusMagnitude } from '../engine/status/statusMagnitude';
 import { shieldStatusDef } from '../engine/status/shield';
+import { landsFirst } from '../engine/combat/priority';
 import { allCombatants } from '../data/content';
 import { moves } from '../data/moves';
 import { statuses } from '../data/statuses';
@@ -200,7 +201,7 @@ function expectedHit(state: CombatState, casterId: string, move: MoveDefinition,
   const defenderHero = allCombatants[target.heroId];
   const ctxField = fieldCtx(state);
   const ratio = resolveStatRatio(move.category, attackerHero, attacker, defenderHero, target, ctxField, move.offStatOverride);
-  const modifiers = collectPassiveDamageModifiers(attacker, move, passives, target, getMaxHp(defenderHero, target));
+  const modifiers = collectPassiveDamageModifiers(attacker, move, passives, target, getMaxHp(defenderHero, target), () => !landsFirst(state, allCombatants, casterId, move.id, targetId, moves, fieldEffects, passives, statuses));
   const forceBonus = resolveElementalForceBonus(attacker, move, statuses);
   const attackerHp = { currentHp: attacker.currentHp, maxHp: getMaxHp(attackerHero, attacker) };
   const basePowerMultiplier = resolveConditionalPowerMultiplier(
