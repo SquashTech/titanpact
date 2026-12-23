@@ -34,11 +34,10 @@ player has done each thing once.
   The new hire and Quill lead against the first chapter's
   two Doodles, the starter on the bench. Quill's kit gains **Ink Splash** (Basic, physical, both foes,
   30 power, 30 Mana; `GUIDE_SPREAD_ID`). In round 1 the glove puts the hire's best hit on the first
-  Doodle, then HOLDS Ink Splash with a filling ring. The held card opens with its parts named over the
-  real card (`MoveAnatomy`): **1 Mana it costs, 2 Base Power, 3 Who it hits, and how hard, 4 Damage
-  range**. Pin 3 is emphasised, with three real stubs above the card reading the line under the power
-  three ways (one foe, both foes, an arrow up and an arrow down) and Quill's *"Hold anything to see it
-  up close. Read the line under the power."* Once the card is closed the glove taps Ink Splash and it
+  Doodle, then HOLDS Ink Splash with a filling ring. The held card opens with **one thing marked, who it
+  hits** (`MoveAnatomy`; cut 2026-12-22, per user direction, from four numbered parts that buried the spread):
+  the line under the power is ringed, and above the card two real stubs read it, one foe and both foes.
+  Once the card is closed the glove taps Ink Splash and it
   hits both. From round 2 the fight is the player's. It pays XP only, is owed once (`practiceDue`, the
   `practice` lesson), is played again on a loss, and after a reload the Camp's Venture forth leads to it.
 - **The hire and the practice fight are one scene** (2026-12-22, per user direction: the fight started
@@ -92,7 +91,7 @@ player has done each thing once.
 | Report | To the Recruit Board | — |
 | Recruit Board | the element chart once, then no glove | anyone here, but not the starter's own element |
 | The hire joins, the Doodles drop in | — | good timing, let's see what the new hero can do |
-| Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card named, then the tap | press and hold it; then hold any move or hero, and tap |
+| Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card read, then the tap | press and hold it; then hold any move or hero, and tap |
 | Report | To the camp | — |
 | Camp | Venture forth | a party of two, head out |
 | Expeditions | the first dungeon's Rank I | each rank harder, pays more |

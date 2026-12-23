@@ -2561,8 +2561,7 @@ export function FightScreen({
         const kit = kitOf(movePopup.combatantId).map((id) => moves[id]).filter(Boolean);
         const singles = kit.filter((m) => m.kind === 'damage' && m.target === 'singleEnemy');
         const single = singles.find((m) => m.type === movePopup.move.type) ?? singles[0] ?? movePopup.move;
-        const typed = playerActiveAlive.flatMap((id) => kitOf(id).map((m) => moves[m]).filter(Boolean)).find((m) => m.kind === 'damage' && m.target === 'singleEnemy' && m.type !== 'Basic' && m.type !== 'Ink') ?? single;
-        return <MoveAnatomy held={movePopup.move} single={single} typed={typed} speakerHeroId={caster.heroId} line={`One long line under the power: ${movePopup.move.name} hits both foes at once.`} />;
+        return <MoveAnatomy held={movePopup.move} single={single} speakerHeroId={caster.heroId} line={`One long line under the power: ${movePopup.move.name} hits both foes at once.`} />;
       })()}
 
       {logOpen && (
