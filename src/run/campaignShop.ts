@@ -1,7 +1,7 @@
 // What Paint buys at camp: the Shop's rotating Palettes, the buffs owning them brings, and Essence Boxes (docs/campaign.md §8d).
 
 import type { StatKey } from '../engine/content';
-import { looks, PALETTE_BUFFS } from '../data/looks';
+import { looks } from '../data/looks';
 import { campaignDungeon, palettesLeft, restock, rollBox, type CampaignState, type PaletteOffer } from './campaign';
 
 /** First-pass prices, flagged in docs/campaign.md §8d for the designer; a Palette's own is on its row in data/looks.ts. */
@@ -45,21 +45,16 @@ export function buyBox(state: CampaignState): { state: CampaignState; essence: R
   return { state: { ...state, paint: state.paint - BOX_PRICE, essence: banked, shop: { ...state.shop, boxes: state.shop.boxes + 1 } }, essence };
 }
 
-/** What this many Palettes grant their hero, whichever colours they are. */
-export function paletteStatGrants(owned: number): Partial<Record<StatKey, number>> {
+/** What these Palettes grant their hero together. */
+export function paletteStatGrants(owned: readonly string[]): Partial<Record<StatKey, number>> {
   const out: Partial<Record<StatKey, number>> = {};
-  for (const { stat, amount } of PALETTE_BUFFS.slice(0, owned)) out[stat] = (out[stat] ?? 0) + amount;
+  for (const id of owned) for (const [stat, amount] of Object.entries(looks[id].grants) as [StatKey, number][]) out[stat] = (out[stat] ?? 0) + amount;
   return out;
-}
-
-/** The buff the hero's next Palette brings, or null once every one is held. */
-export function nextPaletteBuff(state: CampaignState, heroId: string): (typeof PALETTE_BUFFS)[number] | null {
-  return PALETTE_BUFFS[state.looks[heroId]?.length ?? 0] ?? null;
 }
 
 /** Every hero carrying what its owned Palettes grant. */
 export function withPaletteBuffs(state: CampaignState): CampaignState {
-  return { ...state, roster: state.roster.map((e) => (state.looks[e.heroId]?.length ? { ...e, paletteStatGrants: paletteStatGrants(state.looks[e.heroId].length) } : e)) };
+  return { ...state, roster: state.roster.map((e) => (state.looks[e.heroId]?.length ? { ...e, paletteStatGrants: paletteStatGrants(state.looks[e.heroId]) } : e)) };
 }
 
 /** Buys a Palette off the shelf: the hero is stronger for good, and wears it only if told to (`wearLook`). */

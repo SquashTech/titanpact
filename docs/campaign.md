@@ -619,17 +619,29 @@ coins, read Paint. The fiction carries the rule: the Inkmaster drains colour, so
   Exp. Candy left the counter with them: it comes from visitors and Sketchbook notes.
 - **Owning a Palette is a permanent buff, worn or not**, said on the card, on the popup before the price is paid,
   and shown as the stat climbing after. Every tab has to touch play, which a purely cosmetic Shop would not.
-- **The buff goes by order, never by colour**: the first, second and third Palette a hero owns always pay the same
-  three, and any after are for looks. The alternative, a stat for each colour, has more flavour and was weighed by
-  the user the same day; by order was built because it leaves the player free to buy the colour they like.
+- **Each colour has its own stat, and there is no limit** (same day, per user direction, replacing a buff by order
+  that stopped at three). Kept to +5s, so no colour is forced on anyone; HP is +15, 3 HP being a point. Attack and
+  Intelligence only ever come together, since either alone could be useless to a hero.
+
+  | Stat | Plain (150) | Moving finish (300) |
+  |---|---|---|
+  | +15 HP | Bubblegum | Gilded |
+  | +5 Attack and Intelligence | | Molten, Prism |
+  | +5 Defense | Verdigris | Obsidian |
+  | +5 Wisdom | Sketch | Frostglass |
+  | +5 Mana | Tidepool | Starlit |
+  | +5 Speed | Bumblebee | |
+
+  All eleven cost 2,550 Paint a hero, for +30 HP, +5 Speed and +10 to each other stat: about an Evolution form's worth.
 - **This is a named exception** to "a screen never buys a bare number": one purchase, never managed again.
 
-**Flagged first-pass values, the designer's to set:** +20 HP, +10 Mana, +5 Speed (`PALETTE_BUFFS`); a plain Palette
-150 and one with a moving finish 300 (`src/data/looks.ts`); a box 100; a first clear 75, Quill's gift 50, a full
-page 75, notes 50 to 150. The first three buffs across 84 heroes cost about 38,000 Paint, near a full file's income.
+**Flagged first-pass values, the designer's to set:** every Palette's stat and price
+(`src/data/looks.ts`); a box 100; a first clear 75, Quill's gift 50, a full
+page 75, notes 50 to 150. Every Palette for 84 heroes is over 200,000 Paint, far past a full file's income.
 An old save's coins carry over one for one, and each old Paint Drop is worth 5.
 
-**To watch:** the party gets painted first, which widens its lead on the bench; and candy may now be too scarce.
+**To watch:** the party gets painted first, which widens its lead on the bench; a fully painted six (about 15,000 Paint)
+may want harder late dungeons; and candy may now be too scarce.
 
 ## 9. Evolution and mastery
 

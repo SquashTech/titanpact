@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { rosterHeroes } from '../../data/content';
-import { looks, PALETTE_BUFFS } from '../../data/looks';
+import { STAT_ORDER, type StatKey } from '../../engine/content';
+import { looks } from '../../data/looks';
 import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
 import { boxJackpotAt, palettesLeft, type CampaignState, type PaletteOffer } from '../../run/campaign';
-import { BOX_PRICE, boxPerFoe, buyBox, buyPalette, nextPaletteBuff, rerollPrice, rerollShop, wearLook } from '../../run/campaignShop';
+import { BOX_PRICE, boxPerFoe, buyBox, buyPalette, rerollPrice, rerollShop, wearLook } from '../../run/campaignShop';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { innatePassiveIdsFor } from '../../run/innate';
 import { formIdFor } from '../../run/progression';
@@ -15,14 +16,13 @@ import { STAT_COLORS, STAT_LABELS, StatGlyph } from '../shared/StatBars';
 import { burst, pointIn, squashPunch } from '../shared/juice';
 import { campaignIcon } from './campaignIcons';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
-import { PaletteBuff } from './PaletteBuff';
+import { PaletteBuff, paletteStats } from './PaletteBuff';
 import { closeOnTap, TapToClose } from './TapToClose';
 import keeper from '../../../art/heroes/doodles/nibbit.png';
 import './shopTab.css';
 import './palettes.css';
 
-type Buff = (typeof PALETTE_BUFFS)[number];
-type Open = { kind: 'palette'; offer: PaletteOffer } | { kind: 'bought'; offer: PaletteOffer; buff: Buff | null; was: number } | { kind: 'box' };
+type Open = { kind: 'palette'; offer: PaletteOffer } | { kind: 'bought'; offer: PaletteOffer; was: Record<StatKey, number> } | { kind: 'box' };
 
 const SHELF_WIDTH = 3;
 const sameOffer = (a: PaletteOffer, b: PaletteOffer) => a.heroId === b.heroId && a.lookId === b.lookId;
@@ -43,14 +43,13 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
   const entryOf = (heroId: string) => state.roster.find((e) => e.heroId === heroId)!;
 
   const buy = (offer: PaletteOffer) => {
-    const buff = nextPaletteBuff(state, offer.heroId);
-    const was = buff ? statOf(state, offer.heroId, buff.stat) : 0;
+    const was = statsOf(state, offer.heroId);
     const card = page.current?.querySelector(`[data-ware="${offer.heroId}:${offer.lookId}"]`);
     if (page.current && card) burst(page.current, pointIn(card, page.current), paintOf(offer.lookId));
     if (purse.current) squashPunch(purse.current, 0.5);
     playSfx('levelUp');
     onChange(buyPalette(state, offer));
-    setOpen({ kind: 'bought', offer, buff, was });
+    setOpen({ kind: 'bought', offer, was });
   };
   const openBox = () => {
     const bought = buyBox(state);
@@ -79,12 +78,11 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
             {Array.from({ length: places }, (_, i) => {
               const offer = laidOut[i] && stock.find((o) => sameOffer(o, laidOut[i]));
               if (!offer) return <span key={`gap${i}`} className="cmp-palette is-gap" />;
-              const buff = nextPaletteBuff(state, offer.heroId);
               return (
                 <button key={`${offer.heroId}:${offer.lookId}`} className="cmp-palette" data-ware={`${offer.heroId}:${offer.lookId}`} style={{ '--paint': paintOf(offer.lookId) } as CSSProperties} aria-label={`${looks[offer.lookId].name} for ${rosterHeroes[offer.heroId].name}`} onClick={() => setOpen({ kind: 'palette', offer })}>
                   <span className="cmp-palette-art">
                     <HeroPortrait heroId={offer.heroId} pathId={formIdFor(entryOf(offer.heroId))} className="cmp-palette-hero" look={offer.lookId} />
-                    {buff && <PaletteBuff buff={buff} />}
+                    <PaletteBuff lookId={offer.lookId} />
                   </span>
                   <span className="cmp-palette-name">{looks[offer.lookId].name}</span>
                   <span className="cmp-palette-price">
@@ -147,7 +145,7 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
                   <span className="cmp-palette-title">
                     {looks[open.offer.lookId].name} {rosterHeroes[open.offer.heroId].name}
                   </span>
-                  {open.kind === 'palette' ? <Pledge state={state} heroId={open.offer.heroId} /> : open.buff && <Tick buff={open.buff} was={open.was} />}
+                  {open.kind === 'palette' ? <Pledge offer={open.offer} /> : paletteStats(open.offer.lookId).map(({ stat, amount }) => <Tick key={stat} stat={stat} amount={amount} was={open.was[stat]} />)}
                 </div>
                 {open.kind === 'palette' ? (
                   <BuyButton verb="Buy" price={looks[open.offer.lookId].price} paint={state.paint} onClick={() => buy(open.offer)} />
@@ -174,32 +172,30 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
   );
 }
 
-function statOf(state: CampaignState, heroId: string, stat: Buff['stat']): number {
+function statsOf(state: CampaignState, heroId: string): Record<StatKey, number> {
   const entry = state.roster.find((e) => e.heroId === heroId)!;
   const hero = rosterHeroes[heroId];
-  return hero.baseStats[stat] + (entryStatModifiers(entry, equipment, passives, entryPassiveCounts(entry, equipment, {}, innatePassiveIdsFor(hero, entry)))[stat] ?? 0);
+  const grants = entryStatModifiers(entry, equipment, passives, entryPassiveCounts(entry, equipment, {}, innatePassiveIdsFor(hero, entry)));
+  return Object.fromEntries(STAT_ORDER.map((stat) => [stat, hero.baseStats[stat] + (grants[stat] ?? 0)])) as Record<StatKey, number>;
 }
 
 /** What buying it does, said outright before the price is paid. */
-function Pledge({ state, heroId }: { state: CampaignState; heroId: string }) {
-  const buff = nextPaletteBuff(state, heroId);
-  const name = rosterHeroes[heroId].name;
-  if (!buff) return <p className="cmp-palette-line">{name} has every Palette boost already. This one is just for looks.</p>;
+function Pledge({ offer }: { offer: PaletteOffer }) {
   return (
     <>
-      <PaletteBuff buff={buff} />
-      <p className="cmp-palette-line">{name} keeps this boost for good, whether the Palette is worn or not.</p>
+      <PaletteBuff lookId={offer.lookId} />
+      <p className="cmp-palette-line">{rosterHeroes[offer.heroId].name} keeps this boost for good, whether the Palette is worn or not.</p>
     </>
   );
 }
 
-function Tick({ buff, was }: { buff: Buff; was: number }) {
+function Tick({ stat, amount, was }: { stat: StatKey; amount: number; was: number }) {
   return (
     <span className="cmp-palette-tick">
-      <span style={{ color: STAT_COLORS[buff.stat] }}>
-        <StatGlyph stat={buff.stat} tone="inherit" />
+      <span style={{ color: STAT_COLORS[stat] }}>
+        <StatGlyph stat={stat} tone="inherit" />
       </span>
-      {STAT_LABELS[buff.stat]} {was} → <b>{was + buff.amount}</b>
+      {STAT_LABELS[stat]} {was} → <b>{was + amount}</b>
     </span>
   );
 }

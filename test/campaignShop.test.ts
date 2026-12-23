@@ -11,11 +11,11 @@ import { TYPES } from '../src/data/typechart';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
-import { LOOKS, looks, PALETTE_BUFFS } from '../src/data/looks';
+import { LOOKS, looks } from '../src/data/looks';
 import { entryStatModifiers } from '../src/run/entryStats';
 import { buildContentIndex } from '../src/run/save';
 import { createCampaign, palettesLeft, restock, SHOP_PARTY_SPOTS, SHOP_STOCK_SIZE, type CampaignState } from '../src/run/campaign';
-import { BOX_PRICE, buyBox, buyPalette, nextPaletteBuff, REROLL_PRICE, REROLL_STEP, rerollPrice, rerollShop, shopOpen, wearLook } from '../src/run/campaignShop';
+import { BOX_PRICE, buyBox, buyPalette, REROLL_PRICE, REROLL_STEP, rerollPrice, rerollShop, shopOpen, wearLook } from '../src/run/campaignShop';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { joinHero } from '../src/run/campaign';
 
@@ -89,25 +89,31 @@ test('palettes: only bought off the shelf, and worn only when told to', () => {
   assert.ok(!('cinderKnight' in wearLook(worn, 'cinderKnight', null).wearing));
 });
 
-test('palettes: the first three each make the hero stronger, by order and never by colour, worn or not', () => {
+test('palettes: each makes the hero stronger by its own stat, with no limit, worn or not', () => {
+  const stats = ['hp', 'attack', 'defense', 'intelligence', 'wisdom', 'speed', 'manaPool'] as const;
   const before = modifiers(open);
   let state: CampaignState = open;
-  for (const [i, buff] of PALETTE_BUFFS.entries()) {
-    assert.deepStrictEqual(nextPaletteBuff(state, 'cinderKnight'), buff);
-    const had = modifiers(state)[buff.stat] ?? 0;
-    state = buyPalette(state, state.shop.stock[0]);
-    assert.strictEqual((modifiers(state)[buff.stat] ?? 0) - had, buff.amount, `Palette ${i + 1}`);
+  while (palettesLeft(state).length > 0) {
+    if (state.shop.stock.length === 0) state = restock(state);
+    const offer = state.shop.stock[0];
+    const had = modifiers(state);
+    state = buyPalette(state, offer);
+    for (const stat of stats) assert.strictEqual((modifiers(state)[stat] ?? 0) - (had[stat] ?? 0), looks[offer.lookId].grants[stat] ?? 0, `${offer.lookId} ${stat}`);
   }
-  assert.strictEqual(nextPaletteBuff(state, 'cinderKnight'), null);
-  const three = modifiers(state);
-  assert.deepStrictEqual(modifiers(buyPalette(state, state.shop.stock[0])), three, 'a fourth is for looks');
+  assert.deepStrictEqual(state.wearing, {});
+  const all = modifiers(state);
+  const total = stats.map((stat) => (all[stat] ?? 0) - (before[stat] ?? 0));
+  assert.deepStrictEqual(total, [30, 10, 10, 10, 10, 5, 10]);
   const again = read(encodeCampaign(state));
   assert.ok(again.ok, again.ok ? '' : again.reason);
-  if (again.ok) {
-    assert.deepStrictEqual(modifiers(again.state), three, 'kept by the save, and never counted twice');
-    assert.deepStrictEqual(again.state.shop, state.shop);
+  if (again.ok) assert.deepStrictEqual(modifiers(again.state), all, 'kept by the save, and never counted twice');
+});
+
+test('palettes: Attack and Intelligence are only ever raised together, so none is wasted on a hero', () => {
+  for (const l of LOOKS) {
+    assert.ok(Object.keys(l.grants).length > 0, l.id);
+    assert.strictEqual(l.grants.attack, l.grants.intelligence, l.id);
   }
-  assert.notDeepStrictEqual(before, three);
 });
 
 test('palettes: every one bought empties the shelf for good', () => {
@@ -125,6 +131,6 @@ test('palettes: a save from the coin days turns coins and drops into Paint, keep
   if (!legacy.ok) return;
   assert.strictEqual(legacy.state.paint, 120 + 30 * 5);
   assert.strictEqual(legacy.state.wearing.cinderKnight, 'gilded');
-  assert.strictEqual(legacy.state.roster[0].paletteStatGrants?.hp, PALETTE_BUFFS[0].amount);
+  assert.strictEqual(legacy.state.roster[0].paletteStatGrants?.hp, looks.gilded.grants.hp);
   assert.strictEqual(legacy.state.shop.stock.length, SHOP_STOCK_SIZE);
 });
