@@ -50,5 +50,5 @@ Fire and Steel have no plain magical opener. Both copy Magic Bolt's figures: Ear
 - **Kitsu's signature Burns both foes in one cast.** At 65 Mana it is priced like it, but Immolate triples on a Burning foe.
 - **Sentinel loses its Defense-swung hits** (Body Blow, Retribution) and keeps one, Shield Bash. Its Attack is 50, so it
   leans further into guarding.
-- **Four gym teams use these heroes** with moves that leave their boards, so their kits are rewritten with the build.
+- **Three gyms use these heroes** (all but Koan) with moves that leave their boards, so their kits are rewritten with the build.
 - **Sentinel still looks like stone,** the old type that folded into Nature. A bronze or cast-iron recolour would settle it.
