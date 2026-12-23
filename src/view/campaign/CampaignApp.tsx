@@ -90,10 +90,11 @@ import { ElementChart } from './ElementChart';
 import { SetOutPage } from './SetOutPage';
 import { JoinScene } from './JoinScene';
 import { HeroHome } from './HeroHome';
+import { RescueIntro } from './RescueIntro';
 import { OpeningPick } from './OpeningPick';
 import { RescuePips } from './InkBlot';
 import { INKED_LOOK } from '../../data/looks';
-import { rescueTally } from '../../run/campaignRescue';
+import { RESCUE_LESSON, rescueLesson, rescueTally } from '../../run/campaignRescue';
 import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
@@ -182,8 +183,6 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
         const element = entry && rosterEntryTypes(rosterHeroes[entry.heroId], entry).find(hits);
         return { point: GO, line: striker ? `The Guardian. ${striker}'s ${element} attacks hit it hard: keep ${striker} in the fight.` : 'The Guardian. Hit it with what it is weak to.' };
       }
-      const stop = currentStops(state)[0];
-      if (stop?.kind === 'rescue' && stop.heroId) return { point: GO, line: `A lost hero, and the ink has hold of ${rosterHeroes[stop.heroId].name}! Win this to free it. It's ours for good if we beat the Guardian too.` };
       return { point: GO, line: expedition.floor === 0 ? 'One fight at a time. The Guardian waits at the end of the path.' : undefined };
     }
     default:
@@ -534,6 +533,17 @@ function Campaign({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'dungeon' && dungeon && location && state.expedition) {
+    const taken = rescueLesson(state);
+    if (taken)
+      return (
+        <RescueIntro
+          heroId={taken}
+          lead={partyEntries(state)[0]}
+          locationId={location.id}
+          forked={currentStops(state).length > 1}
+          onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, RESCUE_LESSON] })}
+        />
+      );
     return coached(
       <DungeonTrail
         key={state.expedition.floor}

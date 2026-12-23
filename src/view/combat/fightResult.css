@@ -51,7 +51,7 @@
   width: 78%;
   height: 78%;
   margin-bottom: 8px;
-  filter: drop-shadow(0 2px 0 rgba(43, 35, 64, 0.45));
+  filter: var(--look, opacity(1)) drop-shadow(0 2px 0 rgba(43, 35, 64, 0.45));
 }
 
 .fight-result .fight-result-riser-ribbon {
@@ -366,7 +366,7 @@
   width: 80%;
   height: 80%;
   margin-bottom: 7px;
-  filter: drop-shadow(0 2px 0 rgba(43, 35, 64, 0.35));
+  filter: var(--look, opacity(1)) drop-shadow(0 2px 0 rgba(43, 35, 64, 0.35));
 }
 
 .fight-result .fight-result-figure .fight-result-hp {

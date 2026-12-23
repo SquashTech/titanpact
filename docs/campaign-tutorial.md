@@ -84,6 +84,12 @@ player has done each thing once.
   a lost hero! Defeat Fang in battle, and we will be able to recruit it back at the campsite."* At the
   Guardian he names the party hero whose element hits it hard, and says to keep it in the fight.
 
+- **Quill explains the first rescue in a scene of its own** (2026-12-23, per user direction), replacing his one
+  line over the trail. As the party reaches the first hero in the ink, he knows them, the ink takes hold in front of
+  him, and he says what a win does, that the Guardian must fall too, and what a loss costs. Told once
+  (`RESCUE_LESSON`); a save past the guided walk gets it at its next rescue, with a word on the other path, and
+  never while Quill is gone from the book.
+
 ## 3. The steps
 
 | Screen | The glove | Quill |
@@ -105,7 +111,8 @@ player has done each thing once.
 | First floor, round 2 | Switch, then Quill | that one hits the starter hard |
 | A floor | Fight | the first floor: one at a time |
 | The Rest floor | Rest | — (the stop card says it) |
-| The rescue | Fight | the ink has hold of Fang; win here, then the Guardian |
+| The rescue, reached (`RescueIntro`) | — | who that is; the ink has hold; a win frees them, the Guardian keeps them, a loss gives them back |
+| The rescue's floor | Fight | — (he has just said it) |
 | The boss floor | Face the Guardian | hit it with what it's weak to |
 | Rested, floor won, defeat | the one button | — |
 

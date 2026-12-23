@@ -5,7 +5,7 @@ import type { HeroDefinition, TypeId } from '../engine/content';
 import { dungeons } from '../data/dungeons';
 import { QUILL_HERO_ID } from '../data/apprentice';
 import type { Encounter } from './enemyGen';
-import { STARTER_IDS, type CampaignState } from './campaign';
+import { currentStops, quillGone, STARTER_IDS, type CampaignState } from './campaign';
 
 /** Who can join after the opening fight: the player picks one, never of the starter's own element. */
 export const OPENING_HERO_IDS: readonly string[] = ['crimson', 'kappa', 'mordax'];
@@ -62,6 +62,15 @@ export function drawRescue(state: CampaignState, heroes: Heroes, dungeonId: stri
   if (spots.length === 0) return null;
   const pool = lostHeroes(state, heroes, spots[Math.floor(random() * spots.length)]);
   return pool[Math.floor(random() * pool.length)];
+}
+
+/** Quill's word on what a rescue is, kept with the lessons once he has said it. */
+export const RESCUE_LESSON = 'rescue';
+
+/** The first hero met in the ink, while Quill has yet to explain it. */
+export function rescueLesson(state: CampaignState): string | null {
+  if (!state.expedition || state.lessons.includes(RESCUE_LESSON) || quillGone(state)) return null;
+  return currentStops(state).find((s) => s.kind === 'rescue')?.heroId ?? null;
 }
 
 /** A rescue made good: its element's spot at that rank is spent. */

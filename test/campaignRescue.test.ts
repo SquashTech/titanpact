@@ -30,7 +30,7 @@ import {
   winFloor,
   type CampaignState,
 } from '../src/run/campaign';
-import { drawRescue, FIRST_RESCUE_ID, lostHeroes, openSpots, OPENING_HERO_IDS, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, rescueTally, spendSpot } from '../src/run/campaignRescue';
+import { drawRescue, FIRST_RESCUE_ID, RESCUE_LESSON, rescueLesson, lostHeroes, openSpots, OPENING_HERO_IDS, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, rescueTally, spendSpot } from '../src/run/campaignRescue';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
@@ -221,4 +221,19 @@ test('rescue: a save from before it brings home everyone beaten, but not the boa
   assert.strictEqual(read.state.rescued, 1);
   const after = decodeCampaign(JSON.stringify({ ...old, interludes: INTERLUDES.map((i) => i.id) }), index(), dungeonIds);
   assert.ok(after.ok && roster(after.state).includes('sprig'));
+});
+
+test('rescue: Quill explains the first one as it is reached, once, and never while he is gone', () => {
+  const start = joinHero(createCampaign(content, 'cinderKnight', 5), content, 'kappa', STARTING_LEVEL, 1);
+  for (const state of [{ ...start, tutorial: false }, pastFirst()]) {
+    const dungeon = campaignDungeon(state, state.order[state.cleared[state.order[0]] ? 1 : 0]);
+    const walk = startExpedition(state, content, dungeon, 1);
+    const at = rescueAt(walk)!;
+    assert.equal(rescueLesson(standAt(walk, at.floor - 1)), null);
+    const there = standAt(walk, at.floor);
+    assert.equal(rescueLesson(there), at.heroId);
+    assert.equal(rescueLesson({ ...there, lessons: [...there.lessons, RESCUE_LESSON] }), null);
+    const finale = DUNGEON_ORDER.find((id) => dungeons[id].finale)!;
+    assert.equal(rescueLesson({ ...there, clears: { [`${finale}:1`]: 1 } }), null);
+  }
 });

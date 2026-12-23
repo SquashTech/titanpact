@@ -19,7 +19,7 @@
   bottom: -6px;
   width: 84px;
   height: 84px;
-  filter: drop-shadow(0 3px 0 rgba(35, 48, 65, 0.35));
+  filter: var(--look, opacity(1)) drop-shadow(0 3px 0 rgba(35, 48, 65, 0.35));
 }
 .cmp-tree-head-id {
   left: 92px;

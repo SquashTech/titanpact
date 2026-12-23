@@ -400,7 +400,7 @@ img {
   user-select: text;
 }
 
-/* A hero in a look (src/view/shared/looks.tsx); any rule that sets its own filter wins for its moment. */
+/* A hero in a look (src/view/shared/looks.tsx); a rule that sets its own filter on a portrait leads with var(--look, opacity(1)) to keep it. */
 .has-look {
   filter: var(--look);
 }
@@ -2265,7 +2265,7 @@ textarea,
   height: 48px;
   flex-shrink: 0;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--declare-side) 55%, transparent)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+  filter: var(--look, opacity(1)) drop-shadow(0 0 8px color-mix(in srgb, var(--declare-side) 55%, transparent)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
   animation: banner-lead-in 0.2s var(--ease-out) both;
 }
 
@@ -2355,7 +2355,7 @@ textarea,
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--aim-side) 50%, transparent)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+  filter: var(--look, opacity(1)) drop-shadow(0 0 7px color-mix(in srgb, var(--aim-side) 50%, transparent)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
 }
 
 .combat-banner-aim-name {
@@ -3146,7 +3146,7 @@ textarea,
   height: 24px;
   margin-bottom: 1px;
   image-rendering: pixelated;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+  filter: var(--look, opacity(1)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
 }
 
 /* The bracket, a tag ON the rail just before the frame it moved (2026-09-25): hung over the
@@ -9241,7 +9241,7 @@ textarea,
 }
 
 .switch-handoff-bar.is-from .switch-handoff-face {
-  filter: grayscale(0.8) brightness(0.7);
+  filter: var(--look, opacity(1)) grayscale(0.8) brightness(0.7);
 }
 
 .switch-handoff-bar.is-from .switch-handoff-name {
@@ -9294,7 +9294,7 @@ textarea,
   object-fit: contain;
   image-rendering: pixelated;
   transform: scaleX(-1);
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 16px rgba(var(--rgb), 0.45));
+  filter: var(--look, opacity(1)) drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 16px rgba(var(--rgb), 0.45));
 }
 
 .switch-duels {
@@ -9386,7 +9386,7 @@ textarea,
   height: 46px;
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+  filter: var(--look, opacity(1)) drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
 }
 
 .switch-foe-name {
@@ -22442,7 +22442,7 @@ button.star-shop-bundle-face {
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+  filter: var(--look, opacity(1)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
 }
 
 /* One bloom per level topped out, keyed so it replays. */
@@ -28757,7 +28757,7 @@ button.star-shop-bundle-face {
   height: calc(100% - 20px);
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--hero-color) 55%, transparent)) drop-shadow(0 4px 2px rgba(0, 0, 0, 0.6));
+  filter: var(--look, opacity(1)) drop-shadow(0 0 10px color-mix(in srgb, var(--hero-color) 55%, transparent)) drop-shadow(0 4px 2px rgba(0, 0, 0, 0.6));
   animation: dossier-float 4.2s ease-in-out infinite;
   pointer-events: none;
 }

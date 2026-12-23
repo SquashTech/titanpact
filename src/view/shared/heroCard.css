@@ -47,7 +47,7 @@
   max-height: 92%;
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 2px 0 rgba(43, 35, 64, 0.45));
+  filter: var(--look, opacity(1)) drop-shadow(0 2px 0 rgba(43, 35, 64, 0.45));
 }
 .hero-card-level {
   position: absolute;

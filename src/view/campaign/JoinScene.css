@@ -69,6 +69,28 @@
   animation: none;
   opacity: 0;
 }
+/* Every sprite is drawn facing right: this one turns to the party. */
+.is-facing .joi-sprite {
+  scale: -1 1;
+}
+/* The ink takes hold: it swells and shudders. */
+.is-taken .joi-sprite {
+  animation: joi-taken 0.7s steps(8) both;
+}
+@keyframes joi-taken {
+  20% {
+    transform: translateX(-5px) scale(1.12);
+  }
+  40% {
+    transform: translateX(5px) scale(1.12);
+  }
+  60% {
+    transform: translateX(-4px) scale(1.08);
+  }
+  80% {
+    transform: translateX(3px) scale(1.04);
+  }
+}
 @keyframes joi-hop {
   from {
     opacity: 0;

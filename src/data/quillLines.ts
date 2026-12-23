@@ -14,6 +14,15 @@ export const quillEssence = (hero: string, element: string) => `I've been saving
 /** Over the element chart, ahead of the first recruit. */
 export const QUILL_ELEMENTS = "Every hero has an element. Hit one with what it's weak to, and it hurts twice as much.";
 
+/** The first hero met in the ink, one tap a line: the ink takes hold after the first. `forked`: another path stands beside it. */
+export const quillRescue = (hero: string, forked: boolean): readonly string[] => [
+  `Wait, I know that one. That's ${hero}, a hero like the others!`,
+  `Oh no. The Inkmaster's ink has hold of ${hero}, and it makes a hero far tougher than any Doodle.`,
+  `Win, and the ink lets go. ${hero} will follow you from there, but won't be fit to fight.`,
+  `Then beat the Guardian, and ${hero} is free for good. Fall before that, and the ink takes ${hero} back.`,
+  ...(forked ? ["It's a hard fight. If the party is hurting, take the other path."] : []),
+];
+
 /** Quill's word on each starter, once it is picked. */
 export const QUILL_ON_STARTER: Record<string, string> = {
   cinderKnight: 'Cinder is the sturdiest of the three. It hits hard and sets foes burning.',
