@@ -855,7 +855,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'packLeader', 'claw', 'bloodFrenzy',
     ],
     // --- Starfall ---
-    // Drift: Mind's magical column, with Water's clouding as the off-type. Mind Leech is Stinger's grant.
+    // Nod: Mind's magical column, with Water's clouding as the off-type. Mind Leech is Stinger's grant.
     drift: [
       'brainWard',
       'enervate', 'distort', 'dopamine', 'refresh', 'inkCloud',
@@ -1051,7 +1051,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'tailwind', 'ionize', 'stunningBolt', 'blindingSnow', 'electricBurst', 'mentalFortress',
       'stormSurge', 'thunderbolt', 'ionCascade', 'ionicZap',
     ],
-    // Raiju: Storm's physical column and every pivot on the table, with Iron's and Shadow's quick blades. Sigil Slice is Kaminari's grant.
+    // Presto: Storm's physical column and every pivot on the table, with Iron's and Shadow's quick blades. Sigil Slice is Kaminari's grant.
     raiju: [
       'prowl',
       'openingStrike', 'hamstring', 'sharpen', 'mudBall', 'heavyBlow',

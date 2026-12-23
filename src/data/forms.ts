@@ -65,7 +65,7 @@ const formRows: Record<string, readonly [FormRow, FormRow]> = {
   folio: [['magnumOpus', 'Magnum Opus', ['Arcane'], { intelligence: 30, manaPool: 20 }], ['illuminated', 'Illuminated', ['Arcane', 'Light'], { defense: 20, wisdom: 30 }]],
   nimbus: [['anvilhead', 'Anvilhead', ['Water', 'Arcane'], { intelligence: 30, speed: 20 }], ['sunshower', 'Sunshower', ['Water', 'Light'], { hp: 20, wisdom: 30 }]],
   kite: [['highflyer', 'Highflyer', ['Arcane'], { intelligence: 30, speed: 20 }], ['seedwind', 'Seedwind', ['Arcane', 'Nature'], { defense: 20, wisdom: 30 }]],
-  raiju: [['kaminari', 'Kaminari', ['Arcane'], { attack: 20, speed: 30 }], ['heatLightning', 'Heat Lightning', ['Arcane', 'Fire'], { hp: 25, defense: 25 }]],
+  raiju: [['kaminari', 'Showstopper', ['Arcane'], { attack: 20, speed: 30 }], ['heatLightning', 'Firecracker', ['Arcane', 'Fire'], { hp: 25, defense: 25 }]],
   thane: [['spellsword', 'Spellsword', ['Arcane'], { attack: 30, intelligence: 20 }], ['rimesworn', 'Rimesworn', ['Arcane', 'Water'], { hp: 20, defense: 30 }]],
   trove: [['strongbox', 'Strongbox', ['Arcane', 'Steel'], { defense: 30, wisdom: 20 }], ['mimic', 'Mimic', ['Arcane', 'Basic'], { attack: 35, speed: 15 }]],
   // Spirit
@@ -75,7 +75,7 @@ const formRows: Record<string, readonly [FormRow, FormRow]> = {
   sorrow: [['banshee', 'Banshee', ['Spirit'], { attack: 25, speed: 25 }], ['gravestone', 'Gravestone', ['Spirit', 'Nature'], { hp: 20, defense: 30 }]],
   dread: [['ironfeather', 'Ironfeather', ['Spirit', 'Steel'], { hp: 25, defense: 25 }], ['gallows', 'Gallows', ['Spirit', 'Shadow'], { attack: 35, speed: 15 }]],
   coil: [['mesmer', 'Mesmer', ['Spirit'], { intelligence: 35, manaPool: 15 }], ['quetzal', 'Quetzal', ['Spirit', 'Arcane'], { hp: 15, speed: 35 }]],
-  drift: [['deepbloom', 'Deepbloom', ['Spirit', 'Water'], { hp: 20, wisdom: 30 }], ['stinger', 'Stinger', ['Spirit'], { intelligence: 35, speed: 15 }]],
+  drift: [['deepbloom', 'Moontide', ['Spirit', 'Water'], { hp: 20, wisdom: 30 }], ['stinger', 'Dream Eater', ['Spirit'], { intelligence: 35, speed: 15 }]],
   motley: [['conjurer', 'Conjurer', ['Spirit', 'Arcane'], { intelligence: 30, manaPool: 20 }], ['ironMask', 'Iron Mask', ['Spirit', 'Steel'], { hp: 25, defense: 25 }]],
   koan: [['thirdEye', 'Third Eye', ['Spirit'], { attack: 30, speed: 20 }], ['bodhi', 'Bodhi', ['Spirit', 'Light'], { hp: 20, wisdom: 30 }]],
   totem: [['oldGrowth', 'Old Growth', ['Spirit', 'Nature'], { hp: 20, wisdom: 30 }], ['spiritAnimal', 'Spirit Animal', ['Spirit', 'Basic'], { attack: 35, speed: 15 }]],

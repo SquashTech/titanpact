@@ -125,7 +125,7 @@ Holy Sanctum, Spirit, under Stasis Field. Every number here is a first pass.
 |---|---|---|
 | Opens on | Rank I; Runepeak waits on it | The book's first ending |
 | Level | 38 | 92 |
-| Team | Drift, Totem, Dread, Trance, Tarry; Dread and Trance hold an item | the same with Coil, all in forms and holding items |
+| Team | Nod, Totem, Dread, Trance, Tarry; Dread and Trance hold an item | the same with Coil, all in forms and holding items |
 | Pays | a boss's XP, 75 Paint, a note | the same, and Tarry |
 
 - **Tarry**, the lantern snail: Speed 10, Intelligence 90. **No Hurry**: 30% more damage to a foe that hasn't acted
@@ -253,7 +253,7 @@ placeholders.
 - **One weakness each.** A mono team can fold to one good counter; dual-element forms and coverage moves protect it.
 - **Early counters are scarce.** Shadow beats Light, but Shadow heroes come late, so an early gym must be beatable by
   playing around its field.
-- **Drift is the only Spirit hero who can learn Stasis, Distort and Hindsight**, so it is the Spirit gym's natural ace.
+- **Nod is the only Spirit hero who can learn Stasis, Distort and Hindsight**, so it is the Spirit gym's natural ace.
   Totem (Speed 20) and Dread (30) are the slow bodies.
 - **The enemy AI mostly reads the type chart.** `playsEngines` (`src/run/ai.ts`) plays set-up and payoff but is on only
   for the shelved Cycle IV, and it doesn't know what Stasis Field or Cold Iron are for.

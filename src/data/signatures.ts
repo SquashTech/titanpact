@@ -721,10 +721,10 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   },
 
   // --- Starfall ---
-  // Drift: every tendril at once.
+  // Nod: both foes sent off at once.
   stingingBloom: {
     id: 'stingingBloom',
-    name: 'Stinging Bloom',
+    name: 'Sweet Dreams',
     type: 'Spirit',
     category: 'magical',
     kind: 'damage',
@@ -1074,10 +1074,10 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'bothEnemies',
   },
-  // Raiju: the strike, the mark, and the hand-off.
+  // Presto: the strike, the mark, and the hand-off.
   relayStrike: {
     id: 'relayStrike',
-    name: 'Relay Strike',
+    name: 'Abracadabra',
     type: 'Arcane',
     category: 'physical',
     kind: 'damage',

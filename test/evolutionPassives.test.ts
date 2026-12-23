@@ -328,7 +328,7 @@ test('evolution passives: Gilded String heals Kite 15% on a move that deals no d
   assert.ok(state.combatants.a1.currentHp >= 50 + Math.round(heroes.kite.baseStats.hp * 0.15) - 1);
 });
 
-test('evolution passives: Brushfire Dazes every Burning enemy as Raiju switches out, and no one else', () => {
+test('evolution passives: Brushfire Dazes every Burning enemy as Presto switches out, and no one else', () => {
   let base = withPassive(side(746, ['raiju', 'kite', 'skyshear'], ['ironWarden', 'crag']), 'a1', 'brushfire');
   base = applyStatus(base, 1, 'b1', statuses.Burn, {}).state;
   const { events } = resolveRound(base, [{ kind: 'switch', combatantId: 'a1', benchedCombatantId: 'a3' } as Action], config);

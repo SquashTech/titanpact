@@ -46,7 +46,7 @@ import fangArt from '../../../art/heroes/starters/fang.png';
 import ursaArt from '../../../art/heroes/ursa.png';
 import widowArt from '../../../art/heroes/Widow.png';
 import coilArt from '../../../art/heroes/coil.png';
-import driftArt from '../../../art/heroes/unlocks/drift.png';
+import nodArt from '../../../art/heroes/unlocks/nod.png';
 import iglooArt from '../../../art/heroes/unlocks/igloo.png';
 import carillonArt from '../../../art/heroes/unlocks/carillon.png';
 import hartArt from '../../../art/heroes/unlocks/hart.png';
@@ -72,7 +72,7 @@ import lotusArt from '../../../art/heroes/unlocks/lotus.png';
 import sprigArt from '../../../art/heroes/starters/sprig.png';
 import nimbusArt from '../../../art/heroes/unlocks/nimbus.png';
 import kiteArt from '../../../art/heroes/unlocks/kite.png';
-import raijuArt from '../../../art/heroes/unlocks/raiju.png';
+import prestoArt from '../../../art/heroes/unlocks/presto.png';
 import duneArt from '../../../art/heroes/unlocks/dune.png';
 import cairnArt from '../../../art/heroes/unlocks/cairn.png';
 import murkArt from '../../../art/heroes/unlocks/murk.png';
@@ -140,7 +140,7 @@ export const heroArt: Partial<Record<string, string>> = {
   scallywag: scallywagArt,
   nimbus: nimbusArt,
   kite: kiteArt,
-  raiju: raijuArt,
+  raiju: prestoArt,
   // --- Stone ---
   crag: cragArt,
   sentinel: sentinelArt,
@@ -180,7 +180,7 @@ export const heroArt: Partial<Record<string, string>> = {
   // --- Mind ---
   mindweaver: mindweaverArt,
   trance: tranceArt,
-  drift: driftArt,
+  drift: nodArt,
   motley: motleyArt,
   koan: koanArt,
   // --- Spirit ---

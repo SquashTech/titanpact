@@ -137,9 +137,18 @@ sense at a glance, and every element keeps one rescue spot a hero.
   Nature spots to Fire and Basic. The Savanna frees no Nature hero now.
 - **Not measured.** Cloudburst's Freeze on both foes and Petra's board are first passes.
 
-**Four heroes are being redrawn in place**, their elements kept: Raiju as a magician's hare and Drift as a
-dream-eating tapir (new names and forms), Squall with a rune bow, Skyshear as a peacock. Drafts:
-`art/concepts/hero-redraws/`.
+**Four heroes were redrawn in place** (BUILT, picks per user direction), idle, attack and hurt frames for each and
+for all three looks. Elements, stats, kits and ids are unchanged, so saves hold; only names and pictures moved.
+
+| Was | Now | Forms | Innate | Signature |
+|---|---|---|---|---|
+| Raiju, a thunder weasel | **Presto**, a magician's hare in a top hat | Showstopper, Firecracker | Sleight of Paw (was Static Wake) | Abracadabra (was Relay Strike) |
+| Drift, a jellyfish | **Nod**, a dream-eating tapir | Moontide, Dream Eater | Drowsy (was Nettle) | Sweet Dreams (was Stinging Bloom) |
+| Squall, a ranger | Squall, a rune archer with a bow of light | Windshear, Turbine | kept | kept |
+| Skyshear, an eagle | Skyshear, a white peacock with rune eyes | Stormeye, Rimewing | kept | kept |
+
+The new names are first passes. The shelved roguelike's Evolution paths keep their old names, because a path's id is
+built from its name and saved forms are keyed on it. Drafts: `art/concepts/hero-redraws/`.
 
 **Still to do:** the kits that lag their element: Lucius, Sentinel, Kitsu, Ferra, Vex and Koan.
 
@@ -1846,8 +1855,8 @@ stunned. Kept: Rune Lash, Rune Scatter, Rune Cascade, Skyfall, Tailwind (wind, a
 Arcane's already). Its ids follow its names, so the sprites were renamed with it; a Doodle fought is kept by
 type, so no save loses one. **Redrawn the same day** (per user direction): Arctail's fluffy tail carries
 violet runes, and Aether is a mist of drifting runes with rune-stones orbiting its fists, no lightning or rain;
-their violet stays through the paper recolour (`ACCENTS`). **Still storm-named:** the heroes Tempest, Squall, Raiju and Skyshear, their passives and signatures
-(Stormveil, Static Wake, Charged Air, Stormkite…), the Staticrab and the Storm Coast, and the shelved Trials'
+their violet stays through the paper recolour (`ACCENTS`). **Still storm-named:** the heroes Tempest, Squall and Skyshear, their passives and signatures
+(Stormveil, Charged Air, Stormkite…), the Staticrab and the Storm Coast, and the shelved Trials'
 cover lines that call the column Storm.
 
 **Quill is redrawn** (2026-12-20, per user direction): the old sprite was busy and sloppy, with a faceless

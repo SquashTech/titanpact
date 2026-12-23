@@ -179,7 +179,7 @@ export const trials: Record<string, TrialDefinition> = {
     name: 'The Front',
     line: 'By the time the thunder reaches you, the round is over.',
     gameplan: 'Move first every round: Squall’s Tailwind and Battle Runes carry the line past the foe, Kite’s Stormkite drags them back and its Outpace stacks Intelligence while both allies lead, and priority strikes close before the other side acts.',
-    cover: 'Nimbus’s Tsunami and Squall’s and Raiju’s Heavy Blow hit Stone; Tempest’s Metallic Blade is Iron into Stone; Raiju’s Rending Leap is Beast into Arcane.',
+    cover: 'Nimbus’s Tsunami and Squall’s and Presto’s Heavy Blow hit Stone; Tempest’s Metallic Blade is Iron into Stone; Presto’s Rending Leap is Beast into Arcane.',
     leads: ['stormRanger', 'kite'],
     team: {
       name: 'The Front',
@@ -485,7 +485,7 @@ export const trials: Record<string, TrialDefinition> = {
     type: 'Spirit',
     name: 'The Unravelling',
     line: 'Nothing is taken from you all at once. It is only taken.',
-    gameplan: 'Strip every stat the foes have — Trance’s Lullaby, Drift’s Nettle, Disorient, Hollowing — and cash it in with Brain Flay at double power, while every Wisdom lost feeds Reverie’s Mind Shatter.',
+    gameplan: 'Strip every stat the foes have — Trance’s Lullaby, Nod’s Drowsy, Disorient, Hollowing — and cash it in with Brain Flay at double power, while every Wisdom lost feeds Reverie’s Mind Shatter.',
     cover: 'Reverie’s Cog Slam is Mech into Arcane and Beast; Koan’s Rending Leap is Beast into Arcane; Lucius’s Soul Rend is Spirit into Shadow, and Drift’s Permafrost holds both foes still.',
     leads: ['trance', 'mindweaver'],
     team: {

@@ -248,7 +248,7 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['liveWire'],
     masteredPassiveIds: ['thunderhead'],
   },
-  // Storm's third since 2026-09-19 (Scallywag's old seat): the storm eagle, the slate's magical
+  // The rune-eyed peacock: the slate's magical
   // column swung at full weight — Squall is the physical half, Tempest hedges.
   skyshear: {
     id: 'skyshear',
@@ -734,10 +734,10 @@ export const heroes: Record<string, HeroDefinition> = {
   },
 
   // --- Added 2026-09-27/28, per user direction; `unlock` marks the Starfall-only ones ---
-  // The psychic jellyfish: Mind's attrition caster, every hit it lands taking a little Attack with it.
+  // The dream-eating tapir: Spirit's attrition caster, every hit it lands taking a little Attack with it.
   drift: {
     id: 'drift',
-    name: 'Drift',
+    name: 'Nod',
     types: ['Spirit'],
     baseStats: { hp: 200, attack: 20, defense: 50, intelligence: 90, wisdom: 80, speed: 45, manaPool: 65, mpRegen: 10 },
     moveIds: ['psiBolt', 'lull'],
@@ -1098,10 +1098,10 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['outpace'],
     masteredPassiveIds: ['outpacePlus'],
   },
-  // The thunder weasel: Storm's pivot, in and out in a flash, and the static it leaves is its partner's to cash.
+  // The magician's hare: Arcane's pivot, gone in a puff, and the Rune it leaves is its partner's to cash.
   raiju: {
     id: 'raiju',
-    name: 'Raiju',
+    name: 'Presto',
     types: ['Arcane'],
     baseStats: { hp: 190, attack: 90, defense: 50, intelligence: 20, wisdom: 45, speed: 100, manaPool: 55, mpRegen: 10 },
     moveIds: ['thunderclap', 'risingStatic'],

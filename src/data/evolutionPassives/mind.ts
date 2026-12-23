@@ -138,7 +138,7 @@ export const mindPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'ally', statusId: 'Ambush', magnitude: 30 },
     },
   },
-  // Drift's Deepbloom: the bell of the bloom closes over its partner as the tide goes out.
+  // Nod's Moontide: a dream closes over its partner as the tide goes out.
   bellVeil: {
     id: 'bellVeil',
     name: 'Bell Veil',

@@ -1687,7 +1687,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
   // --- Starfall ---
   nettle: {
     id: 'nettle',
-    name: 'Nettle',
+    name: 'Drowsy',
     description: 'Target loses ATK ▼.',
     reactive: {
       hook: 'DamageDealt',
@@ -1922,7 +1922,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
   },
   staticWake: {
     id: 'staticWake',
-    name: 'Static Wake',
+    name: 'Sleight of Paw',
     description: 'A random enemy is Runed.',
     reactive: {
       hook: 'SwitchedOut',
@@ -2629,7 +2629,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   // --- Starfall ---
   nettlestorm: {
     id: 'nettlestorm',
-    name: 'Nettle+',
+    name: 'Drowsy+',
     description: 'Target loses ATK ▼▼.',
     reactive: {
       hook: 'DamageDealt',
@@ -2855,7 +2855,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   // Rune carries no figure to double, so the mastered wake widens its reach to both.
   ballLightning: {
     id: 'ballLightning',
-    name: 'Static Wake+',
+    name: 'Sleight of Paw+',
     description: 'Both foes are Runed.',
     reactive: {
       hook: 'SwitchedOut',

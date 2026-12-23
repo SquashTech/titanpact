@@ -97,7 +97,7 @@ const SIGNATURE_FX: Record<string, Delivery> = {
   devour: 'maw',
   boilerBlow: 'nova',
   wingbeatBarrage: 'barrage',
-  stingingBloom: 'bloom',
+  stingingBloom: 'vortex',
   tragicomedy: 'gaze',
   hollowing: 'vortex',
   mindlink: 'gaze',

@@ -72,7 +72,7 @@ export const TUTORIAL_CUES: readonly StoryCue[] = [
     point: true,
     actor: 'raiju',
     danger: 'raiju',
-    tips: [prompt('switch', 'Switching', '*Raiju* is shaking: both Doodles are about to hit it.', 'Switch Raiju out for *Cairn*. Stone shrugs off Storm and Fire.')],
+    tips: [prompt('switch', 'Switching', '*Presto* is shaking: both Doodles are about to hit it.', 'Switch Presto out for *Cairn*. Stone shrugs off Storm and Fire.')],
   },
   { round: 3, point: true, actor: 'cairn' },
   { round: 4, point: true },

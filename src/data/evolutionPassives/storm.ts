@@ -79,7 +79,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'heal', target: 'self', amount: { kind: 'percentMaxHp', value: 0.15 } },
     },
   },
-  // Raiju's Kaminari: every arrival, and a pivot is how it arrives.
+  // Presto's Showstopper: every arrival, and a pivot is how it arrives.
   thunderstep: {
     id: 'thunderstep',
     name: 'Thunderstep',
@@ -90,7 +90,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Poised' },
     },
   },
-  // Raiju's Heat Lightning: Blazing Retreat lights the foe and leaves, and the flash stuns it.
+  // Presto's Firecracker: Blazing Retreat lights the foe and leaves, and the flash stuns it.
   brushfire: {
     id: 'brushfire',
     name: 'Brushfire',
@@ -158,7 +158,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       alsoEffect: { kind: 'statDelta', target: 'triggerSubject', stat: 'speed', stages: -1 },
     },
   },
-  // Raiju's Kamaitachi: Brushfire's sibling at the other door, a cut on the way in.
+  // Presto's Kamaitachi: Brushfire's sibling at the other door, a cut on the way in.
   sickleWind: {
     id: 'sickleWind',
     name: 'Sickle Wind',
