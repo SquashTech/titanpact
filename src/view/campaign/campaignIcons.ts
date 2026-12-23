@@ -1,6 +1,5 @@
-// The campaign's own icons: coins, the dungeon's floors and each element's essence, drawn as stickers like the items.
+// The campaign's own icons: Paint, the dungeon's floors and each element's essence, drawn as stickers like the items.
 
-import coins from '../../../art/campaign/icons/coins.png';
 import fight from '../../../art/campaign/icons/fight.png';
 import rest from '../../../art/campaign/icons/rest.png';
 import boss from '../../../art/campaign/icons/boss.png';
@@ -19,7 +18,7 @@ import paint from '../../../art/campaign/icons/paint.png';
 import candy from '../../../art/campaign/icons/candy.png';
 import tabEssence from '../../../art/campaign/icons/tabs/essence.png';
 
-const ICONS = { coins, paint, candy, fight, rest, boss, elite, essenceBox, board, eraser, tabShop, tabParty, tabItems, tabCamp, tabExpeditions, tabSketchbook, tabEssence } as const;
+const ICONS = { paint, candy, fight, rest, boss, elite, essenceBox, board, eraser, tabShop, tabParty, tabItems, tabCamp, tabExpeditions, tabSketchbook, tabEssence } as const;
 
 export type CampaignIconId = keyof typeof ICONS;
 

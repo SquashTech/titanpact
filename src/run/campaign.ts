@@ -1,5 +1,5 @@
 // The campaign (docs/campaign.md): heroes kept for good, a party of up to six set at the base and
-// locked in for an expedition, a dungeon walked floor by floor, XP for every fight, and coins
+// locked in for an expedition, a dungeon walked floor by floor, XP for every fight, and Paint
 // banked at a Rest or the exit. Pure state; the view and the save sit on top.
 
 import type { HeroDefinition, MoveDefinition, StatKey, TypeId } from '../engine/content';
@@ -27,6 +27,7 @@ import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type
 import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices, QUILL_HERO_ID } from '../data/apprentice';
 import { formsFor, wearForm } from './campaignForms';
+import { LOOKS } from '../data/looks';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
 import { dressElite } from './eliteAffixes';
@@ -38,9 +39,9 @@ export const STARTING_LEVEL = 5;
 /** A lizard trio, one of each element of the first triangle (docs/campaign.md §5). */
 export const STARTER_IDS: readonly string[] = ['cinderKnight', 'tidecaller', 'sprig'];
 
-/** The opening fight's Doodles stand here; winning it pays these coins. */
+/** The opening fight's Doodles stand here; winning it pays this much Paint. */
 export const TUTORIAL_LEVEL = 3;
-export const TUTORIAL_COINS = 50;
+export const TUTORIAL_PAINT = 50;
 
 /** XP an enemy pays each hero who fought it, a point a level, before the gap scales it; a boss twice. */
 export const XP_PER_ENEMY_LEVEL = 4;
@@ -61,10 +62,10 @@ export interface Stop {
   guardianIds?: string[];
 }
 
-/** A Library pair stands this many levels over the floor and pays coins twice over, with a boss's essence and XP. */
-export const PAIR_COIN_REWARD = 2;
+/** A Library pair stands this many levels over the floor and pays Paint twice over, with a boss's essence and XP. */
+export const PAIR_PAINT_REWARD = 2;
 
-/** An Elite stands this many levels over the floor and pays this many times its coins and essence. */
+/** An Elite stands this many levels over the floor and pays this many times its Paint and essence. */
 export const ELITE_LEVEL_BONUS = 2;
 export const ELITE_REWARD = 2;
 /** Once any boss has fallen, the odds a fork's treat is an item rather than an Essence Box. */
@@ -77,8 +78,10 @@ export const BOX_JACKPOT = 3;
 /** What a box draws from: every wheel element and Basic, alike. */
 export const BOX_ELEMENTS: readonly TypeId[] = [...WHEEL_ELEMENTS, 'Basic'];
 
-/** The Shop's shelf: this many items, rolled anew each time the party comes home or a reroll is bought. */
+/** The Shop's shelf: this many Palettes, rolled anew each time the party comes home or a reroll is bought. */
 export const SHOP_STOCK_SIZE = 6;
+/** Shelf places kept for the party, so what is on sale is mostly for heroes in use. */
+export const SHOP_PARTY_SPOTS = 2;
 
 /** A pile this big can only be a jackpot: past what any plain pile holds. */
 export function boxJackpotAt(perFoe: number): number {
@@ -89,8 +92,8 @@ export interface Expedition {
   dungeonId: string;
   rank: number;
   floor: number;
-  /** Coins found since the last Rest: lost with the fight that ends the expedition. */
-  unsecuredCoins: number;
+  /** Paint found since the last Rest: lost with the fight that ends the expedition. */
+  unsecuredPaint: number;
   seed: number;
   /** The stops on each floor, drawn when the expedition sets out; a floor of two is a fork. */
   stops: Stop[][];
@@ -105,7 +108,6 @@ export interface CampaignState {
   roster: RosterEntry[];
   /** Roster ids, leads first: who goes on the next expedition. */
   party: string[];
-  coins: number;
   /** Dungeon ids in campaign order: the one the starter beats first (docs/campaign.md §16). */
   order: string[];
   /** Highest rank cleared, per dungeon. */
@@ -141,7 +143,7 @@ export interface CampaignState {
   wearing: Record<string, string>;
   /** The Shop's rotating shelf (campaignShop.ts). */
   shop: ShopShelf;
-  /** Paint Drops held: what a Palette costs, and never coins (docs/campaign.md §8b). */
+  /** Paint held: the one currency, spent at the Shop (docs/campaign.md §8d). */
   paint: number;
   /** Exp. Candy held: a level each, up to the highest hero's. */
   candy: number;
@@ -179,9 +181,15 @@ export interface CampVisit {
 
 export const EMPTY_CAMP: CampVisit = { homecoming: false, visitor: null, gift: null, hello: false, welcomed: [], visits: 0 };
 
+/** One Palette for one hero the player holds. */
+export interface PaletteOffer {
+  heroId: string;
+  lookId: string;
+}
+
 export interface ShopShelf {
-  /** Items on the shelf now; one bought leaves its gap until the next roll. */
-  stock: string[];
+  /** Palettes on the shelf now; one bought leaves its gap until the next roll. */
+  stock: PaletteOffer[];
   /** Times rolled: every roll draws its own shelf. 0 is a shelf never rolled. */
   rotation: number;
   /** Rerolls bought since the party last came home: what the next one costs. */
@@ -218,7 +226,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, coins: 0, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, rescues: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
+  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, rescues: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
 }
 
 /** The dungeon whose element the starter beats goes first, then the one that pays its own; the rest keep their order. */
@@ -291,11 +299,11 @@ export function tutorialEncounter(state: CampaignState, content: CampaignContent
   return { player, ai, boss: false };
 }
 
-/** The opening fight won: its XP and its coins. A loss costs nothing and is played again. */
-export function winTutorial(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; coins: number } {
+/** The opening fight won: its XP and its Paint. A loss costs nothing and is played again. */
+export function winTutorial(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; paint: number } {
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, false, state.seed + 11);
-  return { state: { ...grown, coins: grown.coins + TUTORIAL_COINS, tutorial: false }, report, coins: TUTORIAL_COINS };
+  return { state: { ...grown, paint: grown.paint + TUTORIAL_PAINT, tutorial: false }, report, paint: TUTORIAL_PAINT };
 }
 
 /** The practice fight after the second hero joins is owed once (docs/campaign-tutorial.md): its lesson id, kept with the rest. */
@@ -473,7 +481,7 @@ export function startExpedition(state: CampaignState, content: CampaignContent, 
   return {
     ...state,
     roster,
-    expedition: { dungeonId: dungeon.id, rank, floor: 0, unsecuredCoins: 0, seed, stops: drawStops(state, dungeon, rank, content.heroes, seed + 17), taken: [] },
+    expedition: { dungeonId: dungeon.id, rank, floor: 0, unsecuredPaint: 0, seed, stops: drawStops(state, dungeon, rank, content.heroes, seed + 17), taken: [] },
     expeditions: state.expeditions + 1,
   };
 }
@@ -489,8 +497,8 @@ export function currentStops(state: CampaignState): Stop[] {
 }
 
 /** Up a floor, the stop taken recorded. */
-function advance(expedition: Expedition, stopIndex: number, coins: number): Expedition {
-  return { ...expedition, floor: expedition.floor + 1, unsecuredCoins: expedition.unsecuredCoins + coins, taken: [...expedition.taken, stopIndex] };
+function advance(expedition: Expedition, stopIndex: number, paint: number): Expedition {
+  return { ...expedition, floor: expedition.floor + 1, unsecuredPaint: expedition.unsecuredPaint + paint, taken: [...expedition.taken, stopIndex] };
 }
 
 /** How many fight floors stand before `floor`: the index into the rank's levels. */
@@ -662,8 +670,9 @@ export function candyCap(state: CampaignState): number {
 export interface FloorWon {
   state: CampaignState;
   report: HeroGrowth[];
-  coins: number;
-  /** The dungeon is cleared: every coin found is banked and the party is home. */
+  /** What the fight paid, a rank's first-clear Paint with it. */
+  paint: number;
+  /** The dungeon is cleared: all Paint found is banked and the party is home. */
   cleared: boolean;
   /** Essence the foes left, by element, banked at once. */
   essence: Record<string, number>;
@@ -675,12 +684,10 @@ export interface FloorWon {
   guideLeft: boolean;
   /** An item found, now in the stash. */
   item: string | null;
-  /** Paint Drops for a rank's first clear. */
-  paint: number;
 }
 
-/** Paint Drops a boss pays the first time each rank falls: first-pass (docs/campaign.md §8b). */
-export const FIRST_CLEAR_PAINT = 15;
+/** Paint a boss pays on top the first time each rank falls: first-pass (docs/campaign.md §8d). */
+export const FIRST_CLEAR_PAINT = 75;
 /** Essence for a rank's first clear, in the element of a party hero the player picks. The book's very first pays none: Quill's gift stands for it. */
 export const FIRST_CLEAR_ESSENCE = 50;
 
@@ -718,24 +725,23 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const reward = stop?.kind === 'elite' ? ELITE_REWARD : 1;
   const essence = foeEssence(fight, heroes, fight.boss || pair ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
   const { state: grown, report } = awardXp({ ...state, roster: wounded, essence: addCounts(state.essence, essence) }, content, levels, fight.boss || pair, expedition.seed + expedition.floor * 101);
-  const coins = fight.boss ? rank.bossCoins : rank.coinsPerFight * (pair ? PAIR_COIN_REWARD : reward);
+  const pay = fight.boss ? rank.bossPaint : rank.paintPerFight * (pair ? PAIR_PAINT_REWARD : reward);
   if (fight.boss) {
-    const banked = grown.coins + expedition.unsecuredCoins + coins;
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
     const key = rankKey(dungeon.id, rank.rank);
     const clearsBefore = grown.clears[key] ?? 0;
     const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : prizeFor(grown, dungeon, rank.rank);
-    const paint = clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0;
+    const paint = pay + (clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0);
     const bounty = clearsBefore === 0 && Object.keys(grown.cleared).length > 0 ? FIRST_CLEAR_ESSENCE : 0;
     const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;
     const saved = expedition.freed;
     const kept = saved ? spendSpot(joinHero(written, content, saved.heroId, saved.level, expedition.seed + 41), content.heroes, dungeon.id, rank.rank, saved.heroId) : written;
-    const home = goHome({ ...kept, bounty: grown.bounty + bounty, coins: banked, paint: grown.paint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, items: item ? [...grown.items, item] : grown.items });
-    return { state: home, report, coins, cleared: true, essence, freed: null, joined: saved?.heroId ?? null, guideLeft: isGuided(state) && !isGuided(home), item, paint };
+    const home = goHome({ ...kept, bounty: grown.bounty + bounty, paint: grown.paint + expedition.unsecuredPaint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, items: item ? [...grown.items, item] : grown.items });
+    return { state: home, report, paint, cleared: true, essence, freed: null, joined: saved?.heroId ?? null, guideLeft: isGuided(state) && !isGuided(home), item };
   }
-  const moved = advance(expedition, stopIndex, coins);
+  const moved = advance(expedition, stopIndex, pay);
   const next = freed ? { ...moved, freed: { heroId: freed, level: floorLevel(dungeon, rank, expedition.floor) } } : moved;
-  return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, coins, cleared: false, essence, freed, joined: null, guideLeft: false, item: null, paint: 0 };
+  return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, paint: pay, cleared: false, essence, freed, joined: null, guideLeft: false, item: null };
 }
 
 /** The elements the party can take a bounty in, each with its heroes. */
@@ -778,8 +784,8 @@ export function restFloor(state: CampaignState): { state: CampaignState; banked:
   const expedition = state.expedition!;
   const roster = mendRoster({ ...createRunState(), roster: state.roster }).roster;
   return {
-    state: { ...state, roster, coins: state.coins + expedition.unsecuredCoins, expedition: stockGauntlet(state, { ...advance(expedition, 0, 0), unsecuredCoins: 0 }) },
-    banked: expedition.unsecuredCoins,
+    state: { ...state, roster, paint: state.paint + expedition.unsecuredPaint, expedition: stockGauntlet(state, { ...advance(expedition, 0, 0), unsecuredPaint: 0 }) },
+    banked: expedition.unsecuredPaint,
   };
 }
 
@@ -824,34 +830,46 @@ export interface Defeat {
   bankLost: number;
 }
 
-/** A lost fight ends the expedition: XP stays, the unbanked coins go, and the bank pays the rank's share. */
+/** A lost fight ends the expedition: XP stays, the unbanked Paint goes, and the bank pays the rank's share. */
 export function loseExpedition(state: CampaignState, dungeon: Dungeon): Defeat {
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
-  const bankLost = Math.floor(state.coins * rank.lossShare);
-  return { state: goHome({ ...state, coins: state.coins - bankLost }), unsecuredLost: expedition.unsecuredCoins, bankLost };
+  const bankLost = Math.floor(state.paint * rank.lossShare);
+  return { state: goHome({ ...state, paint: state.paint - bankLost }), unsecuredLost: expedition.unsecuredPaint, bankLost };
 }
 
 function goHome(state: CampaignState): CampaignState {
   return restock({ ...state, roster: mendRoster({ ...createRunState(), roster: state.roster }).roster, expedition: null, camp: { ...state.camp, homecoming: true } });
 }
 
-/** Early items of every dungeon walked to a clear, none the player holds yet. */
-export function shopItems(state: CampaignState): string[] {
-  const ids = Object.keys(state.cleared).flatMap((id) => itemPool(state, dungeons[id]));
-  return [...new Set(ids)];
+/** Every Palette still to buy for the heroes held. */
+export function palettesLeft(state: CampaignState): PaletteOffer[] {
+  return state.roster.flatMap(({ heroId }) => LOOKS.filter((l) => !state.looks[heroId]?.includes(l.id)).map((l) => ({ heroId, lookId: l.id })));
 }
 
-/** A fresh shelf, drawn from what the Shop can sell; rerolls bought start again from the base price. */
+function shuffled<T>(list: readonly T[], random: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** A fresh shelf: up to two party heroes first, then anyone held, a hero twice only once everyone has been; rerolls bought start again from the base price. */
 export function restock(state: CampaignState, paid = false): CampaignState {
   const rotation = state.shop.rotation + 1;
   const random = seeded(state.seed * 7 + rotation * 104729);
-  const pool = shopItems(state);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+  const left = shuffled(palettesLeft(state), random);
+  const inParty = new Set(state.roster.filter((e) => state.party.includes(e.rosterId)).map((e) => e.heroId));
+  const stock: PaletteOffer[] = [];
+  while (stock.length < SHOP_STOCK_SIZE && left.length > 0) {
+    const shown = (o: PaletteOffer) => stock.filter((s) => s.heroId === o.heroId).length + (stock.length < SHOP_PARTY_SPOTS && !inParty.has(o.heroId) ? 1 : 0);
+    const next = left.reduce((best, o) => (shown(o) < shown(best) ? o : best));
+    stock.push(next);
+    left.splice(left.indexOf(next), 1);
   }
-  return { ...state, shop: { ...state.shop, stock: pool.slice(0, SHOP_STOCK_SIZE), rotation, rerolls: paid ? state.shop.rerolls + 1 : 0 } };
+  return { ...state, shop: { ...state.shop, stock: shuffled(stock, random), rotation, rerolls: paid ? state.shop.rerolls + 1 : 0 } };
 }
 
 /** An interlude boss (docs/campaign.md §17): Quill with a team, standing in front of the dungeon at `place`. */

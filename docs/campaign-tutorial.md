@@ -71,7 +71,7 @@ player has done each thing once.
   Choose, Fight. The element chart waits for the first recruit, where a second element is the question and round 1
   has already shown a super-effective hit; the Reader's word is folded into his second line; Set off is gone.
 - **Quill speaks only where a step teaches something**: hiring, heading out, why Rank I, the first
-  floor, the Rest keeping coins safe, the Guardian.
+  floor, the Rest keeping Paint safe, the Guardian.
 - **No glove while Quill talks at the camp, or on the screen before the first fight** (2026-12-21, per
   user direction): Go on and Fight explain themselves.
 - **The screen before the first fight stands on the first chapter's painting** (2026-12-21, per user
@@ -131,9 +131,9 @@ or pictured, nearest the glove. A line that repeats the screen is cut: the Rest'
 | Lesson | When | Taps |
 |---|---|---|
 | Items | the first item in the stash | four: Party, the ring, the item, Give |
-| Shop | the first Rank I clear | one, free: Quill stays behind, coins buy supplies |
+| Shop | the first Rank I clear | two, free: Quill stays behind, then a Palette's boost lasts worn or not (since 2026-12-23) |
 | Tree (*waits*) | a party hero can afford a step toward a move it lacks | Essence, then free: the lowest such step, its Buy |
-| Palettes (*waits*) | enough Paint Drops for one | five, free |
+| ~~Palettes~~ | folded into the Shop's, 2026-12-23 | |
 | Four moves (*waits*) | a hero knows a fifth move | two, free: a carried move, then the one that replaces it |
 
 **Quill brings the starter its own essence** (2026-12-22, per user direction): the first dungeon drops the

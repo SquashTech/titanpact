@@ -4,7 +4,7 @@ import { isGuided, partyEntries, type CampaignState } from '../../run/campaign';
 import { canClimb, essenceTypeOf } from '../../run/moveBoard';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
-import { PALETTE_PRICE, shopOpen } from '../../run/campaignShop';
+import { shopOpen } from '../../run/campaignShop';
 
 // A system's first lesson (docs/campaign.md §15): the glove walks one tap at a time, raised the first
 // time the system has something to do, and taught once.
@@ -44,9 +44,12 @@ const LESSONS: readonly Lesson[] = [
     },
   },
   {
-    id: 'shop',
-    ready: (state) => shopOpen(state),
-    steps: () => [{ point: tab('shop'), free: true, line: 'I stay by the fire from here. Coins buy items and supplies at the Shop now, so go and look.' }],
+    id: 'palettes',
+    ready: (state) => shopOpen(state) && state.shop.stock.length > 0,
+    steps: () => [
+      { point: '.cmp-palette', free: true, line: 'Colour makes a hero stronger. Own a Palette and the boost is theirs for good, even if they never wear it!' },
+      { point: tab('shop'), free: true, line: 'I stay by the fire from here. The Shop is open now, so bring your Paint and take a look.' },
+    ],
   },
   {
     id: 'tree',
@@ -61,22 +64,6 @@ const LESSONS: readonly Lesson[] = [
         { point: '.cmp-board-buy .plate-cta:not(:disabled)', free: true },
         { point: '.cmp-tree-spot.is-way-up', free: true, line },
         { point: tab('essence'), line: `You have ${type} essence to spend! It teaches ${name} new moves.` },
-      ];
-    },
-  },
-  {
-    id: 'looks',
-    apart: true,
-    ready: (state) => state.lessons.includes('shop') && state.paint >= PALETTE_PRICE && Object.keys(state.looks).length === 0,
-    steps: (state) => {
-      const entry = partyEntries(state)[0];
-      const name = nameOf(entry?.rosterId, state);
-      return [
-        { point: '.cmp-look.is-locked', free: true, line: `Tap a Palette to try it on. If you like it, paint ${name} for good.` },
-        { point: '.cmp-sheet .tab-button[data-tab="looks"]', free: true, line: 'Palettes have their own page.' },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card-menu .is-info`, free: true },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-card`, free: true, line: `Open ${name}'s sheet.` },
-        { point: tab('party'), free: true, line: "You've got enough paint for a Palette! Let me show you." },
       ];
     },
   },

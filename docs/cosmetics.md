@@ -137,3 +137,18 @@ stage.
 4. **Ramps and the Cycle colours** (proposed and not taken): the five ramps as the star colours,
    each unlocked by clearing its Cycle. Kept independent for now, so a gold skin never reads as
    "cleared Cycle IV".
+
+---
+
+## 4. The campaign's Palettes, repainted (BUILT 2026-12-23, per user direction)
+
+The single ramp made a statue of every hero. **A Palette now paints by region**: the hero's main hue, its other hues
+and its greys are told apart from its idle frame, and each takes a ramp of its own, the biggest region the main one.
+The outline is one ink all round, and a dark sprite is lifted so it lands mid-ramp. Eleven Palettes, six with a
+**finish** that moves at the sprite's own pixel size: Gilded and Obsidian (a glint), Frostglass (sparkles), Starlit
+(stars and a shooting star), Molten (cracks of lava), Prism (a rolling rainbow).
+
+`src/view/shared/bakeLook.ts` bakes each frame into one animated PNG, cached by sprite and Palette, so it draws
+anywhere a portrait does. The old SVG filter is the stand-in until it is baked, and all of the Inked look. Reduced
+motion gets one still frame. A new Palette is a row in `src/data/looks.ts`. Every Palette on ten heroes, old ramps
+beneath: `art/concepts/palettes/compare.html`. The entrances in §1.11 are still not built.

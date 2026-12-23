@@ -11,7 +11,7 @@ import { levelOf } from '../../run/growth';
 import { formIdFor } from '../../run/progression';
 import {
   ELITE_REWARD,
-  PAIR_COIN_REWARD,
+  PAIR_PAINT_REWARD,
   floorEncounter,
   guideEntry,
   isGuided,
@@ -253,10 +253,10 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
               </div>
             )}
           </div>
-          {expedition.unsecuredCoins > 0 && (
-            <div className="cmp-coins is-carried">
-              <img src={campaignIcon('coins')} alt="" draggable={false} />
-              {expedition.unsecuredCoins}
+          {expedition.unsecuredPaint > 0 && (
+            <div className="cmp-pill is-carried">
+              <img src={campaignIcon('paint')} alt="" draggable={false} />
+              {expedition.unsecuredPaint}
             </div>
           )}
         </div>
@@ -301,7 +301,7 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
     const type = allCombatants[id]?.types[0];
     if (type && type !== 'Ink') essence[type] = (essence[type] ?? 0) + perFoe;
   }
-  const coins = stop.kind === 'boss' ? rank.bossCoins : fights ? rank.coinsPerFight * (stop.kind === 'pair' ? PAIR_COIN_REWARD : reward) : 0;
+  const paint = stop.kind === 'boss' ? rank.bossPaint : fights ? rank.paintPerFight * (stop.kind === 'pair' ? PAIR_PAINT_REWARD : reward) : 0;
   const item = stop.itemId ? equipment[stop.itemId] : undefined;
   const affix = stop.affixId ? eliteAffix(stop.affixId) : undefined;
   const guardian = location.guardianFinalEnemyId ? allCombatants[location.guardianFinalEnemyId]?.name : undefined;
@@ -332,7 +332,7 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
       : stop.kind === 'elite'
         ? affix?.words
         : stop.kind === 'rest'
-          ? 'Everyone heals, and the coins you carry are safe.'
+          ? 'Everyone heals, and the Paint you carry is safe.'
           : stop.kind === 'box'
             ? 'No fight. Anything could be inside.'
             : undefined;
@@ -351,9 +351,9 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
           ))}
         </div>
       )}
-      {(coins > 0 || Object.keys(essence).length > 0) && (
+      {(paint > 0 || Object.keys(essence).length > 0) && (
         <div className="cmp-stop-loot">
-          {coins > 0 && <Chip icon={campaignIcon('coins')} n={coins} />}
+          {paint > 0 && <Chip icon={campaignIcon('paint')} n={paint} />}
           {Object.entries(essence).map(([type, n]) => (
             <Chip key={type} icon={essenceIcon(type)} n={n} />
           ))}

@@ -7,7 +7,7 @@ import { essenceTypeOf } from './moveBoard';
 import { rosterHeroes } from '../data/content';
 
 /** First-pass gift sizes (docs/campaign.md §8b). */
-export const GIFT_PAINT = 10;
+export const GIFT_PAINT = 50;
 export const GIFT_CANDY = 1;
 /** Quill's one gift of the starter's own essence, ahead of the tree's lesson: its first new move and change. */
 export const GIFT_ESSENCE = 100;

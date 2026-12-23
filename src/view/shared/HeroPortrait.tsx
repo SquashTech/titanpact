@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { heroArt, heroPoses } from './heroArt';
 import { evolutionArt, evolutionPoses } from './evolutionArt';
 import { isGuardianId } from '../../data/enemies';
-import { lookFilter, useWornLook } from './looks';
+import { lookFilter, useBaked, useWornLook } from './looks';
 
 interface Props {
   heroId: string;
@@ -34,16 +34,19 @@ export function HeroPortrait({ heroId, className, seed, pose = 'idle', pathId, l
   const worn = useWornLook(heroId);
   const lookId = look === undefined ? worn : look;
   const h = hashSeed(seed ?? heroId);
+  // A form draws its own frame, then the hero's (a flash of the old look beats a pose that never moves), then its idle.
+  const poseArt = (p: 'attack' | 'hurt' | 'closed') => (pathId && p !== 'closed' ? evolutionPoses[pathId]?.[p] : undefined) ?? heroPoses[heroId]?.[p];
+  const idle = (pathId ? evolutionArt[pathId] : undefined) ?? heroArt[heroId];
+  const src = (pose !== 'idle' ? poseArt(pose) : undefined) ?? idle;
+  const painted = useBaked(src, [idle, poseArt('attack'), poseArt('hurt')], lookId);
+  const filtered = lookId && !painted;
   const idleStyle = {
     '--idle-phase': ((h % 97) / 97).toFixed(3),
     '--idle-rate': (0.85 + ((h >>> 7) % 31) / 100).toFixed(2),
-    ...(lookId ? { '--look': lookFilter(lookId) } : {}),
+    ...(filtered ? { '--look': lookFilter(lookId) } : {}),
   } as CSSProperties;
-  // A form draws its own frame, then the hero's (a flash of the old look beats a pose that never moves), then its idle.
-  const posed = pose === 'attack' || pose === 'hurt' || pose === 'closed' ? (pathId && pose !== 'closed' ? evolutionPoses[pathId]?.[pose] : undefined) ?? heroPoses[heroId]?.[pose] : undefined;
-  const src = posed ?? (pathId ? evolutionArt[pathId] : undefined) ?? heroArt[heroId];
   if (!src) return null;
   // draggable={false} as well as CSS `-webkit-user-drag: none` (WebKit-only): a drag ghost eats the long-press.
-  const classes = `${className}${isGuardianId(heroId) ? ' guardian-sprite' : ''}${lookId ? ' has-look' : ''}`;
-  return <img className={classes} src={src} alt="" style={idleStyle} draggable={false} />;
+  const classes = `${className}${isGuardianId(heroId) ? ' guardian-sprite' : ''}${filtered ? ' has-look' : ''}`;
+  return <img className={classes} src={painted ?? src} alt="" style={idleStyle} draggable={false} />;
 }

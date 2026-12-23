@@ -20,7 +20,7 @@ import { counterTypeOf } from '../src/run/rival';
 import {
   STARTER_IDS,
   STARTING_LEVEL,
-  TUTORIAL_COINS,
+  TUTORIAL_PAINT,
   TUTORIAL_LEVEL,
   tutorialEncounter,
   winTutorial,
@@ -113,7 +113,7 @@ test('campaign: the opening fight sets the starter and the guide against two Doo
     }
     const won = winTutorial(state, content, fight);
     assert.ok(!won.state.tutorial);
-    assert.strictEqual(won.state.coins, TUTORIAL_COINS);
+    assert.strictEqual(won.state.paint, TUTORIAL_PAINT);
     assert.deepStrictEqual(won.report.map((r) => r.heroId), [starter], 'the guide earns nothing');
   }
 });
@@ -126,11 +126,11 @@ test('campaign: the first dungeon\'s boss clear sends the guide away', () => {
   const won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
   assert.ok(won.guideLeft);
   assert.ok(!isGuided(won.state));
-  assert.strictEqual(won.paint, FIRST_CLEAR_PAINT, 'a rank\'s first clear pays Paint Drops');
-  assert.strictEqual(won.state.paint, FIRST_CLEAR_PAINT);
+  assert.strictEqual(won.paint, won.state.paint, 'all of it is banked');
+  assert.strictEqual(won.paint, forest.ranks[0].bossPaint + FIRST_CLEAR_PAINT, 'a rank\'s first clear pays more');
   const again = { ...won.state, expedition: { ...startExpedition(won.state, content, forest, 1).expedition!, floor: forest.floors.length - 1 } };
   const twice = winFloor(again, content, forest, floorEncounter(again, content, forest, locations.forbiddenForest, enemies), createCombatStateFromEncounters(boss, {}), allCombatants);
-  assert.strictEqual(twice.paint, 0, 'and a second clear pays none');
+  assert.strictEqual(twice.paint, forest.ranks[0].bossPaint, 'and a second clear only the boss\'s');
   assert.strictEqual(won.state.bounty, 0, 'the book\'s first clear pays no essence: Quill brings it');
   const second = { ...won.state, expedition: { ...startExpedition(won.state, content, forest, 2).expedition!, floor: forest.floors.length - 1 } };
   const paid = winFloor(second, content, forest, floorEncounter(second, content, forest, locations.forbiddenForest, enemies), createCombatStateFromEncounters(boss, {}), allCombatants).state;
@@ -228,7 +228,7 @@ test('campaign: an Elite stands two levels up with an affix and pays double', ()
   assert.strictEqual(levelOf(elite.ai.run.roster[0]), floorLevel(forest, forest.ranks[0], floor) + ELITE_LEVEL_BONUS);
   assert.ok(elite.ai.run.roster.every((e) => e.bonusPassiveGrants.length > 0), 'every foe wears the affix');
   const won = winFloor(state, content, forest, elite, createCombatStateFromEncounters(elite, {}), allCombatants);
-  assert.strictEqual(won.coins, forest.ranks[0].coinsPerFight * ELITE_REWARD);
+  assert.strictEqual(won.paint, forest.ranks[0].paintPerFight * ELITE_REWARD);
   assert.deepStrictEqual(won.state.expedition!.taken[won.state.expedition!.taken.length - 1], stopIndex);
   assert.strictEqual(won.state.expedition!.floor, floor + 1);
   assert.ok(plain.ai.run.roster.every((e) => e.bonusPassiveGrants.length === 0));
@@ -413,38 +413,38 @@ test('campaign: XP is scaled by the gap', () => {
   assert.ok(line.toLevel > line.fromLevel);
 });
 
-test('campaign: a win carries wounds and coins forward, a Rest heals and banks, the boss clears and banks all', () => {
+test('campaign: a win carries wounds and Paint forward, a Rest heals and banks, the boss clears and banks all', () => {
   let state = startExpedition(createCampaign(content, 'cinderKnight', 5), content, forest, 1);
   const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
   const combat = createCombatStateFromEncounters(fight, { [state.party[0]]: 5 });
   let won = winFloor(state, content, forest, fight, combat, allCombatants);
   state = won.state;
   assert.strictEqual(state.expedition!.floor, 1);
-  assert.strictEqual(state.expedition!.unsecuredCoins, forest.ranks[0].coinsPerFight);
+  assert.strictEqual(state.expedition!.unsecuredPaint, forest.ranks[0].paintPerFight);
   assert.ok(state.roster[0].wounds > 0);
   state = { ...state, expedition: { ...state.expedition!, floor: 2 } };
   const rest = restFloor(state);
-  assert.strictEqual(rest.banked, forest.ranks[0].coinsPerFight);
-  assert.strictEqual(rest.state.coins, forest.ranks[0].coinsPerFight);
+  assert.strictEqual(rest.banked, forest.ranks[0].paintPerFight);
+  assert.strictEqual(rest.state.paint, forest.ranks[0].paintPerFight);
   assert.strictEqual(rest.state.roster[0].wounds, 0);
 
-  state = { ...rest.state, expedition: { ...rest.state.expedition!, floor: 5, unsecuredCoins: 20 } };
+  state = { ...rest.state, expedition: { ...rest.state.expedition!, floor: 5, unsecuredPaint: 20 } };
   const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
   won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
   assert.ok(won.cleared);
   assert.strictEqual(won.state.expedition, null);
   assert.strictEqual(won.state.cleared.forbiddenForest, 1);
-  assert.strictEqual(won.state.coins, forest.ranks[0].coinsPerFight + 20 + forest.ranks[0].bossCoins);
+  assert.strictEqual(won.state.paint, forest.ranks[0].paintPerFight + 20 + forest.ranks[0].bossPaint + FIRST_CLEAR_PAINT);
 });
 
-test('campaign: a loss keeps XP, drops the unbanked coins and pays the rank\'s share of the bank', () => {
-  let state = startExpedition({ ...createCampaign(content, 'cinderKnight', 6), coins: 200 }, content, forest, 1);
-  state = { ...state, expedition: { ...state.expedition!, unsecuredCoins: 30 } };
+test('campaign: a loss keeps XP, drops the unbanked Paint and pays the rank\'s share of the bank', () => {
+  let state = startExpedition({ ...createCampaign(content, 'cinderKnight', 6), paint: 200 }, content, forest, 1);
+  state = { ...state, expedition: { ...state.expedition!, unsecuredPaint: 30 } };
   const xpBefore = state.roster.map((e) => e.xp);
   const defeat = loseExpedition(state, forest);
   assert.strictEqual(defeat.unsecuredLost, 30);
   assert.strictEqual(defeat.bankLost, 20);
-  assert.strictEqual(defeat.state.coins, 180);
+  assert.strictEqual(defeat.state.paint, 180);
   assert.strictEqual(defeat.state.expedition, null);
   assert.deepStrictEqual(defeat.state.roster.map((e) => e.xp), xpBefore);
 });

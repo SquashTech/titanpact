@@ -411,7 +411,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     RUN,
     ['stat:hp'],
     '- *HP* carries over from fight to fight. *Mana* is full at the start of each.\n- A knocked-out hero sits out.',
-    '- A *Rest* heals everyone, stands the fallen up and keeps your coins safe.\n- Coins found after it are lost if the party falls. XP and essence are always kept.'
+    '- A *Rest* heals everyone, stands the fallen up and keeps your Paint safe.\n- Paint found after it are lost if the party falls. XP and essence are always kept.'
   ),
   campPage(
     'chapters',

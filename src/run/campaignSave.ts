@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, GROWTH_RULE, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, GROWTH_RULE, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type PaletteOffer, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { CHAMPION_IDS } from '../data/enemies';
@@ -13,10 +13,12 @@ import { moves } from '../data/moves';
 import { OPENING_HERO_IDS } from './campaignRescue';
 import type { TypeId } from '../engine/content';
 import { legacyPourRefund, treeFor, withTree } from './moveBoard';
+import { withPaletteBuffs } from './campaignShop';
 import { rerolledGrowth } from './growth';
 
 /** What an eraser cost when essence still bought stats: a held one is paid back at it. */
 const LEGACY_ERASER_PRICE = 150;
+const LEGACY_DROP_WORTH = 5;
 
 export const CAMPAIGN_SAVE_VERSION = 1;
 
@@ -45,7 +47,6 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   const roster = (regrow ? read.map((e) => ({ ...e, growthStatGrants: rerolledGrowth(e, rosterHeroes[e.heroId], random) })) : read).map(withTree);
   const ids = new Set(roster.map((e) => e.rosterId));
   if (!isStringArray(value.party) || value.party.some((id) => !ids.has(id))) reject('the party names a hero the campaign does not hold');
-  if (!isInt(value.coins, 0)) reject('coins is not a count');
   if (!isInt(value.expeditions, 0)) reject('expeditions is not a count');
   if (!isObject(value.cleared)) reject('cleared is not an object');
   const cleared: Record<string, number> = {};
@@ -60,8 +61,6 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     roster,
     party: value.party as string[],
     order,
-    // A file written before essence bought moves: held erasers are paid back in coins.
-    coins: (value.coins as number) + (isInt(value.erasers, 0) ? (value.erasers as number) * LEGACY_ERASER_PRICE : 0),
     cleared,
     // Absent on a file written before the second dungeon: no clear counted.
     clears: decodeCounts(value.clears, 'clears'),
@@ -85,8 +84,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before looks: none owned, none worn.
     ...decodeLooks(value.looks, value.wearing, index),
     shop: decodeShop(value.shop, index),
-    // Absent on a file written before the living camp: no paint, no candy, nobody visiting.
-    paint: value.paint === undefined ? 0 : isInt(value.paint, 0) ? (value.paint as number) : reject('paint is not a count'),
+    paint: decodePaint(value),
+    // Absent on a file written before the living camp: no candy, nobody visiting.
     candy: value.candy === undefined ? 0 : isInt(value.candy, 0) ? (value.candy as number) : reject('candy is not a count'),
     camp: decodeCamp(value.camp),
     // Absent on a file written before the Sketchbook: every cleared chapter's Guardian sketched, nothing paid.
@@ -94,9 +93,9 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     claimed: value.claimed === undefined ? [] : isStringArray(value.claimed) ? [...value.claimed] : reject('claimed is not a list'),
     growthRule: GROWTH_RULE,
   };
-  const board = welcomeMet(state, decodeMet(value.met, index));
-  // Absent on a file written before the rotating shelf: its first shelf is rolled now.
-  return value.shop === undefined ? restock(board) : board;
+  const board = withPaletteBuffs(welcomeMet(state, decodeMet(value.met, index)));
+  // A file written before the shelf sold Palettes: its first shelf is rolled now.
+  return !isObject(value.shop) || 'coins' in value ? restock(board) : board;
 }
 
 /** A file written before essence bought moves: every stat step poured is handed back in the hero's own element. */
@@ -156,10 +155,18 @@ function decodeGift(value: unknown): CampGift | null {
   return null;
 }
 
+/** A file with coins was written before Paint was the one currency: coins carry over one for one, old Paint Drops at what a Palette's price rose by, held erasers at what they cost. */
+function decodePaint(value: Record<string, unknown>): number {
+  const count = (key: string) => (value[key] === undefined ? 0 : isInt(value[key], 0) ? (value[key] as number) : reject(`${key} is not a count`));
+  if (!('coins' in value)) return count('paint');
+  return count('coins') + count('paint') * LEGACY_DROP_WORTH + count('erasers') * LEGACY_ERASER_PRICE;
+}
+
 function decodeShop(value: unknown, index: SaveContentIndex): ShopShelf {
   if (value === undefined) return { stock: [], rotation: 0, rerolls: 0, boxes: 0 };
-  if (!isObject(value) || !isStringArray(value.stock) || !isInt(value.rotation, 0) || !isInt(value.rerolls, 0) || !isInt(value.boxes, 0)) reject('shop is not a shelf');
-  return { stock: (value.stock as string[]).filter((id) => index.equipmentIds.has(id)), rotation: value.rotation as number, rerolls: value.rerolls as number, boxes: value.boxes as number };
+  if (!isObject(value) || !Array.isArray(value.stock) || !isInt(value.rotation, 0) || !isInt(value.rerolls, 0) || !isInt(value.boxes, 0)) reject('shop is not a shelf');
+  const stock = value.stock.filter((o): o is PaletteOffer => isObject(o) && index.heroIds.has(o.heroId as string) && !!looks[o.lookId as string]);
+  return { stock, rotation: value.rotation as number, rerolls: value.rerolls as number, boxes: value.boxes as number };
 }
 
 function decodeLooks(owned: unknown, wearing: unknown, index: SaveContentIndex): Pick<CampaignState, 'looks' | 'wearing'> {
@@ -235,7 +242,7 @@ function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>, index
   if (value === null || value === undefined) return null;
   if (!isObject(value)) reject('expedition is not an object');
   if (typeof value.dungeonId !== 'string' || !dungeonIds.has(value.dungeonId)) reject('expedition names no known dungeon');
-  if (!isInt(value.rank, 1) || !isInt(value.floor, 0) || !isInt(value.unsecuredCoins, 0) || !isInt(value.seed, 0)) reject('expedition has a bad count');
+  if (!isInt(value.rank, 1) || !isInt(value.floor, 0) || !isInt(value.unsecuredPaint ?? value.unsecuredCoins, 0) || !isInt(value.seed, 0)) reject('expedition has a bad count');
   // A walk saved before forks stands on its old line, the hero it held where it was.
   const stops = value.stops === undefined ? spineStops(dungeons[value.dungeonId].floors, decodeWanderer(value.wanderer, index)) : decodeStops(value.stops, index);
   const taken = value.taken === undefined ? Array.from({ length: value.floor as number }, () => 0) : value.taken;
@@ -244,7 +251,7 @@ function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>, index
     dungeonId: value.dungeonId,
     rank: value.rank as number,
     floor: value.floor as number,
-    unsecuredCoins: value.unsecuredCoins as number,
+    unsecuredPaint: (value.unsecuredPaint ?? value.unsecuredCoins) as number,
     seed: value.seed as number,
     stops,
     taken: taken as number[],

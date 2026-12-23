@@ -504,7 +504,7 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **The Expeditions tab is gone; the Camp has *Venture forth!*** front and centre, opening **the
   Inkmaster's Book**: every dungeon is a chapter, the camp is Chapter 1, so the first dungeon is Chapter 2.
   Quill says so in the intro and on the guided first walk.
-- **The Shop's shelf rotates.** Six items, rolled anew each time the party comes home or a reroll is
+- **The Shop's shelf rotates** (it sells Palettes, not items, since 2026-12-23, §8d). Six items, rolled anew each time the party comes home or a reroll is
   bought; a bought item leaves its gap until the next roll. **First-pass, flagged:** `SHOP_STOCK_SIZE` 6,
   a reroll 25 and 25 more each since the last return (the roguelike Shop's climbing reroll).
 - **Essence Boxes are random, both on the trail and in the Shop.** This reverses §7a's "the card shows
@@ -518,8 +518,8 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   bare for now, its life a later conversation.
 - **The Shop is a market stall** (2026-12-22, per user direction, picked from `art/concepts/shop-look/`): an awning
   and a keeper over the counter, recruits as cards three across in their element's colour, wares standing on
-  planks with the price on the plank's edge. What it stocks long-term is open, and new stock is another plank.
-  **Flagged:** the keeper is Nibbit's sprite as a placeholder, unnamed on screen; who it is waits on the designer.
+  planks with the price on the plank's edge. What it stocks was settled the next day (§8d).
+  The keeper is Nibbit "for now" (2026-12-23, per user direction), unnamed on screen.
 - **Essence has its own tab** (picked from the comparison page, B with A's counts): a crystal a held
   element, the heroes who take it as a carousel, and a tube a stat whose notches count the pours, each pour
   a stream of crystals, a splash and the figure. **The Items tab is cut**: a party hero's item hangs under
@@ -570,6 +570,8 @@ One visit of Quill's, early on, brings an Essence Box of the starter's element (
 Nothing visits during the guided opening, and no lesson starts while a gift is waiting. A resident is drawn
 as its Doodle sprite.
 
+> **The figures below are superseded by §8d (2026-12-23):** Paint is the only currency, at coin scale.
+
 **Flagged first-pass values, the designer's to set:** a Palette costs **30** Paint Drops (`PALETTE_PRICE`), a rank's first boss clear pays **15** (`FIRST_CLEAR_PAINT`, per user direction the same day),
 Quill brings **10** (`GIFT_PAINT`), a candy is **one level** and costs **60** coins on the Shop's counter (`CANDY_PRICE`, 2026-12-20, per user direction: the counter held one thing), and every homecoming brings a gift, a
 defeat included. Paint Drops come from Quill (about one return in four once all four residents live
@@ -601,6 +603,33 @@ from besides Quill and first clears.
 **Flagged first-pass values, the designer's to set:** every reward in the notes table and `PAGE_PAINT`.
 Open: whether a lesson teaches the tab, and more notes (a win with only one element, a Doodle sketched on
 every page, the camp's residents).
+
+### 8d. Paint is the one currency, and Palettes make a hero stronger (DECIDED and BUILT, 2026-12-23, per user direction)
+
+**Coins are deleted.** With hiring gone (§16b) they had no lasting job, and item upgrades were turned down: an
+item is a verb, and a second system for stats is upkeep across 80-odd heroes. **Paint takes their place**: fights
+and bosses pay it, a Rest makes it safe, a fall spills it, all at the old coin figures. Wherever this doc says
+coins, read Paint. The fiction carries the rule: the Inkmaster drains colour, so **colour makes a hero stronger**.
+
+- **The Shop sells Palettes for heroes the player holds**, six at a time, a new shelf each homecoming or reroll.
+  At least two are for the party, and no hero shows twice while another has not been shown. **It is the only place
+  a Palette is bought**; the hero sheet wears the ones owned and tries on the rest.
+- **An Essence Box is always on the counter**, for spare Paint.
+- **Items come only from dungeons.** One rotating item place at the Shop was floated and is **open**.
+  Exp. Candy left the counter with them: it comes from visitors and Sketchbook notes.
+- **Owning a Palette is a permanent buff, worn or not**, said on the card, on the popup before the price is paid,
+  and shown as the stat climbing after. Every tab has to touch play, which a purely cosmetic Shop would not.
+- **The buff goes by order, never by colour**: the first, second and third Palette a hero owns always pay the same
+  three, and any after are for looks. The alternative, a stat for each colour, has more flavour and was weighed by
+  the user the same day; by order was built because it leaves the player free to buy the colour they like.
+- **This is a named exception** to "a screen never buys a bare number": one purchase, never managed again.
+
+**Flagged first-pass values, the designer's to set:** +20 HP, +10 Mana, +5 Speed (`PALETTE_BUFFS`); a plain Palette
+150 and one with a moving finish 300 (`src/data/looks.ts`); a box 100; a first clear 75, Quill's gift 50, a full
+page 75, notes 50 to 150. The first three buffs across 84 heroes cost about 38,000 Paint, near a full file's income.
+An old save's coins carry over one for one, and each old Paint Drop is worth 5.
+
+**To watch:** the party gets painted first, which widens its lead on the bench; and candy may now be too scarce.
 
 ## 9. Evolution and mastery
 

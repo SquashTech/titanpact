@@ -12,8 +12,8 @@ import { sketchId } from './sketches';
 
 export { addSketches, sketchId } from './sketches';
 
-/** Paint Drops a full page pays: first-pass, the first clear's figure. */
-export const PAGE_PAINT = 15;
+/** Paint a full page pays: first-pass, the first clear's figure. */
+export const PAGE_PAINT = 75;
 
 export interface SketchPage {
   id: string;

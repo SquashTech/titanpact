@@ -1,4 +1,4 @@
-/* --- The Shop: a market stall. Recruits are cards on the back wall, wares stand on planks --- */
+/* --- The Shop: a market stall, Palettes as cards (palettes.css) over the Essence Box on its plank --- */
 
 .cmp-stall {
   position: relative;
@@ -74,15 +74,8 @@
   image-rendering: pixelated;
 }
 
-.cmp-stall-shelf {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  row-gap: 14px;
-}
-.cmp-stall-shelf.is-counter {
-  grid-template-columns: 1fr 1fr;
-}
 .cmp-stall-ware {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -132,21 +125,6 @@
 }
 .cmp-stall-price.is-short {
   color: #9c2418;
-}
-.cmp-stall-count {
-  position: absolute;
-  right: -10px;
-  bottom: 4px;
-  display: grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 5px;
-  border: 2px solid #233041;
-  border-radius: 12px;
-  background: #fff;
-  font-size: 13px;
-  font-weight: 800;
 }
 
 .cmp-stall-reroll {

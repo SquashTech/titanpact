@@ -1,61 +1,62 @@
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { rosterHeroes } from '../../data/content';
+import { looks, PALETTE_BUFFS } from '../../data/looks';
 import { equipment } from '../../data/equipment';
-import type { EquipmentDefinition } from '../../run/equipment';
-import { boxJackpotAt, type CampaignState } from '../../run/campaign';
-import { BOX_PRICE, CANDY_PRICE, shopOpen, boxPerFoe, buyBox, buyCandy, buyItem, ITEM_PRICE, rerollPrice, rerollShop, shopItems, shopStock } from '../../run/campaignShop';
+import { passives } from '../../data/passives';
+import { boxJackpotAt, palettesLeft, type CampaignState, type PaletteOffer } from '../../run/campaign';
+import { BOX_PRICE, boxPerFoe, buyBox, buyPalette, nextPaletteBuff, rerollPrice, rerollShop, wearLook } from '../../run/campaignShop';
+import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
+import { innatePassiveIdsFor } from '../../run/innate';
+import { formIdFor } from '../../run/progression';
 import { playSfx } from '../../audio/sfx';
-import { EquipmentIcon } from '../shared/EquipmentBox';
+import { HeroPortrait } from '../shared/HeroPortrait';
 import { PlateButton } from '../shared/PlateButton';
-import { getTypeColor } from '../combat/typeColors';
-import { campaignIcon } from './campaignIcons';
-import { ItemCard } from './ItemSlot';
-import { EssenceBoxOpen } from './EssenceBoxOpen';
-import { closeOnTap, TapToClose } from './TapToClose';
+import { STAT_COLORS, STAT_LABELS, StatGlyph } from '../shared/StatBars';
 import { burst, pointIn, squashPunch } from '../shared/juice';
+import { campaignIcon } from './campaignIcons';
+import { EssenceBoxOpen } from './EssenceBoxOpen';
+import { PaletteBuff } from './PaletteBuff';
+import { closeOnTap, TapToClose } from './TapToClose';
 import keeper from '../../../art/heroes/doodles/nibbit.png';
 import './shopTab.css';
+import './palettes.css';
 
-const BOX = 'box';
-const CANDY = 'candy';
-const BOX_BAND = '#b98cf0';
-const CANDY_BAND = '#f08cb4';
+type Buff = (typeof PALETTE_BUFFS)[number];
+type Open = { kind: 'palette'; offer: PaletteOffer } | { kind: 'bought'; offer: PaletteOffer; buff: Buff | null; was: number } | { kind: 'box' };
+
 const SHELF_WIDTH = 3;
-const SUPPLY_PRICES: Record<string, number> = { [BOX]: BOX_PRICE, [CANDY]: CANDY_PRICE };
+const sameOffer = (a: PaletteOffer, b: PaletteOffer) => a.heroId === b.heroId && a.lookId === b.lookId;
+const paintOf = (lookId: string) => looks[lookId].card ?? looks[lookId].stops[2];
 
-/** The market stall: what coins buy, supplies on the counter and a rotating shelf of items. */
+/** The market stall: Palettes for the player's own heroes, a new shelf each homecoming, and Essence Boxes always on the counter. */
 export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [opened, setOpened] = useState<Record<string, number> | null>(null);
-  const stock = shopStock(state);
-  // The shelf as it was laid out: a sold ware leaves its own place bare, and nothing slides over.
+  const [open, setOpen] = useState<Open | null>(null);
+  const [spilled, setSpilled] = useState<Record<string, number> | null>(null);
+  const stock = state.shop.stock;
+  // The shelf as it was laid out: a sold Palette leaves its own place bare, and nothing slides over.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const laidOut = useMemo(() => stock, [state.shop.rotation]);
-  const places = Math.max(SHELF_WIDTH, Math.ceil(laidOut.length / SHELF_WIDTH) * SHELF_WIDTH);
-  const price = chosen ? (SUPPLY_PRICES[chosen] ?? ITEM_PRICE) : ITEM_PRICE;
-  const afford = state.coins >= price;
+  const places = Math.ceil(laidOut.length / SHELF_WIDTH) * SHELF_WIDTH;
   const reroll = rerollPrice(state);
-  const item = chosen && !(chosen in SUPPLY_PRICES) ? equipment[chosen] : null;
   const page = useRef<HTMLDivElement>(null);
   const purse = useRef<HTMLDivElement>(null);
-  const juiceSale = (id: string, band: string) => {
-    const ware = page.current?.querySelector(`[data-ware="${id}"] .cmp-stall-art`);
-    if (page.current && ware) {
-      burst(page.current, pointIn(ware, page.current), band);
-      squashPunch(ware);
-    }
+  const entryOf = (heroId: string) => state.roster.find((e) => e.heroId === heroId)!;
+
+  const buy = (offer: PaletteOffer) => {
+    const buff = nextPaletteBuff(state, offer.heroId);
+    const was = buff ? statOf(state, offer.heroId, buff.stat) : 0;
+    const card = page.current?.querySelector(`[data-ware="${offer.heroId}:${offer.lookId}"]`);
+    if (page.current && card) burst(page.current, pointIn(card, page.current), paintOf(offer.lookId));
     if (purse.current) squashPunch(purse.current, 0.5);
+    playSfx('levelUp');
+    onChange(buyPalette(state, offer));
+    setOpen({ kind: 'bought', offer, buff, was });
   };
-  const buy = () => {
-    if (chosen === BOX) {
-      const bought = buyBox(state);
-      onChange(bought.state);
-      setOpened(bought.essence);
-    } else {
-      playSfx('equip');
-      juiceSale(chosen!, item ? itemBand(item) : CANDY_BAND);
-      onChange(chosen === CANDY ? buyCandy(state) : buyItem(state, chosen!));
-    }
-    setChosen(null);
+  const openBox = () => {
+    const bought = buyBox(state);
+    onChange(bought.state);
+    setSpilled(bought.essence);
+    setOpen(null);
   };
 
   return (
@@ -65,118 +66,158 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
         <img className="cmp-stall-keeper" src={keeper} alt="" draggable={false} />
         <h2 className="cmp-title cmp-stall-sign">Shop</h2>
         <div className="cmp-purse cmp-stall-purse" data-coach-keep>
-          <div className="cmp-coins" ref={purse}>
-            <img src={campaignIcon('coins')} alt="" draggable={false} />
-            {state.coins}
+          <div className="cmp-pill" ref={purse}>
+            <img src={campaignIcon('paint')} alt="Paint" draggable={false} />
+            {state.paint}
           </div>
         </div>
       </header>
-      {shopOpen(state) && (
+      {places > 0 && (
         <section className="cmp-stall-group">
-          <h3 className="cmp-stall-title">Counter</h3>
-          <div className="cmp-stall-shelf is-counter">
-            <Ware id={BOX} label="Essence Box" price={BOX_PRICE} coins={state.coins} onTap={setChosen}>
-              <img src={campaignIcon('essenceBox')} alt="" draggable={false} />
-            </Ware>
-            <Ware id={CANDY} label="Exp. Candy" price={CANDY_PRICE} coins={state.coins} count={state.candy} onTap={setChosen}>
-              <img src={campaignIcon('candy')} alt="" draggable={false} />
-            </Ware>
-          </div>
-        </section>
-      )}
-      {shopItems(state).length > 0 && (
-        <section className="cmp-stall-group">
-          <h3 className="cmp-stall-title">Items</h3>
-          <div className="cmp-stall-shelf">
+          <h3 className="cmp-stall-title">Palettes</h3>
+          <div className="cmp-palettes">
             {Array.from({ length: places }, (_, i) => {
-              const it = stock.includes(laidOut[i]) ? equipment[laidOut[i]] : undefined;
-              return it ? (
-                <Ware key={it.id} id={it.id} label={it.name} price={ITEM_PRICE} coins={state.coins} onTap={setChosen}>
-                  <EquipmentIcon item={it} />
-                </Ware>
-              ) : (
-                <span key={`gap${i}`} className="cmp-stall-ware">
-                  <span className="cmp-stall-art" />
-                  <span className="cmp-stall-plank" />
-                </span>
+              const offer = laidOut[i] && stock.find((o) => sameOffer(o, laidOut[i]));
+              if (!offer) return <span key={`gap${i}`} className="cmp-palette is-gap" />;
+              const buff = nextPaletteBuff(state, offer.heroId);
+              return (
+                <button key={`${offer.heroId}:${offer.lookId}`} className="cmp-palette" data-ware={`${offer.heroId}:${offer.lookId}`} style={{ '--paint': paintOf(offer.lookId) } as CSSProperties} aria-label={`${looks[offer.lookId].name} for ${rosterHeroes[offer.heroId].name}`} onClick={() => setOpen({ kind: 'palette', offer })}>
+                  <span className="cmp-palette-art">
+                    <HeroPortrait heroId={offer.heroId} pathId={formIdFor(entryOf(offer.heroId))} className="cmp-palette-hero" look={offer.lookId} />
+                    {buff && <PaletteBuff buff={buff} />}
+                  </span>
+                  <span className="cmp-palette-name">{looks[offer.lookId].name}</span>
+                  <span className="cmp-palette-price">
+                    <Price n={looks[offer.lookId].price} paint={state.paint} />
+                  </span>
+                </button>
               );
             })}
           </div>
-          <button
-            className="cmp-stall-reroll"
-            disabled={state.coins < reroll}
-            onClick={() => {
-              playSfx('card.flip');
-              onChange(rerollShop(state));
-            }}
-          >
-            <span>New stock</span>
-            <Coins n={reroll} coins={state.coins} />
-          </button>
+          {palettesLeft(state).length > 0 && (
+            <button
+              className="cmp-stall-reroll"
+              disabled={state.paint < reroll}
+              onClick={() => {
+                playSfx('card.flip');
+                onChange(rerollShop(state));
+              }}
+            >
+              <span>New stock</span>
+              <Price n={reroll} paint={state.paint} />
+            </button>
+          )}
         </section>
       )}
-      {chosen && (
-        <div className="log-overlay cmp-item-picker-veil" onClick={closeOnTap(() => setChosen(null))}>
+      <section className="cmp-stall-group">
+        <h3 className="cmp-stall-title">Essence Box</h3>
+          <button className="cmp-stall-ware" data-ware="box" aria-label="Essence Box" onClick={() => setOpen({ kind: 'box' })}>
+            <span className="cmp-stall-art">
+              <img src={campaignIcon('essenceBox')} alt="" draggable={false} />
+            </span>
+            <span className="cmp-stall-plank">
+              <Price n={BOX_PRICE} paint={state.paint} />
+            </span>
+          </button>
+      </section>
+
+      {open && (
+        <div className="log-overlay cmp-item-picker-veil" onClick={closeOnTap(() => setOpen(null))}>
           <div className="cmp-item-picker" data-coach-keep>
-            {item ? (
-              <ItemCard item={item} />
-            ) : chosen === BOX ? (
-              <SupplyCard band={BOX_BAND} icon={campaignIcon('essenceBox')} name="Essence Box" desc="Cracks open into essence of any element. Nobody knows which until it does." />
+            {open.kind === 'box' ? (
+              <>
+                <span className="cmp-item-card" style={{ '--item-band': '#b98cf0' } as CSSProperties}>
+                  <span className="cmp-item-band" />
+                  <span className="cmp-item-medal">
+                    <img className="cmp-shop-icon" src={campaignIcon('essenceBox')} alt="" draggable={false} />
+                  </span>
+                  <span className="cmp-item-text">
+                    <span className="cmp-item-name">Essence Box</span>
+                    <span className="cmp-item-desc">Cracks open into essence of any element. Nobody knows which until it does.</span>
+                  </span>
+                </span>
+                <BuyButton verb="Open" price={BOX_PRICE} paint={state.paint} onClick={openBox} />
+              </>
             ) : (
-              <SupplyCard band={CANDY_BAND} icon={campaignIcon('candy')} name="Exp. Candy" desc="Raises one hero a level, up to your highest hero's. Fed from a hero's sheet." />
+              <>
+                <div className="cmp-palette-pick" style={{ '--paint': paintOf(open.offer.lookId) } as CSSProperties}>
+                  <span className="cmp-palette-art">
+                    <HeroPortrait heroId={open.offer.heroId} pathId={formIdFor(entryOf(open.offer.heroId))} className="cmp-palette-hero" look={open.offer.lookId} />
+                  </span>
+                  <span className="cmp-palette-title">
+                    {looks[open.offer.lookId].name} {rosterHeroes[open.offer.heroId].name}
+                  </span>
+                  {open.kind === 'palette' ? <Pledge state={state} heroId={open.offer.heroId} /> : open.buff && <Tick buff={open.buff} was={open.was} />}
+                </div>
+                {open.kind === 'palette' ? (
+                  <BuyButton verb="Buy" price={looks[open.offer.lookId].price} paint={state.paint} onClick={() => buy(open.offer)} />
+                ) : (
+                  <PlateButton
+                    className="cmp-shop-buy"
+                    onClick={() => {
+                      playSfx('equip');
+                      onChange(wearLook(state, open.offer.heroId, open.offer.lookId));
+                      setOpen(null);
+                    }}
+                  >
+                    Wear it now
+                  </PlateButton>
+                )}
+              </>
             )}
-            <PlateButton className="cmp-shop-buy" disabled={!afford} onClick={buy}>
-              {afford ? `${chosen === BOX ? 'Open' : 'Buy'} · ${price} coins` : 'Not enough coins'}
-            </PlateButton>
             <TapToClose />
           </div>
         </div>
       )}
-      {opened && <EssenceBoxOpen essence={opened} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Nice!" onDone={() => setOpened(null)} />}
+      {spilled && <EssenceBoxOpen essence={spilled} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Nice!" onDone={() => setSpilled(null)} />}
     </div>
   );
 }
 
-function SupplyCard({ band, icon, name, desc }: { band: string; icon: string; name: string; desc: string }) {
+function statOf(state: CampaignState, heroId: string, stat: Buff['stat']): number {
+  const entry = state.roster.find((e) => e.heroId === heroId)!;
+  const hero = rosterHeroes[heroId];
+  return hero.baseStats[stat] + (entryStatModifiers(entry, equipment, passives, entryPassiveCounts(entry, equipment, {}, innatePassiveIdsFor(hero, entry)))[stat] ?? 0);
+}
+
+/** What buying it does, said outright before the price is paid. */
+function Pledge({ state, heroId }: { state: CampaignState; heroId: string }) {
+  const buff = nextPaletteBuff(state, heroId);
+  const name = rosterHeroes[heroId].name;
+  if (!buff) return <p className="cmp-palette-line">{name} has every Palette boost already. This one is just for looks.</p>;
   return (
-    <span className="cmp-item-card" style={{ '--item-band': band } as CSSProperties}>
-      <span className="cmp-item-band" />
-      <span className="cmp-item-medal">
-        <img className="cmp-shop-icon" src={icon} alt="" draggable={false} />
+    <>
+      <PaletteBuff buff={buff} />
+      <p className="cmp-palette-line">{name} keeps this boost for good, whether the Palette is worn or not.</p>
+    </>
+  );
+}
+
+function Tick({ buff, was }: { buff: Buff; was: number }) {
+  return (
+    <span className="cmp-palette-tick">
+      <span style={{ color: STAT_COLORS[buff.stat] }}>
+        <StatGlyph stat={buff.stat} tone="inherit" />
       </span>
-      <span className="cmp-item-text">
-        <span className="cmp-item-name">{name}</span>
-        <span className="cmp-item-desc">{desc}</span>
-      </span>
+      {STAT_LABELS[buff.stat]} {was} → <b>{was + buff.amount}</b>
     </span>
   );
 }
 
-function itemBand(item: EquipmentDefinition): string {
-  return getTypeColor(item.requiresType ?? 'Light');
+function BuyButton({ verb, price, paint, onClick }: { verb: string; price: number; paint: number; onClick: () => void }) {
+  return (
+    <PlateButton className="cmp-shop-buy" disabled={paint < price} onClick={onClick}>
+      {paint < price ? 'Not enough Paint' : `${verb} · ${price} Paint`}
+    </PlateButton>
+  );
 }
 
-function Coins({ n, coins }: { n: number; coins: number }) {
+function Price({ n, paint }: { n: number; paint: number }) {
   return (
-    <span className={`cmp-stall-price${coins < n ? ' is-short' : ''}`}>
-      <img src={campaignIcon('coins')} alt="" draggable={false} />
+    <span className={`cmp-stall-price${paint < n ? ' is-short' : ''}`}>
+      <img src={campaignIcon('paint')} alt="" draggable={false} />
       {n}
     </span>
-  );
-}
-
-/** One ware standing on its length of plank, the price on the plank's edge. */
-function Ware({ id, label, price, coins, count, onTap, children }: { id: string; label: string; price: number; coins: number; count?: number; onTap: (id: string) => void; children: ReactNode }) {
-  return (
-    <button className="cmp-stall-ware" data-ware={id} aria-label={label} onClick={() => onTap(id)}>
-      <span className="cmp-stall-art">
-        {children}
-        {count ? <span className="cmp-stall-count">{count}</span> : null}
-      </span>
-      <span className="cmp-stall-plank">
-        <Coins n={price} coins={coins} />
-      </span>
-    </button>
   );
 }
 

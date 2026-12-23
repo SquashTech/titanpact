@@ -125,11 +125,11 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; coins: number; cleared: boolean; essence: Record<string, number>; freed: string | null; joined: string | null; item: string | null; paint: number; ending?: Ending }
+  | { kind: 'floorWon'; report: HeroGrowth[]; paint: number; cleared: boolean; essence: Record<string, number>; freed: string | null; joined: string | null; item: string | null; ending?: Ending }
   | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
-  | { kind: 'tutorialWon'; report: HeroGrowth[]; coins: number }
+  | { kind: 'tutorialWon'; report: HeroGrowth[]; paint: number }
   | { kind: 'practiceIntro'; heroId: string; again: boolean }
   | { kind: 'practiceFight'; fight: FloorEncounter }
   | { kind: 'practiceWon'; report: HeroGrowth[] }
@@ -287,7 +287,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
             if (outcome !== 'win') return setView({ kind: 'tutorial', again: true });
             const won = winTutorial(state, content, fight);
             setState(won.state);
-            setView({ kind: 'tutorialWon', report: won.report, coins: won.coins });
+            setView({ kind: 'tutorialWon', report: won.report, paint: won.paint });
           }}
           onExitToTitle={() => setView({ kind: 'tutorial', again: true })}
           exitLabel="Start the fight again"
@@ -296,7 +296,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'tutorialWon') {
-    return coached(<CampaignHaul state={state} report={view.report} coins={view.coins} cleared={false} essence={{}} continueLabel="Go on" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
+    return coached(<CampaignHaul state={state} report={view.report} paint={view.paint} cleared={false} essence={{}} continueLabel="Go on" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
   }
 
   if (view.kind === 'home' && openingDue(state)) {
@@ -345,7 +345,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'practiceWon') {
-    return coached(<CampaignHaul state={state} report={view.report} coins={0} cleared={false} essence={{}} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
+    return coached(<CampaignHaul state={state} report={view.report} paint={0} cleared={false} essence={{}} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
   }
 
   if (view.kind === 'challenge') {
@@ -378,7 +378,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'challengeWon') {
     const { interlude } = view;
-    return coached(<CampaignHaul state={state} report={view.report} coins={0} cleared={false} essence={{}} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, joined: view.joined })} />);
+    return coached(<CampaignHaul state={state} report={view.report} paint={0} cleared={false} essence={{}} continueLabel="Go on" onContinue={() => setView({ kind: 'challengeJoin', interlude, joined: view.joined })} />);
   }
   if (view.kind === 'challengeJoin') {
     return coached(
@@ -420,7 +420,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
               const rank = state.expedition!.rank;
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, coins: won.coins, cleared: won.cleared, essence: won.essence, freed: won.freed, joined: won.joined, item: won.item, paint: won.paint, ending });
+              setView({ kind: 'floorWon', report: won.report, paint: won.paint, cleared: won.cleared, essence: won.essence, freed: won.freed, joined: won.joined, item: won.item, ending });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -443,7 +443,6 @@ function Campaign({ onExit }: { onExit: () => void }) {
       <CampaignHaul
         state={state}
         report={view.report}
-        coins={view.coins}
         cleared={view.cleared}
         essence={view.essence}
         freed={view.freed}
@@ -468,7 +467,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
       <div className="cmp-screen cmp-result">
         <img className="cmp-result-icon" src={campaignIcon('rest')} alt="" draggable={false} />
         <h2 className="cmp-title">Rested</h2>
-        <p className="cmp-line">The party is whole again{view.banked > 0 ? `, and ${view.banked} coins are safe` : ''}.</p>
+        <p className="cmp-line">The party is whole again{view.banked > 0 ? `, and ${view.banked} Paint is safe` : ''}.</p>
         <div className="cmp-actions">
           <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
         </div>
@@ -480,8 +479,8 @@ function Campaign({ onExit }: { onExit: () => void }) {
       <div className="cmp-screen cmp-result is-defeat">
         <h2 className="cmp-title">Defeated</h2>
         <p className="cmp-line">
-          {view.unsecuredLost > 0 ? `You dropped ${view.unsecuredLost} coins on the way out` : 'You made it home'}
-          {view.bankLost > 0 ? `, and ${view.bankLost} more went to patching the party up.` : '.'}
+          {view.unsecuredLost > 0 ? `You spilled ${view.unsecuredLost} Paint on the way out` : 'You made it home'}
+          {view.bankLost > 0 ? `, and ${view.bankLost} more leaked away.` : '.'}
         </p>
         {view.lostHero && (
           <>
@@ -822,20 +821,14 @@ function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState;
         </button>
         <div className="cmp-purse">
           {state.candy > 0 && (
-            <div className="cmp-coins is-candy">
+            <div className="cmp-pill is-candy">
               <img src={campaignIcon('candy')} alt="Exp. Candy" draggable={false} />
               {state.candy}
             </div>
           )}
-          {state.paint > 0 && (
-            <div className="cmp-coins is-paint">
-              <img src={campaignIcon('paint')} alt="Paint Drops" draggable={false} />
-              {state.paint}
-            </div>
-          )}
-          <div className="cmp-coins">
-            <img src={campaignIcon('coins')} alt="" draggable={false} />
-            {state.coins}
+          <div className="cmp-pill">
+            <img src={campaignIcon('paint')} alt="Paint" draggable={false} />
+            {state.paint}
           </div>
         </div>
       </div>

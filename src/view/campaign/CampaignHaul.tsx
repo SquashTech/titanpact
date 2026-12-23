@@ -41,13 +41,11 @@ const STAGE_ROWS = 3;
 export interface HaulProps {
   state: CampaignState;
   report: readonly HeroGrowth[];
-  coins: number;
+  paint: number;
   cleared: boolean;
   essence: Record<string, number>;
   /** The hero freed on this floor, walking along from here. */
   freed?: string | null;
-  /** Paint Drops for a rank's first clear. */
-  paint?: number;
   /** An item found. */
   item?: string | null;
   continueLabel: string;
@@ -74,7 +72,7 @@ interface Home {
  * A won floor, as a sequence: the strike, the haul dropping out and counting up, each pile flying
  * home to its counter, every hero's bar sweeping its XP, then who it freed. A tap lands it all.
  */
-export function CampaignHaul({ state, report, coins, cleared, essence, freed = null, item = null, paint = 0, continueLabel, onContinue }: HaulProps) {
+export function CampaignHaul({ state, report, paint, cleared, essence, freed = null, item = null, continueLabel, onContinue }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -89,17 +87,17 @@ export function CampaignHaul({ state, report, coins, cleared, essence, freed = n
   const landAt = (i: number) => TITLE_HOLD_MS + i * LOOT_STAGGER_MS + LAND_MS;
   const loot: LootPiece[] = [];
   const homes: Home[] = [];
-  // A floor's coins go in the carried pouch; only a clear, or a fight outside an expedition, banks them.
+  // A floor's Paint goes in the carried pouch; only a clear, or a fight outside an expedition, banks them.
   const carried = !cleared && state.expedition !== null;
-  if (coins > 0) loot.push({
-    key: 'coins',
-    color: '#f5b93a',
-    art: <img className="cmp-haul-loot-art" src={campaignIcon('coins')} alt="" draggable={false} />,
-    label: `+${coins} coins`,
-    labelNode: <CountRoll to={coins} startMs={landAt(0)} sound="gold.coin" className="cmp-haul-coins" />,
+  if (paint > 0) loot.push({
+    key: 'paint',
+    color: '#6fa8ff',
+    art: <img className="cmp-haul-loot-art" src={campaignIcon('paint')} alt="" draggable={false} />,
+    label: `+${paint} Paint`,
+    labelNode: <CountRoll to={paint} startMs={landAt(0)} sound="gold.coin" className="cmp-haul-paint" />,
     sub: cleared ? 'Safe at camp' : undefined,
   });
-  if (coins > 0) homes.push({ key: 'coins', at: 0, icon: campaignIcon('coins'), n: coins, end: carried ? state.expedition!.unsecuredCoins : state.coins, color: '#f5b93a', carried });
+  if (paint > 0) homes.push({ key: 'paint', at: 0, icon: campaignIcon('paint'), n: paint, end: carried ? state.expedition!.unsecuredPaint : state.paint, color: '#6fa8ff', carried });
   for (const [type, n] of Object.entries(essence)) {
     const icon = essenceIcon(type);
     const at = loot.length;
@@ -116,16 +114,6 @@ export function CampaignHaul({ state, report, coins, cleared, essence, freed = n
       sub: 'Essence',
     });
     if (icon && n > 0) homes.push({ key: `essence-${type}`, at, icon, n, end: state.essence[type] ?? n, color: getTypeColor(type) });
-  }
-  if (paint > 0) {
-    homes.push({ key: 'paint', at: loot.length, icon: campaignIcon('paint'), n: paint, end: state.paint, color: '#6fa8ff' });
-    loot.push({
-      key: 'paint',
-      color: '#6fa8ff',
-      art: <img className="cmp-haul-loot-art" src={campaignIcon('paint')} alt="" draggable={false} />,
-      label: `+${paint} Paint Drops`,
-      sub: 'Buy a Palette',
-    });
   }
 
   const found = item ? equipment[item] : null;
@@ -266,7 +254,7 @@ export function CampaignHaul({ state, report, coins, cleared, essence, freed = n
       {homes.length > 0 && (
         <div className="cmp-haul-purse">
           {homes.map((home) => (
-            <div key={home.key} ref={(el) => void (pillRefs.current[home.key] = el)} className={`cmp-coins${home.carried ? ' is-carried' : ''}`}>
+            <div key={home.key} ref={(el) => void (pillRefs.current[home.key] = el)} className={`cmp-pill${home.carried ? ' is-carried' : ''}`}>
               <img src={home.icon} alt="" draggable={false} />
               {landed ? home.end : home.end - home.n + (got[home.key] ?? 0)}
             </div>

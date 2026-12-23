@@ -166,10 +166,11 @@ test('move board: an old save gets its poured essence and held erasers back', ()
   raw.roster[0].essenceSteps = { attack: 3, speed: 2 };
   raw.erasers = 2;
   raw.coins = 10;
+  raw.paint = 6;
   const read = decodeCampaign(JSON.stringify(raw), index(), new Set(Object.keys(dungeons)));
   assert.ok(read.ok, read.ok ? '' : read.reason);
   assert.strictEqual(read.ok && read.state.essence.Fire, legacyPourRefund(5));
-  assert.strictEqual(read.ok && read.state.coins, 10 + 2 * 150);
+  assert.strictEqual(read.ok && read.state.paint, 10 + 6 * 5 + 2 * 150);
   assert.strictEqual(read.ok && 'essenceSteps' in read.state.roster[0], false);
 });
 

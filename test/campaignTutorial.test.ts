@@ -133,7 +133,7 @@ test('campaignTutorial: the practice fight leads the hire and the guide, holds t
       assert.strictEqual(new Set(splashed).size, 2, `${starterId}+${recruitId}: Ink Splash reaches both`);
       const won = winPractice(state, content, fight).state;
       assert.ok(!practiceDue(won), 'won once, it is not owed again');
-      assert.strictEqual(won.coins, state.coins, 'it pays no coins');
+      assert.strictEqual(won.paint, state.paint, 'it pays no Paint');
     }
   }
 });
