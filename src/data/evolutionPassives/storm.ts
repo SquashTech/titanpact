@@ -46,7 +46,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
     },
   },
-  // Nimbus's Sunshower: a partner's Rune counts too; Anvil Cloud's own does not, a passive never chaining.
+  // Nimbus's Sunshower: a partner's Rune counts too.
   sunbreak: {
     id: 'sunbreak',
     name: 'Sunbreak',

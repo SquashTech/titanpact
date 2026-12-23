@@ -1272,11 +1272,11 @@ const innatePassives: Record<string, PassiveDefinition> = {
   },
   faultLine: {
     id: 'faultLine',
-    name: 'Fault Line',
+    name: 'Tempered',
     description: 'Gains Shield 10.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Fire' } },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 10 },
     },
   },
@@ -1911,13 +1911,13 @@ const innatePassives: Record<string, PassiveDefinition> = {
   },
   anvilCloud: {
     id: 'anvilCloud',
-    name: 'Anvil Cloud',
-    description: 'A random enemy is Runed.',
+    name: 'First Drops',
+    description: 'Set Downpour.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
       oncePerFight: true,
-      effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Rune' },
+      effect: { kind: 'setFieldEffect', fieldEffectId: 'downpour' },
     },
   },
   staticWake: {
@@ -2287,11 +2287,11 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   },
   tectonic: {
     id: 'tectonic',
-    name: 'Fault Line+',
+    name: 'Tempered+',
     description: 'Gains Shield 30.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Nature' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Fire' } },
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 30 },
     },
   },
@@ -2842,13 +2842,14 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   },
   cumulonimbus: {
     id: 'cumulonimbus',
-    name: 'Anvil Cloud+',
-    description: 'Both foes are Runed.',
+    name: 'First Drops+',
+    description: 'Set Downpour, and both foes are Frozen.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
       oncePerFight: true,
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Rune' },
+      effect: { kind: 'setFieldEffect', fieldEffectId: 'downpour' },
+      alsoEffect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Freeze' },
     },
   },
   // Rune carries no figure to double, so the mastered wake widens its reach to both.

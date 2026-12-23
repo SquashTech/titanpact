@@ -304,13 +304,12 @@ test('evolution passives: Stored Charge pays Storm Force at a round\'s start onl
   assert.ok(!resolveRound(drained, [], config).state.combatants.a1.statuses.ArcaneForce);
 });
 
-test('evolution passives: Anvil Cloud marks a foe the first time Nimbus is hit, and only the first', () => {
+test('evolution passives: First Drops brings the rain the first time Nimbus is hit, and only the first', () => {
   const base = withPassive(side(743, ['nimbus', 'kite'], ['ironWarden', 'crag']), 'a1', 'anvilCloud');
   const hit = (s: CombatState) => resolveRound(s, [cast('b1', 'ironFist', 'a1')], config);
-  const runes = (r: ReturnType<typeof hit>) => r.events.filter((e) => e.type === 'StatusApplied' && e.statusId === 'Rune').length;
   const first = hit(base);
-  assert.strictEqual(runes(first), 1);
-  assert.strictEqual(runes(hit(first.state)), 0);
+  assert.strictEqual(first.state.activeFieldEffect?.fieldEffectId, 'downpour');
+  assert.ok(!hit({ ...first.state, activeFieldEffect: null }).state.activeFieldEffect);
 });
 
 test('evolution passives: Outpace lifts both allies when they outspeed both enemies', () => {

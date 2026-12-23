@@ -131,8 +131,8 @@ test('trials: every Trial is a ready team, legal with no gate', () => {
 test('trials: a Trial fields six heroes of its element', () => {
   for (const trial of TRIAL_LIST) {
     assert.strictEqual(trial.team.slots.length, 6, trial.id);
-    // The five heroes the wheel retyped by hand (docs/campaign.md §4) keep their old Trial seat until the Trials return.
-    const retyped = ['sentinel', 'lucius', 'coil', 'vex', 'kitsu'];
+    // The heroes retyped by hand (docs/campaign.md §4, §4a) keep their old Trial seat until the Trials return.
+    const retyped = ['sentinel', 'lucius', 'coil', 'vex', 'kitsu', 'nimbus', 'slate', 'scree'];
     for (const slot of trial.team.slots) {
       if (!retyped.includes(slot.heroId)) assert.strictEqual(heroes[slot.heroId].types[0], trial.type, `${trial.id}: ${slot.heroId}`);
     }

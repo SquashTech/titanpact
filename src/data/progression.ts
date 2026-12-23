@@ -319,10 +319,9 @@ const moveTiers: ProgressionTable['moveTiers'] = {
     // Both of Stone's columns, since the line swings both. Ember, Singe and Magic Bolt telegraph
     // the grafts; Titanic Crush is Quakebringer's grant, so it is not here.
     slate: [
-      'rockToss',
-      'focus', 'mudBall', 'gravelSpray', 'ember', 'singe', 'magicBolt',
-      'faultLine',  'rubbleRush', 'spireClaw', 'bodyBlow', 'retribution',
-      'landslide', 'boulderSlam', 'stoneheart', 'bodyCrush', 'digIn',
+      'singe', 'setAlight', 'kindle', 'focus', 'magicBolt', 'rockToss',
+      'moltenLash', 'firebrand', 'backdraft', 'flashpoint', 'rubbleRush', 'faultLine',
+      'firestorm', 'volcanicSurge', 'landslide', 'boulderSlam',
     ],
     // --- Nature ---
     wildOracle: [
@@ -951,10 +950,9 @@ const moveTiers: ProgressionTable['moveTiers'] = {
     ],
     // Scree: Stone's guard column, the Defense swings, and Iron's pins. Rampart is Tor's grant.
     scree: [
-      'fortify',
-      'rockToss', 'toughenUp', 'mudBall', 'gravelSpray', 'openingStrike', 'pinDown',
-      'spireClaw', 'bastion', 'retribution', 'bodyguard', 'faultLine', 'reinforce',
-      'bodyCrush', 'stoneheart', 'boulderSlam', 'landslide', 'digIn',
+      'howl', 'toughenUp', 'digIn', 'fortify', 'openingStrike', 'pinDown', 'rockToss',
+      'thrash', 'gore', 'bastion', 'retribution', 'bodyguard', 'reinforce',
+      'rendingLeap', 'bodyCrush', 'stoneheart', 'boulderSlam',
     ],
     // Aurum: Light's physical column and Iron's weight behind it. Deity Blade is Sunlord's grant.
     aurum: [
@@ -1041,11 +1039,9 @@ const moveTiers: ProgressionTable['moveTiers'] = {
     ],
     // Nimbus: Storm's magical column, with Water's rain as the off-type. Quickspell is Anvilhead's grant.
     nimbus: [
-      'charge',
-      'risingStatic', 'staticCharge', 'zap', 'tideGuard', 'splash', 'undercurrent',
-      'arcFlash',
-      'chainLightning', 'stunningBolt', 'ionize', 'electricBurst', 'shockBubble', 'cleansingRain', 'torrent',
-      'thunderbolt', 'ionCascade', 'tsunami', 'highTide',
+      'refresh', 'tideGuard', 'undercurrent', 'jolt', 'zap', 'risingStatic',
+      'drench', 'rainmaker', 'cleansingRain', 'deluge', 'chainLightning', 'torrent',
+      'maelstrom', 'highTide', 'tsunami', 'thunderbolt',
     ],
     // Kite: Storm's marks and tailwinds, with the Beast howl, Water's ink and the Frost and Mind guards beside them. Spellchain is Highflyer's grant.
     kite: [
@@ -1215,7 +1211,7 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   skyshear: [['Stormeye', 'blaster', null, 'chainLightning'], ['Rimewing', 'hexer', 'Water', 'permafrost'], ['Farsight', 'striker', 'Spirit', 'psyshock']],
   crag: [['Stonebreaker', 'blaster', null, 'rockfall'], ['Snowcap', 'striker', 'Water', 'glaciate'], ['Rootwarden', 'burner', null, 'corrode']],
   sentinel: [['Talonguard', 'bulwark', null, 'livingWall'], ['Cathedral', 'mender', 'Light', 'benediction'], ['Gloomwatch', 'striker', 'Shadow', 'cutthroat']],
-  slate: [['Quakebringer', 'blaster', null, 'rockfall'], ['Magma', 'burner', 'Fire', 'scorch'], ['Runestone', 'striker', 'Arcane', 'arcaneBlast']],
+  slate: [['Quakebringer', 'blaster', 'Nature', 'rockfall'], ['Magma', 'burner', null, 'scorch'], ['Runestone', 'striker', 'Arcane', 'arcaneBlast']],
   wildOracle: [['Druid', 'blaster', null, 'rockfall'], ['Lightsage', 'hexer', 'Light', 'blindingFlash'], ['Apothecary', 'mender', null, 'fullBloom']],
   mordax: [['Bloomfang', 'burner', null, 'corrode'], ['Ironbark', 'bulwark', 'Steel', 'livingWall'], ['Wildfire', 'striker', 'Fire', 'firebrand']],
   hollowbark: [['Thornheart', 'mender', null, 'fullBloom'], ['Rootstone', 'bulwark', null, 'bastion'], ['Rimewood', 'hexer', 'Water', 'blindingSnow']],
@@ -1259,7 +1255,7 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   ronin: [['Kensei', 'striker', null, 'shieldBash'], ['Winter Edge', 'trickster', 'Water', 'quickFreeze'], ['Shinobi', 'burner', 'Shadow', 'umbralBeam']],
   kong: [['Silverback', 'striker', null, 'scaleRake'], ['Stonefist', 'berserker', 'Nature', 'rubbleRush'], ['Hanuman', 'burner', 'Light', 'holySlice']],
   morel: [['Toadstool', 'mender', null, 'wildBloom'], ['Deathcap', 'burner', 'Shadow', 'umbralBeam'], ['Fairy Ring', 'striker', 'Arcane', 'arcaneBlast']],
-  scree: [['Tor', 'bulwark', null, 'rampart'], ['Ironscale', 'hexer', 'Steel', 'rendArmor'], ['Pangolin', 'striker', null, 'verdantLash']],
+  scree: [['Tor', 'bulwark', 'Nature', 'rampart'], ['Ironscale', 'hexer', 'Steel', 'rendArmor'], ['Pangolin', 'striker', null, 'maul']],
   aurum: [['Sunlord', 'hexer', null, 'blindingFlash'], ['Pride', 'berserker', 'Basic', 'rampage'], ['Sunfire', 'striker', 'Fire', 'firebrand']],
   jinx: [['Black Cat', 'trickster', null, 'shadowstrike'], ['Nekomata', 'burner', 'Spirit', 'spookySlice'], ['Lucky Cat', 'striker', 'Steel', 'cogSlam']],
   kitsu: [['Ninetails', 'striker', null, 'inferno'], ['Emberfox', 'burner', null, 'scorch'], ['Trickster', 'hexer', 'Spirit', 'psyshock']],
@@ -1271,7 +1267,7 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   hush: [['Tundra Hunter', 'striker', null, 'icicleThrust'], ['Night Owl', 'burner', 'Shadow', 'umbralBeam'], ['Athene', 'hexer', 'Spirit', 'psyshock']],
   lotus: [['Thousand Petals', 'hexer', null, 'thornWhip'], ['Enlightened', 'blaster', 'Spirit', 'psionicWave'], ['Moonpond', 'striker', 'Water', 'crest']],
   sprig: [['Blossom', 'mender', null, 'wildBloom'], ['Thornback', 'blaster', null, 'rockfall'], ['Sunleaf', 'hexer', 'Light', 'blindingFlash']],
-  nimbus: [['Anvilhead', 'trickster', null, 'rideTheLightning'], ['Raincloud', 'striker', 'Water', 'crest'], ['Sunshower', 'mender', 'Light', 'benediction']],
+  nimbus: [['Anvilhead', 'trickster', 'Arcane', 'rideTheLightning'], ['Raincloud', 'striker', null, 'crest'], ['Sunshower', 'mender', 'Light', 'benediction']],
   kite: [['Highflyer', 'blaster', null, 'chainLightning'], ['Seedwind', 'hexer', 'Nature', 'corrode'], ['Lantern Kite', 'burner', 'Spirit', 'spookySlice']],
   raiju: [['Kaminari', 'striker', null, 'electricBurst'], ['Kamaitachi', 'blaster', 'Basic', 'thrash'], ['Heat Lightning', 'trickster', 'Fire', 'blazingRetreat']],
   dune: [['Worldworm', 'berserker', null, 'rubbleRush'], ['Shimmer', 'striker', 'Spirit', 'psyshock'], ['Sandstorm', 'blaster', 'Arcane', 'chainLightning']],

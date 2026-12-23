@@ -291,12 +291,10 @@ export const heroes: Record<string, HeroDefinition> = {
   slate: {
     id: 'slate',
     name: 'Petra',
-    types: ['Nature'],
-    // Stone's magical column (Tremor, Rockfall, Landslide) is all spread and had no caster to
-    // swing it. An 80/80 mixed line: the quake softens both, the staff finishes one. Bulk is what
-    // it costs — the first Stone hero under 240 HP.
+    types: ['Fire'],
+    // An 80/80 mixed line that can swing either half of Fire. Bulk is what it costs.
     baseStats: { hp: 190, attack: 80, defense: 55, intelligence: 80, wisdom: 35, speed: 50, manaPool: 60, mpRegen: 10 },
-    moveIds: ['tremor', 'toughenUp'],
+    moveIds: ['ember', 'toughenUp'],
     unlock: 'starfall',
     growthGrades: { hp: 'C', attack: 'S', defense: 'C', intelligence: 'S', wisdom: 'D', speed: 'B', manaPool: 'S' },
     schedule: { offerLevels: [7, 9, 11, 18, 25], midLevel: 10, lateLevel: 20, signatureLevel: 19 },
@@ -905,13 +903,13 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['sporefall'],
     masteredPassiveIds: ['sporefallPlus'],
   },
-  // The granite pangolin: Stone's curl-and-charge tank, harder with every hit and swinging that hardness back.
+  // The pangolin: Basic's curl-and-charge tank, harder with every hit and swinging that hardness back.
   scree: {
     id: 'scree',
     name: 'Scree',
-    types: ['Nature'],
+    types: ['Basic'],
     baseStats: { hp: 220, attack: 40, defense: 100, intelligence: 15, wisdom: 55, speed: 45, manaPool: 75, mpRegen: 10 },
-    moveIds: ['bodyBlow', 'provoke'],
+    moveIds: ['scaleRake', 'provoke'],
     unlock: 'starfall',
     growthGrades: { hp: 'S', attack: 'D', defense: 'S', intelligence: 'F', wisdom: 'A', speed: 'B', manaPool: 'A' },
     schedule: { offerLevels: [8, 10, 11, 19, 25], midLevel: 11, lateLevel: 21, signatureLevel: 20 },
@@ -1072,13 +1070,13 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['lastBloom'],
     masteredPassiveIds: ['lastBloomPlus'],
   },
-  // The thunderhead giant: Storm's bulky caster, and every blow it soaks charges the storm it hurls back.
+  // The raincloud giant: Water's bulky caster, and the first blow it takes brings the rain down.
   nimbus: {
     id: 'nimbus',
     name: 'Nimbus',
-    types: ['Arcane'],
+    types: ['Water'],
     baseStats: { hp: 240, attack: 15, defense: 55, intelligence: 85, wisdom: 65, speed: 30, manaPool: 60, mpRegen: 10 },
-    moveIds: ['jolt', 'refresh'],
+    moveIds: ['splash', 'rainfall'],
     unlock: 'starfall',
     growthGrades: { hp: 'S', attack: 'F', defense: 'A', intelligence: 'A', wisdom: 'A', speed: 'D', manaPool: 'A' },
     schedule: { offerLevels: [7, 10, 15, 19, 24], midLevel: 10, lateLevel: 21, signatureLevel: 18 },

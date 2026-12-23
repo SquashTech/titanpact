@@ -120,6 +120,29 @@ verbs is the next design pass.
 **Open:**
 - Whether the player can ever use Ink. It waits on the frame (§13).
 
+### 4a. The type pass (2026-12-23, per user direction)
+
+All 92 heroes were read against the wheel: sprite, innate, signature and board. Everything has to make
+sense at a glance, and every element keeps one rescue spot a hero.
+
+**Three heroes changed element** (BUILT):
+
+| Hero | Move | Forms | What changed with it |
+|---|---|---|---|
+| Nimbus | Arcane → Water | Anvilhead Water/Arcane, Sunshower Water/Light | Opens on Splash and Rainfall. **First Drops** (was Anvil Cloud): the first hit it takes each fight sets Downpour; mastered, both foes are Frozen too. Cloudburst Freezes instead of writing a Rune. |
+| Petra | Nature → Fire | Magma Fire, Runestone Fire/Arcane | Opens on Ember and Toughen Up. **Tempered** (was Fault Line): her Fire hits pay Shield 10, mastered 30. Upheaval is Fire. |
+| Scree | Nature → Basic | Tor Basic/Nature, Ironscale Basic/Steel | Opens on Scale Rake, Body Blow's Basic twin. Rollout is Basic. |
+
+- **The rescue spots moved with them** (§16b): one Storm Coast spot from Arcane to Water, the Ember Savanna's two
+  Nature spots to Fire and Basic. The Savanna frees no Nature hero now.
+- **Not measured.** Cloudburst's Freeze on both foes and Petra's board are first passes.
+
+**Four heroes are being redrawn in place**, their elements kept: Raiju as a magician's hare and Drift as a
+dream-eating tapir (new names and forms), Squall with a rune bow, Skyshear as a peacock. Drafts:
+`art/concepts/hero-redraws/`.
+
+**Still to do:** the kits that lag their element: Lucius, Sentinel, Kitsu, Ferra, Vex and Koan.
+
 ## 5. The roster
 
 **Decided (2026-12-16):** **cut the roster to about 10 each of Fire, Water, Nature, Arcane, Spirit
@@ -1591,8 +1614,8 @@ Spots by dungeon, over its three ranks (first pass):
 |---|---|
 | Forbidden Forest | Nature 7, Light 2 |
 | Molten Foundry | Fire 5, Steel 4 |
-| Storm Coast | Water 5, Arcane 4 |
-| Ember Savanna | Fire 4, Basic 3, Water 3, Nature 2 |
+| Storm Coast | Water 6, Arcane 3 |
+| Ember Savanna | Fire 5, Basic 4, Water 3 |
 | Necropolis | Spirit 6, Water 3 |
 | Clockwork Vault | Steel 5, Shadow 4 |
 | Holy Sanctum | Spirit 5, Light 4 |

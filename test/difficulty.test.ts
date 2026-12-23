@@ -182,12 +182,12 @@ test('difficulty: a spawn levels off its line\'s grades, and has no progression 
 
 test('difficulty: a loadout hands every enemy its item and passives', () => {
   const loadout = { gear: { early: 1, mid: 1, late: 1 }, passiveIds: ['bloodthirst'] } as const;
-  const { run } = generateEncounter('elite', 5, heroes, { scaling: encounterScaling('elite', 3), loadout });
+  const { run } = generateEncounter('elite', 1, heroes, { scaling: encounterScaling('elite', 3), loadout });
   for (const entry of run.roster) {
     assert.strictEqual(entry.equipment.length, 1, `${entry.heroId} should hold one item`);
     assert.deepStrictEqual([...entry.bonusPassiveGrants], ['bloodthirst']);
   }
-  const { run: bare } = generateEncounter('elite', 5, heroes, { scaling: encounterScaling('elite', 3) });
+  const { run: bare } = generateEncounter('elite', 1, heroes, { scaling: encounterScaling('elite', 3) });
   for (const entry of bare.roster) {
     assert.strictEqual(entry.equipment.length, 0);
     assert.deepStrictEqual([...entry.bonusPassiveGrants], []);

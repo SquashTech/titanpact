@@ -262,7 +262,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'slate',
           pathId: 'slate-quakebringer',
-          moveIds: ['upheaval', 'landslide', 'rockfall', 'retribution'],
+          moveIds: ['upheaval', 'landslide', 'rockfall', 'boulderSlam'],
           itemIds: ['staff.mythic', 'crest.mythic', 'orb.mythic'],
         },
         {

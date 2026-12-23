@@ -34,7 +34,7 @@ export const stonePathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Ambush', magnitude: 20 },
     },
   },
-  // Petra's Runestone: Fault Line's Shields are what the runes drink.
+  // Petra's Runestone: Tempered's Shields are what the runes drink.
   runicWard: {
     id: 'runicWard',
     name: 'Runic Ward',

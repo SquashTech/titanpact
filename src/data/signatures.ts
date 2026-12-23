@@ -249,11 +249,11 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'bothAllies',
   },
-  // Petra: throws the ground up under both of them, and what comes down is in reach of the staff.
+  // Petra: throws the ground up under both of them, and what comes down is still glowing.
   upheaval: {
     id: 'upheaval',
     name: 'Upheaval',
-    type: 'Nature',
+    type: 'Fire',
     category: 'magical',
     kind: 'damage',
     basePower: 65,
@@ -883,7 +883,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   rollout: {
     id: 'rollout',
     name: 'Rollout',
-    type: 'Nature',
+    type: 'Basic',
     category: 'physical',
     kind: 'damage',
     basePower: 80,
@@ -1045,16 +1045,16 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'bothEnemies',
   },
-  // Nimbus: the lightning falls on their side and the rain on its own.
+  // Nimbus: the cold rain falls on their side and the soft rain on its own.
   cloudburst: {
     id: 'cloudburst',
     name: 'Cloudburst',
-    type: 'Arcane',
+    type: 'Water',
     category: 'magical',
     kind: 'damage',
     basePower: 55,
     statusApplication: [
-      { statusId: 'Rune', target: 'moveTarget' },
+      { statusId: 'Freeze', target: 'moveTarget' },
       { statusId: 'Renew', target: 'bothAllies' },
     ],
     manaCost: 65,
