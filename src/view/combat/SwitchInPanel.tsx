@@ -220,14 +220,12 @@ export function SwitchInPanel({ outgoingHero, outgoing, options, enemies, typeCh
                 style={{ '--deal-i': i } as CSSProperties}
                 aria-disabled={option.claimedByOther}
                 aria-pressed={option.combatantId === staged.combatantId}
-                corner={
-                  verdicts.some(Boolean) ? (
-                    <span className="switch-card-arrows">
-                      {verdicts.map((verdict, k) => (
-                        <MatchupArrow key={k} verdict={verdict} />
-                      ))}
-                    </span>
-                  ) : undefined
+                plate={
+                  <span className="squad-slot-matchups">
+                    {verdicts.map((verdict, k) => (
+                      <MatchupArrow key={k} verdict={verdict} />
+                    ))}
+                  </span>
                 }
                 overlay={option.claimedByOther ? <span className="switch-pick-stamp">Taken</span> : undefined}
                 onClick={() => {

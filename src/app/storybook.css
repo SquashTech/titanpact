@@ -1047,21 +1047,6 @@ button * { text-shadow: none !important; }
 .lead-card.is-picked > * { opacity: 0.35; filter: saturate(0.4); }
 .lead-card.is-guide-dim > * { opacity: 0.3; }
 .lead-card.is-guided .hero-card-face { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }
-.lead-formation .squad-slot-matchups { display: flex; gap: 3px; margin: 0; }
-.lead-formation .enemy-scout-verdict-small {
-  width: 19px;
-  height: 19px;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  background: #f3ead4;
-  color: #fff;
-}
-.lead-formation .enemy-scout-verdict-small > svg { width: 12px; height: 12px; filter: drop-shadow(0 1px 0 var(--ink)); }
-.lead-formation .enemy-scout-verdict-small.is-up { background: #2fae5a; }
-.lead-formation .enemy-scout-verdict-small.is-down { background: #d9534f; }
 
 /* Battle!: a candy-red press, the one way out of the lead pick. */
 .bottom-action-battle {

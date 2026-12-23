@@ -73,7 +73,7 @@ function Stander({
       deal={index}
       className={`lead-card${picked ? ' is-picked' : ''}${guide === 'lit' ? ' is-guided' : guide === 'dim' ? ' is-guide-dim' : ''}`}
       style={{ '--deal-i': index } as CSSProperties}
-      corner={down ? undefined : <MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
+      plate={down ? undefined : <MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
       role="button"
       tabIndex={0}
       aria-pressed={down ? undefined : picked}
@@ -140,7 +140,7 @@ export function LeadPlacedCard({ entry, enemyTypes, onToggle }: { entry: LeadPic
       hp={maxHp > 0 ? Math.max(0, combatant.currentHp) / maxHp : 0}
       size="sm"
       className="lead-placed-card"
-      corner={<MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
+      plate={<MatchupRow heroTypes={types} enemyTypes={enemyTypes} />}
       role="button"
       tabIndex={0}
       aria-label={`${hero.name}, leading — tap to un-pick`}

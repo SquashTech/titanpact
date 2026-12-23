@@ -161,6 +161,25 @@
 .hero-card-hp.hp-low .hero-card-hp-fill { background: #ff5a5a; }
 .hero-card-plate .copy-bar { margin-top: 1px; }
 
+/* The matchup arrows, one an enemy in slot order, under the name so the figure stays clear. */
+.hero-card-plate .squad-slot-matchups { display: flex; gap: 4px; margin: 0; }
+.hero-card-plate .enemy-scout-verdict-small {
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--hc-ink);
+  background: #f3ead4;
+  color: #fff;
+}
+.hero-card-plate .enemy-scout-verdict-small > svg { width: 10px; height: 10px; }
+.hero-card-plate .enemy-scout-verdict-small.is-up { background: #2fae5a; color: #fff; box-shadow: none; }
+.hero-card-plate .enemy-scout-verdict-small.is-down { background: #d9534f; color: #fff; box-shadow: none; }
+.hero-card-plate:has(.squad-slot-matchups) { padding-top: 4px; gap: 1px; }
+.hero-card-plate:has(.squad-slot-matchups) .hero-card-name { line-height: 1.1; }
+
 /* A line under the card: what the tap does. */
 .hero-card-cta {
   display: block;
@@ -257,9 +276,8 @@
   .draft-card { animation: none; }
 }
 
-/* The switch panel's bench: a hand of small cards, the matchup arrows on each corner. */
+/* The switch panel's bench: a hand of small cards, the matchup arrows under each name. */
 .switch-bench > .switch-card { flex: 1 1 0; max-width: 92px; animation: hero-card-deal 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; animation-delay: calc(0.08s + var(--deal-i, 0) * 0.05s); }
-.switch-card-arrows { display: flex; gap: 1px; padding: 1px 2px; border: 2px solid var(--hc-ink); border-radius: 999px; background: #fff; }
 .switch-card .switch-pick-stamp { z-index: 2; top: 30%; left: 50%; right: auto; translate: -50% 0; rotate: -12deg; font-size: 10px; }
 .roster-deck-hero { flex: 0 0 96px; width: 96px; --hc-sprite: 64px; }
 .deck-reserve-hero { flex: none; width: 68px; }
