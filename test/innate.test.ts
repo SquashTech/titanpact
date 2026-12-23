@@ -265,10 +265,10 @@ test('lethal bite: a damage modifier gated on the target — doubles against Ble
   assert.deepStrictEqual(collectPassiveDamageModifiers(attacker, move, passives), [], 'a forecast with no target reports it unfired');
 });
 
-test('hunger and ghostlight: out of the box — Lucius drains a fifth of a Mind hit, and a Revenant Spirit hit lands 25% harder on a Haunted foe, banking nothing', () => {
+test('hunger and ghostlight: out of the box — Lucius drains a fifth of a Shadow hit, and a Revenant Spirit hit lands 25% harder on a Haunted foe, banking nothing', () => {
   const l = withPassive(twoVTwo(18, 'lucius', 'valor', 'ironWarden', 'crag'), 'a1', 'hunger');
   const wounded = withField(l, 'a1', { currentHp: 50 });
-  const r = resolveRound(wounded, [{ kind: 'move', combatantId: 'a1', moveId: 'psiBolt', declaredTarget: 'b1' }, ...restAll(wounded).filter((a) => a.combatantId !== 'a1')], config);
+  const r = resolveRound(wounded, [{ kind: 'move', combatantId: 'a1', moveId: 'umbraBolt', declaredTarget: 'b1' }, ...restAll(wounded).filter((a) => a.combatantId !== 'a1')], config);
   const dealt = r.events.find((e) => e.type === 'DamageDealt' && e.sourceCombatantId === 'a1');
   // A passive's heal lands as an HpChanged (as Sanguine's does), never a Healed — so it feeds no Healed hook.
   const healed = r.events.find((e) => e.type === 'HpChanged' && e.combatantId === 'a1' && e.newHp > e.previousHp);

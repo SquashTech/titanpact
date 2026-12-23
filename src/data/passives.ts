@@ -1262,7 +1262,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
   // Sentinel: the wall goes up every time it calls the blows onto itself.
   stoneWall: {
     id: 'stoneWall',
-    name: 'Stone Wall',
+    name: 'Iron Wall',
     description: 'When this hero becomes Provoking, its partner gains Shield 20.',
     reactive: {
       hook: 'StatusApplied',
@@ -1359,7 +1359,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
     // The vampire's verb, a drain — and Sanguine (its Evolution) feeds off the Bleeds it goes on to open.
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Spirit' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Shadow' } },
       effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount', multiplier: 0.2 } },
     },
   },
@@ -1841,7 +1841,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
     description: "A foe that isn't Burning, it is set Burning.",
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Spirit' } },
+      condition: { relativeTo: 'self', subjectRole: 'source' },
       effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Burn', onlyIfAbsent: true },
     },
   },
@@ -2277,7 +2277,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   },
   fortress: {
     id: 'fortress',
-    name: 'Stone Wall+',
+    name: 'Iron Wall+',
     description: 'When this hero becomes Provoking, its partner gains Shield 60.',
     reactive: {
       hook: 'StatusApplied',
@@ -2416,7 +2416,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
     description: 'Heals for 50% of the damage dealt.',
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Spirit' } },
+      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Shadow' } },
       effect: { kind: 'heal', target: 'self', amount: { kind: 'matchTriggerAmount', multiplier: 0.5 } },
     },
   },
@@ -2765,7 +2765,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
     description: "Every active enemy that isn't Burning is set Burning.",
     reactive: {
       hook: 'DamageDealt',
-      condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { moveType: 'Spirit' } },
+      condition: { relativeTo: 'self', subjectRole: 'source' },
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Burn', onlyIfAbsent: true },
     },
   },

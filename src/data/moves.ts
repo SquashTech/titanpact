@@ -34,6 +34,18 @@ export const RANDOM_STAT_POOL: readonly StatKey[] = ['attack', 'defense', 'intel
 
 export const moves: Record<string, MoveDefinition> = {
   // --- Fire ---
+  flameDart: {
+    id: 'flameDart',
+    name: 'Flame Dart',
+    tier: 'early',
+    type: 'Fire',
+    category: 'magical',
+    kind: 'damage',
+    basePower: 45,
+    manaCost: 25,
+    priority: 0,
+    target: 'singleEnemy',
+  },
   ember: {
     id: 'ember',
     name: 'Ember',
@@ -3199,6 +3211,18 @@ export const moves: Record<string, MoveDefinition> = {
   },
 
   // --- Iron ---
+  magneticPull: {
+    id: 'magneticPull',
+    name: 'Magnetic Pull',
+    tier: 'early',
+    type: 'Steel',
+    category: 'magical',
+    kind: 'damage',
+    basePower: 45,
+    manaCost: 25,
+    priority: 0,
+    target: 'singleEnemy',
+  },
 
   ironFist: {
     id: 'ironFist',

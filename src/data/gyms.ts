@@ -114,10 +114,10 @@ export const gyms: readonly Gym[] = [
         art: 'greta-rewritten',
         team: [
           { heroId: 'valor', moveIds: ['oathstrike', 'onslaught', 'momentumSwing', 'shieldBash'], form: 0, item: 'ironGauntlet' },
-          { heroId: 'sentinel', moveIds: ['coldSteel', 'bodyBlow', 'provoke', 'rampart'], form: 0, item: 'juggernautPlate' },
+          { heroId: 'sentinel', moveIds: ['shieldBash', 'metallicBlade', 'provoke', 'rampart'], form: 0, item: 'juggernautPlate' },
           { heroId: 'ironWarden', moveIds: ['wallStrike', 'livingWall', 'metallicBlade', 'bastion'], form: 0, item: 'kiteShield' },
           { heroId: 'gallant', moveIds: ['fullTilt', 'onslaught', 'momentumSwing', 'parry'], form: 1, item: 'rendingAxe' },
-          { heroId: 'ferra', moveIds: ['ferrousCrush', 'overheat', 'thunderbolt', 'arcPulse'], form: 1, item: 'teslaCoil' },
+          { heroId: 'ferra', moveIds: ['ferrousCrush', 'overheat', 'conjuredSword', 'thunderbolt'], form: 1, item: 'teslaCoil' },
           { heroId: 'dozer', moveIds: ['coldPress', 'coldSteel', 'bodyCrush', 'shieldBash'], form: 0, item: 'railCannon' },
         ],
         lines: {
@@ -190,7 +190,7 @@ export const gyms: readonly Gym[] = [
           { heroId: 'taper', moveIds: ['longBurn', 'flareUp', 'ember', 'sparkFlash'] },
           { heroId: 'crimson', moveIds: ['ember', 'setAlight', 'psiBolt', 'infuse'] },
           { heroId: 'kiln', moveIds: ['singe', 'setAlight', 'provoke', 'heavyBlow'] },
-          { heroId: 'kitsu', moveIds: ['soulfire', 'ember', 'wisp', 'spite'] },
+          { heroId: 'kitsu', moveIds: ['flameDart', 'stokeTheFlames', 'sparkFlash', 'wisp'] },
         ],
         lines: {
           intro: "Everything burns here. You will too!",
@@ -205,7 +205,7 @@ export const gyms: readonly Gym[] = [
         art: 'brand-rewritten',
         team: [
           { heroId: 'crimson', moveIds: ['spreadingBlaze', 'flashover', 'scorch', 'solarFlare'], form: 0, item: 'focusRing' },
-          { heroId: 'kitsu', moveIds: ['tailfireVolley', 'soulRend', 'spite', 'scorch'], form: 0, item: 'ghostLantern' },
+          { heroId: 'kitsu', moveIds: ['tailfireVolley', 'immolate', 'soulRend', 'scorch'], form: 0, item: 'ghostLantern' },
           { heroId: 'tinder', moveIds: ['grandFinale', 'blind', 'blindingFlash', 'ionicZap'], form: 0, item: 'sunfireCrown' },
           { heroId: 'kiln', moveIds: ['firing', 'moltenLash', 'heavyBlow', 'boulderSlam'], form: 0, item: 'tinderWand' },
           { heroId: 'drake', moveIds: ['wyrmfire', 'skyfall', 'moltenLash', 'volcanicSurge'], form: 1, item: 'rendingAxe' },
@@ -279,10 +279,10 @@ export const gyms: readonly Gym[] = [
         id: 'gym:shadow',
         art: 'corvin',
         team: [
-          { heroId: 'vex', moveIds: ['gash', 'lacerate', 'bloodTrail', 'fadeStrike'] },
+          { heroId: 'vex', moveIds: ['gash', 'lieInWait', 'cutthroat', 'fadeStrike'] },
           { heroId: 'marrow', moveIds: ['umbralBeam', 'poltergeist', 'umbraBolt', 'wisp'] },
           { heroId: 'widow', moveIds: ['backstab', 'venomBite', 'cutthroat', 'rend'] },
-          { heroId: 'lucius', moveIds: ['psyshock', 'psiBolt', 'wisp', 'weaken'] },
+          { heroId: 'lucius', moveIds: ['umbraBolt', 'lieInWait', 'wisp', 'weaken'] },
           { heroId: 'pilfer', moveIds: ['moonlightRobbery', 'shadowSlice', 'cutthroat', 'fadeStrike'], item: 'nightKnife' },
         ],
         lines: {
@@ -301,7 +301,7 @@ export const gyms: readonly Gym[] = [
           { heroId: 'marrow', moveIds: ['deathdrink', 'poltergeist', 'umbralBeam', 'grimHarvest'], form: 0, item: 'umbralOrb' },
           { heroId: 'widow', moveIds: ['widowbite', 'duskBlade', 'venomBite', 'cutthroat'], form: 0, item: 'nightKnife' },
           { heroId: 'nightshade', moveIds: ['nightfall', 'duskBlade', 'shadowSlice', 'shadowForm'], form: 0, item: 'eclipseBlade' },
-          { heroId: 'lucius', moveIds: ['hollowing', 'enervate', 'psyshock', 'umbralBeam'], form: 1, item: 'hexDoll' },
+          { heroId: 'lucius', moveIds: ['hollowing', 'grimHarvest', 'psyshock', 'umbralBeam'], form: 1, item: 'hexDoll' },
           { heroId: 'pilfer', moveIds: ['moonlightRobbery', 'bloodFrenzy', 'duskBlade', 'onslaught'], form: 0, item: 'galeBoots' },
         ],
         lines: {

@@ -12,7 +12,7 @@ import { campaignProgression, rosterHeroes } from '../data/content';
 import { moves } from '../data/moves';
 import { OPENING_HERO_IDS } from './campaignRescue';
 import type { TypeId } from '../engine/content';
-import { legacyPourRefund, treeFor, withTree } from './moveBoard';
+import { learnMoves, legacyPourRefund, startingMoves, treeFor } from './moveBoard';
 import { withPaletteBuffs } from './campaignShop';
 import { rerolledGrowth } from './growth';
 
@@ -44,7 +44,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   // A file grown under an older level roll: every hero re-rolled from level 1 under this one.
   const regrow = value.growthRule !== GROWTH_RULE;
   const random = seeded((isInt(value.seed, 0) ? (value.seed as number) : 0) * 31 + 7);
-  const roster = (regrow ? read.map((e) => ({ ...e, growthStatGrants: rerolledGrowth(e, rosterHeroes[e.heroId], random) })) : read).map(withTree);
+  // A hero whose starting kit changed since the file was written knows the new one too.
+  const roster = (regrow ? read.map((e) => ({ ...e, growthStatGrants: rerolledGrowth(e, rosterHeroes[e.heroId], random) })) : read).map((e) => learnMoves(e, startingMoves(e.heroId)));
   const ids = new Set(roster.map((e) => e.rosterId));
   if (!isStringArray(value.party) || value.party.some((id) => !ids.has(id))) reject('the party names a hero the campaign does not hold');
   if (!isInt(value.expeditions, 0)) reject('expeditions is not a count');

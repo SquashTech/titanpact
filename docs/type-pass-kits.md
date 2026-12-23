@@ -1,10 +1,10 @@
 # The type pass: six kits
 
-**DRAFTED 2026-12-23, nothing built.** The second half of `docs/campaign.md` §4a: six heroes whose element is right
+**BUILT 2026-12-23, per user direction; not played yet.** The second half of `docs/campaign.md` §4a: six heroes whose element is right
 and whose moves are not. Stats, grades, elements, forms and rescue spots stay as they are. Every board below was
 assembled with the game's own rules (8 Early, 8 Mid with the signature, 4 Late) and fits.
 
-| Hero | Own-element moves | Opens on, now | Opens on, drafted |
+| Hero | Own-element moves | Opened on | Opens on |
 |---|---|---|---|
 | Lucius (Shadow) | 4 → 10 of 20 | Psi Bolt, Distort | Umbra Bolt, Weaken |
 | Sentinel (Steel) | 4 → 10 | Mud Ball, Provoke | Iron Fist, Provoke |
@@ -15,8 +15,8 @@ assembled with the game's own rules (8 Early, 8 Mid with the signature, 4 Late) 
 
 ## Innates
 
-- **Lucius, Hunger:** heals from **Shadow** hits, not Spirit ones. Today his own signature does not feed him.
-- **Kitsu, Foxfire:** sets a foe Burning on **any** hit, not only Spirit ones. Today her own signature lights nobody.
+- **Lucius, Hunger:** heals from **Shadow** hits, not Spirit ones. Before, his own signature did not feed him.
+- **Kitsu, Foxfire:** sets a foe Burning on **any** hit, not only Spirit ones. Before, her own signature lit nobody.
   Spreading Burn to the partner was ruled out: that is Taper's Catching Fire.
 - **Sentinel, Stone Wall:** renamed **Iron Wall**, same effect.
 - Ferra, Vex and Koan keep theirs.
@@ -43,6 +43,13 @@ Fire and Steel have no plain magical opener. Both copy Magic Bolt's figures: Ear
 - **Koan.** In: Phantom Strike, Second Wind, Lull, Spooky Slice, Soul Offering, Psychokinesis, Wailing Flight. Out:
   Opening Strike, Fortify, Retribution, Shadowstrike, Stoneheart, Juggernaut.
 
+## Old rules and old saves
+
+- **Conjured Sword is open to Steel casters.** It was barred from every Steel hero because none of them was a caster; Ferra is,
+  and hits with it at STAB: 120 power for 70 Mana, a Late move near level 55.
+- **A hero saved before the change** learns the new starting moves free on load and keeps every move it bought. Spheres on a
+  move that left its board go, unrefunded.
+
 ## Tensions
 
 - **Lucius gets stronger.** His healing goes from no-STAB hits to STAB ones, and the 80-power signature starts to feed him.
@@ -50,5 +57,5 @@ Fire and Steel have no plain magical opener. Both copy Magic Bolt's figures: Ear
 - **Kitsu's signature Burns both foes in one cast.** At 65 Mana it is priced like it, but Immolate triples on a Burning foe.
 - **Sentinel loses its Defense-swung hits** (Body Blow, Retribution) and keeps one, Shield Bash. Its Attack is 50, so it
   leans further into guarding.
-- **Three gyms use these heroes** (all but Koan) with moves that leave their boards, so their kits are rewritten with the build.
+- **Three gyms use these heroes** (all but Koan) with moves that left their boards, so those kits were rewritten with the build.
 - **Sentinel still looks like stone,** the old type that folded into Nature. A bronze or cast-iron recolour would settle it.

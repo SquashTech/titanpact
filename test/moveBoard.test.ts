@@ -174,6 +174,15 @@ test('move board: an old save gets its poured essence and held erasers back', ()
   assert.strictEqual(read.ok && 'essenceSteps' in read.state.roster[0], false);
 });
 
+test('move board: a saved hero from before its starting kit changed knows the new one, and keeps the old', () => {
+  const raw = JSON.parse(encodeCampaign(withFire(0)));
+  raw.roster[0].unlockedMoveIds = ['ember'];
+  const read = decodeCampaign(JSON.stringify(raw), index(), new Set(Object.keys(dungeons)));
+  assert.ok(read.ok, read.ok ? '' : read.reason);
+  const known = read.ok ? knownMoveIds(read.state.roster[0]) : [];
+  for (const id of ['ember', ...startingMoves('cinderKnight')]) assert.ok(known.includes(id), id);
+});
+
 test('move board: bought moves survive a save', () => {
   const state = withFire(1000);
   const target = boardFor('cinderKnight').find((m) => !knownMoveIds(state.roster[0]).includes(m.moveId) && m.tier === 'early')!;

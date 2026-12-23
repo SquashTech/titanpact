@@ -198,17 +198,10 @@ test('iron: the re-authored Fortify is a guard buff only, and Wisdom is grantabl
   );
 });
 
-test('iron: Conjured Sword is the one magical row, and no Iron hero holds it', () => {
-  // Every Iron hero is Int 40 or below; the row lives on casters only.
+test('iron: Conjured Sword is the one magical row, and only casters hold it', () => {
   const { progressionTable } = require('../src/data/progression') as typeof import('../src/data/progression');
   const magical = Object.values(moves).filter((m) => inLegacySlate('Iron', m.id) && !(signatureMoves[m.id] || itemMoves[m.id]) && m.category === 'magical');
   assert.deepStrictEqual(magical.map((m) => m.id), ['conjuredSword']);
-
-  for (const [heroId, hero] of Object.entries(heroes)) {
-    if (!hero.types.includes('Steel')) continue;
-    const reachable = [...hero.moveIds, ...(progressionTable.moveTiers[heroId] ?? [])];
-    assert.ok(!reachable.includes('conjuredSword'), `${heroId} is an Iron hero and can learn Conjured Sword`);
-  }
 
   // Hero pools only: a spawn's pool is its type's whole slate by construction (data/titanspawn.ts spawnSlate).
   const holders = Object.entries(progressionTable.moveTiers).filter(([id, pool]) => id in heroes && pool.includes('conjuredSword'));

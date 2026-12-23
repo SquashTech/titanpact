@@ -295,26 +295,9 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'gravelSpray', 'digIn',
     ],
     sentinel: [
-      'fortify',
-      'bodyBlow',
-      'retribution',
-      'boulderSlam',
-      'stoneheart',
-      'toughenUp',
-      'faultLine',
-      'openingStrike',
-      'holyStrike',
-      'rockToss',
-      'iceShard',
-      'rubbleRush',
-      'spireClaw',
-      'titanicCrush',
-      'rampart',
-      'deityBlade',
-      'gravelSpray',
-      'bodyguard',
-      'hallow',
-      'sunlance', 'quench', 'coldSteel',
+      'ironSkin', 'quench', 'fortify', 'openingStrike', 'toughenUp', 'holyStrike',
+      'shieldBash', 'metallicBlade', 'bodyguard', 'sunlance', 'shadowSlice', 'enfeeble', 'hallow',
+      'juggernaut', 'rampart', 'deityBlade', 'thousandCuts',
     ],
     // Both of Stone's columns, since the line swings both. Ember, Singe and Magic Bolt telegraph
     // the grafts; Titanic Crush is Quakebringer's grant, so it is not here.
@@ -551,28 +534,9 @@ const moveTiers: ProgressionTable['moveTiers'] = {
     // Shadow keepsake (off-type coverage, and the cheapest debuff in the game); the rest of the
     // Shadow line is what Voidcaller grafts back.
     lucius: [
-      'mentalFortress',
-      'lull',
-      'brainWard',
-      'weaken',
-      'psychicBlow',
-      'psyshock',
-      'stasis',
-      'cerebralShock',
-      'disorient',
-      'psionicWave',
-      'breakWill',
-      'mindShatter',
-      'magicBolt',
-      'wisp',
-      'enervate',
-      'psiPulse',
-      'arcaneBlast',
-      'brainFlay',
-      'wickedFear',
-      'hindsight',
-      'mindLeech',
-      'twinCast',
+      'lieInWait', 'lull', 'wisp', 'psiBolt', 'distort', 'magicBolt',
+      'smokeBomb', 'enfeeble', 'psyshock', 'cerebralShock', 'mindLeech', 'stasis',
+      'eclipse', 'grimHarvest', 'umbralWave', 'mindShatter',
     ],
     trance: [
       'enervate',
@@ -833,26 +797,11 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'mindLeech',
       'leech', 'gash', 'bloodFrenzy',
     ],
-    // Vex: Beast's Bleed column, with the Shadow it will turn into as the off-type — Fade Strike,
-    // Backstab and Cutthroat, none of them on Vampyr's line.
+    // Vex: Shadow's physical column, with the bat's bite and pounce and Sonar's Steel beside it.
     vex: [
-      'lieInWait',
-      'venomBite',
-      'pounce',
-      'prowl',
-      'fadeStrike',
-      'backstab',
-      'lacerate',
-      'bloodTrail',
-      'maul',
-      'toxicFangs',
-      'gore',
-      'cutthroat',
-      'packHunt',
-      'rendingLeap',
-      'eviscerate',
-      'apexPredator',
-      'packLeader', 'claw', 'bloodFrenzy',
+      'backstab', 'fadeStrike', 'hamstring', 'knifeFan', 'pounce', 'howl',
+      'cutthroat', 'bloodFrenzy', 'shadowSlice', 'maul', 'bloodTrail', 'shockCoil', 'juryRig',
+      'duskBlade', 'shadowForm', 'rendingLeap', 'swingingChain',
     ],
     // --- Starfall ---
     // Nod: Mind's magical column, with Water's clouding as the off-type. Mind Leech is Stinger's grant.
@@ -970,15 +919,11 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'duskBlade', 'thousandCuts', 'shadowForm', 'rendingLeap', 'eviscerate',
       'shadowsweep',
     ],
-    // Kitsu: Spirit's magical column, with Arcane's bolts as the off-type. Banish is Ninetails' grant.
+    // Kitsu: Fire's magical column, with Spirit's for Trickster. Inferno and Scorch are paths' grants.
     kitsu: [
-      'flashpoint',
-      'unbound',
-      'ember', 'soulfire', 'secondWind', 'spite', 'magicBolt', 'focus',
-      'soulRend', 'poltergeist', 'flicker', 'vengeance', 'soulOffering', 'arcPulse', 'arcaneBlast',
-      'unquiet',
-      'seance', 'lastRites', 'ascendant', 'twinCast', 'cataclysm',
-      'requiem',
+      'ember', 'sparkFlash', 'wisp', 'unbound', 'torment', 'secondWind',
+      'immolate', 'backdraft', 'heatHaze', 'soulRend', 'vengeance', 'poltergeist',
+      'firestorm', 'seance', 'lastRites', 'ascendant',
     ],
     // Tinder: Fire's magical Burn column, with Spirit's and Storm's quick casts as the off-types. Firestorm is Headliner's grant.
     tinder: [
@@ -1088,12 +1033,11 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'umbralBeam', 'wickedFear', 'disorient', 'mindLeech',
       'eclipse', 'umbralWave', 'grimHarvest', 'breakWill',
     ],
-    // Koan: Mind has no fists, so Iron's and Stone's counters and Shadow's first strike carry him. Psychokinesis is Third Eye's grant.
+    // Koan: Spirit's physical column, with a few of Steel's counters and Bodhi's Light.
     koan: [
-      'openingStrike',
-      'heavyBlow', 'enervate', 'ironSkin',
-      'parry', 'retribution', 'shadowstrike', 'momentumSwing', 'mentalFortress', 'rendArmor',
-      'stoneheart', 'onslaught', 'juggernaut', 'fortify',
+      'phantomStrike', 'enervate', 'secondWind', 'lull', 'ironSkin', 'heavyBlow',
+      'spookySlice', 'soulOffering', 'mentalFortress', 'parry', 'momentumSwing', 'sunlance', 'radiance', 'hallow',
+      'psychokinesis', 'wailingFlight', 'onslaught', 'exalt',
     ],
     // Thane: Arcane's physical column and its mana buffs, with Iron's blades beside them. Arcane Overflow is Spellsword's grant.
     thane: [
@@ -1125,12 +1069,11 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'seance', 'banish', 'ascendant', 'psionicWave', 'cataclysm', 'maelstrom',
       'requiem',
     ],
-    // Ferra: Iron's one magical row is Conjured Sword, kept off every pool (test/ironMoves), so Storm's current and Arcane's bolts carry her. Conjured Sword is Magnetar's grant.
+    // Ferra: Steel's magical column, with Arcane's current for Polarity. Overheat is Railgun's grant.
     ferra: [
-      'magicBolt',
-      'charge', 'zap', 'focus', 'fortify', 'barrier', 'manaTap',
-      'electricBurst', 'stunningBolt', 'arcaneBlast', 'arcPulse', 'livingWall', 'study', 'reinforce',
-      'thunderbolt', 'cataclysm', 'twinCast', 'singularity',
+      'jumperCable', 'quench', 'fortify', 'magicBolt', 'focus', 'barrier',
+      'shortCircuit', 'malfunction', 'livingWall', 'electricBurst', 'stunningBolt', 'arcPulse',
+      'meltdown', 'conjuredSword', 'thunderbolt', 'singularity',
     ],
     // Abacus: Mech's magical column with Mind's reading of the far side; Distort sets the Stasis Field Hindsight reads. Perfect Creation is Difference Engine's grant.
     abacus: [

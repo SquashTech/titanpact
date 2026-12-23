@@ -788,5 +788,5 @@ test('beast: Pack Hunter fires when an enemy drops below half its HP — not on 
   assert.strictEqual(crossing.combatants.a1.statStages?.intelligence, 1);
   assert.strictEqual(struck(max).combatants.a1.statStages?.attack, undefined, 'still above half');
   assert.strictEqual(struck(Math.floor(max * 0.4)).combatants.a1.statStages?.attack, undefined, 'already below');
-  assert.deepStrictEqual(heroes.vex.moveIds, ['gash', 'howl'], "Vex opens with a certain Bleed, so Sanguine fires from the first fight");
+  assert.deepStrictEqual(heroes.vex.moveIds, ['gash', 'lieInWait'], "Vex opens with a certain Bleed, so Sanguine fires from the first fight");
 });

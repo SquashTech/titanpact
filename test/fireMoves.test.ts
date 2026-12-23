@@ -59,12 +59,12 @@ function burn(state: CombatState, combatantId: string, magnitude: number): Comba
 
 // --- The pool itself ---
 
-test('fire: the authored pool is exactly the sixteen designed moves plus the three 2026-09-15 additions, Flashpoint (docs/charges.md) Kettle\'s Steep and Cinder\'s Sear, all Fire-typed', () => {
+test('fire: the authored pool is exactly the designed slate, all Fire-typed', () => {
   const fire = Object.values(moves).filter((m) => m.type === 'Fire' && !(signatureMoves[m.id] || itemMoves[m.id]));
   assert.deepStrictEqual(
     fire.map((m) => m.id).sort(),
     [
-      'backdraft', 'blazingRetreat', 'ember', 'firebrand', 'firestorm', 'flareUp', 'flashpoint', 'heatHaze', 'immolate', 'inferno', 'kindle', 'moltenLash',
+      'backdraft', 'blazingRetreat', 'ember', 'firebrand', 'firestorm', 'flameDart', 'flareUp', 'flashpoint', 'heatHaze', 'immolate', 'inferno', 'kindle', 'moltenLash',
       'scorch', 'sear', 'setAlight', 'singe', 'sparkFlash', 'spreadingBlaze', 'steep', 'stokeTheFlames',
       'volcanicSurge',
     ]

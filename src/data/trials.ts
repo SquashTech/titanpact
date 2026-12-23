@@ -250,7 +250,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'sentinel',
           pathId: 'sentinel-talonguard',
-          moveIds: ['roostGuard', 'provoke', 'livingWall', 'iceShard'],
+          moveIds: ['roostGuard', 'provoke', 'livingWall', 'rampart'],
           itemIds: ['shield.mythic', 'crest.mythic', 'plate.mythic'],
         },
         {
@@ -506,7 +506,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'lucius',
           pathId: 'lucius-sanguine',
-          moveIds: ['hollowing', 'brainFlay', 'wisp', 'mindLeech'],
+          moveIds: ['hollowing', 'mindShatter', 'wisp', 'mindLeech'],
           itemIds: ['staff.mythic', 'orb.mythic', 'tome.mythic'],
         },
         {
@@ -564,7 +564,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'kitsu',
           pathId: 'kitsu-ninetails',
-          moveIds: ['tailfireVolley', 'seance', 'arcaneBlast', 'wisp'],
+          moveIds: ['tailfireVolley', 'seance', 'poltergeist', 'wisp'],
           itemIds: ['staff.mythic', 'wand.mythic', 'orb.mythic'],
         },
         {
@@ -597,7 +597,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'ferra',
           pathId: 'ferra-magnetar',
-          moveIds: ['ferrousCrush', 'arcaneBlast', 'rendArmor', 'stunningBolt'],
+          moveIds: ['ferrousCrush', 'arcPulse', 'rendArmor', 'stunningBolt'],
           itemIds: ['staff.mythic', 'orb.mythic', 'wand.mythic'],
         },
         {
@@ -711,7 +711,7 @@ export const trials: Record<string, TrialDefinition> = {
         {
           heroId: 'vex',
           pathId: 'vex-nightfeeder',
-          moveIds: ['exsanguinate', 'bloodTrail', 'maul', 'eviscerate'],
+          moveIds: ['exsanguinate', 'bloodTrail', 'maul', 'rendingLeap'],
           itemIds: ['dagger.mythic', 'sword.mythic', 'leathers.mythic'],
         },
         {

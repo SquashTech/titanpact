@@ -1096,6 +1096,10 @@ test('passives: Foxfire lights a Burn on a foe not Burning, and never refuels on
   const state = withPassive(deepFixture(806, ['kitsu', 'aegis'], ['crag', 'sentinel']), 'a1', 'foxfire');
   const lit = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'soulRend', declaredTarget: 'b1' } as Action], config).state;
   assert.strictEqual(lit.combatants.b1.statuses.Burn?.duration, 2, 'lit by the hit, ticked once at the round end');
+  const byFire = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'flameDart', declaredTarget: 'b1' } as Action], config).state;
+  assert.ok(byFire.combatants.b1.statuses.Burn, 'a Fire hit lights it too');
+  const both = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'tailfireVolley' } as Action], config).state;
+  assert.ok(both.combatants.b1.statuses.Burn && both.combatants.b2.statuses.Burn, 'the signature lights both foes');
   const fading = resolveRound(lit, [{ kind: 'move', combatantId: 'a1', moveId: 'soulRend', declaredTarget: 'b1' } as Action], config).state;
   assert.strictEqual(fading.combatants.b1.statuses.Burn?.duration, 1, 'a second hit leaves the fire to fade');
 });
