@@ -9,6 +9,8 @@ export interface GymHero {
   /** Which of its two forms it wears (data/forms.ts), by index. */
   form?: 0 | 1;
   item?: string;
+  /** Fielded only from this place on the road, first is 0: how a gym that can stand at any of the first three grows. */
+  fromPlace?: number;
 }
 
 export interface GymBout {
@@ -38,6 +40,141 @@ export const GYM_LEVELS: readonly number[] = [8, 12, 15, 19, 23, 29, 38, 46];
 export const REMATCH_LEVELS: readonly number[] = [68, 72, 76, 80, 84, 88, 92, 96];
 
 export const gyms: readonly Gym[] = [
+  {
+    id: 'light',
+    reader: 'Dawn',
+    element: 'Light',
+    dungeonId: 'forbiddenForest',
+    fieldEffectId: 'sanctuary',
+    signatureHeroId: 'sunup',
+    bouts: [
+      {
+        id: 'gym:light',
+        art: 'dawn',
+        team: [
+          { heroId: 'empyrean', moveIds: ['hallow', 'glimmer', 'blind', 'bless'] },
+          { heroId: 'aegis', moveIds: ['holyStrike', 'blind', 'bless', 'purify'], fromPlace: 1 },
+          { heroId: 'sunup', moveIds: ['cockcrow', 'glimmer', 'mend', 'vigil'] },
+        ],
+        lines: {
+          intro: "Nobody falls while I'm watching.",
+          again: "You're back! Did you rest? You look like you didn't rest.",
+          won: "You did it! Oh, well done. Mind the step on your way out, and do write.",
+          field: "There. Everybody up!",
+          last: "Up you get! Rise and shine!",
+        },
+      },
+      {
+        id: 'gym:light:rematch',
+        art: 'dawn-rewritten',
+        team: [
+          { heroId: 'carillon', moveIds: ['sunlance', 'greatToll', 'shieldBash', 'smite'], form: 1, item: 'dawnBlade' },
+          { heroId: 'hart', moveIds: ['consecrate', 'radiantBeam', 'forceOfNature', 'psychicBlow'], form: 0, item: 'heartLocket' },
+          { heroId: 'empyrean', moveIds: ['sundive', 'judgment', 'smite', 'stunningBolt'], form: 0, item: 'sunfireCrown' },
+          { heroId: 'aegis', moveIds: ['bulwarkStrike', 'bodyguard', 'sunlance', 'holySlice'], form: 0, item: 'kiteShield' },
+          { heroId: 'aurum', moveIds: ['solarPounce', 'sunlance', 'holySlice', 'moltenLash'], form: 1, item: 'rendingAxe' },
+          { heroId: 'sunup', moveIds: ['cockcrow', 'divineGrace', 'solarFlare', 'smite'], form: 0, item: 'haloStaff' },
+        ],
+        lines: {
+          intro: "Nobody has fallen here in such a long time. Nobody has slept, either.",
+          again: "Stay where it's bright. Please. I can't see you when you go.",
+          won: "Is it evening? I'd forgotten there was one. Take Sunup. Somebody should wake up somewhere else.",
+          field: "Brighter. There. Now nothing can happen to anyone.",
+          last: "No. No, you're not allowed to fall.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'steel',
+    reader: 'Greta',
+    element: 'Steel',
+    dungeonId: 'moltenFoundry',
+    fieldEffectId: 'coldIron',
+    signatureHeroId: 'dozer',
+    bouts: [
+      {
+        id: 'gym:steel',
+        art: 'greta',
+        team: [
+          { heroId: 'ironWarden', moveIds: ['ironFist', 'fortify', 'openingStrike', 'repairKit'] },
+          { heroId: 'valor', moveIds: ['heavyBlow', 'sharpen', 'openingStrike', 'provoke'], fromPlace: 1 },
+          { heroId: 'dozer', moveIds: ['coldPress', 'heavyBlow', 'quench', 'rockToss'] },
+        ],
+        lines: {
+          intro: "Flex all you want. It won't change a thing.",
+          again: "Same as last time, then. Good. I like things the same.",
+          won: "Hm. Solid work. No complaints.",
+          field: "That sets it. What you are is what you get.",
+          last: "One left. One's plenty.",
+        },
+      },
+      {
+        id: 'gym:steel:rematch',
+        art: 'greta-rewritten',
+        team: [
+          { heroId: 'valor', moveIds: ['oathstrike', 'onslaught', 'momentumSwing', 'shieldBash'], form: 0, item: 'ironGauntlet' },
+          { heroId: 'sentinel', moveIds: ['coldSteel', 'bodyBlow', 'provoke', 'rampart'], form: 0, item: 'juggernautPlate' },
+          { heroId: 'ironWarden', moveIds: ['wallStrike', 'livingWall', 'metallicBlade', 'bastion'], form: 0, item: 'kiteShield' },
+          { heroId: 'gallant', moveIds: ['fullTilt', 'onslaught', 'momentumSwing', 'parry'], form: 1, item: 'rendingAxe' },
+          { heroId: 'ferra', moveIds: ['ferrousCrush', 'overheat', 'thunderbolt', 'arcPulse'], form: 1, item: 'teslaCoil' },
+          { heroId: 'dozer', moveIds: ['coldPress', 'coldSteel', 'bodyCrush', 'shieldBash'], form: 0, item: 'railCannon' },
+        ],
+        lines: {
+          intro: "I don't rust. I checked. I check every day.",
+          again: "You changed something. I can tell. Put it back.",
+          won: "Huh. That one left a dent. I felt it, too. Take Dozer. He never did like standing still.",
+          field: "Set. Nothing moves now. Nothing has to.",
+          last: "Hold. That's all we do. We hold.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'arcane',
+    reader: 'Fitz',
+    element: 'Arcane',
+    dungeonId: 'stormCoast',
+    fieldEffectId: 'surgingMagic',
+    signatureHeroId: 'potluck',
+    bouts: [
+      {
+        id: 'gym:arcane',
+        art: 'fitz',
+        team: [
+          { heroId: 'zenith', moveIds: ['manaFont', 'magicBolt', 'focus', 'barrier'] },
+          { heroId: 'pixie', moveIds: ['resonantBolt', 'infuse', 'magicBolt', 'focus'], fromPlace: 1 },
+          { heroId: 'potluck', moveIds: ['boilOver', 'resonantBolt', 'magicBolt', 'manaFont'] },
+        ],
+        lines: {
+          intro: "So much Mana! Spend it, spend it all!",
+          again: "You again! Brilliant! I've added more of everything!",
+          won: "Ha! Did you see it go? Did you see it? Come back when I know what I did!",
+          field: "It's going! Oh, it's really going!",
+          last: "Everything in the pot! All of it!",
+        },
+      },
+      {
+        id: 'gym:arcane:rematch',
+        art: 'fitz-rewritten',
+        team: [
+          { heroId: 'zenith', moveIds: ['manaFont', 'culmination', 'firestorm', 'arcPulse'], form: 0, item: 'archonsStaff' },
+          { heroId: 'pixie', moveIds: ['fairyRing', 'overload', 'wildBloom', 'empower'], form: 0, item: 'moonLocket' },
+          { heroId: 'tempest', moveIds: ['twinbolt', 'thunderbolt', 'chainLightning', 'electricBurst'], form: 0, item: 'thunderSpear' },
+          { heroId: 'runescribe', moveIds: ['erasure', 'singularity', 'overload', 'study'], form: 0, item: 'runedTome' },
+          { heroId: 'folio', moveIds: ['runeVolley', 'singularity', 'overload', 'arcaneBlast'], form: 0, item: 'sparkWand' },
+          { heroId: 'potluck', moveIds: ['boilOver', 'cataclysm', 'resonantBolt', 'empower'], form: 0, item: 'skyHammer' },
+        ],
+        lines: {
+          intro: "It talks now! The Mana! It's got such good ideas!",
+          again: "More! Did it say more? One of us said more!",
+          won: "Oh. It's gone quiet in here. That's nice, actually. Take Potluck, will you? He needs feeding by someone who sleeps.",
+          field: "It wants out! Let it out!",
+          last: "I can't find where I stop. Isn't that brilliant?",
+        },
+      },
+    ],
+  },
   {
     id: 'spirit',
     reader: 'Edith',

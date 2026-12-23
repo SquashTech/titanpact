@@ -103,7 +103,7 @@ import { ReaderSplash } from './ReaderSplash';
 import { readerPortrait } from '../shared/readerArt';
 import { isReaderHero } from '../../data/readerHeroes';
 import type { Gym, GymBout } from '../../data/gyms';
-import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, nextBout, winBout } from '../../run/gyms';
+import { boutLevel, boutTeam, boutOpen, boutWon, gymAt, gymEncounter, nextBout, winBout } from '../../run/gyms';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
@@ -396,6 +396,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
       <ReaderSplash
         gym={gym}
         bout={bout}
+        team={boutTeam(state, gym, bout)}
         level={boutLevel(state, gym, bout)}
         line={view.again ? 'again' : 'intro'}
         onGo={() => setView({ kind: 'gymFight', gym, bout, fight: gymEncounter(state, content, gym, bout) })}
@@ -435,7 +436,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'gymDone') {
     const { gym, bout, joined } = view;
-    return <ReaderSplash gym={gym} bout={bout} level={0} line="won" onGo={() => setView(joined.length > 0 ? { kind: 'heroHome', heroIds: joined } : { kind: 'home', tab: 'base' })} />;
+    return <ReaderSplash gym={gym} bout={bout} team={[]} level={0} line="won" onGo={() => setView(joined.length > 0 ? { kind: 'heroHome', heroIds: joined } : { kind: 'home', tab: 'base' })} />;
   }
   if (view.kind === 'challengeJoin') {
     return coached(

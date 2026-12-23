@@ -1213,6 +1213,46 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     target: 'singleEnemy',
     fieldEffectApplication: 'stasisBubble',
   },
+  // Sunup: up before anyone, and loud about it.
+  cockcrow: {
+    id: 'cockcrow',
+    name: 'Cockcrow',
+    type: 'Light',
+    category: 'magical',
+    kind: 'damage',
+    basePower: 45,
+    manaCost: 40,
+    priority: 1,
+    target: 'singleEnemy',
+    fieldEffectApplication: 'sanctuary',
+  },
+  // Dozer: a weight set down, and everything stays as it is.
+  coldPress: {
+    id: 'coldPress',
+    name: 'Cold Press',
+    type: 'Steel',
+    category: 'physical',
+    kind: 'damage',
+    basePower: 50,
+    offStatOverride: 'defense',
+    manaCost: 40,
+    priority: 0,
+    target: 'singleEnemy',
+    fieldEffectApplication: 'coldIron',
+  },
+  // Potluck: the pot goes over, and there is Mana all over the floor.
+  boilOver: {
+    id: 'boilOver',
+    name: 'Boil Over',
+    type: 'Arcane',
+    category: 'magical',
+    kind: 'damage',
+    basePower: 35,
+    manaCost: 45,
+    priority: 0,
+    target: 'bothEnemies',
+    fieldEffectApplication: 'surgingMagic',
+  },
   // Keen: the keen for the dead, sung over the living.
   lastKeen: {
     id: 'lastKeen',

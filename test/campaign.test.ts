@@ -204,7 +204,7 @@ test('campaign: every foe beaten leaves essence of its own element, banked at on
 });
 
 /** The Forest second in the book behind a cleared first chapter, so its walk is not the tutorial's, which has no forks. */
-const pastTutorial = (state: CampaignState): CampaignState => ({ ...state, order: [state.order[1], ...state.order.filter((id) => id !== state.order[1])], cleared: { ...state.cleared, [state.order[1]]: 1 } });
+const pastTutorial = (state: CampaignState): CampaignState => ({ ...state, order: [state.order[1], ...state.order.filter((id) => id !== state.order[1])], cleared: { ...state.cleared, [state.order[1]]: 1 }, interludes: [...state.interludes, ...FIRST_BOUTS] });
 
 test('campaign: a walk forks, keeps three fights whatever is picked, and never makes the rescue the only way on', () => {
   for (let seed = 0; seed < 40; seed++) {
@@ -302,7 +302,7 @@ test('campaign: Quill\'s challenge fields Quill in the starter\'s counter and th
   for (const starter of STARTER_IDS) {
     let state = createCampaign(content, starter, 4);
     assert.ok(!interludeOpen(state, CHALLENGE));
-    state = { ...state, cleared: Object.fromEntries(state.order.slice(0, CHALLENGE.place).map((id) => [id, 1])) };
+    state = { ...state, cleared: Object.fromEntries(state.order.slice(0, CHALLENGE.place).map((id) => [id, 1])), interludes: FIRST_BOUTS };
     assert.ok(interludeOpen(state, CHALLENGE) && !interludeWon(state, CHALLENGE));
     const fourth = state.order[CHALLENGE.place];
     assert.ok(!dungeonOpen(state, fourth));
@@ -394,7 +394,7 @@ function fightsAt(dungeonId: string, rank: number, heroId: string): boolean {
 test('campaign: a loss never counts as a boss clear', () => {
   const placing = createCampaign(content, 'cinderKnight', 9);
   const foundry = campaignDungeon(placing, 'moltenFoundry');
-  let state = startExpedition({ ...placing, cleared: { forbiddenForest: 1 } }, content, foundry, 1);
+  let state = startExpedition({ ...placing, cleared: { forbiddenForest: 1 }, interludes: FIRST_BOUTS }, content, foundry, 1);
   for (let walk = 0; walk < 3; walk++) {
     state = loseExpedition(startExpedition(state, content, foundry, 1), foundry).state;
     state = startExpedition(state, content, foundry, 1);

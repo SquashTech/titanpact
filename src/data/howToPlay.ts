@@ -418,7 +418,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Chapters and Ranks',
     RUN,
     ['node:boss'],
-    '- Each chapter ends with a *Guardian*. Beat it at Rank I to open the next chapter.\n- Every rank above is harder, and pays more.'
+    '- Each chapter ends with a *Guardian*. Beat it at Rank I, then its *Reader*, to open the next.\n- Every rank above is harder, and pays more.'
   ),
   campPage('inkmaster', 'The Inkmaster', RUN, ['glyph:clock'], '- From round *20*, the Inkmaster makes his side *stronger* every round.', 'A fight you are winning is best finished.'),
 ];

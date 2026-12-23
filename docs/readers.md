@@ -1,6 +1,6 @@
 # Readers and their gyms
 
-Started 2026-12-23. **Edith's Spirit gym is built, both fights (§3b)**; the other seven are not. Each line says whether it is
+Started 2026-12-23. **Four gyms are built, both fights each: Dawn, Greta, Fitz (§3c) and Edith (§3b)**; Fire, Water, Shadow and Nature are not. Each line says whether it is
 decided or proposed.
 
 ## 1. What it is for
@@ -89,8 +89,8 @@ Proposed, except where §3a and §3b say otherwise.
   Edith to open*. A loss costs nothing. A chapter already walked stays open in an old save.
 - **Built: levels by place on the road** (`GYM_LEVELS`, `REMATCH_LEVELS`), since the starter decides the order of the
   first three chapters. Each first fight sits between its chapter's Rank I Guardian and the next one's. Every rematch
-  opens at the book's first ending (Library Rank I, 65) and needs no Rank III; the True Ending is 100. The teams column is
-  the plan for the seven to come; its figures and the levels are a first pass:
+  opens at the book's first ending (Library Rank I, 65) and needs no Rank III; the True Ending is 100. The heroes and extras rows are
+  the plan for the four to come; its figures and the levels are a first pass:
 
 | Gym | 1 | 2 | 3 | 4 | 5 | 6 | 7 (Edith) | 8 |
 |---|---|---|---|---|---|---|---|---|
@@ -100,8 +100,8 @@ Proposed, except where §3a and §3b say otherwise.
 | Rematch | 68 | 72 | 76 | 80 | 84 | 88 | 92 | 96 |
 
   Quill's own fights sit at 14, 30 and 60, the last with six in forms, all armed. **The first three gyms can each stand at
-  place 1, 2 or 3**, so their teams need a version for each place, or one that grows.
-- **Beating the rematches does not gate the True Ending**: they are there to be done first, not required (§3a).
+  place 1, 2 or 3**, so their teams grow: `GymHero.fromPlace` holds a hero back until that place, two heroes at place 1 and three after.
+- **Decided (2026-12-23, per user direction): the rematches are optional.** They never gate the True Ending.
 - **It pays** Paint and a Sketchbook note; the rematch pays the Reader's own hero (§3a).
 - **Copies are allowed.** A gym may field a hero the player owns, in the gym's own Palette.
 - **The leaders stay at their gyms.** No hero leaves the rescue pool, so §16b's count holds.
@@ -141,6 +141,45 @@ Holy Sanctum, Spirit, under Stasis Field. Every number here is a first pass.
 the first fight in 14 rounds, 78% at the rematch in 21. Beside them, Quill's last challenge 98% in 15 and the Sanctum's
 Guardians 98 to 100% in 7 to 14: too close to rank Edith's first fight against Quill's last, so that is for playing. No
 stuck fights. **Watch the length:** the rematch runs half as long again as the longest Guardian.
+
+## 3c. The first three gyms, as built
+
+Every number here is a first pass. Each can be the first gym a player meets, so each teaches one field.
+
+| | Dawn, Light | Greta, Steel | Fitz, Arcane |
+|---|---|---|---|
+| Chapter and field | Forbidden Forest, Sanctuary | Molten Foundry, Cold Iron | Storm Coast, Magical Surge |
+| First fight | Empyrean, Sunup; Aegis from place 2 | Iron Warden, Dozer; Valor from place 2 | Zenith, Potluck; Pixie from place 2 |
+| Rematch | Carillon, Hart, Empyrean, Aegis, Aurum, Sunup | Valor, Sentinel, Iron Warden, Gallant, Ferra, Dozer | Zenith, Pixie, Tempest, Runescribe, Folio, Potluck |
+| What it asks | hit one hero until it falls | raise your stats before she sets the field | spend while the Mana is there |
+
+**Their signature heroes** each hit and set their Reader's field with a signature learned at level 7, so it shows even
+at the level 8 gym:
+
+- **Sunup**, the rooster. **Rise and Shine**: whoever it heals gains Ambush 20 (40 mastered), and Sanctuary sends heals
+  first, so the healed hero swings with it the same round. Signature **Cockcrow** goes at +1 priority. Forms: High Noon
+  (Light), Weathervane (Light/Steel).
+- **Dozer**, the iron rhino. **True Weight**: 25% more damage to a foe with no stats raised or lowered (50% mastered),
+  which Cold Iron keeps that way. Signature **Cold Press** swings with Defense. Forms: Bullion (Steel), Crucible
+  (Steel/Fire).
+- **Potluck**, the cauldron toad. **Seconds**: when it gains Mana its partner gains half as much (as much, mastered), the
+  round's regen included, which Magical Surge doubles. Signature **Boil Over** hits both foes. Forms: Full Boil (Arcane),
+  Witch's Brew (Arcane/Shadow).
+
+**The reader names and lines are first drafts.** A last-hero line never names a hero: the last one standing varies.
+
+**Measured** (`scripts/sim/gyms.ts --gym <id>`, 60 fights a line, random parties of 3, 4 and 5 by place, directional):
+
+| | First fight | Rounds | Rematch | Rounds |
+|---|---|---|---|---|
+| Dawn | 98 to 100% | 5 to 11 | 75 to 82% | 16 to 19 |
+| Greta | 82 to 95% | 8 to 10 | 48 to 58% | 17 |
+| Fitz | 95 to 100% | 4 to 6 | 57 to 67% | 10 to 11 |
+
+No stuck fights. Dawn's team first ran 16 rounds early and 28 at the rematch, a wall of healers; the healing now sits
+on Sunup and one partner. **Watch:** Greta's rematch is harder than the later Edith's. **Pacing** (`essencePace`, 6 runs a
+starter): a Tidecaller player waits about 11 expeditions between the second chapter and the third, 7 of them there before these gyms,
+since the Forest's Guardian beats Water.
 
 ## 4. How a Reader looks and sounds
 
@@ -188,5 +227,6 @@ placeholders.
 
 ## 6. Next
 
-Play Edith's two fights before drawing the other seven. Each needs a signature hero, a team, its lines and two portraits
-(the portraits exist).
+Fire (Ember Savanna), Water (Necropolis), Shadow (Clockwork Vault) and Nature (Runepeak). Each needs a signature hero, a
+team, its lines and two portraits (the portraits exist). They stand at fixed places, 4, 5, 6 and 8, so their teams needn't
+grow. **Playtesters are wanted around the beginning of 2027** (per user direction).

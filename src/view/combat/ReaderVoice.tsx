@@ -27,7 +27,11 @@ export function ReaderVoice({ reader, beat, beatSeq, combat, side }: { reader: F
     if (!beat) return;
     const next: Moment | null =
       standing === 1 && !said.current.has('last') ? 'last' : beat.events.some((e) => e.type === 'FieldEffectSet' && e.fieldEffectId === reader.fieldEffectId) && !said.current.has('field') ? 'field' : null;
-    if (!next) return;
+    if (!next) {
+      // Another field over theirs: the line is no longer true.
+      if (beat.events.some((e) => e.type === 'FieldEffectSet' && e.fieldEffectId !== reader.fieldEffectId)) setMoment((m) => (m === 'field' ? null : m));
+      return;
+    }
     said.current.add(next);
     setMoment(next);
     playSfx(next === 'last' ? 'fight.whoosh' : 'card.flip');

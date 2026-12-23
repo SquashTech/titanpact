@@ -149,7 +149,9 @@ export function passiveStatGrants(def: PassiveDefinition): [StatKey, number][] {
 /** Grant chips, in the same `.detail-modifier-chip` vocabulary the hero sheet uses for a stat mod. */
 export function PassiveStatChips({ def }: { def: PassiveDefinition }) {
   const grants = passiveStatGrants(def);
-  const modifier = def.damageModifier;
+  // A bonus that asks something of the foe is the sentence's to tell: "All damage +25%" would say it always holds.
+  const always = (m: NonNullable<PassiveDefinition['damageModifier']>) => !m.requiresTargetStatuses && !m.requiresTargetNotActed && !m.requiresTargetUnstaged && !m.perTargetStatusLevel;
+  const modifier = def.damageModifier && always(def.damageModifier) ? def.damageModifier : undefined;
   if (grants.length === 0 && !modifier) return null;
   return (
     <div className="detail-modifier-list">

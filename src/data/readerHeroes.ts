@@ -4,6 +4,46 @@
 import type { HeroDefinition } from '../engine/content';
 
 export const readerHeroes: Record<string, HeroDefinition> = {
+  // The first three sign at level 7, since their gyms can be the first fought (docs/readers.md §3).
+  // Dawn's: a rooster whose mending wakes the mended up swinging.
+  sunup: {
+    id: 'sunup',
+    name: 'Sunup',
+    types: ['Light'],
+    baseStats: { hp: 200, attack: 25, defense: 55, intelligence: 75, wisdom: 85, speed: 55, manaPool: 55, mpRegen: 10 },
+    moveIds: ['glimmer', 'mend'],
+    growthGrades: { hp: 'B', attack: 'F', defense: 'C', intelligence: 'S', wisdom: 'S', speed: 'B', manaPool: 'A' },
+    schedule: { offerLevels: [5, 9, 11, 17, 21], midLevel: 10, lateLevel: 20, signatureLevel: 3 },
+    signatureMoveId: 'cockcrow',
+    passiveIds: ['riseAndShine'],
+    masteredPassiveIds: ['crackOfDawn'],
+  },
+  // Greta's: a rhino of plain iron, who hits hardest when nobody's stats have moved.
+  dozer: {
+    id: 'dozer',
+    name: 'Dozer',
+    types: ['Steel'],
+    baseStats: { hp: 215, attack: 85, defense: 100, intelligence: 20, wisdom: 55, speed: 25, manaPool: 50, mpRegen: 10 },
+    moveIds: ['heavyBlow', 'ironSkin'],
+    growthGrades: { hp: 'A', attack: 'A', defense: 'S', intelligence: 'F', wisdom: 'B', speed: 'D', manaPool: 'S' },
+    schedule: { offerLevels: [5, 9, 11, 17, 21], midLevel: 10, lateLevel: 20, signatureLevel: 3 },
+    signatureMoveId: 'coldPress',
+    passiveIds: ['trueWeight'],
+    masteredPassiveIds: ['deadWeight'],
+  },
+  // Fitz's: a toad with a cauldron on its back, and a bowl for whoever stands beside it.
+  potluck: {
+    id: 'potluck',
+    name: 'Potluck',
+    types: ['Arcane'],
+    baseStats: { hp: 225, attack: 20, defense: 60, intelligence: 80, wisdom: 70, speed: 25, manaPool: 70, mpRegen: 10 },
+    moveIds: ['magicBolt', 'infuse'],
+    growthGrades: { hp: 'A', attack: 'F', defense: 'B', intelligence: 'A', wisdom: 'A', speed: 'C', manaPool: 'S' },
+    schedule: { offerLevels: [5, 9, 11, 17, 21], midLevel: 10, lateLevel: 20, signatureLevel: 3 },
+    signatureMoveId: 'boilOver',
+    passiveIds: ['seconds'],
+    masteredPassiveIds: ['bottomlessPot'],
+  },
   // Edith's: the slowest hero in the book, who strikes hardest at a foe still waiting its turn.
   tarry: {
     id: 'tarry',
@@ -20,6 +60,21 @@ export const readerHeroes: Record<string, HeroDefinition> = {
 };
 
 export const readerHeroPools: Record<string, readonly string[]> = {
+  sunup: [
+    'hallow', 'vigil', 'blind', 'kickstart', 'bless', 'purify',
+    'radiantBeam', 'smite', 'consecrate', 'benediction', 'radiance', 'blindingFlash', 'overheat',
+    'divineGrace', 'exalt', 'solarFlare', 'meltdown',
+  ],
+  dozer: [
+    'quench', 'rockToss', 'provoke', 'singe', 'ironFist', 'digIn',
+    'coldSteel', 'bodyBlow', 'livingWall', 'shieldBash', 'firebrand', 'metallicBlade', 'bastion',
+    'onslaught', 'bodyCrush', 'volcanicSurge', 'boulderSlam',
+  ],
+  potluck: [
+    'manaFont', 'resonantBolt', 'manaTap', 'umbraBolt', 'barrier', 'focus',
+    'arcaneBlast', 'arcPulse', 'empower', 'overload', 'magicCloak', 'study', 'umbralBeam',
+    'cataclysm', 'conduit', 'eclipse', 'singularity',
+  ],
   tarry: [
     'psiBolt', 'glimmer', 'torment', 'vigil', 'brainWard', 'bless',
     'soulRend', 'lanternLight', 'radiantBeam', 'psyshock', 'mentalFortress', 'benediction', 'poltergeist',

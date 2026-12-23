@@ -111,6 +111,9 @@ const formRows: Record<string, readonly [FormRow, FormRow]> = {
   murk: [['lurker', 'Lurker', ['Shadow'], { attack: 20, speed: 30 }], ['bogIron', 'Bog Iron', ['Shadow', 'Steel'], { hp: 20, defense: 30 }]],
   rook: [['coven', 'Coven', ['Shadow'], { intelligence: 30, speed: 20 }], ['augur', 'Augur', ['Shadow', 'Spirit'], { wisdom: 30, manaPool: 20 }]],
 
+  sunup: [['highNoon', 'High Noon', ['Light'], { intelligence: 30, manaPool: 20 }], ['weathervane', 'Weathervane', ['Light', 'Steel'], { defense: 30, wisdom: 20 }]],
+  dozer: [['bullion', 'Bullion', ['Steel'], { defense: 20, wisdom: 30 }], ['crucible', 'Crucible', ['Steel', 'Fire'], { attack: 40, speed: 10 }]],
+  potluck: [['fullBoil', 'Full Boil', ['Arcane'], { intelligence: 30, manaPool: 20 }], ['witchsBrew', "Witch's Brew", ['Arcane', 'Shadow'], { intelligence: 20, speed: 30 }]],
   tarry: [['lighthouse', 'Lighthouse', ['Spirit', 'Light'], { hp: 20, wisdom: 30 }], ['mausoleum', 'Mausoleum', ['Spirit'], { intelligence: 30, defense: 20 }]],
 };
 

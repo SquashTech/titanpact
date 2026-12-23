@@ -17,7 +17,7 @@ import { typeChart } from '../src/data/typechart';
 import { pickAiAction } from '../src/run/ai';
 import { INTERLUDES, counterTeam, createCampaign, dungeonOpen, TRUE_ENDING_RANK, seeded, STARTER_IDS, type CampaignState } from '../src/run/campaign';
 import { DUNGEON_SLOTS } from '../src/data/dungeons';
-import { boutLevel, boutOpen, gymEncounter, nextBout, winBout } from '../src/run/gyms';
+import { boutLevel, boutOpen, boutTeam, gymEncounter, nextBout, winBout } from '../src/run/gyms';
 import { learnsetFor } from '../src/run/learnset';
 import { movePool } from '../src/run/moveBoard';
 import { levelOf } from '../src/run/growth';
@@ -28,6 +28,7 @@ import type { CombatState } from '../src/engine/state';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
+const edith = gyms.find((g) => g.id === 'spirit')!;
 const at = (starter: string, dungeonId: string, rank: number, interludes: string[] = []): CampaignState => {
   const base = createCampaign(content, starter, 5);
   return { ...base, cleared: { ...Object.fromEntries(base.order.map((id) => [id, 1])), [dungeonId]: rank }, interludes };
@@ -40,8 +41,10 @@ test('gyms: every hero of a team fights with what a player could have: moves lea
       for (const bout of gym.bouts) {
         const state = at(starter, gym.dungeonId, 1);
         const level = boutLevel(state, gym, bout);
-        assert.ok(bout.team.length <= 6);
-        for (const member of bout.team) {
+        const team = boutTeam(state, gym, bout);
+        assert.ok(team.length >= 2 && team.length <= 6);
+        assert.strictEqual(team[team.length - 1].heroId, gym.signatureHeroId, `${bout.id}: the Reader's own hero comes last`);
+        for (const member of team) {
           const hero = rosterHeroes[member.heroId];
           const pool = new Set(movePool(hero, campaignProgression, moves).map((m) => m.moveId));
           const learned = new Set(learnsetFor(hero, campaignProgression, moves).filter((e) => e.level <= level && pool.has(e.moveId)).map((e) => e.moveId));
@@ -51,9 +54,20 @@ test('gyms: every hero of a team fights with what a player could have: moves lea
           if (member.form !== undefined) assert.ok(forms[hero.id][member.form]);
           if (member.item) assert.ok(ITEM_CATALOG.some((i) => i.id === member.item), member.item);
         }
-        assert.ok(bout.team.some((m) => m.moveIds.some((id) => moves[id].fieldEffectApplication === gym.fieldEffectId)), `${bout.id}: nobody sets the field`);
+        assert.ok(team.some((m) => m.moveIds.some((id) => moves[id].fieldEffectApplication === gym.fieldEffectId)), `${bout.id}: nobody sets the field`);
       }
     }
+  }
+});
+
+test('gyms: the first three can each stand first, and bring one more hero from the second place on', () => {
+  for (const id of ['light', 'steel', 'arcane']) {
+    const gym = gyms.find((g) => g.id === id)!;
+    const sizes = STARTER_IDS.map((starter) => {
+      const state = at(starter, gym.dungeonId, 1);
+      return [state.order.indexOf(gym.dungeonId), boutTeam(state, gym, gym.bouts[0]).length];
+    });
+    assert.deepStrictEqual(sizes.sort((a, b) => a[0] - b[0]), [[0, 2], [1, 3], [2, 3]], id);
   }
 });
 
@@ -100,7 +114,7 @@ test('gyms: the first fight opens on Rank I, the rematch on the first won and th
 });
 
 test("gyms: a win pays once, and only the rematch brings the Reader's own hero home", () => {
-  const [gym] = gyms;
+  const gym = edith;
   const [first, rematch] = gym.bouts;
   const before = at('sprig', gym.dungeonId, 3);
   const fight = gymEncounter(before, content, gym, first);
@@ -166,8 +180,62 @@ test('No Hurry: 30% more on a foe yet to move, nothing on one that has, and a fi
   assert.ok(Math.abs(early.amount / late.amount - 1.3) < 0.04, `${early.amount} against ${late.amount}`);
 });
 
+const ROUND = { heroes: allCombatants, moves, typeChart, statuses, passives, fieldEffects, benchHpRegenFlat: 0 };
+const cast = (combatantId: string, moveId: string, declaredTarget: string | null) => ({ kind: 'move' as const, combatantId, moveId, declaredTarget });
+
+/** One hero with its own innate beside Valor, against Ursa. */
+function pair(heroId: string, passiveId: string): CombatState {
+  const seat = (id: string, side: 'A' | 'B') => ({ combatantId: `${side}:${id}`, heroId: id, side });
+  const state = createFightState(77, [seat(heroId, 'A'), seat('valor', 'A')], [seat('ursa', 'B')]);
+  const own = state.combatants[`A:${heroId}`];
+  return { ...state, combatants: { ...state.combatants, [own.combatantId]: { ...own, passives: { [passiveId]: { passiveId, stacks: 1 } } } } };
+}
+
+test('Rise and Shine: the hero Sunup heals gains Ambush 20, and nobody else', () => {
+  const { state } = resolveRound(pair('sunup', 'riseAndShine'), [cast('A:sunup', 'mend', 'A:valor')], ROUND);
+  assert.strictEqual(state.combatants['A:valor'].statuses.Ambush?.magnitude, 20);
+  assert.ok(!state.combatants['A:sunup'].statuses.Ambush);
+});
+
+test('True Weight: 25% more on a foe with no stage, nothing on one raised or lowered, and Cold Iron keeps a raise from switching it off', () => {
+  const hit = (stages: Record<string, number>, field: string | null = null, first: string | null = null) => {
+    const board = pair('dozer', 'trueWeight');
+    const state: CombatState = {
+      ...board,
+      combatants: { ...board.combatants, 'B:ursa': { ...board.combatants['B:ursa'], statStages: stages }, 'A:dozer': { ...board.combatants['A:dozer'], statStages: { speed: -2 } } },
+      activeFieldEffect: field ? { fieldEffectId: field, roundsRemaining: 5, rules: fieldEffects[field] } : null,
+    } as CombatState;
+    // Dozer is slowed, so a raise of Ursa's own lands first.
+    const actions = [...(first ? [cast('B:ursa', first, null)] : []), cast('A:dozer', 'heavyBlow', 'B:ursa')];
+    const dealt = resolveRound(state, actions, ROUND).events.find((e) => e.type === 'DamageDealt' && e.targetCombatantId === 'B:ursa');
+    assert.ok(dealt && dealt.type === 'DamageDealt');
+    return dealt.amount;
+  };
+  const plain = hit({});
+  // Speed and Attack move nothing in the hit itself, so the ratio is the passive alone.
+  assert.ok(Math.abs(plain / hit({ attack: 1 }) - 1.25) < 0.04);
+  assert.ok(Math.abs(plain / hit({ speed: -1 }) - 1.25) < 0.04);
+  assert.strictEqual(hit({ attack: 0 }), plain, 'a stage back at 0 is no stage');
+  assert.ok(hit({}, null, 'sharpen') < plain * 0.9, 'a raise first switches it off');
+  assert.ok(Math.abs(hit({}, 'coldIron', 'sharpen') / plain - 1) < 0.04, 'refused under Cold Iron');
+});
+
+test('Seconds: the partner gains half of a grant, a Rest and the regen of the round, and a field that doubles regen doubles its share', () => {
+  const after = (field: string | null) => {
+    const board = pair('potluck', 'seconds');
+    const spent = Object.fromEntries(Object.entries(board.combatants).map(([id, c]) => [id, { ...c, currentMana: 20 }]));
+    const state = { ...board, combatants: spent, activeFieldEffect: field ? { fieldEffectId: field, roundsRemaining: 5, rules: fieldEffects[field] } : null } as CombatState;
+    const { events } = resolveRound(state, [], ROUND);
+    return events.flatMap((e) => (e.type === 'ManaGranted' && e.targetCombatantId === 'A:valor' ? [e.amount] : []));
+  };
+  assert.deepStrictEqual(after(null), [5]);
+  assert.deepStrictEqual(after('surgingMagic'), [10]);
+  const fed = resolveRound(pair('potluck', 'seconds'), [cast('A:potluck', 'infuse', 'A:potluck')], ROUND).events;
+  assert.ok(fed.some((e) => e.type === 'ManaGranted' && e.targetCombatantId === 'A:valor' && e.amount === 20));
+});
+
 test("gyms: the AI sets its Reader's field while it is down, most of the time, and leaves it be once it is up", () => {
-  const [gym] = gyms;
+  const gym = edith;
   const state = at('sprig', gym.dungeonId, 1);
   const fight = gymEncounter(state, content, gym, gym.bouts[0]);
   const board = createCombatStateFromEncounters(fight, {});

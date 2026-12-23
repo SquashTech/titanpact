@@ -1,7 +1,7 @@
 // A gym as a fault check (docs/readers.md §3): random parties at the bout's level against each Reader's team,
 // with Quill's fights and the chapter's own Guardians beside it as a yardstick. Win rates are directional only.
 //
-//   node dist/scripts/sim/gyms.js --runs 60
+//   node dist/scripts/sim/gyms.js --runs 60 [--gym light] [--yardstick]
 
 import { moves } from '../../src/data/moves';
 import { campaignProgression, rosterHeroes } from '../../src/data/content';
@@ -9,7 +9,7 @@ import { enemies } from '../../src/data/enemies';
 import { gyms } from '../../src/data/gyms';
 import { locations } from '../../src/data/locations';
 import { isReaderHero } from '../../src/data/readerHeroes';
-import { INTERLUDES, interludeEncounter, campaignDungeon, campaignHero, createCampaign, floorEncounter, seeded, startExpedition, type CampaignState, type FloorEncounter } from '../../src/run/campaign';
+import { INTERLUDES, interludeEncounter, campaignDungeon, campaignHero, createCampaign, floorEncounter, STARTER_IDS, seeded, startExpedition, type CampaignState, type FloorEncounter } from '../../src/run/campaign';
 import { formsFor, wearForm } from '../../src/run/campaignForms';
 import { boutLevel, gymEncounter } from '../../src/run/gyms';
 import { knownMoveIds } from '../../src/run/moveBoard';
@@ -19,6 +19,10 @@ import { makeRng, withRandom } from './rng';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const RUNS = Number(process.argv[process.argv.indexOf('--runs') + 1]) || 60;
+const ONLY = process.argv.includes('--gym') ? process.argv[process.argv.indexOf('--gym') + 1] : null;
+const YARDSTICK = process.argv.includes('--yardstick');
+/** How many heroes a player has by each of the road's first places, a guess: rescues fill the rest. */
+const PARTY_BY_PLACE = [3, 4, 5];
 const POOL = Object.values(rosterHeroes).filter((h) => h.types[0] !== 'Ink' && !isReaderHero(h.id)).map((h) => h.id).sort();
 
 /** The four hardest hits it knows for its Mana, one other move kept if it knows any. */
@@ -30,13 +34,13 @@ function kitted(entry: RosterEntry): RosterEntry {
   return { ...entry, unlockedMoveIds: kit, spareMoveIds: [] };
 }
 
-function party(state: CampaignState, level: number, seed: number): CampaignState {
+function party(state: CampaignState, level: number, seed: number, size = 6): CampaignState {
   const random = seeded(seed);
   const pool = [...POOL];
-  const ids = Array.from({ length: 6 }, () => pool.splice(Math.floor(random() * pool.length), 1)[0]);
+  const ids = Array.from({ length: size }, () => pool.splice(Math.floor(random() * pool.length), 1)[0]);
   const roster = ids.map((id, i) => {
     const entry = kitted(campaignHero(content, id, id, level, random));
-    const forms = formsFor(id);
+    const forms = level < 20 ? [] : formsFor(id);
     return forms.length > 0 ? wearForm(entry, forms[i % 2]) : entry;
   });
   return { ...state, roster, party: ids };
@@ -64,13 +68,20 @@ function batch(label: string, make: (seed: number) => FloorEncounter, field?: st
   console.log(`${label.padEnd(34)} won ${String(Math.round((100 * won) / RUNS)).padStart(3)}%  rounds ${(rounds / RUNS).toFixed(1)}  stuck ${stuck}${field ? `  field up ${Math.round((100 * up) / RUNS)}%  last to fall ${JSON.stringify(lastStand)}` : ''}`);
 }
 
-for (const gym of gyms) {
+for (const gym of gyms.filter((g) => !ONLY || g.id === ONLY)) {
   const base = { ...createCampaign(content, 'sprig', 5), tutorial: false };
   const dungeon = campaignDungeon(base, gym.dungeonId);
+  const roads = STARTER_IDS.map((starter) => ({ ...createCampaign(content, starter, 5), tutorial: false }));
+  const place = (state: CampaignState) => state.order.indexOf(gym.dungeonId);
+  const stands = roads.filter((r, i) => roads.findIndex((other) => place(other) === place(r)) === i).sort((a, b) => place(a) - place(b));
   for (const bout of gym.bouts) {
-    const level = boutLevel(base, gym, bout);
-    for (const under of [0, 3]) batch(`${gym.reader} Lv ${level}, party ${level - under}`, (seed) => gymEncounter({ ...party(base, level - under, seed), seed }, content, gym, bout), gym.fieldEffectId);
+    for (const road of stands) {
+      const level = boutLevel(road, gym, bout);
+      const size = bout === gym.bouts[0] ? PARTY_BY_PLACE[place(road)] ?? 6 : 6;
+      for (const under of [0, 2]) batch(`${gym.reader} at ${place(road) + 1}, Lv ${level}, ${size} at ${level - under}`, (seed) => gymEncounter({ ...party(road, level - under, seed, size), seed }, content, gym, bout), gym.fieldEffectId);
+    }
   }
+  if (!YARDSTICK) continue;
   for (const quill of INTERLUDES) batch(`${quill.id} Lv ${quill.level}`, (seed) => {
     const ready = party(base, quill.level, seed);
     return interludeEncounter({ ...ready, roster: [base.roster[0], ...ready.roster], seed }, content, quill);

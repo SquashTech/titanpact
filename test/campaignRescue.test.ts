@@ -11,6 +11,7 @@ import { TYPES } from '../src/data/typechart';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
 import { QUILL_HERO_ID } from '../src/data/apprentice';
+import { gyms } from '../src/data/gyms';
 import { isReaderHero } from '../src/data/readerHeroes';
 import { buildContentIndex } from '../src/run/save';
 import { levelOf } from '../src/run/growth';
@@ -42,7 +43,7 @@ const index = () => buildContentIndex({ heroes: rosterHeroes, moves, equipment, 
 /** Past the guided walk: the first chapter cleared with Fang freed, the second open. */
 function pastFirst(starter = 'cinderKnight', seed = 5): CampaignState {
   const state = joinHero(joinHero(createCampaign(content, starter, seed), content, 'kappa', STARTING_LEVEL, 1), content, FIRST_RESCUE_ID, STARTING_LEVEL, 2);
-  return { ...state, tutorial: false, cleared: { [state.order[0]]: 1 } };
+  return { ...state, tutorial: false, cleared: { [state.order[0]]: 1 }, interludes: gyms.map((g) => g.bouts[0].id) };
 }
 
 const rescueAt = (state: CampaignState) => {

@@ -1486,6 +1486,61 @@ const innatePassives: Record<string, PassiveDefinition> = {
     description: "This hero deals 60% more damage to a foe that hasn't moved yet this round.",
     damageModifier: { requiresTargetNotActed: true, amount: 0.6 },
   },
+  // Sunup: whoever it mends wakes up swinging, and Sanctuary sends the mending first.
+  riseAndShine: {
+    id: 'riseAndShine',
+    name: 'Rise and Shine',
+    description: 'When this hero heals an ally or itself, that hero gains Ambush 20.',
+    reactive: {
+      hook: 'Healed',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Ambush', magnitude: 20 },
+    },
+  },
+  crackOfDawn: {
+    id: 'crackOfDawn',
+    name: 'Crack of Dawn',
+    description: 'When this hero heals an ally or itself, that hero gains Ambush 40.',
+    reactive: {
+      hook: 'Healed',
+      condition: { relativeTo: 'self', subjectRole: 'source' },
+      effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Ambush', magnitude: 40 },
+    },
+  },
+  // Dozer: nothing hits harder than a plain, honest weight, so Cold Iron before a stat moves is its whole plan.
+  trueWeight: {
+    id: 'trueWeight',
+    name: 'True Weight',
+    description: 'This hero deals 25% more damage to a foe with no stats raised or lowered.',
+    damageModifier: { requiresTargetUnstaged: true, amount: 0.25 },
+  },
+  deadWeight: {
+    id: 'deadWeight',
+    name: 'Dead Weight',
+    description: 'This hero deals 50% more damage to a foe with no stats raised or lowered.',
+    damageModifier: { requiresTargetUnstaged: true, amount: 0.5 },
+  },
+  // Potluck: a bowl for whoever stands beside the pot, regen included, which Magical Surge doubles.
+  seconds: {
+    id: 'seconds',
+    name: 'Seconds',
+    description: 'When this hero gains Mana, its partner gains half as much.',
+    reactive: {
+      hook: 'ManaGained',
+      condition: { relativeTo: 'self', eventFieldPositive: 'manaGained' },
+      effect: { kind: 'manaGrant', target: 'ally', amount: { kind: 'matchTriggerAmount', field: 'manaGained', multiplier: 0.5 } },
+    },
+  },
+  bottomlessPot: {
+    id: 'bottomlessPot',
+    name: 'Bottomless Pot',
+    description: 'When this hero gains Mana, its partner gains as much.',
+    reactive: {
+      hook: 'ManaGained',
+      condition: { relativeTo: 'self', eventFieldPositive: 'manaGained' },
+      effect: { kind: 'manaGrant', target: 'ally', amount: { kind: 'matchTriggerAmount', field: 'manaGained' } },
+    },
+  },
   ghostlight: {
     id: 'ghostlight',
     name: 'Ghostlight',

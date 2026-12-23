@@ -1017,7 +1017,7 @@ direction, his opening line): the later story owes it at least one beat, in Quil
 ending. Open: why Quill acts without a Reader, which this history may answer.
 
 **Decided (2026-12-23, per user direction): Quill is a Reader who has forgotten he was one**, which answers the
-open line above, and **the other Readers lead gyms**, one an element (`docs/readers.md`; Edith's Spirit gym is built; each gym's first fight opens the next chapter, the rematches open at the first ending). **He is the original Inkmaster**, written in before the
+open line above, and **the other Readers lead gyms**, one an element (`docs/readers.md`; the Light, Steel, Arcane and Spirit gyms are built; each gym's first fight opens the next chapter, the rematches open at the first ending). **He is the original Inkmaster**, written in before the
 ink corrupted him (same day).
 
 **Decided (2026-12-20, per user direction): the book ends in the Inkmaster's Library.** After one more

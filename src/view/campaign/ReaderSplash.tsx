@@ -1,7 +1,7 @@
 // A gym's front page (docs/readers.md §4): the book falls open on its Reader, the team they brought on the leaf below.
 import { useEffect, type CSSProperties } from 'react';
 import { playSfx } from '../../audio/sfx';
-import type { Gym, GymBout } from '../../data/gyms';
+import type { Gym, GymBout, GymHero } from '../../data/gyms';
 import { forms } from '../../data/forms';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -13,6 +13,7 @@ import './ReaderSplash.css';
 interface Props {
   gym: Gym;
   bout: GymBout;
+  team: readonly GymHero[];
   level: number;
   /** `won` closes the fight on the same page, the team gone from it. */
   line: 'intro' | 'again' | 'won';
@@ -20,7 +21,7 @@ interface Props {
   onBack?: () => void;
 }
 
-export function ReaderSplash({ gym, bout, level, line, onGo, onBack }: Props) {
+export function ReaderSplash({ gym, bout, team, level, line, onGo, onBack }: Props) {
   useEffect(() => playSfx('card.flip'), []);
   return (
     <div className="rsp" style={{ '--el': getTypeColorRgb(gym.element) } as CSSProperties}>
@@ -40,7 +41,7 @@ export function ReaderSplash({ gym, bout, level, line, onGo, onBack }: Props) {
         {line !== 'won' && (
           <>
             <div className="rsp-team">
-              {bout.team.map((hero, i) => (
+              {team.map((hero, i) => (
                 <span key={hero.heroId} style={{ '--i': i } as CSSProperties}>
                   <HeroPortrait heroId={hero.heroId} pathId={hero.form === undefined ? undefined : forms[hero.heroId][hero.form].id} className="rsp-hero" />
                 </span>

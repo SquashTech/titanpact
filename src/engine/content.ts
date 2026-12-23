@@ -346,6 +346,8 @@ export interface PassiveDamageModifier {
   requiresTargetStatuses?: readonly StatusId[];
   /** Fires only while the defender has yet to act this round (No Hurry); one just switched in has not. */
   requiresTargetNotActed?: boolean;
+  /** Fires only while the defender holds no stage, up or down (True Weight): a field that freezes stages keeps it on. */
+  requiresTargetUnstaged?: boolean;
   /** The amount is PER LEVEL of this status on the defender (Top Billing: +15% a Burn level); nothing held, nothing added. */
   perTargetStatusLevel?: StatusId;
   /** damagePipeline.ts DamageModifier units — 0.2 == +20%. */
