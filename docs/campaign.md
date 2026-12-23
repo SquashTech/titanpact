@@ -517,6 +517,10 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **Recruits are in the Shop** (same day, per user direction): the Recruit Board and its Camp door are
   gone; every hero met waits at the top of the Shop, and the Shop tab stands once anyone is met. The Camp is
   bare for now, its life a later conversation.
+- **The Shop is a market stall** (2026-12-22, per user direction, picked from `art/concepts/shop-look/`): an awning
+  and a keeper over the counter, recruits as cards three across in their element's colour, wares standing on
+  planks with the price on the plank's edge. What it stocks long-term is open, and new stock is another plank.
+  **Flagged:** the keeper is Nibbit's sprite as a placeholder, unnamed on screen; who it is waits on the designer.
 - **Essence has its own tab** (picked from the comparison page, B with A's counts): a crystal a held
   element, the heroes who take it as a carousel, and a tube a stat whose notches count the pours, each pour
   a stream of crystals, a splash and the figure. **The Items tab is cut**: a party hero's item hangs under

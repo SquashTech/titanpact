@@ -1,0 +1,74 @@
+.sl { --ink: #233041; min-height: 100%; font-weight: 800; color: var(--ink); }
+.sl button { font: inherit; color: inherit; }
+.sl-head { position: relative; height: 128px; }
+.sl-awning, .sl-lanterns { position: absolute; inset: 0 0 auto; width: 100%; display: block; z-index: 2; }
+.sl-awning { --aw-a: #ef4f52; --aw-b: #fff8e8; filter: drop-shadow(0 5px 0 rgba(35,48,65,.28)); }
+.sl-keeper { position: absolute; left: 14px; bottom: -3px; width: 96px; height: 96px; image-rendering: pixelated; }
+.sl-sign { position: absolute; margin: 0; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; font-weight: 900; font-size: 24px; z-index: 3; }
+.sl-purse { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; z-index: 3; }
+.sl-body { display: flex; flex-direction: column; gap: 18px; padding: 14px 12px 30px; }
+.sl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
+.sl-h { margin: 0; color: #fff; font-size: 17px; font-weight: 900; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.sl-ware, .sl-hero { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0; border: none; background: none; }
+.sl-art { position: relative; display: grid; place-items: center; font-size: 60px; }
+.sl-art img, .sl-art svg { width: 72px !important; height: 72px !important; image-rendering: pixelated; }
+.sl-hero-img { width: 72px; height: 72px; image-rendering: pixelated; }
+.sl-hero-name { font-size: 14px; }
+.sl-hero-meta { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.sl-price { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 900; }
+.sl-price img { width: 20px; height: 20px; image-rendering: pixelated; }
+.sl-price.is-short { color: #b83a2e; }
+.sl-count { position: absolute; right: -8px; bottom: 0; min-width: 24px; height: 24px; line-height: 20px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 13px; text-align: center; }
+.sl-reroll { align-self: center; display: flex; align-items: center; gap: 10px; margin: 16px auto 0; padding: 8px 14px; border: 3px solid var(--ink); border-radius: 12px; background: #fffdf6; box-shadow: 0 4px 0 var(--ink); font-size: 15px !important; }
+
+/* A: the stall. Wares stand on planks, prices hang off them, heroes are posters on the back wall. */
+.sl-a { background: #c98a54; }
+.sl-a .sl-head { background: #a96c3f; border-bottom: 14px solid #e0a868; box-shadow: 0 3px 0 var(--ink), inset 0 -3px 0 var(--ink); height: 146px; }
+.sl-a .sl-sign { left: 118px; bottom: 58px; padding: 1px 18px 3px; border: 3px solid var(--ink); border-radius: 8px; background: #f2c14e; }
+.sl-a .sl-purse { bottom: 10px; }
+.sl-a .sl-h { margin-bottom: 8px; }
+.sl-a .sl-hero { padding: 12px 4px 7px; gap: 2px; border: 3px solid var(--ink); border-radius: 5px; background: linear-gradient(color-mix(in srgb, var(--band) 45%, #fff6dd) 0 90px, #fff6dd 90px); box-shadow: 0 4px 0 rgba(35,48,65,.4); }
+.sl-a .sl-hero::before { content: ''; position: absolute; top: -6px; width: 13px; height: 13px; border: 3px solid var(--ink); border-radius: 50%; background: #ef4f52; }
+.sl-a .sl-hero:nth-child(3n+1) { transform: rotate(-1.6deg); } .sl-a .sl-hero:nth-child(3n) { transform: rotate(1.4deg); }
+.sl-a .sl-hero-art { margin-bottom: 4px; }
+.sl-a :is(.is-counter, .is-items) .sl-grid { gap: 14px 0; margin: 0 -12px; padding: 0 0 2px; }
+.sl-a .sl-ware { padding-top: 6px; background: #a96c3f; }
+.sl-a .sl-art { filter: drop-shadow(0 3px 0 rgba(35,48,65,.35)); margin-bottom: -3px; z-index: 1; }
+.sl-a .sl-ware .sl-price { align-self: stretch; justify-content: center; height: 32px; border-block: 3px solid var(--ink); background: linear-gradient(#f0bd7e 0 6px, #dfa565 6px); box-shadow: 0 5px 0 rgba(35,48,65,.25); }
+.sl-a .sl-ware .sl-price { padding: 0; }
+.sl-a .sl-ware-name { order: 3; padding-top: 0; display: none; }
+.sl-a .is-two { grid-template-columns: 1fr 1fr; }
+
+/* B: the night market. Lanterns over dark cloth, every ware in its own pool of light. */
+.sl-b { --ink: #141a33; background: linear-gradient(#28315e, #3d3a72 40%, #5a4380); }
+.sl-b .sl-keeper { left: 20px; bottom: -14px; filter: drop-shadow(0 0 12px rgba(255,200,90,.55)); }
+.sl-b .sl-sign { left: 126px; bottom: 4px; color: #ffe08a; font-size: 28px; }
+.sl-b .sl-purse { bottom: 4px; }
+.sl-b .sl-group { padding: 12px 10px 14px; border: 3px solid var(--ink); border-radius: 16px; background: rgba(20,26,51,.42); }
+.sl-b .sl-h { margin-bottom: 8px; color: #ffe9b0; }
+.sl-b .sl-hero { padding: 8px 4px; gap: 2px; border: 3px solid var(--ink); border-radius: 12px; background: linear-gradient(color-mix(in srgb, var(--band) 60%, #fff3cf), #fff8e6 75%); }
+.sl-b .sl-ware { gap: 0; }
+.sl-b .sl-art { width: 100%; height: 86px; background: radial-gradient(closest-side, color-mix(in srgb, var(--band) 55%, #ffe9a8) 20%, transparent); }
+.sl-b .sl-ware-name { color: #fff; font-size: 14px; margin-bottom: 4px; }
+.sl-b .sl-count { right: calc(50% - 46px); bottom: 8px; }
+.sl-b .sl-ware .sl-price, .sl-b .sl-hero > .sl-price { padding: 2px 12px 2px 7px; border: 2px solid var(--ink); border-radius: 99px; background: #fff3cf; }
+.sl-b .is-two { grid-template-columns: 1fr 1fr; }
+
+/* C: bright cards. Each section a banner, each ware a fat coloured card with its price as the button. */
+.sl-c { background: linear-gradient(#8fd6f2, #cdeedd 45%, #96d482); }
+.sl-c .sl-head { height: 112px; }
+.sl-c .sl-sign { left: 16px; bottom: 6px; font-size: 28px; }
+.sl-c .sl-purse { bottom: 6px; }
+.sl-c .sl-group { border: 3px solid var(--ink); border-radius: 16px; background: #fff8e6; box-shadow: 0 5px 0 var(--ink); padding: 0 9px 14px; }
+.sl-c .sl-h { width: fit-content; margin: -4px auto 10px; padding: 3px 24px 5px; border: 3px solid var(--ink); border-top: none; border-radius: 0 0 12px 12px; background: #ef4f52; }
+.sl-c .is-counter .sl-h { background: #9a6be0; } .sl-c .is-items .sl-h { background: #3f86e0; }
+.sl-c :is(.sl-hero, .sl-ware) { overflow: hidden; border: 3px solid var(--ink); border-radius: 12px; background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.75), transparent 55%), color-mix(in srgb, var(--band) 78%, #fff); box-shadow: 0 4px 0 var(--ink); padding-top: 6px; }
+.sl-c .sl-art { margin: 4px 0 8px; }
+.sl-c .sl-hero-meta { margin: 1px 0 6px; }
+.sl-c :is(.sl-hero-name, .sl-ware-name) { color: #fff; font-size: 15px; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.sl-c .sl-ware-name { margin-bottom: 6px; }
+.sl-c .sl-price { align-self: stretch; justify-content: center; padding: 4px 0; border-top: 3px solid var(--ink); background: #ffd45e; }
+.sl-c .sl-price.is-short { background: #e6dcc4; }
+.sl-c .is-two { grid-template-columns: 1fr 1fr; }
+.sl-c .is-two .sl-art img { width: 84px !important; height: 84px !important; }
+.sl-c .sl-reroll .sl-price { border: none; background: none; padding: 0; }

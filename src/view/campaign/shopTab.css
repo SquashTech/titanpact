@@ -1,0 +1,246 @@
+/* --- The Shop: a market stall. Recruits are cards on the back wall, wares stand on planks --- */
+
+.cmp-stall {
+  position: relative;
+  min-height: 100%;
+  padding-bottom: 34px;
+  background: #c98a54;
+  color: #233041;
+}
+
+.cmp-stall-head {
+  position: relative;
+  height: 146px;
+  border-bottom: 14px solid #e0a868;
+  background: #a96c3f;
+  box-shadow: inset 0 -3px 0 #233041, 0 3px 0 #233041;
+}
+.cmp-stall-awning {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 5px 0 rgba(35, 48, 65, 0.28));
+}
+.cmp-stall-keeper {
+  position: absolute;
+  left: 14px;
+  bottom: -3px;
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  animation: cmp-keeper-breathe 2.6s ease-in-out infinite;
+}
+@keyframes cmp-keeper-breathe {
+  50% {
+    transform: scale(1.02, 0.97);
+  }
+}
+.cmp-stall-sign {
+  position: absolute;
+  left: 118px;
+  bottom: 56px;
+  z-index: 2;
+  padding: 1px 18px 3px;
+  border: 3px solid #233041;
+  border-radius: 8px;
+  background: #f2c14e;
+  font-size: 24px;
+}
+.cmp-stall-purse {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  z-index: 2;
+}
+
+.cmp-stall-group {
+  padding-top: 16px;
+}
+.cmp-stall-title {
+  margin: 0 12px 8px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  -webkit-text-stroke: 4px #233041;
+  paint-order: stroke fill;
+}
+
+.cmp-recruits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+  padding: 0 12px 4px;
+}
+.cmp-recruit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding-top: 6px;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.75), transparent 55%), color-mix(in srgb, var(--item-band) 78%, #fff);
+  box-shadow: 0 4px 0 #233041;
+}
+.cmp-recruit.is-closed {
+  filter: grayscale(0.8);
+  opacity: 0.6;
+}
+.cmp-recruit-portrait {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+.cmp-recruit-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  -webkit-text-stroke: 3px #233041;
+  paint-order: stroke fill;
+}
+.cmp-recruit .cmp-row-meta {
+  margin: 1px 0 6px;
+}
+.cmp-hire {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 38px;
+  margin-top: auto;
+  padding: 0;
+  border: none;
+  border-top: 3px solid #233041;
+  background: #ffd45e;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  color: #233041;
+}
+.cmp-hire:active:not(:disabled) {
+  background: #f2b93c;
+}
+.cmp-hire:disabled {
+  background: #e6dcc4;
+  color: #6d6658;
+}
+.cmp-hire img,
+.cmp-stall-price img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+.cmp-stall-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 14px;
+}
+.cmp-stall-shelf.is-counter {
+  grid-template-columns: 1fr 1fr;
+}
+.cmp-stall-ware {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 0;
+  border: none;
+  background: #a96c3f;
+  font: inherit;
+  color: inherit;
+}
+.cmp-stall-art {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: -3px;
+  font-size: 51px;
+  filter: drop-shadow(0 3px 0 rgba(35, 48, 65, 0.35));
+  transform-origin: 50% 100%;
+  transition: transform 80ms;
+}
+.cmp-stall-ware:active .cmp-stall-art {
+  transform: scale(1.06, 0.9);
+}
+.cmp-stall-art > :is(img, svg) {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+.cmp-stall-plank {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-block: 3px solid #233041;
+  background: linear-gradient(#f0bd7e 6px, #dfa565 6px);
+  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.25);
+}
+.cmp-stall-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 900;
+}
+.cmp-stall-price.is-short {
+  color: #9c2418;
+}
+.cmp-stall-count {
+  position: absolute;
+  right: -10px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border: 2px solid #233041;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cmp-stall-reroll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px auto 0;
+  padding: 8px 14px;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 #233041;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  color: #233041;
+}
+.cmp-stall-reroll:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-stall-reroll:disabled {
+  background: #e6dcc4;
+}
+
+.cmp-shop-icon {
+  width: 1.3em;
+  height: 1.3em;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-stall-keeper {
+    animation: none;
+  }
+}
