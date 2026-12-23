@@ -81,6 +81,8 @@ export function consumeStatus(state: CombatState, round: number, combatantId: st
 export interface StatusApplyParams {
   magnitude?: number;
   duration?: number;
+  /** A rising status already running climbs one step instead of being ignored (Barbs+). */
+  deepens?: true;
   /** Passed through onto the StatusApplied event; never read here. */
   sourceCombatantId?: string;
   /** The holder's max HP — the ceiling a 'shield' pipeline's pool is held at (docs/shield.md §3.1), and what a `ticksOnApply` HoT heals a percent of. */
@@ -222,9 +224,10 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
       events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, duration }],
     };
   }
-  // A rising status starts at its first step, or a later one the source names; a second while it runs only lifts a lower one.
+  // A rising status starts at its first step, or a later one the source names; a second while it runs only lifts a lower one, or climbs a step if it deepens.
   if (def.rising) {
-    const magnitude = Math.min(def.rising.capPercent, Math.max(def.rising.stepPercent, params.magnitude ?? 0));
+    const climbed = existing && params.deepens ? (existing.magnitude ?? 0) + def.rising.stepPercent : 0;
+    const magnitude = Math.min(def.rising.capPercent, Math.max(def.rising.stepPercent, params.magnitude ?? 0, climbed));
     if (existing && (existing.magnitude ?? 0) >= magnitude) return { state, events: [] };
     return {
       state: setStatus(state, combatantId, def.id, { statusId: def.id, magnitude }),

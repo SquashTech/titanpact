@@ -174,7 +174,7 @@ Groups 1–4 of §5, as proposed. Group 5 waits for a playtest.
 | Halo Staff | 50 | 80 |
 | Runed Tome, Ashen Brazier | 30 on both | 55, 50 |
 | Mordrax, mastered | Poison starts at 8% | same as the base |
-| Hollowbark, mastered | also when its partner is hit | same as the base |
+| Hollowbark, mastered | Poison the foes already have rises a step each time he is hit | same as the base |
 | Morel, mastered | both foes also lose WIS ▼ each round | same as the base |
 | Mellow | a physical hit costs ATK ▼, a magical one INT ▼ | both |
 | Mellow, mastered | both ▼ | both ▼▼ |
@@ -191,5 +191,11 @@ it would start higher: Mordrax's 8% lifts a fresh 4%, so his own Vine Lash can't
 since the Forest's foes Poison about half as much; Riptide 65 → 66%; Sprig 79 → 84%.
 
 **To watch.** Innates re-run at 240 fights: Mellow is still the strongest (+12, +16 mastered) and
-Hollowbark is close behind (+10). Hollowbark's mastered innate adds under a point, because being hit himself
-already Poisons both foes early; it does what it says but may not feel like much.
+Hollowbark is close behind (+10).
+
+**Hollowbark's mastered innate was built twice** (same day, per user direction). The first version, Poisoning when
+his partner is hit, added under a point: being hit himself had already Poisoned both foes. Now each hit he
+takes, once a round, moves their Poison up a step, so it climbs about twice as fast and still stops at 20%.
+Against bosses (300 fights a cell) fights end about 5% sooner than with the base innate (Rank II 5.6 → 5.3
+rounds, Rank III 7.1 → 6.8), and win rates don't move beyond noise. It is worth the most when he is the one
+being hit, which the pilot doesn't arrange.

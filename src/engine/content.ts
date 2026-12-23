@@ -272,7 +272,7 @@ export type PassiveEffect =
    * authored exception to "passive-applied magnitudes are flat" (docs/innate-passives.md §7).
    */
   /** `onlyIfAbsent` lands only on a receiver not already holding the status — it lights, never refreshes (a per-hit passive Burn). */
-  | { kind: 'applyStatus'; target: PassiveEffectTarget; statusId: StatusId; magnitude?: number | PassiveAmount; duration?: number; scaledBy?: StatKey; maxMagnitude?: number; onlyIfAbsent?: true; /** Lands only on a target already holding this (Brushfire Dazes the Burning). */ onlyWithStatus?: StatusId }
+  | { kind: 'applyStatus'; target: PassiveEffectTarget; statusId: StatusId; magnitude?: number | PassiveAmount; duration?: number; scaledBy?: StatKey; maxMagnitude?: number; onlyIfAbsent?: true; /** A rising status already running climbs one step (Barbs+). */ deepens?: true; /** Lands only on a target already holding this (Brushfire Dazes the Burning). */ onlyWithStatus?: StatusId }
   /**
    * One stat, or several sharing an amount (Afterglow's Attack and Intelligence) — one StatChanged
    * each. A PassiveAmount reads the event (Neuroplastic: the Wisdom an enemy just lost).

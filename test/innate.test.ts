@@ -659,15 +659,16 @@ test('impale+: the Poison starts at 8%, and lifts a fresh 4% to it, never a high
   assert.strictEqual(statusMagnitude(deep.state.combatants.b1, 'Poison'), 20);
 });
 
-test('barbs+: a hit on the partner Poisons both foes too', () => {
-  const base = twoVTwo(46, 'hollowbark', 'valor', 'ironWarden', 'crag');
-  const strike = (passiveId: string) => {
-    const s = withPassive(base, 'a1', passiveId);
-    return resolveRound(s, [{ kind: 'move', combatantId: 'b1', moveId: 'rockToss', declaredTarget: 'a2' }, ...restAll(s).filter((a) => a.combatantId !== 'b1')], config).state.combatants;
-  };
-  assert.strictEqual(statusMagnitude(strike('barbs').b1, 'Poison'), 0);
-  assert.ok(statusMagnitude(strike('thornmail').b1, 'Poison') > 0);
-  assert.ok(statusMagnitude(strike('thornmail').b2, 'Poison') > 0);
+test('barbs+: a hit taken Poisons both foes, and raises Poison they already have a step, once a round and never past 20%', () => {
+  const base = withPassive(twoVTwo(46, 'hollowbark', 'valor', 'ironWarden', 'crag'), 'a1', 'thornmail');
+  const hits = (s: CombatState, ...by: string[]) =>
+    resolveRound(s, [...by.map((id) => ({ kind: 'move', combatantId: id, moveId: 'rockToss', declaredTarget: 'a1' }) as Action), ...restAll(s).filter((a) => !by.includes(a.combatantId))], config).state;
+  const held = (s: CombatState) => [statusMagnitude(s.combatants.b1, 'Poison'), statusMagnitude(s.combatants.b2, 'Poison')];
+  const one = hits(base, 'b1');
+  assert.deepStrictEqual(held(one), [8, 8], 'lands at 4, one tick on');
+  const two = hits(one, 'b1', 'b2');
+  assert.deepStrictEqual(held(two), [16, 16], 'one step for the round, however many hits, then the tick');
+  assert.deepStrictEqual(held(hits(two, 'b1')), [20, 20]);
 });
 
 test('sporefall+: both foes lose WIS at each round end, Poisoned already or not', () => {

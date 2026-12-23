@@ -2327,16 +2327,11 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   thornmail: {
     id: 'thornmail',
     name: 'Barbs+',
-    description: 'Both foes are Poisoned. The same when its partner is hit.',
+    description: 'Both foes are Poisoned. Poison they already have rises a step.',
     reactive: {
       hook: 'DamageDealt',
       condition: { relativeTo: 'self' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
-    },
-    alsoReactive: {
-      hook: 'DamageDealt',
-      condition: { relativeTo: 'ally' },
-      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
+      effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison', deepens: true },
     },
   },
 

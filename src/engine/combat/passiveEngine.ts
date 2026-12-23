@@ -383,6 +383,7 @@ function resolveEffectOn(
       return applyStatus(state, round, targetId, def, {
         magnitude,
         duration: effect.duration,
+        deepens: effect.deepens,
         sourceCombatantId: ownerId,
         holderMaxHp: getMaxHp(heroes[target.heroId], target),
         fieldEffect,
