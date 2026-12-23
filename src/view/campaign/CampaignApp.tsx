@@ -41,6 +41,7 @@ import {
   partyEntries,
   dungeonBefore,
   dungeonOpen,
+  gymBefore,
   rankOpen,
   restFloor,
   setParty,
@@ -1021,7 +1022,8 @@ function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: Campaign
     const cleared = state.cleared[id] ?? 0;
     const open = pageOpen({ kind: 'chapter', id, place });
     const before = dungeonBefore(state, id);
-    const lock = !before ? '' : INTERLUDES.some((i) => i.place === place && interludeOpen(state, i)) ? `Beat ${APPRENTICE_NAME} to open` : `Clear ${locations[campaignDungeon(state, before).locationId].name} Rank I to open`;
+    const reader = gymBefore(state, id);
+    const lock = !before ? '' : reader && (state.cleared[before] ?? 0) >= 1 ? `Beat ${reader.reader} to open` : INTERLUDES.some((i) => i.place === place && interludeOpen(state, i)) ? `Beat ${APPRENTICE_NAME} to open` : `Clear ${locations[campaignDungeon(state, before).locationId].name} Rank I to open`;
     return (
       <div key={id} className={`xb-page xb-tier-${pageTier(place, dungeon.finale)}${open ? '' : ' is-locked'}`} style={{ '--tint': location.tintRgb } as CSSProperties}>
         {index === reading && <span className="xb-ribbon" aria-hidden="true" />}

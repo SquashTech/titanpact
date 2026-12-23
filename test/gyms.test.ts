@@ -5,7 +5,7 @@ import { test } from './harness';
 import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { forms } from '../src/data/forms';
-import { gyms } from '../src/data/gyms';
+import { GYM_LEVELS, REMATCH_LEVELS, gyms } from '../src/data/gyms';
 import { heroes } from '../src/data/heroes';
 import { ITEM_CATALOG } from '../src/data/itemCatalog';
 import { moves } from '../src/data/moves';
@@ -15,7 +15,8 @@ import { isReaderHero, readerHeroes } from '../src/data/readerHeroes';
 import { statuses } from '../src/data/statuses';
 import { typeChart } from '../src/data/typechart';
 import { pickAiAction } from '../src/run/ai';
-import { counterTeam, createCampaign, seeded, STARTER_IDS, type CampaignState } from '../src/run/campaign';
+import { INTERLUDES, counterTeam, createCampaign, dungeonOpen, TRUE_ENDING_RANK, seeded, STARTER_IDS, type CampaignState } from '../src/run/campaign';
+import { DUNGEON_SLOTS } from '../src/data/dungeons';
 import { boutLevel, boutOpen, gymEncounter, nextBout, winBout } from '../src/run/gyms';
 import { learnsetFor } from '../src/run/learnset';
 import { movePool } from '../src/run/moveBoard';
@@ -37,7 +38,7 @@ test('gyms: every hero of a team fights with what a player could have: moves lea
     assert.ok(fieldEffects[gym.fieldEffectId], gym.id);
     for (const starter of STARTER_IDS) {
       for (const bout of gym.bouts) {
-        const state = at(starter, gym.dungeonId, bout.opensOnRank);
+        const state = at(starter, gym.dungeonId, 1);
         const level = boutLevel(state, gym, bout);
         assert.ok(bout.team.length <= 6);
         for (const member of bout.team) {
@@ -56,15 +57,43 @@ test('gyms: every hero of a team fights with what a player could have: moves lea
   }
 });
 
-test('gyms: a bout stands between its ranks, the first on Rank I, the rematch on the last rank and the first bout won', () => {
+test('gyms: the first fights climb the road between the Guardians and end under Quill, the rematches climb from the ending to the true one', () => {
+  const quill = Math.max(...INTERLUDES.map((i) => i.level));
+  GYM_LEVELS.forEach((level, place) => {
+    assert.ok(level > DUNGEON_SLOTS[place][0].bossLevel && level < DUNGEON_SLOTS[place + 1][0].bossLevel, `place ${place}: ${level}`);
+    assert.ok(level < quill);
+  });
+  const [ending, , truly] = DUNGEON_SLOTS[DUNGEON_SLOTS.length - 1];
+  assert.strictEqual(truly.rank, TRUE_ENDING_RANK);
+  REMATCH_LEVELS.forEach((level, i) => assert.ok(level > ending.bossLevel && level < truly.bossLevel && (i === 0 || level > REMATCH_LEVELS[i - 1])));
+  assert.strictEqual(GYM_LEVELS.length, REMATCH_LEVELS.length);
+});
+
+test('gyms: the next chapter waits on the Reader, and one already walked stays open', () => {
+  for (const gym of gyms) {
+    for (const starter of STARTER_IDS) {
+      const walked = at(starter, gym.dungeonId, 1, INTERLUDES.map((i) => i.id));
+      const next = walked.order[walked.order.indexOf(gym.dungeonId) + 1];
+      const { [next]: _, ...cleared } = walked.cleared;
+      const reached = { ...walked, cleared };
+      assert.ok(!dungeonOpen(reached, next), `${starter}: ${next} waits on ${gym.reader}`);
+      assert.ok(dungeonOpen({ ...reached, interludes: [...reached.interludes, gym.bouts[0].id] }, next));
+      assert.ok(dungeonOpen(walked, next), 'an old save keeps what it walked');
+    }
+  }
+});
+
+test('gyms: the first fight opens on Rank I, the rematch on the first won and the book ended', () => {
   for (const gym of gyms) {
     const [first, rematch] = gym.bouts;
     assert.strictEqual(nextBout({ ...at('sprig', gym.dungeonId, 0) }, gym), null);
     const opened = at('sprig', gym.dungeonId, 1);
     assert.strictEqual(nextBout(opened, gym), first);
     assert.strictEqual(nextBout({ ...opened, interludes: [first.id] }, gym), null, 'nothing waits between the two');
-    assert.ok(!boutOpen(at('sprig', gym.dungeonId, 3), gym, rematch), 'the rematch waits on the first');
-    assert.strictEqual(nextBout(at('sprig', gym.dungeonId, 3, [first.id]), gym), rematch);
+    const ended = { ...at('sprig', gym.dungeonId, 1), clears: { 'inkmastersLibrary:1': 1 } };
+    assert.ok(!boutOpen(ended, gym, rematch), 'the rematch waits on the first');
+    assert.strictEqual(nextBout({ ...at('sprig', gym.dungeonId, 3), interludes: [first.id] }, gym), null, 'and on the ending, whatever the rank');
+    assert.strictEqual(nextBout({ ...ended, interludes: [first.id] }, gym), rematch);
     assert.ok(boutLevel(opened, gym, first) < boutLevel(opened, gym, rematch));
     assert.ok(boutLevel(opened, gym, rematch) <= 100);
   }

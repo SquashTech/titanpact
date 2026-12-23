@@ -8,6 +8,8 @@
 import { moves } from '../../src/data/moves';
 import { allCombatants, campaignProgression, rosterHeroes } from '../../src/data/content';
 import { locations } from '../../src/data/locations';
+import { gyms } from '../../src/data/gyms';
+import { boutLevel, gymEncounter, nextBout, winBout } from '../../src/run/gyms';
 import { isReaderHero } from '../../src/data/readerHeroes';
 import { enemies } from '../../src/data/enemies';
 import {
@@ -116,6 +118,13 @@ function runOne(starterId: string, seed: number): Run {
     const interlude = INTERLUDES.find((i) => interludeOpen(state, i) && !interludeWon(state, i));
     const target = pick(state);
     exp++;
+    const gym = gyms.find((g) => nextBout(state, g));
+    const bout = gym && nextBout(state, gym);
+    if (gym && bout && (!target || partyLevel(state) >= boutLevel(state, gym, bout) - 1)) {
+      const encounter = gymEncounter(state, content, gym, bout);
+      if (fight(encounter, seed * 401 + exp).won) state = winBout(state, content, gym, bout, encounter).state;
+      continue;
+    }
     if (interlude && (!target || (state.cleared[state.order[interlude.place - 1]] ?? 0) >= 2 || partyLevel(state) >= interlude.level - 1)) {
       const encounter = interludeEncounter(state, content, interlude);
       const outcome = fight(encounter, seed * 389 + exp);

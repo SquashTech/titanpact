@@ -1,6 +1,7 @@
 import * as assert from 'assert';
 import { test } from './harness';
 import { heroes } from '../src/data/heroes';
+import { gyms } from '../src/data/gyms';
 import { moves } from '../src/data/moves';
 import { progressionTable } from '../src/data/progression';
 import { locations } from '../src/data/locations';
@@ -78,6 +79,8 @@ import { doodles } from '../src/data/doodles';
 import { resolveTypeMult } from '../src/engine/damage/typeMult';
 
 const [CHALLENGE, REMATCH, LAST] = INTERLUDES;
+/** Every Reader's first fight: the next chapter waits on each. */
+const FIRST_BOUTS = gyms.map((g) => g.bouts[0].id);
 const content = { heroes, moves, progression: progressionTable };
 const forest = campaignDungeon(createCampaign(content, 'cinderKnight', 0), 'forbiddenForest');
 
@@ -161,7 +164,7 @@ test('campaign: each starter opens on the dungeon it beats, which takes the firs
         assert.ok(!dungeonOpen(reached, id), `${starter}: ${id} waits on Quill`);
         assert.ok(gate !== CHALLENGE || interludeOpen(reached, gate));
       }
-      assert.ok(dungeonOpen({ ...before, interludes: INTERLUDES.filter((x) => x.place <= i).map((x) => x.id) }, id), `${starter}: ${id} opens`);
+      assert.ok(dungeonOpen({ ...before, interludes: [...INTERLUDES.filter((x) => x.place <= i).map((x) => x.id), ...FIRST_BOUTS] }, id), `${starter}: ${id} opens`);
       assert.ok(campaignDungeon(state, id).ranks[0].recommendedLevel > campaignDungeon(state, state.order[i - 1]).ranks[0].recommendedLevel);
     }
   }
@@ -286,7 +289,7 @@ test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank
     const guardian = enemies[location.guardianFinalEnemyId!];
     for (const kit of Object.values(dungeon.bossKits)) for (const move of kit!) assert.ok(moves[move], `${id}: ${move}`);
     const kitAt = (rank: number) => {
-      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: INTERLUDES.map((x) => x.id) }, content, dungeon, rank);
+      const state = startExpedition({ ...withSecond(placing), cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, d === id ? rank - 1 : 1])), interludes: [...INTERLUDES.map((x) => x.id), ...FIRST_BOUTS] }, content, dungeon, rank);
       const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: dungeon.floors.length - 1 } }, content, dungeon, location, enemies);
       return boss.ai.run.roster.find((e) => e.heroId === guardian.id)!.unlockedMoveIds;
     };

@@ -81,10 +81,27 @@ Proposed, except where §3a and §3b say otherwise.
 | Holy Sanctum | Light | Spirit |
 | Runepeak | Arcane | Nature |
 
-  The Blighted Shrine has none, so all eight can be won before the last chapters close.
-- **It opens on the chapter's Rank I clear.** It is one fight from the chapter's page, and a loss costs nothing, as at
-  Quill's challenges. It was proposed to guard Rank II; as built **it guards nothing**, following "special but not
-  necessary" (§3a). To confirm.
+  The Blighted Shrine has none: Quill's last challenge stands in front of it instead.
+- **Decided (2026-12-23, per user direction): the first fights are required and scale like a Pokémon game's gyms.** The
+  first is early game; the last are decently hard, but not quite as hard as Quill's final team. **The rematches are pure
+  late game**, there to do before the True Ending.
+- **Built: the next chapter waits on the Reader** as well as on Rank I (`gymBefore`, `dungeonOpen`); its page says *Beat
+  Edith to open*. A loss costs nothing. A chapter already walked stays open in an old save.
+- **Built: levels by place on the road** (`GYM_LEVELS`, `REMATCH_LEVELS`), since the starter decides the order of the
+  first three chapters. Each first fight sits between its chapter's Rank I Guardian and the next one's. Every rematch
+  opens at the book's first ending (Library Rank I, 65) and needs no Rank III; the True Ending is 100. The teams column is
+  the plan for the seven to come; its figures and the levels are a first pass:
+
+| Gym | 1 | 2 | 3 | 4 | 5 | 6 | 7 (Edith) | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Level | 8 | 12 | 15 | 19 | 23 | 29 | 38 | 46 |
+| Heroes | 2 | 3 | 3 | 4 | 4 | 5 | 5 | 6 |
+| Extras | none | none | none | none | an item | an item | two items | three items, the ace in a form |
+| Rematch | 68 | 72 | 76 | 80 | 84 | 88 | 92 | 96 |
+
+  Quill's own fights sit at 14, 30 and 60, the last with six in forms, all armed. **The first three gyms can each stand at
+  place 1, 2 or 3**, so their teams need a version for each place, or one that grows.
+- **Beating the rematches does not gate the True Ending**: they are there to be done first, not required (§3a).
 - **It pays** Paint and a Sketchbook note; the rematch pays the Reader's own hero (§3a).
 - **Copies are allowed.** A gym may field a hero the player owns, in the gym's own Palette.
 - **The leaders stay at their gyms.** No hero leaves the rescue pool, so §16b's count holds.
@@ -107,9 +124,9 @@ Holy Sanctum, Spirit, under Stasis Field. Every number here is a first pass.
 
 | | First fight | Rematch |
 |---|---|---|
-| Opens on | Rank I | Rank III, the first fight won |
-| Level | 40 | 90 |
-| Team | Drift, Totem, Dread, Trance, Tarry | the same with Coil, in forms and holding items |
+| Opens on | Rank I; Runepeak waits on it | The book's first ending |
+| Level | 38 | 92 |
+| Team | Drift, Totem, Dread, Trance, Tarry; Dread and Trance hold an item | the same with Coil, all in forms and holding items |
 | Pays | a boss's XP, 75 Paint, a note | the same, and Tarry |
 
 - **Tarry**, the lantern snail: Speed 10, Intelligence 90. **No Hurry**: 30% more damage to a foe that hasn't acted
@@ -120,8 +137,9 @@ Holy Sanctum, Spirit, under Stasis Field. Every number here is a first pass.
 - **The splash** is the book falling open, portrait on the top leaf, line and team on the bottom; the same page closes
   the fight. One song, `reader`, for every Reader so far; no instrument an element, no lift at the last hero.
 
-**Measured** (`scripts/sim/gyms.ts`, 40 fights a line, random unbuilt parties at the bout's level, directional): 93% won at
-the first fight in 15 rounds, 60% at the rematch in 20. The Sanctum's Guardians beside them: 98 to 100% in 7 to 14. No
+**Measured** (`scripts/sim/gyms.ts`, 40 fights a line, random unbuilt parties at the bout's level, directional): 95% won at
+the first fight in 14 rounds, 78% at the rematch in 21. Beside them, Quill's last challenge 98% in 15 and the Sanctum's
+Guardians 98 to 100% in 7 to 14: too close to rank Edith's first fight against Quill's last, so that is for playing. No
 stuck fights. **Watch the length:** the rematch runs half as long again as the longest Guardian.
 
 ## 4. How a Reader looks and sounds
@@ -149,7 +167,8 @@ element**, still a person; at the rematch they are **rewritten by it**, the chap
 player watches what staying in the book does before learning it happened to Quill. Each rematch portrait is redrawn
 from its first, so the pair is plainly one person.
 
-**As built:** the rematch opens on that chapter's Rank III clear. **Open:** whether winning it turns them back. Edith
+**As built:** the rematches open at the book's first ending, so the book has gone on rewriting them after it closed.
+**Open:** whether winning it turns them back. Edith
 remembers her front door, and her portrait stays rewritten.
 
 **Mocked (2026-12-23):** `art/concepts/readers/index.html`, all eight pairs (`v2/<element>-a` first, `-b` rematch). The

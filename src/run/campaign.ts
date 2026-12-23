@@ -28,6 +28,7 @@ import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices, QUILL_HERO_ID } from '../data/apprentice';
 import { formsFor, wearForm } from './campaignForms';
 import { isReaderHero } from '../data/readerHeroes';
+import { gyms, type Gym } from '../data/gyms';
 import { LOOKS } from '../data/looks';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
@@ -447,16 +448,28 @@ export function rankOf(dungeon: Dungeon, rank: number): DungeonRank {
   return found;
 }
 
-/** The dungeon before this one in campaign order, whose Rank I clear opens it. */
+/** The dungeon before this one in campaign order, whose Rank I clear opens it, once its Reader is beaten too. */
 export function dungeonBefore(state: CampaignState, dungeonId: string): string | null {
   const index = state.order.indexOf(dungeonId);
   return index > 0 ? state.order[index - 1] : null;
+}
+
+/** The Reader still standing between this dungeon and the one before it. */
+export function gymBefore(state: CampaignState, dungeonId: string): Gym | null {
+  const before = dungeonBefore(state, dungeonId);
+  return gyms.find((g) => g.dungeonId === before && !state.interludes.includes(g.bouts[0].id)) ?? null;
+}
+
+/** The book's first ending has played. */
+export function bookEnded(state: CampaignState): boolean {
+  return !!state.clears[`${FINALE_DUNGEON_ID}:1`];
 }
 
 export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
   const place = state.order.indexOf(dungeonId);
   const walked = (state.cleared[dungeonId] ?? 0) > 0;
   if (!walked && INTERLUDES.some((interlude) => interlude.place === place && !interludeWon(state, interlude))) return false;
+  if (!walked && gymBefore(state, dungeonId)) return false;
   const before = dungeonBefore(state, dungeonId);
   return before === null || (state.cleared[before] ?? 0) >= 1;
 }
@@ -467,7 +480,7 @@ export const GATED_RANK = 3;
 /** A rank opens once the dungeon is open and the rank below it is cleared; a chapter's Rank III waits on its gate too. */
 export function rankOpen(state: CampaignState, dungeon: Dungeon, rank: number): boolean {
   const gate = dungeon.ranks.find((r) => r.rank === rank)?.opensAfter;
-  const shut = rank >= GATED_RANK && !dungeon.finale && !(gate ? state.interludes.includes(gate) : state.clears[`${FINALE_DUNGEON_ID}:1`]);
+  const shut = rank >= GATED_RANK && !dungeon.finale && !(gate ? state.interludes.includes(gate) : bookEnded(state));
   return dungeonOpen(state, dungeon.id) && rank <= (state.cleared[dungeon.id] ?? 0) + 1 && !shut;
 }
 

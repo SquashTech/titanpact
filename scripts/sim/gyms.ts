@@ -1,5 +1,5 @@
 // A gym as a fault check (docs/readers.md §3): random parties at the bout's level against each Reader's team,
-// with the chapter's own Guardians beside it as a yardstick. Win rates are directional only.
+// with Quill's fights and the chapter's own Guardians beside it as a yardstick. Win rates are directional only.
 //
 //   node dist/scripts/sim/gyms.js --runs 60
 
@@ -9,7 +9,7 @@ import { enemies } from '../../src/data/enemies';
 import { gyms } from '../../src/data/gyms';
 import { locations } from '../../src/data/locations';
 import { isReaderHero } from '../../src/data/readerHeroes';
-import { campaignDungeon, campaignHero, createCampaign, floorEncounter, seeded, startExpedition, type CampaignState, type FloorEncounter } from '../../src/run/campaign';
+import { INTERLUDES, interludeEncounter, campaignDungeon, campaignHero, createCampaign, floorEncounter, seeded, startExpedition, type CampaignState, type FloorEncounter } from '../../src/run/campaign';
 import { formsFor, wearForm } from '../../src/run/campaignForms';
 import { boutLevel, gymEncounter } from '../../src/run/gyms';
 import { knownMoveIds } from '../../src/run/moveBoard';
@@ -71,6 +71,10 @@ for (const gym of gyms) {
     const level = boutLevel(base, gym, bout);
     for (const under of [0, 3]) batch(`${gym.reader} Lv ${level}, party ${level - under}`, (seed) => gymEncounter({ ...party(base, level - under, seed), seed }, content, gym, bout), gym.fieldEffectId);
   }
+  for (const quill of INTERLUDES) batch(`${quill.id} Lv ${quill.level}`, (seed) => {
+    const ready = party(base, quill.level, seed);
+    return interludeEncounter({ ...ready, roster: [base.roster[0], ...ready.roster], seed }, content, quill);
+  });
   for (const rank of dungeon.ranks) {
     batch(`Guardian Rank ${rank.rank} Lv ${rank.bossLevel}, party level`, (seed) => {
       const cleared = Object.fromEntries(base.order.map((id) => [id, 3]));

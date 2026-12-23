@@ -13,8 +13,6 @@ export interface GymHero {
 
 export interface GymBout {
   id: string;
-  /** Opens on this rank's clear of the gym's chapter. */
-  opensOnRank: number;
   /** Portrait at art/readers/<art>.png. */
   art: string;
   /** Leads first. */
@@ -34,6 +32,11 @@ export interface Gym {
   bouts: readonly [GymBout, GymBout];
 }
 
+/** A gym's levels by its chapter's place on the road, as DUNGEON_SLOTS has the ranks: between that Guardian and the next, the last well under Quill's 60. */
+export const GYM_LEVELS: readonly number[] = [8, 12, 15, 19, 23, 29, 38, 46];
+/** The rematches, all open from the book's first ending: a climb to the true ending's 100. */
+export const REMATCH_LEVELS: readonly number[] = [68, 72, 76, 80, 84, 88, 92, 96];
+
 export const gyms: readonly Gym[] = [
   {
     id: 'spirit',
@@ -45,13 +48,12 @@ export const gyms: readonly Gym[] = [
     bouts: [
       {
         id: 'gym:spirit',
-        opensOnRank: 1,
         art: 'edith',
         team: [
           { heroId: 'drift', moveIds: ['stasis', 'hindsight', 'cerebralShock', 'psyshock'] },
           { heroId: 'totem', moveIds: ['poltergeist', 'soulOffering', 'mentalFortress', 'ancestorsRise'] },
-          { heroId: 'dread', moveIds: ['poltergeist', 'vengeance', 'provoke', 'nevermore'] },
-          { heroId: 'trance', moveIds: ['stasis', 'psyshock', 'cerebralShock', 'sandman'] },
+          { heroId: 'dread', moveIds: ['poltergeist', 'vengeance', 'provoke', 'nevermore'], item: 'graveScythe' },
+          { heroId: 'trance', moveIds: ['stasis', 'psyshock', 'cerebralShock', 'sandman'], item: 'psiBlade' },
           { heroId: 'tarry', moveIds: ['lanternLight', 'lanternHour', 'radiantBeam', 'secondWind'] },
         ],
         lines: {
@@ -64,7 +66,6 @@ export const gyms: readonly Gym[] = [
       },
       {
         id: 'gym:spirit:rematch',
-        opensOnRank: 3,
         art: 'edith-rewritten',
         team: [
           { heroId: 'drift', moveIds: ['stasis', 'hindsight', 'mindShatter', 'psionicWave'], form: 0, item: 'crownOfThought' },

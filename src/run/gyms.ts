@@ -1,17 +1,14 @@
-// A gym (docs/readers.md §3): one fight from camp at a chapter already walked, a loss costing nothing.
+// A gym (docs/readers.md §3): a Reader's fight the next chapter waits on, and a rematch after the book's first ending. A loss costs nothing.
 // Wins are kept beside Quill's in CampaignState.interludes, so the Sketchbook's notes read both alike.
 
 import type { CampaignContent, CampaignState, FloorEncounter, HeroGrowth } from './campaign';
-import { FIRST_CLEAR_PAINT, awardXp, campaignDungeon, campaignHero, goHome, joinHero, partyEntries, rankOf, seeded } from './campaign';
+import { FIRST_CLEAR_PAINT, awardXp, bookEnded, campaignHero, goHome, joinHero, partyEntries, seeded } from './campaign';
 import { addSketches } from './sketches';
 import { formsFor, wearForm } from './campaignForms';
 import { openingSquad } from './squad';
 import { createRunState, type RosterEntry } from './state';
 import { levelOf } from './growth';
-import { gyms, type Gym, type GymBout, type GymHero } from '../data/gyms';
-
-/** How far a rematch stands over its chapter's last Guardian. */
-const REMATCH_OVER_BOSS = 3;
+import { GYM_LEVELS, REMATCH_LEVELS, gyms, type Gym, type GymBout, type GymHero } from '../data/gyms';
 
 export function gymAt(dungeonId: string): Gym | null {
   return gyms.find((g) => g.dungeonId === dungeonId) ?? null;
@@ -21,9 +18,10 @@ export function boutWon(state: CampaignState, bout: GymBout): boolean {
   return state.interludes.includes(bout.id);
 }
 
+/** The first on its chapter's Rank I; the rematch once the first is won and the book has ended. */
 export function boutOpen(state: CampaignState, gym: Gym, bout: GymBout): boolean {
-  const at = gym.bouts.indexOf(bout);
-  return (state.cleared[gym.dungeonId] ?? 0) >= bout.opensOnRank && gym.bouts.slice(0, at).every((b) => boutWon(state, b));
+  if (bout === gym.bouts[1]) return boutWon(state, gym.bouts[0]) && bookEnded(state);
+  return (state.cleared[gym.dungeonId] ?? 0) >= 1;
 }
 
 /** The bout to be fought now, if one is open. */
@@ -31,12 +29,9 @@ export function nextBout(state: CampaignState, gym: Gym): GymBout | null {
   return gym.bouts.find((b) => boutOpen(state, gym, b) && !boutWon(state, b)) ?? null;
 }
 
-/** The first sits halfway from the rank that opens it to the next one's; the rematch over the chapter's last Guardian. */
 export function boutLevel(state: CampaignState, gym: Gym, bout: GymBout): number {
-  const dungeon = campaignDungeon(state, gym.dungeonId);
-  const opens = rankOf(dungeon, bout.opensOnRank);
-  const next = dungeon.ranks.find((r) => r.rank === bout.opensOnRank + 1);
-  return next ? Math.round((opens.bossLevel + next.recommendedLevel) / 2) : Math.min(100, opens.bossLevel + REMATCH_OVER_BOSS);
+  const levels = bout === gym.bouts[1] ? REMATCH_LEVELS : GYM_LEVELS;
+  return levels[Math.min(Math.max(0, state.order.indexOf(gym.dungeonId)), levels.length - 1)];
 }
 
 function gymEntry(content: CampaignContent, hero: GymHero, level: number, random: () => number): RosterEntry {
