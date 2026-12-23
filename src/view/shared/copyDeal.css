@@ -26,7 +26,7 @@
   top: 50%;
   margin: -4px 0 0 -88px;
   translate: 0 -50%;
-  z-index: 2;
+  z-index: 3;
   animation: copy-deal-fly 0.42s cubic-bezier(0.5, 0, 0.75, 0) both;
 }
 .copy-deal-word {
@@ -178,6 +178,7 @@
 @media (prefers-reduced-motion: reduce) {
   .copy-stamp, .copy-deal-tally, .copy-deal.is-ranking .copy-bar-rank { animation: none; }
 }
+.copy-deal-stage:has(.hero-card-level) ~ .copy-deal-card.is-flyer { margin-top: 3.5px; }
 .copy-deal-card.is-flyer.is-quick { animation-duration: 0.3s; }
 .copy-deal.is-fast .copy-deal-card.is-flyer { animation-duration: 0.16s; }
 

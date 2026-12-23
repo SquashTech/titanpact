@@ -49,22 +49,34 @@
   image-rendering: pixelated;
   filter: var(--look, opacity(1)) drop-shadow(0 2px 0 rgba(43, 35, 64, 0.45));
 }
+/* The level, a gold tab standing on the card's top edge, clear of the figure. */
+.hero-card.has-level { padding-top: 12px; }
 .hero-card-level {
   position: absolute;
-  left: 4px;
-  top: 4px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 3px;
+  z-index: 2;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  min-width: 38px;
+  height: 23px;
+  padding: 0 8px 2px;
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  border: 2px solid var(--hc-ink);
-  border-radius: 7px;
-  background: #fff;
-  font: 900 11px/1 system-ui, sans-serif;
-  color: var(--hc-ink);
+  border: 3px solid var(--hc-ink);
+  border-radius: 9px;
+  background: linear-gradient(#ffe89a 0 45%, #f6b52e 45%);
+  font: 900 13.5px/1 system-ui, sans-serif;
+  color: #fff;
+  text-shadow: -1.5px 0 var(--hc-ink), 1.5px 0 var(--hc-ink), 0 -1.5px var(--hc-ink), 0 1.5px var(--hc-ink), 1px 1px var(--hc-ink), -1px 1px var(--hc-ink), 1px -1px var(--hc-ink), -1px -1px var(--hc-ink), 0 2.5px 0 var(--hc-ink);
 }
+.hero-card.is-lg.has-level { padding-top: 15px; }
+.hero-card.is-lg .hero-card-level { min-width: 48px; height: 29px; border-radius: 11px; font-size: 17px; }
+.hero-card.is-down .hero-card-level { background: linear-gradient(#d8d4de 0 45%, #a8a3b3 45%); }
+.hero-card.has-level .hero-card-portrait { margin-top: 5px; }
+/* A card turning face up gets its tab once it has turned. */
+.hero-card.is-revealing .hero-card-level { animation: hero-card-tab 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s backwards; }
+@keyframes hero-card-tab { from { opacity: 0; transform: translateY(10px) scale(0.6); } }
 .hero-card-corner { position: absolute; right: 4px; top: 4px; display: flex; gap: 2px; }
 .hero-card-plate {
   flex: 1;
@@ -258,6 +270,7 @@
   .hero-card.is-dealt,
   .hero-card.is-revealing .hero-card-face,
   .hero-card.is-revealing .hero-card-face::after,
+  .hero-card.is-revealing .hero-card-level,
   .hero-card.is-merging .hero-card-face,
   .hero-card-cta.is-merge { animation: none; }
 }

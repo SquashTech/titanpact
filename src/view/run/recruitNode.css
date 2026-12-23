@@ -397,6 +397,10 @@
   animation-delay: 0.6s !important;
 }
 
+.recruit-oath-card .hero-card-level {
+  animation-delay: 1.2s !important;
+}
+
 .recruit-oath-card .hero-card-face::after {
   animation-delay: 1.15s !important;
 }

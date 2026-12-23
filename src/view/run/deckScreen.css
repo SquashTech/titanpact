@@ -58,7 +58,7 @@
 .deck-reserve-hero.is-new::after {
   content: '';
   position: absolute;
-  top: -4px;
+  top: 8px;
   right: -4px;
   width: 13px;
   height: 13px;

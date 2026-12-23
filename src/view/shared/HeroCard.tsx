@@ -85,6 +85,7 @@ export function HeroCard({
     down ? 'is-down' : '',
     deal !== undefined ? 'is-dealt' : '',
     item ? 'has-item' : '',
+    level !== undefined ? 'has-level' : '',
     className ?? '',
   ]
     .filter(Boolean)
@@ -92,10 +93,10 @@ export function HeroCard({
   const vars = { '--type-rgb': getTypeColorRgb(type), ...(deal !== undefined ? { '--deal-i': deal } : {}), ...style } as CSSProperties;
   const body = (
     <>
+      {level !== undefined && <span className="hero-card-level">{level}</span>}
       <span className="hero-card-face">
         <span className="hero-card-art">
           <HeroPortrait heroId={heroId} pathId={pathId} seed={seed} className="hero-card-portrait" />
-          {level !== undefined && <span className="hero-card-level">{level}</span>}
           <PathClassGlyph pathId={pathId} className="hero-card-class" />
           {(corner || chosen || down) && (
             <span className="hero-card-corner">{corner ?? (down ? <span className="hero-card-downmark" /> : <span className="hero-card-check" />)}</span>
