@@ -20,6 +20,8 @@ fight that uses what the player can use, built on purpose around an element or a
 - **The gym leaders are Readers**, like the player. Each specialises in one element.
 - **Quill is a Reader too, and he has forgotten it.** He believes he was always part of the book.
 - **Quill is Basic or Ink**, never one of the wheel's elements.
+- **Quill always carries some Ink attacks**, so he keeps his counter role whatever his element: Ink hits every
+  element for 2×.
 
 **Proposed:**
 
@@ -30,6 +32,17 @@ fight that uses what the player can use, built on purpose around an element or a
 - **A leader recognises him** before he remembers, and at the end the other eight can go home and he can't.
 - **Basic while he is himself, Ink once he is fully written in.** Ink hits every element for 2×, so it waits
   for his last challenge or the Library, and that fight is retuned.
+
+**Raised by the designer (2026-12-23), not settled: Quill is the original Inkmaster**, written into the book before
+the ink's magic corrupted him. How it could work:
+
+- The Inkmaster was a Reader who began to write. He put himself on the page first; the ink took the man who kept
+  writing, and the page kept the one who hadn't yet. Quill forgot because he was only written up to that day.
+- It answers why he is a Reader, why his attacks are Ink, why he carries a quill, and why he can't leave.
+- *"I'm part of the book"* stays true, and the true ending's *"Ah. A reader who writes back."* becomes about them both.
+- It replaces the proposal above that he is a Reader who stayed too long. That can still be the fate that threatens
+  the gym leaders.
+- To settle: whether beating the Inkmaster frees the man or ends him, and whether the leaders know.
 
 **What it touches in the script and the code:**
 
@@ -87,11 +100,17 @@ some point; how is open.
 - **The music:** one Reader theme, a lead instrument an element, lifting at the last hero. Quill's is a broken
   version of it.
 
+**Mocked (2026-12-23):** `art/concepts/readers/index.html`: four Spirit Readers, a draft of the other seven, three
+splashes, three ways to show a Reader in the fight, and Quill beside an unhooded Inkmaster. The fight frames are the
+real screen (`fight.html` there). Names and lines are placeholders. No pick yet.
+
 ## 5. To watch
 
 - **One weakness each.** A mono team can fold to one good counter; dual-element forms and coverage moves protect it.
 - **Early counters are scarce.** Shadow beats Light, but Shadow heroes come late, so an early gym must be beatable by
   playing around its field.
+- **Drift is the only Spirit hero who can learn Stasis, Distort and Hindsight**, so it is the Spirit gym's natural ace.
+  Totem (Speed 20) and Dread (30) are the slow bodies.
 - **The enemy AI mostly reads the type chart.** `playsEngines` (`src/run/ai.ts`) plays set-up and payoff but is on only
   for the shelved Cycle IV, and it doesn't know what Stasis Field or Cold Iron are for.
 
