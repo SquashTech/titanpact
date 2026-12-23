@@ -740,7 +740,7 @@ function HeroCard({ entry, lifted, onTap }: { entry: RosterEntry; lifted?: boole
         ))}
       </span>
       <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-card-portrait" />
-      <span className="cmp-card-level">Lv {levelOf(entry)}</span>
+      <span className="hero-card-level cmp-card-level" aria-label={`Level ${levelOf(entry)}`}>{levelOf(entry)}</span>
     </button>
   );
 }
@@ -834,7 +834,7 @@ function PartyTab({ state, onChange, onEditMoves }: { state: CampaignState; onCh
                 {SORT_LABEL[sort]}
               </button>
             </div>
-            <div className="cmp-collection">
+            <div className="cmp-collection has-levels">
               {collection.map((e) => (
                 <span key={e.rosterId} className="cmp-card-slot" data-roster={e.rosterId} onClick={(ev) => ev.stopPropagation()}>
                   <HeroCard entry={e} onTap={() => setMenu(menu === e.rosterId ? null : e.rosterId)} />

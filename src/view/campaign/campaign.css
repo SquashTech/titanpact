@@ -1052,6 +1052,10 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 8px 6px;
 }
+.cmp-collection.has-levels {
+  row-gap: 20px;
+  padding-top: 12px;
+}
 
 .cmp-card-slot {
   position: relative;
@@ -1071,7 +1075,6 @@
   border-radius: 10px;
   background: linear-gradient(color-mix(in srgb, var(--card-el, #ccc) 35%, #fff), color-mix(in srgb, var(--card-el, #ccc) 70%, #fff));
   color: inherit;
-  overflow: hidden;
 }
 .cmp-card.is-open {
   border-style: dashed;
@@ -1104,7 +1107,8 @@
   top: 3px;
   left: 3px;
   display: flex;
-  gap: 2px;
+  flex-direction: column;
+  gap: 0;
   z-index: 1;
 }
 .cmp-card-types .type-badge {
@@ -1113,22 +1117,15 @@
 }
 
 .cmp-card-portrait {
-  width: 82%;
-  margin-top: 12%;
+  width: 88%;
+  margin-block: auto 5%;
   image-rendering: pixelated;
 }
 
+/* The hero card's gold tab (heroCard.css), stood on this card's edge. */
 .cmp-card-level {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 2px 0 3px;
-  background: #233041;
-  color: #fff;
-  font-weight: 800;
-  font-size: 12px;
-  text-align: center;
+  --hc-ink: #233041;
+  top: -15px;
 }
 
 .cmp-card-menu {
@@ -1182,6 +1179,7 @@
   align-items: center;
   gap: 4px;
   width: 96px;
+  padding-top: 14px;
 }
 
 /* --- Recruiting --- */
@@ -1825,7 +1823,8 @@
 
 /* A party hero's item hangs under its card on a clip (2026-12-20, per user direction). */
 .cmp-deck {
-  row-gap: 66px;
+  row-gap: 84px;
+  padding-top: 21px;
   padding-bottom: 68px;
 }
 .cmp-held-hang {

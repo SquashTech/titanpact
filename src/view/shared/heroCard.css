@@ -68,7 +68,7 @@
   background: linear-gradient(#ffe89a 0 45%, #f6b52e 45%);
   font: 900 13.5px/1 system-ui, sans-serif;
   color: #fff;
-  text-shadow: -1.5px 0 var(--hc-ink), 1.5px 0 var(--hc-ink), 0 -1.5px var(--hc-ink), 0 1.5px var(--hc-ink), 1px 1px var(--hc-ink), -1px 1px var(--hc-ink), 1px -1px var(--hc-ink), -1px -1px var(--hc-ink), 0 2.5px 0 var(--hc-ink);
+  text-shadow: -1.5px 0 var(--hc-ink), 1.5px 0 var(--hc-ink), 0 -1.5px var(--hc-ink), 0 1.5px var(--hc-ink), 1px 1px var(--hc-ink), -1px 1px var(--hc-ink), 1px -1px var(--hc-ink), -1px -1px var(--hc-ink), 0 2.5px 0 var(--hc-ink) !important; /* over the global button reset */
 }
 .hero-card.is-lg.has-level { padding-top: 15px; }
 .hero-card.is-lg .hero-card-level { min-width: 48px; height: 29px; border-radius: 11px; font-size: 17px; }
