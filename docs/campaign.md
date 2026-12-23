@@ -153,7 +153,7 @@ figure. An attack frame keeps only what it throws forward.
 The new names are first passes. The shelved roguelike's Evolution paths keep their old names, because a path's id is
 built from its name and saved forms are keyed on it. Drafts: `art/concepts/hero-redraws/`.
 
-**Still to do:** the kits that lag their element: Lucius, Sentinel, Kitsu, Ferra, Vex and Koan.
+**Still to do:** the kits that lag their element: Lucius, Sentinel, Kitsu, Ferra, Vex and Koan (drafted, `docs/type-pass-kits.md`).
 
 ## 5. The roster
 
