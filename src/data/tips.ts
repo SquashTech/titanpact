@@ -72,6 +72,15 @@ export const SCREEN_TIPS: Readonly<Record<ScreenTipId, Tip>> = {
 /** The round, taught by the Story prologue too (App marks it seen when the prologue is done). */
 export const FIGHT_BASICS_TIP_ID = 'fight.basics';
 
+export const RUNES_TIP_ID = 'fight.runes';
+
+/** The Rune's three rules, a page each; How to Play's Rune page opens with them. */
+export const RUNE_PAGES: readonly string[] = [
+  "- *Runes* [rune] stack on a foe, up to *three*.\n- They do nothing until they're *set off*. More Runes, a bigger blast.",
+  '- When an *Arcane* hero *Rests*, every Rune on the other side goes off.\n- Rest comes last, so a Rune written this round goes off too.',
+  "- Some moves *set off* the Runes on the foe they hit, each in its own way: damage, lower stats or stolen Mana.\n- Pick one, and each foe shows what its Runes will do.",
+];
+
 export const FIGHT_TIPS: readonly FightTip[] = [
   {
     id: FIGHT_BASICS_TIP_ID,
@@ -89,6 +98,7 @@ export const FIGHT_TIPS: readonly FightTip[] = [
     when: { foeTypes: ['Ink'] },
     pages: ["*Ink* is the Inkmaster's own type. Its moves hit every hero for [super] double damage, whatever the hero's type."],
   },
+  { id: RUNES_TIP_ID, title: 'Runes', when: { fieldStatus: 'Rune' }, pages: RUNE_PAGES },
 ];
 
 /**

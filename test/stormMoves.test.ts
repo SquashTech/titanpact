@@ -1,6 +1,6 @@
 // Storm's movepool: random targeting, StatusApplication.target, conditionalPriority, conditionalManaCost, switchesUserOut. Hand-off findings for this slate: docs/authoring-moves.md §10.
 
-import { firstStatusApplication } from '../src/engine/content';
+import { firstStatusApplication, type MoveDefinition } from '../src/engine/content';
 import { inLegacySlate } from './legacySlates';
 import * as assert from 'assert';
 import { test } from './harness';
@@ -96,9 +96,6 @@ test('storm: the four priority-bracket moves are the ones the table marks, and n
     .map((m) => m.id)
     .sort();
   assert.deepStrictEqual(fast, ['ionicZap', 'ionize', 'zap']);
-  // Spellburst is authored at 0 and only reaches +1 conditionally, so it is deliberately not in the list above.
-  assert.strictEqual(moves.electricBurst.priority, 0);
-  assert.strictEqual(moves.electricBurst.conditionalPriority?.bonus, 1);
 });
 
 // --- Random targeting ---
@@ -144,66 +141,69 @@ test('storm: a NON-random move draws no targeting RNG at all — every fight aut
   assert.deepStrictEqual(next.rngState, before);
 });
 
-// --- Conditional priority ---
+// --- Conditional priority and cost: engine vocabulary no move holds today, so a stand-in does ---
 
-test('storm: Spellburst jumps a bracket against a marked target, and stays in bracket 0 against a clean one', () => {
+const hasty = { ...moves.electricBurst, id: 'hasty', conditionalPriority: { requiresTargetStatus: 'Rune', bonus: 1 } } as MoveDefinition;
+const thrifty = { ...moves.overcharge, id: 'thrifty', conditionalManaCost: { requiresAllEnemiesStatus: 'Rune', manaCost: 0 } } as MoveDefinition;
+const standIns = { ...moves, hasty, thrifty };
+const standInConfig = { ...config, moves: standIns };
+
+test('storm: a conditional-priority move jumps a bracket against a marked target, and stays in bracket 0 against a clean one', () => {
   const clean = withDeepPools(stormFixture(420));
   const marked = afflict(clean, 'b1', 'Rune');
-  const action: Action = { kind: 'move', combatantId: 'a1', moveId: 'electricBurst', declaredTarget: 'b1' };
+  const action: Action = { kind: 'move', combatantId: 'a1', moveId: 'hasty', declaredTarget: 'b1' };
 
   const bracketOf = (state: CombatState) => {
     const rival: Action = { kind: 'move', combatantId: 'a2', moveId: 'zap', declaredTarget: 'b1' };
-    const { ordered } = orderActions(state, heroes, [rival, action], moves, state.rngState, fieldEffects);
+    const { ordered } = orderActions(state, heroes, [rival, action], standIns, state.rngState, fieldEffects);
     return ordered[0];
   };
-  // Mote is priority 1: a clean Spellburst (0) loses the bracket; a marked one ties at 1, so Speed is forced to decide.
+  // Mote is priority 1: a clean one (0) loses the bracket; a marked one ties at 1, so Speed is forced to decide.
   assert.strictEqual((bracketOf(clean) as { moveId: string }).moveId, 'zap');
-  assert.strictEqual((bracketOf(outspeeds(marked, 'a1')) as { moveId: string }).moveId, 'electricBurst');
+  assert.strictEqual((bracketOf(outspeeds(marked, 'a1')) as { moveId: string }).moveId, 'hasty');
 });
 
 test('storm: conditional priority reads the board as the round is ORDERED — a mark planted this same round is too late', () => {
   const state = outspeeds(withDeepPools(stormFixture(421)), 'a2');
   const actions: Action[] = [
     { kind: 'move', combatantId: 'a2', moveId: 'stormLash', declaredTarget: 'b1' }, // plants Rune, resolves first
-    { kind: 'move', combatantId: 'a1', moveId: 'electricBurst', declaredTarget: 'b1' },
+    { kind: 'move', combatantId: 'a1', moveId: 'hasty', declaredTarget: 'b1' },
   ];
-  const { ordered } = orderActions(state, heroes, actions, moves, state.rngState, fieldEffects);
+  const { ordered } = orderActions(state, heroes, actions, standIns, state.rngState, fieldEffects);
   assert.deepStrictEqual(
     ordered.map((a) => (a as { moveId: string }).moveId),
-    ['stormLash', 'electricBurst']
+    ['stormLash', 'hasty']
   );
 });
 
-// --- Conditional mana cost ---
-
-test('storm: Overwrite is free only while BOTH enemies carry Rune — one mark is not enough', () => {
+test('storm: a cost waived by two Runes is waived only while BOTH enemies carry one — one mark is not enough', () => {
   const base = withDeepPools(stormFixture(430));
-  assert.strictEqual(resolveManaCost(base, 'a1', moves.overcharge), moves.overcharge.manaCost);
+  assert.strictEqual(resolveManaCost(base, 'a1', thrifty), moves.overcharge.manaCost);
   const one = afflict(base, 'b1', 'Rune');
-  assert.strictEqual(resolveManaCost(one, 'a1', moves.overcharge), moves.overcharge.manaCost);
+  assert.strictEqual(resolveManaCost(one, 'a1', thrifty), moves.overcharge.manaCost);
   const both = afflict(one, 'b2', 'Rune');
-  assert.strictEqual(resolveManaCost(both, 'a1', moves.overcharge), 0);
+  assert.strictEqual(resolveManaCost(both, 'a1', thrifty), 0);
 });
 
 test('storm: the conditional price is what the engine actually CHARGES, not just what the view prints', () => {
   const state = afflict(afflict(withDeepPools(stormFixture(431)), 'b1', 'Rune'), 'b2', 'Rune');
-  const actions: Action[] = [{ kind: 'move', combatantId: 'a2', moveId: 'overcharge', declaredTarget: 'b1' }];
-  const { events } = resolveRound(state, actions, config);
+  const actions: Action[] = [{ kind: 'move', combatantId: 'a2', moveId: 'thrifty', declaredTarget: 'b1' }];
+  const { events } = resolveRound(state, actions, standInConfig);
 
   // Asserted off MoveUsed, not a before/after currentMana read: the regen tick moves the balance either way.
-  const used = events.find((e) => e.type === 'MoveUsed' && e.moveId === 'overcharge') as { manaSpent: number } | undefined;
-  assert.strictEqual(used?.manaSpent, 0, 'a free Overwrite was charged anyway');
+  const used = events.find((e) => e.type === 'MoveUsed' && e.moveId === 'thrifty') as { manaSpent: number } | undefined;
+  assert.strictEqual(used?.manaSpent, 0, 'a waived cost was charged anyway');
 });
 
 test('storm: conditional cost reads the LIVE board, so a mark planted earlier this round already pays for it', () => {
   const state = outspeeds(afflict(withDeepPools(stormFixture(432)), 'b2', 'Rune'), 'a1');
   const actions: Action[] = [
     { kind: 'move', combatantId: 'a1', moveId: 'ionize', declaredTarget: null }, // spread Rune, resolves first
-    { kind: 'move', combatantId: 'a2', moveId: 'overcharge', declaredTarget: 'b1' },
+    { kind: 'move', combatantId: 'a2', moveId: 'thrifty', declaredTarget: 'b1' },
   ];
-  const { events } = resolveRound(state, actions, config);
-  const used = events.find((e) => e.type === 'MoveUsed' && e.moveId === 'overcharge') as { manaSpent: number } | undefined;
-  assert.strictEqual(used?.manaSpent, 0, 'the mark planted earlier this round did not pay for Overwrite');
+  const { events } = resolveRound(state, actions, standInConfig);
+  const used = events.find((e) => e.type === 'MoveUsed' && e.moveId === 'thrifty') as { manaSpent: number } | undefined;
+  assert.strictEqual(used?.manaSpent, 0, 'the mark planted earlier this round did not waive the cost');
 });
 
 test('storm: a wiped enemy side does not vacuously satisfy "both enemies are marked"', () => {
@@ -271,7 +271,7 @@ test('storm: Rune Lash writes a Rune, and a hit never sets one off', () => {
   const plain = resolveRound(clean, actions, config);
   assert.ok(hasStatus(plain.state.combatants.b1, 'Rune'), 'the mark was not written');
   const marked = resolveRound(afflict(clean, 'b1', 'Rune'), actions, config);
-  assert.strictEqual(marked.events.some((e) => e.type === 'StatusDetonated'), false, 'only its holder spending Mana sets it off');
+  assert.strictEqual(marked.events.some((e) => e.type === 'StatusDetonated'), false, 'it only adds another');
 });
 
 test('storm: Battle Runes buffs both allies and nobody else', () => {

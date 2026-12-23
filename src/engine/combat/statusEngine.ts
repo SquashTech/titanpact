@@ -2,9 +2,9 @@
 // generically; the catalog's one remaining literal-id check is Freeze's Speed
 // hook in state.ts.
 
-import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatKey, StatusDefinition, StatusId, StatusRemovalReason, TargetMode, TypeId } from '../content';
-import type { CombatState, Combatant, StatusInstance } from '../state';
-import { applyStageDelta, hasStatus, stageRefusalSource } from '../state';
+import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, SetOff, StatDelta, StatKey, StatusDefinition, StatusId, StatusRemovalReason, TargetMode, TypeId } from '../content';
+import type { CombatState, Combatant, HeroLookup, StatusInstance } from '../state';
+import { applyStageDelta, getMaxHp, getMaxMana, hasStatus, stageRefusalSource } from '../state';
 import type { CombatEvent } from '../events';
 import { applyHpDelta } from './faintHandling';
 import { shunnedBy, wardOn, wardRefusesStatus } from './ward';
@@ -219,6 +219,17 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
       events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, duration }],
     };
     return def.blocksRaises ? stripRaises(landed, round, combatantId, def, params.sourceCombatantId) : landed;
+  }
+  // A stacking status counts up and holds at its limit; one already there takes no more.
+  if (def.stacksTo) {
+    const held = existing ? (existing.magnitude ?? 1) : 0;
+    const field = state.activeFieldEffect?.rules?.addsStacks;
+    const magnitude = Math.min(def.stacksTo, held + (params.magnitude ?? 1) + (field?.statusId === def.id ? field.amount : 0));
+    if (magnitude <= held) return { state, events: [] };
+    return {
+      state: setStatus(state, combatantId, def.id, { statusId: def.id, magnitude }),
+      events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, magnitude }],
+    };
   }
   // A rising status starts at its first step, or a later one the source names; a second while it runs only lifts a lower one, or climbs a step if it deepens.
   if (def.rising) {
@@ -449,7 +460,6 @@ export function tickEndOfRound(
           }
         }
       } else if (def.shape === 'duration') {
-        if (activeFieldEffectDef?.holdsStatuses?.includes(statusId)) continue;
         const newDuration = (instance.duration ?? def.fixedDuration ?? 0) - 1;
         events.push({ type: 'StatusTicked', round, combatantId, statusId, kind: 'duration', amount: 0, newDuration });
         if (newDuration <= 0) {
@@ -521,36 +531,105 @@ export function cleanseStatuses(
   return { state: working, events };
 }
 
-/**
- * The Rune's hook (detonatesOnManaSpent): a holder that has just spent Mana takes
- * detonateBonusPercentMaxHp of its max HP, its writer named as the source, and the mark is consumed
- * unless the field holds it (Magical Surge).
- */
-export function detonateOnManaSpent(
+/** What setting off this many stacks does to a holder with this much max HP: the one figure the engine, the forecast and the AI read. */
+export interface SetOffOutcome {
+  stacks: number;
+  amount: number;
+  stages: StatDelta[];
+  /** Asked for, before the holder's own Mana limits it. */
+  mana: number;
+}
+
+export function setOffOutcome(def: StatusDefinition, setOff: SetOff, stacks: number, holderMaxHp: number, boss: boolean): SetOffOutcome {
+  const percents = setOff.burst === 'full' ? def.burst?.percents : setOff.burst;
+  const percent = stacks > 0 && percents?.length ? percents[Math.min(stacks, percents.length) - 1] : 0;
+  return {
+    stacks,
+    amount: Math.ceil((holderMaxHp * percent * (boss ? (def.burst?.bossShare ?? 1) : 1)) / 100),
+    stages: stacks > 0 ? (setOff.stages ?? []).map((d) => ({ stat: d.stat, stages: d.stages * stacks })) : [],
+    mana: (setOff.manaSteal ?? 0) * stacks,
+  };
+}
+
+/** How many of a stacking status a combatant holds. */
+export function stacksHeld(combatant: Combatant | undefined, statusId: StatusId): number {
+  const instance = combatant?.statuses[statusId];
+  return instance ? (instance.magnitude ?? 1) : 0;
+}
+
+/** The set-off a Rest is for this hero, or null when its type has none. */
+export function restSetOff(types: readonly TypeId[], statusDefs: Record<string, StatusDefinition>): SetOff | null {
+  const def = Object.values(statusDefs).find((d) => d.restSetsOffFor && types.includes(d.restSetsOffFor));
+  return def ? { statusId: def.id, burst: 'full' } : null;
+}
+
+/** Spends every stack the holder has: the burst rides the hit, then the steps, then the Mana, the last two only on a holder still standing. */
+export function setOffStacks(
   state: CombatState,
   round: number,
   holderId: string,
-  maxHp: number,
-  statusDefs: Record<string, StatusDefinition>
-): { state: CombatState; bonusDamage: number; sourceCombatantId?: string; events: CombatEvent[] } {
-  let working = state;
-  const events: CombatEvent[] = [];
-  let bonusDamage = 0;
-  let sourceCombatantId: string | undefined;
-  for (const def of Object.values(statusDefs)) {
-    if (!def.detonatesOnManaSpent) continue;
-    const holder = working.combatants[holderId];
-    if (!holder || holder.fainted || !hasStatus(holder, def.id)) continue;
-    const bonus = Math.ceil(maxHp * (def.detonateBonusPercentMaxHp ?? 0));
-    bonusDamage += bonus;
-    sourceCombatantId = holder.statuses[def.id].sourceCombatantId;
-    events.push({ type: 'StatusDetonated', round, combatantId: holderId, sourceCombatantId, statusId: def.id, amount: bonus });
-    if (working.activeFieldEffect?.rules?.holdsStatuses?.includes(def.id)) continue;
-    const rm = removeStatus(working, round, holderId, def.id, 'consumed');
-    working = rm.state;
-    events.push(...rm.events);
+  sourceId: string,
+  setOff: SetOff,
+  statusDefs: Record<string, StatusDefinition>,
+  heroes: HeroLookup
+): StatusResult {
+  const holder = state.combatants[holderId];
+  const def = statusDefs[setOff.statusId];
+  const stacks = stacksHeld(holder, setOff.statusId);
+  if (!def || !holder || holder.fainted || stacks === 0) return { state, events: [] };
+  const maxHp = getMaxHp(heroes[holder.heroId], holder);
+  const outcome = setOffOutcome(def, setOff, stacks, maxHp, heroes[holder.heroId].boss === true);
+  const spent = removeStatus(state, round, holderId, def.id, 'consumed');
+  let working = spent.state;
+  const after: CombatEvent[] = [...spent.events];
+  let absorbed = 0;
+  if (outcome.amount > 0) {
+    const hp = applyHpDelta(working, round, holderId, -outcome.amount, maxHp, { source: 'hit', statusDefs, sourceCombatantId: sourceId });
+    working = hp.state;
+    absorbed = hp.absorbed;
+    after.push(...hp.events);
   }
-  return { state: working, bonusDamage, sourceCombatantId, events };
+  const source = working.combatants[sourceId];
+  const standing = !working.combatants[holderId].fainted;
+  for (const { stat, stages } of standing ? outcome.stages : []) {
+    const target = working.combatants[holderId];
+    const { newValue, landed, refused } = applyStageDelta(target, stat, stages);
+    if (refused) after.push({ type: 'StatRefused', round, combatantId: holderId, stat, ...stageRefusalSource(target, stages) });
+    if (landed === 0) continue;
+    working = { ...working, combatants: { ...working.combatants, [holderId]: { ...target, statStages: { ...target.statStages, [stat]: newValue } } } };
+    after.push({ type: 'StatChanged', round, combatantId: holderId, sourceCombatantId: sourceId, stat, delta: landed, stages: true, newValue });
+  }
+  const manaStolen = standing && source && !source.fainted ? Math.min(outcome.mana, working.combatants[holderId].currentMana) : 0;
+  if (manaStolen > 0) {
+    const target = working.combatants[holderId];
+    const left = target.currentMana - manaStolen;
+    const newMana = source.currentMana + manaStolen;
+    const maxMana = getMaxMana(heroes[source.heroId], source);
+    working = {
+      ...working,
+      combatants: { ...working.combatants, [holderId]: { ...target, currentMana: left }, [sourceId]: { ...source, currentMana: newMana } },
+    };
+    after.push({ type: 'ManaChanged', round, combatantId: holderId, previousMana: target.currentMana, newMana: left, maxMana: getMaxMana(heroes[target.heroId], target) });
+    after.push({ type: 'ManaGranted', round, sourceCombatantId: sourceId, targetCombatantId: sourceId, amount: manaStolen, previousMana: source.currentMana, newMana, maxMana, overflow: Math.max(0, newMana - maxMana) });
+  }
+  return {
+    state: working,
+    events: [
+      {
+        type: 'StatusDetonated',
+        round,
+        combatantId: holderId,
+        sourceCombatantId: sourceId,
+        statusId: def.id,
+        amount: outcome.amount,
+        stacks,
+        ...(absorbed > 0 ? { absorbed } : {}),
+        ...(standing && outcome.stages.length > 0 ? { stages: outcome.stages } : {}),
+        ...(setOff.manaSteal ? { manaStolen } : {}),
+      },
+      ...after,
+    ],
+  };
 }
 
 /**

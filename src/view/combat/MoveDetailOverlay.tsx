@@ -17,7 +17,7 @@ import { ElementGlyph } from '../shared/elementIcons';
 import { FieldGlyph } from '../shared/fieldIcons';
 import { StatGlyph, MoveKindGlyph } from '../shared/statIcons';
 import { StatusGlyph, statusColor } from '../shared/statusIcons';
-import { statusAmountText, statusFactsLine } from '../shared/statusFacts';
+import { setOffLines, statusAmountText, statusFactsLine } from '../shared/statusFacts';
 import { fieldEffectFactsLine } from '../shared/fieldEffectFacts';
 import { STAT_LABELS, hpTier } from '../shared/StatBars';
 import { ManaCost } from '../shared/ManaCost';
@@ -26,7 +26,8 @@ import { TARGET_MODE_LABELS, moveEffectSummary, restoresChargesText, grantsRathe
 import { stageText } from '../shared/moveKind';
 import { overlayHost } from '../shared/overlayHost';
 import { ChargePips } from '../shared/ChargePips';
-import { forecastDamage, koLabel } from './forecast';
+import { forecastDamage, forecastSetOff, koLabel } from './forecast';
+import { SetOffReadout } from './SetOffReadout';
 import { ForecastBite } from './ForecastBite';
 import { Glyph, MoveName, MoveStrip, MoveStub, SeatArrow, TargetFigures, withoutCrit } from '../shared/MoveStrip';
 import { IconText } from '../shared/IconText';
@@ -88,6 +89,7 @@ function ForecastSeat({ move, ctx, defenderId }: { move: MoveDefinition; ctx: Mo
 
   const { min, max, maxFraction, minFraction, hpFraction, typeMult, koChance } = forecast;
   const ko = koLabel(koChance);
+  const setOff = move.setsOff ? forecastSetOff(move.setsOff, ctx.combat, defenderId) : null;
 
   return (
     <div className="move-dossier-seat">
@@ -119,6 +121,7 @@ function ForecastSeat({ move, ctx, defenderId }: { move: MoveDefinition; ctx: Mo
         <div className="move-forecast-hp" style={{ width: `${hpFraction * 100}%` }} />
         <ForecastBite hpFraction={hpFraction} minFraction={minFraction} maxFraction={maxFraction} />
       </div>
+      {setOff && <SetOffReadout forecast={setOff} />}
     </div>
   );
 }
@@ -282,6 +285,7 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
       move.advancesField ||
       move.conditionalPower ||
       move.detonatesStatus ||
+      move.setsOff ||
       move.requiresTargetStatus ||
       move.critChance != null ||
       move.drainPercent ||
@@ -484,6 +488,17 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
               color={statusColor(move.detonatesStatus)}
               text={`Detonates ${detonateDef?.name ?? move.detonatesStatus} on contact`}
             />
+          )}
+          {move.setsOff && (
+            <>
+              <EffectRow
+                glyph={<StatusGlyph statusId={move.setsOff.statusId} />}
+                text={`Sets off every ${statuses[move.setsOff.statusId].name} on ${move.target === 'bothEnemies' ? 'both foes' : 'the foe it hits'}, and spends them`}
+              />
+              {setOffLines(move.setsOff).map((line) => (
+                <EffectRow key={line} glyph={<Glyph name="burst" />} text={line} />
+              ))}
+            </>
           )}
           {move.critChance != null && (
             <EffectRow

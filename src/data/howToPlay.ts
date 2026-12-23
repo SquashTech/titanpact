@@ -7,6 +7,7 @@ import type { ManualMode, ManualPage } from '../run/manual';
 import { statuses } from './statuses';
 import { fieldEffects } from './fieldEffects';
 import { fieldOwner, markOwner } from './elementLines';
+import { RUNE_PAGES } from './tips';
 
 const MOVE = 'chapter.move';
 const MANA = 'chapter.mana';
@@ -64,8 +65,8 @@ const STATUS_WORDS: Readonly<Record<string, readonly string[]>> = {
     "- *Burn*, *Bleed* and a move's own cost go *straight through* it.",
   ],
   Rune: [
-    '- *Write* a Rune on a foe [rune].\n- The next time it *spends Mana*, the Rune goes off for *15%* of its max HP.',
-    '- It fades at the end of the *next round*, and switching out rubs it away.\n- A Rest spends no Mana, so a foe may wait it out.\n- Under *Magical Surge* it never fades, and stays after it goes off.',
+    ...RUNE_PAGES,
+    "- Going off *spends* them all.\n- They don't fade, but *switching out* clears them.\n- A boss loses *half* as much HP.\n- Under *Magical Surge* a move writes *two* at a time.",
   ],
   Sunder: ["- Its *Shield* and its *raised stats* are gone.\n- It can gain neither until the end of the *next round*.\n- Switching out clears it.", '- Its lowered stats stay lowered.'],
   Barrier: ['- Every move the *other side* aims at this hero turns away, for the rest of the round.\n- Its partner can still reach it.'],

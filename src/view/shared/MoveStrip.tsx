@@ -10,7 +10,7 @@ import { ElementGlyph } from './elementIcons';
 import { StatGlyph, MoveKindGlyph } from './statIcons';
 import { StatusGlyph, statusColor } from './statusIcons';
 import { moveKindGlyph } from './moveKind';
-import { statusAmountText } from './statusFacts';
+import { setOffLines, setOffShort, statusAmountText } from './statusFacts';
 import { STAT_LABELS } from './StatBars';
 
 type TargetMode = MoveDefinition['target'];
@@ -527,6 +527,8 @@ function moveClauses(move: MoveDefinition, live: MoveLiveFacts): ReactNode[] {
   }
 
   if (move.detonatesStatus) add('detonate', `Detonates ${statusName(move.detonatesStatus)}`, <><Status id={move.detonatesStatus} /><Glyph name="burst" /></>);
+
+  if (move.setsOff) add('setsOff', `Sets off ${statusName(move.setsOff.statusId)}s. ${setOffLines(move.setsOff).join('. ')}`, <><Status id={move.setsOff.statusId} />{move.setsOff.burst && <Glyph name="burst" />}{setOffShort(move.setsOff)}</>);
 
   if (move.cleanses) add('cleanse', move.cleanseCount != null ? `Cleanses ${move.cleanseCount} at random` : 'Cleanses', <><Glyph name="sparkle" />{move.cleanseCount ?? ''}</>, { tone: 'good' });
 

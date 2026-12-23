@@ -1,7 +1,7 @@
-import type { MoveDefinition } from '../../engine/content';
+import type { MoveDefinition, SetOff, StatDelta } from '../../engine/content';
 import type { CombatState } from '../../engine/state';
 import { activePartnerTypes, chargesLeft, effectiveTypes, getMaxHp, hitCountFor, moveForHero, resolveCastBasePower } from '../../engine/state';
-import { healBlocked } from '../../engine/combat/statusEngine';
+import { healBlocked, restSetOff, setOffOutcome, stacksHeld } from '../../engine/combat/statusEngine';
 import { collectPassiveDamageModifiers } from '../../engine/combat/passiveEngine';
 import { landsFirst } from '../../engine/combat/priority';
 import { fieldDamageModifiers } from '../../engine/combat/fieldEffectEngine';
@@ -28,7 +28,7 @@ import { typeChart } from '../../data/typechart';
 
 export interface DamageForecast {
   kind: 'damage';
-  /** The roll's two ends, every hit summed — what the move deals, Shield included. */
+  /** The roll's two ends, every hit summed — what the move deals, Shield included; a mark it sets off is in the fractions and the KO, not here. */
   min: number;
   max: number;
   /** Fractions of the defender's MAX HP the two ends take off its HP, after its Shield has soaked its share. */
@@ -53,6 +53,43 @@ export interface HealForecast {
   blocked: boolean;
 }
 
+/** What a cast that sets a mark off does to one holder (docs/element-verbs.md §3d). */
+export interface SetOffForecast {
+  statusId: string;
+  stacks: number;
+  amount: number;
+  stages: readonly StatDelta[];
+  mana: number;
+}
+
+export function forecastSetOff(setOff: SetOff, combat: CombatState, defenderId: string): SetOffForecast | null {
+  const defender = combat.combatants[defenderId];
+  const hero = defender && allCombatants[defender.heroId];
+  if (!hero || defender.fainted) return null;
+  const outcome = setOffOutcome(statuses[setOff.statusId], setOff, stacksHeld(defender, setOff.statusId), getMaxHp(hero, defender), hero.boss === true);
+  return { ...outcome, statusId: setOff.statusId, mana: Math.min(outcome.mana, defender.currentMana) };
+}
+
+export const REST_SET_OFF_ID = 'rest';
+
+/** A Rest that would set marks off, dressed as a move so the target panel can show what it does to each foe; null when it would do nothing. */
+export function restSetOffMove(combat: CombatState, casterId: string, foeIds: readonly string[]): MoveDefinition | null {
+  const caster = combat.combatants[casterId];
+  const setOff = caster ? restSetOff(effectiveTypes(allCombatants[caster.heroId], caster), statuses) : null;
+  if (!setOff || !foeIds.some((id) => stacksHeld(combat.combatants[id], setOff.statusId) > 0)) return null;
+  return {
+    id: REST_SET_OFF_ID,
+    name: 'Rest',
+    type: statuses[setOff.statusId].restSetsOffFor!,
+    category: 'magical',
+    kind: 'buff',
+    manaCost: 0,
+    priority: 0,
+    target: 'bothEnemies',
+    setsOff: setOff,
+  };
+}
+
 export type MoveForecast = DamageForecast | HealForecast;
 
 /**
@@ -70,6 +107,8 @@ export function forecastDamage(authored: MoveDefinition, combat: CombatState, at
   const defenderHero = allCombatants[defender.heroId];
   if (!attackerHero || !defenderHero) return null;
   const move = moveForHero(authored, attackerHero);
+  const burst = move.setsOff ? (forecastSetOff(move.setsOff, combat, defenderId)?.amount ?? 0) : 0;
+  if (move.kind !== 'damage' && burst > 0) return burstAlone(burst, defender.currentHp, shieldHeld(defender, statuses), getMaxHp(defenderHero, defender));
   // A randomBasePower move authors no basePower, and a ramping one has outgrown its authored
   // figure; both forecast off the number the button is showing (state.ts resolveCastBasePower).
   const rolledBasePower = resolveCastBasePower(combat, attackerId, move, attacker.moveBasePowerBonuses);
@@ -116,9 +155,9 @@ export function forecastDamage(authored: MoveDefinition, combat: CombatState, at
   const max = hits * hit(high);
   // A hit empties the Shield before it touches HP (docs/shield.md).
   const shield = shieldHeld(defender, statuses);
-  const hpLossMin = Math.max(0, min - shield);
-  const hpLossMax = Math.max(0, max - shield);
-  const koChance = chanceTotalReaches(hit, hits, defender.currentHp + shield, low, high);
+  const hpLossMin = Math.max(0, min + burst - shield);
+  const hpLossMax = Math.max(0, max + burst - shield);
+  const koChance = chanceTotalReaches(hit, hits, defender.currentHp + shield - burst, low, high);
   return {
     kind: 'damage',
     min,
@@ -129,6 +168,12 @@ export function forecastDamage(authored: MoveDefinition, combat: CombatState, at
     typeMult: Math.max(typeFloor, resolveTypeMult(typeChart, move.type, defenderTypes)),
     koChance,
   };
+}
+
+/** The bite of a burst with no hit under it (a Rest). */
+function burstAlone(burst: number, currentHp: number, shield: number, maxHp: number): DamageForecast {
+  const lost = Math.min(1, Math.max(0, burst - shield) / maxHp);
+  return { kind: 'damage', min: 0, max: 0, maxFraction: lost, minFraction: lost, hpFraction: Math.min(1, Math.max(0, currentHp) / maxHp), typeMult: 1, koChance: burst >= currentHp + shield ? 1 : 0 };
 }
 
 /** Steps the variance roll is read at; each carries an equal share of its probability. */

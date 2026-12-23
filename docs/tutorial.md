@@ -68,6 +68,7 @@ swallows input until dismissed).
 | `bench` (**Your Bench**) | the lead pick of the first fight with three or more heroes (FightScreen) | two leads, the rest benched and regaining Mana; the matchup arrows on the pick; Switch costs that hero's turn; no switching once half the side is down |
 | `item` (**Items**) | the first item who-screen (App.tsx `screenTipIds`) | kept for the run; three sockets; a second of a family merges; sell |
 | `fight.ink` (**Ink**) | the first command phase with an Ink enemy on the field (`foeTypes`), after `fight.basics` | Ink is the Inkmaster's type and hits every hero for double |
+| `fight.runes` (**Runes**) | the first command phase with a Rune on the field (`fieldStatus`), once a campaign (2026-12-23) | they stack to three; a Rest or a finisher sets them off, each its own way |
 
 `bench` merges the old `squad` and `fight.switching` cards so the bench is explained once, at the
 decision it governs. Its third page draws the command bar's Switch key, which the lead pick does

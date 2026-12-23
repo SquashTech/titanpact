@@ -24,7 +24,7 @@ import {
   resolveTargetMode,
   statusMagnitude,
 } from '../engine/state';
-import { selectableTargets, statusGatedTargets, timedRemainingAmount } from '../engine/combat/statusEngine';
+import { restSetOff, selectableTargets, setOffOutcome, stacksHeld, statusGatedTargets, timedRemainingAmount } from '../engine/combat/statusEngine';
 import { replacementCandidates } from '../engine/combat/switching';
 import { resolveTypeMult, TYPE_MULT_FLOOR, type TypeChart } from '../engine/damage/typeMult';
 import { kitForRound } from './metamorphic';
@@ -169,6 +169,7 @@ function riderIsRedundant(state: CombatState, ctx: AiContext, app: StatusApplica
       return combatant != null && statusMagnitude(combatant, app.statusId) >= getMaxHp(ctx.heroes[combatant.heroId], combatant);
     });
   }
+  if (def.stacksTo) return receivers.every((id) => stacksHeld(state.combatants[id], def.id) >= def.stacksTo!);
   if (def.stacking !== 'none') return false;
   // A timed status (Burn, Renew) is reset by a re-application: redundant only on a fresh one.
   const full = def.timed?.tickPercents.length;
@@ -292,6 +293,39 @@ function midnightWeight(state: CombatState, move: MoveDefinition, ctx: AiContext
   return 1;
 }
 
+/** A move that spends stacks waits for them: held back on a bare foe, and pulled harder the more one holds. */
+const SET_OFF_WEIGHTS = [0.25, 1, WEIGHT_ENGINE, WEIGHT_ROLE];
+
+function setOffWeight(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext): number {
+  const statusId = move.setsOff?.statusId;
+  if (!statusId) return 1;
+  const most = Math.max(0, ...candidateTargets(state, casterId, move, ctx, resolveTargetMode(state, move)).map((id) => stacksHeld(state.combatants[id], statusId)));
+  return SET_OFF_WEIGHTS[Math.min(most, SET_OFF_WEIGHTS.length - 1)];
+}
+
+/** How sure the AI is to Rest its foes' Runes off once they are worth the turn. */
+const REST_SET_OFF_CHANCE = 0.6;
+/** Worth the turn: this much of one foe's max HP, summed over the foes. */
+const REST_SET_OFF_SHARE = 0.45;
+
+/** What a Rest would set off on the far side: the share of max HP summed over the foes, and whether it knocks one out. */
+export function restSetOffWorth(state: CombatState, casterId: string, ctx: Pick<AiContext, 'heroes' | 'statuses'>): { damage: number; share: number; lethalIds: string[] } {
+  const caster = state.combatants[casterId];
+  const setOff = restSetOff(effectiveTypes(ctx.heroes[caster.heroId], caster), ctx.statuses);
+  const worth = { damage: 0, share: 0, lethalIds: [] as string[] };
+  if (!setOff) return worth;
+  for (const foeId of aliveActiveIdsOn(state, otherSide(caster.side))) {
+    const foe = state.combatants[foeId];
+    const maxHp = getMaxHp(ctx.heroes[foe.heroId], foe);
+    const { amount } = setOffOutcome(ctx.statuses[setOff.statusId], setOff, stacksHeld(foe, setOff.statusId), maxHp, ctx.heroes[foe.heroId].boss === true);
+    if (amount === 0) continue;
+    worth.damage += Math.min(amount, foe.currentHp + statusMagnitude(foe, 'Shield'));
+    worth.share += amount / maxHp;
+    if (amount >= foe.currentHp + statusMagnitude(foe, 'Shield')) worth.lethalIds.push(foeId);
+  }
+  return worth;
+}
+
 /** The engine multiplier for a move at this moment: a payoff armed, or a setter for a teammate's payoff. 1 otherwise. */
 function engineWeight(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext): number {
   const midnight = midnightWeight(state, move, ctx, aliveActiveIdsOn(state, otherSide(state.combatants[casterId].side)));
@@ -330,7 +364,7 @@ function hasTrait(state: CombatState, casterId: string, move: MoveDefinition, ct
     case 'hexes':
       return isDamaging(move) ? false : apps.some((app) => (app.target === 'moveTarget' || app.target === 'randomEnemy') && !ctx.statuses[app.statusId]?.positive);
     case 'detonates': {
-      const status = move.conditionalPower?.requiresTargetStatus ?? move.detonatesStatus;
+      const status = move.setsOff?.statusId ?? move.conditionalPower?.requiresTargetStatus ?? move.detonatesStatus;
       const side = state.combatants[casterId].side;
       return !!status && aliveActiveIdsOn(state, otherSide(side)).some((id) => hasStatus(state.combatants[id], status));
     }
@@ -354,7 +388,7 @@ function roleWeight(state: CombatState, casterId: string, move: MoveDefinition, 
 
 function weightFor(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext): number {
   // Only ever reached for a declarable move, so a gated one here has its gate open.
-  const gate = (move.requiresTargetStatus ? WEIGHT_GATE_OPEN : 1) * engineWeight(state, casterId, move, ctx) * roleWeight(state, casterId, move, ctx);
+  const gate = (move.requiresTargetStatus ? WEIGHT_GATE_OPEN : 1) * setOffWeight(state, casterId, move, ctx) * engineWeight(state, casterId, move, ctx) * roleWeight(state, casterId, move, ctx);
   if (!isDamaging(move)) return WEIGHT_NEUTRAL * gate;
   const mult = bestEffectiveness(state, casterId, move, ctx);
   if (mult >= 4) return WEIGHT_QUAD_SUPER * gate;
@@ -420,7 +454,10 @@ function pickTarget(state: CombatState, casterId: string, move: MoveDefinition, 
     return mostWounded(state, ctx, hurt.length > 0 ? hurt : candidates, random);
   }
 
-  const preferred = preferFreshRiderTargets(state, ctx, move, casterId, candidates);
+  const fresh = preferFreshRiderTargets(state, ctx, move, casterId, candidates);
+  const setsOffId = move.setsOff?.statusId;
+  const most = setsOffId ? Math.max(...fresh.map((id) => stacksHeld(state.combatants[id], setsOffId))) : 0;
+  const preferred = setsOffId && most > 0 ? fresh.filter((id) => stacksHeld(state.combatants[id], setsOffId) === most) : fresh;
   if (!isDamaging(move)) {
     // A delta aims where it still lands — the same preference a non-stacking rider gets above.
     if (isPureStatMove(move) && (move.statDeltaTarget ?? 'moveTarget') === 'moveTarget') {
@@ -486,6 +523,9 @@ export function pickAiAction(state: CombatState, combatantId: string, ctx: AiCon
   if (restOutlastsBurn(combatant, ctx.statuses, getMaxHp(ctx.heroes[combatant.heroId], combatant), activeFieldEffectDef(state))) {
     return { kind: 'rest', combatantId };
   }
+
+  const burst = restSetOffWorth(state, combatantId, ctx);
+  if (burst.lethalIds.length > 0 || (burst.share >= REST_SET_OFF_SHARE && random() < REST_SET_OFF_CHANCE)) return { kind: 'rest', combatantId };
 
   const affordable = moveIds.filter((id) => isMoveUsable(state, combatantId, moveOf(id)) && combatant.currentMana >= resolveManaCost(state, combatantId, moveOf(id), ctx.heroes));
   // The one HARD filter in the cascade — every narrowing below it falls back, this one cannot.

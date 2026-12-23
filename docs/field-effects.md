@@ -48,7 +48,7 @@ interface FieldEffectDefinition {
   healPriorityBonus?: number; // added to a heal-kind move's priority bracket
   healMultiplier?: number; // multiplies a heal-kind move's restored HP (Sanctuary 1.5)
   damageTakenWhile?: { statusId: StatusId; percent: number }; // Downpour, on Freeze
-  holdsStatuses?: readonly StatusId[]; // Magical Surge, on the Rune
+  addsStacks?: { statusId: StatusId; amount: number }; // Magical Surge, on the Rune
   raisesOnStatusHeal?: { statusId: StatusId; stats: readonly StatKey[]; stages: number }; // Verdant Earth
   strikesAtEnd?: { statusId: StatusId; bossShare: number }; // Witching Hour
   locksSettersWith?: StatusId; // Witching Hour
@@ -121,7 +121,7 @@ Magic Growth and Force of Nature, Light's Consecrate, Arcane's Mana Font and Mag
 
 | Field Effect | flavorType | Effect | Setter moves |
 | --- | --- | --- | --- |
-| Magical Surge | Arcane | Doubles MP Regen | `manaFont`, `magicCloak` (Glyph) |
+| Magical Surge | Arcane | Doubles MP Regen; a move writes two Runes at a time | `manaFont`, `magicCloak` (Glyph) |
 | Scorched Land | Fire | Every Burn lands one level higher (2026-10-06; it was "keeps ¾ a round", `status-ladders-and-fields.md` §1) | `spreadingBlaze` (Brimstone) |
 | Stasis Field | Mind | Reverses same-bracket Speed order | `stasis` (Reverie), `distort` |
 | Sanctuary | Light | Heal-kind moves get +1 priority and heal ×1.5 (2026-09-15) | `consecrate` (Solace), `hallow` |

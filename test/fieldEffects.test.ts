@@ -538,24 +538,6 @@ test('fieldEffects: under Downpour a hit on a Frozen hero deals 30% more, and on
   assert.ok(lit.combatants.b1.statuses.Burn, 'Burn takes hold in the rain');
 });
 
-// --- Magical Surge on the Rune ---
-
-test('fieldEffects: under Magical Surge a Rune never fades and stays after it goes off, and fades again without it', () => {
-  const runed = applyStatus(twoVTwoFixture(475), 1, 'b1', statuses.Rune, {}).state;
-  const cast = [{ kind: 'move', combatantId: 'b1', moveId: 'openingStrike', declaredTarget: 'a1' }] as Action[];
-  const plain = resolveRound(runed, cast, config);
-  assert.ok(plain.events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Rune'));
-  assert.ok(!plain.state.combatants.b1.statuses.Rune);
-  let surged = underField(runed, 'surgingMagic');
-  for (let round = 0; round < 3; round++) {
-    const next = resolveRound(surged, cast, config);
-    assert.ok(next.events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Rune'), `round ${round}`);
-    assert.strictEqual(next.state.combatants.b1.statuses.Rune?.duration, 2);
-    surged = next.state;
-  }
-  assert.ok(!clearOnSwitch(surged, 1, 'b1', statuses).state.combatants.b1.statuses.Rune, 'a switch still rubs it away');
-});
-
 // --- The Witching Hour ---
 
 const hour = (state: CombatState, roundsRemaining: number): CombatState => {

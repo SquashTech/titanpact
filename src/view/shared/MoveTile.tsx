@@ -15,7 +15,7 @@ import { isDebuff, moveKindGlyph, stageText } from './moveKind';
 import { ManaCost } from './ManaCost';
 import { ChargePips } from './ChargePips';
 import { playSfx } from '../../audio/sfx';
-import { statusAmountText } from './statusFacts';
+import { setOffLines, statusAmountText } from './statusFacts';
 import { MoveName, MovePriorityChip, MoveStrip, MoveStub, TARGET_MODE_LABELS } from './MoveStrip';
 
 // --- Hold-to-inspect gesture ---
@@ -332,6 +332,8 @@ export function moveEffectSummary(move: MoveDefinition, caster?: HealCaster): st
   if (move.detonatesStatus) {
     parts.push(`Detonates ${statuses[move.detonatesStatus]?.name ?? move.detonatesStatus}`);
   }
+
+  if (move.setsOff) parts.push(`Sets off ${statuses[move.setsOff.statusId]?.name ?? move.setsOff.statusId}s: ${setOffLines(move.setsOff).join(', ')}`);
 
   if (move.cleanses) parts.push(move.cleanseCount != null ? `Cleanses ${move.cleanseCount} at random` : 'Cleanses');
 

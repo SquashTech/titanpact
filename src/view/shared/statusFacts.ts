@@ -3,8 +3,10 @@
 // do to it — each read off the definition fields the statusEngine runs on. Only what a field says
 // is here; a rule that lives in prose alone (Freeze halving Speed) stays in the description.
 
-import type { MoveTag, StatusDefinition } from '../../engine/content';
+import type { MoveTag, SetOff, StatDelta, StatusDefinition } from '../../engine/content';
+import type { StatusDetonatedEvent } from '../../engine/events';
 import { statuses } from '../../data/statuses';
+import { STAT_LABELS } from './moveKind';
 
 /** What a rider ADDS, as the player reads it: its number (Shield 45). */
 export function statusAmountText(_statusId: string, amount: number): string {
@@ -16,6 +18,7 @@ export function statusHeldText(statusId: string, amount: number): string {
   const def = statuses[statusId];
   if (def?.timed || def?.fixedDuration) return `${amount} ${amount === 1 ? 'round' : 'rounds'} left`;
   if (def?.rising) return `${amount}% next`;
+  if (def?.stacksTo) return `${amount} of ${def.stacksTo}`;
   return `${amount}`;
 }
 
@@ -30,6 +33,54 @@ export interface StatusFact {
   /** The row's register word. */
   label: string;
   text: string;
+  /** The count this row speaks for, on a status that stacks. */
+  stacks?: number;
+}
+
+/** `ATK INT ▼▼▼`: stats moving by the same steps share one set of arrows. */
+export function stageText(stages: readonly StatDelta[]): string {
+  const steps = [...new Set(stages.map((d) => d.stages))];
+  return steps.map((n) => `${stages.filter((d) => d.stages === n).map((d) => STAT_LABELS[d.stat]).join(' ')} ${(n < 0 ? '▼' : '▲').repeat(Math.abs(n))}`).join(' ');
+}
+
+const percentList = (percents: readonly number[]) => percents.map((p) => `${p}%`).join(' / ');
+
+/** What a move's set-off does, one line a kind: `Sets off 1 / 2 / 3 Runes for 10% / 25% / 45% of max HP`. */
+export function setOffLines(setOff: SetOff): string[] {
+  const def = statuses[setOff.statusId];
+  const name = def?.name ?? setOff.statusId;
+  const lines: string[] = [];
+  const percents = setOff.burst === 'full' ? def?.burst?.percents : setOff.burst;
+  if (percents) lines.push(`${percents.map((_, i) => i + 1).join(' / ')} ${name}s deal ${percentList(percents)} of max HP`);
+  if (setOff.stages) lines.push(`Each ${name}: ${stageText(setOff.stages)}`);
+  if (setOff.manaSteal) lines.push(`Each ${name}: takes ${setOff.manaSteal} Mana from the foe`);
+  return lines;
+}
+
+/** "Floe's 3 Runes go off". */
+export function setOffLead(event: Pick<StatusDetonatedEvent, 'statusId' | 'stacks'>, holderName: string): string {
+  const name = statuses[event.statusId]?.name ?? event.statusId;
+  const n = event.stacks ?? 1;
+  return n > 1 ? `${holderName}'s ${n} ${name}s go off` : `${holderName}'s ${name} goes off`;
+}
+
+/** What the set-off did there: the damage, the steps, the Mana. */
+export function setOffResult(event: Pick<StatusDetonatedEvent, 'amount' | 'stages' | 'manaStolen'>): string {
+  const parts: string[] = [];
+  if (event.amount > 0) parts.push(`${event.amount} damage`);
+  if (event.stages?.length) parts.push(stageText(event.stages));
+  if (event.manaStolen) parts.push(`${event.manaStolen} Mana taken`);
+  return parts.join(', ') || 'nothing left to take';
+}
+
+/** The same, short enough for a move row's clause. */
+export function setOffShort(setOff: SetOff): string {
+  const percents = setOff.burst === 'full' ? statuses[setOff.statusId]?.burst?.percents : setOff.burst;
+  const parts: string[] = [];
+  if (percents) parts.push(`${percents.join('/')}%`);
+  if (setOff.stages) parts.push(`${stageText(setOff.stages)} each`);
+  if (setOff.manaSteal) parts.push(`+${setOff.manaSteal} MP each`);
+  return parts.join(', ');
 }
 
 /** What an item's granted Force-style status adds, at its own magnitude: `+10 Base Power on every Fire move`. */
@@ -78,8 +129,11 @@ function effectFacts(def: StatusDefinition): StatusFact[] {
   }
   if (def.onShieldBroken) rows.push({ label: 'Broken', text: `The hit that breaks this hero's Shield ${def.onShieldBroken.statusId}s the striker — then spent` });
   if (def.redirectsSingleTargetEnemyMoves) rows.push({ label: 'Pull', text: 'Single-target enemy moves at either ally land here instead' });
-  if (def.detonatesOnManaSpent && def.detonateBonusPercentMaxHp != null) {
-    rows.push({ label: 'Goes off', text: `When it spends Mana: ${Math.round(def.detonateBonusPercentMaxHp * 100)}% of max HP, then spent` });
+  if (def.burst) {
+    rows.push({ label: 'Alone', text: 'Does nothing until it is set off' });
+    if (def.restSetsOffFor) rows.push({ label: 'Set off', text: `An enemy ${def.restSetsOffFor} hero Rests, or uses a move that sets them off its own way` });
+    def.burst.percents.forEach((p, i) => rows.push({ label: `${i + 1} ${def.name}${i > 0 ? 's' : ''}`, text: `A Rest takes ${p}% of max HP`, stacks: i + 1 }));
+    rows.push({ label: 'Bosses', text: def.burst.bossShare === 0.5 ? 'Lose half as much' : `Lose ${Math.round(def.burst.bossShare * 100)}% as much` });
   }
   if (def.actsLast) rows.push({ label: 'Turn', text: 'Moves after everyone else' });
   if (def.blocksRaises) rows.push({ label: 'Shield, raises', text: 'Gone, and it can gain neither' });
@@ -119,7 +173,8 @@ export function statusFactsLine(def: StatusDefinition): string {
   if (def.pipeline === 'shield') parts.push('blocks hits');
   if (def.onShieldBroken) parts.push(`${def.onShieldBroken.statusId}s whoever breaks the Shield`);
   if (def.redirectsSingleTargetEnemyMoves) parts.push('pulls single-target enemy moves');
-  if (def.detonatesOnManaSpent && def.detonateBonusPercentMaxHp != null) parts.push(`goes off for ${Math.round(def.detonateBonusPercentMaxHp * 100)}% max HP when it spends Mana`);
+  if (def.stacksTo) parts.push(`stacks to ${def.stacksTo}`);
+  if (def.burst && def.restSetsOffFor) parts.push(`does nothing until an ${def.restSetsOffFor} hero Rests or a move sets it off: ${percentList(def.burst.percents)} of max HP`);
   if (def.actsLast) parts.push('moves last');
   if (def.blocksRaises) parts.push('breaks Shield and raises, and blocks both');
   if (def.spreadTriggerTypes) parts.push(`${typeList(def.spreadTriggerTypes)} hits here spread to the partner`);

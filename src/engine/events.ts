@@ -2,7 +2,7 @@
 // One event = one thing that happened (DamageDealt and Fainted are always separate, even on a lethal hit).
 
 import type { Combatant, Side, DamageCategory } from './state';
-import type { FieldEffectId, InkLine, PassiveId, SelfHpCost, StatusId, StatusRemovalReason, TypeId } from './content';
+import type { FieldEffectId, InkLine, PassiveId, SelfHpCost, StatDelta, StatusId, StatusRemovalReason, TypeId } from './content';
 
 interface BaseEvent {
   round: number;
@@ -195,12 +195,18 @@ export interface StatusRemovedEvent extends BaseEvent {
 export interface StatusDetonatedEvent extends BaseEvent {
   type: 'StatusDetonated';
   combatantId: string;
-  /** Who cashed the mark in — a Rune's writer; absent when nobody did. A source-role passive reads it. */
+  /** Who set it off; absent when nobody did. A source-role passive reads it. */
   sourceCombatantId?: string;
   statusId: StatusId;
   amount: number;
   /** What the target's Shield took of the burst — a detonation rides the hit (docs/shield.md §3.2). */
   absorbed?: number;
+  /** How many the target held (the Rune). */
+  stacks?: number;
+  /** Steps this set-off laid on each stat, already multiplied by the stacks. */
+  stages?: readonly StatDelta[];
+  /** Mana taken off the target and given to whoever set it off. */
+  manaStolen?: number;
 }
 
 /** A held passive's reaction firing, emitted ahead of the state changes it produces. One per stack. */

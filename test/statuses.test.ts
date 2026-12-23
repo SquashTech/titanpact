@@ -212,7 +212,7 @@ test('status: cleanseStatuses strips every non-positive status, leaving Renew (p
   assert.strictEqual(hasStatus(cleansed.combatants.a1, 'Renew'), true);
 });
 
-// --- The Rune: goes off when its holder spends Mana ---
+// --- The Rune: who writes one (test/runes.test.ts for what sets it off) ---
 
 test('status: Rune Lash writes a Rune, and a Steel hit with no rider writes none', () => {
   const state = twoVTwoFixture(200);
@@ -220,25 +220,6 @@ test('status: Rune Lash writes a Rune, and a Steel hit with no rider writes none
   assert.ok(hasStatus(lash.state.combatants.b1, 'Rune'));
   const fist = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'ironFist', declaredTarget: 'b1' }], config);
   assert.ok(!hasStatus(fist.state.combatants.b1, 'Rune'));
-});
-
-test('status: a Rune goes off for 15% of max HP the next time its holder spends Mana, and is spent', () => {
-  const state = deepMana(applyStatus(twoVTwoFixture(201), 1, 'b1', statuses.Rune, { sourceCombatantId: 'a1' }).state);
-  const { state: next, events } = resolveRound(state, [{ kind: 'move', combatantId: 'b1', moveId: 'fortify', declaredTarget: 'b1' }], config);
-  const maxHp = fixtureMaxHp('ironWarden');
-  assert.strictEqual(next.combatants.b1.currentHp, maxHp - Math.ceil(maxHp * 0.15));
-  assert.ok(!hasStatus(next.combatants.b1, 'Rune'));
-  assert.ok(events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Rune' && e.sourceCombatantId === 'a1'));
-});
-
-test('status: a Rest spends no Mana, so the Rune waits, and it fades after the next round', () => {
-  const state = applyStatus(twoVTwoFixture(202), 1, 'b1', statuses.Rune, {}).state;
-  const rest: Action[] = [{ kind: 'rest', combatantId: 'b1' }];
-  const once = resolveRound(state, rest, config).state;
-  assert.ok(hasStatus(once.combatants.b1, 'Rune'), 'still there after a Rest');
-  assert.strictEqual(once.combatants.b1.currentHp, fixtureMaxHp('ironWarden'));
-  const twice = resolveRound(once, rest, config).state;
-  assert.ok(!hasStatus(twice.combatants.b1, 'Rune'), 'gone at the end of the next round');
 });
 
 // --- Poison: rises every round ---

@@ -99,6 +99,7 @@ import { RESCUE_LESSON, rescueLesson, rescueTally } from '../../run/campaignResc
 import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
+import { FIGHT_TIPS, RUNES_TIP_ID } from '../../data/tips';
 import { ReaderSplash } from './ReaderSplash';
 import { readerPortrait } from '../shared/readerArt';
 import { isReaderHero } from '../../data/readerHeroes';
@@ -228,6 +229,12 @@ function Campaign({ onExit }: { onExit: () => void }) {
   const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : inkedId ? 'inkedHero' : 'battle') : view.kind === 'tutorialFight' || view.kind === 'practiceFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : view.kind === 'gym' || view.kind === 'gymFight' ? 'reader' : location && hasMusic(location.id) ? location.id : state && !state.tutorial && view.kind !== 'ending' ? 'camp' : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
+  /** The Rune's rules, once a campaign, the first time one is on the field. */
+  const fightTips = state && {
+    nodeType: 'fight' as const,
+    seenIds: ['bench', ...FIGHT_TIPS.map((tip) => tip.id).filter((id) => id !== RUNES_TIP_ID || state.lessons.includes(id))],
+    onSeen: (id: string) => setState((s) => (s && !s.lessons.includes(id) ? { ...s, lessons: [...s.lessons, id] } : s)),
+  };
   const coach = state ? coachStep(state, view) : null;
   /** The camp visit the last lesson was taught on. */
   const [taughtOn, setTaughtOn] = useState<number | null>(null);
@@ -371,6 +378,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          tips={fightTips ?? undefined}
           cinematicWin
           onResolved={(outcome) => {
             if (outcome !== 'win') return setView({ kind: 'challenge', interlude, again: true });
@@ -412,6 +420,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           playerSquad={fight.player.squad}
           aiRun={fight.ai.run}
           aiSquad={fight.ai.squad}
+          tips={fightTips ?? undefined}
           reader={{ name: gym.reader, portrait: readerPortrait(bout.art), element: gym.element, fieldEffectId: gym.fieldEffectId, lines: bout.lines }}
           xpGained={0}
           equipmentReward={null}
@@ -468,6 +477,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           xpGained={0}
           equipmentReward={null}
           cinematicWin
+          tips={lesson ? undefined : (fightTips ?? undefined)}
           story={lesson?.script}
           storyCues={lesson?.cues}
           onResolved={(outcome, combat: CombatState) => {

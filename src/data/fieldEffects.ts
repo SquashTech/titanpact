@@ -11,10 +11,10 @@ export const fieldEffects: Record<string, FieldEffectDefinition> = {
   surgingMagic: {
     id: 'surgingMagic',
     name: 'Magical Surge',
-    description: "Doubles every hero's MP Regen. Runes don't fade, and stay after they go off.",
+    description: "Doubles every hero's MP Regen. A move that writes a Rune writes two.",
     flavorType: 'Arcane',
     mpRegenMultiplier: 2,
-    holdsStatuses: ['Rune'],
+    addsStacks: { statusId: 'Rune', amount: 1 },
   },
   scorchedLand: {
     id: 'scorchedLand',

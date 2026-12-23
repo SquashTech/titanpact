@@ -129,7 +129,7 @@ export function tallyMvpEvents(
         const applier = event.sourceCombatantId ?? dotApplier[`${event.combatantId}:${event.statusId}`];
         if (opposed(applier, event.combatantId)) {
           const source = ledger(applier);
-          if (source) source.damage += event.amount + (event.absorbed ?? 0);
+          if (source) source.damage += event.amount;
           if (applier) lastHitter[event.combatantId] = applier;
         }
         const granter = ledger(shieldGranter[event.combatantId]);

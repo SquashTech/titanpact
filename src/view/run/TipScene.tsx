@@ -184,7 +184,7 @@ export function TipPictureView({ scene }: { scene: TipPicture }) {
 /** A status round by round: its fight badge, drawn large, at each step, a note under each. */
 function StatusStripScene({ scene }: { scene: TipStatusScene }) {
   const def = statuses[scene.status];
-  const timed = !!(def?.timed || def?.fixedDuration || def?.rising);
+  const timed = !!(def?.timed || def?.fixedDuration || def?.rising || def?.stacksTo);
   const color = statusColor(scene.status);
   return (
     <div className="tip-status-strip" aria-hidden="true">

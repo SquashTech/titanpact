@@ -130,6 +130,21 @@ const TYPES_CAST = {
   foes: [{ heroId: 'wildOracle' }, { heroId: 'leviathan' }],
 } as const;
 
+/** The Rune's three pages: what each count takes on a Rest, the Rest itself, and the moves with their own way. */
+const RUNE_SCENES: readonly TipPicture[] = [
+  { status: 'Rune', steps: [{ magnitude: 1, note: '−10% HP' }, { magnitude: 2, note: '−25% HP' }, { magnitude: 3, note: '−45% HP' }] },
+  {
+    foes: [
+      { heroId: 'slabback', level: 12, statuses: [{ statusId: 'Rune', magnitude: 3 }] },
+      { heroId: 'sproutling', level: 12, statuses: [{ statusId: 'Rune', magnitude: 1 }] },
+    ],
+    hero: { heroId: 'raiju', level: 12 },
+    rest: true,
+    focus: ['rest'],
+  },
+  { hero: { heroId: 'raiju', level: 12 }, moves: ['electricBurst', 'overcharge', 'runeHeist'] },
+];
+
 /** Cinder's kit with one of each kind of move. */
 const KINDS_MOVES = ['singe', 'ember', 'kindle', 'weaken'] as const;
 
@@ -222,8 +237,8 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   'howto.status.Crescendo': [{ status: 'Crescendo', steps: [{ magnitude: 15, note: 'This round' }] }],
   'howto.status.Grace': [{ status: 'Grace', steps: [{ magnitude: 10, note: 'Every heal +10' }] }],
   'howto.status.Aim': [{ status: 'Aim', steps: [{ magnitude: 10, note: 'Every Arrow +10' }] }],
-  // Presto's Rune Lash, its Rune named in place, against the Clearing's Slabback.
-  'howto.status.Rune': [{ foes: [{ heroId: 'slabback', level: 12 }], hero: { heroId: 'raiju', level: 4 }, moves: ['stormLash'], callouts: ['rider'] }],
+  'howto.status.Rune': [...RUNE_SCENES, { hero: { heroId: 'raiju' }, field: 'surgingMagic', focus: ['field'] }],
+  'fight.runes': RUNE_SCENES,
   // The tutorial's party; its arrows are the live lead pick's, lit behind the page (tipStaging.ts).
   'howto.leads': [{ roll: ['cinderKnight', 'raiju', 'cairn', 'dawnwarden'] }, null],
   // The tutorial's moves, each drawn as the player meets it with the parts its prompt names labelled.

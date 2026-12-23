@@ -1242,12 +1242,12 @@ const innatePassives: Record<string, PassiveDefinition> = {
   liveWire: {
     id: 'liveWire',
     name: 'Live Wire',
-    description: "When this hero's Rune goes off, it gains Shield 20.",
-    // Rising Runes plants the mark and Rune Dart cashes it: the starting kit fires this on its own.
+    description: 'When this hero sets off Runes, it gains Shield 40.',
+    // The starting kit writes the Runes and a Rest sets them off, so it fires on its own.
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 20 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 40 },
     },
   },
   // Crag: the rock does not budge — no debuff moves it, whoever casts it, its own costs included.
@@ -2263,11 +2263,11 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   thunderhead: {
     id: 'thunderhead',
     name: 'Live Wire+',
-    description: "When this hero's Rune goes off, it gains Shield 50.",
+    description: 'When this hero sets off Runes, it gains Shield 80.',
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
-      effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 50 },
+      effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: 80 },
     },
   },
 

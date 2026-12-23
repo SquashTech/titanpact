@@ -80,7 +80,7 @@ export const ironPathPassives: Record<string, PassiveDefinition> = {
   induction: {
     id: 'induction',
     name: 'Induction',
-    description: "When an enemy\'s Rune goes off, this hero gains INT ▲.",
+    description: "When an enemy\'s Runes go off, this hero gains INT ▲.",
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Rune' } },
@@ -121,7 +121,7 @@ export const ironPathPassives: Record<string, PassiveDefinition> = {
   powderRun: {
     id: 'powderRun',
     name: 'Powder Run',
-    description: "When this hero's Rune goes off, it loads a cannonball (up to 4).",
+    description: "When this hero sets off Runes, it loads a cannonball (up to 4).",
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
@@ -143,7 +143,7 @@ export const ironPathPassives: Record<string, PassiveDefinition> = {
   coilGun: {
     id: 'coilGun',
     name: 'Coil Gun',
-    description: "When this hero's Rune goes off, it gains Steel Force 10. Up to 3 times a fight.",
+    description: "When this hero sets off Runes, it gains Steel Force 10. Up to 3 times a fight.",
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },

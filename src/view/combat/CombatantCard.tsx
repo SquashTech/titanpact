@@ -24,7 +24,8 @@ import { getTypeColor, getTypeColorRgb } from './typeColors';
 import { TypeFx } from './TypeFx';
 import { statusHeldText } from '../shared/statusFacts';
 import { MAX_POPUPS_PER_FIGURE, POPUP_STAGGER_MS } from './buildBeats';
-import { koLabel, type MoveForecast } from './forecast';
+import { koLabel, type MoveForecast, type SetOffForecast } from './forecast';
+import { SetOffReadout } from './SetOffReadout';
 import { ForecastBite } from './ForecastBite';
 import { ManaCost } from '../shared/ManaCost';
 import { ItemChargeRing, meterOf } from './ItemCharge';
@@ -177,6 +178,8 @@ interface Props {
   warded?: PassiveId | null;
   /** What the move being targeted would do to THIS hero (forecast.ts) — drawn on its HP bar and beside the effectiveness chip. */
   forecast?: MoveForecast | null;
+  /** What it would do with the marks this hero holds (SetOffReadout), under the forecast. */
+  setOff?: SetOffForecast | null;
   /** A super effective hit is aimed at THIS hero this round (dangerSense.ts): it shudders over a red rim. */
   sensesDanger?: boolean;
   /** Midnight takes this Haunted hero at the round's end unless it switches out: a tolling clock over it. */
@@ -216,11 +219,11 @@ function ForecastChip({ forecast }: { forecast: MoveForecast }) {
 function StatusChip({ instance, onInspect }: { instance: StatusInstance; onInspect: () => void }) {
   const longPress = useLongPress(onInspect);
   const def = statuses[instance.statusId];
-  const n = def?.timed || def?.fixedDuration || def?.rising ? undefined : (instance.magnitude ?? instance.duration);
+  const n = def?.timed || def?.fixedDuration || def?.rising || def?.stacksTo ? undefined : (instance.magnitude ?? instance.duration);
   const color = statusColor(instance.statusId);
   return (
     <span
-      className={`status-badge${n !== undefined ? ' status-badge-has-count' : ''}${instance.statusId === 'Rune' ? ' status-badge-rune' : ''}`}
+      className={`status-badge${n !== undefined ? ' status-badge-has-count' : ''}${def?.stacksTo && (instance.magnitude ?? 1) >= def.stacksTo ? ' status-badge-rune' : ''}`}
       style={{ color, background: statusTint(instance.statusId, 0.16), borderColor: statusTint(instance.statusId, 0.55) }}
       title={`${instance.statusId}${n !== undefined ? ` ${statusHeldText(instance.statusId, n)}` : ''} — hold for details`}
       {...longPress}
@@ -350,6 +353,7 @@ export function CombatantCard({
   summoning,
   warded,
   forecast,
+  setOff,
   sensesDanger,
   midnight,
   guide,
@@ -520,8 +524,11 @@ export function CombatantCard({
       {/* Always rendered so the row reserves its height whether or not this card has a badge. */}
       <div className="eff-badge-row">
         {effBadge && <span className={`eff-chip ${effBadge.className}`}>{effBadge.text}</span>}
-        {forecast && !combatant.fainted && <ForecastChip forecast={forecast} />}
+        {forecast && !combatant.fainted && !(setOff && forecast.kind === 'damage' && forecast.max === 0) && <ForecastChip forecast={forecast} />}
       </div>
+      {setOff && !combatant.fainted && (
+        <SetOffReadout forecast={setOff} koChance={forecast?.kind === 'damage' && forecast.max === 0 ? forecast.koChance : undefined} />
+      )}
       {/* Name and the two bars are one object — the nameplate. Grouped in the markup
           rather than by CSS `order` so the DOM sequence stays the reading sequence on
           both sides of the field, where the battlefield mirrors the far side's card. */}

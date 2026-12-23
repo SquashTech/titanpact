@@ -144,22 +144,22 @@ export const statuses: Record<string, StatusDefinition> = {
     description:
       'Heals 10% of max HP at the end of each round for 3 rounds. Another Renew sets it back to 3. Persists through switching and Cleanse.',
   },
-  // Arcane's mark: a trap the holder sees, set off by its own next cast.
+  // Arcane's mark: ammunition. It does nothing until a Rest or a move with `setsOff` spends it.
   Rune: {
     id: 'Rune',
     name: 'Rune',
     adjective: 'Runed',
-    shape: 'duration',
-    ticksAtEndOfRound: true,
+    shape: 'magnitude',
+    ticksAtEndOfRound: false,
     decay: 'none',
-    stacking: 'none',
-    fixedDuration: 2,
+    stacking: 'additive',
+    stacksTo: 3,
+    burst: { percents: [10, 25, 45], bossShare: 0.5 },
+    restSetsOffFor: 'Arcane',
     clearsOnSwitch: true,
-    detonatesOnManaSpent: true,
-    detonateBonusPercentMaxHp: 0.15,
     pipeline: 'trigger',
     description:
-      'The next time this hero spends Mana, the Rune goes off for 15% of its max HP. It fades at the end of next round, and switching out rubs it away.',
+      'Does nothing until it is set off. When an enemy Arcane hero Rests, this hero loses 10% of its max HP for one Rune, 25% for two or 45% for three. Some moves set Runes off in their own way. Switching out clears them.',
   },
   // Nature's mark: Toxic's shape, rising each round until the holder leaves the field.
   Poison: {

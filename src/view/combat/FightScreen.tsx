@@ -93,7 +93,8 @@ import { SwitchInPanel, type SwitchOption } from './SwitchInPanel';
 import { FieldEffectDetailOverlay } from './FieldEffectDetailOverlay';
 import { FightResultOverlay } from './FightResultOverlay';
 import { MoveDetailOverlay, multClass } from './MoveDetailOverlay';
-import { forecastMove } from './forecast';
+import { forecastMove, forecastSetOff, restSetOffMove, REST_SET_OFF_ID } from './forecast';
+import { StatusGlyph, statusColor } from '../shared/statusIcons';
 import { formatEvents, type LogLine } from './formatEvent';
 import { applyEventToState } from './applyEventToState';
 import { buildBeats, beatDwellMs, KO_HOLD_MS, type Beat, type BeatRider } from './buildBeats';
@@ -992,7 +993,8 @@ export function FightScreen({
     if (winner !== null) return null;
     if (!tips || !canAct || actionStep !== 0 || Object.keys(pending).length > 0) return null;
     const foeTypes = aliveActiveIdsOn(combat, AI_SIDE).flatMap((id) => effectiveTypes(allCombatants[combat.combatants[id].heroId], combat.combatants[id]));
-    const ctx: FightTipContext = { round: combat.round, nodeType: tips.nodeType, foeTypes };
+    const fieldStatuses = (['A', 'B'] as const).flatMap((side) => aliveActiveIdsOn(combat, side)).flatMap((id) => Object.keys(combat.combatants[id].statuses));
+    const ctx: FightTipContext = { round: combat.round, nodeType: tips.nodeType, foeTypes, fieldStatuses };
     return matchFightTip(FIGHT_TIPS, ctx, tips.seenIds);
   })();
   // A lesson cue's control tips land where a fight tip would, the top of the round's command phase, or at its named hero's command.
@@ -1018,12 +1020,14 @@ export function FightScreen({
    * Rest is a recovery, not a pass: the key stays dark while the hero has nothing to recover, so
    * the row never offers a turn that would only be spent. Any missing mana at all opens it —
    * partial recovery is a real play. Overflow (docs/mana.md) reads as full: `<`, not `!==`.
-   * A status a Rest puts out (Burn) is something to recover too, so it opens the key at full mana.
+   * A status a Rest puts out (Burn) is something to recover too, so it opens the key at full mana, and so do Runes it would set off.
    * The out-of-mana Rest row in the grid is unaffected, so the softlock escape is never gated.
    */
+  const restBurst = actingId !== null ? restSetOffMove(combat, actingId, enemyActiveAlive) : null;
   const actingCanRest =
     actingId !== null &&
-    (combat.combatants[actingId].currentMana < getMaxMana(allCombatants[combat.combatants[actingId].heroId], combat.combatants[actingId]) ||
+    (restBurst !== null ||
+      combat.combatants[actingId].currentMana < getMaxMana(allCombatants[combat.combatants[actingId].heroId], combat.combatants[actingId]) ||
       Object.keys(combat.combatants[actingId].statuses).some((statusId) => statuses[statusId]?.clearsOnRest));
 
   const maxHpOf = (id: string) => getMaxHp(allCombatants[combat.combatants[id].heroId], combat.combatants[id]);
@@ -1257,6 +1261,7 @@ export function FightScreen({
 
   /** Fixed-group moves have no target to choose — resolveTargets ignores declaredTarget for them. */
   function handleConfirmSpread() {
+    if (selecting?.move.id === REST_SET_OFF_ID) return commitAction(selecting.combatantId, { kind: 'rest' });
     declareSelectedMove(null);
   }
 
@@ -1267,6 +1272,8 @@ export function FightScreen({
 
   function handleRestClick(combatantId: string) {
     if (guide && guide.kind !== 'rest') return;
+    // A Rest that sets Runes off is aimed like a move, so both foes show what it does to them first.
+    if (restBurst && !guide) return setSelecting({ combatantId, move: restBurst });
     commitAction(combatantId, { kind: 'rest' });
   }
 
@@ -2162,7 +2169,7 @@ export function FightScreen({
                       <ElementGlyph type={move.type} />
                       {move.name}
                     </span>
-                    <span className="target-reach-words">{REACH[selectingMode!]?.words ?? 'Pick a target'}</span>
+                    <span className="target-reach-words">{move.id === REST_SET_OFF_ID ? 'Sets off their Runes' : (REACH[selectingMode!]?.words ?? 'Pick a target')}</span>
                   </div>
                   {/* A spread move's whole target row doubles as the confirm control. */}
                   <div
@@ -2175,7 +2182,7 @@ export function FightScreen({
                   >
                     {spread && (
                       <span className="target-row-spread-label" aria-hidden="true">
-                        <span className="target-row-spread-word">{REACH[selectingMode!]?.go ?? TARGET_MODE_LABELS[selectingMode!] ?? 'Go'}</span>
+                        <span className="target-row-spread-word">{move.id === REST_SET_OFF_ID ? 'Rest!' : REACH[selectingMode!]?.go ?? TARGET_MODE_LABELS[selectingMode!] ?? 'Go'}</span>
                       </span>
                     )}
                     {targetableIds.map((tid) => {
@@ -2193,6 +2200,7 @@ export function FightScreen({
                           popups={popups[tid]}
                           effBadge={mult === 1 || !hitsForDamage(move) ? null : { text: effLabel(mult), className: multClass(mult) }}
                           forecast={forecastMove(move, combat, id, tid)}
+                          setOff={move.setsOff ? forecastSetOff(move.setsOff, combat, tid) : null}
                         />
                       );
                     })}
@@ -2239,7 +2247,7 @@ export function FightScreen({
                         <span className="move-name">Rest</span>
                       </div>
                       <div className="move-row-effect">
-                        <span className="move-effect-text">Recovers all Mana, but skips the turn</span>
+                        <span className="move-effect-text">{restBurst ? "Recovers all Mana, and sets off the foes' Runes" : 'Recovers all Mana, but skips the turn'}</span>
                       </div>
                     </button>
                   </div>
@@ -2388,6 +2396,11 @@ export function FightScreen({
                   ☾
                 </span>
                 Rest
+                {restBurst && !showingTargetPanel && (
+                  <span className="rest-burst-mark" style={{ color: statusColor(restBurst.setsOff!.statusId) }} role="img" aria-label="Sets off the foes' Runes">
+                    <StatusGlyph statusId={restBurst.setsOff!.statusId} />
+                  </span>
+                )}
               </button>
             </>
           </>

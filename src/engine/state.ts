@@ -125,7 +125,7 @@ export interface ActiveFieldEffect {
   /** Counts down at end of round; clears at 0. */
   roundsRemaining: number;
   /** The rules the status and stage code reads without the field catalog, copied when it is set. */
-  rules?: Pick<FieldEffectDefinition, 'holdsStatuses'>;
+  rules?: Pick<FieldEffectDefinition, 'addsStacks'>;
 }
 
 export interface CombatState {

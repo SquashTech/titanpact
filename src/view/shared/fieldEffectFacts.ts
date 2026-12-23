@@ -32,7 +32,7 @@ function effectFacts(def: FieldEffectDefinition): FieldEffectFact[] {
     rows.push({ label: 'Lifesteal', text: `A hit on a ${statuses[statusId]?.adjective ?? statusNames([statusId])} hero heals the attacker ${Math.round(percent * 100)}% of the damage` });
   }
   if (def.unresistedTypes) rows.push({ label: 'Chart', text: `${def.unresistedTypes.join(' and ')} attacks never land below ×1` });
-  if (def.holdsStatuses) rows.push({ label: 'Lasting', text: `${statusNames(def.holdsStatuses)} doesn't fade, and stays after it goes off` });
+  if (def.addsStacks) rows.push({ label: 'Two at a time', text: `A move that writes a ${statusNames([def.addsStacks.statusId])} writes ${1 + def.addsStacks.amount === 2 ? 'two' : 1 + def.addsStacks.amount}` });
   if (def.damageTakenWhile) {
     const { statusId, percent } = def.damageTakenWhile;
     rows.push({ label: 'Damage', text: `+${Math.round(percent * 100)}% on hits against a ${statuses[statusId]?.adjective ?? statusId} hero` });

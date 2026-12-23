@@ -109,7 +109,7 @@ export const mindPathPassives: Record<string, PassiveDefinition> = {
   clockworkMind: {
     id: 'clockworkMind',
     name: 'Clockwork Mind',
-    description: "When this hero's Rune goes off, it gains ATK ▲ and DEF ▲.",
+    description: "When this hero sets off Runes, it gains ATK ▲ and DEF ▲.",
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },

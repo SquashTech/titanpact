@@ -17,6 +17,7 @@ import './fireMoves.test';
 import './waterMoves.test';
 import './frostMoves.test';
 import './stormMoves.test';
+import './runes.test';
 import './stoneMoves.test';
 import './natureMoves.test';
 import './lightMoves.test';

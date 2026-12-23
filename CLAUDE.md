@@ -23,6 +23,7 @@ don't silently override it.
 > **Basic** joins outside the wheel, 1× both ways, holding the beasts (2026-12-19, `docs/element-verbs.md` §3a);
 > **every field is a gameplan** (2026-12-23, per user direction, `docs/element-verbs.md` §5a): Steel has no field, and Spirit's is
 > the Witching Hour, which knocks out every Haunted hero when it runs out;
+> **Runes stack to three and the Arcane side sets them off** (2026-12-23, per user direction, §3d): a Rest or a finisher, each its own effect;
 > wherever a line below says fifteen types or names Frost, Storm, Stone, Beast, Mind, Iron or Mech, read the wheel.
 > **Phases 3–4 are IN** (2026-12-17): `MAX_LEVEL` = 100 on a 0.3× roll, learnsets off the pools, and the
 > app opens into the campaign (`src/run/campaign.ts`, `src/view/campaign/`), with a starter, a party of six and four dungeons at Ranks I–II, the starter's first and the Blighted Shrine last, behind Quill's challenge, and Quill's rematch at 30 past it (2026-12-19, §17).

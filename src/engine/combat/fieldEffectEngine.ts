@@ -12,7 +12,7 @@ export const FIELD_EFFECT_DURATION_ROUNDS = 5;
 
 /** The rules a field's holder state carries, so status and stage code reads them without the catalog. */
 export function fieldRules(def: FieldEffectDefinition | undefined): ActiveFieldEffect['rules'] {
-  return { holdsStatuses: def?.holdsStatuses };
+  return { addsStacks: def?.addsStacks };
 }
 
 /** Callers must check the id resolves in their FieldEffectDefinition lookup first. */

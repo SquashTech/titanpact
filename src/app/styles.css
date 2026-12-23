@@ -5221,8 +5221,7 @@ textarea,
   background: currentColor;
 }
 
-/* A Rune is primed while this badge shows — a slow pulse (on top of its
-   own blue statusColor) cues that the holder's next cast sets it off. */
+/* A full stack of Runes pulses slowly: it holds no more, and is worth setting off. */
 .status-badge-rune {
   animation: rune-badge-pulse 1.4s ease-in-out infinite;
 }
@@ -20572,6 +20571,7 @@ button.star-shop-bundle-face {
 
 .tip-scene-row > .move-button {
   flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* A lone figure holds a fight slot's width, so its type badge sits beside it. */
@@ -23731,6 +23731,99 @@ button.star-shop-bundle-face {
   font-weight: 700;
   line-height: 1.35;
   color: var(--text);
+}
+
+/* The count the hero holds now, on a status that stacks. */
+.status-dossier-fact.is-now {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--status-color) 26%, transparent);
+  box-shadow: 0 0 0 2px var(--status-color);
+}
+
+/* What a cast does to the marks one foe holds (SetOffReadout). */
+.setoff-readout {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 6px;
+  align-self: center;
+  flex: none;
+  max-width: 100%;
+  margin-bottom: 7px;
+  padding: 2px 8px;
+  border: 2px solid #233041;
+  border-radius: 10px;
+  background: #fff;
+  color: #233041;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.setoff-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #1d5fae;
+  font-size: 16px;
+}
+.setoff-mark svg {
+  width: 16px;
+  height: 16px;
+}
+.setoff-mark .status-pips {
+  color: #1d5fae !important;
+}
+.setoff-mark .status-pip {
+  width: 6px;
+  height: 6px;
+}
+.setoff-amount {
+  white-space: nowrap;
+}
+.action-area .target-row .setoff-readout {
+  gap: 2px 4px;
+  padding: 2px 5px;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+/* A spread's cards are shorter by its button: the readout clears the type badges and takes the figure's place. */
+.action-area .target-row-spread .setoff-readout {
+  margin: 0 0 2px 26px;
+  font-size: 12px;
+}
+.action-area .target-row-spread .combatant-card:has(.setoff-readout) .combatant-stage {
+  display: none;
+}
+.action-area .target-row-spread .combatant-card:has(.setoff-readout) .eff-badge-row {
+  align-self: flex-start;
+  margin-left: 28px;
+}
+.setoff-readout.is-empty {
+  opacity: 0.75;
+  font-size: 12px;
+}
+
+.bottom-action-rest {
+  position: relative;
+}
+.rest-burst-mark {
+  position: absolute;
+  top: -4px;
+  left: calc(50% + 14px);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #233041;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 13px;
+}
+.rest-burst-mark svg {
+  width: 13px;
+  height: 13px;
 }
 
 .status-dossier-desc {

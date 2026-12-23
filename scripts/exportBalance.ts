@@ -139,6 +139,11 @@ export function effect(m: MoveDefinition): string {
   if (m.randomStatusApplication) out.push(`one of: ${m.randomStatusApplication.map((app) => rider(app, m)).join(' / ')}`);
   if (m.cleanses) out.push(m.cleanseCount ? `cleanse ${m.cleanseCount}` : 'cleanse all');
   if (m.detonatesStatus) out.push(`detonates ${statusName(m.detonatesStatus)}`);
+  if (m.setsOff) {
+    const { burst, stages, manaSteal, statusId } = m.setsOff;
+    const each = [stages?.map((d) => `${d.stat} ${d.stages}`).join(' '), manaSteal ? `steals ${manaSteal} Mana` : ''].filter(Boolean).join(', ');
+    out.push(`sets off ${statusName(statusId)}${burst ? ` for ${burst === 'full' ? 'its full burst' : `${burst.join('/')}%`}` : ''}${each ? ` (${each} each)` : ''}`);
+  }
   if (m.advancesField) out.push(`moves ${fieldName(m.advancesField)} on a round`);
   if (m.fieldEffectApplication) out.push(`sets ${fieldName(m.fieldEffectApplication)}`);
   if (m.requiresTargetStatus) out.push(`only on a target with ${statusName(m.requiresTargetStatus)}`);

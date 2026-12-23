@@ -28,8 +28,9 @@ import { resolveHeal } from '../heal/healPipeline';
 import { scaleStatusMagnitude } from '../status/statusMagnitude';
 import { applyHpDelta } from './faintHandling';
 import {
-  detonateOnManaSpent,
   detonateStatusNow,
+  restSetOff,
+  setOffStacks,
   applyStatus,
   applyProvokeRedirect,
   cleanseStatuses,
@@ -185,6 +186,19 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
       const doused = clearOnRest(working, round, action.combatantId, statuses);
       working = doused.state;
       events.push(...doused.events);
+      // An Arcane hero's Rest sets off every Rune on the far side.
+      const restBurst = restSetOff(effectiveTypes(heroes[actor.heroId], actor), statuses);
+      if (restBurst) {
+        for (const foeId of working.active[actor.side === 'A' ? 'B' : 'A']) {
+          if (!foeId) continue;
+          const burst = setOffStacks(working, round, foeId, action.combatantId, restBurst, statuses, heroes);
+          working = burst.state;
+          events.push(...burst.events);
+          const burstReactions = resolvePassiveReactions(working, round, burst.events, heroes, statuses, passives, fieldEffects, moves);
+          working = burstReactions.state;
+          events.push(...burstReactions.events);
+        }
+      }
       // A Rest is a hook of its own (Mana Ward's Shield off what it restored); the reaction reads only the Rested slice.
       const restReactions = resolvePassiveReactions(working, round, [rested], heroes, statuses, passives, fieldEffects, moves);
       working = restReactions.state;
@@ -920,6 +934,17 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
       }
     }
 
+    if (move.setsOff) {
+      for (const targetId of targetIds) {
+        const burst = setOffStacks(working, round, targetId, action.combatantId, move.setsOff, statuses, heroes);
+        working = burst.state;
+        events.push(...burst.events);
+        const burstReactions = resolvePassiveReactions(working, round, burst.events, heroes, statuses, passives, fieldEffects, moves);
+        working = burstReactions.state;
+        events.push(...burstReactions.events);
+      }
+    }
+
     if (move.restoresCharges) {
       for (const targetId of targetIds) {
         const result = restoreCharges(working, round, targetId, moves, move.restoresCharges);
@@ -975,33 +1000,6 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
           const costResult = applyHpDelta(working, round, action.combatantId, -cost, userMaxHp, { source: 'cost' });
           working = costResult.state;
           events.push(...costResult.events);
-        }
-      }
-    }
-
-    // A Rune on the caster goes off once the Mana is spent and the cast has landed; it is a hit, so a Shield takes it.
-    if (!isItem && manaCost > 0) {
-      const caster = working.combatants[action.combatantId];
-      if (caster && !caster.fainted) {
-        const casterMaxHp = maxHpOf(action.combatantId);
-        const rune = detonateOnManaSpent(working, round, action.combatantId, casterMaxHp, statuses);
-        working = rune.state;
-        if (rune.bonusDamage > 0) {
-          const runeHp = applyHpDelta(working, round, action.combatantId, -rune.bonusDamage, casterMaxHp, {
-            source: 'hit',
-            statusDefs: statuses,
-            sourceCombatantId: rune.sourceCombatantId,
-          });
-          events.push(...rune.events.map((e) => (e.type === 'StatusDetonated' && runeHp.absorbed > 0 ? { ...e, absorbed: runeHp.absorbed } : e)));
-          working = runeHp.state;
-          events.push(...runeHp.events);
-        } else {
-          events.push(...rune.events);
-        }
-        if (rune.events.length > 0) {
-          const runeReactions = resolvePassiveReactions(working, round, rune.events, heroes, statuses, passives, fieldEffects, moves);
-          working = runeReactions.state;
-          events.push(...runeReactions.events);
         }
       }
     }

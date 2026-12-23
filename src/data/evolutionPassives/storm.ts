@@ -28,7 +28,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   hailstrike: {
     id: 'hailstrike',
     name: 'Hailstrike',
-    description: "When this hero's Rune goes off, its target is Frozen.",
+    description: "When this hero sets off Runes, their target is Frozen.",
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
@@ -116,7 +116,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   returnStroke: {
     id: 'returnStroke',
     name: 'Return Stroke',
-    description: "When this hero's Rune goes off, a random enemy is Runed. Up to 3 times a fight.",
+    description: "When this hero sets off Runes, a random enemy is Runed. Up to 3 times a fight.",
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
@@ -128,7 +128,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
   afterimage: {
     id: 'afterimage',
     name: 'Afterimage',
-    description: "When an enemy's Rune goes off, that enemy is Haunted.",
+    description: "When an enemy's Runes go off, that enemy is Haunted.",
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'enemy', eventFieldEquals: { statusId: 'Rune' } },

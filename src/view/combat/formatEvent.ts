@@ -8,7 +8,7 @@ import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
 import { fieldEffects } from '../../data/fieldEffects';
 import { statuses } from '../../data/statuses';
-import { statusHeldText } from '../shared/statusFacts';
+import { setOffLead, setOffResult, statusHeldText } from '../shared/statusFacts';
 
 export interface LogLine {
   key: string;
@@ -212,7 +212,7 @@ export function formatEvents(
       case 'StatusDetonated':
         lines.push({
           key,
-          text: `${name(e.combatantId)}'s ${e.statusId} detonates for ${e.amount} dmg!${e.absorbed ? ` (${e.absorbed} absorbed by Shield)` : ''}`,
+          text: `${setOffLead(e, name(e.combatantId))}: ${setOffResult(e)}${e.absorbed ? ` (${e.absorbed} absorbed by Shield)` : ''}`,
           className: 'log-rune',
         });
         break;

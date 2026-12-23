@@ -5,7 +5,7 @@ export const mechPathPassives: Record<string, PassiveDefinition> = {
   ignition: {
     id: 'ignition',
     name: 'Ignition',
-    description: 'When this hero sets off a Rune, its target is Burned.',
+    description: 'When this hero sets off Runes, their target is Burned.',
     reactive: {
       hook: 'StatusDetonated',
       condition: { relativeTo: 'self', subjectRole: 'source', eventFieldEquals: { statusId: 'Rune' } },
@@ -144,7 +144,7 @@ export const mechPathPassives: Record<string, PassiveDefinition> = {
   arcJump: {
     id: 'arcJump',
     name: 'Arc Jump',
-    description: 'When this hero sets off a Rune, a random enemy is Runed. Up to 3 times a fight.',
+    description: 'When this hero sets off Runes, a random enemy is Runed. Up to 3 times a fight.',
     reactive: {
       maxFiresPerFight: 3,
       hook: 'StatusDetonated',

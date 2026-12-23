@@ -274,16 +274,16 @@ export function statusClearText(def: StatusDefinition): string {
 
 /**
  * The clock beside a badge: a rising status (Poison) fills a pip a step as it climbs; a timed or
- * fixed-run status (Burn, Renew, Haunt, the Rune) shows a pip a round it has left. Anything else draws nothing.
+ * fixed-run status (Burn, Renew, Haunt) shows a pip a round it has left; a stacking one (the Rune) a pip for each held. Anything else draws nothing.
  */
 export function StatusPips({ instance }: { instance: { statusId: string; duration?: number; magnitude?: number } }) {
   const def = statuses[instance.statusId];
   const rising = def?.rising;
-  const total = rising ? Math.round(rising.capPercent / rising.stepPercent) : (def?.timed?.tickPercents.length ?? def?.fixedDuration);
+  const total = rising ? Math.round(rising.capPercent / rising.stepPercent) : (def?.stacksTo ?? def?.timed?.tickPercents.length ?? def?.fixedDuration);
   if (!total) return null;
   const filled = rising
     ? Math.max(1, Math.min(total, Math.round((instance.magnitude ?? rising.stepPercent) / rising.stepPercent)))
-    : Math.max(0, Math.min(total, instance.duration ?? total));
+    : Math.max(0, Math.min(total, def?.stacksTo ? (instance.magnitude ?? 1) : (instance.duration ?? total)));
   return (
     <span className="status-pips" style={{ color: statusColor(instance.statusId) }} aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (

@@ -22,7 +22,7 @@ import { passives } from '../../data/passives';
 import { fieldEffects } from '../../data/fieldEffects';
 import { statuses } from '../../data/statuses';
 import { getTypeColor } from './typeColors';
-import { statusHeldText } from '../shared/statusFacts';
+import { setOffLead, setOffResult, statusHeldText } from '../shared/statusFacts';
 import { cinematicEntranceFor, dramaticEntranceFor, type CinematicEntrance } from '../shared/entrances';
 import { WARDEN_ARRIVAL_LINE, isWardenCombatant } from '../../run/wardens';
 import { STAT_LABELS, moveKindGlyph, type MoveKindGlyphKind } from '../shared/moveKind';
@@ -850,7 +850,7 @@ export function buildBeats(
       }
 
       case 'StatusDetonated': {
-        // Always followed by StatusRemoved 'consumed' and its own HpChanged/Fainted pair.
+        // Followed by StatusRemoved 'consumed', then whatever the set-off did there: HP (and a KO), steps, Mana.
         const applied: CombatEvent[] = [e];
         i++;
         if (events[i]?.type === 'StatusRemoved') applied.push(events[i++]);
@@ -858,20 +858,28 @@ export function buildBeats(
         if (events[i]?.type === 'HpChanged') applied.push(events[i++]);
         let faintEvent: FaintedEvent | null = null;
         if (events[i]?.type === 'Fainted') faintEvent = events[i++] as FaintedEvent;
+        while (e.stages?.length && events[i]?.type === 'StatChanged' && (events[i] as StatChangedEvent).combatantId === e.combatantId) applied.push(events[i++]);
+        if (e.manaStolen) {
+          if (events[i]?.type === 'ManaChanged') applied.push(events[i++]);
+          if (events[i]?.type === 'ManaGranted') applied.push(events[i++]);
+        }
         const targetName = name(e.combatantId);
         const absorbed = e.absorbed ?? 0;
         const through = e.amount - absorbed;
+        const lead = setOffLead(e, targetName);
+        const result = setOffResult(e);
+        const popup = e.amount > 0 ? (absorbed > 0 && through > 0 ? `-${absorbed} · -${through}` : `-${e.amount}`) : result;
         // Its own tap, never a rider on the hit that set it off: the detonation is the payoff the
         // Rune was written for. A KO it causes is held on it, as on a blow.
         push(
           faintEvent ? [...applied, faintEvent] : applied,
           absorbed > 0
-            ? `${targetName}'s ${e.statusId} detonates for ${e.amount} — the Shield takes ${absorbed}!`
-            : `${targetName}'s ${e.statusId} detonates for ${e.amount} damage!`,
-          [{ combatantId: e.combatantId, text: absorbed > 0 && through > 0 ? `-${absorbed} · -${through}` : `-${e.amount}`, className: 'popup-rune', glyph: 'Rune' }],
+            ? `${lead}: ${result} — the Shield takes ${absorbed}!`
+            : `${lead}: ${result}!`,
+          [{ combatantId: e.combatantId, text: popup, className: 'popup-rune', glyph: e.statusId }],
           {
-            bannerLead: `${targetName}'s ${e.statusId} detonates`,
-            bannerFocus: `${e.amount} damage`,
+            bannerLead: lead,
+            bannerFocus: result,
             bannerFocusKind: 'detonate',
             ...(faintEvent ? { bannerKo: `${targetName} is knocked out!`, holdsKo: true as const } : {}),
           },

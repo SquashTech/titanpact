@@ -203,16 +203,15 @@ function twoVTwo(seed: number, a1: string, a2: string, b1: string, b2: string): 
 const withStatus = (state: CombatState, id: string, statusId: string, magnitude?: number): CombatState =>
   withField(state, id, { statuses: { ...state.combatants[id].statuses, [statusId]: { statusId, ...(magnitude !== undefined ? { magnitude } : {}) } } });
 
-test('live wire: when a Rune Tempest wrote goes off, Tempest gains Shield 20; a partner\'s Rune gives it nothing', () => {
-  const cast = (s: CombatState) => resolveRound(s, [{ kind: 'move', combatantId: 'b1', moveId: 'ironFist', declaredTarget: 'a2' }, ...restAll(s).filter((a) => a.combatantId !== 'b1')], config);
+test('live wire: when Tempest sets Runes off it gains Shield 40, once a Rest; a partner setting them off gives it nothing', () => {
   const base = withPassive(twoVTwo(11, 'tempest', 'stormRanger', 'ironWarden', 'crag'), 'a1', 'liveWire');
-  const r = cast(applyStatus(base, 1, 'b1', statuses.Rune, { sourceCombatantId: 'a1' }).state);
-  const det = r.events.find((e) => e.type === 'StatusDetonated');
-  assert.ok(det && det.type === 'StatusDetonated' && det.sourceCombatantId === 'a1', 'the Rune names its writer');
-  assert.strictEqual(statusMagnitude(r.state.combatants.a1, 'Shield'), 20);
-  const r2 = cast(applyStatus(base, 1, 'b1', statuses.Rune, { sourceCombatantId: 'a2' }).state);
-  assert.ok(r2.events.some((e) => e.type === 'StatusDetonated'), 'the partner\'s Rune went off');
-  assert.strictEqual(statusMagnitude(r2.state.combatants.a1, 'Shield'), 0, 'source-role: not on a partner\'s Rune');
+  const marked = withStatus(withStatus(base, 'b1', 'Rune', 2), 'b2', 'Rune', 1);
+  const own = resolveRound(marked, [{ kind: 'rest', combatantId: 'a1' }], config);
+  assert.strictEqual(own.events.filter((e) => e.type === 'StatusDetonated').length, 2);
+  assert.strictEqual(statusMagnitude(own.state.combatants.a1, 'Shield'), 40);
+  const partners = resolveRound(marked, [{ kind: 'rest', combatantId: 'a2' }], config);
+  assert.ok(partners.events.some((e) => e.type === 'StatusDetonated'));
+  assert.strictEqual(statusMagnitude(partners.state.combatants.a1, 'Shield'), 0, 'source-role: not on a partner\'s Rest');
 });
 
 test('arcane repose: a Rested hook — the Shield equals the Mana the Rest restored, and a full pool grants nothing', () => {
@@ -610,7 +609,9 @@ test('snowfall: a Rest Freezes one random enemy', () => {
 
 test('stormveil: Argus gains Shield 20 at each round end while an enemy holds a Rune, and none without', () => {
   const base = withPassive(twoVTwo(48, 'skyshear', 'tempest', 'ironWarden', 'crag'), 'a1', 'stormveil');
-  const marked = resolveRound(withStatus(base, 'b1', 'Rune'), restAll(base), config).state;
+  // The far side Rests alone: an Arcane hero's own Rest would set the Rune off.
+  const foesRest = restAll(base).filter((a) => a.combatantId.startsWith('b'));
+  const marked = resolveRound(withStatus(base, 'b1', 'Rune'), foesRest, config).state;
   assert.strictEqual(marked.combatants.a1.statuses.Shield?.magnitude, 20);
   const clean = resolveRound(base, restAll(base), config).state;
   assert.ok(!clean.combatants.a1.statuses.Shield, 'no Rune on the far side, no Shield');

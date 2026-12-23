@@ -53,7 +53,7 @@ a Nature move Poisons. The rule binds moves and innates, not heroes.
 | **Fire** | Pressure. Hurt now, then hit harder while it burns. | **Burn**: 15 → 8 → 4% and out | Force, ATK ▲ | **Scorched Land** (kept) |
 | **Water** | Control. Slow them, outlast them. | **Freeze**: Speed halved, cleared by switching | Shield, heals | **Downpour** (§5a) |
 | **Nature** | Growth and rot. Heal your side slowly, kill theirs slowly. | **Poison**: rises each round (§3b) | Renew | **Verdant Earth** (§5a) |
-| **Arcane** | Mana. Cast the most, and make theirs cost them. | **Rune**: goes off when it spends Mana (§3b) | Mana, INT ▲ SPD ▲ | **Magical Surge** (§5a) |
+| **Arcane** | Mana. Cast the most, and make theirs cost them. | **Rune**: stacks to three, and the Arcane side chooses when it goes off (§3d) | Mana, INT ▲ SPD ▲ | **Magical Surge** (§5a) |
 | **Spirit** | Tempo. Own the turn order. | **Haunt**: acts last (§3b) | INT ▼ WIS ▼, Haunt readers | **Witching Hour** (§5a) |
 | **Steel** | Armour and grind. Guard the partner, strip the enemy's buffs. | **Sunder** (new, §4) | Shield, Provoke, ATK ▲ DEF ▲ | none (§5a) |
 | **Light** | Mend and dazzle. Keep the team up, steal enemy turns. | **Daze**: can't attack this round | heals, Grace | **Sanctuary** (kept) |
@@ -75,7 +75,8 @@ Arcane, and it never read as magic. **Arcane becomes the Mana element**: its fie
 already doubles everyone's MP Regen.
 
 **Arcane's mark is the Rune** (decided 2026-12-19, per user direction, over Mana Burn, Tithe and
-Backlash). The user didn't want a mark that takes Mana away; a Rune pays off a foe *using* it.
+Backlash). **Its trigger and its one-a-foe rule are superseded by §3d.** The user didn't want a mark that
+takes Mana away; a Rune pays off a foe *using* it.
 - **Rune moves:** Arcane moves with a Rune rider. A Rune move hits as usual and **writes a Rune on
   the foe**. There is no Rune tag (built 2026-12-19): a rider says it already.
 - **The Rune:** "The next time it spends Mana, the Rune goes off for 15% of its max HP." As built it
@@ -208,6 +209,46 @@ code and docs, are now its **regulars** (`BOARD_REGULARS`); nothing the player s
 **Nib Thrust** is Basic (physical, 50 power, 15 Mana), held beside Quillstroke. Fang, Ursa, Kong and
 Mellow are Basic since 2026-12-19 (§3a).
 
+## 3d. Runes stack, and the Arcane side sets them off (2026-12-23, per user direction)
+
+"Spends Mana" was the trigger until now, and nearly every action spends Mana, so a Rune played as delayed
+damage. The setter's side holds the trigger instead: write Runes, then choose when and how to spend them.
+
+- **One Rune, up to three on a foe.** It does nothing alone and never fades. Switching out clears it.
+- **What sets them off decides what they do**, and spends them all:
+
+| Set off by | Reaches | Each foe, at 1 / 2 / 3 Runes |
+| --- | --- | --- |
+| **Rest**, by any Arcane hero | both foes | loses 10 / 25 / 45% of max HP |
+| **Spellburst** (70 → 60 power, no conditional priority) | its target | the same, on top of the hit |
+| **Rune Cascade** (no more ×2) | both foes | loses 5 / 15 / 30% |
+| **Overwrite** (no longer free) | its target | ATK ▼ INT ▼ a Rune |
+| **Rune Heist** (new: Mid, physical, 50 power, 30 Mana) | its target | loses 20 Mana a Rune, to the caster |
+
+- **A boss loses half as much HP.** The blast lands as a hit, so a Shield takes it.
+- **Rest resolves last**, so a Rune written the same round goes off too.
+- **Magical Surge:** a move writes two Runes at a time, beside its MP Regen ×2.
+- **The variety is in the finisher, not the Rune.** Several kinds of Rune would put several marks to memorise on
+  the board; one mark keeps the choice on the move the player is about to press.
+- **A Shield finisher is held back** until this has been played.
+- **Passives** read the hero that sets them off: Live Wire pays Shield 40 (was 20), mastered 80 (was 50).
+- **Boards:** Rune Heist joins Tempest (for Sigil Slice), Presto (for Living Wall) and Quiver (for Cutthroat and
+  Fault Line).
+- **Verbs:** `StatusDefinition.stacksTo`, `MoveDefinition.setsOff`. `detonatesOnManaSpent` and `holdsStatuses` are gone.
+
+**How it is taught.** The badge wears a pip a Rune. A finisher's row prints what a Rune becomes, and picking it
+shows the result on each foe, the KO included. A Rest that would set Runes off opens the same panel, so it takes a
+second tap. One tip plays the first time a Rune lands in a campaign (`fight.runes`), and How to Play has the page.
+
+**Measured** (`scripts/sim/gyms.ts`, 100 fights a line, directional): Fitz's gym barely moved (91 / 87 / 100 / 99 /
+100 / 100%, rematches 65–73%), nothing stuck. No party there held Overwrite, Rune Cascade or Rune Heist, so
+**how often the utility finishers are worth it is unmeasured**.
+
+**Watch in play:**
+- The enemy never switches by choice, so a stack on it is only ever cleared by being set off.
+- Whether 45% crowds out the stat and Mana finishers.
+- Watchful (Argus) pays a Shield every round a foe is Runed, and a Rune no longer fades.
+
 ## 4. The status pass
 
 **Marks (one each):**
@@ -285,7 +326,7 @@ A field was asking for nothing: Downpour and Cold Iron changed no pick. Each now
 | Scorched Land | Fire | unchanged | Burn everything, then outlast it |
 | **Downpour** | Water | hits on Frozen heroes deal 30% more | Freeze first, then hit |
 | **Verdant Earth** | Nature | at each round end a hero on the field with Renew gains ATK ▲ INT ▲ | Renew the hitters and ramp |
-| **Magical Surge** | Arcane | MP Regen ×2; a Rune doesn't fade and stays after it goes off | Rune once, then keep them casting |
+| **Magical Surge** | Arcane | MP Regen ×2; a move writes two Runes at a time (§3d) | Stack Runes fast, then set them off |
 | **Witching Hour** | Spirit | when it runs out, every Haunted hero is knocked out; until then a Haunted hero can't set another field | Haunt late and run the clock |
 | Sanctuary | Light | unchanged | A heal wall |
 | Blood Moon | Shadow | unchanged | Bleed; Gash also goes to Widow, Jinx and Pilfer |
@@ -303,7 +344,7 @@ A field was asking for nothing: Downpour and Cold Iron changed no pick. Each now
 - **The clock is loud on purpose**: the strip shows its count, its last round reads *Midnight this round*, and
   a tolling clock stands over each Haunted hero.
 - **The AI** Haunts as midnight nears and uses Hindsight only when a foe would still be Haunted at the strike.
-- Verbs, all data: `damageTakenWhile`, `holdsStatuses`, `raisesOnStatusHeal`, `strikesAtEnd`, `locksSettersWith`,
+- Verbs, all data: `damageTakenWhile`, `addsStacks`, `raisesOnStatusHeal`, `strikesAtEnd`, `locksSettersWith`,
   `MoveDefinition.advancesField`, `StatusDefinition.breaksStatus`. `reversesSpeedOrder` stays with no holder.
 
 **Discarded:** a Steel ATK ▲ field, half HP at midnight for everyone, an INT/WIS drain, Poison rising twice as fast.
@@ -318,8 +359,7 @@ and found nobody 322 times of 698.
 **Watch in play:** Renew stacked under Verdant Earth, which can reach the stage limit in five rounds; and
 whether midnight reads as fair the first time it lands.
 
-**Open:** the Rune's trigger. "Spends Mana" is nearly every action, so it plays as delayed damage. Changing it
-reopens Magical Surge's second half.
+**Closed the same day:** the Rune's trigger, and Magical Surge's second half with it (§3d).
 
 ## 6. Decisions
 
@@ -370,7 +410,7 @@ Light and Steel have no damage over time left, so their Burner paths would have 
 Wyvern and Windshear became Hexers, and Kamaitachi a Blaster on Thrash, since Basic has no mark.
 
 **Flagged, the designer's to move:**
-- **The Rune is 15% of max HP**, not the writing move's power (§3b).
+- **The Rune is 15% of max HP**, not the writing move's power (§3b). Superseded by §3d.
 - **Widow keeps Poison** beside Bleed (Black Widow Poison, Lethal Bite, Widowbite): Widow's
   identity is both, and "innates bind" says keep. Shadow otherwise applies no Poison.
 - **Gash keeps Bleed** as Blood Moon's setter until phase 2 moves Blood Moon to Shadow.

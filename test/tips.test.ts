@@ -103,6 +103,12 @@ test('tips: an Ink enemy on the field names Ink once, after the basics', () => {
   assert.strictEqual(matchFightTip(FIGHT_TIPS, ctx(), ['fight.basics']), null, 'no Ink, no tip');
 });
 
+test('tips: the first Rune on the field explains Runes once', () => {
+  const runed = ctx({ fieldStatuses: ['Rune'] });
+  assert.strictEqual(matchFightTip(FIGHT_TIPS, runed, ['fight.basics'])?.id, 'fight.runes');
+  assert.strictEqual(matchFightTip(FIGHT_TIPS, runed, ['fight.basics', 'fight.runes']), null);
+});
+
 // --- Scenes ---
 
 const allPictures = Object.entries(TIP_SCENES).flatMap(([id, pages]) => pages.flatMap((scene, page) => (scene ? [{ id, page, scene }] : [])));

@@ -100,10 +100,12 @@ export interface StatusDefinition {
   fixedMagnitude?: boolean;
   /** Removed when the holder Rests (Burn) — StatusRemoved 'rest'. */
   clearsOnRest?: boolean;
-  /** The Rune: the holder's next cast that spends Mana sets this off for detonateBonusPercentMaxHp of its max HP, after the cast lands (resolveRound). */
-  detonatesOnManaSpent?: true;
-  /** Paired with detonatesOnManaSpent — fraction of the holder's max HP. */
-  detonateBonusPercentMaxHp?: number;
+  /** The Rune: applications count up to this many and do nothing until something sets them off (statusEngine.ts setOffStacks). `StatusInstance.magnitude` is the count. */
+  stacksTo?: number;
+  /** What going off in full deals, in % of the holder's max HP, by how many it holds; a `boss` takes `bossShare` of it. */
+  burst?: { percents: readonly number[]; bossShare: number };
+  /** A hero of this type that Rests sets off every active enemy's stacks in full. */
+  restSetsOffFor?: TypeId;
   /** Every application lands this many rounds, ticking at round ends; a re-application sets them back (Haunt, the Rune). */
   fixedDuration?: number;
   /** Haunt: the holder's moves resolve after everyone else's, whatever their bracket (priority.ts ACTS_LAST_BRACKET). */
@@ -156,6 +158,17 @@ export interface StatDelta {
   stat: StatKey;
   /** Negative = down. */
   stages: number;
+}
+
+/** What a move does with the stacks its target holds (the Rune, docs/element-verbs.md §3d): spends them all, for any of these. */
+export interface SetOff {
+  statusId: StatusId;
+  /** 'full' = the status's own `burst`; a list = this move's own % of max HP by stacks held. Rides the hit, so a Shield takes it. */
+  burst?: 'full' | readonly number[];
+  /** Landed on the holder once for each stack. */
+  stages?: readonly StatDelta[];
+  /** Mana moved from the holder to the caster for each stack, never more than the holder has. */
+  manaSteal?: number;
 }
 
 /** A move's status rider (docs/conditions.md §5). Any move kind may carry one. */
@@ -495,8 +508,8 @@ export interface FieldEffectDefinition {
   unresistedTypes?: readonly TypeId[];
   /** Hits on a holder of `statusId` deal `percent` more (Downpour on Freeze). Damage pipeline; fieldEffectEngine.ts fieldDamageModifiers. */
   damageTakenWhile?: { statusId: StatusId; percent: number };
-  /** These fixed-run statuses lose no rounds while it holds, and stay when they go off (Magical Surge on Rune). */
-  holdsStatuses?: readonly StatusId[];
+  /** Every application of this stacking status lands `amount` more (Magical Surge on the Rune). */
+  addsStacks?: { statusId: StatusId; amount: number };
   /** A HoT's round-end heal also steps these stats up, on the holder while it is on the field (Verdant Earth on Renew). statusEngine.ts healFromStatus. */
   raisesOnStatusHeal?: { statusId: StatusId; stats: readonly StatKey[]; stages: number };
   /** When its clock runs out, every holder of `statusId` is knocked out; a `boss` loses `bossShare` of its max HP instead (Witching Hour on Haunt). fieldEffectEngine.ts strikeFieldEnd. */
@@ -676,6 +689,8 @@ export interface MoveDefinition {
   cleanseCount?: number;
   /** Any kind. Fires a timer-shape status's stored payload on the resolved targets now (Miasma / Poison), after this move's own rider. No-op unless StatusDefinition.pipeline === 'timer'. Fixed damage, no RNG. */
   detonatesStatus?: StatusId;
+  /** Any kind. Sets off the stacks each resolved target holds, after the hit and the riders. */
+  setsOff?: SetOff;
   /** Any kind. Sets the battlefield's Field Effect — global, no target. */
   fieldEffectApplication?: FieldEffectId;
   /** Any kind. Moves this field's clock on one round while it is up, never past its last (Hindsight on the Witching Hour). */

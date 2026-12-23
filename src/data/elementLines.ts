@@ -16,7 +16,7 @@ export const ELEMENT_LINES: Readonly<Partial<Record<TypeId, ElementLine>>> = {
   Fire: { line: 'Hits hard now, and burns them down after.', mark: 'Burn', field: 'scorchedLand' },
   Water: { line: 'Slows the foe and outlasts it.', mark: 'Freeze', field: 'downpour' },
   Nature: { line: 'Heals its side slowly, and poisons theirs.', mark: 'Poison', field: 'verdantEarth' },
-  Arcane: { line: 'Casts the most, and makes every cast cost the foe.', mark: 'Rune', field: 'surgingMagic' },
+  Arcane: { line: 'Writes Runes on its foes, then sets them all off at once.', mark: 'Rune', field: 'surgingMagic' },
   Spirit: { line: 'Haunts its foes, then runs out the clock on them.', mark: 'Haunt', field: 'stasisBubble' },
   Steel: { line: 'Big, tough and hits hard, and nothing the foe builds stands up to it.', mark: 'Sunder' },
   Light: { line: "Keeps its side standing, and takes the foe's turns.", mark: 'Daze', field: 'sanctuary' },

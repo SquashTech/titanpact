@@ -41,7 +41,7 @@ import {
   declarationTargetMode,
   statusMagnitude,
 } from '../engine/state';
-import { dotTickAmount, hotTickAmount, selectableTargets, statusGatedTargets, timedRemainingAmount } from '../engine/combat/statusEngine';
+import { dotTickAmount, hotTickAmount, selectableTargets, setOffOutcome, stacksHeld, statusGatedTargets, timedRemainingAmount } from '../engine/combat/statusEngine';
 import { collectPassiveDamageModifiers } from '../engine/combat/passiveEngine';
 import {
   calcDamage,
@@ -66,7 +66,7 @@ import { statuses } from '../data/statuses';
 import { passives } from '../data/passives';
 import { fieldEffects } from '../data/fieldEffects';
 import { typeChart } from '../data/typechart';
-import { activeFieldEffectDef, heldToMidnight, midnightCatches, restOutlastsBurn, type AiContext } from './ai';
+import { activeFieldEffectDef, heldToMidnight, midnightCatches, restOutlastsBurn, restSetOffWorth, type AiContext } from './ai';
 import { kitForRound } from './metamorphic';
 
 /** Variance is uniform, so its expectation is the midpoint; crit folds in as its expected multiplier. */
@@ -474,9 +474,13 @@ function riderValue(
       // Elemental Force / Ambush: flat BasePower on the holder's casts, priced off the pipeline.
       return basePowerGrantValue(state, ctx, holderId, def, magnitude);
     case 'trigger': {
-      // The Rune: its burst, discounted because the holder may Rest or switch rather than cast into it.
-      if (!def.detonatesOnManaSpent || !def.detonateBonusPercentMaxHp || holder.statuses[def.id]) return 0;
-      return Math.min(def.detonateBonusPercentMaxHp * getMaxHp(allCombatants[holder.heroId], holder), holder.currentHp) * 0.7;
+      // The Rune: what one more adds to the burst, discounted because a turn has to set it off and a switch clears it; worth nothing to a side with no way to.
+      if (!def.stacksTo || !canSetOff(state, ctx, otherSide(holder.side), def)) return 0;
+      const field = state.activeFieldEffect?.rules?.addsStacks;
+      const held = stacksHeld(holder, def.id);
+      const next = Math.min(def.stacksTo, held + 1 + (field?.statusId === def.id ? field.amount : 0));
+      const worth = (n: number) => setOffOutcome(def, { statusId: def.id, burst: 'full' }, n, getMaxHp(allCombatants[holder.heroId], holder), allCombatants[holder.heroId].boss === true).amount;
+      return Math.min(worth(next) - worth(held), holder.currentHp) * 0.7;
     }
     case 'target': {
       // Haunt: one echo of our best Spirit or Mind hit onto the holder's partner, halved because a switch clears it.
@@ -500,6 +504,16 @@ function riderValue(
     default:
       return 0;
   }
+}
+
+/** Whether anyone standing on this side can set the status off: a hero whose Rest does, or a move that does. */
+function canSetOff(state: CombatState, ctx: AiContext, side: Side, def: StatusDefinition): boolean {
+  return Object.values(state.combatants).some(
+    (c) =>
+      c.side === side &&
+      !c.fainted &&
+      ((def.restSetsOffFor && effectiveTypes(allCombatants[c.heroId], c).includes(def.restSetsOffFor)) || ctx.moveIdsFor(c.combatantId).some((id) => moves[id]?.setsOff?.statusId === def.id))
+  );
 }
 
 /** Every negative status on a combatant, valued as what stripping it is worth. */
@@ -707,6 +721,27 @@ function scoreCast(
         const value = statDeltaValue(state, ctx, id, delta.stat, landed, cache);
         score += (onCasterSide ? value : -value) * share * chance;
       }
+    }
+    priced = true;
+  }
+
+  if (move.setsOff) {
+    const def = statuses[move.setsOff.statusId];
+    for (const { id, share } of targets) {
+      const holder = state.combatants[id];
+      const stacks = stacksHeld(holder, def.id);
+      if (!holder || holder.side === casterSide || stacks === 0) continue;
+      const out = setOffOutcome(def, move.setsOff, stacks, getMaxHp(allCombatants[holder.heroId], holder), allCombatants[holder.heroId].boss === true);
+      const left = Math.max(0, holder.currentHp - expectedHit(state, casterId, move, id));
+      score += Math.min(out.amount, left) * share;
+      if (left > 0 && out.amount >= left) score += threatOf(state, ctx, id, cache) * HORIZON * share;
+      for (const d of out.stages) {
+        const landed = stageDeltaPoints(allCombatants[holder.heroId], holder, d.stat, d.stages);
+        score -= statDeltaValue(state, ctx, id, d.stat, landed, cache) * share;
+      }
+      const stolen = Math.min(out.mana, holder.currentMana);
+      // Taken off a foe and given to the caster: what the pool buys on each side.
+      if (stolen > 0) score += (manaValue(state, ctx, casterId, stolen, cache) + stolen * 0.3) * share;
     }
     priced = true;
   }
@@ -1007,7 +1042,9 @@ export function pilotActions(state: CombatState, side: Side, ctx: AiContext, opt
 
     // A Burn that would finish the hero: Rest puts it out (switching already would have, above).
     const caster = state.combatants[casterId];
-    if (!best || restOutlastsBurn(caster, ctx.statuses, getMaxHp(allCombatants[caster.heroId], caster), activeFieldEffectDef(state))) {
+    const burst = restSetOffWorth(state, casterId, ctx);
+    const restScore = burst.damage + burst.lethalIds.reduce((sum, id) => sum + threatOf(state, ctx, id, cache) * HORIZON, 0);
+    if (!best || restScore > best.score || restOutlastsBurn(caster, ctx.statuses, getMaxHp(allCombatants[caster.heroId], caster), activeFieldEffectDef(state))) {
       actions.push({ kind: 'rest', combatantId: casterId });
       continue;
     }

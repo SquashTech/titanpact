@@ -68,7 +68,7 @@ export function StatusDetailOverlay({ instance, onClose }: Props) {
         </div>
 
         <div className="move-detail-stats">
-          {instance.magnitude !== undefined && (
+          {instance.magnitude !== undefined && !def.stacksTo && (
             <span className="move-detail-stat">
               <StatusGlyph statusId={instance.statusId} />
               <strong>{instance.magnitude}</strong>
@@ -85,7 +85,7 @@ export function StatusDetailOverlay({ instance, onClose }: Props) {
 
         <div className="status-dossier-facts">
           {facts.map((fact) => (
-            <div key={fact.label + fact.text} className="status-dossier-fact">
+            <div key={fact.label + fact.text} className={`status-dossier-fact${fact.stacks !== undefined && fact.stacks === instance.magnitude ? ' is-now' : ''}`}>
               <span className="status-dossier-fact-label">{fact.label}</span>
               <span className="status-dossier-fact-text">{fact.text}</span>
             </div>
