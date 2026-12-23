@@ -79,39 +79,39 @@ figure{margin:0;width:394px;max-width:100%}figcaption{margin-top:10px;font-size:
 .pair .card img{width:256px;height:256px;margin:14px auto 0}.pair b{display:block;padding:14px 18px 4px;font-size:21px}.pair span{display:block;padding:0 18px;line-height:1.4}
 @media (max-width:450px){body{padding:20px 14px 60px}.phone{zoom:.88}.pick{width:calc(50vw - 24px)}.row{gap:16px}.pick .face img{width:160px;height:160px}.pick .face{height:170px}}
 @media (prefers-reduced-motion:reduce){.play *{animation:none!important}}
+
+.cast8{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:20px 18px;max-width:1000px}
+.cast8 .pick{width:100%;padding:0}.cast8 .pick .face{height:200px;background:color-mix(in srgb,var(--c) 32%,#fff)}.cast8 .pick b{margin:0;padding:9px 6px;border-top:3px solid var(--ink)}
+.cast8 .pick.on{outline-color:var(--c)}
+h3{font:400 21px 'Lilita One';margin:24px 0 12px}h3 span{font:500 16px Fredoka}
+.turn{display:flex;flex-wrap:wrap;align-items:center;gap:18px}.turn img{width:256px;height:256px}.turn .face{border:3px solid var(--ink);border-radius:18px;background:color-mix(in srgb,var(--c) 32%,#fff);overflow:hidden;width:262px}.turn .face b{display:block;padding:9px;text-align:center;border-top:3px solid var(--ink);background:var(--paper);font-size:18px}
+.speak .say,.speak .fx{left:198px}
+@media (max-width:450px){.cast8{grid-template-columns:1fr 1fr;gap:12px}.turn .face{width:166px}.turn img{width:160px;height:160px}}
 </style></head><body>
-<h1>Reader battles</h1>
-<h2 style="margin-top:0">The Spirit Reader</h2><div class="row" id="picks"></div>
+<h1>Readers, pushed to their element</h1>
+<h3 style="margin-top:0">A. Dressed for it <span>Still a person, everything about them shouting their element.</span></h3><div class="cast8" id="ra"></div>
+<h3>B. Rewritten by it <span>They stayed too long, and the chapter is turning them into it.</span></h3><div class="cast8" id="rb"></div>
+<h2>C. Both: A at the first fight, B at the rematch</h2><div class="turn" id="turn"></div>
 <h2>The opening splash</h2><div class="row" id="splash"></div>
-<h2>During the fight</h2><div class="row" id="fight"></div>
-<h2>The other seven</h2><div class="row cast" id="cast"></div>
-<h2>Quill and the Inkmaster</h2>
-<div class="pair"><div class="card" style="background:#fbeede"><img src="quill.png" alt=""><b>Quill</b><span>The Reader he was, written in before the ink had all of him.</span></div>
-<div class="card" style="background:#d9cfe6"><img src="inkmaster-unhooded.png" alt=""><b>The Inkmaster, hood down</b><span>The same face and the same scarf, a long time later.</span></div></div>
+<h2>The Spirit gym</h2><div class="row" id="fight"></div>
 <script>
-// Names and lines are placeholders. `f` is the face's centre on the 128px portrait.
-const R=[
- {k:'a',n:'Edith',f:[50,45],d:'A retired librarian. Nobody expects her to win.',say:'No rush, dear. The slow ones go first here.',fld:'There. Now we can all take our time.',last:"Oh, well done. Let's not rush the ending."},
- {k:'b',n:'Sol',f:[57,38],d:'A tired teenager who would rather be reading.',say:"You're in a hurry. That's going to cost you.",fld:'Everyone slow down. Please.',last:'Ugh. Fine. Now I have to try.'},
- {k:'c',n:'Amos',f:[64,38],d:'A schoolteacher, patient to the last.',say:'Sit. Have some tea. The quick never win here.',fld:'Good. Now, one at a time.',last:'You did the reading. I can tell.'},
- {k:'d',n:'Ren',f:[51,40],d:'A watchmaker, calm and hard to read.',say:'I stopped every clock in this place.',fld:'Time is on my side now.',last:'One left. She has all the time she needs.'}];
-R[3].last='One left. It only needs one.';
+// Names and lines are placeholders.
+const R={fire:['Fire','#e2683c','Brand','Everything burns here. You will too!'],water:['Water','#4a90d9','Barnaby','The tide takes everyone in the end.'],nature:['Nature','#6bbf59','Fern','Hit us all you like! We grow back.'],light:['Light','#e8d16a','Dawn',"Nobody falls while I'm watching."],shadow:['Shadow','#8a7fa6','Corvin','You bleed. We eat. Simple.'],arcane:['Arcane','#c356d0','Fitz','So much Mana! Spend it, spend it all!'],spirit:['Spirit','#5fcfc0','Edith','No rush, dear. The slow ones go first here.'],steel:['Steel','#9aa3ad','Greta',"Flex all you want. It won't change a thing."]};
 const H='../../heroes/',mine=['cinder','pixie','unlocks/ronin','aegis','ursa','starters/valor'];
-const team=a=>`<div class="team">${a.map((h,i)=>`<img style="--i:${i}" src="${H+h}.png" alt="">`).join('')}</div>`;
-const head=(r,s)=>`background-image:url(spirit-${r.k}.png);background-size:128px;background-position:${-(r.f[0]-s/2)}px ${-(r.f[1]-s/2)}px`;
-let cur=R[0];
+const team='<div class="team">'+mine.map((h,i)=>`<img style="--i:${i}" src="${H+h}.png" alt="">`).join('')+'</div>';
+let cur=['spirit','a'];
 const fig=(id,html,cap,again)=>`<figure><div class="phone play" id="${id}">${html}</div><figcaption>${cap}</figcaption>${again?`<button class="again" onclick="replay('${id}')">Play again</button>`:''}</figure>`;
 function replay(id){const e=document.getElementById(id);e.classList.remove('play');void e.offsetWidth;e.classList.add('play')}
-function draw(){const r=cur,p=`spirit-${r.k}.png`;
-picks.innerHTML=R.map((x,i)=>`<button class="pick${x===r?' on':''}" onclick="cur=R[${i}];draw()"><div class="face"><img src="spirit-${x.k}.png" alt=""></div><b>${'ABCD'[i]}. ${x.n}</b><span>${x.d}</span></button>`).join('');
-splash.innerHTML=
-fig('sa',`<div class="bk"><div class="leaf t"><div class="plate"><img src="${p}" alt=""></div><div class="nm"><b>${r.n}</b><span class="tag">Reader of Spirit</span></div></div><div class="leaf b"><div class="say">“${r.say}”</div>${team(mine)}<div class="you">Your move, Reader</div></div></div><div class="ribbon" style="height:92px"></div>`,'<b>A. The book falls open</b><br>Their page above, yours below. It turns into the fight like the chapter page does.',1)+
-fig('sb',`<div class="rb"><img class="big" src="${p}" alt=""><div class="band"><span class="out">${r.n}</span></div><div class="say">${r.say}</div>${team(mine)}</div>`,'<b>B. The ribbon</b><br>Their bookmark slashes across the screen. The fastest and loudest.',1)+
-fig('sc',`<img class="shot" src="shots/opening.png" alt=""><div class="con"><img class="p" src="${p}" alt=""><div class="band"></div><div class="out">${r.n}</div><div class="say">${r.say}</div></div>`,"<b>C. Over the fight</b><br>The Reader takes the VS card's place, with their heroes already in view. No extra screen.",1);
-fight.innerHTML=
-fig('fa',`<img class="shot" src="shots/turn.png" alt=""><div class="patch"></div><div class="head seat" style="${head(r,50)}"></div><div class="pips"><i></i><i></i><i></i><i></i></div>`,'<b>A. Always watching</b><br>A small portrait over their hero count, all fight long.')+
-fig('fb',`<img class="shot" src="shots/field.png" alt=""><div class="speak"><img style="left:${r.k==="a"?-46:-74}px" src="${p}" alt=""><div class="say">${r.fld}</div><div class="fx"><b>Stasis Field</b>Slower heroes move first. A move with priority still goes ahead.</div></div>`,'<b>B. Speaks at the turns</b><br>Seen only when it matters: the field going up, a big loss, the last hero.')+
-fig('fc',`<img class="shot" src="shots/turn.png" alt=""><div class="dim"></div><div class="cut"><img src="${p}" alt="" style="left:${197-r.f[0]*4}px;top:${74-r.f[1]*4}px"></div><div class="say last">${r.last}</div>`,"<b>C. The last hero</b><br>A cut-in when they're down to one, where the music would lift. Goes with A or B.",1)}
+function pick(k,v){cur=[k,v];draw()}
+const row=v=>Object.keys(R).map(k=>`<button class="pick${cur[0]===k&&cur[1]===v?' on':''}" style="--c:${R[k][1]}" onclick="pick('${k}','${v}')"><div class="face"><img src="v2/${k}-${v}.png" alt=""></div><b>${R[k][0]}</b></button>`).join('');
+function draw(){const [k,v]=cur,[el,c,n,say]=R[k],p=`v2/${k}-${v}.png`;
+ra.innerHTML=row('a');rb.innerHTML=row('b');
+turn.style.setProperty('--c',c);turn.innerHTML=`<div class="face"><img src="v2/${k}-a.png" alt=""><b>First fight</b></div><div class="face"><img src="v2/${k}-b.png" alt=""><b>Rematch</b></div>`;
+splash.style.setProperty('--el',c);
+splash.innerHTML=fig('sa',`<div class="bk"><div class="leaf t"><div class="plate"><img src="${p}" alt=""></div><div class="nm"><b>${n}</b><span class="tag">Reader of ${el}</span></div></div><div class="leaf b"><div class="say">“${say}”</div>${team}<div class="you">Your move, Reader</div></div></div><div class="ribbon" style="height:92px"></div>`,'<b>The book falls open</b>',1)+
+fig('sb',`<div class="rb"><img class="big" src="${p}" alt=""><div class="band"><span class="out">${n}</span></div><div class="say">${say}</div>${team}</div>`,'<b>The ribbon</b>',1);}
 draw();
-cast.innerHTML=[['light','Light','#e8d16a','A nurse. Heals go first and heal more, so hit hard or never finish.'],['steel','Steel','#9aa3ad',"A mechanic. No one's stats can change, so your buffs do nothing."],['arcane','Arcane','#c356d0','A student. Mana comes back twice as fast, and he spends all of it.'],['fire','Fire','#e2683c',"A line cook. Burn never fades while his ground is lit."],['water','Water','#4a90d9',"A fisherman. Freeze follows you even when you switch out."],['shadow','Shadow','#6a637a',"A runaway. Bleeding heroes can't be healed, and his team feeds on them."],['nature','Nature','#6bbf59','A gardener. Her team mends faster than you hit, and grows Shield on top.']].map(([k,n,c,d])=>`<div class="pick" style="--c:${c}"><div class="face"><img src="${k}.png" alt=""></div><b>${n}</b><span>${d}</span></div>`).join('');
+fight.innerHTML=fig('sc',`<img class="shot" src="shots/opening.png" alt=""><div class="con"><img class="p" src="v2/spirit-a.png" alt=""><div class="band"></div><div class="out">Edith</div><div class="say">${R.spirit[3]}</div></div>`,'<b>Opening over the fight</b><br>In place of a splash screen.',1)+
+fig('fb',`<img class="shot" src="shots/field.png" alt=""><div class="speak"><img style="left:-54px" src="v2/spirit-a.png" alt=""><div class="say">There. Now we can all take our time.</div><div class="fx"><b>Stasis Field</b>Slower heroes move first. A move with priority still goes ahead.</div></div>`,'<b>Speaking as the field goes up</b>')+
+fig('fc',`<img class="shot" src="shots/turn.png" alt=""><div class="dim"></div><div class="cut"><img src="v2/spirit-b.png" alt="" style="left:13px;top:-130px"></div><div class="say last">Oh, well done. Let's not rush the ending.</div>`,'<b>Down to the last hero</b><br>The element shows through for a moment, even at the first fight.',1);
 </script></body></html>

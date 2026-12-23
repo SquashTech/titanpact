@@ -33,15 +33,21 @@ fight that uses what the player can use, built on purpose around an element or a
 - **Basic while he is himself, Ink once he is fully written in.** Ink hits every element for 2×, so it waits
   for his last challenge or the Library, and that fight is retuned.
 
-**Raised by the designer (2026-12-23), not settled: Quill is the original Inkmaster**, written into the book before
-the ink's magic corrupted him. How it could work:
+**Decided (2026-12-23, per user direction): Quill is the original Inkmaster**, written into the book before the ink's
+magic corrupted him. **The Pen could be where that magic comes from** (the designer's lean, same day).
 
-- The Inkmaster was a Reader who began to write. He put himself on the page first; the ink took the man who kept
-  writing, and the page kept the one who hadn't yet. Quill forgot because he was only written up to that day.
+**Proposed, how it works:**
+
+- The Inkmaster was a Reader who picked up the Pen and began to write. He put himself on the page first; the ink took
+  the man who kept writing, and the page kept the one who hadn't yet. Quill forgot because he was only written up to
+  that day.
+- **The Pen is the enemy, not the man.** The first ending already turns on it dropping, and the true ending on the
+  player picking it up to write Quill out: the Reader who holds it next is the player. Whether it can be put down, or
+  has to be broken, is the ending's question.
 - It answers why he is a Reader, why his attacks are Ink, why he carries a quill, and why he can't leave.
 - *"I'm part of the book"* stays true, and the true ending's *"Ah. A reader who writes back."* becomes about them both.
-- It replaces the proposal above that he is a Reader who stayed too long. That can still be the fate that threatens
-  the gym leaders.
+- It replaces the proposal above that he is a Reader who stayed too long. That is still the fate that threatens the
+  gym leaders (§4).
 - To settle: whether beating the Inkmaster frees the man or ends him, and whether the leaders know.
 
 **What it touches in the script and the code:**
@@ -89,20 +95,25 @@ some point; how is open.
 
 **Wanted, per user direction:** an opening splash and music of their own for Reader battles.
 
+**Decided (2026-12-23, per user direction): a Reader's design heavily exaggerates their element.**
+
 **Proposed:**
 
 - **A Reader never stands on the battlefield**; they command from outside it, as the player does. Quill fights
   in person because he has been written in.
-- **Large portraits, not battle sprites**, in ordinary clothes from outside the book, each with a bookmark ribbon in
-  their element's colour. Quill's red scarf already reads as one.
+- **Large portraits, not battle sprites**, each with a ribbon scarf in their element's colour, as Quill's red one.
+- ~~Ordinary clothes from outside the book.~~ Dropped: the first drafts read as generic (below).
 - **The splash:** a book falls open, the party on the left page, the Reader's portrait, name, element and one line
   on the right; the page turns into the fight.
 - **The music:** one Reader theme, a lead instrument an element, lifting at the last hero. Quill's is a broken
   version of it.
 
-**Mocked (2026-12-23):** `art/concepts/readers/index.html`: four Spirit Readers, a draft of the other seven, three
-splashes, three ways to show a Reader in the fight, and Quill beside an unhooded Inkmaster. The fight frames are the
-real screen (`fight.html` there). Names and lines are placeholders. No pick yet.
+**Mocked (2026-12-23), no pick yet:** `art/concepts/readers/index.html`, all eight drawn two ways. **A, dressed for
+it**: a person whose hair, clothes and props shout the element. **B, rewritten by it**: the chapter is turning their
+body into the element. **C, both**: A at the first fight and B at a rematch, so the player watches what staying in the
+book does before learning it happened to Quill. C needs B redrawn from A for Fire, Nature and Light, which don't read
+as the same person. Round one, in ordinary clothes, is `round-1.html`, with Quill beside an unhooded Inkmaster.
+The fight frames are the real screen (`fight.html`). Names and lines are placeholders.
 
 ## 5. To watch
 
