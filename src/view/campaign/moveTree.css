@@ -29,7 +29,7 @@
   top: 20px;
 }
 
-.cmp-tree-kit {
+.is-tree .cmp-tree-kit.is-kit {
   margin: 0;
   padding: 8px 10px 6px;
   border-bottom: 3px solid #233041;

@@ -116,17 +116,17 @@ function splitByFit(ids: readonly string[], hero: HeroDefinition, forms: readonl
 }
 
 /**
- * The row a hero walks when none is authored: the kit as the trunk, moves outside both forms' elements as
- * spurs (three at most), every other Early and Mid split between the roads by which form suits it, the
+ * The row a hero walks when none is authored: what it starts knowing as the trunk, moves outside both forms'
+ * elements as spurs (two at most), every other Early and Mid split between the roads by which form suits it, the
  * Mid that suits both forms most evenly as the meeting, the Late moves split the same way into the crown.
  */
-export function derivedRow(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], moves: Record<string, MoveDefinition>): MoveTreeRow {
-  const kit = hero.moveIds.filter((id) => pool.some((m) => m.moveId === id));
+export function derivedRow(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], moves: Record<string, MoveDefinition>, start: readonly string[]): MoveTreeRow {
+  const kit = start.filter((id) => pool.some((m) => m.moveId === id));
   const rest = pool.filter((m) => !kit.includes(m.moveId) && !m.signature);
   const late = rest.filter((m) => m.tier === 'late').map((m) => m.moveId);
   const body = rest.filter((m) => m.tier !== 'late');
   const formTypes = new Set(forms.flatMap((f) => f.types));
-  const spurs = body.filter((m) => !formTypes.has(moves[m.moveId].type) && !hero.types.includes(moves[m.moveId].type)).slice(0, 3).map((m) => m.moveId);
+  const spurs = body.filter((m) => !formTypes.has(moves[m.moveId].type) && !hero.types.includes(moves[m.moveId].type)).slice(0, 2).map((m) => m.moveId);
   const walk = body.filter((m) => !spurs.includes(m.moveId));
   const lean = (id: string) => Math.abs(fit(moves[id], hero, forms[0]) - fit(moves[id], hero, forms[1]));
   const meet = walk
@@ -173,9 +173,8 @@ export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], form
     });
     return [...parents];
   };
-  const trunkEnd = chain(row.trunk, 'trunk', ['root'], best);
-  const spurFrom = row.trunk.length > 0 ? [moveNodeId(row.trunk[0])] : ['root'];
-  for (const moveId of row.spurs) chain([moveId], 'spur', spurFrom, null);
+  // Known from the start, so no gems to buy under it: the first choice is the fork.
+  const trunkEnd = chain(row.trunk, 'trunk', ['root'], null);
   const formEnds = ([0, 1] as const).map((i) => {
     const end = chain(row.roads[i], i === 0 ? 'road0' : 'road1', trunkEnd, roadStats(forms[i], best));
     if (!forms[i]) return end;
@@ -184,6 +183,8 @@ export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], form
   });
   const meetIds = hero.signatureMoveId && pool.some((m) => m.moveId === hero.signatureMoveId) ? [...row.meet, hero.signatureMoveId] : [...row.meet];
   const meetEnd = chain(meetIds, 'meet', [...formEnds[0], ...formEnds[1]], best);
+  const spurFrom = meetIds.length > 0 ? [moveNodeId(meetIds[0])] : meetEnd;
+  for (const moveId of row.spurs) chain([moveId], 'spur', spurFrom, null);
   const crownEnds = ([0, 1] as const).flatMap((i) => chain(row.crown[i], i === 0 ? 'crown0' : 'crown1', meetEnd, i === 0 ? [best[0]] : [best[1] ?? best[0]]));
   nodes.push({ id: 'cap', kind: 'cap', parents: [...new Set(crownEnds)] });
   const moveIds = nodes.flatMap((n) => (n.kind === 'move' ? [n.moveId] : []));
@@ -219,6 +220,15 @@ export function nodeReachable(tree: MoveTree, node: TreeNode, got: TreeProgress)
     const parent = tree.nodes.find((n) => n.id === p);
     return !!parent && nodeLit(tree, parent, got);
   });
+}
+
+/** The first few moves of a tree from the bottom, and the spheres under them: the trunk, then both roads a step at a time, each stopping short of its form's last move. */
+export function firstSteps(tree: MoveTree, count: number): { moveIds: string[]; sphereIds: string[] } {
+  const trunk = tree.nodes.flatMap((n) => (n.kind === 'move' && n.zone === 'trunk' ? [n.moveId] : []));
+  const [a, b] = tree.roads.map((road) => road.slice(0, -1));
+  const roads = Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter((id) => id !== undefined);
+  const walked = roads.slice(0, Math.max(0, count - trunk.length));
+  return { moveIds: [...trunk, ...walked], sphereIds: walked.map(sphereNodeId) };
 }
 
 /** Moves and spheres left on a road before its form opens. */

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { rosterHeroes } from '../../data/content';
 import { isGuided, partyEntries, type CampaignState } from '../../run/campaign';
 import { canClimb, essenceTypeOf } from '../../run/moveBoard';
+import { ESSENCE_GIFT_LESSON } from '../../run/campaignCamp';
+import { rosterOrder } from './EssenceTab';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
 import { shopOpen } from '../../run/campaignShop';
@@ -15,19 +17,39 @@ interface Lesson {
   ready: (state: CampaignState) => boolean;
   /** Deepest first: the glove takes the first whose point is on screen, and the first one's tap ends the lesson. */
   steps: (state: CampaignState) => CoachStep[];
+  /** What else ends it early; a stray tap on any free step when absent. */
+  leave?: string;
   /** Waits for the next visit to camp when another lesson was just taught. */
   apart?: boolean;
 }
 
 /** A bottom tab to open: never the one already open, whose glove would hold the screen for nothing. */
 const tab = (id: string) => `.cmp-tab[data-tab="${id}"]:not(.is-on)`;
-const climber = (state: CampaignState) => partyEntries(state).find((e) => canClimb(state, e));
+/** The hero the Essence tab opens on. */
+const climber = (state: CampaignState) => rosterOrder(state).find((e) => canClimb(state, e));
 const nameOf = (rosterId: string | undefined, state: CampaignState) => {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   return entry ? rosterHeroes[entry.heroId].name : 'this hero';
 };
 
 const LESSONS: readonly Lesson[] = [
+  {
+    id: 'tree',
+    // Before the rest, so the essence Quill just gave is spent on the same visit.
+    ready: (state) => state.lessons.includes(ESSENCE_GIFT_LESSON) && !!climber(state),
+    leave: '.cmp-tab',
+    steps: (state) => {
+      const entry = climber(state);
+      const name = nameOf(entry?.rosterId, state);
+      const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
+      const line = `Two roads, and each ends in a new form for ${name}. Pick a road and buy its first step.`;
+      return [
+        { point: '.cmp-board-buy .plate-cta:not(:disabled)', free: true },
+        { point: '.cmp-tree-spot.is-way-up', free: true, line },
+        { point: tab('essence'), line: `You have ${type} essence to spend! It teaches ${name} new moves.` },
+      ];
+    },
+  },
   {
     id: 'items',
     ready: (state) => state.items.length > 0 && state.roster.every((e) => e.equipment.length === 0),
@@ -50,22 +72,6 @@ const LESSONS: readonly Lesson[] = [
       { point: '.cmp-palette', free: true, line: 'Colour makes a hero stronger. Own a Palette and the boost is theirs for good, even if they never wear it!' },
       { point: tab('shop'), free: true, line: 'I stay by the fire from here. The Shop is open now, so bring your Paint and take a look.' },
     ],
-  },
-  {
-    id: 'tree',
-    apart: true,
-    ready: (state) => !!climber(state),
-    steps: (state) => {
-      const entry = climber(state);
-      const name = nameOf(entry?.rosterId, state);
-      const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
-      const line = `Two roads, and each ends in a new form for ${name}. Gems and moves are the steps: buy one to reach the next.`;
-      return [
-        { point: '.cmp-board-buy .plate-cta:not(:disabled)', free: true },
-        { point: '.cmp-tree-spot.is-way-up', free: true, line },
-        { point: tab('essence'), line: `You have ${type} essence to spend! It teaches ${name} new moves.` },
-      ];
-    },
   },
   {
     id: 'kit',
@@ -112,7 +118,8 @@ export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Less
       // over the button before the release and ate the click.
       if (target?.closest?.(last)) return void window.setTimeout(onTaught, 0);
       const step = at >= 0 ? steps[at] : null;
-      if (step?.free && !target?.closest?.(step.allow ?? step.point)) window.setTimeout(onTaught, 0);
+      const leaves = lesson.leave ? !!target?.closest?.(lesson.leave) : true;
+      if (step?.free && leaves && !target?.closest?.(step.allow ?? step.point)) window.setTimeout(onTaught, 0);
     };
     document.addEventListener('click', done, true);
     return () => document.removeEventListener('click', done, true);

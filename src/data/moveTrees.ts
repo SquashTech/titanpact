@@ -12,43 +12,43 @@ export interface MoveTreeRow {
 
 export const moveTrees: Record<string, MoveTreeRow> = {
   cinderKnight: {
-    trunk: ['singe', 'setAlight'],
+    trunk: ['singe', 'setAlight', 'sear'],
     spurs: ['serratedSlice'],
     roads: [
-      ['sear', 'kindle', 'moltenLash', 'blazingRetreat', 'firebrand'],
-      ['ironFist', 'heavyBlow', 'pinDown', 'openingStrike', 'momentumSwing'],
+      ['kindle', 'moltenLash', 'blazingRetreat', 'firebrand'],
+      ['ironFist', 'heavyBlow', 'openingStrike', 'momentumSwing'],
     ],
-    meet: ['rendArmor', 'metallicBlade'],
+    meet: ['pinDown', 'rendArmor', 'metallicBlade'],
     crown: [['volcanicSurge'], ['swingingChain', 'onslaught']],
   },
   tidecaller: {
-    trunk: ['splash', 'tideGuard'],
+    trunk: ['splash', 'tideGuard', 'refresh'],
     spurs: ['psiBolt'],
     roads: [
-      ['siphon', 'refresh', 'torrent', 'oasis', 'engulf', 'crest'],
-      ['undertow', 'iceShard', 'singe', 'aquaSlice', 'blazingRetreat', 'moltenLash'],
+      ['siphon', 'torrent', 'oasis', 'engulf', 'crest'],
+      ['undertow', 'singe', 'aquaSlice', 'blazingRetreat', 'moltenLash'],
     ],
-    meet: [],
+    meet: ['iceShard'],
     crown: [['tsunami', 'highTide'], ['waveShred', 'volcanicSurge']],
   },
   valor: {
-    trunk: ['ironFist', 'sharpen'],
+    trunk: ['ironFist', 'sharpen', 'provoke'],
     spurs: [],
     roads: [
-      ['provoke', 'holyStrike', 'pinDown', 'bastion', 'holySlice', 'shieldBash'],
-      ['heavyBlow', 'singe', 'openingStrike', 'momentumSwing', 'moltenLash', 'serratedSlice'],
+      ['holyStrike', 'pinDown', 'bastion', 'holySlice', 'shieldBash'],
+      ['heavyBlow', 'singe', 'momentumSwing', 'moltenLash', 'serratedSlice'],
     ],
-    meet: ['metallicBlade'],
+    meet: ['openingStrike', 'metallicBlade'],
     crown: [['deityBlade', 'juggernaut'], ['volcanicSurge', 'onslaught']],
   },
   kappa: {
-    trunk: ['undertow', 'refresh'],
+    trunk: ['undertow', 'refresh', 'claw'],
     spurs: ['siphon'],
     roads: [
-      ['tideGuard', 'rockToss', 'heavyBlow', 'aquaSlice', 'rubbleRush'],
-      ['claw', 'phantomStrike', 'lacerate', 'spookySlice', 'maul'],
+      ['tideGuard', 'rockToss', 'aquaSlice', 'rubbleRush'],
+      ['phantomStrike', 'lacerate', 'spookySlice', 'maul'],
     ],
-    meet: ['rendArmor'],
+    meet: ['heavyBlow', 'rendArmor'],
     crown: [['waveShred', 'titanicCrush'], ['wailingFlight', 'eviscerate']],
   },
 };

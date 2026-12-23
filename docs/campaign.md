@@ -1253,6 +1253,17 @@ is committed.
 > form as it does the roads, keeps the two roads the same length (an odd move out joins the meeting), and meets at the hero's own-element Mid that
 > suits both forms most evenly. Riptide, Kappa and Valor's authored rows took Fire, Spirit and Light/Fire moves.
 > `test/moveBoard` pins both rules.
+> **Opened up simply, 2026-12-23 (per user direction):** a fresh tree showed a dozen open steps at once, and a
+> starting move could sit halfway up a road. Now **a tree opens on two steps, the first of each road**:
+> - **The trunk is the three moves a hero starts with**, with no gems between them, for every hero.
+> - **A joiner knows its moves from the bottom up** (`settleOnTree`, `moveBoard.ts`): as many as its level
+>   reached, the trunk first, then each road in turn, with the gems below them. Never the last move of a road,
+>   so nobody joins with a form already open. Foes keep their learnset.
+> - **Off-element moves wait for the first form**: the spurs hang beside the meeting, two at most, not off the trunk.
+> - A save's gems that the tree no longer draws come back as essence. Moves it learned out of order stay learned.
+>
+> `test/moveBoard` holds two open steps for every hero at levels 5, 12, 30 and 60. Measured (`essencePace.ts`, 2 runs a
+> starter, directional): first form at level 17.5 / 18 / 16.5, a little under the target of 20.
 > - **The fork is the first form.** From a short trunk the tree splits into two roads, one a form each, each
 >   road holding the moves that play toward that form (Valor: a guardian road to Paladin, a striker road to
 >   Forgeheart). Walking a road to its end opens its form. A starting kit may hold a move on each road.
@@ -1260,7 +1271,7 @@ is committed.
 >   endgame still owns the whole pool.
 > - **The roads meet at the signature**, which either form opens. The Late moves sit above it on two short
 >   branches that close at the **mastered innate**, the top of the tree.
-> - **Off-element moves** hang off the trunk as spurs, on the way to nothing.
+> - **Off-element moves** hang beside the meeting as spurs, on the way to nothing (off the trunk until 2026-12-23).
 > - **Stat spheres** sit between moves, each a small fixed grant leaning toward its road's style (first
 >   pass +2, about a level's worth over a road). They are steps toward a named move, never a choice on
 >   their own, and the whole tree stays well under the level gap.

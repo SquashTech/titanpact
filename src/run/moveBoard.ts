@@ -7,11 +7,12 @@ import type { RosterEntry } from './state';
 import { STARTING_LEVEL, type CampaignState } from './campaign';
 import { learnsetFor, type LearnsetEntry } from './learnset';
 import { MOVE_CAP } from './progression';
+import { levelOf } from './growth';
 import { rosterHeroes, campaignProgression } from '../data/content';
 import { moves as allMoves } from '../data/moves';
 import { forms } from '../data/forms';
 import { moveTrees } from '../data/moveTrees';
-import { buildTree, derivedRow, leadsOn, moveNodeId, nodeReachable, roadNodesLeft, sphereGrants, treeComplete, type MoveTree, type TreeProgress } from './moveTree';
+import { buildTree, derivedRow, firstSteps, leadsOn, moveNodeId, nodeReachable, roadNodesLeft, sphereGrants, treeComplete, type MoveTree, type TreeProgress } from './moveTree';
 
 export type BoardTier = 'early' | 'mid' | 'late';
 
@@ -63,10 +64,14 @@ export function poolMovesKnown(entry: RosterEntry, pool: readonly BoardMove[] = 
   return pool.filter((m) => known.has(m.moveId)).length;
 }
 
+/** Moves every hero starts with: the trunk of its tree. */
+const STARTING_MOVES = 3;
+
 /** The pool moves a hero knows at the starting level. */
 export function startingMoves(heroId: string): string[] {
   const hero = rosterHeroes[heroId];
-  return [...new Set([...hero.moveIds, ...movesOnJoining(learnsetFor(hero, campaignProgression, allMoves), boardFor(heroId), STARTING_LEVEL)])];
+  const known = [...new Set([...hero.moveIds, ...movesOnJoining(learnsetFor(hero, campaignProgression, allMoves), boardFor(heroId), STARTING_LEVEL)])];
+  return known.slice(0, Math.max(STARTING_MOVES, hero.moveIds.length));
 }
 
 const treeCache = new Map<string, MoveTree>();
@@ -77,7 +82,8 @@ export function treeFor(heroId: string): MoveTree {
     const hero = rosterHeroes[heroId];
     const pool = boardFor(heroId);
     const heroForms = forms[heroId] ?? [];
-    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves), startingMoves(heroId));
+    const start = startingMoves(heroId);
+    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves, start), start);
     treeCache.set(heroId, tree);
   }
   return tree;
@@ -194,6 +200,13 @@ export function canClimb(state: CampaignState, entry: RosterEntry): boolean {
 export function movesOnJoining(learnset: readonly LearnsetEntry[], pool: readonly BoardMove[], level: number): string[] {
   const inPool = new Set(pool.map((m) => m.moveId));
   return learnset.filter((e) => e.level <= level && inPool.has(e.moveId)).map((e) => e.moveId);
+}
+
+/** A hero joining the camp: as many moves as its level had reached, laid from the bottom of its tree so nothing it knows sits past a step it lacks. */
+export function settleOnTree(entry: RosterEntry): RosterEntry {
+  const reached = levelOf(entry) <= STARTING_LEVEL ? 0 : knownMoveIds(entry).length;
+  const steps = firstSteps(treeFor(entry.heroId), reached);
+  return learnMoves({ ...entry, unlockedMoveIds: [], spareMoveIds: [], treeSpheres: steps.sphereIds }, steps.moveIds);
 }
 
 /** Essence the old stat pours cost a hero, by step count: what a save refunds. */

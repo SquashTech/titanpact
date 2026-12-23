@@ -15,7 +15,7 @@ import { createRosterEntry, createRunState, type RosterEntry } from './state';
 import { gapScaledXp, grantXp, levelOf, MAX_LEVEL, xpForLevel } from './growth';
 import { MOVE_CAP, type ProgressionTable } from './progression';
 import { learnsetFor } from './learnset';
-import { learnMoves, movePool, movesOnJoining } from './moveBoard';
+import { learnMoves, movePool, movesOnJoining, settleOnTree } from './moveBoard';
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { openingSquad } from './squad';
 import { mendRoster, recordWounds } from './wounds';
@@ -215,7 +215,7 @@ export function seeded(seed: number): () => number {
   };
 }
 
-/** A hero joining at `level`: its growth rolled level by level, arriving with the pool moves its learnset had reached. */
+/** A hero at `level`: its growth rolled level by level, with the pool moves its learnset had reached. */
 export function campaignHero(content: CampaignContent, heroId: string, rosterId: string, level: number, random: () => number): RosterEntry {
   const hero = content.heroes[heroId];
   const fresh = createRosterEntry(rosterId, heroId, hero.moveIds);
@@ -226,7 +226,7 @@ export function campaignHero(content: CampaignContent, heroId: string, rosterId:
 
 export function createCampaign(content: CampaignContent, starterId: string, seed = Date.now()): CampaignState {
   const random = seeded(seed);
-  const roster = [campaignHero(content, starterId, starterId, STARTING_LEVEL, random)];
+  const roster = [settleOnTree(campaignHero(content, starterId, starterId, STARTING_LEVEL, random))];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
   return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, rescues: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
 }
@@ -347,7 +347,7 @@ export function winPractice(state: CampaignState, content: CampaignContent, figh
 /** A hero joins at `level`, into the party if a seat is free. */
 export function joinHero(state: CampaignState, content: CampaignContent, heroId: string, level: number, seed: number): CampaignState {
   if (state.roster.some((e) => e.heroId === heroId)) return state;
-  const entry = campaignHero(content, heroId, heroId, level, seeded(seed));
+  const entry = settleOnTree(campaignHero(content, heroId, heroId, level, seeded(seed)));
   const party = state.party.length < PARTY_SIZE ? [...state.party, heroId] : state.party;
   return { ...state, roster: [...state.roster, entry], party };
 }

@@ -13,6 +13,7 @@ import { moves } from '../data/moves';
 import { OPENING_HERO_IDS } from './campaignRescue';
 import type { TypeId } from '../engine/content';
 import { learnMoves, legacyPourRefund, startingMoves, treeFor } from './moveBoard';
+import { SPHERE_PRICE } from './moveTree';
 import { withPaletteBuffs } from './campaignShop';
 import { rerolledGrowth } from './growth';
 
@@ -107,10 +108,20 @@ function withSpheres(entry: RosterEntry, raw: unknown): RosterEntry {
   return { ...entry, treeSpheres: raw.treeSpheres.filter((id) => ids.has(id)) };
 }
 
+/** Essence back for a bought sphere the hero's tree no longer has. */
+function lostSpheres(entry: Record<string, unknown>, heroId: string): number {
+  if (!isStringArray(entry.treeSpheres)) return 0;
+  const ids = new Set(treeFor(heroId).nodes.map((n) => n.id));
+  return entry.treeSpheres.filter((id) => !ids.has(id)).length * SPHERE_PRICE.early;
+}
+
 function refundPours(essence: Record<string, number>, roster: unknown[]): Record<string, number> {
   const out = { ...essence };
   for (const entry of roster) {
-    if (!isObject(entry) || !isObject(entry.essenceSteps) || typeof entry.heroId !== 'string' || !rosterHeroes[entry.heroId]) continue;
+    if (!isObject(entry) || typeof entry.heroId !== 'string' || !rosterHeroes[entry.heroId]) continue;
+    const lost = lostSpheres(entry, entry.heroId);
+    if (lost > 0) out[rosterHeroes[entry.heroId].types[0]] = (out[rosterHeroes[entry.heroId].types[0]] ?? 0) + lost;
+    if (!isObject(entry.essenceSteps)) continue;
     const steps = Object.values(entry.essenceSteps).reduce<number>((sum, n) => sum + (isInt(n, 0) ? (n as number) : 0), 0);
     const type = rosterHeroes[entry.heroId].types[0];
     if (steps > 0) out[type] = (out[type] ?? 0) + legacyPourRefund(steps);

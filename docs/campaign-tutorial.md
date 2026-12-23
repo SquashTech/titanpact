@@ -132,7 +132,7 @@ or pictured, nearest the glove. A line that repeats the screen is cut: the Rest'
 |---|---|---|
 | Items | the first item in the stash | four: Party, the ring, the item, Give |
 | Shop | the first Rank I clear | two, free: Quill stays behind, then a Palette's boost lasts worn or not (since 2026-12-23) |
-| Tree (*waits*) | a party hero can afford a step toward a move it lacks | Essence, then free: the lowest such step, its Buy |
+| Tree | Quill's gift is taken, and a party hero can afford a step toward a move it lacks | Essence, then free: the lowest such step, its Buy |
 | ~~Palettes~~ | folded into the Shop's, 2026-12-23 | |
 | Four moves (*waits*) | a hero knows a fifth move | two, free: a carried move, then the one that replaces it |
 
@@ -140,6 +140,11 @@ or pictured, nearest the glove. A line that repeats the screen is cut: the Rest'
 element the starter beats, never its own, so its tree sat idle. On the first visit after a resident has moved in
 he gives an Essence Box of **100** of the starter's element (`GIFT_ESSENCE`, first-pass, flagged), once, and the
 Tree lesson follows on the same visit. Not the first visit home, which already teaches items and the Shop.
+
+**The Tree lesson went missing for a player who fought a gym first** (found in play, fixed 2026-12-23). *Waits* was
+cleared only by entering a dungeon, so a gym trip came home to Quill's gift with the lesson still waiting. It is
+counted by visit now (`state.camp.visits`), and the Tree goes first and waits for nothing but the gift. A tap elsewhere
+on the screen no longer ends it.
 
 What the review changed:
 

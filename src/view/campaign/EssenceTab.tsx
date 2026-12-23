@@ -55,7 +55,7 @@ function casterOf(entry: RosterEntry) {
 }
 
 /** The party first, then everyone else in the order they joined. */
-function rosterOrder(state: CampaignState): RosterEntry[] {
+export function rosterOrder(state: CampaignState): RosterEntry[] {
   const party = state.party.map((id) => state.roster.find((e) => e.rosterId === id)!).filter(Boolean);
   return [...party, ...state.roster.filter((e) => !state.party.includes(e.rosterId))];
 }

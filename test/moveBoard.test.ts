@@ -11,7 +11,7 @@ import { TYPES } from '../src/data/typechart';
 import { CHAMPION_IDS } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
-import { awardXp, campaignHero, createCampaign, type CampaignState } from '../src/run/campaign';
+import { STARTING_LEVEL, awardXp, campaignHero, createCampaign, joinHero, type CampaignState } from '../src/run/campaign';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { buildContentIndex } from '../src/run/save';
 import { learnsetFor } from '../src/run/learnset';
@@ -58,8 +58,10 @@ test('move board: every pool is evened to the board, the kit and the signature o
 });
 
 test('move board: a move is bought once in the hero\'s own element, kept, and another element never pays', () => {
-  const state = withFire(1000);
-  const id = state.roster[0].rosterId;
+  const fresh = withFire(1000);
+  const id = fresh.roster[0].rosterId;
+  const firstGem = treeFor('cinderKnight').nodes.find((n) => sphereRefusal(fresh, fresh.roster[0], n.id) === null)!;
+  const state = { ...buySphere(fresh, id, firstGem.id), essence: { Fire: 1000 } };
   const target = boardFor('cinderKnight').find((m) => buyRefusal(state, state.roster[0], m.moveId) === null)!;
   const bought = buyMove(state, id, target.moveId);
   assert.strictEqual(bought.essence.Fire, 1000 - movePrice('cinderKnight', target.moveId));
@@ -142,7 +144,8 @@ test('move tree: a move opens once the one below it is known, the meeting waits 
 test('move board: a hero can climb only when its essence buys a step toward something unlearned', () => {
   const poor = withFire(4);
   assert.ok(!canClimb(poor, poor.roster[0]));
-  const able = withFire(SPHERE_PRICE.early);
+  const rich = withFire(1000);
+  const able = withFire(Math.min(...treeFor('cinderKnight').nodes.flatMap((n) => (n.kind === 'sphere' && sphereRefusal(rich, rich.roster[0], n.id) === null ? [n.price] : []))));
   assert.ok(canClimb(able, able.roster[0]));
   const spent = { ...able, roster: able.roster.map((e) => ({ ...e, spareMoveIds: treeFor(e.heroId).moveIds.filter((m) => !e.unlockedMoveIds.includes(m)) })) };
   assert.ok(!canClimb(spent, spent.roster[0]), 'gems below moves already known lead nowhere');
@@ -158,6 +161,36 @@ test('move board: a level teaches nothing; a hero joining arrives with the pool 
   const pool = new Set(movePool(heroes.rime, progressionTable, moves).map((m) => m.moveId));
   const reached = learnsetFor(heroes.rime, progressionTable, moves).filter((e) => e.level <= 30 && pool.has(e.moveId)).map((e) => e.moveId);
   assert.deepStrictEqual(new Set(knownMoveIds(joined)), new Set(reached));
+});
+
+test('move tree: a hero starts at the fork with one step open on each road, and joins at any level with nothing known past a step it lacks', () => {
+  const rich = Object.fromEntries(TYPES.map((t) => [t, 100000]));
+  const openNow = (state: CampaignState, entry: CampaignState['roster'][number]) =>
+    treeFor(entry.heroId).nodes.filter((n) => (n.kind === 'move' ? buyRefusal(state, entry, n.moveId) === null : n.kind === 'sphere' && sphereRefusal(state, entry, n.id) === null));
+  for (const heroId of Object.keys(forms)) {
+    const tree = treeFor(heroId);
+    const trunk = tree.nodes.flatMap((n) => (n.kind === 'move' && n.zone === 'trunk' ? [n.moveId] : []));
+    assert.deepStrictEqual([...trunk].sort(), [...startingMoves(heroId)].sort(), `${heroId} starts knowing its trunk`);
+    for (const level of [STARTING_LEVEL, 12, 30, 60]) {
+      const base = createCampaign(content, heroId === 'valor' ? 'rime' : 'valor', 1);
+      const state = { ...joinHero(base, { ...content, heroes: rosterHeroes }, heroId, level, 3), essence: rich };
+      const entry = state.roster.find((e) => e.heroId === heroId)!;
+      const open = openNow(state, entry);
+      assert.deepStrictEqual(open.map((n) => 'zone' in n && n.zone).sort(), ['road0', 'road1'], `${heroId} at ${level}`);
+      if (level === STARTING_LEVEL) assert.strictEqual(knownMoveIds(entry).length, trunk.length, heroId);
+      for (const n of tree.nodes) if (n.kind === 'move' && n.zone !== 'trunk' && knownMoveIds(entry).includes(n.moveId)) assert.ok(entry.treeSpheres!.includes(n.parents[0]), `${heroId} at ${level}: ${n.moveId} has its step below`);
+    }
+  }
+});
+
+test('move board: a gem the tree no longer has pays its essence back once', () => {
+  const raw = JSON.parse(encodeCampaign(withFire(0)));
+  raw.roster[0].treeSpheres = ['s:singe'];
+  const read = decodeCampaign(JSON.stringify(raw), index(), new Set(Object.keys(dungeons)));
+  assert.ok(read.ok, read.ok ? '' : read.reason);
+  assert.strictEqual(read.ok && read.state.essence.Fire, SPHERE_PRICE.early);
+  const again = read.ok ? decodeCampaign(encodeCampaign(read.state), index(), new Set(Object.keys(dungeons))) : read;
+  assert.strictEqual(again.ok && again.state.essence.Fire, SPHERE_PRICE.early);
 });
 
 test('move board: an old save gets its poured essence and held erasers back', () => {
@@ -199,7 +232,8 @@ test("move tree: a form that adds an element finds two of that element's moves o
     const side = (i: 0 | 1) => tree.nodes.flatMap((n) => (n.kind === 'move' && (n.zone === `road${i}` || n.zone === `crown${i}`) ? [moves[n.moveId]] : []));
     forms[heroId].forEach((form, i) => {
       for (const type of form.types.filter((t) => !hero.types.includes(t))) {
-        assert.ok(side(i as 0 | 1).filter((m) => m.type === type).length >= 2, `${heroId}'s ${form.name} has two ${type} moves on its side`);
+        const known = startingMoves(heroId).filter((id) => moves[id].type === type).length;
+        assert.ok(known + side(i as 0 | 1).filter((m) => m.type === type).length >= 2, `${heroId}'s ${form.name} has two ${type} moves on its side`);
       }
     });
     assert.equal(tree.roads[0].length, tree.roads[1].length, `${heroId}'s roads are the same length`);

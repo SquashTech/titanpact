@@ -38,8 +38,6 @@ export function layoutTree(tree: MoveTree): TreeLayout {
   put(tree.nodes.find((n) => n.kind === 'root')!, MID, u);
   const trunk = zone('trunk');
   trunk.forEach((n) => put(n, MID, (u += STEP)));
-  const trunkBase = trunk.length > 0 ? up.get(trunk[0].id)!.up : 116;
-  zone('spur').forEach((n, i) => put(n, i % 2 === 0 ? 54 : TREE_WIDTH - 54, trunkBase + 26 + Math.floor(i / 2) * STEP));
 
   const fork = u + STEP * 1.05;
   const roads = [zone('road0'), zone('road1')];
@@ -56,6 +54,8 @@ export function layoutTree(tree: MoveTree): TreeLayout {
   u = gateUp + STEP * 0.3;
   for (const n of zone('meet')) put(n, MID, (u += n.kind === 'move' && n.signature ? STEP * 1.2 : STEP));
   const meetTop = u;
+  const besideMeet = up.get(zone('meet')[0]?.id)?.up ?? meetTop;
+  zone('spur').forEach((n, i) => put(n, i % 2 === 0 ? 54 : TREE_WIDTH - 54, besideMeet + 10));
   const crowns = [zone('crown0'), zone('crown1')];
   crowns.forEach((c, side) => c.forEach((n, j) => put(n, CROWN_X[side], meetTop + STEP * (j + 1.05))));
   const crownTop = meetTop + STEP * (Math.max(0, crowns[0].length, crowns[1].length) + 0.05);

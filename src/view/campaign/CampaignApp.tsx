@@ -229,15 +229,13 @@ function Campaign({ onExit }: { onExit: () => void }) {
   useEffect(() => setTrack(track), [track]);
 
   const coach = state ? coachStep(state, view) : null;
-  const [taught, setTaught] = useState(false);
-  useEffect(() => {
-    if (view.kind === 'dungeon') setTaught(false);
-  }, [view.kind]);
+  /** The camp visit the last lesson was taught on. */
+  const [taughtOn, setTaughtOn] = useState<number | null>(null);
   const picking = !!state && state.bounty > 0 && view.kind === 'home';
   /** The chart comes when a second element is the question: ahead of the first hero to join. */
   const charting = !!state && openingDue(state) && view.kind === 'home' && !state.lessons.includes(ELEMENTS_LESSON);
   const visiting = !!state && (state.camp.homecoming || !!state.camp.gift) && view.kind === 'home' && view.tab === 'base';
-  const lesson = state && !coach && !visiting && !picking && view.kind === 'home' ? lessonFor(state, taught) : null;
+  const lesson = state && !coach && !visiting && !picking && view.kind === 'home' ? lessonFor(state, taughtOn === state.camp.visits) : null;
   const coached = (screen: ReactElement) =>
     charting ? (
       <>
@@ -253,7 +251,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
       <>
         {screen}
         <LessonCoach key={lesson.id} lesson={lesson} state={state} speaker={QUILL_PORTRAIT} onTaught={() => {
-            setTaught(true);
+            setTaughtOn(state.camp.visits);
             setState((s) => (s && !s.lessons.includes(lesson.id) ? { ...s, lessons: [...s.lessons, lesson.id] } : s));
           }} />
       </>
