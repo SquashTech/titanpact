@@ -608,7 +608,7 @@ test('snowfall: a Rest Freezes one random enemy', () => {
   assert.strictEqual(frozen.length, 1);
 });
 
-test('stormveil: Skyshear gains Shield 20 at each round end while an enemy holds a Rune, and none without', () => {
+test('stormveil: Argus gains Shield 20 at each round end while an enemy holds a Rune, and none without', () => {
   const base = withPassive(twoVTwo(48, 'skyshear', 'tempest', 'ironWarden', 'crag'), 'a1', 'stormveil');
   const marked = resolveRound(withStatus(base, 'b1', 'Rune'), restAll(base), config).state;
   assert.strictEqual(marked.combatants.a1.statuses.Shield?.magnitude, 20);

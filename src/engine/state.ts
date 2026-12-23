@@ -761,7 +761,7 @@ export function effectiveTypes(hero: HeroDefinition, combatant: Combatant): read
   return combatant.grantedTypes.length === 0 ? hero.types : [hero.types[0], ...combatant.grantedTypes.filter((t) => t !== hero.types[0])];
 }
 
-/** The chargeRider passives that answer this cast (Squall's Windshear), read off the pre-cast Charges. */
+/** The chargeRider passives that answer this cast (Fletch's Windshear), read off the pre-cast Charges. */
 export function chargeRidersOn(
   actor: Combatant,
   move: MoveDefinition,

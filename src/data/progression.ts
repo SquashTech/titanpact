@@ -251,7 +251,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'stunningBolt',
       'ionCascade',
     ],
-    // Skyshear: the magical column entire, with Arcane, Light and Frost as the off-type — a caster's
+    // Argus: the magical column entire, with Arcane, Light and Frost as the off-type — a caster's
     // colours, none of it on Rimewing's or Sunward's line.
     skyshear: [
       'charge',

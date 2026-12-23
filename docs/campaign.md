@@ -144,8 +144,11 @@ for all three looks. Elements, stats, kits and ids are unchanged, so saves hold;
 |---|---|---|---|---|
 | Raiju, a thunder weasel | **Presto**, a magician's hare in a top hat | Showstopper, Firecracker | Sleight of Paw (was Static Wake) | Abracadabra (was Relay Strike) |
 | Drift, a jellyfish | **Nod**, a dream-eating tapir | Moontide, Dream Eater | Drowsy (was Nettle) | Sweet Dreams (was Stinging Bloom) |
-| Squall, a ranger | Squall, a rune archer with a bow of light | Windshear, Turbine | kept | kept |
-| Skyshear, an eagle | Skyshear, a white peacock with rune eyes | Stormeye, Rimewing | kept | kept |
+| Squall, a ranger | **Fletch**, a rune archer with a bow of light | Runebow (was Windshear), Steelstring (was Turbine) | Retrieve, kept | Opening Volley (was Gale Volley) |
+| Skyshear, an eagle | **Argus**, a white peacock with rune eyes | Hundred Eyes (was Stormeye), Frostfan (was Rimewing) | Watchful (was Stormveil) | Piercing Gaze (was Stoop) |
+
+**No loose particles on a sprite** (per user direction): no sparkles, leaves, swirls or droplets floating around the
+figure. An attack frame keeps only what it throws forward.
 
 The new names are first passes. The shelved roguelike's Evolution paths keep their old names, because a path's id is
 built from its name and saved forms are keyed on it. Drafts: `art/concepts/hero-redraws/`.
@@ -1855,8 +1858,8 @@ stunned. Kept: Rune Lash, Rune Scatter, Rune Cascade, Skyfall, Tailwind (wind, a
 Arcane's already). Its ids follow its names, so the sprites were renamed with it; a Doodle fought is kept by
 type, so no save loses one. **Redrawn the same day** (per user direction): Arctail's fluffy tail carries
 violet runes, and Aether is a mist of drifting runes with rune-stones orbiting its fists, no lightning or rain;
-their violet stays through the paper recolour (`ACCENTS`). **Still storm-named:** the heroes Tempest, Squall and Skyshear, their passives and signatures
-(Stormveil, Charged Air, Stormkite…), the Staticrab and the Storm Coast, and the shelved Trials'
+their violet stays through the paper recolour (`ACCENTS`). **Still storm-named:** the hero Tempest, some passives and signatures
+(Charged Air, Stormkite…), the Staticrab and the Storm Coast, and the shelved Trials'
 cover lines that call the column Storm.
 
 **Quill is redrawn** (2026-12-20, per user direction): the old sprite was busy and sloppy, with a faceless

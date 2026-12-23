@@ -881,8 +881,8 @@ export const evolutionPassives: Record<string, PassiveDefinition> = {
     id: 'chargedAir',
     name: 'Charged Air',
     description: 'This hero has +20 Intelligence and +20 Speed while an enemy on the field is Runed.',
-    // Bloodthirsty's shape on Rune: Skyshear plants the mark (Rune Dart, Rune Scatter, Binding Bolt,
-    // Runebolt, Stoop) and is a bigger, faster caster for as long as it holds. A live grant,
+    // Bloodthirsty's shape on Rune: Argus plants the mark (Rune Dart, Rune Scatter, Binding Bolt,
+    // Runebolt, Piercing Gaze) and is a bigger, faster caster for as long as it holds. A live grant,
     // so it switches off when the marked foe is detonated, switches out or faints.
     conditionalStatGrants: {
       requiresEnemyStatus: 'Rune',
@@ -1070,10 +1070,10 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Poison' },
     },
   },
-  // Skyshear: a frail body kept alive by the storm it has marked on the far side.
+  // Argus: a frail body kept alive by the mark it is watching on the far side.
   stormveil: {
     id: 'stormveil',
-    name: 'Stormveil',
+    name: 'Watchful',
     description: 'If an enemy is Runed, this hero gains Shield 20.',
     reactive: {
       hook: 'RoundEnded',
@@ -2162,7 +2162,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   },
   stormveilPlus: {
     id: 'stormveilPlus',
-    name: 'Stormveil+',
+    name: 'Watchful+',
     description: 'If an enemy is Runed, this hero gains Shield 40.',
     reactive: {
       hook: 'RoundEnded',

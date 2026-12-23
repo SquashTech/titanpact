@@ -216,7 +216,7 @@ export interface PassiveTriggerCondition {
   eventTargetHasStatus?: StatusId;
   /** Every living active ally of the owner moves before every living active enemy on effective Speed, strictly — the slower side under Stasis Bubble (Kite's Outpace). */
   sideOutspeeds?: true;
-  /** The event's move carries this tag (DamageDealt, MoveUsed — any event with a moveId). Squall's Retrieve. */
+  /** The event's move carries this tag (DamageDealt, MoveUsed — any event with a moveId). Fletch's Retrieve. */
   moveTag?: MoveTag;
   /** This field effect is on the board when the reaction is read, by any setter (Ashwing's Dawnfire under Sanctuary). */
   requiresFieldEffect?: FieldEffectId;
@@ -224,7 +224,7 @@ export interface PassiveTriggerCondition {
   ownerManaFull?: true;
   /** The owner's Mana is under this share of its pool when the reaction is read (the Moon Locket's Moonrise). */
   ownerManaBelow?: number;
-  /** A living active enemy of the owner holds this status when the reaction is read (Skyshear's Stormveil). */
+  /** A living active enemy of the owner holds this status when the reaction is read (Argus's Watchful). */
   anyEnemyHasStatus?: StatusId;
   /** The event's target is the owner itself — with a source-role, enemy-relative condition, "an enemy struck this hero" (Scree's Pangolin). */
   targetsOwner?: true;
@@ -373,7 +373,7 @@ export interface PassiveDefinition {
   /** `alsoEffect` is a second effect resolved after `effect` on the same firing — one trigger, two verbs (Funeral Pyre's HP and Mana). */
   reactive?: { hook: PassiveHook; condition: PassiveTriggerCondition; effect: PassiveEffect; alsoEffect?: PassiveEffect; oncePerFight?: boolean; maxFiresPerFight?: number; /** Fires at most once per event target per fight (Stormrune: the first Arcane hit on each foe). */ oncePerTarget?: true; chance?: number; whileBenched?: true; /** Also hears a StatChanged another passive made (Scald hearing Drag); off, a card hears moves alone. */ hearsPassives?: true };
   /**
-   * Squall's Windshear: a move carrying `moveTag`, read by the Charges it held as the cast began —
+   * Fletch's Windshear: a move carrying `moveTag`, read by the Charges it held as the cast began —
    * `'last'` one left, `'full'` none spent. Lifts its bracket (priority.ts) and/or adds a rider on the
    * hit's target (resolveRound). Read off the pre-cast board, so the preview and the cast agree.
    */
@@ -523,7 +523,7 @@ export type SelfHpCost =
   /** End at `amount` HP. Never heals. */
   | { mode: 'reduceToHp'; amount: number };
 
-/** A family label a passive can read across types (docs/charges.md): Squall's Arrows, Barrier's guard, Tixwick's Slices. Never a type. */
+/** A family label a passive can read across types (docs/charges.md): Fletch's Arrows, Barrier's guard, Tixwick's Slices. Never a type. */
 export type MoveTag = 'arrow' | 'guard' | 'slice';
 
 /**

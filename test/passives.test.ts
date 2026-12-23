@@ -653,7 +653,7 @@ test('passives: Bloodmeal pays Renew on the Bleed Vex applies, and nothing on a 
 });
 
 
-test("passives: Charged Air is Bloodthirsty on Rune — OFF on a clean board, ON while a foe holds Skyshear's mark", () => {
+test("passives: Charged Air is Bloodthirsty on Rune — OFF on a clean board, ON while a foe holds Argus's mark", () => {
   const base = createFightState(
     367,
     [

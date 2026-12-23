@@ -920,7 +920,7 @@ export const moves: Record<string, MoveDefinition> = {
     metamorphic: { poolTag: 'arrow', locksOnCast: true },
     permanent: true,
   },
-  // Squall's Arrows (docs/charges.md): cheap and hard for their price, held to a quiver of Charges.
+  // Fletch's Arrows (docs/charges.md): cheap and hard for their price, held to a quiver of Charges.
   // Retrieve and Restock, his innate, are what give them back. First-pass figures.
   stormArrow: {
     id: 'stormArrow',

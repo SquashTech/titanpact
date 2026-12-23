@@ -224,7 +224,7 @@ export const heroes: Record<string, HeroDefinition> = {
   // --- Storm ---
   stormRanger: {
     id: 'stormRanger',
-    name: 'Squall',
+    name: 'Fletch',
     types: ['Arcane'],
     baseStats: { hp: 190, attack: 85, defense: 45, intelligence: 30, wisdom: 45, speed: 105, manaPool: 50, mpRegen: 10 },
     moveIds: ['quiver', 'risingStatic'],
@@ -249,10 +249,10 @@ export const heroes: Record<string, HeroDefinition> = {
     masteredPassiveIds: ['thunderhead'],
   },
   // The rune-eyed peacock: the slate's magical
-  // column swung at full weight — Squall is the physical half, Tempest hedges.
+  // column swung at full weight — Fletch is the physical half, Tempest hedges.
   skyshear: {
     id: 'skyshear',
-    name: 'Skyshear',
+    name: 'Argus',
     types: ['Arcane'],
     baseStats: { hp: 175, attack: 30, defense: 40, intelligence: 95, wisdom: 50, speed: 100, manaPool: 60, mpRegen: 10 },
     moveIds: ['jolt', 'staticCharge'],

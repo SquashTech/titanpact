@@ -181,10 +181,10 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   },
 
   // --- Storm ---
-  // Squall: the ranger. Arrives before the weather does, on both of them.
+  // Fletch: loosed before either of them has moved.
   galeVolley: {
     id: 'galeVolley',
-    name: 'Gale Volley',
+    name: 'Opening Volley',
     type: 'Arcane',
     category: 'physical',
     kind: 'damage',
@@ -206,10 +206,10 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'bothEnemies',
   },
-  // Skyshear: the hunting dive — down out of the sky before they have looked up.
+  // Argus: every eye on one foe before it has looked up.
   stoop: {
     id: 'stoop',
-    name: 'Stoop',
+    name: 'Piercing Gaze',
     type: 'Arcane',
     category: 'magical',
     kind: 'damage',

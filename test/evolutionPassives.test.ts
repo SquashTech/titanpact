@@ -496,7 +496,7 @@ test('edge: Grindstone adds Edge 5 at each round end, four times a fight', () =>
   assert.strictEqual(state.combatants.a1.statuses.Edge?.magnitude, 20);
 });
 
-test("edge: Squall's Restock gives Aim 10 on a Rest", () => {
+test("edge: Fletch's Restock gives Aim 10 on a Rest", () => {
   const base = withPassive(threeVThree(743), 'a1', 'retrievePlus');
   const { state } = resolveRound(base, [{ kind: 'rest', combatantId: 'a1' } as Action], config);
   assert.strictEqual(state.combatants.a1.statuses.Aim?.magnitude, 10);

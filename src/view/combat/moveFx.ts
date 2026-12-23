@@ -131,7 +131,7 @@ const SIGNATURE_FX: Record<string, Delivery> = {
   rollout: 'charge',
   stormkite: 'vortex',
   twinbolt: 'chain',
-  stoop: 'meteor',
+  stoop: 'gaze',
   relayStrike: 'charge',
   inkBlast: 'nova',
   sealskinCloak: 'halo',

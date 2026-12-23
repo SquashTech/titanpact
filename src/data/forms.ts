@@ -56,9 +56,9 @@ const formRows: Record<string, readonly [FormRow, FormRow]> = {
   cairn: [['riverbed', 'Riverbed', ['Nature', 'Water'], { defense: 25, wisdom: 25 }], ['barrow', 'Barrow', ['Nature', 'Spirit'], { intelligence: 35, speed: 15 }]],
   mellow: [['meadow', 'Meadow', ['Basic', 'Nature'], { hp: 20, wisdom: 30 }], ['hotSpring', 'Hot Spring', ['Basic', 'Water'], { hp: 20, intelligence: 30 }]],
   // Arcane
-  stormRanger: [['windshear', 'Windshear', ['Arcane'], { attack: 30, speed: 20 }], ['turbine', 'Turbine', ['Arcane', 'Steel'], { hp: 10, attack: 15, defense: 25 }]],
+  stormRanger: [['windshear', 'Runebow', ['Arcane'], { attack: 30, speed: 20 }], ['turbine', 'Steelstring', ['Arcane', 'Steel'], { hp: 10, attack: 15, defense: 25 }]],
   tempest: [['ionosphere', 'Ionosphere', ['Arcane'], { intelligence: 30, manaPool: 20 }], ['lightningRod', 'Lightning Rod', ['Arcane', 'Steel'], { defense: 30, wisdom: 20 }]],
-  skyshear: [['stormeye', 'Stormeye', ['Arcane'], { intelligence: 30, speed: 20 }], ['rimewing', 'Rimewing', ['Arcane', 'Water'], { hp: 25, wisdom: 25 }]],
+  skyshear: [['stormeye', 'Hundred Eyes', ['Arcane'], { intelligence: 30, speed: 20 }], ['rimewing', 'Frostfan', ['Arcane', 'Water'], { hp: 25, wisdom: 25 }]],
   runescribe: [['thaumaturge', 'Thaumaturge', ['Arcane'], { intelligence: 35, manaPool: 15 }], ['blackletter', 'Blackletter', ['Arcane', 'Shadow'], { wisdom: 25, speed: 25 }]],
   zenith: [['corona', 'Corona', ['Arcane', 'Fire'], { intelligence: 35, speed: 15 }], ['oracle', 'Oracle', ['Arcane', 'Spirit'], { wisdom: 30, manaPool: 20 }]],
   pixie: [['glamour', 'Glamour', ['Arcane', 'Nature'], { hp: 20, wisdom: 30 }], ['stardust', 'Stardust', ['Arcane'], { intelligence: 35, speed: 15 }]],

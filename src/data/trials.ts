@@ -178,8 +178,8 @@ export const trials: Record<string, TrialDefinition> = {
     uncovered: ['Steel'],
     name: 'The Front',
     line: 'By the time the thunder reaches you, the round is over.',
-    gameplan: 'Move first every round: Squall’s Tailwind and Battle Runes carry the line past the foe, Kite’s Stormkite drags them back and its Outpace stacks Intelligence while both allies lead, and priority strikes close before the other side acts.',
-    cover: 'Nimbus’s Tsunami and Squall’s and Presto’s Heavy Blow hit Stone; Tempest’s Metallic Blade is Iron into Stone; Presto’s Rending Leap is Beast into Arcane.',
+    gameplan: 'Move first every round: Fletch’s Tailwind and Battle Runes carry the line past the foe, Kite’s Stormkite drags them back and its Outpace stacks Intelligence while both allies lead, and priority strikes close before the other side acts.',
+    cover: 'Nimbus’s Tsunami and Fletch’s and Presto’s Heavy Blow hit Stone; Tempest’s Metallic Blade is Iron into Stone; Presto’s Rending Leap is Beast into Arcane.',
     leads: ['stormRanger', 'kite'],
     team: {
       name: 'The Front',

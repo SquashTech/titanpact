@@ -1,7 +1,7 @@
 import type { PassiveDefinition } from '../../engine/content';
 
 export const stormPathPassives: Record<string, PassiveDefinition> = {
-  // Squall's Dust Devil: a sand-scoured Arrow opens the guard for the next one.
+  // Fletch's Dust Devil: a sand-scoured Arrow opens the guard for the next one.
   grit: {
     id: 'grit',
     name: 'Grit',
@@ -24,7 +24,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'self', statusId: 'ArcaneForce', magnitude: 10 },
     },
   },
-  // Skyshear's Rimewing: the Freeze lands on the hero whose mark was just cashed.
+  // Argus's Rimewing: the Freeze lands on the hero whose mark was just cashed.
   hailstrike: {
     id: 'hailstrike',
     name: 'Hailstrike',
@@ -101,7 +101,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Daze', onlyWithStatus: 'Burn' },
     },
   },
-  // Squall's Turbine: every shot winds the machine. The Arrows' Charges are its limit.
+  // Fletch's Turbine: every shot winds the machine. The Arrows' Charges are its limit.
   flywheel: {
     id: 'flywheel',
     name: 'Flywheel',
@@ -124,7 +124,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       maxFiresPerFight: 3,
     },
   },
-  // Skyshear's Farsight: any hand's burst leaves a Haunt, and Psyshock reaches both through it.
+  // Argus's Farsight: any hand's burst leaves a Haunt, and Psyshock reaches both through it.
   afterimage: {
     id: 'afterimage',
     name: 'Afterimage',
@@ -169,7 +169,7 @@ export const stormPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'randomEnemy', statusId: 'Bleed' },
     },
   },
-  // Squall's Windshear, two passives and no move: the last Arrow flies first, and a full quiver bites.
+  // Fletch's Windshear, two passives and no move: the last Arrow flies first, and a full quiver bites.
   lastGust: {
     id: 'lastGust',
     name: 'Last Gust',
