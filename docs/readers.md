@@ -66,7 +66,7 @@ Proposed, except where §3a and §3b say otherwise.
 - **A gym can't cheat.** No affixes, inflated HP or permanent field: only heroes, moves, forms and items the
   player could own.
 - **Each is built on its element's field.** Every wheel element has a field, a move that sets it and a move that
-  pays off under it. Spirit is slow bruisers under Stasis Field; Steel is raw stats under Cold Iron; Light is a
+  pays off under it. Spirit Haunts and runs out the Witching Hour; Steel is raw stats and has no field (2026-12-23); Light is a
   heal wall under Sanctuary; Shadow is Bleed under Blood Moon.
 - **One in each of eight chapters**, in an element its Guardian doesn't hold:
 
@@ -119,7 +119,7 @@ no other hero has. It stands in both of its Reader's fights, so it is met long b
 
 ## 3b. Edith's gym, as built
 
-Holy Sanctum, Spirit, under Stasis Field. Every number here is a first pass.
+Holy Sanctum, Spirit, under the Witching Hour (Stasis Field until 2026-12-23, `docs/element-verbs.md` §5a). Every number here is a first pass.
 
 | | First fight | Rematch |
 |---|---|---|
@@ -130,7 +130,7 @@ Holy Sanctum, Spirit, under Stasis Field. Every number here is a first pass.
 
 - **Tarry**, the lantern snail: Speed 10, Intelligence 90. **No Hurry**: 30% more damage to a foe that hasn't acted
   this round (60% mastered), so the field that sends the slow first is what turns it on. Signature **Lantern Hour**
-  hits and sets Stasis Field. Forms: Lighthouse (Spirit/Light) and Mausoleum (Spirit).
+  hits and sets the Witching Hour. Forms: Lighthouse (Spirit/Light) and Mausoleum (Spirit).
 - **The AI keeps the field up** (`AiContext.keepsField`): it sets it again whenever it is down.
 - **The Reader speaks twice in a fight**: as the field first goes up, and in a cut-in at their last hero.
 - **The splash** is the book falling open, portrait on the top leaf, line and team on the bottom; the same page closes
@@ -147,7 +147,7 @@ Every number here is a first pass. Each can be the first gym a player meets, so 
 
 | | Dawn, Light | Greta, Steel | Fitz, Arcane |
 |---|---|---|---|
-| Chapter and field | Forbidden Forest, Sanctuary | Molten Foundry, Cold Iron | Storm Coast, Magical Surge |
+| Chapter and field | Forbidden Forest, Sanctuary | Molten Foundry, no field | Storm Coast, Magical Surge |
 | First fight | Empyrean, Sunup; Aegis from place 2 | Iron Warden, Dozer; Valor from place 2 | Zenith, Potluck; Pixie from place 2 |
 | Rematch | Carillon, Hart, Empyrean, Aegis, Aurum, Sunup | Valor, Sentinel, Iron Warden, Gallant, Ferra, Dozer | Zenith, Pixie, Tempest, Runescribe, Folio, Potluck |
 | What it asks | hit one hero until it falls | raise your stats before she sets the field | spend while the Mana is there |
@@ -159,7 +159,7 @@ at the level 8 gym:
   first, so the healed hero swings with it the same round. Signature **Cockcrow** goes at +1 priority. Forms: High Noon
   (Light), Weathervane (Light/Steel).
 - **Dozer**, the iron rhino. **True Weight**: 25% more damage to a foe with no stats raised or lowered (50% mastered),
-  which Cold Iron keeps that way. Signature **Cold Press** swings with Defense. Forms: Bullion (Steel), Crucible
+  which Sunder keeps that way. Signature **Cold Press** swings with Defense. Forms: Bullion (Steel), Crucible
   (Steel/Fire).
 - **Potluck**, the cauldron toad. **Seconds**: when it gains Mana its partner gains half as much (as much, mastered), the
   round's regen included, which Magical Surge doubles. Signature **Boil Over** hits both foes. Forms: Full Boil (Arcane),
@@ -256,7 +256,7 @@ placeholders.
 - **Nod is the only Spirit hero who can learn Stasis, Distort and Hindsight**, so it is the Spirit gym's natural ace.
   Totem (Speed 20) and Dread (30) are the slow bodies.
 - **The enemy AI mostly reads the type chart.** `playsEngines` (`src/run/ai.ts`) plays set-up and payoff but is on only
-  for the shelved Cycle IV, and it doesn't know what Stasis Field or Cold Iron are for.
+  for the shelved Cycle IV, and it knows only the Witching Hour's clock (it Haunts near midnight).
 
 ## 6. Next
 

@@ -283,20 +283,27 @@ test('status: a Haunted hero moves after everyone, however fast it is, for this 
   assert.ok(!hasStatus(second.state.combatants.b2, 'Haunt'), 'gone after the second round');
 });
 
-// --- Sunder: raised stats gone, none can rise this round ---
+// --- Sunder: Shield and raised stats gone, neither back until the end of next round ---
 
-test('status: Sunder takes away raised stats, refuses a raise, and is gone with the round', () => {
-  let state = twoVTwoFixture(230);
+test('status: Sunder takes away a Shield and raised stats, refuses both, and is gone at the end of next round', () => {
+  let state = applyStatus(twoVTwoFixture(230), 1, 'b1', statuses.Shield, { magnitude: 40, holderMaxHp: 999 }).state;
   state = { ...state, combatants: { ...state.combatants, b1: { ...state.combatants.b1, statStages: { attack: 2, defense: -1 } } } };
   const sundered = applyStatus(state, 1, 'b1', statuses.Sunder, {});
   const b1 = sundered.state.combatants.b1;
   assert.strictEqual(b1.statStages?.attack ?? 0, 0, 'the raise is gone');
   assert.strictEqual(b1.statStages?.defense, -1, 'a drop stays');
+  assert.ok(!b1.statuses.Shield, 'the Shield is broken');
+  assert.ok(sundered.events.some((e) => e.type === 'StatusRemoved' && e.statusId === 'Shield' && e.reason === 'broken'));
+  const again = applyStatus(sundered.state, 1, 'b1', statuses.Shield, { magnitude: 40, holderMaxHp: 999 });
+  assert.ok(!again.state.combatants.b1.statuses.Shield);
+  assert.ok(again.events.some((e) => e.type === 'StatusRefused' && e.byStatusId === 'Sunder'));
   assert.ok(applyStageDelta(b1, 'speed', 1).refused, 'nothing rises');
   assert.ok(!applyStageDelta(b1, 'speed', -1).refused, 'a drop still lands');
-  const next = resolveRound(sundered.state, [], config).state;
+  const held = resolveRound(sundered.state, [], config).state;
+  assert.ok(applyStageDelta(held.combatants.b1, 'speed', 1).refused, 'still held next round');
+  const next = resolveRound(held, [], config).state;
   assert.ok(!hasStatus(next.combatants.b1, 'Sunder'));
-  assert.ok(!applyStageDelta(next.combatants.b1, 'speed', 1).refused, 'raises land again next round');
+  assert.ok(!applyStageDelta(next.combatants.b1, 'speed', 1).refused, 'raises land again after');
 });
 
 // --- Ambush: a typeless Force, spent on the next attack ---

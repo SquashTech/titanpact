@@ -285,8 +285,8 @@ test('mech: Perfect Creation applies all seven of its riders in one cast', () =>
     [{ kind: 'move', combatantId: 'a1', moveId: 'perfectCreation', declaredTarget: 'b1' }],
     config
   );
-  // Daze and Sunder clear at the round's end, so five of seven survive.
-  assert.deepStrictEqual([...statusesOn(after, 'b1')].sort(), ['Bleed', 'Burn', 'Haunt', 'Poison', 'Rune']);
+  // Daze clears at the round's end; the other six outlast it.
+  assert.deepStrictEqual([...statusesOn(after, 'b1')].sort(), ['Bleed', 'Burn', 'Haunt', 'Poison', 'Rune', 'Sunder']);
   assert.strictEqual(after.combatants.b1.statuses.Burn?.duration, 2, 'Burn should have ticked once');
   assert.strictEqual(after.combatants.b1.statuses.Poison?.magnitude, 8, 'Poison should have ticked once');
 });

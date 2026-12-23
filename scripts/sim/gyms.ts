@@ -46,7 +46,7 @@ function party(state: CampaignState, level: number, seed: number, size = 6): Cam
   return { ...state, roster, party: ids };
 }
 
-function batch(label: string, make: (seed: number) => FloorEncounter, field?: string): void {
+function batch(label: string, make: (seed: number) => FloorEncounter, field?: string, isGym = false): void {
   let won = 0;
   let rounds = 0;
   let stuck = 0;
@@ -56,7 +56,7 @@ function batch(label: string, make: (seed: number) => FloorEncounter, field?: st
     const fight = make(seed);
     const rng = makeRng(seed);
     const outcome = withRandom(rng, () =>
-      simulateFight({ seed, playerRoster: fight.player.run.roster, playerSquad: fight.player.squad, playerRelicIds: [], aiRoster: fight.ai.run.roster, aiSquad: fight.ai.squad, rng, pilot: 'greedy', aiPlaysEngines: !!field, aiKeepsField: field })
+      simulateFight({ seed, playerRoster: fight.player.run.roster, playerSquad: fight.player.squad, playerRelicIds: [], aiRoster: fight.ai.run.roster, aiSquad: fight.ai.squad, rng, pilot: 'greedy', aiPlaysEngines: isGym, aiKeepsField: field })
     );
     won += outcome.won ? 1 : 0;
     rounds += outcome.rounds;
@@ -78,7 +78,7 @@ for (const gym of gyms.filter((g) => !ONLY || g.id === ONLY)) {
     for (const road of stands) {
       const level = boutLevel(road, gym, bout);
       const size = bout === gym.bouts[0] ? PARTY_BY_PLACE[place(road)] ?? 6 : 6;
-      for (const under of [0, 2]) batch(`${gym.reader} at ${place(road) + 1}, Lv ${level}, ${size} at ${level - under}`, (seed) => gymEncounter({ ...party(road, level - under, seed, size), seed }, content, gym, bout), gym.fieldEffectId);
+      for (const under of [0, 2]) batch(`${gym.reader} at ${place(road) + 1}, Lv ${level}, ${size} at ${level - under}`, (seed) => gymEncounter({ ...party(road, level - under, seed, size), seed }, content, gym, bout), gym.fieldEffectId, true);
     }
   }
   if (!YARDSTICK) continue;

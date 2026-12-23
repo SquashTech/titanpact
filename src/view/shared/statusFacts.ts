@@ -82,7 +82,7 @@ function effectFacts(def: StatusDefinition): StatusFact[] {
     rows.push({ label: 'Goes off', text: `When it spends Mana: ${Math.round(def.detonateBonusPercentMaxHp * 100)}% of max HP, then spent` });
   }
   if (def.actsLast) rows.push({ label: 'Turn', text: 'Moves after everyone else' });
-  if (def.blocksRaises) rows.push({ label: 'Raises', text: "Gone, and can't rise again" });
+  if (def.blocksRaises) rows.push({ label: 'Shield, raises', text: 'Gone, and it can gain neither' });
   if (def.spreadTriggerTypes) rows.push({ label: 'Spread', text: `A ${typeList(def.spreadTriggerTypes)} hit here also strikes the partner` });
   if (def.passesOnFaint) rows.push({ label: 'Passes on', text: 'When this hero falls, it passes to the partner' });
   if (def.forceType) rows.push({ label: 'Base Power', text: `+magnitude on every ${def.forceType} move` });
@@ -121,7 +121,7 @@ export function statusFactsLine(def: StatusDefinition): string {
   if (def.redirectsSingleTargetEnemyMoves) parts.push('pulls single-target enemy moves');
   if (def.detonatesOnManaSpent && def.detonateBonusPercentMaxHp != null) parts.push(`goes off for ${Math.round(def.detonateBonusPercentMaxHp * 100)}% max HP when it spends Mana`);
   if (def.actsLast) parts.push('moves last');
-  if (def.blocksRaises) parts.push("clears raises, and they can't rise");
+  if (def.blocksRaises) parts.push('breaks Shield and raises, and blocks both');
   if (def.spreadTriggerTypes) parts.push(`${typeList(def.spreadTriggerTypes)} hits here spread to the partner`);
   if (def.passesOnFaint) parts.push('passes to the partner on a knockout');
   if (def.forceType) parts.push(`+Power on ${def.forceType} moves`);

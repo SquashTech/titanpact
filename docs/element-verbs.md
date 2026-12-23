@@ -51,11 +51,11 @@ a Nature move Poisons. The rule binds moves and innates, not heroes.
 | Element | Goal | Mark | Leans on | Field |
 |---|---|---|---|---|
 | **Fire** | Pressure. Hurt now, then hit harder while it burns. | **Burn**: 15 → 8 → 4% and out | Force, ATK ▲ | **Scorched Land** (kept) |
-| **Water** | Control. Slow them, outlast them. | **Freeze**: Speed halved, cleared by switching | Shield, heals | **Downpour** (reworked, §5) |
-| **Nature** | Growth and rot. Heal your side slowly, kill theirs slowly. | **Poison**: rises each round (§3b) | Renew | **Verdant Earth** (kept) |
-| **Arcane** | Mana. Cast the most, and make theirs cost them. | **Rune**: goes off when it spends Mana (§3b) | Mana, INT ▲ SPD ▲ | **Magical Surge** (kept) |
-| **Spirit** | Tempo. Own the turn order. | **Haunt**: acts last (§3b) | INT ▼ WIS ▼, Haunt readers | **Stasis Field** (kept) |
-| **Steel** | Armour and grind. Guard the partner, strip the enemy's buffs. | **Sunder** (new, §4) | Shield, Provoke, ATK ▲ DEF ▲ | **Cold Iron** (new, §5) |
+| **Water** | Control. Slow them, outlast them. | **Freeze**: Speed halved, cleared by switching | Shield, heals | **Downpour** (§5a) |
+| **Nature** | Growth and rot. Heal your side slowly, kill theirs slowly. | **Poison**: rises each round (§3b) | Renew | **Verdant Earth** (§5a) |
+| **Arcane** | Mana. Cast the most, and make theirs cost them. | **Rune**: goes off when it spends Mana (§3b) | Mana, INT ▲ SPD ▲ | **Magical Surge** (§5a) |
+| **Spirit** | Tempo. Own the turn order. | **Haunt**: acts last (§3b) | INT ▼ WIS ▼, Haunt readers | **Witching Hour** (§5a) |
+| **Steel** | Armour and grind. Guard the partner, strip the enemy's buffs. | **Sunder** (new, §4) | Shield, Provoke, ATK ▲ DEF ▲ | none (§5a) |
 | **Light** | Mend and dazzle. Keep the team up, steal enemy turns. | **Daze**: can't attack this round | heals, Grace | **Sanctuary** (kept) |
 | **Shadow** | Ambush and bleed. Strike from cover, leave wounds that won't close. | **Bleed**: 6% a round | Ambush, ATK ▼ DEF ▼ | **Blood Moon** (moved from Nature) |
 
@@ -248,6 +248,9 @@ element's mark in its place. The list is pulled in phase 1, not here.
 
 ## 5. The field pass
 
+> **§5a (2026-12-23) replaces the rules of Downpour, Verdant Earth, Magical Surge and Stasis Field
+> below, and deletes Cold Iron.**
+
 | Field | Element | Change |
 |---|---|---|
 | Scorched Land | Fire | kept: Burn doesn't fade |
@@ -272,6 +275,51 @@ it was a type-restricted damage modifier, still an open question in CLAUDE.md, a
 the only field that touches damage.
 - **Drafted with it, flagged:** a Burn already on a hero when the rain starts is put out, since
   "can't take hold" would otherwise leave a lit Burn running under the rain.
+
+## 5a. Every field is a gameplan (2026-12-23, per user direction)
+
+A field was asking for nothing: Downpour and Cold Iron changed no pick. Each now names the team that wants it.
+
+| Field | Element | Rule | The team it asks for |
+| --- | --- | --- | --- |
+| Scorched Land | Fire | unchanged | Burn everything, then outlast it |
+| **Downpour** | Water | hits on Frozen heroes deal 30% more | Freeze first, then hit |
+| **Verdant Earth** | Nature | at each round end a hero on the field with Renew gains ATK ▲ INT ▲ | Renew the hitters and ramp |
+| **Magical Surge** | Arcane | MP Regen ×2; a Rune doesn't fade and stays after it goes off | Rune once, then keep them casting |
+| **Witching Hour** | Spirit | when it runs out, every Haunted hero is knocked out; until then a Haunted hero can't set another field | Haunt late and run the clock |
+| Sanctuary | Light | unchanged | A heal wall |
+| Blood Moon | Shadow | unchanged | Bleed; Gash also goes to Widow, Jinx and Pilfer |
+| none | Steel | | Big, tough, hits hard, little utility |
+
+- **Steel has no field**, the one exception to "every element sets exactly one". Quench is a plain Shield,
+  Cold Steel doubles on a Sundered foe, Cold Press is a heavy Defense hit (75 power, 45 Mana), and Greta's
+  gym runs without one.
+- **Sunder breaks Shields too**, refuses both a Shield and a raise, and lasts until the end of next round.
+- **Witching Hour replaces Stasis Field** (id `stasisBubble`); the reversed turn order is gone. The strike is
+  a full knockout on both sides, through a Shield. A **boss** (`HeroDefinition.boss`: Guardians, the Inkmaster's
+  Hands) loses half its max HP instead. Switching clears Haunt and is the answer. Set on round 1 it strikes at
+  the end of round 5.
+- **Hindsight** moves the clock on a round: 1 Charge, never past the last round. Stasis the move is Midnight.
+- **The clock is loud on purpose**: the strip shows its count, its last round reads *Midnight this round*, and
+  a tolling clock stands over each Haunted hero.
+- **The AI** Haunts as midnight nears and uses Hindsight only when a foe would still be Haunted at the strike.
+- Verbs, all data: `damageTakenWhile`, `holdsStatuses`, `raisesOnStatusHeal`, `strikesAtEnd`, `locksSettersWith`,
+  `MoveDefinition.advancesField`, `StatusDefinition.breaksStatus`. `reversesSpeedOrder` stays with no holder.
+
+**Discarded:** a Steel ATK ▲ field, half HP at midnight for everyone, an INT/WIS drain, Poison rising twice as fast.
+
+**First-pass figures:** 30%, half for a boss, 1 Charge, Cold Press 75/45.
+
+**Measured** (`scripts/sim/gyms.ts`, 100 fights a line, against the build before; directional): nothing stuck.
+Fitz, Brand, Dawn and Corvin barely moved. The rematches got harder for Greta (52–60 → 41–51%), Edith (65–73 → 60–64%) and
+Fern (50–63 → 40–61%). In 400 of Edith's fights midnight took 386 of the player's heroes and 65 of Edith's,
+and found nobody 322 times of 698.
+
+**Watch in play:** Renew stacked under Verdant Earth, which can reach the stage limit in five rounds; and
+whether midnight reads as fair the first time it lands.
+
+**Open:** the Rune's trigger. "Spends Mana" is nearly every action, so it plays as delayed damage. Changing it
+reopens Magical Surge's second half.
 
 ## 6. Decisions
 

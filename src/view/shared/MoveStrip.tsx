@@ -583,6 +583,7 @@ function moveClauses(move: MoveDefinition, live: MoveLiveFacts): ReactNode[] {
   }
 
   if (move.fieldEffectApplication) add('field', `Sets ${fieldName(move.fieldEffectApplication)}`, <Field id={move.fieldEffectApplication} />);
+  if (move.advancesField) add('advance', `Moves ${fieldName(move.advancesField)} on a round`, <><Field id={move.advancesField} /><span className="move-clause-word">+1</span></>);
 
   return out;
 }

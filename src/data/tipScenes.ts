@@ -212,7 +212,7 @@ export const TIP_SCENES: Readonly<Record<string, readonly (TipPicture | null)[]>
   'howto.status.Freeze': [{ status: 'Freeze', steps: [{ note: 'Speed ½' }] }],
   'howto.status.Daze': [{ status: 'Daze', steps: [{ note: 'This round' }] }],
   'howto.status.Haunt': [{ status: 'Haunt', steps: [{ duration: 2, note: 'This round' }, { duration: 1, note: 'Next round' }] }],
-  'howto.status.Sunder': [{ status: 'Sunder', steps: [{ note: 'This round' }] }],
+  'howto.status.Sunder': [{ status: 'Sunder', steps: [{ duration: 2, note: 'This round' }, { duration: 1, note: 'Next round' }] }],
   'howto.status.Barrier': [{ status: 'Barrier', steps: [{ note: 'This round' }] }],
   'howto.status.Provoke': [{ status: 'Provoke', steps: [{ note: 'This round' }] }],
   'howto.status.Poised': [{ status: 'Poised', steps: [{ note: 'Next attack' }] }],

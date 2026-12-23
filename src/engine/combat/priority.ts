@@ -94,7 +94,7 @@ export interface OrderedAction {
 /**
  * Orders declared actions for resolution and returns the advanced RNG state. Random
  * brackets are drawn first in action order, then one tiebreak shuffle per exact
- * priority+speed collision, left to right. `reversesSpeedOrder` (Stasis Bubble) flips
+ * priority+speed collision, left to right. `reversesSpeedOrder` flips
  * only the Speed tiebreaker; brackets still sort descending.
  */
 export function orderActions(
@@ -161,7 +161,7 @@ export function orderActions(
  * Whether a bracket put entry `i` somewhere Speed alone would not have: a cut ahead of someone
  * Speed would have sent first, or a hold behind someone it would have sent later. Read against the
  * order's own entries, so a +1 on the hero Speed already favoured — which changes nothing — is not
- * an effect. Under Stasis Bubble (`reversedSpeed`) the favoured one is the slower, so the
+ * an effect. With the order reversed (`reversedSpeed`) the favoured one is the slower, so the
  * comparison flips with it. A rolled bracket (null) sits at 0.
  */
 export function bracketEffect(
@@ -178,7 +178,7 @@ export function bracketEffect(
 
 export interface OrderPreview {
   entries: OrderPreviewEntry[];
-  /** Stasis Bubble: the slower combatant resolves first within a bracket. */
+  /** reversesSpeedOrder: the slower combatant resolves first within a bracket. */
   reversedSpeed: boolean;
 }
 

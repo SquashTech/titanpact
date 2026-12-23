@@ -40,7 +40,7 @@ const TAUGHT_BY: Readonly<Record<string, string>> = { Burn: BURN };
 const STATUS_WORDS: Readonly<Record<string, readonly string[]>> = {
   Burn: [
     '- At each round end: *15%* of max HP, then *8%*, then *4%*, then out.\n- Another Burn lights it again.\n- *Rest*, *switching* or *Cleanse* puts it out.',
-    "- Under *Scorched Land* it doesn't fade.\n- Under *Downpour* it goes out, and can't be lit again.",
+    "- Under *Scorched Land* it doesn't fade.",
   ],
   Poison: [
     '- At each round end: *4%* of max HP, then *8%*, then *12%*, rising up to *20%*.\n- Another Poison does nothing while one runs.',
@@ -50,14 +50,14 @@ const STATUS_WORDS: Readonly<Record<string, readonly string[]>> = {
     "- Loses *6%* of max HP at every round end.\n- It lasts until something clears it. Switching doesn't.",
     "- Under *Blood Moon* a Bleeding hero can't be healed, and hits on it heal the attacker.",
   ],
-  Freeze: ["- *Halves* the hero's Speed.\n- Switching out clears it.", '- Under *Downpour* it stays through a switch.'],
+  Freeze: ["- *Halves* the hero's Speed.\n- Switching out clears it.", '- Under *Downpour* hits on a Frozen hero deal *30%* more damage.'],
   Daze: [
     "- A *Dazed* hero can't attack for the rest of the round.\n- It can still *switch* or *Rest*.",
     '- It only lands if it comes *before* the hero moves: the faster hero dazes.',
   ],
   Renew: [
     '- Heals *10%* of max HP at each round end, for *3 rounds*.\n- Another Renew sets it back to 3.\n- It stays through switching and Cleanse.',
-    '- Under *Verdant Earth* it heals twice as much.',
+    '- Under *Verdant Earth* a hero on the field with Renew also gains ATK ▲ and INT ▲ each round end.',
   ],
   Shield: [
     "- *Extra health* that takes a move's hits before HP does.\n- A hit that empties it *breaks* it.\n- It can't hold more than the hero's max HP.",
@@ -65,14 +65,14 @@ const STATUS_WORDS: Readonly<Record<string, readonly string[]>> = {
   ],
   Rune: [
     '- *Write* a Rune on a foe [rune].\n- The next time it *spends Mana*, the Rune goes off for *15%* of its max HP.',
-    '- It fades at the end of the *next round*, and switching out rubs it away.\n- A Rest spends no Mana, so a foe may wait it out.',
+    '- It fades at the end of the *next round*, and switching out rubs it away.\n- A Rest spends no Mana, so a foe may wait it out.\n- Under *Magical Surge* it never fades, and stays after it goes off.',
   ],
-  Sunder: ['- Its *raised stats* are gone.\n- None of its stats can *rise* until the round ends.', '- Its lowered stats stay lowered.'],
+  Sunder: ["- Its *Shield* and its *raised stats* are gone.\n- It can gain neither until the end of the *next round*.\n- Switching out clears it.", '- Its lowered stats stay lowered.'],
   Barrier: ['- Every move the *other side* aims at this hero turns away, for the rest of the round.\n- Its partner can still reach it.'],
   Provoke: ['- *Single-target* moves aimed at either hero on its side hit this hero instead.\n- *Spread* moves are not pulled in.\n- It lasts until the round ends.'],
   Haunt: [
     '- A Haunted hero *moves last*, whatever its Speed or priority.\n- It lasts this round and the next.\n- Switching clears it.',
-    '- Under *Stasis Field* it still moves last.',
+    "- When the *Witching Hour* runs out, every Haunted hero is *knocked out*. *Switch out* before midnight to save it.\n- A Haunted hero can't set another field over it.",
   ],
   IceShell: ["- Whoever's hit *breaks* this hero's Shield is *Frozen*.\n- It is spent when it fires."],
   Beheld: ["- The Inkmaster has underlined this hero: a *Strike Through* is coming.\n- Switching out rubs the line away. A Shield takes the hit first."],

@@ -4,7 +4,7 @@
 // (synchronous, evaluated before a hit is rolled).
 
 import type { HeroLookup, CombatState, Combatant, PassiveInstance, Side } from '../state';
-import { getMaxHp, getMaxMana, applyStatModifierDelta, applyStageDelta, getEffectiveStat, stagesFrozen, stageRefusalSource } from '../state';
+import { getMaxHp, getMaxMana, applyStatModifierDelta, applyStageDelta, getEffectiveStat, stageRefusalSource } from '../state';
 import type { FieldEffectDefinition, PassiveDefinition, PassiveId, PassiveEffect, PassiveEffectTarget, PassiveTriggerCondition, PassiveAmount, StatKey, StatusDefinition, MoveDefinition } from '../content';
 import type { CombatEvent } from '../events';
 import type { DamageModifier } from '../damage/damagePipeline';
@@ -151,7 +151,7 @@ export function contextFor(event: CombatEvent): TriggerContext {
   }
 }
 
-/** Every living active ally moves before every living active enemy on effective Speed, strictly — slower under Stasis Bubble, which reverses the order. An empty side never qualifies. */
+/** Every living active ally moves before every living active enemy on effective Speed, strictly — slower while a field reverses the order. An empty side never qualifies. */
 function sideOutspeeds(state: CombatState, side: Side, heroes: HeroLookup, passiveDefs: Record<PassiveId, PassiveDefinition>, fieldEffectDefs: Record<string, FieldEffectDefinition>): boolean {
   const statCtx = { active: state.activeFieldEffect, defs: fieldEffectDefs, board: { state, passives: passiveDefs } };
   const speeds = (of: Side) =>
@@ -193,7 +193,7 @@ function writeLine(state: CombatState, round: number, ownerId: string, fieldEffe
   let next: CombatState = { ...state, combatants: { ...state.combatants, [ownerId]: { ...owner, linesWritten: written + 1, inkType: line.type, grantedTypes: [line.type] } } };
   const events: CombatEvent[] = [{ type: 'LineWritten', round, combatantId: ownerId, line }];
   if (line.fieldEffectId && fieldEffectDefs[line.fieldEffectId]) {
-    const set = setFieldEffect(next, round, line.fieldEffectId, fieldEffectDefs);
+    const set = setFieldEffect(next, round, line.fieldEffectId, fieldEffectDefs, ownerId);
     next = set.state;
     events.push(...set.events);
   }
@@ -218,7 +218,7 @@ function resolveEffect(
 ): { state: CombatState; events: CombatEvent[]; touched: string[] } {
   if (effect.kind === 'setFieldEffect') {
     if (!fieldEffectDefs[effect.fieldEffectId]) return { state, events: [], touched: [] };
-    return { ...setFieldEffect(state, round, effect.fieldEffectId, fieldEffectDefs), touched: [] };
+    return { ...setFieldEffect(state, round, effect.fieldEffectId, fieldEffectDefs, ownerId), touched: [] };
   }
   if (effect.kind === 'writeLine') return { ...writeLine(state, round, ownerId, fieldEffectDefs), touched: [] };
 
@@ -386,8 +386,6 @@ function resolveEffectOn(
         deepens: effect.deepens,
         sourceCombatantId: ownerId,
         holderMaxHp: getMaxHp(heroes[target.heroId], target),
-        fieldEffect,
-        statusDefs,
       });
     }
     case 'cleanse':
@@ -460,9 +458,9 @@ function resolveEffectOn(
         let stages = target.statStages ?? {};
         const stepped: CombatEvent[] = [];
         for (const stat of stats) {
-          const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, effect.stages, stagesFrozen(state));
+          const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, effect.stages);
           if (refused) {
-            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...stageRefusalSource(state, target, effect.stages) });
+            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...stageRefusalSource(target, effect.stages) });
             continue;
           }
           if (landed === 0) continue;
@@ -491,9 +489,9 @@ function resolveEffectOn(
         let stages = target.statStages ?? {};
         const stepped: CombatEvent[] = [];
         for (const stat of stats) {
-          const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, amount, stagesFrozen(state));
+          const { newValue, landed, capped, refused } = applyStageDelta({ ...target, statStages: stages }, stat, amount);
           if (refused) {
-            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...stageRefusalSource(state, target, amount) });
+            stepped.push({ type: 'StatRefused', round, combatantId: targetId, stat, ...stageRefusalSource(target, amount) });
             continue;
           }
           stages = { ...stages, [stat]: newValue };

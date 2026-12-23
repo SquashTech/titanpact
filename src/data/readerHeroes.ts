@@ -138,7 +138,7 @@ export const readerHeroPools: Record<string, readonly string[]> = {
     'tsunami', 'highTide', 'avalanche', 'ionCascade',
   ],
   pilfer: [
-    'fadeStrike', 'hamstring', 'hone', 'pinDown', 'claw', 'openingStrike',
+    'fadeStrike', 'hamstring', 'hone', 'pinDown', 'claw', 'gash',
     'shadowSlice', 'cutthroat', 'bloodFrenzy', 'rend', 'smokeBomb', 'serratedSlice', 'metallicBlade',
     'duskBlade', 'thousandCuts', 'shadowForm', 'onslaught',
   ],

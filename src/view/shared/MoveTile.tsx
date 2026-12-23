@@ -375,6 +375,8 @@ export function moveEffectSummary(move: MoveDefinition, caster?: HealCaster): st
     parts.push(`Field: ${fieldEffects[move.fieldEffectApplication]?.name ?? move.fieldEffectApplication}`);
   }
 
+  if (move.advancesField) parts.push(`Moves ${fieldEffects[move.advancesField]?.name ?? move.advancesField} on a round`);
+
   // A metamorphic move is never cast as itself: say what it turns into, not who it targets.
   if (move.metamorphic) {
     if (typeof move.metamorphic !== 'object') return 'Becomes a random move each round';

@@ -26,7 +26,7 @@ const FIELD_PATHS: Record<string, ReactNode> = {
   stasisBubble: (
     <>
       <circle cx="12" cy="10.6" r="7.6" {...STROKED} strokeWidth={2.6} />
-      <path {...STROKED} strokeWidth={2} d="M8 8.4a4.6 4.6 0 0 1 3-2.6" />
+      <path {...STROKED} strokeWidth={2} d="M12 6.2v4.6l3.2 2" />
     </>
   ),
   // A sun half-risen.
@@ -57,13 +57,6 @@ const FIELD_PATHS: Record<string, ReactNode> = {
       <rect x="4.6" y="7.4" width="15" height="4.4" rx="2.2" />
       <path {...STROKED} strokeWidth={2.2} d="M7 14.4l-1.2 3M12 14.4l-1.2 3M17 14.4l-1.2 3" />
     </>
-  ),
-  // A horseshoe, cold iron's old charm against enchantment.
-  coldIron: (
-    <path
-      fillRule="evenodd"
-      d="M4.6 3.4h4.2v8.4a3.2 3.2 0 0 0 6.4 0V3.4h4.2v8.4a7.4 7.4 0 0 1-14.8 0ZM4.6 5.6v1.8h4.2V5.6Zm10.6 0v1.8h4.2V5.6Z"
-    />
   ),
   witheringGaze: (
     <>

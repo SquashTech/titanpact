@@ -59,13 +59,14 @@ import { resolveHeal } from '../engine/heal/healPipeline';
 import { scaleStatusMagnitude } from '../engine/status/statusMagnitude';
 import { shieldStatusDef } from '../engine/status/shield';
 import { landsFirst } from '../engine/combat/priority';
+import { fieldDamageModifiers } from '../engine/combat/fieldEffectEngine';
 import { allCombatants } from '../data/content';
 import { moves } from '../data/moves';
 import { statuses } from '../data/statuses';
 import { passives } from '../data/passives';
 import { fieldEffects } from '../data/fieldEffects';
 import { typeChart } from '../data/typechart';
-import { activeFieldEffectDef, restOutlastsBurn, type AiContext } from './ai';
+import { activeFieldEffectDef, heldToMidnight, midnightCatches, restOutlastsBurn, type AiContext } from './ai';
 import { kitForRound } from './metamorphic';
 
 /** Variance is uniform, so its expectation is the midpoint; crit folds in as its expected multiplier. */
@@ -201,7 +202,7 @@ function expectedHit(state: CombatState, casterId: string, move: MoveDefinition,
   const defenderHero = allCombatants[target.heroId];
   const ctxField = fieldCtx(state);
   const ratio = resolveStatRatio(move.category, attackerHero, attacker, defenderHero, target, ctxField, move.offStatOverride);
-  const modifiers = collectPassiveDamageModifiers(attacker, move, passives, target, getMaxHp(defenderHero, target), () => !landsFirst(state, allCombatants, casterId, move.id, targetId, moves, fieldEffects, passives, statuses));
+  const modifiers = collectPassiveDamageModifiers(attacker, move, passives, target, getMaxHp(defenderHero, target), () => !landsFirst(state, allCombatants, casterId, move.id, targetId, moves, fieldEffects, passives, statuses)).concat(fieldDamageModifiers(state, target, fieldEffects));
   const forceBonus = resolveElementalForceBonus(attacker, move, statuses);
   const attackerHp = { currentHp: attacker.currentHp, maxHp: getMaxHp(attackerHero, attacker) };
   const basePowerMultiplier = resolveConditionalPowerMultiplier(
@@ -458,7 +459,11 @@ function riderValue(
     }
     case 'control':
       // Moving last or losing its raises costs the holder a slice of a round, not the round.
-      if (def.actsLast) return holder.statuses[def.id] ? 0 : threatOf(state, ctx, holderId, cache) * 0.2;
+      if (def.actsLast) {
+        // Held when the Witching Hour runs out, it is the holder's life; half credit, since a switch saves it.
+        if (midnightCatches(state, def.id, def.fixedDuration ?? 0) && !heldToMidnight(state, holderId)) return holder.currentHp * 0.5;
+        return holder.statuses[def.id] ? 0 : threatOf(state, ctx, holderId, cache) * 0.2;
+      }
       if (def.blocksRaises) {
         const raised = Object.values(holder.statStages ?? {}).reduce((sum, n) => sum + Math.max(0, n ?? 0), 0);
         return threatOf(state, ctx, holderId, cache) * (0.05 + 0.15 * raised);
@@ -738,7 +743,8 @@ function scoreCast(
     move.doublesStages != null ||
     move.stagesPerManaHeld != null ||
     move.detonatesStatus != null ||
-    move.fieldEffectApplication != null;
+    move.fieldEffectApplication != null ||
+    move.advancesField != null;
   if (opaque) {
     score += bestAttack * UNKNOWN_PAYLOAD_CREDIT;
     priced = true;
@@ -987,6 +993,11 @@ export function pilotActions(state: CombatState, side: Side, ctx: AiContext, opt
       }
       // Trading the turn has to buy a materially better body — and a hero holding a lethal never leaves.
       const holdingLethal = stay > outgoingReach * 1.5;
+      if (bestBench && heldToMidnight(state, casterId)) {
+        claimed.add(bestBench.id);
+        actions.push({ kind: 'switch', combatantId: casterId, benchedCombatantId: bestBench.id });
+        continue;
+      }
       if (bestBench && !holdingLethal && bestBench.reach * SWITCH_DISCOUNT > Math.max(outgoingReach, stay * 0.5)) {
         claimed.add(bestBench.id);
         actions.push({ kind: 'switch', combatantId: casterId, benchedCombatantId: bestBench.id });

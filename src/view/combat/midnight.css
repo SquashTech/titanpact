@@ -1,0 +1,56 @@
+/* The Witching Hour's clock (docs/field-effects.md): the count beside its pips, and the last round's warning. */
+.field-effect-count {
+  font-size: 14px;
+  font-weight: 900;
+  -webkit-text-stroke: 3px rgba(20, 22, 30, 0.85);
+  paint-order: stroke fill;
+}
+.field-effect-strip.is-midnight {
+  animation: midnight-strip 0.9s ease-in-out infinite alternate;
+}
+@keyframes midnight-strip {
+  from {
+    box-shadow: 0 0 10px -2px rgba(var(--field-effect-rgb), 0.8);
+  }
+  to {
+    box-shadow: 0 0 22px 4px rgba(var(--field-effect-rgb), 1);
+  }
+}
+
+/* Over a Haunted hero midnight will take this round. */
+.midnight-mark {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  border: 2px solid #14161e;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(var(--midnight-rgb));
+  box-shadow: 0 0 12px 3px rgba(var(--midnight-rgb), 0.9);
+  pointer-events: none;
+  animation: midnight-toll 0.9s ease-in-out infinite alternate;
+}
+.midnight-mark svg {
+  width: 20px;
+  height: 20px;
+}
+@keyframes midnight-toll {
+  from {
+    transform: rotate(-9deg) scale(0.96);
+  }
+  to {
+    transform: rotate(9deg) scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-effect-strip.is-midnight,
+  .midnight-mark {
+    animation: none;
+  }
+}

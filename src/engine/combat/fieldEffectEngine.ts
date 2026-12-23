@@ -2,17 +2,17 @@
 // rounds; re-setting the active effect is a no-op, a different one overrides.
 
 import type { ActiveFieldEffect, CombatState, Combatant, HeroLookup } from '../state';
-import { effectiveTypes } from '../state';
+import { effectiveTypes, hasStatus } from '../state';
 import type { FieldEffectDefinition, FieldEffectId } from '../content';
 import type { CombatEvent } from '../events';
+import type { DamageModifier } from '../damage/damagePipeline';
 import { applyHpDelta } from './faintHandling';
-import { removeStatus } from './statusEngine';
 
 export const FIELD_EFFECT_DURATION_ROUNDS = 5;
 
 /** The rules a field's holder state carries, so status and stage code reads them without the catalog. */
 export function fieldRules(def: FieldEffectDefinition | undefined): ActiveFieldEffect['rules'] {
-  return { blocksStatuses: def?.blocksStatuses, holdsThroughSwitch: def?.holdsThroughSwitch, freezesStages: def?.freezesStages };
+  return { holdsStatuses: def?.holdsStatuses };
 }
 
 /** Callers must check the id resolves in their FieldEffectDefinition lookup first. */
@@ -20,22 +20,66 @@ export function setFieldEffect(
   state: CombatState,
   round: number,
   fieldEffectId: FieldEffectId,
-  fieldEffectDefs: Record<string, FieldEffectDefinition> = {}
+  fieldEffectDefs: Record<string, FieldEffectDefinition> = {},
+  /** Who sets it, read by a field that locks its setters. */
+  setterId?: string
 ): { state: CombatState; events: CombatEvent[] } {
   const previousFieldEffectId = state.activeFieldEffect?.fieldEffectId ?? null;
   if (previousFieldEffectId === fieldEffectId) return { state, events: [] }; // never refreshes the clock
 
-  const def = fieldEffectDefs[fieldEffectId];
-  let working: CombatState = { ...state, activeFieldEffect: { fieldEffectId, roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS, rules: fieldRules(def) } };
-  const events: CombatEvent[] = [{ type: 'FieldEffectSet', round, fieldEffectId, previousFieldEffectId }];
-  // A status the field refuses is put out where it already burns.
-  for (const statusId of def?.blocksStatuses ?? []) {
-    for (const combatant of Object.values(working.combatants) as Combatant[]) {
-      if (!combatant.statuses[statusId]) continue;
-      const removed = removeStatus(working, round, combatant.combatantId, statusId, 'field');
-      working = removed.state;
-      events.push(...removed.events);
-    }
+  const lock = previousFieldEffectId ? fieldEffectDefs[previousFieldEffectId]?.locksSettersWith : undefined;
+  const setter = setterId ? state.combatants[setterId] : undefined;
+  if (previousFieldEffectId && lock && setter && hasStatus(setter, lock)) {
+    return { state, events: [{ type: 'FieldEffectRefused', round, combatantId: setter.combatantId, fieldEffectId, activeFieldEffectId: previousFieldEffectId, statusId: lock }] };
+  }
+
+  return {
+    state: { ...state, activeFieldEffect: { fieldEffectId, roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS, rules: fieldRules(fieldEffectDefs[fieldEffectId]) } },
+    events: [{ type: 'FieldEffectSet', round, fieldEffectId, previousFieldEffectId }],
+  };
+}
+
+/** What the active field adds to a hit on this target (damageTakenWhile — Downpour on a Frozen hero). */
+export function fieldDamageModifiers(state: Pick<CombatState, 'activeFieldEffect'>, target: Combatant | undefined, fieldEffectDefs: Record<string, FieldEffectDefinition>): DamageModifier[] {
+  const active = state.activeFieldEffect;
+  const taken = active ? fieldEffectDefs[active.fieldEffectId]?.damageTakenWhile : undefined;
+  return active && taken && target && hasStatus(target, taken.statusId) ? [{ source: active.fieldEffectId, amount: taken.percent }] : [];
+}
+
+/** Moves the active field's clock on a round, held at its last so what it does at the end still comes at a round's end. */
+export function advanceField(state: CombatState, round: number, fieldEffectId: FieldEffectId): { state: CombatState; events: CombatEvent[] } {
+  const active = state.activeFieldEffect;
+  if (!active || active.fieldEffectId !== fieldEffectId || active.roundsRemaining <= 1) return { state, events: [] };
+  const roundsRemaining = active.roundsRemaining - 1;
+  return { state: { ...state, activeFieldEffect: { ...active, roundsRemaining } }, events: [{ type: 'FieldEffectTicked', round, fieldEffectId, roundsRemaining, hastened: true }] };
+}
+
+/**
+ * The strike a field makes as its clock runs out (strikesAtEnd — the Witching Hour's midnight). Run
+ * before the round's status ticks, so a Haunt on its last round is still held when the hour comes.
+ */
+export function strikeFieldEnd(
+  state: CombatState,
+  round: number,
+  fieldEffectDefs: Record<string, FieldEffectDefinition>,
+  heroes: HeroLookup,
+  maxHpOf: (combatantId: string) => number
+): { state: CombatState; events: CombatEvent[] } {
+  const active = state.activeFieldEffect;
+  const strike = active ? fieldEffectDefs[active.fieldEffectId]?.strikesAtEnd : undefined;
+  if (!active || !strike || active.roundsRemaining > 1) return { state, events: [] };
+
+  const struck = Object.values(state.combatants).filter((c) => !c.fainted && hasStatus(c, strike.statusId));
+  const events: CombatEvent[] = [
+    { type: 'FieldEffectStruck', round, fieldEffectId: active.fieldEffectId, statusId: strike.statusId, combatantIds: struck.map((c) => c.combatantId) },
+  ];
+  let working = state;
+  for (const combatant of struck) {
+    const maxHp = maxHpOf(combatant.combatantId);
+    const loss = heroes[combatant.heroId]?.boss ? Math.ceil(maxHp * strike.bossShare) : combatant.currentHp;
+    const hit = applyHpDelta(working, round, combatant.combatantId, -loss, maxHp);
+    working = hit.state;
+    events.push(...hit.events);
   }
   return { state: working, events };
 }

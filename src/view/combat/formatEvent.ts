@@ -231,9 +231,7 @@ export function formatEvents(
         break;
       case 'StatRefused':
         lines.push(
-          e.fieldEffectId
-            ? { key, text: `${fieldEffects[e.fieldEffectId]?.name ?? e.fieldEffectId} holds ${name(e.combatantId)}'s ${e.stat}`, className: 'log-damage' }
-            : e.statusId
+          e.statusId
             ? { key, text: `Sunder keeps ${name(e.combatantId)}'s ${e.stat} from rising`, className: 'log-damage' }
             : { key, text: `${passives[e.passiveId ?? '']?.name ?? e.passiveId} keeps ${name(e.combatantId)}'s ${e.stat} from dropping`, className: 'log-heal' }
         );
@@ -241,7 +239,7 @@ export function formatEvents(
       case 'StatusRefused':
         lines.push({
           key,
-          text: `${e.fieldEffectId ? fieldEffects[e.fieldEffectId]?.name ?? e.fieldEffectId : passives[e.passiveId ?? '']?.name ?? e.passiveId} keeps ${statuses[e.statusId]?.name ?? e.statusId} off ${name(e.combatantId)}`,
+          text: `${e.byStatusId ? statuses[e.byStatusId]?.name ?? e.byStatusId : passives[e.passiveId ?? '']?.name ?? e.passiveId} keeps ${statuses[e.statusId]?.name ?? e.statusId} off ${name(e.combatantId)}`,
           className: 'log-heal',
         });
         break;
@@ -268,6 +266,16 @@ export function formatEvents(
         lines.push({ key, text: `${fx?.name ?? e.fieldEffectId} continues (${e.roundsRemaining} rounds left)`, className: 'log-field-effect' });
         break;
       }
+      case 'FieldEffectRefused':
+        lines.push({
+          key,
+          text: `${statuses[e.statusId]?.adjective ?? e.statusId}, ${name(e.combatantId)} can't set ${fieldEffects[e.fieldEffectId]?.name ?? e.fieldEffectId} over ${fieldEffects[e.activeFieldEffectId]?.name ?? e.activeFieldEffectId}`,
+          className: 'log-field-effect',
+        });
+        break;
+      case 'FieldEffectStruck':
+        lines.push({ key, text: e.combatantIds.length > 0 ? `Midnight strikes ${e.combatantIds.map(name).join(' and ')}` : 'Midnight strikes, and finds nobody', className: 'log-field-effect' });
+        break;
       case 'InkCountdown':
         lines.push({ key, text: `The Inkmaster grows impatient: reinforcements in ${e.rounds} rounds`, className: 'log-field-effect' });
         break;

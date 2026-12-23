@@ -5,6 +5,7 @@ import * as assert from 'assert';
 import { test } from './harness';
 import { createFightState } from './fixtures';
 import { heroes } from '../src/data/heroes';
+import { allCombatants } from '../src/data/content';
 import { moves } from '../src/data/moves';
 import { typeChart } from '../src/data/typechart';
 import { statuses } from '../src/data/statuses';
@@ -215,9 +216,11 @@ test('fieldEffects: a Burn cast under Scorched Land lands as an ordinary Burn an
   assert.strictEqual(tick && tick.type === 'StatusTicked' ? tick.amount : 0, Math.ceil(maxHp * 0.15), 'its second round still 15%, not 8');
 });
 
-// --- Stasis Bubble: reverse Speed order within a shared priority bracket ---
+// --- reversesSpeedOrder: slowest first within a shared priority bracket (no field in the catalog holds it) ---
 
-test('fieldEffects: Stasis Bubble reverses the Speed tiebreak within a shared priority bracket', () => {
+const withSlowFirst = { ...fieldEffects, slowFirst: { id: 'slowFirst', name: 'Slow First', description: 'x', reversesSpeedOrder: true } };
+
+test('fieldEffects: reversesSpeedOrder reverses the Speed tiebreak within a shared priority bracket', () => {
   const state = twoVTwoFixture(420);
   const actions: Action[] = [
     { kind: 'move', combatantId: 'a1', moveId: 'singe', declaredTarget: 'b1' }, // cinderKnight, speed 50
@@ -227,20 +230,20 @@ test('fieldEffects: Stasis Bubble reverses the Speed tiebreak within a shared pr
   const normal = orderActions(state, heroes, actions, moves, state.rngState, fieldEffects);
   assert.deepStrictEqual(normal.ordered.map((a) => a.combatantId), ['b2', 'a1']); // faster (65) first, as always
 
-  const stasis = { ...state, activeFieldEffect: { fieldEffectId: 'stasisBubble', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } };
-  const reversed = orderActions(stasis, heroes, actions, moves, stasis.rngState, fieldEffects);
+  const stasis = { ...state, activeFieldEffect: { fieldEffectId: 'slowFirst', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } };
+  const reversed = orderActions(stasis, heroes, actions, moves, stasis.rngState, withSlowFirst);
   assert.deepStrictEqual(reversed.ordered.map((a) => a.combatantId), ['a1', 'b2']); // slower (50) first
 });
 
-test('fieldEffects: Stasis Bubble does not touch priority BRACKETS — a priority move still resolves in its own bracket', () => {
+test('fieldEffects: reversesSpeedOrder does not touch priority BRACKETS — a priority move still resolves in its own bracket', () => {
   const state = twoVTwoFixture(421);
   const actions: Action[] = [
     { kind: 'move', combatantId: 'a2', moveId: 'splash', declaredTarget: 'b1' }, // tidecaller, priority 0, speed 55
     { kind: 'move', combatantId: 'b1', moveId: 'openingStrike', declaredTarget: 'a2' }, // ironWarden, priority 1, speed 30 (slower, but higher priority)
   ];
 
-  const stasis = { ...state, activeFieldEffect: { fieldEffectId: 'stasisBubble', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } };
-  const { ordered } = orderActions(stasis, heroes, actions, moves, stasis.rngState, fieldEffects);
+  const stasis = { ...state, activeFieldEffect: { fieldEffectId: 'slowFirst', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } };
+  const { ordered } = orderActions(stasis, heroes, actions, moves, stasis.rngState, withSlowFirst);
   assert.deepStrictEqual(ordered.map((a) => a.combatantId), ['b1', 'a2']);
 });
 
@@ -274,52 +277,36 @@ test('fieldEffects: Sanctuary — a heal actually lands before a same-bracket da
   assert.deepStrictEqual(turnOrder, ['a1', 'b2']);
 });
 
-// --- Verdant Earth: Renew heals twice as much, and what passes max HP becomes Shield (docs/blessings-and-statuses.md §5) ---
+// --- Verdant Earth: Renew grows whoever holds it ---
 
 const verdant = (state: CombatState): CombatState => ({ ...state, activeFieldEffect: { fieldEffectId: 'verdantEarth', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } });
 
-test('fieldEffects: under Verdant Earth a Renew tick heals twice its tenth', () => {
+test('fieldEffects: under Verdant Earth a round end with Renew gives ATK and INT a step, at full HP too, and heals no more than its tenth', () => {
   const base = twoVTwoFixture(430);
   const maxHp = getMaxHp(heroes.cinderKnight, base.combatants.a1);
-  const hurt = { ...base, combatants: { ...base.combatants, a1: { ...base.combatants.a1, currentHp: 10 } } };
-  const renewed = applyStatus(hurt, 1, 'a1', statuses.Renew, {}).state;
-  const plain = resolveRound(renewed, [], config).state.combatants.a1.currentHp;
-  const doubled = resolveRound(verdant(renewed), [], config).state.combatants.a1.currentHp;
-  assert.strictEqual(plain, 10 + Math.ceil(maxHp * 0.1));
-  assert.strictEqual(doubled, 10 + 2 * Math.ceil(maxHp * 0.1));
+  const renewed = applyStatus(base, 1, 'a1', statuses.Renew, {}).state;
+  const plain = resolveRound(renewed, [], config).state.combatants;
+  assert.deepStrictEqual(plain.a1.statStages ?? {}, base.combatants.a1.statStages ?? {}, 'no field, no growth');
+  const once = resolveRound(verdant(renewed), [], config).state;
+  assert.strictEqual(once.combatants.a1.statStages?.attack, 1);
+  assert.strictEqual(once.combatants.a1.statStages?.intelligence, 1);
+  assert.strictEqual(once.combatants.a2.statStages?.attack ?? 0, 0, 'only who holds Renew');
+  assert.strictEqual(resolveRound(once, [], config).state.combatants.a1.statStages?.attack, 2);
+  const hurt = { ...renewed, combatants: { ...renewed.combatants, a1: { ...renewed.combatants.a1, currentHp: 10 } } };
+  assert.strictEqual(resolveRound(verdant(hurt), [], config).state.combatants.a1.currentHp, 10 + Math.ceil(maxHp * 0.1));
 });
 
-test('fieldEffects: under Verdant Earth a Renew heal past max HP lands as Shield, and without it the excess is lost', () => {
-  const base = twoVTwoFixture(431);
-  const maxHp = getMaxHp(heroes.cinderKnight, base.combatants.a1);
-  const nearlyWhole = { ...base, combatants: { ...base.combatants, a1: { ...base.combatants.a1, currentHp: maxHp - 5 } } };
-  const renewed = applyStatus(nearlyWhole, 1, 'a1', statuses.Renew, {}).state;
-
-  const plain = resolveRound(renewed, [], config).state.combatants.a1;
-  assert.strictEqual(plain.currentHp, maxHp);
-  assert.strictEqual(plain.statuses.Shield, undefined, 'no field, no Shield');
-
-  const grown = resolveRound(verdant(renewed), [], config);
-  const a1 = grown.state.combatants.a1;
-  assert.strictEqual(a1.currentHp, maxHp);
-  assert.strictEqual(a1.statuses.Shield?.magnitude, 2 * Math.ceil(maxHp * 0.1) - 5, 'everything past max HP');
-  assert.ok(grown.events.some((e) => e.type === 'StatusApplied' && e.combatantId === 'a1' && e.statusId === 'Shield'));
-});
-
-test('fieldEffects: under Verdant Earth a Renew still heals nothing as it lands — the doubling is on its round-end ticks', () => {
-  const base = verdant(twoVTwoFixture(432));
-  const maxHp = getMaxHp(heroes.cinderKnight, base.combatants.a1);
-  const hurt = { ...base, combatants: { ...base.combatants, a1: { ...base.combatants.a1, currentHp: 10 } } };
-  const landed = applyStatus(hurt, 1, 'a1', statuses.Renew, { holderMaxHp: maxHp, fieldEffect: fieldEffects.verdantEarth, statusDefs: statuses });
-  assert.strictEqual(landed.state.combatants.a1.currentHp, 10);
-  const r = resolveRound(landed.state, [], config);
-  assert.strictEqual(r.state.combatants.a1.currentHp, 10 + 2 * Math.ceil(maxHp * 0.1));
-});
-
-test('fieldEffects: Verdant Earth grants no stats any more — Attack and Intelligence read the same with Renew held', () => {
-  const renewed = applyStatus(twoVTwoFixture(433), 1, 'a1', statuses.Renew, {}).state;
-  const ctx = { active: { fieldEffectId: 'verdantEarth', roundsRemaining: 5 }, defs: fieldEffects };
-  assert.strictEqual(getEffectiveStat(heroes.cinderKnight, renewed.combatants.a1, 'attack', ctx), getEffectiveStat(heroes.cinderKnight, renewed.combatants.a1, 'attack'));
+test('fieldEffects: Verdant Earth grows nobody on the bench, and Sunder refuses the growth', () => {
+  const built = createFightState(
+    431,
+    [{ combatantId: 'a1', heroId: 'cinderKnight', side: 'A' }, { combatantId: 'a2', heroId: 'tidecaller', side: 'A' }, { combatantId: 'a3', heroId: 'wildOracle', side: 'A' }],
+    [{ combatantId: 'b1', heroId: 'ironWarden', side: 'B' }]
+  );
+  const renewed = applyStatus(applyStatus(built, 1, 'a1', statuses.Renew, {}).state, 1, 'a3', statuses.Renew, {}).state;
+  const { state, events } = resolveRound(verdant(applyStatus(renewed, 1, 'a1', statuses.Sunder, {}).state), [], config);
+  assert.strictEqual(state.combatants.a3.statStages?.attack ?? 0, 0, 'benched');
+  assert.strictEqual(state.combatants.a1.statStages?.attack ?? 0, 0, 'Sundered');
+  assert.ok(events.some((e) => e.type === 'StatRefused' && e.combatantId === 'a1' && e.statusId === 'Sunder'));
 });
 
 // --- Sanctuary's second job (2026-09-15, per user direction): a heal-pipeline term, beside the priority ---
@@ -464,21 +451,21 @@ test('resolveRound: RoundOrdered names the settled order — brackets rolled, a 
   assert.deepStrictEqual(turns, ['b1', 'b2', 'a1', 'a2']);
 });
 
-test('previewOrder + bracketEffect: under Stasis Bubble the slower is the favoured one, and a cut reads against that', () => {
+test('previewOrder + bracketEffect: under reversesSpeedOrder the slower is the favoured one, and a cut reads against that', () => {
   const state = twoVTwoFixture(433);
-  const stasis: CombatState = { ...state, activeFieldEffect: { fieldEffectId: 'stasisBubble', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } };
+  const stasis: CombatState = { ...state, activeFieldEffect: { fieldEffectId: 'slowFirst', roundsRemaining: FIELD_EFFECT_DURATION_ROUNDS } };
   const ids = ['a1', 'a2', 'b1', 'b2'];
   // Speeds: ironWarden 30 < cinderKnight 55 < wildOracle 65 < tidecaller 66, so reversed is b1, a1, b2, a2.
-  const plain = previewOrder(stasis, heroes, ids, [], moves, fieldEffects);
+  const plain = previewOrder(stasis, heroes, ids, [], moves, withSlowFirst);
   assert.strictEqual(plain.reversedSpeed, true);
   assert.deepStrictEqual(plain.entries.map((e) => e.combatantId), ['b1', 'a1', 'b2', 'a2']);
 
   // tidecaller's +1 cuts ahead of everyone the field favoured over it — a cut, read on the reversed axis.
-  const { entries, reversedSpeed } = previewOrder(stasis, heroes, ids, [{ kind: 'move', combatantId: 'a2', moveId: 'openingStrike', declaredTarget: 'b1' }], moves, fieldEffects);
+  const { entries, reversedSpeed } = previewOrder(stasis, heroes, ids, [{ kind: 'move', combatantId: 'a2', moveId: 'openingStrike', declaredTarget: 'b1' }], moves, withSlowFirst);
   assert.deepStrictEqual(entries.map((e) => e.combatantId), ['a2', 'b1', 'a1', 'b2']);
   assert.strictEqual(bracketEffect(entries, 0, reversedSpeed), 'cut');
   // The same bracket on the hero the field already sent first moves nothing.
-  const first = previewOrder(stasis, heroes, ids, [{ kind: 'move', combatantId: 'b1', moveId: 'openingStrike', declaredTarget: 'a2' }], moves, fieldEffects);
+  const first = previewOrder(stasis, heroes, ids, [{ kind: 'move', combatantId: 'b1', moveId: 'openingStrike', declaredTarget: 'a2' }], moves, withSlowFirst);
   assert.strictEqual(bracketEffect(first.entries, 0, first.reversedSpeed), null);
   // Read on the wrong axis, b1's bracket would have looked like a cut past three faster heroes.
   assert.strictEqual(bracketEffect(first.entries, 0, false), 'cut');
@@ -487,7 +474,7 @@ test('previewOrder + bracketEffect: under Stasis Bubble the slower is the favour
   const normal = previewOrder(state, heroes, ids, [{ kind: 'move', combatantId: 'a2', moveId: 'openingStrike', declaredTarget: 'b1' }], moves, fieldEffects);
   assert.strictEqual(bracketEffect(normal.entries, 0, normal.reversedSpeed), null);
   // A Rest under the field is held behind the three the field would have sent after it.
-  const rested = previewOrder(stasis, heroes, ids, [{ kind: 'rest', combatantId: 'b1' }], moves, fieldEffects);
+  const rested = previewOrder(stasis, heroes, ids, [{ kind: 'rest', combatantId: 'b1' }], moves, withSlowFirst);
   assert.strictEqual(rested.entries[3].combatantId, 'b1');
   assert.strictEqual(bracketEffect(rested.entries, 3, rested.reversedSpeed), 'held');
 });
@@ -536,49 +523,113 @@ test('fieldEffects: under Blood Moon a Bleeding attacker feeds on nothing', () =
   assert.ok(!events.some((e) => e.type === 'Healed' && e.targetCombatantId === 'a1'));
 });
 
-test('fieldEffects: under Downpour Burn can’t take hold, and setting the rain puts out a Burn already lit', () => {
-  const built = twoVTwoFixture(473);
-  const lit = applyStatus(built, 1, 'b1', statuses.Burn, {}).state;
-  assert.ok(lit.combatants.b1.statuses.Burn);
-  const rained = setFieldEffect(lit, 1, 'downpour', fieldEffects);
-  assert.ok(!rained.state.combatants.b1.statuses.Burn, 'the lit Burn goes out');
-  assert.ok(rained.events.some((e) => e.type === 'StatusRemoved' && e.statusId === 'Burn' && e.reason === 'field'));
-  const tried = applyStatus(rained.state, 2, 'b1', statuses.Burn, {});
-  assert.ok(!tried.state.combatants.b1.statuses.Burn);
-  assert.ok(tried.events.some((e) => e.type === 'StatusRefused' && e.fieldEffectId === 'downpour'));
+test('fieldEffects: under Downpour a hit on a Frozen hero deals 30% more, and on a dry one nothing more', () => {
+  const amount = (frozen: boolean, rain: boolean) => {
+    const built = twoVTwoFixture(473);
+    const marked = frozen ? applyStatus(built, 1, 'b1', statuses.Freeze, {}).state : built;
+    const { events } = resolveRound(rain ? underField(marked, 'downpour') : marked, [{ kind: 'move', combatantId: 'a1', moveId: 'moltenLash', declaredTarget: 'b1' }] as Action[], config);
+    const hit = events.find((e) => e.type === 'DamageDealt' && e.targetCombatantId === 'b1');
+    assert.ok(hit && hit.type === 'DamageDealt');
+    return hit.amount;
+  };
+  assert.strictEqual(amount(false, true), amount(false, false));
+  assert.ok(Math.abs(amount(true, true) / amount(true, false) - 1.3) < 0.04);
+  const lit = applyStatus(underField(twoVTwoFixture(474), 'downpour'), 1, 'b1', statuses.Burn, {}).state;
+  assert.ok(lit.combatants.b1.statuses.Burn, 'Burn takes hold in the rain');
 });
 
-test('fieldEffects: under Downpour Freeze lasts through a switch, and only Freeze', () => {
-  const built = twoVTwoFixture(474);
-  const marked = applyStatus(applyStatus(built, 1, 'b1', statuses.Freeze, {}).state, 1, 'b1', statuses.Daze, {}).state;
-  const dry = clearOnSwitch(marked, 1, 'b1', statuses).state;
-  assert.ok(!dry.combatants.b1.statuses.Freeze, 'a switch thaws a Freeze in the dry');
-  const wet = clearOnSwitch(setFieldEffect(marked, 1, 'downpour', fieldEffects).state, 1, 'b1', statuses).state;
-  assert.ok(wet.combatants.b1.statuses.Freeze, 'the rain keeps it');
-  assert.strictEqual(!!wet.combatants.b1.statuses.Daze, !!dry.combatants.b1.statuses.Daze, 'other statuses switch as they always do');
+// --- Magical Surge on the Rune ---
+
+test('fieldEffects: under Magical Surge a Rune never fades and stays after it goes off, and fades again without it', () => {
+  const runed = applyStatus(twoVTwoFixture(475), 1, 'b1', statuses.Rune, {}).state;
+  const cast = [{ kind: 'move', combatantId: 'b1', moveId: 'openingStrike', declaredTarget: 'a1' }] as Action[];
+  const plain = resolveRound(runed, cast, config);
+  assert.ok(plain.events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Rune'));
+  assert.ok(!plain.state.combatants.b1.statuses.Rune);
+  let surged = underField(runed, 'surgingMagic');
+  for (let round = 0; round < 3; round++) {
+    const next = resolveRound(surged, cast, config);
+    assert.ok(next.events.some((e) => e.type === 'StatusDetonated' && e.statusId === 'Rune'), `round ${round}`);
+    assert.strictEqual(next.state.combatants.b1.statuses.Rune?.duration, 2);
+    surged = next.state;
+  }
+  assert.ok(!clearOnSwitch(surged, 1, 'b1', statuses).state.combatants.b1.statuses.Rune, 'a switch still rubs it away');
 });
 
-test('fieldEffects: under Cold Iron no stat rises or falls, and the refusal names the field', () => {
+// --- The Witching Hour ---
+
+const hour = (state: CombatState, roundsRemaining: number): CombatState => {
+  const set = underField(state, 'stasisBubble');
+  return { ...set, activeFieldEffect: { ...set.activeFieldEffect!, roundsRemaining } };
+};
+const haunt = (state: CombatState, id: string) => applyStatus(state, 1, id, statuses.Haunt, {}).state;
+
+test('fieldEffects: set and left alone, midnight strikes at the end of the fifth round, once, and the field is gone', () => {
+  let state = underField(twoVTwoFixture(480), 'stasisBubble');
+  const struck: number[] = [];
+  for (let round = 1; round <= 6; round++) {
+    const next = resolveRound(state, [], config);
+    if (next.events.some((e) => e.type === 'FieldEffectStruck')) struck.push(round);
+    state = next.state;
+  }
+  assert.deepStrictEqual(struck, [5]);
+  assert.strictEqual(state.activeFieldEffect, null);
+});
+
+test('fieldEffects: midnight knocks out every Haunted hero on both sides through a Shield, and a Haunt laid the round before still counts', () => {
+  const shielded = applyStatus(twoVTwoFixture(481), 1, 'b1', statuses.Shield, { magnitude: 50, holderMaxHp: 999 }).state;
+  const eve = resolveRound(haunt(haunt(hour(shielded, 2), 'b1'), 'a2'), [], config);
+  assert.ok(!eve.events.some((e) => e.type === 'FieldEffectStruck'));
+  const { state, events } = resolveRound(eve.state, [], config);
+  assert.deepStrictEqual(Object.values(state.combatants).filter((c) => c.fainted).map((c) => c.combatantId).sort(), ['a2', 'b1']);
+  const strike = events.find((e) => e.type === 'FieldEffectStruck');
+  assert.deepStrictEqual(strike?.type === 'FieldEffectStruck' ? [...strike.combatantIds].sort() : [], ['a2', 'b1']);
+  assert.ok(events.findIndex((e) => e.type === 'FieldEffectStruck') < events.findIndex((e) => e.type === 'FieldEffectExpired'));
+});
+
+test('fieldEffects: midnight takes half a boss, and nobody who switched out', () => {
   const built = createFightState(
-    475,
-    [{ combatantId: 'a1', heroId: 'cairn', side: 'A' }],
-    [{ combatantId: 'b1', heroId: 'ironWarden', side: 'B' }]
+    482,
+    [{ combatantId: 'a1', heroId: 'cinderKnight', side: 'A' }, { combatantId: 'a2', heroId: 'tidecaller', side: 'A' }, { combatantId: 'a3', heroId: 'wildOracle', side: 'A' }],
+    [{ combatantId: 'b1', heroId: 'sphinx', side: 'B' }],
   );
-  const deep = { ...built, combatants: { ...built.combatants, a1: { ...built.combatants.a1, currentMana: 999 } } };
-  const iron = setFieldEffect(deep, 1, 'coldIron', fieldEffects).state;
-  const { state: next, events } = resolveRound(iron, [{ kind: 'move', combatantId: 'a1', moveId: 'toughenUp', declaredTarget: 'a1' }] as Action[], config);
-  assert.deepStrictEqual(next.combatants.a1.statStages ?? {}, deep.combatants.a1.statStages ?? {});
-  assert.ok(events.some((e) => e.type === 'StatRefused' && e.fieldEffectId === 'coldIron'));
-  assert.ok(applyStageDelta(iron.combatants.a1, 'attack', -2, true).refused, 'a drop is held too');
-  const free = resolveRound(deep, [{ kind: 'move', combatantId: 'a1', moveId: 'toughenUp', declaredTarget: 'a1' }] as Action[], config).state;
-  assert.strictEqual(free.combatants.a1.statStages?.attack, 1, 'without the field it rises');
+  const all = { ...config, heroes: allCombatants };
+  const state = haunt(haunt(hour(built, 1), 'b1'), 'a1');
+  const maxHp = getMaxHp(allCombatants.sphinx, state.combatants.b1);
+  const { state: after } = resolveRound(state, [{ kind: 'switch', combatantId: 'a1', benchedCombatantId: 'a3' }] as Action[], all);
+  assert.strictEqual(after.combatants.b1.currentHp, state.combatants.b1.currentHp - Math.ceil(maxHp / 2));
+  assert.ok(!after.combatants.a1.fainted && !after.combatants.a3.fainted);
+});
+
+test('fieldEffects: a Haunted hero can set no field over the Witching Hour, a clean one can, and no other field locks anyone', () => {
+  const sets = (from: CombatState) => {
+    const rich = { ...from, combatants: { ...from.combatants, a1: { ...from.combatants.a1, currentMana: 999 } } };
+    return resolveRound(rich, [{ kind: 'move', combatantId: 'a1', moveId: 'gash', declaredTarget: 'b1' }] as Action[], config);
+  };
+  const held = sets(haunt(hour(twoVTwoFixture(483), 4), 'a1'));
+  assert.strictEqual(held.state.activeFieldEffect?.fieldEffectId, 'stasisBubble');
+  assert.ok(held.events.some((e) => e.type === 'FieldEffectRefused' && e.combatantId === 'a1' && e.fieldEffectId === 'bloodMoon'));
+  assert.ok(held.events.some((e) => e.type === 'DamageDealt'), 'the hit still lands');
+  assert.strictEqual(sets(hour(twoVTwoFixture(483), 4)).state.activeFieldEffect?.fieldEffectId, 'bloodMoon');
+  assert.strictEqual(sets(haunt(underField(twoVTwoFixture(483), 'downpour'), 'a1')).state.activeFieldEffect?.fieldEffectId, 'bloodMoon');
+});
+
+test('fieldEffects: Hindsight moves the hour on a round, once a fight, never past its last, and no other field', () => {
+  const after = (from: CombatState) => {
+    const rich = { ...from, combatants: { ...from.combatants, a1: { ...from.combatants.a1, currentMana: 999 } } };
+    return resolveRound(rich, [{ kind: 'move', combatantId: 'a1', moveId: 'hindsight', declaredTarget: 'b1' }] as Action[], config);
+  };
+  assert.strictEqual(after(hour(twoVTwoFixture(484), 5)).state.activeFieldEffect?.roundsRemaining, 3);
+  assert.strictEqual(after(underField(twoVTwoFixture(484), 'downpour')).state.activeFieldEffect?.roundsRemaining, 4);
+  const last = after(hour(twoVTwoFixture(484), 1));
+  assert.ok(!last.events.some((e) => e.type === 'FieldEffectTicked') && last.events.some((e) => e.type === 'FieldEffectStruck'));
+  assert.strictEqual(moves.hindsight.chargesPerFight, 1);
 });
 
 test('fieldEffects: every new field has its three routes — a Herald, an Early rider and a Mid reader, pooled together', () => {
   for (const [fieldEffectId, rider, reader] of [
     ['bloodMoon', 'gash', 'bloodFrenzy'],
     ['downpour', 'rainfall', 'drench'],
-    ['coldIron', 'quench', 'coldSteel'],
   ] as const) {
     assert.strictEqual(moves[rider].fieldEffectApplication, fieldEffectId);
     assert.strictEqual(moves[rider].tier, 'early');
@@ -590,7 +641,6 @@ test('fieldEffects: every new field has its three routes — a Herald, an Early 
 test('fieldEffects: each new rider sets its field when cast, end to end', () => {
   for (const [moveId, fieldEffectId, target] of [
     ['rainfall', 'downpour', 'a2'],
-    ['quench', 'coldIron', undefined],
     ['gash', 'bloodMoon', 'b1'],
   ] as const) {
     const built = twoVTwoFixture(480);

@@ -58,7 +58,7 @@ export type StatusStacking =
   | 'additiveRefreshDuration';
 
 /** Why a status left a combatant — carried on StatusRemovedEvent. */
-export type StatusRemovalReason = 'decay' | 'expired' | 'switch' | 'rest' | 'cleanse' | 'consumed' | 'broken' | 'passed' | 'field';
+export type StatusRemovalReason = 'decay' | 'expired' | 'switch' | 'rest' | 'cleanse' | 'consumed' | 'broken' | 'passed';
 
 /** One record per status (docs/conditions.md); statusEngine.ts reads these flags generically. */
 export interface StatusDefinition {
@@ -110,8 +110,10 @@ export interface StatusDefinition {
   actsLast?: true;
   /** Poison: a dot that deals stepPercent% of max HP its first round end and stepPercent more each one after, held at capPercent. */
   rising?: { stepPercent: number; capPercent: number };
-  /** Sunder: landing clears the holder's raised stages, and none can be raised while held (Combatant.raisesBlockedBy). */
+  /** Sunder: landing clears the holder's raised stages, and it can gain neither a raise nor a Shield while held (Combatant.raisesBlockedBy). */
   blocksRaises?: true;
+  /** Landing takes this status off the holder as if a hit had emptied it (Sunder on Shield). */
+  breaksStatus?: StatusId;
   /** Haunt: a singleEnemy damage move of one of these types aimed at the holder also strikes the holder's active partner (statusEngine.ts expandSpreadTargets). */
   spreadTriggerTypes?: readonly TypeId[];
   /** Haunt: when the holder is knocked out the status passes to its active partner, or, with none free, to the next hero to enter on that side (statusEngine.ts passFaintedStatuses). */
@@ -214,7 +216,7 @@ export interface PassiveTriggerCondition {
   finishingBlow?: true;
   /** The event's target-role combatant holds this status when the reaction is read (after the hit has landed). */
   eventTargetHasStatus?: StatusId;
-  /** Every living active ally of the owner moves before every living active enemy on effective Speed, strictly — the slower side under Stasis Bubble (Kite's Outpace). */
+  /** Every living active ally of the owner moves before every living active enemy on effective Speed, strictly — the slower side while the order is reversed (Kite's Outpace). */
   sideOutspeeds?: true;
   /** The event's move carries this tag (DamageDealt, MoveUsed — any event with a moveId). Quiver's Retrieve. */
   moveTag?: MoveTag;
@@ -491,15 +493,17 @@ export interface FieldEffectDefinition {
   lifestealAgainst?: { statusId: StatusId; percent: number };
   /** Moves of these types never land below ×1 on the chart (no holder since Downpour's rework). damagePipeline.ts fieldTypeMultFloor. */
   unresistedTypes?: readonly TypeId[];
-  /** These statuses can't land while it holds, and setting it puts them out (Downpour on Burn). */
-  blocksStatuses?: readonly StatusId[];
-  /** These statuses survive a switch while it holds (Downpour on Freeze). */
-  holdsThroughSwitch?: readonly StatusId[];
-  /** No stage can rise or fall while it holds (Cold Iron). */
-  freezesStages?: true;
-  /** A HoT's healing multiplied while active, and what passes max HP laid on as Shield (Verdant Earth on Renew). statusEngine.ts healFromStatus. */
-  amplifiesStatusHealing?: { statusIds: readonly StatusId[]; multiplier: number; overflowToShield?: boolean };
-  /** Within a priority bracket, resolve slowest-first (Stasis Bubble). Bracket separation untouched. priority.ts orderActions. */
+  /** Hits on a holder of `statusId` deal `percent` more (Downpour on Freeze). Damage pipeline; fieldEffectEngine.ts fieldDamageModifiers. */
+  damageTakenWhile?: { statusId: StatusId; percent: number };
+  /** These fixed-run statuses lose no rounds while it holds, and stay when they go off (Magical Surge on Rune). */
+  holdsStatuses?: readonly StatusId[];
+  /** A HoT's round-end heal also steps these stats up, on the holder while it is on the field (Verdant Earth on Renew). statusEngine.ts healFromStatus. */
+  raisesOnStatusHeal?: { statusId: StatusId; stats: readonly StatKey[]; stages: number };
+  /** When its clock runs out, every holder of `statusId` is knocked out; a `boss` loses `bossShare` of its max HP instead (Witching Hour on Haunt). fieldEffectEngine.ts strikeFieldEnd. */
+  strikesAtEnd?: { statusId: StatusId; bossShare: number };
+  /** A holder of this status can't set another field while it holds (Witching Hour on Haunt). */
+  locksSettersWith?: StatusId;
+  /** Within a priority bracket, resolve slowest-first (no holder since the Witching Hour). Bracket separation untouched. priority.ts orderActions. */
   reversesSpeedOrder?: boolean;
   /** Added to heal-kind moves' priority bracket (Sanctuary +1). priority.ts orderActions. */
   healPriorityBonus?: number;
@@ -674,6 +678,8 @@ export interface MoveDefinition {
   detonatesStatus?: StatusId;
   /** Any kind. Sets the battlefield's Field Effect — global, no target. */
   fieldEffectApplication?: FieldEffectId;
+  /** Any kind. Moves this field's clock on one round while it is up, never past its last (Hindsight on the Witching Hour). */
+  advancesField?: FieldEffectId;
   /** Authored cost; never mutated. The live price is state.ts resolveManaCost / effectiveManaCost. */
   manaCost: number;
   /** A REPLACEMENT price while the condition holds; composes with manaDiscountOnUse by taking the lower. Author exactly ONE side (test/ironMoves.test.ts); neither = a silent dud. Enemy sides read ACTIVE unfainted enemies; an empty enemy side satisfies neither. */
@@ -804,6 +810,8 @@ export interface HeroDefinition {
   passiveIds?: readonly PassiveId[];
   /** A Doodle's job (docs/doodles.md §1): the enemy AI plays its profile (data/doodleRoles.ts). The engine never reads it. */
   role?: DoodleRole;
+  /** A Guardian or a piece of the Inkmaster: what knocks an ordinary hero out whole takes only a share of it (FieldEffectDefinition.strikesAtEnd). */
+  boss?: true;
 }
 
 export type DoodleRole = 'kindler' | 'bodyguard' | 'mender' | 'popper' | 'swelling' | 'hexer' | 'scribble';

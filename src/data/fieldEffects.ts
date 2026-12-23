@@ -1,6 +1,6 @@
 // Field Effects (docs/field-effects.md): one global battlefield state at a time, flat 5 rounds.
 // The engine reads the flags generically; `flavorType` is presentational only.
-// Ids predate the display names (surgingMagic = Magical Surge, stasisBubble = Stasis Field).
+// Ids predate the display names (surgingMagic = Magical Surge, stasisBubble = Witching Hour).
 
 import type { FieldEffectDefinition } from '../engine/content';
 
@@ -11,9 +11,10 @@ export const fieldEffects: Record<string, FieldEffectDefinition> = {
   surgingMagic: {
     id: 'surgingMagic',
     name: 'Magical Surge',
-    description: "Doubles every hero's MP Regen.",
+    description: "Doubles every hero's MP Regen. Runes don't fade, and stay after they go off.",
     flavorType: 'Arcane',
     mpRegenMultiplier: 2,
+    holdsStatuses: ['Rune'],
   },
   scorchedLand: {
     id: 'scorchedLand',
@@ -24,10 +25,11 @@ export const fieldEffects: Record<string, FieldEffectDefinition> = {
   },
   stasisBubble: {
     id: 'stasisBubble',
-    name: 'Stasis Field',
-    description: 'Slower heroes move first. A move with priority still goes ahead.',
+    name: 'Witching Hour',
+    description: "When it runs out, midnight strikes and every Haunted hero is knocked out. Until then, Haunted heroes can't set another field.",
     flavorType: 'Spirit',
-    reversesSpeedOrder: true,
+    strikesAtEnd: { statusId: 'Haunt', bossShare: 0.5 },
+    locksSettersWith: 'Haunt',
   },
   sanctuary: {
     id: 'sanctuary',
@@ -40,9 +42,9 @@ export const fieldEffects: Record<string, FieldEffectDefinition> = {
   verdantEarth: {
     id: 'verdantEarth',
     name: 'Verdant Earth',
-    description: 'Renew heals twice as much, and healing past max HP becomes Shield.',
+    description: 'At the end of each round, a hero on the field with Renew gains ATK ▲ and INT ▲.',
     flavorType: 'Nature',
-    amplifiesStatusHealing: { statusIds: ['Renew'], multiplier: 2, overflowToShield: true },
+    raisesOnStatusHeal: { statusId: 'Renew', stats: ['attack', 'intelligence'], stages: 1 },
   },
   // docs/status-ladders-and-fields.md §3–5: a field that bends a status, a chart, or a stat read.
   bloodMoon: {
@@ -56,17 +58,9 @@ export const fieldEffects: Record<string, FieldEffectDefinition> = {
   downpour: {
     id: 'downpour',
     name: 'Downpour',
-    description: 'Burn can’t take hold, and Freeze lasts through a switch.',
+    description: 'Hits on Frozen heroes deal 30% more damage.',
     flavorType: 'Water',
-    blocksStatuses: ['Burn'],
-    holdsThroughSwitch: ['Freeze'],
-  },
-  coldIron: {
-    id: 'coldIron',
-    name: 'Cold Iron',
-    description: 'No hero’s stats can be raised or lowered.',
-    flavorType: 'Steel',
-    freezesStages: true,
+    damageTakenWhile: { statusId: 'Freeze', percent: 0.3 },
   },
   // The Titan's (docs/titan-eyes.md §10): set by the Eyes, never by a hero — no Herald, no rider,
   // no reader, so it is the one field with a single route. The fraction is the phase's clock and the

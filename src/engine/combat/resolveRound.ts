@@ -5,7 +5,7 @@
 import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatDelta, StatKey, StatusDefinition, StatusId } from '../content';
 import { statusApplicationsOf } from '../content';
 import type { CombatState, HeroLookup } from '../state';
-import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemFull, stagesFrozen, stageRefusalSource } from '../state';
+import { activePartnerTypes, chargeRidersOn, chargesLeft, faceLockFor, hitCountFor, isMoveUsable, getMaxHp, getMaxMana, getEffectiveStat, resolveManaCost, resolveCastBasePower, resolveTargetMode, effectiveTypes, hasStatus, moveForHero, applyStatModifierDelta, applyStageDelta, itemFull, stageRefusalSource } from '../state';
 import type { CombatEvent } from '../events';
 import type { Action, ItemPayoff } from './actions';
 import { settleItems } from './itemTriggers';
@@ -13,7 +13,7 @@ import { orderActions } from './priority';
 import { resolveTargets, resolveTargetsRolled, rollRiderTarget, slotOfActiveCombatant, TargetNoLongerValidError } from './targeting';
 import { applyVoluntarySwitch, applyBenchHpRegen, SwitchBlockedError } from './switching';
 import { applyManaRegen } from './manaRegen';
-import { setFieldEffect, tickFieldEffect, tickFieldEffectDrain } from './fieldEffectEngine';
+import { advanceField, fieldDamageModifiers, setFieldEffect, strikeFieldEnd, tickFieldEffect, tickFieldEffectDrain } from './fieldEffectEngine';
 import {
   resolveStatRatio,
   rollDamage,
@@ -403,7 +403,7 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
             // offStatOverride changes WHICH stat is read — pipeline 1, not a multiplier.
             const ratio = resolveStatRatio(move.category, attackerHero, attackerNow, defenderHero, target, fieldEffectCtx, move.offStatOverride);
 
-            const modifiers: DamageModifier[] = collectPassiveDamageModifiers(attackerNow, move, passives, target, maxHp, () => acted.has(targetId));
+            const modifiers: DamageModifier[] = [...collectPassiveDamageModifiers(attackerNow, move, passives, target, maxHp, () => acted.has(targetId)), ...fieldDamageModifiers(working, target, fieldEffects)];
             const elementalForceBonus = resolveElementalForceBonus(attackerNow, move, statuses);
             // maxHp read here, BEFORE applyHpDelta, so an execute never doubles against HP this hit removes.
             const basePowerMultiplier = resolveConditionalPowerMultiplier(
@@ -769,9 +769,9 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
       // A stage is a stage, whoever casts it; held at ±5, and a change the limit swallowed whole still emits, so the player sees why nothing moved.
       for (const delta of staged) {
         const current = working.combatants[targetId];
-        const { newValue, landed, capped, refused } = applyStageDelta(current, delta.stat, delta.stages, stagesFrozen(working));
+        const { newValue, landed, capped, refused } = applyStageDelta(current, delta.stat, delta.stages);
         if (refused) {
-          events.push({ type: 'StatRefused', round, combatantId: targetId, stat: delta.stat, ...stageRefusalSource(working, current, delta.stages) });
+          events.push({ type: 'StatRefused', round, combatantId: targetId, stat: delta.stat, ...stageRefusalSource(current, delta.stages) });
           continue;
         }
         working = {
@@ -827,12 +827,17 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
     }
 
     if (move.fieldEffectApplication && fieldEffects[move.fieldEffectApplication]) {
-      const result = setFieldEffect(working, round, move.fieldEffectApplication, fieldEffects);
+      const result = setFieldEffect(working, round, move.fieldEffectApplication, fieldEffects, action.combatantId);
       working = result.state;
       events.push(...result.events);
       const fieldReactions = resolvePassiveReactions(working, round, result.events, heroes, statuses, passives, fieldEffects, moves);
       working = fieldReactions.state;
       events.push(...fieldReactions.events);
+    }
+    if (move.advancesField) {
+      const hastened = advanceField(working, round, move.advancesField);
+      working = hastened.state;
+      events.push(...hastened.events);
     }
 
     // Status riders: each resolves its own targets, rolls its own chance and feeds its own
@@ -882,8 +887,6 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
             duration: app.duration,
             sourceCombatantId: action.combatantId,
             holderMaxHp: maxHpOf(applyTargetId),
-            fieldEffect: working.activeFieldEffect ? fieldEffects[working.activeFieldEffect.fieldEffectId] : undefined,
-            statusDefs: statuses,
           });
           working = result.state;
           events.push(...result.events);
@@ -1050,6 +1053,16 @@ export function resolveRound(state: CombatState, actions: readonly Action[], con
   const regenReactions = resolvePassiveReactions(working, round, manaRegen.events, heroes, statuses, passives, fieldEffects, moves);
   working = regenReactions.state;
   events.push(...regenReactions.events);
+
+  const strike = strikeFieldEnd(working, round, fieldEffects, heroes, maxHpOf);
+  if (strike.events.length > 0) {
+    working = strike.state;
+    events.push(...strike.events);
+    const strikeReactions = resolvePassiveReactions(working, round, strike.events, heroes, statuses, passives, fieldEffects, moves);
+    working = strikeReactions.state;
+    events.push(...strikeReactions.events);
+    sweepPassing();
+  }
 
   const statusTicks = tickEndOfRound(working, round, statuses, fieldEffects, maxHpOf);
   working = statusTicks.state;

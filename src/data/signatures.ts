@@ -1200,7 +1200,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'bothAllies',
   },
-  // Tarry: the lantern opens, and the hour it keeps is slower than anyone else's.
+  // Tarry: the lantern opens, and the hour starts to run.
   lanternHour: {
     id: 'lanternHour',
     name: 'Lantern Hour',
@@ -1226,19 +1226,18 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     target: 'singleEnemy',
     fieldEffectApplication: 'sanctuary',
   },
-  // Dozer: a weight set down, and everything stays as it is.
+  // Dozer: a weight set down on somebody.
   coldPress: {
     id: 'coldPress',
     name: 'Cold Press',
     type: 'Steel',
     category: 'physical',
     kind: 'damage',
-    basePower: 50,
+    basePower: 75,
     offStatOverride: 'defense',
-    manaCost: 40,
+    manaCost: 45,
     priority: 0,
     target: 'singleEnemy',
-    fieldEffectApplication: 'coldIron',
   },
   // Potluck: the pot goes over, and there is Mana all over the floor.
   boilOver: {

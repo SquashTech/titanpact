@@ -23,11 +23,11 @@ export const arcanePathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'manaGrant', target: 'self', amount: { kind: 'flat', value: 75 } },
     },
   },
-  // Zenith's Oracle: it arrives into the field that lets the slowest act first (on entry, so Mana Font's Surging Magic is not overwritten by its own cast).
+  // Zenith's Oracle: the hour starts as it arrives (on entry, so Mana Font's Magical Surge is not overwritten by its own cast).
   foreordained: {
     id: 'foreordained',
     name: 'Foreordained',
-    description: 'Set Stasis Field.',
+    description: 'Set Witching Hour.',
     reactive: {
       hook: 'SwitchedIn',
       condition: { relativeTo: 'self' },

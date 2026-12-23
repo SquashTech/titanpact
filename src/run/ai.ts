@@ -261,13 +261,41 @@ function bestEffectiveness(state: CombatState, casterId: string, move: MoveDefin
 
 /** Whether a side holds a move — active or benched, standing — whose power doubles under this field. */
 function sideReadsField(state: CombatState, side: Side, fieldId: string, ctx: AiContext): boolean {
-  return Object.values(state.combatants).some(
-    (c) => c.side === side && !c.fainted && ctx.moveIdsFor(c.combatantId).some((id) => ctx.moves[id]?.conditionalPower?.requiresFieldEffect === fieldId)
-  );
+  const reads = (move: MoveDefinition | undefined) => move?.conditionalPower?.requiresFieldEffect === fieldId || move?.advancesField === fieldId;
+  return Object.values(state.combatants).some((c) => c.side === side && !c.fainted && ctx.moveIdsFor(c.combatantId).some((id) => reads(ctx.moves[id])));
+}
+
+/** Whether a fresh run of this status, this many round ends long, would still be held when the active field strikes (the Witching Hour on Haunt). */
+export function midnightCatches(state: CombatState, statusId: string, rounds: number): boolean {
+  const strike = activeFieldEffectDef(state)?.strikesAtEnd;
+  return strike?.statusId === statusId && state.activeFieldEffect!.roundsRemaining <= rounds;
+}
+
+/** Whether this combatant will be struck if nothing changes: it holds the status long enough to meet the field's end. */
+export function heldToMidnight(state: CombatState, combatantId: string): boolean {
+  const statusId = activeFieldEffectDef(state)?.strikesAtEnd?.statusId;
+  const held = statusId ? state.combatants[combatantId]?.statuses[statusId] : undefined;
+  return !!held && midnightCatches(state, statusId!, held.duration ?? 0);
+}
+
+/** A Haunt as midnight nears, or a push on the clock that brings it down on a Haunted foe before it can slip. */
+function midnightWeight(state: CombatState, move: MoveDefinition, ctx: AiContext, foes: readonly string[]): number {
+  const statusId = activeFieldEffectDef(state)?.strikesAtEnd?.statusId;
+  if (!statusId) return 1;
+  const lands = statusApplicationsOf(move).some((app) => app.statusId === statusId && app.target !== 'self');
+  if (lands && midnightCatches(state, statusId, ctx.statuses[statusId]?.fixedDuration ?? 0) && foes.some((id) => !heldToMidnight(state, id))) return WEIGHT_ROLE;
+  const active = state.activeFieldEffect;
+  if (active && move.advancesField === active.fieldEffectId) {
+    const left = active.roundsRemaining - 1;
+    if (left >= 1 && foes.some((id) => (state.combatants[id].statuses[statusId]?.duration ?? 0) >= left)) return WEIGHT_ROLE;
+  }
+  return 1;
 }
 
 /** The engine multiplier for a move at this moment: a payoff armed, or a setter for a teammate's payoff. 1 otherwise. */
 function engineWeight(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext): number {
+  const midnight = midnightWeight(state, move, ctx, aliveActiveIdsOn(state, otherSide(state.combatants[casterId].side)));
+  if (midnight > 1) return midnight;
   if (ctx.keepsField && move.fieldEffectApplication === ctx.keepsField && state.activeFieldEffect?.fieldEffectId !== ctx.keepsField) return WEIGHT_ROLE;
   if (!ctx.playsEngines) return 1;
   const caster = state.combatants[casterId];
@@ -354,7 +382,7 @@ function pickOne<T>(items: readonly T[], random: () => number): T {
 function preferFreshRiderTargets(state: CombatState, ctx: AiContext, move: MoveDefinition, casterId: string, candidates: readonly string[]): readonly string[] {
   const riders = statusApplicationsOf(move).filter((app) => app.target === 'moveTarget' && ctx.statuses[app.statusId]?.stacking === 'none');
   if (riders.length === 0) return candidates;
-  const fresh = candidates.filter((id) => riders.some((app) => !hasStatus(state.combatants[id], app.statusId)));
+  const fresh = candidates.filter((id) => riders.some((app) => !hasStatus(state.combatants[id], app.statusId) || (midnightCatches(state, app.statusId, ctx.statuses[app.statusId]?.fixedDuration ?? 0) && !heldToMidnight(state, id))));
   return fresh.length > 0 ? fresh : candidates;
 }
 

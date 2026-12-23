@@ -2774,7 +2774,7 @@ export const moves: Record<string, MoveDefinition> = {
   },
   stasis: {
     id: 'stasis',
-    name: 'Stasis',
+    name: 'Midnight',
     tier: 'mid',
     type: 'Spirit',
     category: 'magical',
@@ -2926,9 +2926,10 @@ export const moves: Record<string, MoveDefinition> = {
     category: 'magical',
     kind: 'damage',
     basePower: 55,
-    conditionalPower: { requiresFieldEffect: 'stasisBubble', multiplier: 2 },
+    advancesField: 'stasisBubble',
     manaCost: 40,
-    // Slow on purpose: under Stasis Field the slow move is the one that lands first within its bracket.
+    chargesPerFight: 1,
+    // Slow on purpose: it lands after a partner has set the Witching Hour.
     priority: -1,
     target: 'singleEnemy',
   },
@@ -4567,7 +4568,6 @@ export const moves: Record<string, MoveDefinition> = {
     category: 'physical',
     kind: 'buff',
     statusApplication: { statusId: 'Shield', magnitude: 30, target: 'self' },
-    fieldEffectApplication: 'coldIron',
     manaCost: 20,
     chargesPerFight: 5,
     priority: 0,
@@ -4581,7 +4581,7 @@ export const moves: Record<string, MoveDefinition> = {
     category: 'physical',
     kind: 'damage',
     basePower: 50,
-    conditionalPower: { requiresFieldEffect: 'coldIron', multiplier: 2 },
+    conditionalPower: { requiresTargetStatus: 'Sunder', multiplier: 2 },
     manaCost: 35,
     priority: 0,
     target: 'singleEnemy',

@@ -95,7 +95,7 @@ export interface Combatant {
   sideStatusImmunities?: Partial<Record<StatusId, PassiveId>>;
   /** Unshakeable (Crag): the passive by which this combatant's stats can't be lowered, by anyone. Stamped at fight build. */
   refusesStatDrops?: PassiveId;
-  /** A held blocksRaises status (Sunder): none of this combatant's stats can be raised while it holds. */
+  /** A held blocksRaises status (Sunder): this combatant can gain no raise and no Shield while it holds. */
   raisesBlockedBy?: StatusId;
   /** Unshakeable+: the passive by which this combatant refuses every non-positive status. Stamped at fight build. */
   refusesAfflictions?: PassiveId;
@@ -125,7 +125,7 @@ export interface ActiveFieldEffect {
   /** Counts down at end of round; clears at 0. */
   roundsRemaining: number;
   /** The rules the status and stage code reads without the field catalog, copied when it is set. */
-  rules?: Pick<FieldEffectDefinition, 'blocksStatuses' | 'holdsThroughSwitch' | 'freezesStages'>;
+  rules?: Pick<FieldEffectDefinition, 'holdsStatuses'>;
 }
 
 export interface CombatState {
@@ -644,9 +644,8 @@ export function stageMultiplier(stages: number): number {
 }
 
 /** A change in steps, held at ±STAGE_LIMIT: the stage to store, the steps that landed, and whether the limit took any. */
-export function applyStageDelta(combatant: Combatant, stat: StatKey, steps: number, frozen = false): { newValue: number; landed: number; capped: boolean; refused?: true } {
+export function applyStageDelta(combatant: Combatant, stat: StatKey, steps: number): { newValue: number; landed: number; capped: boolean; refused?: true } {
   const current = combatant.statStages?.[stat] ?? 0;
-  if (steps !== 0 && frozen) return { newValue: current, landed: 0, capped: false, refused: true };
   if (steps < 0 && combatant.refusesStatDrops) return { newValue: current, landed: 0, capped: false, refused: true };
   if (steps > 0 && combatant.raisesBlockedBy) return { newValue: current, landed: 0, capped: false, refused: true };
   const newValue = Math.min(STAGE_LIMIT, Math.max(-STAGE_LIMIT, current + steps));
@@ -663,14 +662,8 @@ export function statDeltaLandsOnCasterSide(move: MoveDefinition): boolean {
   return target === 'self' || target === 'singleAlly' || target === 'bothAllies' || target === 'randomAlly';
 }
 
-/** Whether the active field holds every stage where it is (Cold Iron). */
-export function stagesFrozen(state: Pick<CombatState, 'activeFieldEffect'>): boolean {
-  return !!state.activeFieldEffect?.rules?.freezesStages;
-}
-
-/** What refused a stage change, for its StatRefused event: the field, else Sunder or the passive. */
-export function stageRefusalSource(state: Pick<CombatState, 'activeFieldEffect'>, combatant: Combatant, steps: number): { fieldEffectId?: FieldEffectId; statusId?: StatusId; passiveId?: PassiveId } {
-  if (stagesFrozen(state)) return { fieldEffectId: state.activeFieldEffect!.fieldEffectId };
+/** What refused a stage change, for its StatRefused event: Sunder on a raise, a passive on a drop. */
+export function stageRefusalSource(combatant: Combatant, steps: number): { statusId?: StatusId; passiveId?: PassiveId } {
   return steps > 0 ? { statusId: combatant.raisesBlockedBy } : { passiveId: combatant.refusesStatDrops };
 }
 

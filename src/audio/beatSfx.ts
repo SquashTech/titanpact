@@ -9,6 +9,7 @@ import { sounds, type SfxId } from './sounds';
 /** Which event in a beat gets to speak, most salient first. */
 const PRIORITY: readonly CombatEvent['type'][] = [
   'ItemFired',
+  'FieldEffectStruck',
   'Fainted',
   'StatusDetonated',
   'DamageDealt',
@@ -134,6 +135,10 @@ export function playBeatSfx(beat: Beat): void {
       break;
     case 'Healed':
       playSfx('heal');
+      break;
+    case 'FieldEffectStruck':
+      playSfx('field', { pitch: 0.6 });
+      if (lead.combatantIds.length > 0) playSfx('detonate', { pitch: 0.7, delay: 0.12 });
       break;
     case 'FieldEffectSet':
       playSfx('field');

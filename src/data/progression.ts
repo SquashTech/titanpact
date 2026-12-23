@@ -1075,7 +1075,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'shortCircuit', 'malfunction', 'livingWall', 'electricBurst', 'stunningBolt', 'arcPulse',
       'meltdown', 'conjuredSword', 'thunderbolt', 'singularity',
     ],
-    // Abacus: Mech's magical column with Mind's reading of the far side; Distort sets the Stasis Field Hindsight reads. Perfect Creation is Difference Engine's grant.
+    // Abacus: Mech's magical column with Mind's reading of the far side; Distort sets the Witching Hour Hindsight hurries. Perfect Creation is Difference Engine's grant.
     abacus: [
       'batteryPack',
       'repairKit',

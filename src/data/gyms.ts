@@ -19,7 +19,7 @@ export interface GymBout {
   art: string;
   /** Leads first. */
   team: readonly GymHero[];
-  lines: { intro: string; again: string; won: string; field: string; last: string };
+  lines: { intro: string; again: string; won: string; field?: string; last: string };
 }
 
 export interface Gym {
@@ -27,7 +27,8 @@ export interface Gym {
   reader: string;
   element: TypeId;
   dungeonId: string;
-  fieldEffectId: FieldEffectId;
+  /** The field this Reader keeps up; Steel has none, so its gym is a straight fight. */
+  fieldEffectId?: FieldEffectId;
   /** Joins for good when the second bout is won. */
   signatureHeroId: string;
   /** The first fight, then the rematch. */
@@ -90,7 +91,6 @@ export const gyms: readonly Gym[] = [
     reader: 'Greta',
     element: 'Steel',
     dungeonId: 'moltenFoundry',
-    fieldEffectId: 'coldIron',
     signatureHeroId: 'dozer',
     bouts: [
       {
@@ -102,10 +102,9 @@ export const gyms: readonly Gym[] = [
           { heroId: 'dozer', moveIds: ['coldPress', 'heavyBlow', 'quench', 'rockToss'] },
         ],
         lines: {
-          intro: "Flex all you want. It won't change a thing.",
+          intro: "No tricks here. You hit me, I hit you. We'll see who's still up.",
           again: "Same as last time, then. Good. I like things the same.",
           won: "Hm. Solid work. No complaints.",
-          field: "That sets it. What you are is what you get.",
           last: "One left. One's plenty.",
         },
       },
@@ -124,7 +123,6 @@ export const gyms: readonly Gym[] = [
           intro: "I don't rust. I checked. I check every day.",
           again: "You changed something. I can tell. Put it back.",
           won: "Huh. That one left a dent. I felt it, too. Take Dozer. He never did like standing still.",
-          field: "Set. Nothing moves now. Nothing has to.",
           last: "Hold. That's all we do. We hold.",
         },
       },
@@ -333,7 +331,7 @@ export const gyms: readonly Gym[] = [
           { heroId: 'tarry', moveIds: ['lanternLight', 'lanternHour', 'radiantBeam', 'secondWind'] },
         ],
         lines: {
-          intro: 'No rush, dear. The slow ones go first here.',
+          intro: "No rush, dear. We've until midnight.",
           again: 'Back so soon? Sit a while. Think about who you hurry.',
           won: 'Oh, well read, dear. I came in for one chapter, you know. That was a while ago.',
           field: 'There. Now we can all take our time.',

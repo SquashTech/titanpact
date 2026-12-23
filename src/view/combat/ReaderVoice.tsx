@@ -11,8 +11,8 @@ export interface FightReader {
   name: string;
   portrait: string;
   element: TypeId;
-  fieldEffectId: FieldEffectId;
-  lines: { field: string; last: string };
+  fieldEffectId?: FieldEffectId;
+  lines: { field?: string; last: string };
 }
 
 type Moment = 'field' | 'last';
@@ -43,7 +43,7 @@ export function ReaderVoice({ reader, beat, beatSeq, combat, side }: { reader: F
     return () => window.clearTimeout(timer);
   }, [moment]);
 
-  if (!moment) return null;
+  if (!moment || !reader.lines[moment]) return null;
   return (
     <div key={moment} className={`rvo is-${moment}`} style={{ '--el': getTypeColorRgb(reader.element) } as CSSProperties}>
       <span className="rvo-band">

@@ -4,7 +4,7 @@
 
 import type { FieldEffectDefinition, MoveDefinition, PassiveDefinition, PassiveId, StatKey, StatusDefinition, StatusId, StatusRemovalReason, TargetMode, TypeId } from '../content';
 import type { CombatState, Combatant, StatusInstance } from '../state';
-import { hasStatus } from '../state';
+import { applyStageDelta, hasStatus, stageRefusalSource } from '../state';
 import type { CombatEvent } from '../events';
 import { applyHpDelta } from './faintHandling';
 import { shunnedBy, wardOn, wardRefusesStatus } from './ward';
@@ -87,10 +87,6 @@ export interface StatusApplyParams {
   sourceCombatantId?: string;
   /** The holder's max HP — the ceiling a 'shield' pipeline's pool is held at (docs/shield.md §3.1), and what a `ticksOnApply` HoT heals a percent of. */
   holderMaxHp?: number;
-  /** The active Field Effect's definition, for a `ticksOnApply` heal it amplifies (Verdant Earth). */
-  fieldEffect?: FieldEffectDefinition;
-  /** The status catalog, so an amplified heal can find the Shield its overflow becomes. */
-  statusDefs?: Record<string, StatusDefinition>;
 }
 
 /**
@@ -139,10 +135,9 @@ export function timedRemainingAmount(def: StatusDefinition, roundsLeft: number |
 }
 
 /**
- * A HoT's round-end heal: its share of the holder's max HP (or a flat amount), times the field's
- * `amplifiesStatusHealing`, and — under a field that says so — whatever passes max HP laid on as
- * Shield (Verdant Earth). A holder the field refuses healing (Blood Moon) ticks for nothing, and
- * the tick says so (`blocked`).
+ * A HoT's round-end heal: its share of the holder's max HP (or a flat amount), and the stages the
+ * field grows on it (raisesOnStatusHeal — Verdant Earth), at full HP too, never on the bench. A
+ * holder the field refuses healing (Blood Moon) ticks for nothing, and says so (`blocked`).
  */
 function healFromStatus(
   state: CombatState,
@@ -152,28 +147,28 @@ function healFromStatus(
   instance: { magnitude?: number; duration?: number },
   maxHp: number,
   fieldEffect: FieldEffectDefinition | undefined,
-  statusDefs: Record<string, StatusDefinition> | undefined,
   tick: { newMagnitude?: number; newDuration?: number }
 ): StatusResult {
   if (healBlocked(state, combatantId, fieldEffect)) {
     return { state, events: [{ type: 'StatusTicked', round, combatantId, statusId: def.id, kind: 'heal', amount: 0, blocked: true, ...tick }] };
   }
-  const base = hotTickAmount(def, instance, maxHp);
-  const amplified = fieldEffect?.amplifiesStatusHealing;
-  const boosted = amplified?.statusIds.includes(def.id) ? Math.round(base * amplified.multiplier) : base;
-  const events: CombatEvent[] = [{ type: 'StatusTicked', round, combatantId, statusId: def.id, kind: 'heal', amount: boosted, ...tick }];
-  const room = Math.max(0, maxHp - state.combatants[combatantId].currentHp);
-  const hpResult = applyHpDelta(state, round, combatantId, boosted, maxHp);
+  const amount = hotTickAmount(def, instance, maxHp);
+  const events: CombatEvent[] = [{ type: 'StatusTicked', round, combatantId, statusId: def.id, kind: 'heal', amount, ...tick }];
+  const hpResult = applyHpDelta(state, round, combatantId, amount, maxHp);
   let working = hpResult.state;
   events.push(...hpResult.events);
-  const overflow = boosted - room;
-  if (overflow > 0 && amplified?.overflowToShield && amplified.statusIds.includes(def.id) && statusDefs) {
-    const shieldDef = Object.values(statusDefs).find((d) => d.pipeline === 'shield');
-    if (shieldDef) {
-      const shielded = applyStatus(working, round, combatantId, shieldDef, { magnitude: overflow, holderMaxHp: maxHp });
-      working = shielded.state;
-      events.push(...shielded.events);
+  const growth = fieldEffect?.raisesOnStatusHeal;
+  const holder = working.combatants[combatantId];
+  if (growth?.statusId === def.id && working.active[holder.side].includes(combatantId)) {
+    let next = holder;
+    for (const stat of growth.stats) {
+      const { newValue, landed, refused } = applyStageDelta(next, stat, growth.stages);
+      if (refused) events.push({ type: 'StatRefused', round, combatantId, stat, ...stageRefusalSource(next, growth.stages) });
+      if (landed === 0) continue;
+      next = { ...next, statStages: { ...next.statStages, [stat]: newValue } };
+      events.push({ type: 'StatChanged', round, combatantId, stat, delta: landed, stages: true, newValue });
     }
+    working = { ...working, combatants: { ...working.combatants, [combatantId]: next } };
   }
   return { state: working, events };
 }
@@ -198,8 +193,8 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
   if (!combatant || combatant.fainted) return { state, events: [] };
   const refused = sideRefuses(state, round, combatantId, def.id);
   if (refused) return { state, events: [refused] };
-  if (state.activeFieldEffect?.rules?.blocksStatuses?.includes(def.id)) {
-    return { state, events: [{ type: 'StatusRefused', round, combatantId, statusId: def.id, fieldEffectId: state.activeFieldEffect.fieldEffectId }] };
+  if (def.pipeline === 'shield' && combatant.raisesBlockedBy) {
+    return { state, events: [{ type: 'StatusRefused', round, combatantId, statusId: def.id, byStatusId: combatant.raisesBlockedBy }] };
   }
   // Unshakeable+: the holder refuses every affliction another hand lays on it; its own Provoke and costs still land.
   if (!def.positive && combatant.refusesAfflictions && params.sourceCombatantId !== combatantId) {
@@ -219,10 +214,11 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
   if (def.fixedDuration) {
     const duration = def.fixedDuration;
     const source = params.sourceCombatantId ? { sourceCombatantId: params.sourceCombatantId } : {};
-    return {
+    const landed: StatusResult = {
       state: setStatus(state, combatantId, def.id, { statusId: def.id, duration, ...source }),
       events: [{ type: 'StatusApplied', round, combatantId, sourceCombatantId: params.sourceCombatantId, statusId: def.id, duration }],
     };
+    return def.blocksRaises ? stripRaises(landed, round, combatantId, def, params.sourceCombatantId) : landed;
   }
   // A rising status starts at its first step, or a later one the source names; a second while it runs only lifts a lower one, or climbs a step if it deepens.
   if (def.rising) {
@@ -263,7 +259,7 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
     capped = true;
   }
 
-  let nextState = setStatus(state, combatantId, def.id, { statusId: def.id, magnitude, duration });
+  const nextState = setStatus(state, combatantId, def.id, { statusId: def.id, magnitude, duration });
   const events: CombatEvent[] = [
     {
       type: 'StatusApplied',
@@ -276,22 +272,23 @@ export function applyStatus(state: CombatState, round: number, combatantId: stri
       ...(capped ? { capped: true } : {}),
     },
   ];
-  // Sunder: the holder's raised stages are gone, and none rise while it holds.
-  if (def.blocksRaises) {
-    const holder = nextState.combatants[combatantId];
-    const raised = Object.entries(holder.statStages ?? {}).filter(([, n]) => (n ?? 0) > 0) as [StatKey, number][];
-    nextState = {
-      ...nextState,
-      combatants: {
-        ...nextState.combatants,
-        [combatantId]: { ...holder, raisesBlockedBy: def.id, statStages: { ...holder.statStages, ...Object.fromEntries(raised.map(([stat]) => [stat, 0])) } },
-      },
-    };
-    for (const [stat, n] of raised) {
-      events.push({ type: 'StatChanged', round, combatantId, sourceCombatantId: params.sourceCombatantId, stat, delta: -n, stages: true, newValue: 0 });
-    }
-  }
   return { state: nextState, events };
+}
+
+/** Sunder as it lands: the holder's Shield breaks, its raised stages are gone, and it can gain neither while the status holds. */
+function stripRaises(landed: StatusResult, round: number, combatantId: string, def: StatusDefinition, sourceCombatantId?: string): StatusResult {
+  let state = landed.state;
+  const events = [...landed.events];
+  if (def.breaksStatus && state.combatants[combatantId].statuses[def.breaksStatus]) {
+    const broken = removeStatus(state, round, combatantId, def.breaksStatus, 'broken');
+    state = broken.state;
+    events.push(...broken.events.map((e) => (e.type === 'StatusRemoved' && sourceCombatantId ? { ...e, sourceCombatantId } : e)));
+  }
+  const holder = state.combatants[combatantId];
+  const raised = Object.entries(holder.statStages ?? {}).filter(([, n]) => (n ?? 0) > 0) as [StatKey, number][];
+  const statStages = { ...holder.statStages, ...Object.fromEntries(raised.map(([stat]) => [stat, 0])) };
+  for (const [stat, n] of raised) events.push({ type: 'StatChanged', round, combatantId, sourceCombatantId, stat, delta: -n, stages: true, newValue: 0 });
+  return { state: { ...state, combatants: { ...state.combatants, [combatantId]: { ...holder, raisesBlockedBy: def.id, statStages } } }, events };
 }
 
 /**
@@ -404,7 +401,7 @@ export function tickEndOfRound(
         const maxHp = maxHpOf(combatantId);
         const newDuration = (instance.duration ?? 1) - 1;
         if (def.pipeline === 'hot') {
-          const healed = healFromStatus(working, round, combatantId, def, instance, maxHp, activeFieldEffectDef, statusDefs, { newDuration });
+          const healed = healFromStatus(working, round, combatantId, def, instance, maxHp, activeFieldEffectDef, { newDuration });
           working = healed.state;
           events.push(...healed.events);
         } else {
@@ -452,6 +449,7 @@ export function tickEndOfRound(
           }
         }
       } else if (def.shape === 'duration') {
+        if (activeFieldEffectDef?.holdsStatuses?.includes(statusId)) continue;
         const newDuration = (instance.duration ?? def.fixedDuration ?? 0) - 1;
         events.push({ type: 'StatusTicked', round, combatantId, statusId, kind: 'duration', amount: 0, newDuration });
         if (newDuration <= 0) {
@@ -484,8 +482,7 @@ export function clearOnRest(state: CombatState, round: number, combatantId: stri
 
 /** docs/conditions.md §4: switching to bench clears every status with clearsOnSwitch. */
 export function clearOnSwitch(state: CombatState, round: number, combatantId: string, statusDefs: Record<string, StatusDefinition>): StatusResult {
-  const held = state.activeFieldEffect?.rules?.holdsThroughSwitch ?? [];
-  return removeStatusesWhere(state, round, combatantId, statusDefs, (def) => def.clearsOnSwitch && !held.includes(def.id), 'switch');
+  return removeStatusesWhere(state, round, combatantId, statusDefs, (def) => def.clearsOnSwitch, 'switch');
 }
 
 /** Cleanse strips every status not flagged `positive`; `limit` picks that many at random (draws RNG only when it must choose). */
@@ -526,7 +523,8 @@ export function cleanseStatuses(
 
 /**
  * The Rune's hook (detonatesOnManaSpent): a holder that has just spent Mana takes
- * detonateBonusPercentMaxHp of its max HP, consumed, its writer named as the source.
+ * detonateBonusPercentMaxHp of its max HP, its writer named as the source, and the mark is consumed
+ * unless the field holds it (Magical Surge).
  */
 export function detonateOnManaSpent(
   state: CombatState,
@@ -547,6 +545,7 @@ export function detonateOnManaSpent(
     bonusDamage += bonus;
     sourceCombatantId = holder.statuses[def.id].sourceCombatantId;
     events.push({ type: 'StatusDetonated', round, combatantId: holderId, sourceCombatantId, statusId: def.id, amount: bonus });
+    if (working.activeFieldEffect?.rules?.holdsStatuses?.includes(def.id)) continue;
     const rm = removeStatus(working, round, holderId, def.id, 'consumed');
     working = rm.state;
     events.push(...rm.events);

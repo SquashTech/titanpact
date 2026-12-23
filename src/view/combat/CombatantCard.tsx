@@ -7,6 +7,7 @@ import { TypeBadge } from '../shared/TypeBadge';
 import { PathClassGlyph } from '../shared/ClassBadge';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { ElementGlyph } from '../shared/elementIcons';
+import { FieldGlyph } from '../shared/fieldIcons';
 import { isWardenCombatant } from '../../run/wardens';
 import { ENDBRINGER_ID, isGuardianId, isTitanEye } from '../../data/enemies';
 import { titanspawn } from '../../data/titanspawn';
@@ -178,6 +179,8 @@ interface Props {
   forecast?: MoveForecast | null;
   /** A super effective hit is aimed at THIS hero this round (dangerSense.ts): it shudders over a red rim. */
   sensesDanger?: boolean;
+  /** Midnight takes this Haunted hero at the round's end unless it switches out: a tolling clock over it. */
+  midnight?: boolean;
   /** A Story's guided round: the one target to tap glows, the others step back (docs/stories.md §5). */
   guide?: 'lit' | 'dim';
   /** Arriving as a card dealt onto the field, this place in the deal: it lands face down and turns into the figure. */
@@ -348,6 +351,7 @@ export function CombatantCard({
   warded,
   forecast,
   sensesDanger,
+  midnight,
   guide,
   dealIn,
 }: Props) {
@@ -498,6 +502,11 @@ export function CombatantCard({
           </span>
         )}
         {sensing && <span className="danger-rim" role="img" aria-label="Senses danger" />}
+        {midnight && !combatant.fainted && (
+          <span className="midnight-mark" role="img" aria-label="Midnight strikes this hero at the end of the round" style={{ '--midnight-rgb': getTypeColorRgb('Spirit') } as CSSProperties}>
+            <FieldGlyph fieldEffectId="stasisBubble" />
+          </span>
+        )}
         <HeroPortrait
           heroId={hero.id}
           pathId={combatant.formPathId}

@@ -34,8 +34,8 @@ export const warbands: Record<string, WarbandDefinition> = {
   },
   stasis: {
     id: 'stasis',
-    name: 'Stasis',
-    slots: [{ moveIds: ['stasis', 'distort'] }, { moveIds: ['hindsight'] }],
+    name: 'Midnight',
+    slots: [{ moveIds: ['stasis', 'distort'] }, { moveIds: ['poltergeist', 'cerebralShock', 'wisp', 'torment'] }, { moveIds: ['hindsight'] }],
   },
   overgrowth: {
     id: 'overgrowth',

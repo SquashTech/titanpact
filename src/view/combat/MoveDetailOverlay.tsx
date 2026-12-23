@@ -279,6 +279,7 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
       statusApps.length ||
       move.cleanses ||
       move.fieldEffectApplication ||
+      move.advancesField ||
       move.conditionalPower ||
       move.detonatesStatus ||
       move.requiresTargetStatus ||
@@ -615,6 +616,13 @@ export function MoveDetailCard({ move: authored, context, caster, terse, item }:
               color={getTypeColor(fieldDef.flavorType ?? 'Arcane')}
               text={`Field: ${fieldDef.name}`}
               note={fieldEffectFactsLine(fieldDef)}
+            />
+          )}
+          {move.advancesField && (
+            <EffectRow
+              glyph={<FieldGlyph fieldEffectId={move.advancesField} />}
+              color={getTypeColor(fieldEffects[move.advancesField]?.flavorType ?? 'Arcane')}
+              text={`Moves ${fieldEffects[move.advancesField]?.name ?? move.advancesField} on a round`}
             />
           )}
           {/* Riders last, as the row's strip draws them: closest to who the move reaches. */}

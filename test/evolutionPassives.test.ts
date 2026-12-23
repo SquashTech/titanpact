@@ -147,7 +147,8 @@ test('evolution passives: Mimicry copies the stat an enemy raises, by as many st
 test('evolution passives: Salt Tears lifts Intelligence and Wisdom on whoever its Renew lands on', () => {
   const base = withPassive(threeVThree(725), 'a2', 'saltTears');
   const { state } = resolveRound(base, [{ kind: 'move', combatantId: 'a2', moveId: 'sow', declaredTarget: 'a1' } as Action], config);
-  assert.strictEqual(state.combatants.a1.statStages?.intelligence, 1);
+  // Sow sets Verdant Earth, and the Renew's first tick under it raises Intelligence once more.
+  assert.strictEqual(state.combatants.a1.statStages?.intelligence, 2);
   assert.strictEqual(state.combatants.a1.statStages?.wisdom, 1);
 });
 

@@ -7,6 +7,9 @@ sign-off).
 
 ---
 
+> **The current rules of every field are in `docs/element-verbs.md` §5a** (2026-12-23, per user direction).
+> Where a section below says Stasis Field, Cold Iron, or Renew healing double, read that.
+
 ## Locked shape
 
 - **Only one Field Effect may be active at a time**, global — it affects both sides,
@@ -44,7 +47,11 @@ interface FieldEffectDefinition {
   reversesSpeedOrder?: boolean;
   healPriorityBonus?: number; // added to a heal-kind move's priority bracket
   healMultiplier?: number; // multiplies a heal-kind move's restored HP (Sanctuary 1.5)
-  amplifiesStatusHealing?: { statusIds: readonly StatusId[]; multiplier: number; overflowToShield?: boolean }; // Verdant Earth
+  damageTakenWhile?: { statusId: StatusId; percent: number }; // Downpour, on Freeze
+  holdsStatuses?: readonly StatusId[]; // Magical Surge, on the Rune
+  raisesOnStatusHeal?: { statusId: StatusId; stats: readonly StatKey[]; stages: number }; // Verdant Earth
+  strikesAtEnd?: { statusId: StatusId; bossShare: number }; // Witching Hour
+  locksSettersWith?: StatusId; // Witching Hour
   statBonusEqualToStatusMagnitude?: { statusId: StatusId; stats: readonly StatKey[] }; // no holder since 2026-09-28
   drainsPercentMaxHp?: { fraction: number; exemptTypes?: readonly TypeId[] }; // Withering Gaze
 }

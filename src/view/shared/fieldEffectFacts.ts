@@ -5,6 +5,7 @@
 import type { FieldEffectDefinition } from '../../engine/content';
 import { FIELD_EFFECT_DURATION_ROUNDS } from '../../engine/combat/fieldEffectEngine';
 import { statuses } from '../../data/statuses';
+import { STAT_LABELS } from './moveKind';
 import { STAT_FULL_LABELS } from './relicStacks';
 
 export interface FieldEffectFact {
@@ -31,13 +32,23 @@ function effectFacts(def: FieldEffectDefinition): FieldEffectFact[] {
     rows.push({ label: 'Lifesteal', text: `A hit on a ${statuses[statusId]?.adjective ?? statusNames([statusId])} hero heals the attacker ${Math.round(percent * 100)}% of the damage` });
   }
   if (def.unresistedTypes) rows.push({ label: 'Chart', text: `${def.unresistedTypes.join(' and ')} attacks never land below ×1` });
-  if (def.blocksStatuses) rows.push({ label: 'Put out', text: `${statusNames(def.blocksStatuses)} can't take hold, and any already lit goes out` });
-  if (def.holdsThroughSwitch) rows.push({ label: 'Lasting', text: `${statusNames(def.holdsThroughSwitch)} stays through a switch` });
-  if (def.freezesStages) rows.push({ label: 'Stats', text: 'Nothing rises or falls, on either side' });
-  if (def.amplifiesStatusHealing) {
-    const amp = def.amplifiesStatusHealing;
-    rows.push({ label: 'Healing', text: `${statusNames(amp.statusIds)} heals ×${amp.multiplier}${amp.overflowToShield ? '; past max HP it becomes Shield' : ''}` });
+  if (def.holdsStatuses) rows.push({ label: 'Lasting', text: `${statusNames(def.holdsStatuses)} doesn't fade, and stays after it goes off` });
+  if (def.damageTakenWhile) {
+    const { statusId, percent } = def.damageTakenWhile;
+    rows.push({ label: 'Damage', text: `+${Math.round(percent * 100)}% on hits against a ${statuses[statusId]?.adjective ?? statusId} hero` });
   }
+  if (def.raisesOnStatusHeal) {
+    const { statusId, stats, stages } = def.raisesOnStatusHeal;
+    rows.push({ label: 'Each round', text: `A hero on the field with ${statusNames([statusId])} gains ${stats.map((s) => `${STAT_LABELS[s]} ${'▲'.repeat(stages)}`).join(' and ')}` });
+  }
+  if (def.strikesAtEnd) {
+    const { statusId, bossShare } = def.strikesAtEnd;
+    const who = statuses[statusId]?.adjective ?? statusId;
+    rows.push({ label: 'Midnight', text: `When it runs out, every ${who} hero is knocked out` });
+    rows.push({ label: 'Bosses', text: `A ${who} Guardian loses ${bossShare === 0.5 ? 'half' : `${Math.round(bossShare * 100)}%`} of its max HP instead` });
+    rows.push({ label: 'Save it', text: `Switching out clears ${statusNames([statusId])}` });
+  }
+  if (def.locksSettersWith) rows.push({ label: 'Held', text: `A ${statuses[def.locksSettersWith]?.adjective ?? def.locksSettersWith} hero can't set another field` });
   if (def.reversesSpeedOrder) rows.push({ label: 'Order', text: 'Slowest acts first within a priority bracket' });
   if (def.healPriorityBonus != null) {
     rows.push({ label: 'Priority', text: `${def.healPriorityBonus > 0 ? '+' : ''}${def.healPriorityBonus} on every healing move` });

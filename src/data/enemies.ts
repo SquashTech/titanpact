@@ -49,6 +49,7 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 780, attack: 70, defense: 60, intelligence: 60, wisdom: 50, speed: 105, manaPool: 105, mpRegen: 20 },
     moveIds: ['reedSlice', 'maul', 'enfeeble', 'archonBlast'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // The Blighted Shrine's Guardian reinforcement, and the Manticore's opposite number: the
@@ -66,13 +67,13 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 660, attack: 70, defense: 85, intelligence: 85, wisdom: 75, speed: 70, manaPool: 140, mpRegen: 20 },
     moveIds: ['longDrink', 'forgottenCurse', 'duskBlade', 'eclipse'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // The Forbidden Forest's Guardian reinforcement: the apex of the Renew engine. Overgrowth is
-  // Renew 100 on itself, which is ~200 HP healed over the following rounds AND +100 Attack under
-  // Verdant Earth AND the switch that turns Branch Slam's 80 base power into 160. Three payouts
-  // off one turn is the most any single action in the game does, and Speed 30 — the slowest
-  // champion by 20 — is the price: it sets up in front of you, in the open, while you hit it.
+  // Renew on itself, which heals it AND grows ATK and INT a step a round under Verdant Earth AND is
+  // the switch that turns Branch Slam's 80 base power into 160. Speed 30 is the price: it sets up in
+  // front of you, in the open, while you hit it.
   //
   // It sits INSIDE its Location's types (Yugzulach's shape), so the answer that beat the act's
   // spawn still beats the boss. Renew 100 stacking on top of 205 HP is the figure in here most
@@ -84,6 +85,7 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 820, attack: 85, defense: 90, intelligence: 75, wisdom: 65, speed: 30, manaPool: 150, mpRegen: 20 },
     moveIds: ['wardingSigil', 'abide', 'branchSlam', 'forceOfNature'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // The Molten Foundry's Guardian reinforcement (the Lava Beast until 2026-09-16, renamed with its
@@ -106,6 +108,7 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 840, attack: 85, defense: 80, intelligence: 80, wisdom: 60, speed: 35, manaPool: 150, mpRegen: 20 },
     moveIds: ['weightOfAges', 'spreadingBlaze', 'immolate', 'firebrand'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // The Necropolis's Guardian reinforcement, and the apex of both halves: it Haunts with
@@ -126,6 +129,7 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 620, attack: 85, defense: 90, intelligence: 90, wisdom: 80, speed: 50, manaPool: 150, mpRegen: 20 },
     moveIds: ['runicBlast', 'poltergeist', 'wailingFlight', 'vengeance'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // The Storm Coast's Guardian reinforcement (the Leviathan until 2026-09-16, renamed with its
@@ -137,6 +141,7 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 700, attack: 75, defense: 80, intelligence: 95, wisdom: 80, speed: 45, manaPool: 150, mpRegen: 20 },
     moveIds: ['aquaSlice', 'maelstrom', 'archonBlast', 'tsunami'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // The Holy Sanctum's Guardian reinforcement (2026-09-19) — the first bought Location's, so it
@@ -153,20 +158,21 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 680, attack: 60, defense: 80, intelligence: 95, wisdom: 90, speed: 55, manaPool: 150, mpRegen: 20 },
     moveIds: ['hallow', 'smite', 'sunlance', 'blindingFlash'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
-  // The Dreaming Spires' Guardian (2026-09-19). The riddle: Distort bends the moment (−20 Int on
-  // one hero, and sets Stasis Field), and Hindsight then lands at ×2 under it — late, at −1
-  // priority, which Speed 35 makes no worse. Psychokinesis is the lion's body, a 100-power
-  // physical hand, and Disorient scrambles both heroes at once. The slowest champion but the
+  // The Dreaming Spires' Guardian (2026-09-19). The riddle has a clock: Distort
+  // sets the Witching Hour, Cerebral Shock Haunts whoever stands under it, and Hindsight moves
+  // the hour on. Psychokinesis is the lion's body, a 100-power physical hand. The slowest champion but the
   // Elder Bough, and like it, it sets up in the open and dares you to break the field first.
   sphinx: {
     id: 'sphinx',
     name: 'Sphinx',
     types: ['Spirit'],
     baseStats: { hp: 720, attack: 70, defense: 80, intelligence: 95, wisdom: 90, speed: 35, manaPool: 150, mpRegen: 20 },
-    moveIds: ['distort', 'hindsight', 'psychokinesis', 'disorient'],
+    moveIds: ['distort', 'hindsight', 'psychokinesis', 'cerebralShock'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // Runepeak's Guardian (2026-09-19). The fastest champion — 90, the fastest authored
@@ -181,6 +187,7 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 640, attack: 90, defense: 65, intelligence: 85, wisdom: 60, speed: 90, manaPool: 150, mpRegen: 20 },
     moveIds: ['stormLash', 'ionize', 'ionCascade', 'skyfall'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // The Frozen Reach's Guardian (2026-09-19). The Freeze engine at boss scale: Deep Chill freezes
@@ -195,11 +202,12 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 800, attack: 85, defense: 85, intelligence: 80, wisdom: 60, speed: 40, manaPool: 150, mpRegen: 20 },
     moveIds: ['deepChill', 'coldSnap', 'absoluteZero', 'permafrost'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // The Clockwork Vault's Guardian (2026-12-20). A wind-up knight: Juggernaut winds it (ATK ▲▲ DEF ▲▲,
   // SPD ▼), Onslaught climbs on every swing, Swinging Chain takes both heroes, and Overheat Sunders
-  // whoever wound themselves up in reply. Strip the winding (Sunder, Cold Iron) or outlast it.
+  // whoever wound themselves up in reply. Strip the winding (Sunder) or outlast it.
   automaton: {
     id: 'automaton',
     name: 'Automaton',
@@ -207,6 +215,7 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 720, attack: 100, defense: 100, intelligence: 70, wisdom: 60, speed: 40, manaPool: 150, mpRegen: 20 },
     moveIds: ['juggernaut', 'onslaught', 'swingingChain', 'overheat'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
   // The Ember Savanna's Guardian: the beasts' lion, Basic, all Attack. Howl stokes it, Maul and Scale Rake spend it.
   sunmane: {
@@ -216,6 +225,7 @@ export const enemies: Record<string, HeroDefinition> = {
     baseStats: { hp: 680, attack: 140, defense: 70, intelligence: 50, wisdom: 55, speed: 65, manaPool: 150, mpRegen: 20 },
     moveIds: ['howl', 'maul', 'scaleRake', 'gore'],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 
   // --- The Threshold — the Titan's Herald, what walks out when five seals are broken (docs/lore.md §7) ---
@@ -245,6 +255,7 @@ export const enemies: Record<string, HeroDefinition> = {
     moveIds: ['raiseTheStandard', 'erode', 'transfix', 'oblivion'],
     passiveIds: [HERALDS_STANDARD_ID],
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 };
 
@@ -266,6 +277,7 @@ export const titanEyes: Record<string, HeroDefinition> = {
     moveIds: ['inkwork', 'gaze', 'regard'],
     passiveIds: TITAN_EYE_PASSIVES,
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
   rightEye: {
     id: 'rightEye',
@@ -275,6 +287,7 @@ export const titanEyes: Record<string, HeroDefinition> = {
     moveIds: ['inkwork', 'lidded'],
     passiveIds: TITAN_EYE_PASSIVES,
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 };
 
@@ -291,6 +304,7 @@ export const libraryHands: Record<string, HeroDefinition> = {
     moveIds: ['inkwork', 'gaze', 'regard'],
     passiveIds: TITAN_EYE_PASSIVES,
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
   libraryRightHand: {
     id: 'libraryRightHand',
@@ -300,6 +314,7 @@ export const libraryHands: Record<string, HeroDefinition> = {
     moveIds: ['inkwork', 'lidded'],
     passiveIds: TITAN_EYE_PASSIVES,
     growthGrades: CHAMPION_GRADES,
+    boss: true,
   },
 };
 

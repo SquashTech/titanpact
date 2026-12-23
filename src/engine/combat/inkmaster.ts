@@ -6,7 +6,7 @@
 
 import type { CombatState, Side } from '../state';
 import type { CombatEvent } from '../events';
-import { applyStageDelta, stagesFrozen } from '../state';
+import { applyStageDelta } from '../state';
 
 /** Rounds from the watched side's last hero standing alone to each reinforcement. */
 export const REINFORCE_EVERY = 3;
@@ -103,7 +103,7 @@ export function tickInkmaster(state: CombatState, round: number, config: Inkmast
       if (!combatant || combatant.fainted) continue;
       let next = combatant;
       for (const stat of ['attack', 'intelligence'] as const) {
-        const { newValue, landed, capped } = applyStageDelta(next, stat, 1, stagesFrozen(working));
+        const { newValue, landed, capped } = applyStageDelta(next, stat, 1);
         if (landed === 0) continue;
         next = { ...next, statStages: { ...next.statStages, [stat]: newValue } };
         changed.push({ type: 'StatChanged', round, combatantId: combatant.combatantId, stat, delta: landed, stages: true, capped, newValue });

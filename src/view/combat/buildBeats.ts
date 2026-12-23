@@ -637,7 +637,8 @@ export function buildBeats(
       const shift = shifts.get(combatantId);
       const marks = gained.get(combatantId);
       const regen = mana.get(combatantId) ?? 0;
-      if (tick && tick.delta !== 0) {
+      const ticked = !!tick && tick.delta !== 0;
+      if (ticked) {
         const flavored = tick.glyph !== '' && STATUS_TICK_BANNER[tick.glyph] !== undefined;
         popups.push({
           combatantId,
@@ -645,12 +646,13 @@ export function buildBeats(
           className: flavored ? `popup-${tick.glyph.toLowerCase()}` : tick.delta > 0 ? 'popup-heal' : 'popup-damage',
           glyph: tick.glyph || undefined,
         });
-      } else if (shift) {
+      }
+      if (shift) {
         popups.push({ combatantId, text: deltaSummary(shift), className: shift.every((c) => c.delta > 0) ? 'popup-buff' : 'popup-debuff' });
-      } else if (marks) {
+      } else if (marks && !ticked) {
         const shield = marks.some((m) => m.startsWith('Shield'));
         popups.push({ combatantId, text: [...new Set(marks)].join(' · '), className: shield ? 'popup-shield-gain' : 'popup-status', glyph: shield ? 'Shield' : undefined });
-      } else if (regen > 0) {
+      } else if (regen > 0 && !ticked) {
         popups.push({ combatantId, text: `+${regen}`, className: 'popup-mana' });
       }
     }
@@ -1386,12 +1388,6 @@ export function buildBeats(
 
       // A raise Sunder refuses, or a drop Unshakeable does.
       case 'StatRefused': {
-        if (e.fieldEffectId) {
-          const field = fieldEffects[e.fieldEffectId]?.name ?? e.fieldEffectId;
-          push([e], `Under ${field}, ${name(e.combatantId)}'s ${statLabel(e.stat)} can't change!`, [{ combatantId: e.combatantId, text: 'Held', className: 'popup-status' }]);
-          i++;
-          break;
-        }
         if (e.statusId) {
           push([e], `${name(e.combatantId)} is Sundered: its ${statLabel(e.stat)} can't rise!`, [{ combatantId: e.combatantId, text: 'Sundered', className: 'popup-status' }], {
             bannerLead: `Sunder · ${name(e.combatantId)}`,
@@ -1415,9 +1411,13 @@ export function buildBeats(
       // A side immunity is a passive answering on someone's behalf: a buff beat on the protected one.
       case 'StatusRefused': {
         const status = statuses[e.statusId]?.name ?? e.statusId;
-        if (e.fieldEffectId || !e.passiveId || !e.holderCombatantId) {
-          const field = fieldEffects[e.fieldEffectId ?? '']?.name ?? 'The field';
-          push([e], `${status} can't take hold of ${name(e.combatantId)} under ${field}!`, [{ combatantId: e.combatantId, text: 'Immune', className: 'popup-status' }]);
+        if (!e.passiveId || !e.holderCombatantId) {
+          const by = statuses[e.byStatusId ?? '']?.adjective ?? 'held';
+          push([e], `${name(e.combatantId)} is ${by}: it can't gain ${status}!`, [{ combatantId: e.combatantId, text: by, className: 'popup-status' }], {
+            bannerLead: `${statusName(e.byStatusId ?? '')} · ${name(e.combatantId)}`,
+            bannerFocus: `No ${status}`,
+            bannerFocusKind: 'debuff',
+          });
           i++;
           break;
         }
@@ -1472,11 +1472,63 @@ export function buildBeats(
         break;
       }
 
-      // Not its own beat: the plaque's pip track already shows rounds remaining.
-      case 'FieldEffectTicked':
-        carry.push(e);
+      // Not its own beat at a round's end: the plaque's pip track already shows rounds remaining. A move that hurries it is news.
+      case 'FieldEffectTicked': {
         i++;
+        if (!e.hastened) {
+          carry.push(e);
+          break;
+        }
+        const fx = fieldEffects[e.fieldEffectId];
+        const left = e.roundsRemaining === 1 ? 'Midnight strikes this round' : `${e.roundsRemaining} rounds to midnight`;
+        push([e], `The clock jumps on. ${left}!`, [], {
+          bannerLead: 'The clock jumps on',
+          bannerFocus: left,
+          bannerFocusKind: 'field',
+          bannerAccent: fx?.flavorType ? getTypeColor(fx.flavorType) : undefined,
+        });
         break;
+      }
+
+      case 'FieldEffectRefused': {
+        i++;
+        const held = statuses[e.statusId]?.adjective ?? e.statusId;
+        const wanted = fieldEffects[e.fieldEffectId]?.name ?? e.fieldEffectId;
+        push([e], `${name(e.combatantId)} is ${held}: it can't set ${wanted}!`, [{ combatantId: e.combatantId, text: held, className: 'popup-status' }], {
+          bannerLead: `${statusName(e.statusId)} · ${name(e.combatantId)}`,
+          bannerFocus: `No ${wanted}`,
+          bannerFocusKind: 'debuff',
+        });
+        break;
+      }
+
+      // Midnight (strikesAtEnd): one beat for every hero it takes, its knockouts split off behind.
+      case 'FieldEffectStruck': {
+        i++;
+        const applied: CombatEvent[] = [e];
+        const popups: BeatPopup[] = [];
+        const faints: FaintedEvent[] = [];
+        while (events[i]?.type === 'HpChanged' || events[i]?.type === 'Fainted' || events[i]?.type === 'Endured') {
+          const next = events[i++];
+          if (next.type === 'Fainted') {
+            faints.push(next);
+            continue;
+          }
+          applied.push(next);
+          if (next.type === 'HpChanged' && next.previousHp > next.newHp) popups.push({ combatantId: next.combatantId, text: `-${next.previousHp - next.newHp}`, className: 'popup-damage' });
+        }
+        const fx = fieldEffects[e.fieldEffectId];
+        const who = joinNames(e.combatantIds.map(name));
+        push(applied, who ? `Midnight strikes ${who}!` : 'Midnight strikes, and finds nobody.', popups, {
+          bannerLead: 'The clock runs out',
+          bannerFocus: 'Midnight strikes',
+          bannerFocusKind: who ? 'damage' : 'field',
+          bannerAccent: fx?.flavorType ? getTypeColor(fx.flavorType) : undefined,
+          bannerMeta: who ? undefined : `Nobody is ${statuses[e.statusId]?.adjective ?? e.statusId}.`,
+        });
+        if (faints.length > 0) pushKo(faints);
+        break;
+      }
 
       case 'FieldEffectExpired': {
         const fx = fieldEffects[e.fieldEffectId];

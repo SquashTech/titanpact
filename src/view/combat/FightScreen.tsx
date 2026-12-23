@@ -35,6 +35,7 @@ import { fieldHealMultiplier, resolveHealForceBonus, type HealCaster } from '../
 import { resolveRound } from '../../engine/combat/resolveRound';
 import { INK_FROM_ROUND, REINFORCE_EVERY, phaseRoundOf } from '../../engine/combat/inkmaster';
 import './inkmaster.css';
+import './midnight.css';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
 import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
 import { ItemMoveRow } from '../shared/ItemMoveRow';
@@ -72,7 +73,7 @@ import type { CombatSnapshot } from '../../run/resume';
 import { woundedHp, woundsFrom } from '../../run/wounds';
 import { entryHp } from '../shared/WoundBar';
 import { levelOf } from '../../run/growth';
-import { pickAiAction, type AiContext } from '../../run/ai';
+import { heldToMidnight, pickAiAction, type AiContext } from '../../run/ai';
 import { isGathering } from '../../run/cycles';
 import { pilotActions } from '../../run/pilot';
 import { applyVersusReplacements, otherSide, placeVersusLeads, replacementsOwed, SIDES as VERSUS_SIDES, stateHash, versusActions, VERSUS_CLOCK } from '../../run/versus';
@@ -923,6 +924,8 @@ export function FightScreen({
   );
 
   // Bound to both hold and tap: a Field Effect must be one obvious tap away.
+  /** A field whose clock is a threat shows its count, and its last round out loud. */
+  const struckAtEnd = !!(combat.activeFieldEffect && fieldEffects[combat.activeFieldEffect.fieldEffectId]?.strikesAtEnd);
   const inspectFieldEffect = combat.activeFieldEffect ? () => setInspectingFieldEffect(true) : undefined;
   const fieldEffectPress = useLongPress(inspectFieldEffect, inspectFieldEffect);
 
@@ -1747,6 +1750,7 @@ export function FightScreen({
           fx={figureFx[id]}
           warded={wardOn(combat, id, passives)}
           sensesDanger={sensed.has(id)}
+          midnight={combat.activeFieldEffect?.roundsRemaining === 1 && heldToMidnight(combat, id)}
           dealIn={dealing && side === AI_SIDE ? slot : undefined}
         />
       );
@@ -1982,13 +1986,16 @@ export function FightScreen({
         {combat.activeFieldEffect && (
           <span
             key={combat.activeFieldEffect.fieldEffectId}
-            className="field-effect-strip"
+            className={`field-effect-strip${struckAtEnd && combat.activeFieldEffect.roundsRemaining === 1 ? ' is-midnight' : ''}`}
             style={{ '--field-effect-rgb': getTypeColorRgb(fieldEffects[combat.activeFieldEffect.fieldEffectId]?.flavorType ?? 'Arcane') } as CSSProperties}
             title={`${fieldEffects[combat.activeFieldEffect.fieldEffectId]?.description ?? ''} — tap for details`}
             {...fieldEffectPress}
           >
             <FieldGlyph fieldEffectId={combat.activeFieldEffect.fieldEffectId} className="field-effect-glyph" />
-            <span className="field-effect-name">{fieldEffects[combat.activeFieldEffect.fieldEffectId]?.name ?? combat.activeFieldEffect.fieldEffectId}</span>
+            <span className="field-effect-name">
+              {struckAtEnd && combat.activeFieldEffect.roundsRemaining === 1 ? 'Midnight this round' : fieldEffects[combat.activeFieldEffect.fieldEffectId]?.name ?? combat.activeFieldEffect.fieldEffectId}
+            </span>
+            {struckAtEnd && <span className="field-effect-count" aria-hidden="true">{combat.activeFieldEffect.roundsRemaining}</span>}
             <span className="field-effect-pips" aria-label={`${combat.activeFieldEffect.roundsRemaining} rounds remaining`}>
               {Array.from({ length: FIELD_EFFECT_DURATION_ROUNDS }, (_, i) => (
                 <span key={i} className={`field-effect-pip${i < combat.activeFieldEffect!.roundsRemaining ? '' : ' spent'}`} />

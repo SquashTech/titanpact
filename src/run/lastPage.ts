@@ -12,7 +12,6 @@ export const LINE_FIELDS: Readonly<Partial<Record<TypeId, FieldEffectId>>> = {
   Light: 'sanctuary',
   Arcane: 'surgingMagic',
   Spirit: 'stasisBubble',
-  Steel: 'coldIron',
   Shadow: 'bloodMoon',
 };
 

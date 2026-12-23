@@ -23,6 +23,7 @@ import { movePool } from '../src/run/moveBoard';
 import { levelOf } from '../src/run/growth';
 import { landsFirst } from '../src/engine/combat/priority';
 import { resolveRound } from '../src/engine/combat/resolveRound';
+import { applyStatus } from '../src/engine/combat/statusEngine';
 import { createFightState } from './fixtures';
 import type { CombatState } from '../src/engine/state';
 import { createCombatStateFromEncounters } from './campaignFixtures';
@@ -36,7 +37,8 @@ const at = (starter: string, dungeonId: string, rank: number, interludes: string
 
 test('gyms: every hero of a team fights with what a player could have: moves learned by that level, its own form, a real item', () => {
   for (const gym of gyms) {
-    assert.ok(fieldEffects[gym.fieldEffectId], gym.id);
+    if (gym.fieldEffectId) assert.ok(fieldEffects[gym.fieldEffectId], gym.id);
+    else assert.strictEqual(gym.element, 'Steel', 'only Steel has no field');
     for (const starter of STARTER_IDS) {
       for (const bout of gym.bouts) {
         const state = at(starter, gym.dungeonId, 1);
@@ -55,7 +57,7 @@ test('gyms: every hero of a team fights with what a player could have: moves lea
           if (member.form !== undefined) assert.ok(forms[hero.id][member.form]);
           if (member.item) assert.ok(ITEM_CATALOG.some((i) => i.id === member.item), member.item);
         }
-        assert.ok(team.some((m) => m.moveIds.some((id) => moves[id].fieldEffectApplication === gym.fieldEffectId)), `${bout.id}: nobody sets the field`);
+        if (gym.fieldEffectId) assert.ok(team.some((m) => m.moveIds.some((id) => moves[id].fieldEffectApplication === gym.fieldEffectId)), `${bout.id}: nobody sets the field`);
       }
     }
   }
@@ -146,22 +148,22 @@ test("gyms: a Reader's own hero is on budget, in no roguelike pool, and never on
   }
 });
 
-/** Tarry against Valor alone, on a board with or without a field. */
-function duel(field: string | null): CombatState {
+/** Tarry against Valor alone, Valor Haunted or not. */
+function duel(haunted: boolean): CombatState {
   const seat = (heroId: string, side: 'A' | 'B') => ({ combatantId: `${side}:${heroId}`, heroId, side });
   const state = createFightState(77, [seat('tarry', 'A')], [seat('valor', 'B')]);
   const tarry = state.combatants['A:tarry'];
-  return {
+  const armed: CombatState = {
     ...state,
     combatants: { ...state.combatants, 'A:tarry': { ...tarry, currentMana: 200, passives: { noHurry: { passiveId: 'noHurry', stacks: 1 } } } },
-    activeFieldEffect: field ? { fieldEffectId: field, roundsRemaining: 5 } : null,
   };
+  return haunted ? applyStatus(armed, 1, 'B:valor', statuses.Haunt, {}).state : armed;
 }
 
-test('No Hurry: 30% more on a foe yet to move, nothing on one that has, and a field that sends the slow first turns it on', () => {
+test('No Hurry: 30% more on a foe yet to move, nothing on one that has, and a Haunt that sends the foe last turns it on', () => {
   const config = { heroes: allCombatants, moves, typeChart, statuses, passives, fieldEffects, benchHpRegenFlat: 0 };
-  const hit = (field: string | null) => {
-    const state = duel(field);
+  const hit = (haunted: boolean) => {
+    const state = duel(haunted);
     const { events } = resolveRound(
       state,
       [
@@ -174,8 +176,8 @@ test('No Hurry: 30% more on a foe yet to move, nothing on one that has, and a fi
     assert.ok(dealt && dealt.type === 'DamageDealt');
     return { amount: dealt.amount, first: landsFirst(state, allCombatants, 'A:tarry', 'soulRend', 'B:valor', moves, fieldEffects, passives, statuses) };
   };
-  const late = hit(null);
-  const early = hit('stasisBubble');
+  const late = hit(false);
+  const early = hit(true);
   assert.strictEqual(late.first, false);
   assert.strictEqual(early.first, true);
   assert.ok(Math.abs(early.amount / late.amount - 1.3) < 0.04, `${early.amount} against ${late.amount}`);
@@ -198,14 +200,14 @@ test('Rise and Shine: the hero Sunup heals gains Ambush 20, and nobody else', ()
   assert.ok(!state.combatants['A:sunup'].statuses.Ambush);
 });
 
-test('True Weight: 25% more on a foe with no stage, nothing on one raised or lowered, and Cold Iron keeps a raise from switching it off', () => {
-  const hit = (stages: Record<string, number>, field: string | null = null, first: string | null = null) => {
+test('True Weight: 25% more on a foe with no stage, nothing on one raised or lowered, and Sunder keeps a raise from switching it off', () => {
+  const hit = (stages: Record<string, number>, first: string | null = null, sundered = false) => {
     const board = pair('dozer', 'trueWeight');
-    const state: CombatState = {
+    const plainBoard: CombatState = {
       ...board,
       combatants: { ...board.combatants, 'B:ursa': { ...board.combatants['B:ursa'], statStages: stages }, 'A:dozer': { ...board.combatants['A:dozer'], statStages: { speed: -2 } } },
-      activeFieldEffect: field ? { fieldEffectId: field, roundsRemaining: 5, rules: fieldEffects[field] } : null,
-    } as CombatState;
+    };
+    const state = sundered ? applyStatus(plainBoard, 1, 'B:ursa', statuses.Sunder, {}).state : plainBoard;
     // Dozer is slowed, so a raise of Ursa's own lands first.
     const actions = [...(first ? [cast('B:ursa', first, null)] : []), cast('A:dozer', 'heavyBlow', 'B:ursa')];
     const dealt = resolveRound(state, actions, ROUND).events.find((e) => e.type === 'DamageDealt' && e.targetCombatantId === 'B:ursa');
@@ -217,8 +219,8 @@ test('True Weight: 25% more on a foe with no stage, nothing on one raised or low
   assert.ok(Math.abs(plain / hit({ attack: 1 }) - 1.25) < 0.04);
   assert.ok(Math.abs(plain / hit({ speed: -1 }) - 1.25) < 0.04);
   assert.strictEqual(hit({ attack: 0 }), plain, 'a stage back at 0 is no stage');
-  assert.ok(hit({}, null, 'sharpen') < plain * 0.9, 'a raise first switches it off');
-  assert.ok(Math.abs(hit({}, 'coldIron', 'sharpen') / plain - 1) < 0.04, 'refused under Cold Iron');
+  assert.ok(hit({}, 'sharpen') < plain * 0.9, 'a raise first switches it off');
+  assert.ok(Math.abs(hit({}, 'sharpen', true) / plain - 1) < 0.04, 'refused while Sundered');
 });
 
 test('Seconds: the partner gains half of a grant, a Rest and the regen of the round, and a field that doubles regen doubles its share', () => {
@@ -252,7 +254,7 @@ test("gyms: the AI sets its Reader's field while it is down, most of the time, a
     return n / 200;
   };
   const down = sets(board);
-  const up = sets({ ...board, activeFieldEffect: { fieldEffectId: gym.fieldEffectId, roundsRemaining: 5 } });
+  const up = sets({ ...board, activeFieldEffect: { fieldEffectId: gym.fieldEffectId!, roundsRemaining: 5 } });
   assert.ok(down > 0.4, `set ${down} of the time while down`);
   assert.ok(up < 0.3, `set ${up} of the time while up`);
 });
@@ -267,7 +269,7 @@ function board(heroId: string, passiveId: string, edit: (id: string) => object =
   return { ...state, combatants, activeFieldEffect: field ? { fieldEffectId: field, roundsRemaining: 5, rules: fieldEffects[field] } : null } as CombatState;
 }
 
-test('Catching Fire: a Burn that ticks lights the foe beside it, once, and Downpour keeps it from taking', () => {
+test('Catching Fire: a Burn that ticks lights the foe beside it, once', () => {
   const lit = resolveRound(board('taper', 'catchingFire'), [cast('A:taper', 'longBurn', 'B:ursa')], ROUND);
   assert.ok(lit.state.combatants['B:ursa'].statuses.Burn && lit.state.combatants['B:crag'].statuses.Burn);
   assert.ok(!lit.state.combatants['A:valor'].statuses.Burn && !lit.state.combatants['A:taper'].statuses.Burn);
@@ -296,10 +298,10 @@ test('Light Fingers: a hit on a Bleeding foe takes 15 of its Mana, and a clean o
   assert.deepStrictEqual(taken(false), { lost: [], won: false });
 });
 
-test("Pollinate: a hit gives the partner Renew, Honeyflow heals Bumble, and Verdant Earth turns what's over into Shield", () => {
+test("Pollinate: a hit gives the partner Renew, Honeyflow heals Bumble, and Verdant Earth grows whoever holds the Renew", () => {
   const { state, events } = resolveRound(board('bumble', 'pollinate'), [cast('A:bumble', 'honeyflow', 'B:ursa')], ROUND);
   assert.ok(events.some((e) => e.type === 'StatusApplied' && e.statusId === 'Renew' && e.combatantId === 'A:valor'));
   assert.ok(!state.combatants['A:bumble'].statuses.Renew);
   assert.strictEqual(state.activeFieldEffect?.fieldEffectId, 'verdantEarth');
-  assert.ok((state.combatants['A:valor'].statuses.Shield?.magnitude ?? 0) > 0);
+  assert.strictEqual(state.combatants['A:valor'].statStages?.attack, 1);
 });

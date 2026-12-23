@@ -98,8 +98,9 @@ function audit(outcome: FightOutcome, label: string, tally: Tally): void {
       if (source && target && source !== target) bump(source === playerSide ? tally.marks : tally.enemyMarks, e.statusId);
     } else if (e.type === 'StatusDetonated') bump(tally.detonations, e.statusId);
     else if (e.type === 'FieldEffectSet') bump(tally.fields, e.fieldEffectId);
-    else if (e.type === 'StatusRefused' && e.fieldEffectId) bump(tally.refusals, `${e.statusId} under ${e.fieldEffectId}`);
-    else if (e.type === 'StatRefused') bump(tally.refusals, e.fieldEffectId ? `stat under ${e.fieldEffectId}` : `stat by ${e.statusId ?? e.passiveId}`);
+    else if (e.type === 'StatusRefused' && e.byStatusId) bump(tally.refusals, `${e.statusId} by ${e.byStatusId}`);
+    else if (e.type === 'FieldEffectStruck') bump(tally.fields, `midnight on ${e.combatantIds.length}`);
+    else if (e.type === 'StatRefused') bump(tally.refusals, `stat by ${e.statusId ?? e.passiveId}`);
   }
 }
 

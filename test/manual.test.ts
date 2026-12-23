@@ -60,9 +60,10 @@ test('manual: a profile from when runs filed pages still decodes', () => {
   assert.ok(!('manualPages' in old) && !('manualUnshown' in old) && !('manualComplete' in old));
 });
 
-test('manual: every wheel element has one mark and one field, none shared, each with its page', () => {
+test('manual: every wheel element has one mark, and all but Steel one field, none shared, each with its page', () => {
   const marks = WHEEL_ELEMENTS.map((t) => ELEMENT_LINES[t]?.mark);
-  const fields = WHEEL_ELEMENTS.map((t) => ELEMENT_LINES[t]?.field);
+  const fields = WHEEL_ELEMENTS.filter((t) => t !== 'Steel').map((t) => ELEMENT_LINES[t]?.field);
+  assert.strictEqual(ELEMENT_LINES.Steel?.field, undefined);
   for (const id of marks) assert.ok(id && statuses[id] && MANUAL_PAGES.some((p) => p.id === `howto.status.${id}`), `mark ${id}`);
   for (const id of fields) assert.ok(id && fieldEffects[id] && MANUAL_PAGES.some((p) => p.id === `howto.field.${id}`), `field ${id}`);
   assert.strictEqual(new Set(marks).size, marks.length);

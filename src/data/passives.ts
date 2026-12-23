@@ -447,17 +447,15 @@ export const TYPE_DAMAGE_PASSIVE_TYPES: readonly TitanpactType[] = TYPES.filter(
 // that is the consequence of a pick and costs no turn — on the SwitchedIn hook Imposing Presence
 // uses, every arrival, so a pivot out and back re-sets a field that has lapsed (re-setting the
 // active one is a no-op and never refreshes the clock). Offered on the type Boons' gate — a roster
-// hero fields the field's flavour type — but the HOLDER need not: a Stasis Herald belongs on the
-// slowest hero on the team, whatever its type.
+// hero fields the field's flavour type — but the HOLDER need not.
 const FIELD_HERALD_NAMES: Record<string, { id: string; name: string }> = {
   surgingMagic: { id: 'heraldOfSurge', name: 'Herald of Surge' },
   scorchedLand: { id: 'heraldOfCinders', name: 'Herald of Cinders' },
-  stasisBubble: { id: 'heraldOfStillness', name: 'Herald of Stillness' },
+  stasisBubble: { id: 'heraldOfStillness', name: 'Herald of Midnight' },
   sanctuary: { id: 'heraldOfDawn', name: 'Herald of Dawn' },
   verdantEarth: { id: 'heraldOfBloom', name: 'Herald of Bloom' },
   bloodMoon: { id: 'heraldOfTheHunt', name: 'Herald of the Hunt' },
   downpour: { id: 'heraldOfRain', name: 'Herald of Rain' },
-  coldIron: { id: 'heraldOfIron', name: 'Herald of Iron' },
 };
 
 const fieldHeraldPassives: Record<string, PassiveDefinition> = Object.fromEntries(
@@ -1473,7 +1471,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'activeEnemies', stat: 'intelligence', stages: -1 },
     },
   },
-  // Tarry: a foe still waiting its turn is off guard, so a field that lets the slow go first is its whole plan.
+  // Tarry: a foe still waiting its turn is off guard, and a Haunted one always waits.
   noHurry: {
     id: 'noHurry',
     name: 'No Hurry',
@@ -1507,7 +1505,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'triggerTarget', statusId: 'Ambush', magnitude: 40 },
     },
   },
-  // Dozer: nothing hits harder than a plain, honest weight, so Cold Iron before a stat moves is its whole plan.
+  // Dozer: nothing hits harder than a plain, honest weight, so it wants the foe Sundered flat.
   trueWeight: {
     id: 'trueWeight',
     name: 'True Weight',
@@ -1542,7 +1540,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
       alsoEffect: { kind: 'manaGrant', target: 'self', amount: { kind: 'flat', value: 10 } },
     },
   },
-  // Mizzle: nobody comes in out of the rain dry, and Downpour won't let them switch it off.
+  // Mizzle: nobody comes in out of the rain dry, and Downpour makes them pay for it.
   coldWelcome: {
     id: 'coldWelcome',
     name: 'Cold Welcome',

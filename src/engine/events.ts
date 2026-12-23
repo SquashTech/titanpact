@@ -25,7 +25,7 @@ export interface RoundOrderEntry {
 export interface RoundOrderedEvent extends BaseEvent {
   type: 'RoundOrdered';
   order: RoundOrderEntry[];
-  /** Sorted under Stasis Bubble: within a bracket the slower combatant went first. */
+  /** Sorted slowest first: within a bracket the slower combatant went first. */
   reversedSpeed: boolean;
 }
 
@@ -229,8 +229,6 @@ export interface StatRefusedEvent extends BaseEvent {
   stat: string;
   passiveId?: PassiveId;
   statusId?: StatusId;
-  /** Cold Iron: the field held it. */
-  fieldEffectId?: FieldEffectId;
 }
 
 export interface StatusRefusedEvent extends BaseEvent {
@@ -238,11 +236,11 @@ export interface StatusRefusedEvent extends BaseEvent {
   /** The protected combatant. */
   combatantId: string;
   statusId: StatusId;
-  /** The active ally whose passive refused it (may be the protected combatant itself); absent when a field did. */
+  /** The active ally whose passive refused it (may be the protected combatant itself); absent when a held status did. */
   holderCombatantId?: string;
   passiveId?: PassiveId;
-  /** The field it can't land under (Downpour on Burn). */
-  fieldEffectId?: FieldEffectId;
+  /** The held status that keeps it off (Sunder on a Shield). */
+  byStatusId?: StatusId;
 }
 
 export interface ActionBlockedEvent extends BaseEvent {
@@ -360,6 +358,27 @@ export interface FieldEffectTickedEvent extends BaseEvent {
   type: 'FieldEffectTicked';
   fieldEffectId: FieldEffectId;
   roundsRemaining: number;
+  /** A move moved the clock on (MoveDefinition.advancesField), rather than the round ending. */
+  hastened?: true;
+}
+
+/** A field a hero couldn't set, held off by a status on it (FieldEffectDefinition.locksSettersWith). */
+export interface FieldEffectRefusedEvent extends BaseEvent {
+  type: 'FieldEffectRefused';
+  combatantId: string;
+  /** The field it tried to set. */
+  fieldEffectId: FieldEffectId;
+  /** The field that stands, and the status that let it. */
+  activeFieldEffectId: FieldEffectId;
+  statusId: StatusId;
+}
+
+/** A field's clock ran out and struck (FieldEffectDefinition.strikesAtEnd): one beat before the HpChanged/Fainted stream it causes; empty when nobody held the status. */
+export interface FieldEffectStruckEvent extends BaseEvent {
+  type: 'FieldEffectStruck';
+  fieldEffectId: FieldEffectId;
+  statusId: StatusId;
+  combatantIds: string[];
 }
 
 /** The active Field Effect's countdown reached 0 and it cleared. */
@@ -445,6 +464,8 @@ export type CombatEvent =
   | FieldEffectSetEvent
   | LineWrittenEvent
   | FieldEffectTickedEvent
+  | FieldEffectRefusedEvent
+  | FieldEffectStruckEvent
   | FieldEffectExpiredEvent
   | FieldEffectDrainedEvent
   | InkCountdownEvent

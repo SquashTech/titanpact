@@ -139,6 +139,7 @@ export function effect(m: MoveDefinition): string {
   if (m.randomStatusApplication) out.push(`one of: ${m.randomStatusApplication.map((app) => rider(app, m)).join(' / ')}`);
   if (m.cleanses) out.push(m.cleanseCount ? `cleanse ${m.cleanseCount}` : 'cleanse all');
   if (m.detonatesStatus) out.push(`detonates ${statusName(m.detonatesStatus)}`);
+  if (m.advancesField) out.push(`moves ${fieldName(m.advancesField)} on a round`);
   if (m.fieldEffectApplication) out.push(`sets ${fieldName(m.fieldEffectApplication)}`);
   if (m.requiresTargetStatus) out.push(`only on a target with ${statusName(m.requiresTargetStatus)}`);
   if (m.conditionalTarget) out.push(`→ ${TARGET_LABEL[m.conditionalTarget.target]} under ${fieldName(m.conditionalTarget.requiresFieldEffect)}`);
