@@ -1,34 +1,88 @@
-/* --- The Shop: a market stall, Palettes as cards (palettes.css) over the Essence Box on its plank --- */
+/* --- The Shop: a stage under the awning for the ware tapped, and every ware as a tile below it --- */
 
 .cmp-stall {
   position: relative;
-  min-height: 100%;
-  padding-bottom: 34px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 500px;
   background: #c98a54;
   color: #233041;
 }
 
-.cmp-stall-head {
+.cmp-show {
   position: relative;
-  height: 146px;
-  border-bottom: 14px solid #e0a868;
-  background: #a96c3f;
-  box-shadow: inset 0 -3px 0 #233041, 0 3px 0 #233041;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 64px 14px 14px;
+  border-bottom: 3px solid #233041;
+  background: radial-gradient(circle at 50% 42%, #fff 0, color-mix(in srgb, var(--paint) 42%, #fff) 62%, color-mix(in srgb, var(--paint) 78%, #fff));
 }
 .cmp-stall-awning {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 1;
   display: block;
   width: 100%;
   filter: drop-shadow(0 5px 0 rgba(35, 48, 65, 0.28));
 }
+.cmp-stall-sign {
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  padding: 1px 18px 3px;
+  border: 3px solid #233041;
+  border-radius: 8px;
+  background: #f2c14e;
+  font-size: 22px;
+}
+.cmp-stall-purse {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+}
+
+.cmp-show-floor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.cmp-show-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  transform-origin: 50% 100%;
+  animation: cmp-show-in 260ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes cmp-show-in {
+  from {
+    transform: scale(0.8);
+  }
+}
+.cmp-show-hero {
+  width: auto;
+  height: 100%;
+  max-height: 224px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.cmp-show-hero.is-box {
+  height: 84%;
+  max-height: 168px;
+}
 .cmp-stall-keeper {
   position: absolute;
-  left: 14px;
-  bottom: -3px;
-  width: 96px;
-  height: 96px;
+  left: -8px;
+  bottom: 0;
+  z-index: 1;
+  width: 80px;
+  height: 80px;
   image-rendering: pixelated;
   transform-origin: 50% 100%;
   animation: cmp-keeper-breathe 2.6s ease-in-out infinite;
@@ -38,126 +92,148 @@
     transform: scale(1.02, 0.97);
   }
 }
-.cmp-stall-sign {
-  position: absolute;
-  left: 118px;
-  bottom: 56px;
-  z-index: 2;
-  padding: 1px 18px 3px;
-  border: 3px solid #233041;
-  border-radius: 8px;
-  background: #f2c14e;
-  font-size: 24px;
-}
-.cmp-stall-purse {
-  position: absolute;
-  right: 12px;
-  bottom: 9px;
-  z-index: 2;
-}
-
-.cmp-stall-group {
-  padding-top: 16px;
-}
-.cmp-stall-title {
-  margin: 0 12px 8px;
-  font-size: 17px;
+.cmp-show-name {
+  margin: 0;
+  font-size: 22px;
   font-weight: 900;
-  color: #fff;
-  -webkit-text-stroke: 4px #233041;
-  paint-order: stroke fill;
+  line-height: 1.15;
+}
+.cmp-show-line {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.cmp-climb {
+  display: flex;
+  gap: 8px;
+}
+.cmp-climb-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 11px 2px 8px;
+  border: 2px solid #233041;
+  border-radius: 999px;
+  background: #fffdf6;
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.cmp-climb-glyph {
+  display: grid;
+}
+.cmp-climb.is-owned b {
+  animation: cmp-climb-up 520ms cubic-bezier(0.2, 1.6, 0.4, 1) 160ms both;
+}
+@keyframes cmp-climb-up {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+.cmp-climb b {
+  display: inline-block;
 }
 
+.cmp-wares {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 9px;
+  padding: 13px 10px 26px;
+}
+.cmp-ware {
+  display: flex;
+  flex-direction: column;
+  height: 98px;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 13px;
+  background: #fffdf6;
+  box-shadow: 0 3px 0 #233041;
+  font: inherit;
+  color: #233041;
+  overflow: hidden;
+}
+.cmp-ware.is-on {
+  outline: 4px solid #fff;
+  outline-offset: 1px;
+}
+.cmp-ware:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.cmp-ware-art {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 46%, #fff 0, color-mix(in srgb, var(--paint, #fff) 42%, #fff) 62%, color-mix(in srgb, var(--paint, #fff) 78%, #fff));
+}
+.cmp-ware-art > img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+.cmp-ware-stats {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  display: flex;
+  gap: 2px;
+  padding: 1px 3px;
+  border: 2px solid #233041;
+  border-radius: 8px;
+  background: #fffdf6;
+}
+.cmp-ware-stats > span {
+  display: grid;
+}
+.cmp-ware-stats svg {
+  width: 11px;
+  height: 11px;
+}
+.cmp-ware.is-restock .cmp-ware-art {
+  background: #fffdf6;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.cmp-ware.is-restock:disabled .cmp-ware-art {
+  background: #e6dcc4;
+}
+.cmp-stall-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  border-top: 3px solid #233041;
+  background: #f2c14e;
+  font-size: 15px;
+  font-weight: 900;
+}
 .cmp-stall-price img {
   width: 20px;
   height: 20px;
   image-rendering: pixelated;
 }
-
-.cmp-stall-ware {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 6px 0 0;
-  border: none;
-  background: #a96c3f;
-  font: inherit;
-  color: inherit;
-}
-.cmp-stall-art {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-bottom: -3px;
-  font-size: 51px;
-  filter: drop-shadow(0 3px 0 rgba(35, 48, 65, 0.35));
-  transform-origin: 50% 100%;
-  transition: transform 80ms;
-}
-.cmp-stall-ware:active .cmp-stall-art {
-  transform: scale(1.06, 0.9);
-}
-.cmp-stall-art > :is(img, svg) {
-  width: 72px;
-  height: 72px;
-  image-rendering: pixelated;
-}
-.cmp-stall-plank {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  border-block: 3px solid #233041;
-  background: linear-gradient(#f0bd7e 6px, #dfa565 6px);
-  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.25);
-}
-.cmp-stall-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 15px;
-  font-weight: 900;
-}
 .cmp-stall-price.is-short {
   color: #9c2418;
 }
 
-.cmp-stall-reroll {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 18px auto 0;
-  padding: 8px 14px;
-  border: 3px solid #233041;
-  border-radius: 12px;
-  background: #fffdf6;
-  box-shadow: 0 4px 0 #233041;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 900;
-  color: #233041;
-}
-.cmp-stall-reroll:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #233041;
-}
-.cmp-stall-reroll:disabled {
-  background: #e6dcc4;
-}
-
-.cmp-shop-icon {
-  width: 1.3em;
-  height: 1.3em;
-  image-rendering: pixelated;
+.cmp-shop-buy {
+  flex: none;
+  width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cmp-stall-keeper {
+  .cmp-stall-keeper,
+  .cmp-show-art,
+  .cmp-climb.is-owned b {
     animation: none;
   }
 }

@@ -571,6 +571,11 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   and a keeper over the counter, recruits as cards three across in their element's colour, wares standing on
   planks with the price on the plank's edge. What it stocks was settled the next day (§8d).
   The keeper is Nibbit (2026-12-23, per user direction), named since the rescue of §8d.
+  **The stall is a showroom** (2026-12-24, per user direction, picked from `art/concepts/shop-counter/`, B, replacing the
+  cards, planks and popups): the ware tapped stands on a stage under the awning, big, with its hero's stat before and after
+  and the Buy button; the Essence Box, the Palettes and *New stock* are tiles in one grid below. It all fits one screen,
+  since the box used to sit below the fold. A Palette bought keeps its tile, ticked, until the shelf changes or the tab
+  is left.
 - **Essence has its own tab** (picked from the comparison page, B with A's counts): a crystal a held
   element, the heroes who take it as a carousel, and a tube a stat whose notches count the pours, each pour
   a stream of crystals, a splash and the figure. **The Items tab is cut**: a party hero's item hangs under
@@ -616,7 +621,7 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   moment the party is home: nothing waits to be collected.~~ **A gift is a bubble over the visitor's head, tapped when
   the player likes** (2026-12-23, per user direction): it shows what it holds, a tap flies it to its counter, and the
   visitor speaks after. Nothing holds Play. One left untapped is pocketed as the next visitor arrives, so none is
-  ever lost. A gift's box pops where it stands; the opening scene is for the trail's and the Shop's. **Each resident has one kind of gift**, which
+  ever lost. **A gift's box plays the same opening scene as the trail's and the Shop's** (2026-12-24, per user direction), and its essence flies to the counters after. **Each resident has one kind of gift**, which
   is how the player learns who they are (show, don't tell). The kinds:
   - an **Essence Box**, weighted to the resident's chapter, opening as the Shop's box does;
   - **Exp. Candy** (Pokémon's Rare Candy), new: XP fed to one hero from the Party screen, and **only up to

@@ -1,4 +1,4 @@
-/* --- Palettes: the hero sheet's page, the Shop's cards and what buying one shows --- */
+/* --- Palettes: the hero sheet's page --- */
 
 .cmp-buff {
   display: inline-flex;
@@ -17,10 +17,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-/* A small card has room for two stats' marks, not their names. */
-button.cmp-palette .cmp-buff-stat:not(:only-child) .cmp-buff-name {
-  display: none;
 }
 .cmp-buff.is-off {
   border-style: dashed;
@@ -101,126 +97,4 @@ button.cmp-palette .cmp-buff-stat:not(:only-child) .cmp-buff-name {
   width: 46px;
   height: 46px;
   image-rendering: pixelated;
-}
-
-/* The Shop's card: a splash of the Palette's own paint behind the hero. */
-.cmp-palettes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 9px;
-  padding: 0 10px;
-}
-.cmp-palette {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-  height: 172px;
-  padding: 0;
-  border: 3px solid #233041;
-  border-radius: 14px;
-  background: #fffdf6;
-  box-shadow: 0 4px 0 #233041;
-  font: inherit;
-  color: #233041;
-  overflow: hidden;
-}
-button.cmp-palette:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #233041;
-}
-.cmp-palette.is-gap {
-  border-style: dashed;
-  background: rgba(35, 48, 65, 0.12);
-  box-shadow: none;
-}
-.cmp-palette-art {
-  position: relative;
-  flex: 1;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 46%, #fff 0, color-mix(in srgb, var(--paint) 42%, #fff) 62%, color-mix(in srgb, var(--paint) 78%, #fff));
-}
-.cmp-palette-hero {
-  width: 88px;
-  height: 88px;
-  image-rendering: pixelated;
-}
-.cmp-palette .cmp-buff {
-  position: absolute;
-  bottom: -8px;
-  left: 50%;
-  z-index: 1;
-  transform: translateX(-50%);
-}
-.cmp-palette-name {
-  padding: 11px 2px 3px;
-  font-size: 14px;
-  font-weight: 900;
-  text-align: center;
-}
-.cmp-palette-price {
-  display: flex;
-  justify-content: center;
-  padding: 3px 0 4px;
-  border-top: 3px solid #233041;
-  background: #f2c14e;
-}
-
-.cmp-palette-pick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 14px;
-  border: 3px solid #233041;
-  border-radius: 18px;
-  background: #fffdf6;
-  color: #233041;
-  overflow: hidden;
-}
-.cmp-palette-pick .cmp-palette-art {
-  flex: none;
-  width: 100%;
-  height: 186px;
-}
-.cmp-palette-pick .cmp-palette-hero {
-  width: 168px;
-  height: 168px;
-}
-.cmp-palette-title {
-  font-size: 20px;
-  font-weight: 900;
-}
-.cmp-palette-pick .cmp-buff {
-  padding: 4px 14px 4px 10px;
-  font-size: 18px;
-}
-.cmp-palette-line {
-  margin: 0;
-  padding: 0 16px;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-}
-.cmp-palette-tick {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 24px;
-  font-weight: 900;
-}
-.cmp-palette-tick b {
-  animation: cmp-palette-up 520ms cubic-bezier(0.2, 1.6, 0.4, 1) 260ms both;
-}
-@keyframes cmp-palette-up {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cmp-palette-tick b {
-    animation: none;
-  }
 }

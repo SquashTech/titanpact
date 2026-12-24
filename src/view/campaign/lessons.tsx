@@ -85,7 +85,7 @@ const LESSONS: readonly Lesson[] = [
     apart: true,
     ready: (state) => shopOpen(state) && state.shop.stock.length > 0,
     steps: () => [
-      { point: '.cmp-palette', free: true, line: 'Colour makes a hero stronger. Own a Palette and the boost is theirs for good, even if they never wear it!' },
+      { point: '.cmp-ware.is-palette', free: true, line: 'Colour makes a hero stronger. Own a Palette and the boost is theirs for good, even if they never wear it!' },
       { point: tab('shop'), free: true, line: `${KEEPER.name}'s stall is up! The Shop is open now, so bring your Paint and take a look.` },
     ],
   },
