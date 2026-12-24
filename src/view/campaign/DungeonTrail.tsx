@@ -78,7 +78,7 @@ const BUBBLE_W = 232;
 /** Clear of both edges on a phone narrower than the road. */
 const BUBBLE_EDGE = 26;
 /** From a stop's middle up to its bubble's foot. */
-const bubbleLift = (s: Spot) => (s.kind === 'boss' ? 78 : !s.foes ? 58 : s.kind === 'elite' ? 72 : 52);
+const bubbleLift = (s: Spot) => (s.kind === 'boss' ? 78 : !s.foes ? 58 : s.kind === 'elite' ? 84 : 59);
 const LANES: Record<number, number[]> = { 1: [0], 2: [-84, 84], 3: [-124, 0, 124] };
 
 type RoadState = 'done' | 'skipped' | 'here' | 'next' | 'ahead';
