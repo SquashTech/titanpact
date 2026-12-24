@@ -51,7 +51,7 @@ export interface AiContext {
    * weighs only the type chart, as it does in every earlier Cycle.
    */
   playsEngines?: boolean;
-  /** A Reader's gym (docs/readers.md §3): the field its team is built on, set again whenever it is down. */
+  /** A Reader's gym (docs/readers.md §3): the field its team is built on, which run/pilot.ts sets again whenever it is down. */
   keepsField?: string;
 }
 
@@ -330,7 +330,6 @@ export function restSetOffWorth(state: CombatState, casterId: string, ctx: Pick<
 function engineWeight(state: CombatState, casterId: string, move: MoveDefinition, ctx: AiContext): number {
   const midnight = midnightWeight(state, move, ctx, aliveActiveIdsOn(state, otherSide(state.combatants[casterId].side)));
   if (midnight > 1) return midnight;
-  if (ctx.keepsField && move.fieldEffectApplication === ctx.keepsField && state.activeFieldEffect?.fieldEffectId !== ctx.keepsField) return WEIGHT_ROLE;
   if (!ctx.playsEngines) return 1;
   const caster = state.combatants[casterId];
   const foes = Object.values(state.combatants).filter((c) => c.side !== caster.side && !c.fainted && state.active[c.side].includes(c.combatantId));

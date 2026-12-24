@@ -2,7 +2,7 @@
 // Wins are kept beside Quill's in CampaignState.interludes, so the Sketchbook's notes read both alike.
 
 import type { CampaignContent, CampaignState, FloorEncounter, HeroGrowth } from './campaign';
-import { FIRST_CLEAR_PAINT, awardXp, bookEnded, campaignHero, goHome, joinHero, partyEntries, seeded } from './campaign';
+import { FIRST_CLEAR_PAINT, awardXp, bookEnded, campaignHero, goHome, joinHero, partyEntries, quillGone, seeded } from './campaign';
 import { addSketches } from './sketches';
 import { formsFor, wearForm } from './campaignForms';
 import { openingSquad } from './squad';
@@ -31,6 +31,15 @@ export function nextBout(state: CampaignState, gym: Gym): GymBout | null {
 
 function placeOf(state: CampaignState, gym: Gym): number {
   return Math.max(0, state.order.indexOf(gym.dungeonId));
+}
+
+/** Quill's word on what a Reader is, kept with the lessons once he has said it. */
+export const READER_LESSON = 'reader';
+
+/** The first Reader in the way, while Quill has yet to explain them. */
+export function readerLesson(state: CampaignState): Gym | null {
+  if (state.lessons.includes(READER_LESSON) || quillGone(state) || gyms.some((g) => boutWon(state, g.bouts[0]))) return null;
+  return gyms.find((g) => boutOpen(state, g, g.bouts[0])) ?? null;
 }
 
 /** Who the Reader brings, by how far along the road the gym stands. */

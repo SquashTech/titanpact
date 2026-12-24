@@ -27,7 +27,7 @@ import { relicTeamPassiveGrants } from '../../src/run/passives';
 import { relicTeamStatusGrants } from '../../src/run/statusGrants';
 import type { RosterEntry } from '../../src/run/state';
 import type { Squad } from '../../src/run/squad';
-import { pilotActions, type PilotOptions } from '../../src/run/pilot';
+import { pilotActions, pilotReplacement, type PilotOptions } from '../../src/run/pilot';
 import type { Rng } from './rng';
 import { countBeats } from './beats';
 import { shieldStatusDef } from '../../src/engine/status/shield';
@@ -208,12 +208,12 @@ function contextFor(playerRoster: readonly RosterEntry[], aiRoster: readonly Ros
 }
 
 /** Fills fainted-out active slots from the bench; forced replacement ignores lock-in for both sides. */
-function fillOpenSlots(state: CombatState, side: Side, events: CombatEvent[]): CombatState {
+function fillOpenSlots(state: CombatState, side: Side, events: CombatEvent[], choose: (from: CombatState, candidates: readonly string[]) => string = (_, c) => c[0]): CombatState {
   let working = state;
   for (const slot of [0, 1] as const) {
     const candidates = replacementCandidates(working, side);
     if (working.active[side][slot] !== null || candidates.length === 0) continue;
-    const inId = candidates[0];
+    const inId = choose(working, candidates);
     const replaced = applyForcedReplacement(working, working.round, side, slot, inId, statuses);
     working = replaced.state;
     events.push(...replaced.events);
@@ -468,7 +468,9 @@ export interface FightInput {
   aiPilot?: PilotKind;
   /** A Gathering's enemy plays its warband's engine (run/ai.ts AiContext.playsEngines). Default off. */
   aiPlaysEngines?: boolean;
-  /** A gym's enemy sets this field again whenever it is down (run/ai.ts AiContext.keepsField). */
+  /** A Reader's gym: the pilot flies both heroes as one, keeps this field up and picks who comes in (docs/readers.md §3e). */
+  aiReader?: boolean;
+  /** The field that Reader's team is built on (run/ai.ts AiContext.keepsField). */
   aiKeepsField?: string;
 }
 
@@ -569,7 +571,7 @@ export function simulateFight(input: FightInput): FightOutcome {
       input.pilot === 'greedy'
         ? pilotActions(state, PLAYER_SIDE, playerCtx, { switching: input.playerSwitching !== false } as PilotOptions)
         : chartPilotActions(state, playerCtx, playerActive, input.playerSwitching !== false);
-    const aiActions: Action[] = input.aiPilot === 'greedy' ? pilotActions(state, AI_SIDE, aiCtx, { switching: true }) : aiActive.map((id) => pickAiAction(state, id, aiCtx));
+    const aiActions: Action[] = input.aiPilot === 'greedy' || input.aiReader ? pilotActions(state, AI_SIDE, aiCtx, { switching: true, together: input.aiReader }) : aiActive.map((id) => pickAiAction(state, id, aiCtx));
     const actions: Action[] = [...playerActions, ...aiActions];
 
     for (const action of actions) {
@@ -604,7 +606,7 @@ export function simulateFight(input: FightInput): FightOutcome {
     if (roundEvents.some((e) => e.type === 'Inked' || e.type === 'InkSummoned')) inkPressed = true;
 
     const replacementEvents: CombatEvent[] = [];
-    state = fillOpenSlots(state, AI_SIDE, replacementEvents);
+    state = fillOpenSlots(state, AI_SIDE, replacementEvents, input.aiReader ? (from, candidates) => pilotReplacement(from, AI_SIDE, aiCtx, candidates) : undefined);
     roundEvents.push(...replacementEvents);
 
     allEvents.push(...roundEvents);

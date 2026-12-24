@@ -1,5 +1,6 @@
-// A SKILLED pilot, either side. Two users: the balance sim flies the player side
-// with it, and the Trials fly their enemy with it (docs/constructed.md §8).
+// A SKILLED pilot, either side. Three users: the balance sim flies the player side
+// with it, the Trials fly their enemy with it (docs/constructed.md §8), and a Reader
+// flies a gym with it, both heroes planned as one (`together`, docs/readers.md §3e).
 //
 // src/run/ai.ts is Classic's enemy: it aims at the type chart and stops there.
 // Reading it as the player too makes every absolute number in the report a
@@ -117,7 +118,12 @@ const FLAT_STAT_VALUE: Partial<Record<StatKey, number>> = { hp: 1, speed: 1.5, m
 export interface PilotOptions {
   /** Off reproduces a pilot that never voluntarily cycles — the `--switching off` arm. */
   switching: boolean;
+  /** A Reader's play: the two heroes' moves are chosen as a pair, and a hero leaves before Runes knock it out. */
+  together?: boolean;
 }
+
+/** What keeping its own field up is worth to a side built on it, in best hits: above any plain attack, under a KO. */
+const KEPT_FIELD_CREDIT = 1.5;
 
 function fieldCtx(state: CombatState): FieldEffectContext {
   return { active: state.activeFieldEffect, defs: fieldEffects, board: { state, passives } };
@@ -598,6 +604,14 @@ interface Scored {
   cost: number;
 }
 
+/** Setting a field: nothing while it is already up, more for the one this side is built on. */
+function fieldValue(state: CombatState, ctx: AiContext, casterId: string, fieldId: string, cache: Map<string, number>, bestAttack: number): number {
+  if (state.activeFieldEffect?.fieldEffectId === fieldId) return 0;
+  if (ctx.keepsField !== fieldId) return bestAttack * UNKNOWN_PAYLOAD_CREDIT;
+  const side = aliveActiveIdsOn(state, state.combatants[casterId].side);
+  return Math.max(bestAttack, ...side.map((id) => threatOf(state, ctx, id, cache))) * KEPT_FIELD_CREDIT;
+}
+
 function scoreCast(
   state: CombatState,
   casterId: string,
@@ -778,10 +792,14 @@ function scoreCast(
     move.doublesStages != null ||
     move.stagesPerManaHeld != null ||
     move.detonatesStatus != null ||
-    move.fieldEffectApplication != null ||
     move.advancesField != null;
   if (opaque) {
     score += bestAttack * UNKNOWN_PAYLOAD_CREDIT;
+    priced = true;
+  }
+
+  if (move.fieldEffectApplication != null) {
+    score += fieldValue(state, ctx, casterId, move.fieldEffectApplication, cache, bestAttack);
     priced = true;
   }
 
@@ -969,6 +987,90 @@ function scoreOptions(state: CombatState, casterId: string, ctx: AiContext, cach
   return options;
 }
 
+/** HP a foe has to lose before it falls: its own and its Shield. */
+const poolOf = (state: CombatState, id: string) => state.combatants[id].currentHp + statusMagnitude(state.combatants[id], shieldStatusId);
+
+/** What one option does that its partner's could double up on. */
+interface Reach {
+  hits: Map<string, number>;
+  heals: Map<string, number>;
+  /** Value of each status by who takes it, for one that a second cast adds nothing to. */
+  marks: Map<string, number>;
+  field: number;
+  fieldId?: string;
+}
+
+function reachOfOption(state: CombatState, ctx: AiContext, casterId: string, option: Scored, cache: Map<string, number>): Reach {
+  const move = moves[option.moveId];
+  const caster = state.combatants[casterId];
+  const targets = resolvedTargets(state, casterId, move, ctx, option.declaredTarget);
+  const out: Reach = { hits: new Map(), heals: new Map(), marks: new Map(), field: 0 };
+  const heal = move.healPower != null ? resolveHeal(move, allCombatants[caster.heroId], caster, fieldCtx(state), statuses).heal : 0;
+  for (const { id, share } of targets) {
+    if (state.combatants[id].side !== caster.side) out.hits.set(id, expectedHit(state, casterId, move, id) * share);
+    else if (heal > 0) out.heals.set(id, Math.min(heal, missingHp(state, id)) * share);
+  }
+  for (const app of statusApplicationsOf(move)) {
+    if (statuses[app.statusId]?.stacksTo || statuses[app.statusId]?.pipeline === 'shield') continue;
+    for (const { id, share } of riderReceiverIds(state, casterId, app, targets, caster.side)) {
+      out.marks.set(`${id}:${app.statusId}`, Math.max(0, riderValue(state, ctx, casterId, move, app, id, cache)) * share * (app.chance ?? 1));
+    }
+  }
+  if (move.fieldEffectApplication) {
+    out.fieldId = move.fieldEffectApplication;
+    out.field = fieldValue(state, ctx, casterId, move.fieldEffectApplication, cache, 0);
+  }
+  return out;
+}
+
+/** What two options are worth together beyond their own scores: a KO only both make, less whatever the second one wastes. */
+function pairValue(state: CombatState, ctx: AiContext, a: Reach, b: Reach, cache: Map<string, number>): number {
+  let value = 0;
+  for (const [id, hitA] of a.hits) {
+    const hitB = b.hits.get(id) ?? 0;
+    if (hitA <= 0 || hitB <= 0) continue;
+    const pool = poolOf(state, id);
+    value -= Math.max(0, Math.min(hitA, pool) + Math.min(hitB, pool) - pool);
+    const body = threatOf(state, ctx, id, cache) * HORIZON;
+    if (hitA >= pool && hitB >= pool) value -= body;
+    else if (hitA < pool && hitB < pool && hitA + hitB >= pool) value += body;
+  }
+  for (const [id, healA] of a.heals) value -= Math.max(0, healA + (b.heals.get(id) ?? 0) - missingHp(state, id));
+  for (const [key, worth] of a.marks) value -= Math.min(worth, b.marks.get(key) ?? 0);
+  if (a.fieldId && b.fieldId) value -= Math.min(a.field, b.field);
+  return value;
+}
+
+/** The pair of options worth most together. */
+function bestPair(state: CombatState, ctx: AiContext, ids: readonly [string, string], options: readonly [Scored[], Scored[]], cache: Map<string, number>): [Scored, Scored] {
+  const reaches = options.map((list, i) => list.map((option) => reachOfOption(state, ctx, ids[i], option, cache)));
+  let best: [Scored, Scored] = [options[0][0], options[1][0]];
+  let top = -Infinity;
+  options[0].forEach((a, i) =>
+    options[1].forEach((b, j) => {
+      const worth = a.score + b.score + pairValue(state, ctx, reaches[0][i], reaches[1][j], cache);
+      if (worth > top) {
+        top = worth;
+        best = [a, b];
+      }
+    })
+  );
+  return best;
+}
+
+/** Whether a foe standing now could Rest and knock this hero out with the Runes it holds. */
+function runesWouldKill(state: CombatState, ctx: AiContext, combatantId: string): boolean {
+  return aliveActiveIdsOn(state, otherSide(state.combatants[combatantId].side)).some((foeId) => restSetOffWorth(state, foeId, ctx).lethalIds.includes(combatantId));
+}
+
+/** Who a skilled side sends in for a fallen hero: the hardest hitter on this board, less the hardest hit it would take. */
+export function pilotReplacement(state: CombatState, side: Side, ctx: AiContext, candidates: readonly string[]): string {
+  const cache = new Map<string, number>();
+  const foes = aliveActiveIdsOn(state, otherSide(side));
+  const worth = (id: string) => reachOf(state, ctx, id) - 0.5 * Math.max(0, ...foes.map((foeId) => bestHitOn(state, ctx, foeId, id, cache)));
+  return candidates.reduce((best, id) => (worth(id) > worth(best) ? id : best));
+}
+
 /** The best hit this combatant could land on the currently-active foes, ignoring whether it is itself active. */
 function reachOf(state: CombatState, ctx: AiContext, combatantId: string): number {
   const combatant = state.combatants[combatantId];
@@ -1002,6 +1104,7 @@ export function pilotActions(state: CombatState, side: Side, ctx: AiContext, opt
   const canSwitch = opts.switching && !isLockedIn(state, side);
 
   const bestOf = new Map<string, Scored | null>();
+  const optionsOf = new Map<string, Scored[]>();
   for (const casterId of actingIds) {
     const moveIds = kitForRound(state, casterId, ctx.moveIdsFor(casterId), moves, ctx.passives ?? passives);
     const options = hasAffordableMoveInFight(state, casterId, moveIds, moves, allCombatants)
@@ -1012,6 +1115,18 @@ export function pilotActions(state: CombatState, side: Side, ctx: AiContext, opt
       if (!best || option.score > best.score) best = option;
     }
     bestOf.set(casterId, best);
+    optionsOf.set(casterId, options);
+  }
+  if (opts.together && actingIds.length === 2) {
+    const [a, b] = actingIds;
+    // The Mana charge scales with the best line on the board, so a partner's leftover hit beside a KO could read below a Rest.
+    const charged = (o: Scored): Scored => ({ ...o, score: Math.max(o.score, o.gross * 0.5) });
+    const lists: [Scored[], Scored[]] = [optionsOf.get(a)!.map(charged), optionsOf.get(b)!.map(charged)];
+    if (lists[0].length > 0 && lists[1].length > 0) {
+      const [first, second] = bestPair(state, ctx, [a, b], lists, cache);
+      bestOf.set(a, first);
+      bestOf.set(b, second);
+    }
   }
 
   for (const casterId of actingIds) {
@@ -1028,7 +1143,7 @@ export function pilotActions(state: CombatState, side: Side, ctx: AiContext, opt
       }
       // Trading the turn has to buy a materially better body — and a hero holding a lethal never leaves.
       const holdingLethal = stay > outgoingReach * 1.5;
-      if (bestBench && heldToMidnight(state, casterId)) {
+      if (bestBench && (heldToMidnight(state, casterId) || (opts.together && runesWouldKill(state, ctx, casterId)))) {
         claimed.add(bestBench.id);
         actions.push({ kind: 'switch', combatantId: casterId, benchedCombatantId: bestBench.id });
         continue;

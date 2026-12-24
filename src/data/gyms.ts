@@ -99,7 +99,7 @@ export const gyms: readonly Gym[] = [
         team: [
           { heroId: 'ironWarden', moveIds: ['ironFist', 'fortify', 'openingStrike', 'repairKit'] },
           { heroId: 'valor', moveIds: ['heavyBlow', 'sharpen', 'openingStrike', 'provoke'], fromPlace: 1 },
-          { heroId: 'dozer', moveIds: ['coldPress', 'heavyBlow', 'quench', 'rockToss'] },
+          { heroId: 'dozer', moveIds: ['heavyBlow', 'quench', 'rockToss', 'ironSkin'] },
         ],
         lines: {
           intro: "No tricks here. You hit me, I hit you. We'll see who's still up.",

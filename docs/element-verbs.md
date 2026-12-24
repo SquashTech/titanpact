@@ -245,7 +245,7 @@ second tap. One tip plays the first time a Rune lands in a campaign (`fight.rune
 **how often the utility finishers are worth it is unmeasured**.
 
 **Watch in play:**
-- The enemy never switches by choice, so a stack on it is only ever cleared by being set off.
+- No enemy but a Reader switches by choice (`docs/readers.md` §3e), so a stack on it is only ever cleared by being set off.
 - Whether 45% crowds out the stat and Mana finishers.
 - Watchful (Argus) pays a Shield every round a foe is Runed, and a Rune no longer fades.
 

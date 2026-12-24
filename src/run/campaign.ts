@@ -474,6 +474,17 @@ export function dungeonOpen(state: CampaignState, dungeonId: string): boolean {
   return before === null || (state.cleared[before] ?? 0) >= 1;
 }
 
+/** What still stands between the party and a shut chapter, in the order it falls: the rank before it, or that chapter's Reader, then Quill. */
+export function chapterWaitsOn(state: CampaignState, dungeonId: string): { clear: string | null; reader: Gym | null; quill: boolean } {
+  const before = dungeonBefore(state, dungeonId);
+  const place = state.order.indexOf(dungeonId);
+  return {
+    clear: before && (state.cleared[before] ?? 0) < 1 ? before : null,
+    reader: gymBefore(state, dungeonId),
+    quill: INTERLUDES.some((i) => i.place === place && !interludeWon(state, i)),
+  };
+}
+
 /** The rank that waits on more than the one below it: the interlude it names, or the book's first ending. */
 export const GATED_RANK = 3;
 

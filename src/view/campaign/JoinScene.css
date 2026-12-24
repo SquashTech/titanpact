@@ -37,6 +37,27 @@
   aspect-ratio: 1;
   image-rendering: pixelated;
 }
+/* A Reader never stands on the field: a framed portrait, in their element's colour. */
+.joi-reader {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  overflow: hidden;
+  border: 4px solid #22303a;
+  border-radius: 20px;
+  background: color-mix(in srgb, rgb(var(--el)) 45%, #fff);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 8px rgb(var(--el));
+  transform: translate(-50%, -92%);
+}
+.joi-reader img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 128px;
+  height: 128px;
+  margin-left: -64px;
+  image-rendering: pixelated;
+}
 .is-hero .joi-sprite {
   animation: joi-hop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }

@@ -75,7 +75,7 @@ import { entryHp } from '../shared/WoundBar';
 import { levelOf } from '../../run/growth';
 import { heldToMidnight, pickAiAction, type AiContext } from '../../run/ai';
 import { isGathering } from '../../run/cycles';
-import { pilotActions } from '../../run/pilot';
+import { pilotActions, pilotReplacement } from '../../run/pilot';
 import { applyVersusReplacements, otherSide, placeVersusLeads, replacementsOwed, SIDES as VERSUS_SIDES, stateHash, versusActions, VERSUS_CLOCK } from '../../run/versus';
 import { TurnClock, useTurnClock } from '../versus/TurnClock';
 import { cueAt, cueFor, guidedAction, guidedReplacement, scriptedEnemyActions, withStoryEnds, type StoryCue, type StoryScript } from '../../run/story';
@@ -621,7 +621,7 @@ interface Props {
    * receipt read over a body. A loss still gets its overlay.
    */
   cinematicWin?: boolean;
-  /** A gym's Reader (docs/readers.md §3): the AI keeps their field up, and they speak at its big moments. */
+  /** A gym's Reader (docs/readers.md §3): a skilled pilot flies the team (run/pilot.ts), and they speak at its big moments. */
   reader?: FightReader;
   /** The Trials' enemy (docs/constructed.md §8): run/pilot.ts flies the AI side in place of run/ai.ts. */
   aiPilot?: boolean;
@@ -1042,7 +1042,7 @@ export function FightScreen({
     moves,
     statuses,
     typeChart,
-    playsEngines: isGathering(playerRun) || !!reader,
+    playsEngines: isGathering(playerRun),
     keepsField: reader?.fieldEffectId,
     moveIdsFor: (combatantId) => {
       const entry = entryFor(aiEntries, combatantId);
@@ -1351,8 +1351,8 @@ export function FightScreen({
   function planAiActions(): Action[] {
     const scripted = story ? scriptedEnemyActions(story, combat) : null;
     if (scripted) return scripted;
-    const own = aiPilot
-      ? pilotActions(combat, AI_SIDE, pilotContext, { switching: true })
+    const own = aiPilot || reader
+      ? pilotActions(combat, AI_SIDE, pilotContext, { switching: true, together: !!reader })
       : enemyActiveAlive.map((id) => pickAiAction(combat, id, { ...aiContext, random: derivedRandom(combat, id, 'ai') }));
     return own;
   }
@@ -1476,7 +1476,7 @@ export function FightScreen({
     for (const slot of [0, 1] as const) {
       const candidates = replacementCandidates(nextState, AI_SIDE);
       if (nextState.active[AI_SIDE][slot] === null && candidates.length > 0) {
-        const inId = candidates[0];
+        const inId = reader ? pilotReplacement(nextState, AI_SIDE, pilotContext, candidates) : candidates[0];
         const r = applyForcedReplacement(nextState, nextState.round, AI_SIDE, slot, inId, statuses);
         nextState = r.state;
         events.push(...r.events);

@@ -14,10 +14,12 @@ import { progressionTable } from '../src/data/progression';
 import { isReaderHero, readerHeroes } from '../src/data/readerHeroes';
 import { statuses } from '../src/data/statuses';
 import { typeChart } from '../src/data/typechart';
-import { pickAiAction } from '../src/run/ai';
+import { pilotActions } from '../src/run/pilot';
+import { locations } from '../src/data/locations';
+import { chapterLock } from '../src/view/campaign/bookPages';
 import { INTERLUDES, counterTeam, createCampaign, dungeonOpen, TRUE_ENDING_RANK, seeded, STARTER_IDS, type CampaignState } from '../src/run/campaign';
-import { DUNGEON_SLOTS } from '../src/data/dungeons';
-import { boutLevel, boutOpen, boutTeam, gymEncounter, nextBout, winBout } from '../src/run/gyms';
+import { DUNGEON_SLOTS, dungeons } from '../src/data/dungeons';
+import { boutLevel, boutOpen, boutTeam, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../src/run/gyms';
 import { learnsetFor } from '../src/run/learnset';
 import { movePool } from '../src/run/moveBoard';
 import { levelOf } from '../src/run/growth';
@@ -237,26 +239,64 @@ test('Seconds: the partner gains half of a grant, a Rest and the regen of the ro
   assert.ok(fed.some((e) => e.type === 'ManaGranted' && e.targetCombatantId === 'A:valor' && e.amount === 20));
 });
 
-test("gyms: the AI sets its Reader's field while it is down, most of the time, and leaves it be once it is up", () => {
+const kits = (from: CombatState, lists: Record<string, readonly string[]> = {}) => ({ heroes: allCombatants, moves, statuses, typeChart, passives, moveIdsFor: (id: string) => lists[id] ?? allCombatants[from.combatants[id].heroId].moveIds });
+
+test("gyms: a Reader sets its field with one hero while it is down, and leaves it be once it is up", () => {
   const gym = edith;
   const state = at('sprig', gym.dungeonId, 1);
   const fight = gymEncounter(state, content, gym, gym.bouts[0]);
   const board = createCombatStateFromEncounters(fight, {});
-  const setter = Object.values(board.combatants).find((c) => c.side === 'B' && c.heroId === gym.bouts[0].team[0].heroId)!;
-  const kit = gym.bouts[0].team[0].moveIds;
-  const sets = (from: CombatState) => {
-    const random = seeded(3);
-    let n = 0;
-    for (let i = 0; i < 200; i++) {
-      const action = pickAiAction(from, setter.combatantId, { heroes: allCombatants, moves, statuses, typeChart, passives, moveIdsFor: () => kit, random, playsEngines: true, keepsField: gym.fieldEffectId });
-      if (action.kind === 'move' && moves[action.moveId].fieldEffectApplication === gym.fieldEffectId) n++;
-    }
-    return n / 200;
+  const lists = Object.fromEntries(Object.values(board.combatants).filter((c) => c.side === 'B').map((c) => [c.combatantId, gym.bouts[0].team.find((h) => h.heroId === c.heroId)!.moveIds]));
+  const sets = (from: CombatState) =>
+    pilotActions(from, 'B', { ...kits(from, lists), keepsField: gym.fieldEffectId }, { switching: true, together: true }).filter((a) => a.kind === 'move' && moves[a.moveId].fieldEffectApplication === gym.fieldEffectId).length;
+  assert.strictEqual(sets(board), 1);
+  assert.strictEqual(sets({ ...board, activeFieldEffect: { fieldEffectId: gym.fieldEffectId!, roundsRemaining: 5 } }), 0);
+});
+
+test("gyms: a Reader's two heroes bring down together a foe neither can alone, and split when one is enough", () => {
+  const seat = (id: string, side: 'A' | 'B') => ({ combatantId: `${side}:${id}`, heroId: id, side });
+  const lists = { 'B:ursa': ['heavyBlow'], 'B:crag': ['heavyBlow'] };
+  const targetsAt = (hp: number, together: boolean) => {
+    const from = createFightState(77, [seat('valor', 'A'), seat('sprig', 'A')], [seat('ursa', 'B'), seat('crag', 'B')]);
+    from.combatants['A:valor'].currentHp = hp;
+    return pilotActions(from, 'B', kits(from, lists), { switching: false, together }).map((a) => (a.kind === 'move' ? a.declaredTarget : null));
   };
-  const down = sets(board);
-  const up = sets({ ...board, activeFieldEffect: { fieldEffectId: gym.fieldEffectId!, roundsRemaining: 5 } });
-  assert.ok(down > 0.4, `set ${down} of the time while down`);
-  assert.ok(up < 0.3, `set ${up} of the time while up`);
+  const hps = Array.from({ length: 60 }, (_, i) => 4 * (i + 1));
+  for (const hp of hps) assert.ok(!targetsAt(hp, true).includes(null), `nobody Rests with a hit to land, at ${hp}`);
+  assert.ok(hps.some((hp) => new Set(targetsAt(hp, false)).size === 1 && new Set(targetsAt(hp, true)).size === 2), 'never both into a foe one of them finishes');
+  assert.ok(hps.some((hp) => !targetsAt(hp, false).every((t) => t === 'A:valor') && targetsAt(hp, true).every((t) => t === 'A:valor')), 'both into a foe it takes two to finish');
+});
+
+test('gyms: a Reader pulls a hero out before a Rest can set its Runes off for the knockout', () => {
+  const seat = (id: string, side: 'A' | 'B') => ({ combatantId: `${side}:${id}`, heroId: id, side });
+  const from = createFightState(77, [seat('zenith', 'A'), seat('valor', 'A')], [seat('ursa', 'B'), seat('crag', 'B'), seat('hart', 'B')]);
+  const leaves = (state: CombatState) => pilotActions(state, 'B', kits(state), { switching: true, together: true }).some((a) => a.kind === 'switch' && a.combatantId === 'B:ursa');
+  from.combatants['B:ursa'].currentHp = 20;
+  assert.ok(!leaves(from));
+  assert.ok(leaves(applyStatus(from, 1, 'B:ursa', statuses.Rune, { magnitude: 3 }).state));
+});
+
+test('gyms: Quill says what a Reader is once, at the first in the way, and never to a campaign that has beaten one', () => {
+  for (const starter of STARTER_IDS) {
+    const fresh = createCampaign(content, starter, 5);
+    assert.strictEqual(readerLesson(fresh), null);
+    const cleared = { ...fresh, cleared: { [fresh.order[0]]: 1 } };
+    assert.strictEqual(readerLesson(cleared)?.dungeonId, fresh.order[0]);
+    assert.strictEqual(readerLesson({ ...cleared, lessons: [...cleared.lessons, READER_LESSON] }), null);
+    assert.strictEqual(readerLesson({ ...cleared, interludes: [gymAt(fresh.order[0])!.bouts[0].id] }), null);
+  }
+});
+
+test('gyms: a shut chapter names everyone still to beat', () => {
+  const fresh = createCampaign(content, 'sprig', 5);
+  const [first, second, , fourth] = fresh.order;
+  const gym = gymAt(first)!;
+  const name = locations[dungeons[first].locationId].name;
+  assert.strictEqual(chapterLock(fresh, second), `Beat the ${name} Reader to open`);
+  assert.strictEqual(chapterLock({ ...fresh, cleared: { [first]: 1 } }, second), `Beat ${gym.reader} to open`);
+  assert.match(chapterLock(fresh, fourth), /^Beat the .+ Reader, then Quill, to open$/);
+  const beaten = { ...fresh, cleared: Object.fromEntries(fresh.order.slice(0, 3).map((id) => [id, 1])), interludes: gyms.map((g) => g.bouts[0].id) };
+  assert.strictEqual(chapterLock(beaten, fourth), 'Beat Quill to open');
 });
 
 /** Two a side, the first of A holding its innate; `edit` changes any of them. */

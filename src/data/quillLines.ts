@@ -23,6 +23,15 @@ export const quillRescue = (hero: string, forked: boolean): readonly string[] =>
   ...(forked ? ["It's a hard fight. If the party is hurting, take the other path."] : []),
 ];
 
+/** The first Reader in the way, one tap a line. That he can always tell one is the clue to what he is (docs/readers.md §2). */
+export const quillReader = (reader: string, element: string): readonly string[] => [
+  `Somebody's up ahead! That's ${reader}, a Reader like you. I can always tell. I've never known how.`,
+  'The Inkmaster shut other Readers in this book before you. Each one stopped at a chapter, and never left it.',
+  `They all fell for one element, and every Hero they call fights around it. ${reader}'s is ${element}.`,
+  "Doodles just swing. A Reader thinks like you do: their Heroes gang up, trade places, and go for whoever's weak to them.",
+  `The next chapter stays shut until you beat ${reader}. Losing costs you nothing, so go and see what you're up against!`,
+];
+
 /** Quill's word on each starter, once it is picked. */
 export const QUILL_ON_STARTER: Record<string, string> = {
   cinderKnight: 'Cinder is the sturdiest of the three. It hits hard and sets foes burning.',

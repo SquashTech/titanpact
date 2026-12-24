@@ -56,7 +56,7 @@ function batch(label: string, make: (seed: number) => FloorEncounter, field?: st
     const fight = make(seed);
     const rng = makeRng(seed);
     const outcome = withRandom(rng, () =>
-      simulateFight({ seed, playerRoster: fight.player.run.roster, playerSquad: fight.player.squad, playerRelicIds: [], aiRoster: fight.ai.run.roster, aiSquad: fight.ai.squad, rng, pilot: 'greedy', aiPlaysEngines: isGym, aiKeepsField: field })
+      simulateFight({ seed, playerRoster: fight.player.run.roster, playerSquad: fight.player.squad, playerRelicIds: [], aiRoster: fight.ai.run.roster, aiSquad: fight.ai.squad, rng, pilot: 'greedy', aiReader: isGym, aiKeepsField: field })
     );
     won += outcome.won ? 1 : 0;
     rounds += outcome.rounds;

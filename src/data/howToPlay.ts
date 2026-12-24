@@ -421,6 +421,14 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     ['node:boss'],
     '- Each chapter ends with a *Guardian*. Beat it at Rank I, then its *Reader*, to open the next.\n- Every rank above is harder, and pays more.'
   ),
+  campPage(
+    'readers',
+    'Readers',
+    RUN,
+    ['node:boss'],
+    '- A *Reader* commands Heroes, just like you, and builds a team around *one element*.\n- They play *smarter* than anyone else in the book: two Heroes on one target, switches, and hits aimed at your weaknesses.',
+    '- Losing to one costs *nothing*.\n- Once the book is finished, each wants a *rematch*. Win it and their own Hero joins you.'
+  ),
   campPage('inkmaster', 'The Inkmaster', RUN, ['glyph:clock'], '- From round *20*, the Inkmaster makes his side *stronger* every round.', 'A fight you are winning is best finished.'),
 ];
 

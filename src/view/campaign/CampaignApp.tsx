@@ -41,7 +41,6 @@ import {
   partyEntries,
   dungeonBefore,
   dungeonOpen,
-  gymBefore,
   rankOpen,
   restFloor,
   setParty,
@@ -96,15 +95,16 @@ import { OpeningPick } from './OpeningPick';
 import { RescuePips } from './InkBlot';
 import { INKED_LOOK } from '../../data/looks';
 import { RESCUE_LESSON, rescueLesson, rescueTally } from '../../run/campaignRescue';
-import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
+import { chapterLock, ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { FIGHT_TIPS, RUNES_TIP_ID } from '../../data/tips';
+import { ReaderIntro } from './ReaderIntro';
 import { ReaderSplash } from './ReaderSplash';
 import { readerPortrait } from '../shared/readerArt';
 import { isReaderHero } from '../../data/readerHeroes';
 import type { Gym, GymBout } from '../../data/gyms';
-import { boutLevel, boutTeam, boutOpen, boutWon, gymAt, gymEncounter, nextBout, winBout } from '../../run/gyms';
+import { boutLevel, boutTeam, boutOpen, boutWon, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../../run/gyms';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
@@ -640,6 +640,16 @@ function Campaign({ onExit }: { onExit: () => void }) {
   }
 
   if (view.kind === 'chapters') {
+    const met = readerLesson(state);
+    if (met)
+      return (
+        <ReaderIntro
+          gym={met}
+          lead={partyEntries(state)[0]}
+          locationId={campaignDungeon(state, met.dungeonId).locationId}
+          onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, READER_LESSON] })}
+        />
+      );
     return coached(
       <div className="cmp-screen cmp-home">
         <div className="cmp-page">
@@ -1030,9 +1040,6 @@ function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: Campaign
     const location = locations[dungeon.locationId];
     const cleared = state.cleared[id] ?? 0;
     const open = pageOpen({ kind: 'chapter', id, place });
-    const before = dungeonBefore(state, id);
-    const reader = gymBefore(state, id);
-    const lock = !before ? '' : reader && (state.cleared[before] ?? 0) >= 1 ? `Beat ${reader.reader} to open` : INTERLUDES.some((i) => i.place === place && interludeOpen(state, i)) ? `Beat ${APPRENTICE_NAME} to open` : `Clear ${locations[campaignDungeon(state, before).locationId].name} Rank I to open`;
     return (
       <div key={id} className={`xb-page xb-tier-${pageTier(place, dungeon.finale)}${open ? '' : ' is-locked'}`} style={{ '--tint': location.tintRgb } as CSSProperties}>
         {index === reading && <span className="xb-ribbon" aria-hidden="true" />}
@@ -1064,7 +1071,7 @@ function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: Campaign
             })}
           </div>
         ) : (
-          <span className="xb-clasp">{lock}</span>
+          <span className="xb-clasp">{chapterLock(state, id)}</span>
         )}
       </div>
     );

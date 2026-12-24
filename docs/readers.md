@@ -131,7 +131,7 @@ Holy Sanctum, Spirit, under the Witching Hour (Stasis Field until 2026-12-23, `d
 - **Tarry**, the lantern snail: Speed 10, Intelligence 90. **No Hurry**: 30% more damage to a foe that hasn't acted
   this round (60% mastered), so the field that sends the slow first is what turns it on. Signature **Lantern Hour**
   hits and sets the Witching Hour. Forms: Lighthouse (Spirit/Light) and Mausoleum (Spirit).
-- **The AI keeps the field up** (`AiContext.keepsField`): it sets it again whenever it is down.
+- **The AI keeps the field up** (`AiContext.keepsField`, read in `src/run/pilot.ts`): it sets it again whenever it is down (§3e).
 - **The Reader speaks twice in a fight**: as the field first goes up, and in a cut-in at their last hero.
 - **The splash** is the book falling open, portrait on the top leaf, line and team on the bottom; the same page closes
   the fight. One song, `reader`, for every Reader so far; no instrument an element, no lift at the last hero.
@@ -214,6 +214,45 @@ Every number here is a first pass. Each stands at one fixed place on the road.
 No stuck fights. Brand's and Corvin's rematches first read 28 to 35%; their items and hardest moves came down. **Watch:**
 Barnaby's first fight reads easier than Brand's before it, and the rematches don't climb in order of level.
 
+## 3e. How a Reader plays
+
+**Decided (2026-12-23, per user direction): Readers play smarter than any other fight in the game.** Every other campaign
+foe picks its move by weighted chance, one hero at a time (`src/run/ai.ts`). A Reader is flown by the pilot
+(`src/run/pilot.ts`, `together`), at both fights. It reads only what the player can see, never this round's orders.
+
+- **Plans its two heroes as a pair**: both into a foe neither can finish alone, one each when one is enough, and never the
+  same status, heal or field twice.
+- **Switches by choice**: out of a bad matchup, or before a Rest can set its Runes off for the knockout.
+- **Picks who comes in** for a fallen hero by the board, not by the order of the bench.
+- **Sets its field** with one hero while it is down, and leaves it alone while it is up.
+
+**Measured** (`scripts/sim/gyms.ts`, 100 fights a line, random unbuilt parties at the bout's level, directional), the old AI
+and then this one, nothing stuck:
+
+| | First fight | Rematch |
+|---|---|---|
+| Dawn (place 1 / 2 / 3) | 99 / 99 / 100 → 87 / 92 / 100% | 82 / 86 / 77 → 29 / 28 / 37% |
+| Greta (place 1 / 2 / 3) | 79 / 81 / 96 → 57 / 73 / 86% | 52 / 45 / 50 → 21 / 20 / 17% |
+| Fitz (place 1 / 2 / 3) | 91 / 100 / 100 → 81 / 88 / 100% | 70 / 73 / 68 → 32 / 38 / 39% |
+| Brand | 95 → 80% | 52 → 30% |
+| Barnaby | 100 → 100% | 68 → 56% |
+| Corvin | 94 → 87% | 51 → 21% |
+| Edith | 91 → 73% | 63 → 29% |
+| Fern | 78 → 53% | 62 → 34% |
+
+The figures in §3b to §3d were read against the old AI. **Eased:** Greta's first fight fell to 37% at the first place, so
+Dozer holds Iron Skin there instead of Cold Press; the 57 / 73 / 86 is after that. **Watch:** Greta at the first place and
+Fern, both required; and the rematches, optional but far harder than they were.
+
+**Quill explains the Readers** (same day, per user direction): the first time the book is opened with a Reader in the way,
+he stops the party on that chapter's ground, beside the Reader's portrait (`ReaderIntro`, `quillReader`,
+`readerLesson`). Once a campaign, and never to a save that has beaten one. How to Play has a Readers page. He says the
+Inkmaster shut them in too, which is §2's proposal, and that he can always tell a Reader and doesn't know how, a clue to
+what he is. **Neither line is decided lore.**
+
+**A shut chapter names everyone still to beat** (`chapterLock`): *Beat Fitz to open*, *Beat the Forbidden Forest Reader to
+open* before that chapter is cleared, and *…, then Quill, to open* where he stands in the way too.
+
 ## 4. How a Reader looks and sounds
 
 **Decided (2026-12-23, per user direction):** Readers need telling apart from heroes better, in an art pass at
@@ -255,7 +294,7 @@ placeholders.
   playing around its field.
 - **Nod is the only Spirit hero who can learn Stasis, Distort and Hindsight**, so it is the Spirit gym's natural ace.
   Totem (Speed 20) and Dread (30) are the slow bodies.
-- **The enemy AI mostly reads the type chart.** `playsEngines` (`src/run/ai.ts`) plays set-up and payoff but is on only
+- **Every foe but a Reader mostly reads the type chart** (§3e). `playsEngines` (`src/run/ai.ts`) plays set-up and payoff but is on only
   for the shelved Cycle IV, and it knows only the Witching Hour's clock (it Haunts near midnight).
 
 ## 6. Next
