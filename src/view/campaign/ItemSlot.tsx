@@ -25,32 +25,14 @@ const elementOf = (item: EquipmentDefinition): string => item.requiresType ?? 'B
 const bandOf = (item: EquipmentDefinition) => ({ '--item-band': getTypeColor(item.requiresType ?? 'Light') }) as CSSProperties;
 
 /** The item a hero holds, as a medallion on its card's corner, or an empty ring while any item could be given; tapped, the picker. */
-export function HeldMark({ state, entry, onChange, hanging = false }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void; hanging?: boolean }) {
+export function HeldMark({ state, entry, onChange }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void }) {
   const [open, setOpen] = useState(false);
   const item = entry.equipment[0] ? equipment[entry.equipment[0]] : undefined;
   const giveable = state.items.length > 0 || state.roster.some((e) => e.rosterId !== entry.rosterId && e.equipment.length > 0);
   if (!item && !giveable) return null;
-  if (hanging) {
-    return (
-      <>
-        <span className="cmp-held-hang">
-          <span className="cmp-held-string" aria-hidden="true" />
-          <button
-            className={`cmp-held-sticker${item ? '' : ' is-empty'}${!item && state.items.length > 0 ? ' is-ready' : ''}`}
-            style={item ? bandOf(item) : undefined}
-            aria-label={item ? item.name : 'No item'}
-            onClick={() => setOpen(true)}
-          >
-            {item && <ItemStickerRing item={item} />}
-          </button>
-        </span>
-        {open && <ItemPicker state={state} rosterId={entry.rosterId} onChange={onChange} onClose={() => setOpen(false)} />}
-      </>
-    );
-  }
   return (
     <>
-      <button className={`cmp-held-mark${item ? '' : ' is-empty'}`} style={item ? bandOf(item) : undefined} aria-label={item ? item.name : 'No item'} onClick={() => setOpen(true)}>
+      <button className={`cmp-held-mark${item ? '' : ' is-empty'}${!item && state.items.length > 0 ? ' is-ready' : ''}`} style={item ? bandOf(item) : undefined} aria-label={item ? item.name : 'No item'} onClick={() => setOpen(true)}>
         {item && <EquipmentIcon item={item} />}
       </button>
       {open && createPortal(<ItemPicker state={state} rosterId={entry.rosterId} onChange={onChange} onClose={() => setOpen(false)} />, overlayHost())}
@@ -69,7 +51,7 @@ export function ItemSlot({ state, rosterId, onChange }: { state: CampaignState; 
         <span className="cmp-item-slot-name">{held ? held.name : 'No item'}</span>
         <span className="cmp-item-medal-face">{held && <EquipmentIcon item={held} />}</span>
       </button>
-      {open && <ItemPicker state={state} rosterId={rosterId} onChange={onChange} onClose={() => setOpen(false)} />}
+      {open && createPortal(<ItemPicker state={state} rosterId={rosterId} onChange={onChange} onClose={() => setOpen(false)} />, overlayHost())}
     </>
   );
 }
@@ -143,7 +125,7 @@ function ItemPicker({ state, rosterId, onChange, onClose }: { state: CampaignSta
             {pick.holder && (
               <span className="cmp-item-from">
                 <HeroPortrait heroId={pick.holder.heroId} pathId={formIdFor(pick.holder)} className="cmp-item-from-face" />
-                {rosterHeroes[pick.holder.heroId].name} will have no item.
+                {rosterHeroes[pick.holder.heroId].name} {held ? `takes the ${held.name}.` : 'will have no item.'}
               </span>
             )}
             <PlateButton className="cmp-item-give" onClick={() => give(pick.item.id)}>

@@ -75,7 +75,7 @@ const LESSONS: readonly Lesson[] = [
       return [
         { point: '.cmp-item-give', line: `Give it to ${name}.` },
         { point: '.cmp-item-tile', line: 'Items work on their own in a fight. Tap one to see it.' },
-        { point: `.cmp-card-slot[data-roster="${entry?.rosterId}"] .cmp-held-sticker`, line: 'Each hero holds one item, hanging under its card. Tap the empty ring.' },
+        { point: `[data-roster="${entry?.rosterId}"] .cmp-held-mark`, line: 'Each hero holds one item. Tap the empty ring.' },
         { point: tab('party'), line: `You found a ${item}! Let me show you how items work.` },
       ];
     },
@@ -100,8 +100,8 @@ const LESSONS: readonly Lesson[] = [
     apart: true,
     ready: (state) => state.roster.some((e) => e.spareMoveIds.length > 0),
     steps: () => [
-      { point: '.cmp-swap-row', free: true, line: 'Now the one that takes its place.' },
-      { point: '.cmp-tree-kit.has-spare .cmp-tree-kit-slot', free: true, line: 'Only four moves go into battle. Tap one to swap it for another this hero knows.' },
+      { point: '.cmp-moves-spare .move-button', free: true, line: 'Now the one that takes its place.' },
+      { point: '.cmp-tree-kit.has-spare .cmp-board-move', free: true, line: 'Only four moves go into battle. Tap one to swap it for another this hero knows.' },
     ],
   },
 ];

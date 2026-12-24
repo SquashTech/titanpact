@@ -1,0 +1,568 @@
+/* The Party tab: Team, the six at camp with one's moves in hand, and Collection, the tray to trade over. */
+
+.cmp-party {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+.cmp-party-modes {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 12px 14px 10px;
+  padding: 4px;
+  border: 3px solid #233041;
+  border-radius: 15px;
+  background: #2b3a55;
+}
+.cmp-party-modes button {
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+}
+.cmp-party-modes button.is-on {
+  background: #ffc93c;
+  color: #233041;
+}
+
+/* --- Team --- */
+
+.cmp-team {
+  position: relative;
+  flex: 1;
+  min-height: 330px;
+  border-block: 3px solid #233041;
+  background-position: 50% 100%;
+  background-size: 400px auto;
+  image-rendering: pixelated;
+}
+.cmp-team-spot {
+  position: absolute;
+  width: 116px;
+  translate: -50% -50%;
+}
+.cmp-team-spot.is-0 { left: 19%; top: 37%; }
+.cmp-team-spot.is-1 { left: 50%; top: 34%; }
+.cmp-team-spot.is-2 { left: 81%; top: 37%; }
+.cmp-team-spot.is-3 { left: 19%; top: 75%; }
+.cmp-team-spot.is-4 { left: 50%; top: 72%; }
+.cmp-team-spot.is-5 { left: 81%; top: 75%; }
+.cmp-team-hero,
+.cmp-team-open {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: #233041;
+}
+.cmp-team-hero::before {
+  content: '';
+  position: absolute;
+  top: 82px;
+  width: 78px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(35, 70, 35, 0.38);
+}
+.cmp-team-spot.is-on .cmp-team-hero::before {
+  top: 78px;
+  width: 94px;
+  height: 27px;
+  border: 3px solid #233041;
+  background: #ffc93c;
+}
+.cmp-team-art {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+.cmp-team-spot.is-on .cmp-team-art {
+  animation: cmp-team-hop 0.3s ease-out;
+}
+@keyframes cmp-team-hop {
+  40% {
+    transform: translateY(-9px);
+  }
+}
+.cmp-team-tag {
+  position: relative;
+  display: flex;
+  margin-top: 5px;
+  overflow: hidden;
+  border: 2.5px solid #233041;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--el) 88%, #000);
+  box-shadow: 0 2px 0 #233041;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 19px;
+  white-space: nowrap;
+}
+.cmp-team-tag b {
+  padding: 0 5px;
+  border-right: 2.5px solid #233041;
+  background: linear-gradient(#ffe07a, #ffc02e);
+  color: #4a2c00;
+}
+.cmp-team-tag span {
+  padding: 0 7px 0 6px;
+}
+.cmp-team-tag span,
+.cmp-team-dock .cmp-item-slot-name {
+  color: #fffdf6;
+  text-shadow:
+    0 1.5px 0 #233041,
+    1.5px 0 0 #233041,
+    -1.5px 0 0 #233041,
+    0 -1.5px 0 #233041,
+    1px 1px 0 #233041,
+    -1px 1px 0 #233041,
+    1px -1px 0 #233041,
+    -1px -1px 0 #233041;
+}
+.cmp-team-open {
+  place-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  border: 3px dashed #fff;
+  border-radius: 50%;
+  background: rgba(35, 70, 35, 0.35);
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+}
+.cmp-team .cmp-held-mark {
+  top: 50px;
+  right: -4px;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+}
+.cmp-team .cmp-held-mark.is-empty {
+  top: 57px;
+  right: 1px;
+  width: 32px;
+  height: 32px;
+  border-color: #fff;
+  background: rgba(35, 70, 35, 0.4);
+}
+.cmp-party .cmp-held-mark.is-empty::before {
+  content: '+';
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+}
+.cmp-collection .cmp-held-mark.is-empty::before {
+  font-size: 15px;
+  color: #233041;
+}
+.cmp-team .cmp-held-mark.is-empty.is-ready {
+  border-color: #c98a1b;
+  animation: cmp-held-ready 1.4s ease-in-out infinite;
+}
+@keyframes cmp-held-ready {
+  50% {
+    box-shadow: 0 0 0 4px rgba(255, 211, 107, 0.6), 0 0 14px rgba(255, 211, 107, 0.9);
+  }
+}
+
+.cmp-team-dock {
+  flex: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: -22px 12px 30px;
+  padding: 0 12px 13px;
+  border: 3px solid #233041;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--el) 16%, #fffdf6);
+  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.45);
+}
+.cmp-team-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  height: 70px;
+  margin: 0 -12px 2px;
+  padding: 0 112px 0 12px;
+  border-bottom: 3px solid #233041;
+  border-radius: 14px 14px 0 0;
+  background: radial-gradient(120% 150% at 10% 120%, color-mix(in srgb, var(--el) 40%, #fff), var(--el) 48%, color-mix(in srgb, var(--el) 72%, #1d2540));
+}
+.cmp-team-banner-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cmp-team-level {
+  padding: 3px 7px;
+  border: 2.5px solid #233041;
+  border-radius: 8px;
+  background: linear-gradient(#ffe07a, #ffc02e);
+  font-size: 14px;
+  line-height: 1;
+  color: #4a2c00;
+}
+.cmp-team-xp {
+  width: min(160px, 100%);
+  height: 11px;
+  border: 2.5px solid #233041;
+  border-radius: 999px;
+  background: linear-gradient(#ffd34d, #ffd34d) 0 0 / calc(var(--xp) * 100%) 100% no-repeat rgba(35, 48, 65, 0.5);
+}
+/* The item stands over the banner's edge, its name beneath; all of it is the button. */
+.cmp-team-dock .cmp-item-medal-slot {
+  position: absolute;
+  top: -27px;
+  right: 3px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 5px;
+  width: 110px;
+  max-width: none;
+  height: 94px;
+  text-align: center;
+}
+.cmp-team-dock .cmp-item-slot-name {
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.cmp-team-dock .cmp-item-medal-face {
+  width: 64px;
+  height: 64px;
+  font-size: 34px;
+}
+.cmp-team-dock .cmp-item-medal-slot.is-empty .cmp-item-medal-face {
+  border-color: #71808a;
+  background: #fffdf6;
+}
+.cmp-team-dock .cmp-item-medal-slot.is-empty .cmp-item-medal-face::before {
+  content: '+';
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  color: #71808a;
+}
+.cmp-team-dock .cmp-item-medal-slot.is-empty .cmp-item-slot-name {
+  color: #fffdf6;
+}
+.cmp-team-moves .cmp-board-move,
+.cmp-team-moves .cmp-board-slot {
+  height: 78px;
+}
+.cmp-team-moves .cmp-board-move-name {
+  height: 28px;
+  font-size: 11.5px;
+}
+.cmp-team-buttons {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 9px;
+}
+
+@media (max-height: 740px) {
+  .cmp-party-modes {
+    margin-block: 8px 7px;
+  }
+  .cmp-team-dock {
+    gap: 8px;
+    padding-bottom: 11px;
+  }
+  .cmp-team-banner {
+    height: 66px;
+  }
+  .cmp-team-moves .cmp-board-move,
+  .cmp-team-moves .cmp-board-slot {
+    height: 68px;
+  }
+  .cmp-team-buttons .cmp-btn {
+    height: 40px;
+  }
+}
+
+/* --- Collection --- */
+
+.cmp-tray {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 0 8px;
+  padding: 19px 8px 42px;
+  border: 3px solid #233041;
+  border-radius: 16px;
+  background: #5f9fc4;
+  box-shadow: inset 0 4px 0 #86bfdd, 0 4px 0 #233041;
+}
+.cmp-collection-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 34px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.cmp-collection-page::-webkit-scrollbar {
+  display: none;
+}
+.cmp-collection-page.has-bar {
+  padding-bottom: 104px;
+}
+.cmp-collection-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cmp-collection-head .cmp-board-filters {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  margin: -4px 0 -4px -4px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cmp-collection-head .cmp-board-filters::-webkit-scrollbar {
+  display: none;
+}
+.cmp-collection-head .cmp-board-chip {
+  flex: none;
+}
+.cmp-sort {
+  flex: none;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 2.5px solid #233041;
+  border-radius: 999px;
+  background: #fffdf6;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  color: #233041;
+}
+.cmp-collection {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px 9px;
+  padding-top: 10px;
+}
+
+.cmp-card-slot {
+  position: relative;
+  min-width: 0;
+}
+.cmp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 11px;
+  background: linear-gradient(color-mix(in srgb, var(--card-el, #ccc) 35%, #fff), color-mix(in srgb, var(--card-el, #ccc) 70%, #fff));
+  box-shadow: 0 3px 0 #233041;
+  font: inherit;
+  color: #233041;
+  transition: transform 120ms ease-out;
+}
+.cmp-card-slot.is-picked {
+  z-index: 3;
+}
+.cmp-card-slot.is-picked .cmp-card {
+  outline: 4px solid #ffc93c;
+  transform: translateY(-4px);
+}
+.cmp-card-types {
+  position: absolute;
+  top: 4px;
+  left: 3px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+.cmp-card-types .type-badge {
+  transform: scale(0.8);
+  transform-origin: top left;
+}
+.cmp-card-portrait {
+  width: 72px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin: 14px 0 2px;
+  image-rendering: pixelated;
+}
+.cmp-card-name {
+  width: 100%;
+  padding: 2px 3px 3px;
+  overflow: hidden;
+  border-top: 2.5px solid #233041;
+  border-radius: 0 0 7px 7px;
+  background: #fffdf6;
+  font-size: 11.5px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The hero card's gold tab (heroCard.css), stood on this card's edge. */
+.cmp-card-level {
+  --hc-ink: #233041;
+  top: -15px;
+}
+.cmp-collection .cmp-held-mark {
+  top: 58px;
+  right: -5px;
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+}
+.cmp-collection .cmp-held-mark.is-empty {
+  top: 57px;
+  right: 1px;
+  width: 22px;
+  height: 22px;
+}
+
+.cmp-tray .cmp-card {
+  height: 66px;
+}
+.cmp-tray .cmp-card-types,
+.cmp-tray .cmp-card-name {
+  display: none;
+}
+.cmp-tray .cmp-card-portrait {
+  width: 48px;
+  margin: 10px 0 0;
+}
+.cmp-tray .cmp-card.is-open {
+  justify-content: center;
+  border: 3px dashed #fff;
+  background: rgba(35, 48, 65, 0.22);
+  box-shadow: none;
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff;
+}
+.cmp-tray .cmp-card.is-open.is-picked {
+  border-color: #ffc93c;
+  color: #ffc93c;
+  background: rgba(35, 48, 65, 0.5);
+}
+.cmp-tray .cmp-held-mark,
+.cmp-tray .cmp-held-mark.is-empty {
+  top: 70px;
+  left: 50%;
+  right: auto;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+}
+.cmp-tray .cmp-held-mark.is-empty {
+  border-color: #fff;
+  background: rgba(35, 48, 65, 0.18);
+}
+.cmp-tray.is-choosing .cmp-card {
+  animation: cmp-card-wiggle 0.36s ease-in-out infinite alternate;
+}
+.cmp-tray.is-choosing > :nth-child(2n) .cmp-card {
+  animation-direction: alternate-reverse;
+}
+@keyframes cmp-card-wiggle {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+
+.cmp-pick-bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 26px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px;
+  border: 3px solid #233041;
+  border-radius: 16px;
+  background: #fffdf6;
+  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.45);
+  animation: cmp-pick-bar-in 0.18s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes cmp-pick-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.cmp-pick-bar .cmp-btn {
+  padding: 0 11px;
+  font-size: 15px;
+}
+.cmp-pick-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.cmp-not-found {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+.cmp-not-found > span {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(35, 48, 65, 0.13);
+}
+.cmp-not-found-art {
+  width: 48px;
+  max-width: 100%;
+  image-rendering: pixelated;
+  filter: brightness(0) opacity(0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-tray.is-choosing .cmp-card,
+  .cmp-team-spot.is-on .cmp-team-art,
+  .cmp-team .cmp-held-mark.is-empty.is-ready,
+  .cmp-pick-bar {
+    animation: none;
+  }
+}

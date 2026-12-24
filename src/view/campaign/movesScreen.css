@@ -1,0 +1,162 @@
+/* One hero's battle moves and the others it knows (docs/campaign.md §15, "The Moves screen"). */
+
+.cmp-btn {
+  height: 44px;
+  padding: 0 14px;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: #ffe7a6;
+  box-shadow: 0 3px 0 #233041;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  color: #233041;
+}
+.cmp-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-btn.is-go {
+  background: #7bd06a;
+}
+.cmp-btn.is-moves {
+  background: #79bdf5;
+}
+.cmp-btn.is-remove {
+  background: #fffdf6;
+  color: #a3322c;
+}
+
+.cmp-screen.cmp-moves {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.cmp-moves-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 14px;
+  border-bottom: 3px solid #233041;
+  background: linear-gradient(color-mix(in srgb, var(--el) 40%, #fff), color-mix(in srgb, var(--el) 78%, #fff));
+}
+.cmp-moves-who {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cmp-moves-hero {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+.cmp-moves-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 19px;
+  font-weight: 900;
+}
+.cmp-moves-name small {
+  font-size: 14px;
+}
+.cmp-moves-step {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 12px;
+  background: #fffdf6;
+  box-shadow: 0 3px 0 #233041;
+  font-size: 17px;
+  color: #233041;
+}
+.cmp-moves-step:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-moves-body {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 14px 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.cmp-moves-body::-webkit-scrollbar {
+  display: none;
+}
+.cmp-moves-kit,
+.cmp-moves-spare {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cmp-moves-kit {
+  padding: 11px;
+  border: 3px solid #233041;
+  border-radius: 18px;
+  background: #5f9fc4;
+  box-shadow: inset 0 4px 0 #86bfdd, 0 4px 0 #233041;
+}
+.cmp-moves-spare {
+  padding: 0 14px;
+}
+.cmp-moves-row {
+  display: flex;
+  border-radius: 12px;
+  transition: transform 120ms ease-out;
+}
+.cmp-moves-row > .move-button {
+  flex: 1;
+}
+.cmp-moves-row.is-picked {
+  outline: 4px solid #ffc93c;
+  transform: translateY(-3px);
+}
+.cmp-moves-open {
+  height: 52px;
+  border: 3px dashed #233041;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.cmp-moves-open.is-picked {
+  border-color: #ffc93c;
+  background: rgba(255, 255, 255, 0.6);
+}
+.cmp-moves-kit.is-choosing > * {
+  animation: cmp-moves-wiggle 0.36s ease-in-out infinite alternate;
+}
+.cmp-moves-kit.is-choosing > :nth-child(2n) {
+  animation-direction: alternate-reverse;
+}
+@keyframes cmp-moves-wiggle {
+  from {
+    rotate: -0.7deg;
+  }
+  to {
+    rotate: 0.7deg;
+  }
+}
+.cmp-moves-foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px 14px;
+  border-top: 3px solid #233041;
+  background: #d9ecd0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-moves-kit.is-choosing > * {
+    animation: none;
+  }
+}

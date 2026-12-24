@@ -1020,159 +1020,6 @@
   }
 }
 
-/* --- The deck: the party on top, the collection below (Clash Royale's deck screen) --- */
-
-.cmp-deck-page {
-  min-height: 100%;
-}
-
-.cmp-deck,
-.cmp-collection {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px 8px;
-  width: 100%;
-}
-.cmp-deck {
-  padding: 10px;
-  border: 3px solid #233041;
-  border-radius: 14px;
-  background: rgba(35, 48, 65, 0.18);
-}
-.cmp-collection {
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px 6px;
-}
-.cmp-collection.has-levels {
-  row-gap: 20px;
-  padding-top: 12px;
-}
-
-.cmp-card-slot {
-  position: relative;
-  display: flex;
-}
-
-.cmp-card {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  aspect-ratio: 4 / 5;
-  width: 100%;
-  padding: 0;
-  border: 3px solid #233041;
-  border-radius: 10px;
-  background: linear-gradient(color-mix(in srgb, var(--card-el, #ccc) 35%, #fff), color-mix(in srgb, var(--card-el, #ccc) 70%, #fff));
-  color: inherit;
-}
-.cmp-card.is-open {
-  border-style: dashed;
-  background: rgba(255, 255, 255, 0.35);
-}
-.cmp-card.is-down .cmp-card-portrait {
-  filter: grayscale(1);
-  opacity: 0.6;
-}
-.cmp-card.is-lifted {
-  max-width: 96px;
-  transform: translateY(-4px) rotate(-3deg);
-  box-shadow: 0 6px 0 rgba(35, 48, 65, 0.35);
-}
-
-.cmp-deck.is-choosing .cmp-card {
-  animation: cmp-card-wiggle 0.5s ease-in-out infinite alternate;
-}
-@keyframes cmp-card-wiggle {
-  from {
-    transform: rotate(-2deg);
-  }
-  to {
-    transform: rotate(2deg);
-  }
-}
-
-.cmp-card-types {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  z-index: 1;
-}
-.cmp-card-types .type-badge {
-  transform: scale(0.8);
-  transform-origin: top left;
-}
-
-.cmp-card-portrait {
-  width: 88%;
-  margin-block: auto 5%;
-  image-rendering: pixelated;
-}
-
-/* The hero card's gold tab (heroCard.css), stood on this card's edge. */
-.cmp-card-level {
-  --hc-ink: #233041;
-  top: -15px;
-}
-
-.cmp-card-menu {
-  position: absolute;
-  top: calc(100% - 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 5px;
-  border: 3px solid #233041;
-  border-radius: 10px;
-  background: #fffdf6;
-  box-shadow: 0 4px 0 rgba(35, 48, 65, 0.3);
-}
-.cmp-card-menu button {
-  min-width: 72px;
-  padding: 5px 10px;
-  border: 3px solid #233041;
-  border-radius: 8px;
-  background: #7bd06a;
-  font-weight: 800;
-  font-size: 13px;
-  color: #233041;
-}
-.cmp-card-menu button.is-info {
-  background: #ffe7a6;
-}
-
-.cmp-collection-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-.cmp-sort {
-  padding: 3px 12px;
-  border: 3px solid #233041;
-  border-radius: 999px;
-  background: #fffdf6;
-  font-weight: 800;
-  font-size: 12px;
-  color: #233041;
-}
-
-.cmp-using {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 96px;
-  padding-top: 14px;
-}
-
 /* --- Recruiting --- */
 
 .cmp-strip-hero.is-guide {
@@ -1455,13 +1302,6 @@
   transform: translateY(2px);
   box-shadow: none;
 }
-.cmp-collection .cmp-held-mark {
-  top: -5px;
-  right: -5px;
-  width: 29px;
-  height: 29px;
-  font-size: 16px;
-}
 .cmp-held-mark.is-empty {
   top: -3px;
   right: -3px;
@@ -1516,16 +1356,6 @@
 .cmp-items-hero.is-holder {
   border-color: #e8902a;
   box-shadow: 0 0 0 2px #e8902a;
-}
-
-/* --- Not found: a silhouette --- */
-
-.cmp-card.is-unseen {
-  border-color: #6d6658;
-  background: #c7c0b0;
-}
-.cmp-card.is-unseen .cmp-card-portrait {
-  filter: brightness(0) opacity(0.28);
 }
 
 /* --- A hero freed, on the victory screen --- */
@@ -1815,102 +1645,6 @@
 }
 .cmp-item-card .cmp-item-text {
   padding-top: 52px;
-}
-
-/* A party hero's item hangs under its card on a clip (2026-12-20, per user direction). */
-.cmp-deck {
-  row-gap: 84px;
-  padding-top: 21px;
-  padding-bottom: 68px;
-}
-.cmp-held-hang {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.cmp-held-string {
-  position: relative;
-  width: 3px;
-  height: 10px;
-  background: #233041;
-}
-.cmp-held-string::before {
-  content: '';
-  position: absolute;
-  left: -5px;
-  top: -4px;
-  width: 13px;
-  height: 7px;
-  border: 2px solid #233041;
-  border-radius: 4px;
-  background: #c99a5a;
-}
-.cmp-held-sticker {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 3px solid #233041;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--item-band) 55%, #fff3cf));
-  box-shadow: 0 3px 0 #233041;
-  font-size: 26px;
-  pointer-events: auto;
-  animation: cmp-held-sway 3.2s ease-in-out infinite alternate;
-  transform-origin: 50% -10px;
-}
-.cmp-held-sticker:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #233041;
-}
-.cmp-held-sticker .item-sticker-ring-svg {
-  inset: -8px;
-  width: calc(100% + 16px);
-  height: calc(100% + 16px);
-}
-.cmp-held-sticker.is-empty {
-  border: 3px dashed rgba(35, 48, 65, 0.45);
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: none;
-  animation: none;
-}
-.cmp-held-sticker.is-ready {
-  border-color: #c98a1b;
-  animation: cmp-held-ready 1.4s ease-in-out infinite;
-}
-@keyframes cmp-held-sway {
-  from {
-    rotate: -4deg;
-  }
-  to {
-    rotate: 4deg;
-  }
-}
-@keyframes cmp-held-ready {
-  50% {
-    box-shadow: 0 0 0 4px rgba(255, 211, 107, 0.6), 0 0 14px rgba(255, 211, 107, 0.9);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cmp-held-sticker {
-    animation: none;
-  }
-}
-.cmp-held-sticker .item-sticker-ring {
-  width: 100%;
-  height: 100%;
-}
-.cmp-held-sticker .item-sticker-ring-svg {
-  inset: -11px;
-  width: calc(100% + 22px);
-  height: calc(100% + 22px);
 }
 
 /* --- The trail as a road through the place (2026-12-20, per user direction): the roguelike's road,
@@ -3043,28 +2777,6 @@
   padding: 8px 10px 4px;
   border-bottom: 3px solid #233041;
   background: color-mix(in srgb, var(--board-el) 18%, #fffdf6);
-}
-.cmp-board-tier.is-choosing .cmp-board-move {
-  animation: cmp-board-wiggle 0.5s ease-in-out infinite;
-}
-.cmp-board-tier.is-choosing .cmp-board-move:nth-child(2n) {
-  animation-delay: 0.12s;
-}
-@keyframes cmp-board-wiggle {
-  25% {
-    transform: rotate(-2.5deg);
-  }
-  75% {
-    transform: rotate(2.5deg);
-  }
-}
-.cmp-board-using {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 2px 0 6px;
-  font-size: 13px;
-  font-weight: 800;
 }
 .cmp-board-move.is-carried .cmp-board-move-name {
   border-radius: 0 0 8px 8px;

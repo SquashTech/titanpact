@@ -5,10 +5,9 @@ import { enemies } from '../../data/enemies';
 import { locations } from '../../data/locations';
 import type { CombatState } from '../../engine/state';
 import { levelOf } from '../../run/growth';
-import { formIdFor, rosterEntryTypes } from '../../run/progression';
+import { rosterEntryTypes } from '../../run/progression';
 import { typeChart } from '../../data/typechart';
 import {
-  PARTY_SIZE,
   boxJackpotAt,
   INTERLUDES,
   KEEPER_LESSON,
@@ -44,7 +43,6 @@ import {
   dungeonOpen,
   rankOpen,
   restFloor,
-  setParty,
   startExpedition,
   winFloor,
   TRUE_ENDING_RANK,
@@ -60,9 +58,8 @@ import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { PlateButton } from '../shared/PlateButton';
 import { PlayKey } from './PlayKey';
-import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
-import { TYPES, WHEEL_ELEMENTS } from '../../data/typechart';
-import type { RosterEntry } from '../../run/state';
+import { getTypeColorRgb } from '../combat/typeColors';
+import { WHEEL_ELEMENTS } from '../../data/typechart';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { SpokenLine, useSpoken } from './Spoken';
 import { hasMusic, setTrack } from '../../audio/music';
@@ -70,8 +67,9 @@ import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
-import { CampaignHeroSheet } from './CampaignHeroSheet';
-import { HeldMark, ItemCard } from './ItemSlot';
+import { ItemCard } from './ItemSlot';
+import { MovesScreen } from './MovesScreen';
+import { PartyTab, type PartyMode } from './PartyTab';
 import { EssenceTab, essenceWaiting } from './EssenceTab';
 import { useWearLooks } from '../shared/looks';
 import { ShopTab } from './ShopTab';
@@ -105,7 +103,6 @@ import { FIGHT_TIPS, RUNES_TIP_ID } from '../../data/tips';
 import { ReaderIntro } from './ReaderIntro';
 import { ReaderSplash } from './ReaderSplash';
 import { readerPortrait } from '../shared/readerArt';
-import { isReaderHero } from '../../data/readerHeroes';
 import type { Gym, GymBout } from '../../data/gyms';
 import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../../run/gyms';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
@@ -113,7 +110,7 @@ import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
 import { OfflineStatus } from '../shared/OfflineStatus';
 import { guidedFirstFloor, practiceGuide, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
-import { APPRENTICE_NAME, apprenticeId, QUILL_HERO_ID } from '../../data/apprentice';
+import { APPRENTICE_NAME, apprenticeId } from '../../data/apprentice';
 import './campaign.css';
 import './ExpeditionBook.css';
 
@@ -131,6 +128,7 @@ const TABS: readonly { id: Tab; label: string; icon: CampaignIconId }[] = [
 
 type View =
   | { kind: 'home'; tab: Tab; focus?: string }
+  | { kind: 'moves'; rosterId: string; picked?: string }
   | { kind: 'chapters' }
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
@@ -216,6 +214,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
 function Campaign({ onExit }: { onExit: () => void }) {
   const [state, setState] = useState<CampaignState | null>(() => loadCampaign());
   const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : state?.tutorial ? { kind: 'tutorial', again: false } : { kind: 'home', tab: 'base' }));
+  const [partyMode, setPartyMode] = useState<PartyMode>('team');
 
   const [openingSeen, setOpeningSeen] = useState(false);
 
@@ -247,7 +246,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   const charting = !!state && openingDue(state) && view.kind === 'home' && !state.lessons.includes(ELEMENTS_LESSON);
   /** A lesson waits for the gift in hand, unless the gift is the lesson. */
   const visiting = !!state && (state.camp.homecoming || (!!state.camp.gift && !essenceGiftWaiting(state))) && view.kind === 'home' && view.tab === 'base';
-  const lesson = state && !coach && !visiting && !picking && view.kind === 'home' ? lessonFor(state, taughtOn === state.camp.visits) : null;
+  const lesson = state && !coach && !visiting && !picking && (view.kind === 'home' || view.kind === 'moves') ? lessonFor(state, taughtOn === state.camp.visits) : null;
   const coached = (screen: ReactElement) =>
     charting ? (
       <>
@@ -674,12 +673,31 @@ function Campaign({ onExit }: { onExit: () => void }) {
     );
   }
 
+  if (view.kind === 'moves') {
+    const { rosterId } = view;
+    return coached(
+      <MovesScreen
+        key={rosterId}
+        state={state}
+        rosterId={rosterId}
+        picked={view.picked}
+        onChange={setState}
+        onStep={(next) => setView({ kind: 'moves', rosterId: next })}
+        onParty={() => {
+          if (!state.party.includes(rosterId)) setPartyMode('collection');
+          setView({ kind: 'home', tab: 'party', focus: rosterId });
+        }}
+        onLearn={() => setView({ kind: 'home', tab: 'essence', focus: rosterId })}
+      />
+    );
+  }
+
   const tab = view.kind === 'home' ? view.tab : 'base';
   return coached(
     <div className="cmp-screen cmp-home">
       <div className="cmp-page">
-        {tab === 'party' && <PartyTab state={state} onChange={setState} onEditMoves={(rosterId) => setView({ kind: 'home', tab: 'essence', focus: rosterId })} />}
-        {tab === 'essence' && <EssenceTab key={view.kind === 'home' ? view.focus : undefined} state={state} focus={view.kind === 'home' ? view.focus : undefined} onChange={setState} />}
+        {tab === 'party' && <PartyTab state={state} focus={view.kind === 'home' ? view.focus : undefined} mode={partyMode} onMode={setPartyMode} onChange={setState} onMoves={(rosterId, picked) => setView({ kind: 'moves', rosterId, picked })} />}
+        {tab === 'essence' && <EssenceTab key={view.kind === 'home' ? view.focus : undefined} state={state} focus={view.kind === 'home' ? view.focus : undefined} onChange={setState} onMoves={(rosterId, picked) => setView({ kind: 'moves', rosterId, picked })} />}
         {tab === 'shop' && (
           <ShopTab state={state} onChange={setState} />
         )}
@@ -752,146 +770,6 @@ function TutorialIntro({ state, again, onFight }: { state: CampaignState; again:
     </div>
   );
 }
-
-type CollectionSort = 'level' | 'element';
-const SORT_LABEL: Record<CollectionSort, string> = { level: 'Level', element: 'Element' };
-
-/** A hero as a card: its worn look on its element's colour, its typing on top and its level below. */
-function HeroCard({ entry, lifted, onTap }: { entry: RosterEntry; lifted?: boolean; onTap: () => void }) {
-  const hero = rosterHeroes[entry.heroId];
-  const types = rosterEntryTypes(hero, entry);
-  return (
-    <button className={`cmp-card${lifted ? ' is-lifted' : ''}${entry.down ? ' is-down' : ''}`} style={{ '--card-el': getTypeColor(types[0]) } as CSSProperties} onClick={onTap}>
-      <span className="cmp-card-types">
-        {types.map((t) => (
-          <TypeBadge key={t} type={t} iconOnly />
-        ))}
-      </span>
-      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-card-portrait" />
-      <span className="hero-card-level cmp-card-level" aria-label={`Level ${levelOf(entry)}`}>{levelOf(entry)}</span>
-    </button>
-  );
-}
-
-/** Clash Royale's deck screen: the six who go on top, every other hero below; Use, then the seat it takes. */
-function PartyTab({ state, onChange, onEditMoves }: { state: CampaignState; onChange: (next: CampaignState) => void; onEditMoves: (rosterId: string) => void }) {
-  const [menu, setMenu] = useState<string | null>(null);
-  const [using, setUsing] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
-  const [sort, setSort] = useState<CollectionSort>('level');
-  const inParty = new Set(state.party);
-  const byId = (id: string) => state.roster.find((e) => e.rosterId === id)!;
-  const element = (e: RosterEntry) => TYPES.indexOf(rosterHeroes[e.heroId].types[0] as (typeof TYPES)[number]);
-  const collection = state.roster
-    .filter((e) => !inParty.has(e.rosterId))
-    .sort((a, b) => (sort === 'element' ? element(a) - element(b) : 0) || xpOrder(b) - xpOrder(a) || rosterHeroes[a.heroId].name.localeCompare(rosterHeroes[b.heroId].name));
-
-  const held = new Set(state.roster.map((e) => e.heroId));
-  const notFound = Object.values(rosterHeroes)
-    .filter((h) => !held.has(h.id) && h.id !== QUILL_HERO_ID && !isReaderHero(h.id))
-    .sort((a, b) => TYPES.indexOf(a.types[0] as (typeof TYPES)[number]) - TYPES.indexOf(b.types[0] as (typeof TYPES)[number]) || a.name.localeCompare(b.name));
-
-  const seat = (index: number) => {
-    if (!using) return;
-    const party = [...state.party];
-    if (index < party.length) party[index] = using;
-    else party.push(using);
-    onChange(setParty(state, party));
-    setUsing(null);
-  };
-  const use = (rosterId: string) => {
-    setMenu(null);
-    if (state.party.length < PARTY_SIZE) onChange(setParty(state, [...state.party, rosterId]));
-    else setUsing(rosterId);
-  };
-  const menuFor = (rosterId: string, seated: boolean) =>
-    menu === rosterId && (
-      <span className="cmp-card-menu">
-        {!seated && <button onClick={() => use(rosterId)}>Use</button>}
-        {seated && state.party.length > 1 && (
-          <button
-            onClick={() => {
-              onChange(setParty(state, state.party.filter((id) => id !== rosterId)));
-              setMenu(null);
-            }}
-          >
-            Remove
-          </button>
-        )}
-        <button
-          className="is-info"
-          onClick={() => {
-            setInfo(rosterId);
-            setMenu(null);
-          }}
-        >
-          Info
-        </button>
-      </span>
-    );
-
-  return (
-    <div className="cmp-tab-page cmp-deck-page" onClick={() => setMenu(null)}>
-      <h2 className="cmp-title">Party</h2>
-      <div className={`cmp-deck${using ? ' is-choosing' : ''}`}>
-        {Array.from({ length: PARTY_SIZE }, (_, i) => {
-          const id = state.party[i];
-          if (!id) return <button key={`open${i}`} className="cmp-card is-open" onClick={() => seat(i)} />;
-          return (
-            <span key={id} className="cmp-card-slot" data-roster={id} onClick={(e) => e.stopPropagation()}>
-              <HeroCard entry={byId(id)} onTap={() => (using ? seat(i) : setMenu(menu === id ? null : id))} />
-              <HeldMark state={state} entry={byId(id)} onChange={onChange} hanging />
-              {menuFor(id, true)}
-            </span>
-          );
-        })}
-      </div>
-      {using ? (
-        <div className="cmp-using" onClick={(e) => e.stopPropagation()}>
-          <HeroCard entry={byId(using)} lifted onTap={() => setUsing(null)} />
-          <button className="cmp-quiet-button" onClick={() => setUsing(null)}>
-            Cancel
-          </button>
-        </div>
-      ) : (
-        collection.length > 0 && (
-          <>
-            <div className="cmp-collection-head">
-              <h3 className="cmp-subtitle">Collection</h3>
-              <button className="cmp-sort" onClick={() => setSort(sort === 'level' ? 'element' : 'level')}>
-                {SORT_LABEL[sort]}
-              </button>
-            </div>
-            <div className="cmp-collection has-levels">
-              {collection.map((e) => (
-                <span key={e.rosterId} className="cmp-card-slot" data-roster={e.rosterId} onClick={(ev) => ev.stopPropagation()}>
-                  <HeroCard entry={e} onTap={() => setMenu(menu === e.rosterId ? null : e.rosterId)} />
-                  <HeldMark state={state} entry={e} onChange={onChange} />
-                  {menuFor(e.rosterId, false)}
-                </span>
-              ))}
-            </div>
-          </>
-        )
-      )}
-      {!using && notFound.length > 0 && (
-        <>
-          <h3 className="cmp-subtitle">Not found</h3>
-          <div className="cmp-collection cmp-not-found">
-            {notFound.map((h) => (
-              <span key={h.id} className="cmp-card is-unseen" data-hero={h.id} style={{ '--card-el': getTypeColor(h.types[0]) } as CSSProperties}>
-                <HeroPortrait heroId={h.id} className="cmp-card-portrait" look={null} />
-              </span>
-            ))}
-          </div>
-        </>
-      )}
-      {info && <CampaignHeroSheet state={state} rosterId={info} onChange={onChange} onClose={() => setInfo(null)} onEditMoves={() => onEditMoves(info)} />}
-    </div>
-  );
-}
-
-const xpOrder = (e: RosterEntry) => e.xp;
 
 function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState; onChange: (next: CampaignState) => void; onExit: () => void; onVenture: () => void }) {
   const [options, setOptions] = useState(false);

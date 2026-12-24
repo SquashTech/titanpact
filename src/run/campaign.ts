@@ -449,7 +449,7 @@ export function swapMove(state: CampaignState, rosterId: string, outId: string |
 /** The first boss clear always drops this: one heal, once a fight, that suits any hero. */
 export const FIRST_ITEM_ID = 'heartLocket';
 
-/** Gives a hero an item from the stash or off another hero, the one it held going back to the stash; null takes it off. */
+/** Gives a hero an item from the stash or off another hero, the one it held going back to the stash or, for a trade, to that hero; null takes it off. */
 export function holdItem(state: CampaignState, rosterId: string, itemId: string | null): CampaignState {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   const donor = itemId === null ? undefined : state.roster.find((e) => e.rosterId !== rosterId && e.equipment.includes(itemId));
@@ -457,9 +457,9 @@ export function holdItem(state: CampaignState, rosterId: string, itemId: string 
   if (itemId !== null && entry.equipment.includes(itemId)) return state;
   const stash = [...state.items];
   if (itemId !== null && !donor) stash.splice(stash.indexOf(itemId), 1);
-  const items = [...stash, ...entry.equipment];
+  const items = donor ? stash : [...stash, ...entry.equipment];
   const roster = state.roster.map((e) =>
-    e.rosterId === rosterId ? { ...e, equipment: itemId === null ? [] : [itemId] } : e === donor ? { ...e, equipment: e.equipment.filter((id) => id !== itemId) } : e,
+    e.rosterId === rosterId ? { ...e, equipment: itemId === null ? [] : [itemId] } : e === donor ? { ...e, equipment: entry.equipment } : e,
   );
   return { ...state, roster, items };
 }

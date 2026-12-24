@@ -499,7 +499,9 @@ into it**, so the bar is Party, Camp and Expeditions.
 **Rebuilt (2026-12-23, per user direction): the Party tab is two modes over one gesture** (mock:
 `art/concepts/party-screen/`, pick B with Swap). It replaces the deck screen's pop-up menu, its Use-then-seat
 step and the items hanging on strings.
-- **Team**: the six stand at camp; the one tapped fills the panel below with its moves, *Moves*, *Info* and *Remove*.
+- **The Team panel is the hero's element** (same day, per user direction, `art/concepts/party-screen/names.html`, pick A): a banner in
+  its color with the name, level and XP bar, the item standing over its corner, and name plates in each element's color.
+- **Team**: the six stand at camp; the one tapped fills the panel below with its item, its four moves as the Essence tab's cards, *Moves*, *Info* and *Remove*.
   An open spot goes to Collection with that seat in hand.
 - **Collection**: the party as a tray along the top, everyone else below by element or level. **Tap one, then the
   one it trades with**; the hero in hand has its Moves, Info and Remove on a bar at the foot. Not found closes the page.
