@@ -1,5 +1,7 @@
 // The Sketchbook's notes (docs/campaign.md §8c): a goal met anywhere in the campaign, paid once from the Sketchbook. First-pass, flagged.
 
+import { gyms } from './gyms';
+
 export type NoteGoal =
   | { kind: 'sketches'; at: number }
   | { kind: 'rescues'; at: number }
@@ -9,6 +11,9 @@ export type NoteGoal =
   | { kind: 'rank'; at: number }
   | { kind: 'interlude'; id: string }
   | { kind: 'palette' }
+  | { kind: 'chapters'; at: number }
+  | { kind: 'elements'; at: number }
+  | { kind: 'tree' }
   | { kind: 'armed' };
 
 export type NoteReward = { kind: 'paint' | 'candy' | 'box'; count: number };
@@ -24,6 +29,13 @@ export interface SketchbookNote {
 
 export const sketchbookNotes: readonly SketchbookNote[] = [
   { id: 'firstHire',    name: 'Company',          goal: 'Rescue a hero',                           when: { kind: 'rescues', at: 1 },     reward: { kind: 'candy', count: 1 } },
+  { id: 'threeChapters', name: 'Page Turner',     goal: 'Clear three chapters',                    when: { kind: 'chapters', at: 3 },  reward: { kind: 'paint', count: 50 } },
+  { id: 'sixChapters',  name: 'Bookworm',         goal: 'Clear six chapters',                      when: { kind: 'chapters', at: 6 },  reward: { kind: 'box', count: 1 } },
+  { id: 'tenChapters',  name: 'Cover to Cover',   goal: 'Clear ten chapters',                      when: { kind: 'chapters', at: 10 }, reward: { kind: 'paint', count: 150 } },
+  { id: 'fourElements', name: 'Mixed Company',    goal: 'Bring home heroes of four elements',      when: { kind: 'elements', at: 4 },  reward: { kind: 'candy', count: 2 } },
+  { id: 'allElements',  name: 'Every Colour',     goal: 'Bring home heroes of all eight elements', when: { kind: 'elements', at: 8 },  reward: { kind: 'box', count: 2 } },
+  { id: 'wholeTree',    name: 'Fully Grown',      goal: "Buy everything on a hero's Essence tree", when: { kind: 'tree' },             reward: { kind: 'box', count: 2 } },
+  { id: 'rankThree',    name: 'Third Reading',    goal: 'Clear a chapter at Rank III',             when: { kind: 'rank', at: 3 },      reward: { kind: 'box', count: 2 } },
   { id: 'tenSketches',  name: 'Doodler',          goal: 'Sketch 10 Doodles',                       when: { kind: 'sketches', at: 10 }, reward: { kind: 'paint', count: 50 } },
   { id: 'fullParty',    name: 'Full Party',       goal: 'Fill the party to six heroes',            when: { kind: 'party', at: 6 },     reward: { kind: 'box', count: 1 } },
   { id: 'firstForm',    name: 'New Form',         goal: 'Evolve a hero',                           when: { kind: 'forms', at: 1 },     reward: { kind: 'box', count: 1 } },
@@ -57,3 +69,40 @@ export const sketchbookNotes: readonly SketchbookNote[] = [
   { id: 'gymNatureAgain', name: "Two Feet", goal: 'Beat Fern once the book has rewritten her', when: { kind: 'interlude', id: 'gym:nature:rematch' }, reward: { kind: 'box', count: 2 } },
   { id: 'gymSpiritAgain', name: 'The Green Door',  goal: 'Beat Edith once the book has rewritten her', when: { kind: 'interlude', id: 'gym:spirit:rematch' }, reward: { kind: 'box', count: 2 } },
 ];
+
+/** A medal's picture: a hero, an icon, the player's strongest hero, or its starter in the form it could take. */
+export type MedalFace = { hero: string } | { icon: string } | { reader: string } | 'strongest' | 'evolved';
+
+/** Notes in a series, shown as one medal: the first unpaid is the one it asks for. */
+export interface SketchbookMedal {
+  id: string;
+  /** The element whose colour it wears. */
+  tint: string;
+  face: MedalFace;
+  noteIds: readonly string[];
+}
+
+/** Rows of four, every row full (docs/campaign.md §8c). */
+export const MEDALS_PER_ROW = 4;
+
+export const goalMedals: readonly SketchbookMedal[] = [
+  { id: 'chapters', tint: 'Water',  face: { icon: 'tabExpeditions' }, noteIds: ['threeChapters', 'sixChapters', 'tenChapters'] },
+  { id: 'rescues',  tint: 'Nature', face: { hero: 'packAlpha' },      noteIds: ['firstHire', 'fiveHires', 'tenHires'] },
+  { id: 'levels',   tint: 'Light',  face: 'strongest',                noteIds: ['level20', 'level30', 'level50'] },
+  { id: 'party',    tint: 'Steel',  face: { icon: 'tabParty' },       noteIds: ['fullParty'] },
+  { id: 'forms',    tint: 'Arcane', face: 'evolved',                  noteIds: ['firstForm', 'bothForms'] },
+  { id: 'armed',    tint: 'Fire',   face: { icon: 'tabItems' },       noteIds: ['armed'] },
+  { id: 'sketches', tint: 'Spirit', face: { hero: 'scribble' },       noteIds: ['tenSketches', 'thirtySketches'] },
+  { id: 'quill',    tint: 'Shadow', face: { hero: 'quill' },          noteIds: ['challenge', 'rematch', 'lastChallenge'] },
+  { id: 'elements', tint: 'Arcane', face: { icon: 'tabEssence' },     noteIds: ['fourElements', 'allElements'] },
+  { id: 'palette',  tint: 'Light',  face: { icon: 'paint' },          noteIds: ['palette'] },
+  { id: 'ranks',    tint: 'Fire',   face: { icon: 'boss' },           noteIds: ['rankTwo', 'rankThree'] },
+  { id: 'tree',     tint: 'Nature', face: { icon: 'board' },          noteIds: ['wholeTree'] },
+];
+
+export const readerMedals: readonly SketchbookMedal[] = gyms.map((gym) => ({
+  id: `reader:${gym.id}`,
+  tint: gym.element,
+  face: { reader: gym.id },
+  noteIds: [`gym${gym.element}`, `gym${gym.element}Again`],
+}));

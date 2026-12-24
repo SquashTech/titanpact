@@ -11,12 +11,12 @@ import { TYPES } from '../src/data/typechart';
 import { CHAMPION_IDS, enemies } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
-import { sketchbookNotes } from '../src/data/sketchbookNotes';
+import { goalMedals, MEDALS_PER_ROW, readerMedals, sketchbookNotes } from '../src/data/sketchbookNotes';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 import { buildContentIndex } from '../src/run/save';
 import { campaignDungeon, createCampaign, floorEncounter, joinHero, STARTING_LEVEL, startExpedition, tutorialEncounter, winFloor, winTutorial } from '../src/run/campaign';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
-import { claim, claimable, PAGE_PAINT, sketchId, sketchPages } from '../src/run/sketchbook';
+import { claim, claimable, medalState, noteProgress, PAGE_PAINT, sketchId, sketchPages } from '../src/run/sketchbook';
 
 const content = { heroes, moves, progression: progressionTable };
 
@@ -79,6 +79,28 @@ test('sketchbook: a box note opens on the spot and banks its essence', () => {
 test('sketchbook: every note has a unique id and a reward', () => {
   assert.strictEqual(new Set(sketchbookNotes.map((n) => n.id)).size, sketchbookNotes.length);
   for (const note of sketchbookNotes) assert.ok(note.reward.count >= 1, note.id);
+});
+
+test('sketchbook: every note sits on one medal, and every row of medals is full', () => {
+  const placed = [...goalMedals, ...readerMedals].flatMap((m) => m.noteIds);
+  assert.deepStrictEqual([...placed].sort(), sketchbookNotes.map((n) => n.id).sort());
+  assert.strictEqual(goalMedals.length % MEDALS_PER_ROW, 0);
+  assert.strictEqual(readerMedals.length % MEDALS_PER_ROW, 0);
+});
+
+test('sketchbook: a medal asks for its first unpaid note, and stands complete once all are paid', () => {
+  const rescues = goalMedals.find((m) => m.id === 'rescues')!;
+  const base = { ...createCampaign(content, 'cinderKnight', 5), rescued: 3 };
+  const first = medalState(base, rescues);
+  assert.deepStrictEqual([first.note.id, first.ready, first.won], ['firstHire', true, 1]);
+  const next = medalState(claim(base, 'firstHire').state, rescues);
+  assert.deepStrictEqual([next.note.id, next.have, next.need, next.ready, next.won, next.complete], ['fiveHires', 3, 5, false, 1, false]);
+  assert.strictEqual(medalState({ ...base, claimed: [...rescues.noteIds] }, rescues).complete, true);
+});
+
+test('sketchbook: a hero fought in a gym is no Doodle sketched', () => {
+  const base = createCampaign(content, 'cinderKnight', 5);
+  assert.strictEqual(noteProgress({ ...base, sketched: ['hart', 'sentinel', sketchPages(base)[0].sketches[0]] }, { kind: 'sketches', at: 10 }).have, 1);
 });
 
 test('sketchbook: kept by the save, and an old save has its cleared chapters\' Guardians sketched', () => {

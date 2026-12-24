@@ -1,13 +1,16 @@
 // The Sketchbook (docs/campaign.md §8c): every Doodle and Guardian beaten is sketched on its chapter's page, a full page pays,
 // and the notes pay for goals met anywhere in the campaign. Everything is claimed from the Sketchbook, once.
 
+import { rosterHeroes } from '../data/content';
 import { doodleEncounters } from '../data/doodleEncounters';
 import { dungeons } from '../data/dungeons';
 import { locations } from '../data/locations';
-import { sketchbookNotes, type NoteGoal, type NoteReward, type SketchbookNote } from '../data/sketchbookNotes';
+import { sketchbookNotes, type NoteGoal, type NoteReward, type SketchbookMedal, type SketchbookNote } from '../data/sketchbookNotes';
 import { rollBox, type CampaignState } from './campaign';
 import { boxPerFoe } from './campaignShop';
 import { levelOf } from './growth';
+import { progressOf, treeFor } from './moveBoard';
+import { treeComplete } from './moveTree';
 import { sketchId } from './sketches';
 
 export { addSketches, sketchId } from './sketches';
@@ -50,7 +53,8 @@ export function pageDone(state: CampaignState, page: SketchPage): boolean {
 export function noteProgress(state: CampaignState, goal: NoteGoal): { have: number; need: number } {
   switch (goal.kind) {
     case 'sketches':
-      return { have: state.sketched.length, need: goal.at };
+      // Gym teams and Quill's are sketched too, on no page: only the book's own count.
+      return { have: sketchPages(state).flatMap((p) => p.sketches).filter((id) => state.sketched.includes(id)).length, need: goal.at };
     case 'rescues':
       return { have: state.rescued, need: goal.at };
     case 'party':
@@ -61,6 +65,12 @@ export function noteProgress(state: CampaignState, goal: NoteGoal): { have: numb
       return { have: Math.max(0, ...Object.values(state.forms).map((f) => f.length)), need: goal.at };
     case 'rank':
       return { have: Math.max(0, ...Object.values(state.cleared)), need: goal.at };
+    case 'chapters':
+      return { have: Object.values(state.cleared).filter((rank) => rank >= 1).length, need: goal.at };
+    case 'elements':
+      return { have: new Set(state.roster.map((e) => rosterHeroes[e.heroId].types[0]).filter((t) => t !== 'Basic')).size, need: goal.at };
+    case 'tree':
+      return { have: state.roster.some((e) => treeComplete(treeFor(e.heroId), progressOf(e))) ? 1 : 0, need: 1 };
     case 'interlude':
       return { have: state.interludes.includes(goal.id) ? 1 : 0, need: 1 };
     case 'palette':
@@ -82,6 +92,28 @@ export function claimable(state: CampaignState): string[] {
   const pages = sketchPages(state).filter((p) => pageDone(state, p)).map((p) => p.id);
   const notes = sketchbookNotes.filter((n) => noteDone(state, n)).map((n) => n.id);
   return [...pages, ...notes].filter((id) => !state.claimed.includes(id));
+}
+
+export interface MedalState {
+  /** The note it asks for now: the first unpaid, or the last once all are. */
+  note: SketchbookNote;
+  have: number;
+  need: number;
+  ready: boolean;
+  /** Notes met: paid, or waiting to be. */
+  won: number;
+  /** Every note paid. */
+  complete: boolean;
+}
+
+export function medalState(state: CampaignState, medal: SketchbookMedal): MedalState {
+  const notes = medal.noteIds.map((id) => sketchbookNotes.find((n) => n.id === id)!);
+  const unpaid = notes.find((n) => !state.claimed.includes(n.id));
+  const note = unpaid ?? notes[notes.length - 1];
+  const { have, need } = noteProgress(state, note.when);
+  const ready = !!unpaid && have >= need;
+  const paid = notes.filter((n) => state.claimed.includes(n.id)).length;
+  return { note, have: unpaid ? Math.min(have, need) : need, need, ready, won: paid + (ready ? 1 : 0), complete: !unpaid };
 }
 
 export function rewardOf(id: string): NoteReward | null {

@@ -672,6 +672,20 @@ from besides Quill and first clears.
   has to remember is expensive, so it calls them). The tab stands once anything is sketched.
 - An old save starts with every cleared chapter's Guardian sketched.
 
+**Rebuilt as a sticker album** (2026-12-23, per user direction, picked from three on
+`art/concepts/sketchbook/index.html`):
+- **Two modes, Notes first**: notes are what a player comes back for. It opens on Sketches only when a page is all
+  that waits.
+- **Notes are medals, four to a row and every row full** (`goalMedals`, `readerMedals`, held by `test/sketchbook`).
+  A series (rescue 1, 5, 10) is one medal with a dot a step, asking for its first unpaid note. A ring shows how
+  close it is, and the panel below says what to do and pays.
+- **Three goals joined to fill the third row**: chapters cleared (3, 6, 10), elements brought home (4, 8) and a whole
+  Essence tree; Rank III joined Rank II's medal. A new goal medal means finding three more, or a longer series.
+- **A Reader is a silhouette with no name until its gym opens**, and in full once beaten.
+- **A sketch is a sticker in its element's colour**, a dashed gap until beaten; the Guardian stands in the
+  chapter's own scene. A chapter not yet reached is a grey number.
+- Heroes met in a gym no longer count toward *Sketch 10 Doodles*.
+
 **Flagged first-pass values, the designer's to set:** every reward in the notes table and `PAGE_PAINT`.
 Open: whether a lesson teaches the tab, and more notes (a win with only one element, a Doodle sketched on
 every page, the camp's residents).
