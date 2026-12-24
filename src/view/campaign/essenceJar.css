@@ -1,9 +1,17 @@
-/* The essence jar stands on the hero shelf's right end: beside the heroes, never over the tree. */
-.cmp-board-shelf {
-  display: flex;
-  align-items: flex-end;
+/* The essence jar: in the banner, and beside the button of a buy card. Never on the hero shelf, never over the tree. */
+.cmp-tree-head > .cmp-jar {
+  position: absolute;
+  right: 8px;
+  top: -4px;
+  height: 75px;
 }
-.cmp-board-shelf > .cmp-board-strip {
+.cmp-buy-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.cmp-buy-row > .cmp-board-buy {
   flex: 1;
   min-width: 0;
 }
@@ -12,11 +20,7 @@
   flex: none;
   width: 84px;
   height: 80px;
-  margin: -16px 8px 0 4px;
   pointer-events: none;
-}
-.cmp-jar.is-weighing {
-  z-index: 21;
 }
 .cmp-jar-glass {
   position: absolute;
@@ -120,16 +124,6 @@
 .cmp-jar-count.is-long {
   font-size: 20px;
 }
-.cmp-jar.is-weighing .cmp-jar-count {
-  width: auto;
-  font-size: 30px;
-}
-.cmp-jar-count b {
-  margin-left: 6px;
-  color: #ffd24a;
-}
 .cmp-jar.is-short .cmp-jar-count {
-  right: 50%;
-  transform: translateX(50%);
   color: #ff9c8f;
 }

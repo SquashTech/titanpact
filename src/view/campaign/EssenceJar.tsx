@@ -31,14 +31,14 @@ function useRolled(n: number, ms = 520): number {
   return shown;
 }
 
-/** The element's essence in a jar on the hero shelf. `cost` is what an open buy card would take: the jar stands over the veil and shows what would be left. */
-export function EssenceJar({ type, held, cost }: { type: string; held: number; cost: number | null }) {
+/** The element's essence in a jar. With a `cost`, the paler band is what the buy would take. */
+export function EssenceJar({ type, held, cost }: { type: string; held: number; cost?: number }) {
   const shown = useRolled(held);
-  const after = cost !== null && cost <= held ? held - cost : null;
+  const after = cost !== undefined && cost <= held ? held - cost : held;
   return (
     <div
-      className={`cmp-jar${cost !== null ? ' is-weighing' : ''}${cost !== null && after === null ? ' is-short' : ''}`}
-      style={{ '--jar-el': getTypeColor(type), '--held': fill(held), '--after': fill(after ?? held) } as CSSProperties}
+      className={`cmp-jar${cost !== undefined && cost > held ? ' is-short' : ''}`}
+      style={{ '--jar-el': getTypeColor(type), '--held': fill(held), '--after': fill(after) } as CSSProperties}
       aria-label={`${held} ${type} essence`}
     >
       <span className="cmp-jar-glass" aria-hidden="true">
@@ -53,7 +53,6 @@ export function EssenceJar({ type, held, cost }: { type: string; held: number; c
       <img className="cmp-jar-stopper" src={essenceIcon(type)} alt="" draggable={false} />
       <span className={`cmp-jar-count${shown >= 10000 ? ' is-long' : ''}`}>
         {shown.toLocaleString('en-US')}
-        {after !== null && <b>→ {after.toLocaleString('en-US')}</b>}
       </span>
     </div>
   );

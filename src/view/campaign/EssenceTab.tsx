@@ -11,7 +11,7 @@ import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { swapMove, type CampaignState } from '../../run/campaign';
 import { MOVE_CAP } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
-import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceTypeOf, knownMoveIds, movePrice, nodePrice, sphereRefusal, treeFor, type BoardMove, type BuyRefusal } from '../../run/moveBoard';
+import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceTypeOf, knownMoveIds, movePrice, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
 import { SPHERE_POINTS } from '../../run/moveTree';
 import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { closeOnTap, TapToClose } from './TapToClose';
@@ -66,7 +66,6 @@ export function EssenceTab({ state, focus, onChange }: { state: CampaignState; f
   const order = rosterOrder(state);
   const [picked, setPicked] = useState(() => (order.find((e) => e.rosterId === focus) ?? order.find((e) => canClimb(state, e)) ?? order.find((e) => canBuyAny(state, e)) ?? order[0]).rosterId);
   const [drawer, setDrawer] = useState(false);
-  const [cost, setCost] = useState<number | null>(null);
   const entry = state.roster.find((e) => e.rosterId === picked) ?? order[0];
 
   const type = essenceTypeOf(rosterHeroes[entry.heroId]);
@@ -78,22 +77,19 @@ export function EssenceTab({ state, focus, onChange }: { state: CampaignState; f
 
   return (
     <div className="cmp-board-page" aria-label="Essence">
-      <MoveBoard key={entry.rosterId} state={state} entry={entry} onChange={onChange} onWeigh={setCost} />
+      <MoveBoard key={entry.rosterId} state={state} entry={entry} onChange={onChange} />
       <div className={`cmp-board-dock${drawer ? ' is-open' : ''}`}>
         <button className="cmp-board-handle" aria-label={drawer ? 'Close the search' : 'Search your heroes'} onClick={() => setDrawer(!drawer)}>
           {drawer ? '▼' : '▲'}
         </button>
         {drawer && <RosterDrawer state={state} picked={entry.rosterId} onPick={pick} />}
-        <div className="cmp-board-shelf">
-          <div className="cmp-board-strip">
-            {order.map((e, i) => (
-              <span key={e.rosterId} className="cmp-board-strip-slot">
-                {i === state.party.length && i > 0 && <span className="cmp-board-strip-gap" aria-hidden="true" />}
-                <RosterFace state={state} entry={e} on={e.rosterId === entry.rosterId} onPick={pick} />
-              </span>
-            ))}
-          </div>
-          <EssenceJar key={type} type={type} held={state.essence[type] ?? 0} cost={cost} />
+        <div className="cmp-board-strip">
+          {order.map((e, i) => (
+            <span key={e.rosterId} className="cmp-board-strip-slot">
+              {i === state.party.length && i > 0 && <span className="cmp-board-strip-gap" aria-hidden="true" />}
+              <RosterFace state={state} entry={e} on={e.rosterId === entry.rosterId} onPick={pick} />
+            </span>
+          ))}
         </div>
       </div>
     </div>
@@ -166,7 +162,7 @@ function RosterDrawer({ state, picked, onPick }: { state: CampaignState; picked:
 /** Drops drawn from the jar into a node. */
 const POUR_DROPS = 6;
 
-function MoveBoard({ state, entry, onChange, onWeigh }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void; onWeigh: (cost: number | null) => void }) {
+function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void }) {
   const hero = rosterHeroes[entry.heroId];
   const type = essenceTypeOf(hero);
   const pool = boardFor(entry.heroId);
@@ -187,14 +183,6 @@ function MoveBoard({ state, entry, onChange, onWeigh }: { state: CampaignState; 
   const moveOf = (moveId: string): BoardMove => pool.find((b) => b.moveId === moveId) ?? { moveId, tier: 'early', signature: false };
 
   useEffect(() => setSwapping(null), [entry.rosterId]);
-
-  // What the open card would cost, while it is for sale.
-  const forSale = (why: BuyRefusal | null, price: number) => (why === null || why === 'short' ? price : null);
-  const weighing = detail ? forSale(buyRefusal(state, entry, detail.moveId), movePrice(entry.heroId, detail.moveId)) : sphere ? forSale(sphereRefusal(state, entry, sphere), nodePrice(entry.heroId, sphere)) : null;
-  useEffect(() => {
-    onWeigh(weighing);
-    return () => onWeigh(null);
-  }, [weighing, onWeigh]);
 
   // The node just bought: punched and burst once the tree has drawn it lit.
   useEffect(() => {
@@ -251,7 +239,7 @@ function MoveBoard({ state, entry, onChange, onWeigh }: { state: CampaignState; 
   const landOn = (nodeId: string) => {
     setLanded(null);
     const root = page.current?.parentElement;
-    const jar = root?.querySelector('.cmp-jar');
+    const jar = root?.querySelector('.cmp-tree-head .cmp-jar');
     const node = root?.querySelector(`[data-node="${nodeId}"] > :first-child`);
     const src = essenceIcon(type);
     if (!root || !jar || !node || !src) return void requestAnimationFrame(() => setLanded(nodeId));
@@ -305,7 +293,7 @@ function MoveBoard({ state, entry, onChange, onWeigh }: { state: CampaignState; 
 
   return (
     <div className="cmp-board is-tree" ref={page} style={{ '--board-el': getTypeColor(type) } as CSSProperties}>
-      <TreeHeader entry={entry} />
+      <TreeHeader state={state} entry={entry} />
       <section className={`cmp-board-tier is-kit cmp-tree-kit${spare.length > 0 ? ' has-spare' : ''}${using ? ' is-choosing' : ''}${swapping ? ' is-swapping' : ''}`}>
         <div className="cmp-board-moves">
           {Array.from({ length: MOVE_CAP }, (_, i) => {
@@ -427,10 +415,7 @@ function SphereCard({ state, entry, sphereId, onBuy, onClose }: { state: Campaig
         ) : why === 'locked' ? (
           <span className="cmp-board-why">{lockedReason(entry, sphereId)}</span>
         ) : (
-          <PlateButton className="cmp-board-buy" disabled={why === 'short'} onClick={onBuy}>
-            <img src={essenceIcon(essenceTypeOf(hero))} alt="" draggable={false} />
-            {why === 'short' ? `Not enough ${essenceTypeOf(hero)} essence` : `Buy · ${node.price}`}
-          </PlateButton>
+          <BuyRow state={state} type={essenceTypeOf(hero)} price={node.price} short={why === 'short'} verb="Buy" onBuy={onBuy} />
         )}
         <TapToClose />
       </div>
@@ -438,9 +423,10 @@ function SphereCard({ state, entry, sphereId, onBuy, onClose }: { state: Campaig
   );
 }
 
-/** The hero on its element. */
-function TreeHeader({ entry }: { entry: RosterEntry }) {
+/** The hero on its element, with the essence it has to spend. */
+function TreeHeader({ state, entry }: { state: CampaignState; entry: RosterEntry }) {
   const hero = rosterHeroes[entry.heroId];
+  const type = essenceTypeOf(hero);
   return (
     <div className="cmp-tree-head">
       <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-tree-head-hero" />
@@ -448,6 +434,7 @@ function TreeHeader({ entry }: { entry: RosterEntry }) {
         <span className="cmp-board-name">{hero.name}</span>
         <span className="cmp-board-level">Lv {levelOf(entry)}</span>
       </span>
+      <EssenceJar type={type} held={state.essence[type] ?? 0} />
     </div>
   );
 }
@@ -477,6 +464,19 @@ export function MoveCard({ move, owned, open, short, carried = false, landed, on
   );
 }
 
+/** The jar beside the button, showing how much of it the buy would take. */
+function BuyRow({ state, type, price, short, verb, onBuy }: { state: CampaignState; type: string; price: number; short: boolean; verb: string; onBuy: () => void }) {
+  return (
+    <div className="cmp-buy-row">
+      <EssenceJar type={type} held={state.essence[type] ?? 0} cost={price} />
+      <PlateButton className="cmp-board-buy" disabled={short} onClick={onBuy}>
+        <img src={essenceIcon(type)} alt="" draggable={false} />
+        {verb} · {price}
+      </PlateButton>
+    </div>
+  );
+}
+
 function BuyButton({ state, entry, move, onBuy }: { state: CampaignState; entry: RosterEntry; move: BoardMove; onBuy: () => void }) {
   const hero = rosterHeroes[entry.heroId];
   const why = buyRefusal(state, entry, move.moveId);
@@ -484,10 +484,7 @@ function BuyButton({ state, entry, move, onBuy }: { state: CampaignState; entry:
   if (why === 'locked') return <span className="cmp-board-why">{lockedReason(entry, `m:${move.moveId}`)}</span>;
   const price = movePrice(entry.heroId, move.moveId);
   return (
-    <PlateButton className="cmp-board-buy" disabled={why === 'short'} onClick={onBuy}>
-      <img src={essenceIcon(essenceTypeOf(hero))} alt="" draggable={false} />
-      {why === 'short' ? `Not enough ${essenceTypeOf(hero)} essence` : `Learn · ${price}`}
-    </PlateButton>
+    <BuyRow state={state} type={essenceTypeOf(hero)} price={price} short={why === 'short'} verb="Learn" onBuy={onBuy} />
   );
 }
 

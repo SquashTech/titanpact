@@ -496,6 +496,19 @@ card below, sorted by level or element. A tap offers Use (then the seat it takes
 sheet, where a known move is lifted and dropped on the move it replaces. **The Heroes tab is folded
 into it**, so the bar is Party, Camp and Expeditions.
 
+**Rebuilt (2026-12-23, per user direction): the Party tab is two modes over one gesture** (mock:
+`art/concepts/party-screen/`, pick B with Swap). It replaces the deck screen's pop-up menu, its Use-then-seat
+step and the items hanging on strings.
+- **Team**: the six stand at camp; the one tapped fills the panel below with its moves, *Moves*, *Info* and *Remove*.
+  An open spot goes to Collection with that seat in hand.
+- **Collection**: the party as a tray along the top, everyone else below by element or level. **Tap one, then the
+  one it trades with**; the hero in hand has its Moves, Info and Remove on a bar at the foot. Not found closes the page.
+- **One Moves screen** (`MovesScreen.tsx`), opened from Party, a hero's Info and the Essence tab's four moves:
+  the battle moves over the others known, the same gesture, a hold to read one, arrows to the next hero. The
+  Essence tab's own swap list is deleted.
+- **An item taken off another hero is a trade** when the taker holds one: the two swap. It used to go to the stash
+  and leave the holder with nothing, which still happens when the taker's hands are empty.
+
 **Decided (2026-12-20, per user direction): five tabs, Shop · Party · Camp · Items · Expeditions**, Camp
 in the centre as Clash Royale's Battle (the mocks are `art/concepts/fifth-tab/`). **This reverses the
 Shop folding into the Market (2026-12-17):** the Shop is a tab, standing once it has stock, and sells
@@ -1267,10 +1280,11 @@ is committed.
 > opens the two roads. It is the buy Quill's essence gift teaches (`docs/campaign-tutorial.md` §3a). Joiners above
 > the starting level still arrive with the whole trunk, and a save's heroes keep every move they know. Simmed (60 runs a starter,
 > directional), Rank I took 1.27 → 1.40 tries for Cinder, 2.32 → 1.87 for Riptide and 1.25 → 1.43 for Sprig.
-> **The essence jar** (same day, per user direction): the picked hero's essence stands in a jar at the right end of the
-> hero shelf, so the tree never scrolls under it. The fill is `n / (n + 200)`: it always rises and never reaches the
-> brim, however much is held. While a buy card is open the jar stands over the veil and shows before → after; a buy
-> pours drops from it into the step (`EssenceJar.tsx`).
+> **The essence jar** (same day, per user direction): the picked hero's essence stands in a jar in the banner, which never
+> scrolls, and the same jar stands beside the button of an open buy card, a paler band showing what the buy would take.
+> It stood on the hero shelf first and was moved off: it met the raised Essence tab and crowded the heroes, so nothing
+> goes on that shelf but heroes. The fill is `n / (n + 200)`: it always rises and never reaches the brim. A buy pours
+> drops from the banner's jar into the step (`EssenceJar.tsx`).
 >
 > `test/moveBoard` holds two open steps for every hero at levels 5 (its third move bought), 12, 30 and 60. Measured (`essencePace.ts`, 2 runs a
 > starter, directional): first form at level 17.5 / 18 / 16.5, a little under the target of 20.
