@@ -1,0 +1,418 @@
+/* The trail's interface (DungeonTrail.tsx): the route along the top, the lead on the road, a bubble over the
+   tapped stop, the party's cards and the key at the foot. */
+.cmp-trail-top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 3;
+  color: #233041;
+  pointer-events: none;
+}
+.cmp-trail-name {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+.cmp-trail-name .cmp-pill {
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.cmp-trail-name .cmp-pill img {
+  width: 20px;
+  height: 20px;
+}
+
+.cmp-route {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 3px solid #233041;
+  border-radius: 18px;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 #233041;
+}
+.cmp-route i {
+  flex: 1;
+  height: 7px;
+  box-sizing: border-box;
+  border-block: 2px solid #233041;
+  background: #ddd2b8;
+}
+.cmp-route i.is-walked {
+  background: #ffc23c;
+}
+.cmp-route-dot {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 3px solid #233041;
+  border-radius: 50%;
+  background: #efe6d0;
+}
+.cmp-route-dot :is(img, svg) {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+.cmp-route-dot.is-done {
+  background: #ffc23c;
+}
+.cmp-route-dot.is-next {
+  background: #ffb3a8;
+}
+.cmp-route-dot.is-fork {
+  height: 44px;
+  border-radius: 14px;
+}
+.cmp-route-dot.is-fork :is(img, svg) {
+  width: 18px;
+  height: 18px;
+}
+.cmp-route-dot .cmp-stop-pair {
+  display: block;
+  margin: 0;
+}
+.cmp-route-dot .cmp-stop-pair > :last-child {
+  display: none;
+}
+.cmp-route-dot.is-here {
+  width: 38px;
+  height: 38px;
+  z-index: 1;
+  background: #bfe3ff;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #233041;
+}
+.cmp-route-dot.is-here :is(img, svg) {
+  width: 32px;
+  height: 32px;
+}
+.cmp-route-dot.is-boss {
+  width: 44px;
+  height: 44px;
+  margin: -10px -4px -6px 0;
+  border-radius: 14px;
+  background: #ffd9cf;
+}
+.cmp-route-dot.is-boss :is(img, svg) {
+  width: 38px;
+  height: 38px;
+}
+
+/* A phone narrower than the road loses the same from each side. */
+.cmp-road .road-world {
+  left: 50%;
+  margin-left: -197px;
+}
+
+.cmp-trail-lead {
+  position: absolute;
+  z-index: 4;
+  width: 88px;
+  height: 88px;
+  margin: -88px 0 0 -44px;
+  pointer-events: none;
+}
+.cmp-trail-lead::before {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 2px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(35, 25, 35, 0.32);
+}
+.cmp-trail-lead-body {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: cmp-trail-breathe 1.8s ease-in-out infinite;
+}
+.cmp-trail-lead-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+@keyframes cmp-trail-breathe {
+  50% {
+    transform: scale(1.02, 0.97);
+  }
+}
+
+/* The enemies waiting at the next stops, standing on the ground their icon would. */
+.cmp-road-foes {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  display: flex;
+  transform: translateX(-50%);
+}
+.cmp-road-foe {
+  display: block;
+  width: 66px;
+  height: 66px;
+  margin: 0 -5px;
+}
+.cmp-road .cmp-stop .cmp-road-foe-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.cmp-road .cmp-stop.has-foes .cmp-stop-mound {
+  width: 116px;
+  height: 32px;
+}
+.cmp-road .cmp-stop.has-foes.is-on .cmp-stop-mound {
+  background: #ffe7a6;
+  box-shadow: 0 5px 0 var(--road-ground-dark), 0 5px 0 3px #233041, 0 2px 0 8px #fff, 0 2px 16px 11px rgba(255, 211, 107, 0.9);
+}
+.cmp-road .cmp-stop.has-foes.is-on .cmp-road-foe {
+  animation: cmp-trail-ready 0.9s ease-in-out infinite;
+}
+.cmp-road .cmp-stop.has-foes.is-on .cmp-road-foe:last-child {
+  animation-delay: -0.45s;
+}
+@keyframes cmp-trail-ready {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* An Elite, near or far: red ground between two war banners, its enemies bigger and rimmed in red. */
+.cmp-elite-banners {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%) scale(0.8);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.cmp-road .cmp-stop.is-elite .cmp-stop-mound,
+.cmp-road .cmp-stop.is-elite.has-foes.is-on .cmp-stop-mound {
+  background: #e8463e;
+}
+.cmp-road .cmp-stop.is-elite:not(.is-on) .cmp-stop-mound {
+  box-shadow: 0 5px 0 #8f2436, 0 5px 0 3px #233041;
+}
+.cmp-road .cmp-stop.is-elite.has-foes .cmp-stop-mound {
+  width: 132px;
+  height: 36px;
+}
+.cmp-road .cmp-stop.has-foes .cmp-elite-banners {
+  transform: translateX(-50%);
+}
+.cmp-road .cmp-stop.is-elite .cmp-road-foe {
+  width: 80px;
+  height: 80px;
+  margin: 0 -10px;
+  filter: drop-shadow(2px 0 0 #ff4a3d) drop-shadow(-2px 0 0 #ff4a3d) drop-shadow(0 2px 0 #ff4a3d) drop-shadow(0 -2px 0 #ff4a3d);
+}
+.cmp-stop-card.is-elite {
+  padding-top: 0;
+}
+.cmp-stop-card.is-elite .cmp-stop-card-title {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  margin: 0 -10px 2px;
+  border-bottom: 3px solid #233041;
+  border-radius: 12px 12px 0 0;
+  background: #e8463e;
+  color: #fff;
+  text-shadow: -1.5px 0 #233041, 1.5px 0 #233041, 0 -1.5px #233041, 0 1.5px #233041, 0 2.5px 0 #233041;
+}
+.cmp-stop-card.is-elite .cmp-stop-card-title img {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+}
+
+.cmp-stop-card {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 10px 10px;
+  border: 3px solid #233041;
+  border-radius: 16px;
+  background: #fffdf6;
+  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.45);
+  transform-origin: var(--tip) 100%;
+  animation: cmp-bubble-pop 0.22s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.cmp-stop-card::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--tip) - 3px);
+  bottom: -13px;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  margin-left: -10px;
+  border: solid #233041;
+  border-width: 0 3px 3px 0;
+  background: #fffdf6;
+  transform: rotate(45deg);
+}
+@keyframes cmp-bubble-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+.cmp-stop-card-title {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+}
+.cmp-stop-card-line {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.cmp-stop-foes {
+  display: flex;
+  justify-content: center;
+}
+.cmp-stop-foe {
+  width: 72px;
+  height: 72px;
+  min-width: 0;
+  flex-shrink: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.cmp-stop-loot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 12px;
+}
+.cmp-loot-chip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.cmp-loot-chip img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.cmp-trail-party {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+.cmp-trail-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 62px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 3px 5px;
+  border: 3px solid #233041;
+  border-radius: 11px;
+  background: rgb(var(--type-rgb));
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #233041;
+}
+.cmp-trail-card-art {
+  width: 100%;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.cmp-trail-card-hp {
+  width: 100%;
+  height: 9px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 2px solid #233041;
+  border-radius: 5px;
+  background: #3b3150;
+}
+.cmp-trail-card-hp > span {
+  display: block;
+  height: 100%;
+  background: #5fd27f;
+}
+.cmp-trail-card-hp.hp-mid > span {
+  background: #ffc94a;
+}
+.cmp-trail-card-hp.hp-low > span {
+  background: #ff5a5a;
+}
+.cmp-trail-card.is-down {
+  background: #9a96a3;
+}
+.cmp-trail-card.is-down .cmp-trail-card-art {
+  rotate: -90deg;
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+.cmp-trail-card .hero-card-downmark {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  box-sizing: border-box;
+}
+
+.big-key-holder.cmp-trail-key {
+  width: 100%;
+  height: 86px;
+}
+.canvas-short .big-key-holder.cmp-trail-key {
+  height: 70px;
+}
+.canvas-short .cmp-trail-key .big-key {
+  --key-depth: 12px;
+  --key-round: 22px;
+}
+.big-key.cmp-trail-back {
+  --key-cap: #a59cc0;
+  --key-lit: #cdc6e0;
+  --key-base: #5f5680;
+}
+.big-key.cmp-trail-back .big-key-cap {
+  font-size: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-trail-lead-body,
+  .cmp-road .cmp-stop.has-foes.is-on .cmp-road-foe,
+  .cmp-stop-card {
+    animation: none;
+  }
+}

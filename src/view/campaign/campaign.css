@@ -719,88 +719,6 @@
   overflow: hidden;
   gap: 8px;
 }
-.cmp-stop-card {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 10px 6px;
-  border: 3px solid #233041;
-  border-radius: 14px;
-  background: #fffdf6;
-  box-shadow: 0 3px 0 #233041;
-}
-.cmp-stop-card-title {
-  font-size: 16px;
-  font-weight: 900;
-}
-.cmp-stop-card-line {
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
-}
-.cmp-stop-foes {
-  display: flex;
-  gap: 4px;
-}
-.cmp-stop-foe {
-  width: 40px;
-  height: 40px;
-  image-rendering: pixelated;
-}
-.cmp-stop-loot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-.cmp-loot-chip {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  font-weight: 900;
-}
-.cmp-loot-chip img {
-  width: 24px;
-  height: 24px;
-  image-rendering: pixelated;
-}
-
-.cmp-trail-foot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-}
-.cmp-party-strip {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px;
-  border: 3px solid #233041;
-  border-radius: 12px;
-  background: #fffdf6;
-}
-
-.cmp-strip-hero {
-  width: 52px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.cmp-strip-hero.is-down {
-  filter: grayscale(1);
-  opacity: 0.5;
-}
-.cmp-strip-portrait {
-  width: 40px;
-  height: 40px;
-  image-rendering: pixelated;
-}
 
 /* --- Results --- */
 
@@ -1022,9 +940,6 @@
 
 /* --- Recruiting --- */
 
-.cmp-strip-hero.is-guide {
-  opacity: 0.85;
-}
 
 .cmp-board {
   justify-content: flex-start;
@@ -1653,14 +1568,6 @@
   padding: 0;
   background: var(--road-ground);
 }
-.cmp-road-title {
-  position: absolute;
-  top: 10px;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  pointer-events: none;
-}
 .cmp-road-dock {
   position: absolute;
   left: 10px;
@@ -1726,10 +1633,6 @@
   width: 46px;
   height: 46px;
   image-rendering: pixelated;
-}
-.cmp-strip-hero.is-freed {
-  border-radius: 10px;
-  background: #ffe9a8;
 }
 .cmp-lost-hero {
   width: 96px;
@@ -1835,9 +1738,6 @@
 }
 .cmp-road-at {
   z-index: 2;
-}
-.cmp-road .road-token-at {
-  margin-top: -40px;
 }
 @media (prefers-reduced-motion: reduce) {
   .cmp-road .cmp-stop.is-next .cmp-stop-face {

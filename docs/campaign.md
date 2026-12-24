@@ -584,7 +584,14 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **The trail is the roguelike's road again**: a scroll up through the Location's own places to its
   painting, the camp at the foot and the Guardian standing on the painting, no frame round it. Every stop
   is a fixed size on its own raised ground, and the stop card is docked over the road, so tapping a stop
-  never resizes the map.
+  never resizes the map. **Its interface was rebuilt 2026-12-23** (per user direction, picked from
+  `art/concepts/trail-interface/`: B, with A's enemies on the road). **A route bar** along the top draws the whole walk,
+  the lead's face where the party stands and the Guardian at its end; **the lead stands on the stop they are at**; **the
+  next stops' real enemies stand on the road** in place of an icon; a tapped stop's name and pay rise in **a bubble over
+  it**; the party is one row of cards, down heroes included; and the press is the coral BigKey. Reading a stop further
+  up turns the key into *Back to the party*.
+- **An Elite is seen before it is read** (same day, per user direction): red ground between two war banners from any
+  distance, and up close its enemies stand bigger with a red rim, under a red bubble.
 - **The target panel says who a move reaches** (a banner: the move, and *Tap a foe*, *Hits both foes*,
   *Both of your heroes*); each target is a card to tap with its forecast large, and a spread is one plate
   with a button at its foot.

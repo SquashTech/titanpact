@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { rosterHeroes, allCombatants, campaignProgression } from '../../data/content';
 import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
@@ -9,7 +9,8 @@ import { eliteAffix } from '../../run/eliteAffixes';
 import { INKED_LOOK } from '../../data/looks';
 import { KEEPER } from '../../data/quillLines';
 import { levelOf } from '../../run/growth';
-import { formIdFor } from '../../run/progression';
+import { formIdFor, rosterEntryTypes } from '../../run/progression';
+import type { RosterEntry } from '../../run/state';
 import {
   ELITE_REWARD,
   PAIR_PAINT_REWARD,
@@ -23,8 +24,11 @@ import {
   type Stop,
 } from '../../run/campaign';
 import { HeroPortrait } from '../shared/HeroPortrait';
-import { PlateButton } from '../shared/PlateButton';
-import { WoundBar, entryHp } from '../shared/WoundBar';
+import { BigKey, LaunchKey } from '../shared/BigKey';
+import { entryHp } from '../shared/WoundBar';
+import { hpTier } from '../shared/StatBars';
+import { prefersReducedMotion } from '../shared/reducedMotion';
+import { getTypeColorRgb } from '../combat/typeColors';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 import { campaignIcon, essenceIcon } from './campaignIcons';
@@ -35,6 +39,8 @@ import { buildScenery, ROAD_PLACES } from '../run/roadScenery';
 import { curve, mulberry, shade, useGroundColor } from '../run/MapRoad';
 import campArt from '../../../art/map-nodes/landmarks/camp.svg';
 import '../run/mapRoad.css';
+import '../shared/heroCard.css';
+import './trail.css';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
@@ -66,6 +72,13 @@ const CAMP_DROP = 175;
 const DOCK_ROOM = 420;
 /** How far below the Guardian the scenery starts, so its flat props never stand on the painting. */
 const PAINT_CLEAR = 150;
+/** From a stop's middle down to where a hero's feet stand on its ground. */
+const STAND = 34;
+const BUBBLE_W = 232;
+/** Clear of both edges on a phone narrower than the road. */
+const BUBBLE_EDGE = 26;
+/** From a stop's middle up to its bubble's foot. */
+const bubbleLift = (s: Spot) => (s.kind === 'boss' ? 78 : !s.foes ? 58 : s.kind === 'elite' ? 72 : 52);
 const LANES: Record<number, number[]> = { 1: [0], 2: [-84, 84], 3: [-124, 0, 124] };
 
 type RoadState = 'done' | 'skipped' | 'here' | 'next' | 'ahead';
@@ -76,6 +89,9 @@ interface Spot {
   x: number;
   y: number;
   state: RoadState;
+  kind: Stop['kind'];
+  /** Its enemies stand on the road in place of its icon. */
+  foes: boolean;
 }
 
 /** The scroll the trail last stood at, so arriving at a new floor walks the view up from the last. */
@@ -90,7 +106,11 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
   const [picked, setPicked] = useState<{ floor: number; index: number }>({ floor: expedition.floor, index: 0 });
   const current = picked.floor < expedition.floor ? { floor: expedition.floor, index: 0 } : picked;
   const painting = locationBackdrop(location.id, 'map');
-  const lead = partyEntries(state)[0];
+  const party = partyEntries(state);
+  const lead = party[0];
+  const reading = current.floor !== expedition.floor;
+  /** Who waits at each stop the party could take now. */
+  const waiting = useMemo(() => expedition.stops[expedition.floor].map((_, i) => foesAt(state, dungeon, expedition.floor, i).map((e) => e.heroId)), [state]);
 
   const H = TOP_Y + (floors - 1) * ROW_GAP + CAMP_DROP + DOCK_ROOM;
   const rowY = (f: number) => TOP_Y + (floors - 1 - f) * ROW_GAP;
@@ -104,7 +124,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
           const taken = expedition.taken[f] === i;
           const state_: RoadState =
             f < expedition.floor ? (taken ? (f === expedition.floor - 1 ? 'here' : 'done') : 'skipped') : f === expedition.floor ? 'next' : 'ahead';
-          return { floor: f, index: i, x: spineX(f) + LANES[Math.min(3, stops.length)][i], y: rowY(f), state: state_ };
+          return { floor: f, index: i, x: spineX(f) + LANES[Math.min(3, stops.length)][i], y: rowY(f), state: state_, kind: stops[i].kind, foes: state_ === 'next' && isFight(stops[i]) && stops[i].kind !== 'boss' };
         })
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,14 +179,28 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
 
   const here = expedition.floor === 0 ? camp : rows[expedition.floor - 1].find((s) => s.state === 'here') ?? camp;
   const scroller = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const bubble = useRef<HTMLDivElement>(null);
+  const at = rows[current.floor][current.index];
+
+  /** Where the road stands to show the picked stop's bubble whole and, when it is the next one, the party under it. */
+  const seat = (el: HTMLDivElement) => {
+    const roof = (top.current?.offsetTop ?? 0) + (top.current?.offsetHeight ?? 0) + 10;
+    const floorLine = el.clientHeight - (dock.current?.offsetHeight ?? 0) - 18;
+    const bubbleTop = at.y - bubbleLift(at) - (bubble.current?.offsetHeight ?? 0);
+    const lowest = (reading ? at.y : here.y) + STAND + 6;
+    const settled = reading ? Math.max(el.scrollTop, lowest - floorLine) : lowest - floorLine;
+    return Math.max(0, Math.min(H - el.clientHeight, settled, bubbleTop - roof));
+  };
   const placeKey = `${dungeon.id}:${expedition.rank}:${expedition.floor}`;
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const target = Math.max(0, Math.min(H - el.clientHeight, here.y - el.clientHeight * 0.42));
+    const target = seat(el);
     const from = lastTrailAt && lastTrailAt.key !== placeKey && lastTrailAt.key.startsWith(`${dungeon.id}:${expedition.rank}:`) ? lastTrailAt.scrollTop : null;
     lastTrailAt = { key: placeKey, scrollTop: target };
-    if (from === null || Math.abs(from - target) < 4 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (from === null || Math.abs(from - target) < 4 || prefersReducedMotion()) {
       el.scrollTop = target;
       return;
     }
@@ -176,6 +210,33 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placeKey]);
+
+  const pick = (floor: number, index: number) => {
+    playSfx('ui.tab');
+    setPicked({ floor, index });
+  };
+  const settle = useRef(() => {});
+  settle.current = () => {
+    const el = scroller.current;
+    if (el) el.scrollTo({ top: seat(el), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  };
+  const arrived = useRef(false);
+  useLayoutEffect(() => {
+    if (arrived.current) settle.current();
+    arrived.current = true;
+  }, [current.floor, current.index]);
+  // Quill's line sits down in the dock after the screen is drawn, and takes room from the road.
+  useLayoutEffect(() => {
+    if (!dock.current) return;
+    let height = dock.current.offsetHeight;
+    const watch = new ResizeObserver(() => {
+      const now = dock.current?.offsetHeight ?? height;
+      if (now !== height) settle.current();
+      height = now;
+    });
+    watch.observe(dock.current);
+    return () => watch.disconnect();
+  }, []);
 
   return (
     <div className="cmp-screen cmp-dungeon cmp-trail-screen" style={groundStyle}>
@@ -198,72 +259,153 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
             return (
               <div key={`${s.floor}:${s.index}`} className={`road-at cmp-road-at is-${s.state}`} style={{ left: s.x, top: s.y }}>
                 <button
-                  className={`cmp-stop is-${stop.kind} is-${s.state}${on ? ' is-on' : ''}`}
+                  className={`cmp-stop is-${stop.kind} is-${s.state}${on ? ' is-on' : ''}${s.foes ? ' has-foes' : ''}`}
                   disabled={s.state === 'done' || s.state === 'here' || s.state === 'skipped'}
-                  onClick={() => {
-                    playSfx('ui.tab');
-                    setPicked({ floor: s.floor, index: s.index });
-                  }}
+                  onClick={() => pick(s.floor, s.index)}
                 >
+                  {stop.kind === 'elite' && s.state !== 'here' && <EliteBanners />}
                   <span className="cmp-stop-mound" aria-hidden="true" />
-                  <span className="cmp-stop-face">
-                    <StopFace stop={stop} guardianId={location.guardianFinalEnemyId} hidden={s.state === 'ahead'} />
-                  </span>
+                  {s.foes ? (
+                    <span className="cmp-road-foes">
+                      {waiting[s.index].map((id, i) => (
+                        <span key={i} className="cmp-road-foe">
+                          <HeroPortrait heroId={id} className="cmp-road-foe-art" look={id === stop.heroId ? INKED_LOOK.id : undefined} />
+                        </span>
+                      ))}
+                    </span>
+                  ) : s.state !== 'here' && (
+                    <span className="cmp-stop-face">
+                      <StopFace stop={stop} guardianId={location.guardianFinalEnemyId} hidden={s.state === 'ahead'} />
+                    </span>
+                  )}
                 </button>
               </div>
             );
           })}
           {lead && (
-            <div className="road-at road-token-at" style={{ left: here.x, top: here.y }} aria-hidden="true">
-              <span className="road-token">
-                <span className="road-token-face">
-                  <HeroPortrait heroId={lead.heroId} pathId={formIdFor(lead)} className="road-token-portrait" />
-                </span>
-                <span className="road-token-tail" />
+            <div className="cmp-trail-lead" style={{ left: here.x, top: here.y + STAND }} aria-hidden="true">
+              <span className="cmp-trail-lead-body">
+                <HeroPortrait heroId={lead.heroId} pathId={formIdFor(lead)} className="cmp-trail-lead-art" />
               </span>
               {expedition.freed && <HeroPortrait heroId={expedition.freed.heroId} className="cmp-road-freed" />}
             </div>
           )}
+          <StopBubble key={`${current.floor}:${current.index}`} bubbleRef={bubble} spot={at} state={state} dungeon={dungeon} />
         </div>
       </div>
-      <h2 className="cmp-title cmp-road-title">
-        {location.name} · Rank {ROMAN[rank.rank]}
-      </h2>
-      <div className="cmp-road-dock">
-        <div className="cmp-coach-dock" />
-        <StopCard state={state} dungeon={dungeon} floor={current.floor} index={current.index} onTake={onTake} />
-        <div className="cmp-trail-foot">
-          <div className="cmp-party-strip">
-            {partyEntries(state).map((entry) => {
-              const hero = rosterHeroes[entry.heroId];
-              const { hp, maxHp } = entryHp(hero, entry, []);
-              return (
-                <div key={entry.rosterId} className={`cmp-strip-hero${entry.down ? ' is-down' : ''}`}>
-                  <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-strip-portrait" />
-                  <WoundBar hp={hp} maxHp={maxHp} />
-                </div>
-              );
-            })}
-            {expedition.freed && (
-              <div className="cmp-strip-hero is-freed">
-                <HeroPortrait heroId={expedition.freed.heroId} className="cmp-strip-portrait" />
-              </div>
-            )}
-            {isGuided(state) && (
-              <div className="cmp-strip-hero is-guide">
-                <HeroPortrait heroId={guideEntry(state, content, 0).heroId} className="cmp-strip-portrait" />
-              </div>
-            )}
-          </div>
+      <div className="cmp-trail-top" ref={top}>
+        <div className="cmp-trail-name">
+          <span className="cmp-pill">
+            {location.name} · Rank {ROMAN[rank.rank]}
+          </span>
           {expedition.unsecuredPaint > 0 && (
-            <div className="cmp-pill is-carried">
+            <span className="cmp-pill">
               <img src={campaignIcon('paint')} alt="" draggable={false} />
               {expedition.unsecuredPaint}
-            </div>
+            </span>
           )}
         </div>
+        <Route state={state} guardianId={location.guardianFinalEnemyId} />
+      </div>
+      <div className="cmp-road-dock" ref={dock}>
+        <div className="cmp-coach-dock" />
+        <div className="cmp-trail-party">
+          {party.map((entry) => {
+            const { hp, maxHp } = entryHp(rosterHeroes[entry.heroId], entry, []);
+            return <PartyCard key={entry.rosterId} entry={entry} hp={entry.down ? 0 : hp / maxHp} />;
+          })}
+          {isGuided(state) && <PartyCard entry={guideEntry(state, content, 0)} hp={1} />}
+        </div>
+        {reading ? (
+          <span className="big-key-holder cmp-trail-key">
+            <BigKey className="cmp-trail-back" onClick={() => pick(expedition.floor, 0)}>
+              Back to the party
+            </BigKey>
+          </span>
+        ) : (
+          <LaunchKey className="cmp-trail-key cmp-coach-go" root=".cmp-trail-screen" shake=".road-scroll" holdMs={SEND_OFF_MS} onLaunch={hopLead} onClick={() => onTake(current.index)}>
+            {goWord(expedition.stops[current.floor][current.index], dungeon)}
+          </LaunchKey>
+        )}
       </div>
     </div>
+  );
+}
+
+/** Long enough for the cap to spring back and the lead to leave the ground. */
+const SEND_OFF_MS = 320;
+
+function hopLead(screen: HTMLElement) {
+  screen.querySelector('.cmp-trail-lead')?.animate([{ translate: '0 0' }, { translate: '0 -24px', easing: 'ease-in' }, { translate: '0 0' }], { duration: 280, easing: 'ease-out' });
+}
+
+function goWord(stop: Stop, dungeon: Dungeon): string {
+  if (stop.kind === 'rest') return 'Rest';
+  if (stop.kind === 'box') return 'Open it!';
+  if (stop.kind === 'item') return 'Take it!';
+  if (stop.kind === 'boss') return dungeon.finale ? 'Turn the last page' : 'Face the Guardian';
+  return 'Fight!';
+}
+
+function PartyCard({ entry, hp }: { entry: RosterEntry; hp: number }) {
+  return (
+    <span className={`cmp-trail-card${entry.down ? ' is-down' : ''}`} style={{ '--type-rgb': getTypeColorRgb(rosterEntryTypes(allCombatants[entry.heroId], entry)[0]) } as CSSProperties}>
+      <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-trail-card-art" />
+      <span className={`cmp-trail-card-hp ${hpTier(hp)}`}>
+        <span style={{ width: `${hp * 100}%` }} />
+      </span>
+      {entry.down && <span className="hero-card-downmark" />}
+    </span>
+  );
+}
+
+/** The whole walk on one line: the camp, every stop, the lead's face where the party stands, the Guardian at the end. */
+function Route({ state, guardianId }: { state: CampaignState; guardianId: string | null }) {
+  const { stops, floor, taken } = state.expedition!;
+  const lead = partyEntries(state)[0];
+  const face = lead && <HeroPortrait heroId={lead.heroId} pathId={formIdFor(lead)} className="cmp-route-face" />;
+  return (
+    <div className="cmp-route" aria-hidden="true">
+      <span className={`cmp-route-dot ${floor === 0 ? 'is-here' : 'is-done'}`}>{floor === 0 ? face : <img src={campArt} alt="" draggable={false} />}</span>
+      {stops.map((row, f) => {
+        const where = f === floor - 1 ? 'here' : f < floor ? 'done' : f === floor ? 'next' : 'ahead';
+        const shown = f < floor ? [row[taken[f]] ?? row[0]] : row;
+        return (
+          <Fragment key={f}>
+            <i className={f < floor ? 'is-walked' : ''} />
+            <span className={`cmp-route-dot is-${where}${shown.length > 1 ? ' is-fork' : ''}${row[0].kind === 'boss' ? ' is-boss' : ''}`}>
+              {where === 'here' ? face : shown.map((stop, i) => <StopFace key={i} stop={stop} guardianId={guardianId} hidden={where === 'ahead'} />)}
+            </span>
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+const isFight = (stop: Stop) => stop.kind === 'fight' || stop.kind === 'elite' || stop.kind === 'rescue' || stop.kind === 'boss' || stop.kind === 'pair';
+
+/** A rescue further up the road stays unread. */
+function foesAt(state: CampaignState, dungeon: Dungeon, floor: number, index: number): readonly RosterEntry[] {
+  const expedition = state.expedition!;
+  const stop = expedition.stops[floor][index];
+  if (!isFight(stop) || (stop.kind === 'rescue' && floor > expedition.floor)) return [];
+  return floorEncounter({ ...state, expedition: { ...expedition, floor } }, content, dungeon, locations[dungeon.locationId], enemies, index).ai.run.roster;
+}
+
+/** An Elite's ground is planted with its war banners. */
+function EliteBanners() {
+  return (
+    <svg className="cmp-elite-banners" width="172" height="78" viewBox="0 0 172 78" aria-hidden="true">
+      {[0, 1].map((side) => (
+        <g key={side} transform={side ? 'translate(172 0) scale(-1 1)' : undefined} stroke="#233041" strokeWidth="3" strokeLinejoin="round">
+          <rect x="22" y="8" width="6" height="66" rx="2" fill="#a8743f" />
+          <path d="M22 14H3V52l9.500-7L22 52Z" fill="#e8463e" />
+          <path d="M12.500 22l5 7-5 7-5-7Z" fill="#ffc23c" strokeWidth="2" />
+          <circle cx="25" cy="7" r="5" fill="#ffc23c" />
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -286,16 +428,15 @@ function StopFace({ stop, guardianId, hidden }: { stop: Stop; guardianId: string
 }
 
 /** What a stop holds, read before it is taken: the foes and their pay, the box's piles, the item, the Rest. */
-function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignState; dungeon: Dungeon; floor: number; index: number; onTake: (stopIndex: number) => void }) {
+function StopBubble({ state, dungeon, spot, bubbleRef }: { state: CampaignState; dungeon: Dungeon; spot: Spot; bubbleRef: Ref<HTMLDivElement> }) {
+  const { floor, index } = spot;
   const expedition = state.expedition!;
   const stop = expedition.stops[floor][index];
   const location = locations[dungeon.locationId];
   const rank = rankOf(dungeon, expedition.rank);
-  const here = { ...state, expedition: { ...expedition, floor } };
-  const now = floor === expedition.floor;
-  const fights = stop.kind === 'fight' || stop.kind === 'elite' || stop.kind === 'rescue' || stop.kind === 'boss' || stop.kind === 'pair';
+  const fights = isFight(stop);
   const unseen = stop.kind === 'rescue' && floor > expedition.floor;
-  const side = useMemo(() => (fights && !unseen ? floorEncounter(here, content, dungeon, location, enemies, index).ai.run.roster : []), [state, floor, index]);
+  const side = useMemo(() => foesAt(state, dungeon, floor, index), [state, floor, index]);
   const foes = side.map((e) => e.heroId);
   const reward = stop.kind === 'elite' ? ELITE_REWARD : 1;
   const perFoe = stop.kind === 'boss' || stop.kind === 'pair' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward;
@@ -339,15 +480,19 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
             : stop.keeper
               ? `Win, and ${KEEPER.name} opens a Shop at your camp.`
               : undefined;
-  const go = stop.kind === 'rest' ? 'Rest' : stop.kind === 'box' ? 'Open it' : stop.kind === 'item' ? 'Take it' : stop.kind === 'boss' ? (dungeon.finale ? 'Turn the last page' : 'Face the Guardian') : 'Fight';
+  const left = Math.max(BUBBLE_EDGE, Math.min(W - BUBBLE_W - BUBBLE_EDGE, spot.x - BUBBLE_W / 2));
 
   return (
-    <div className={`cmp-stop-card is-${stop.kind}`}>
-      <b className="cmp-stop-card-title">{title}</b>
+    <div ref={bubbleRef} className={`cmp-stop-card is-${stop.kind}`} style={{ left, bottom: `calc(100% - ${spot.y - bubbleLift(spot)}px)`, width: BUBBLE_W, '--tip': `${spot.x - left}px` } as CSSProperties}>
+      <b className="cmp-stop-card-title">
+        {stop.kind === 'elite' && <img src={campaignIcon('elite')} alt="" draggable={false} />}
+        {title}
+      </b>
       {line && <span className="cmp-stop-card-line">{line}</span>}
       {item && <ItemCard item={item} />}
       {unseen && <InkBlot className="cmp-stop-foe" />}
-      {foes.length > 0 && (
+      {/* Whoever already stands at the stop is not drawn twice. */}
+      {!spot.foes && (stop.kind !== 'boss' || foes.length > 1) && foes.length > 0 && (
         <div className="cmp-stop-foes">
           {foes.map((id, i) => (
             <HeroPortrait key={`${id}:${i}`} heroId={id} className="cmp-stop-foe" look={id === stop.heroId ? INKED_LOOK.id : undefined} />
@@ -361,11 +506,6 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
             <Chip key={type} icon={essenceIcon(type)} n={n} />
           ))}
         </div>
-      )}
-      {now && (
-        <PlateButton className="cmp-coach-go" onClick={() => onTake(index)}>
-          {go}
-        </PlateButton>
       )}
     </div>
   );

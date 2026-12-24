@@ -156,7 +156,7 @@ type View =
   | { kind: 'found'; itemId: string }
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number; lostHero: string | null };
 
-const GO = '.cmp-coach-go .plate-cta';
+const GO = '.cmp-coach-go :is(.plate-cta, .big-key)';
 const ELEMENTS_LESSON = 'elements';
 
 /** The practice's lead-in: the hero just picked, on the first chapter's ground. */
