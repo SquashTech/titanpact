@@ -19,6 +19,8 @@ export const GUIDE_KIT: readonly string[] = [...APPRENTICE_KIT, GUIDE_SPREAD_ID,
 
 /** Every element it can be written in: the wheel's eight. */
 export const APPRENTICE_TYPES: readonly TypeId[] = WHEEL_ELEMENTS;
+/** Quill before the Inkmaster writes him in an element (docs/campaign.md §16). */
+export const PLAIN_TYPE: TypeId = 'Basic';
 
 export const apprenticeMoves: Record<string, MoveDefinition> = {
   // Ink lands 2x on every element, so its power is set to what the old STAB'd hit dealt.
@@ -63,7 +65,7 @@ export function apprenticeId(type: TypeId): string {
 }
 
 export const apprentices: Record<string, HeroDefinition> = Object.fromEntries(
-  APPRENTICE_TYPES.map((type) => [
+  [...APPRENTICE_TYPES, PLAIN_TYPE].map((type) => [
     apprenticeId(type),
     {
       id: apprenticeId(type),

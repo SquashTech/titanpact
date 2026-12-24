@@ -475,7 +475,7 @@ body,
    hand their ink rim down to their labels. */
 button,
 button * { text-shadow: none !important; }
-:is(.plate-cta, .title-cta, .resolve-button, .bottom-action-battle, .moveoffer-confirm, .evolve-button) * { text-shadow: inherit !important; }
+:is(.plate-cta, .title-cta, .resolve-button, .moveoffer-confirm, .evolve-button) * { text-shadow: inherit !important; }
 .audio-faders { background: #f3e6c6 !important; border-radius: 12px; }
 
 /* The Reference dock. */
@@ -759,7 +759,7 @@ button * { text-shadow: none !important; }
 
 
 /* Readability (Clash Royale as the bar): every label on a coloured plate is heavy. */
-:is(.plate-cta, .title-cta, .resolve-button, .moveoffer-confirm, .bottom-action-battle, .evolve-button, .book-ribbon) { font-weight: 900 !important; }
+:is(.plate-cta, .title-cta, .resolve-button, .moveoffer-confirm, .evolve-button, .book-ribbon) { font-weight: 900 !important; }
 
 /* Numbers and names over colour in a fight carry the ink rim. */
 .battlefield .combatant-name * { text-shadow: inherit !important; }
@@ -1056,27 +1056,6 @@ button * { text-shadow: none !important; }
 .lead-card.is-guide-dim > * { opacity: 0.3; }
 .lead-card.is-guided .hero-card-face { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }
 
-/* Battle!: a candy-red press, the one way out of the lead pick. */
-.bottom-action-battle {
-  background: #e8463e !important;
-  border: 3px solid var(--ink) !important;
-  border-radius: 18px !important;
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), inset 0 -5px 0 #b8302b, 0 4px 0 var(--ink) !important;
-  color: #fff !important;
-  font-size: 22px !important;
-  font-weight: 900 !important;
-  letter-spacing: 0.02em;
-  text-transform: none !important;
-  text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 3px 0 var(--ink) !important;
-}
-.bottom-action-battle:disabled {
-  background: #e7dcc0 !important;
-  border-color: #cbbf9f !important;
-  box-shadow: inset 0 -4px 0 #d6c9a6 !important;
-  color: #8a7d5e !important;
-  text-shadow: none !important;
-}
-
 /* Back, Switch, Rest and Bag are candy coins (per user direction 2026-11-28): each filled in its own colour, a white mark rimmed in ink, the word in ink beneath. */
 .bottom-action-back { --key: #a59cc0; }
 .bottom-action-switch { --key: #38b6a8; }
@@ -1278,4 +1257,3 @@ button * { text-shadow: none !important; }
 }
 
 /* Switch and Rest while a target is picked: still holding their places, so Back never moves. */
-.bottom-action.is-blank { visibility: hidden; }

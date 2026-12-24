@@ -8,7 +8,7 @@ import { resolveTypeMult } from '../engine/damage/typeMult';
 import { moves } from '../data/moves';
 import { enemies } from '../data/enemies';
 import { spawnSlate } from '../data/titanspawn';
-import { APPRENTICE_KIT, APPRENTICE_TYPES, GUIDE_KIT, apprenticeId, apprentices } from '../data/apprentice';
+import { APPRENTICE_KIT, APPRENTICE_TYPES, GUIDE_KIT, PLAIN_TYPE, apprenticeId, apprentices } from '../data/apprentice';
 import type { LocationDefinition } from '../data/locations';
 import { locationForAct } from './locations';
 import { spawnTierFor } from './difficulty';
@@ -89,7 +89,15 @@ export function counterTypeOf(type: TypeId): TypeId {
 
 /** Quill at an interlude (docs/campaign.md §17): the counter element's body, its own attacks and the best of that element's slate. */
 export function challengerFor(starterType: TypeId, actNumber: number): RivalBuild {
-  const type = counterTypeOf(starterType);
+  return quillWritten(counterTypeOf(starterType), actNumber);
+}
+
+/** Quill as he fights early on: Basic, his own attacks and the best of the Basic slate. */
+export function plainQuillFor(actNumber: number): RivalBuild {
+  return quillWritten(PLAIN_TYPE, actNumber);
+}
+
+function quillWritten(type: TypeId, actNumber: number): RivalBuild {
   const heroId = apprenticeId(type);
   const kit = [...APPRENTICE_KIT];
   while (kit.length < MOVE_CAP) {
@@ -100,7 +108,7 @@ export function challengerFor(starterType: TypeId, actNumber: number): RivalBuil
   return { heroId, moveIds: kit };
 }
 
-/** The Rival walking beside a lone starter (docs/campaign.md §16): the counter element's body, a neutral kit. */
-export function guideFor(starterType: TypeId): RivalBuild {
-  return { heroId: apprenticeId(counterTypeOf(starterType)), moveIds: [...GUIDE_KIT] };
+/** Quill walking beside a lone starter (docs/campaign.md §16): Basic, with a kit to match. */
+export function guideBuild(): RivalBuild {
+  return { heroId: apprenticeId(PLAIN_TYPE), moveIds: [...GUIDE_KIT] };
 }

@@ -2647,9 +2647,8 @@ textarea,
    screen past the viewport on mobile. Keys are disabled rather than hidden
    when merely inapplicable, so the row never changes shape turn to turn.
    The one deliberate exception is target selection, which drops to a single
-   full-width Back (.bottom-bar-solo below) — there the change of shape IS
-   the message: this screen has one way out. The row's height and position
-   are untouched by it either way. */
+   full-width Back (shared/bigKey.css): this screen has one way out. The row's
+   height and position are untouched by it either way. */
 /* The bottom half of the console chassis (see .action-area). Carries the
    same face color and the same full-bleed cancel of .app-shell's padding so
    the housing runs unbroken from the seam under the arena all the way to
@@ -3206,27 +3205,6 @@ textarea,
 
 .order-track-slot.is-tappable:active {
   transform: scale(0.92);
-}
-
-/* Target selection. The row is one full-width Back and nothing else — see
-   FightScreen's note: at that moment the only thing this row can offer is
-   "undo the move", and the actual choice is out on the battlefield. Back is
-   the sole flex child, so it already fills the row; what this rule adds is
-   the *reading* of a full-width key rather than a stretched one — the label
-   centres on its own glyph instead of drifting to the middle of a very wide
-   button, and the key face lifts slightly, because it is now the only lit
-   control on the console. */
-/* Same gold as the docked Back above, a step brighter — during target
-   selection this is the only lit control on the console, and it is always
-   available (that is the whole point of the solo state), so there is no
-   off-appearance for it to stay distinguishable from. */
-.bottom-bar-solo .bottom-action-primary {
-  gap: 9px;
-  font-size: 15px;
-  letter-spacing: 0.04em;
-  background: linear-gradient(180deg, rgba(224, 166, 60, 0.19), rgba(224, 166, 60, 0.04));
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(224, 166, 60, 0.6),
-    inset 0 -1px 0 rgba(255, 214, 140, 0.2), inset 0 0 26px -8px rgba(224, 166, 60, 0.55);
 }
 
 /* Round playback. The row's other keys command a hero and there is no hero to
@@ -27015,39 +26993,6 @@ button.star-shop-bundle-face {
 .bottom-action-drawn-glyph {
   width: 15px;
   height: 15px;
-}
-
-/* One key alone (Back while a target is picked, Take the Field): a wide gold-ringed pill, the
-   medallion stretched, its mark beside the word. */
-.bottom-bar-solo .bottom-action {
-  flex-direction: row;
-  gap: 8px;
-  min-height: 44px;
-  border-radius: 999px;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: #fff4dd;
-  background: radial-gradient(ellipse 60% 120% at 50% 20%, rgba(224, 166, 60, 0.32), rgba(10, 12, 17, 0.95) 75%);
-  box-shadow: inset 0 0 0 1.5px rgba(224, 166, 60, 0.8), 0 3px 5px rgba(0, 0, 0, 0.55);
-}
-
-.bottom-bar-solo .bottom-action:hover:not(:disabled) {
-  background: radial-gradient(ellipse 60% 120% at 50% 20%, rgba(224, 166, 60, 0.42), rgba(10, 12, 17, 0.95) 75%);
-  box-shadow: inset 0 0 0 1.5px #ffd98c, 0 3px 5px rgba(0, 0, 0, 0.55), 0 0 12px rgba(224, 166, 60, 0.45);
-  color: #fff4dd;
-}
-
-.bottom-bar-solo .bottom-action:disabled {
-  color: #5a6170;
-  background: rgba(10, 12, 17, 0.9);
-  box-shadow: inset 0 0 0 1.5px rgba(60, 64, 74, 0.8);
-}
-
-.bottom-bar-solo .bottom-action .bottom-action-glyph {
-  width: auto;
-  height: auto;
-  background: none;
-  box-shadow: none;
 }
 
 /* -- Window interiors. The dossier sheet is a stone window like any other; its title bar stands on

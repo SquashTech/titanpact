@@ -1,0 +1,160 @@
+/* BigKey: a coloured cap over a dark base it sinks into. */
+.big-key {
+  --key-cap: #ff5d5d;
+  --key-lit: #ff9a8f;
+  --key-base: #8f2436;
+  --key-depth: 16px;
+  --key-round: 26px;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+.big-key-holder {
+  display: block;
+  align-self: center;
+  width: 270px;
+  height: 88px;
+}
+.big-key-base,
+.big-key-cap {
+  position: absolute;
+  border: 3px solid #233041;
+  border-radius: var(--key-round);
+}
+.big-key-base {
+  inset: var(--key-depth) 0 0;
+  background: var(--key-base);
+  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.28);
+}
+.big-key-cap {
+  inset: 0 0 var(--key-depth);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--key-cap);
+  box-shadow: inset 0 5px 0 var(--key-lit);
+  color: #fff;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: -2px 0 #233041, 2px 0 #233041, 0 -2px #233041, 0 2px #233041, -1.5px -1.5px #233041, 1.5px -1.5px #233041, -1.5px 1.5px #233041, 1.5px 1.5px #233041, 0 4px 0 #233041;
+  transition: transform 0.32s cubic-bezier(0.2, 2.4, 0.4, 1);
+}
+.big-key:not(:disabled):active .big-key-cap {
+  transform: translateY(calc(var(--key-depth) - 1px));
+  transition-duration: 0.05s;
+  animation: none;
+}
+.big-key.is-launch:not(:disabled, .is-sent, :active) .big-key-cap {
+  animation: big-key-nudge 3.4s ease-in-out infinite;
+}
+/* Nothing to press yet: the cap is already down, and grey. */
+.big-key:disabled {
+  --key-cap: #d8cfbb;
+  --key-lit: #e7dfcd;
+  --key-base: #a79d86;
+}
+.big-key:disabled .big-key-cap {
+  transform: translateY(calc(var(--key-depth) / 2));
+  color: #7d735c;
+  text-shadow: none;
+}
+.big-key.is-sent::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 var(--key-depth);
+  border: 5px solid var(--key-cap);
+  border-radius: 30px;
+  pointer-events: none;
+  animation: big-key-ring 0.42s ease-out both;
+}
+
+/* The fight's lead pick: Battle! stands on the arena's own ground. */
+.big-key-holder.fight-battle {
+  width: 100%;
+  max-width: 340px;
+  height: 92px;
+  margin: 0 auto;
+}
+.bottom-bar.bottom-bar-solo {
+  margin-top: -112px;
+  padding: 6px 14px 14px;
+  border: 0;
+  background: none !important;
+}
+.bottom-bar.bottom-bar-solo::before {
+  display: none;
+}
+.battlefield.is-picking-leads .lead-formation {
+  margin-top: -30px;
+  padding-bottom: 118px;
+}
+
+/* A short phone: a lower key, and the hand closes up on the lead spots so both its ranks clear it. */
+.canvas-short .big-key-holder.fight-battle {
+  height: 70px;
+}
+.canvas-short .fight-battle .big-key {
+  --key-depth: 12px;
+  --key-round: 22px;
+}
+.canvas-short .bottom-bar.bottom-bar-solo {
+  margin-top: -84px;
+  padding: 4px 14px 10px;
+}
+.canvas-short .battlefield.is-picking-leads .lead-formation {
+  gap: 8px 14px;
+  margin-top: -40px;
+  padding: 4px 14px 84px;
+}
+
+/* Back alone under a target pick: the whole row, at the row's own height so nothing above it moves. */
+.big-key.fight-back {
+  --key-cap: #a59cc0;
+  --key-lit: #cdc6e0;
+  --key-base: #5f5680;
+  --key-depth: 9px;
+  --key-round: 18px;
+  height: 54px;
+}
+.big-key.fight-back .big-key-cap {
+  font-size: 21px;
+  box-shadow: inset 0 3px 0 var(--key-lit);
+}
+.big-key.fight-back svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(1.5px 0 0 #233041) drop-shadow(-1.5px 0 0 #233041) drop-shadow(0 1.5px 0 #233041) drop-shadow(0 -1.5px 0 #233041);
+}
+
+@keyframes big-key-nudge {
+  0%,
+  82%,
+  100% {
+    transform: none;
+  }
+  87% {
+    transform: translateY(5px);
+  }
+  93% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes big-key-ring {
+  to {
+    opacity: 0;
+    transform: scale(1.55, 2.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .big-key.is-launch .big-key-cap {
+    animation: none !important;
+  }
+}

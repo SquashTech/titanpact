@@ -24,7 +24,7 @@ import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
 import { spawnTierFor } from './difficulty';
 import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type Encounter } from './enemyGen';
-import { challengerFor, counterTypeOf, guideFor, rivalFor } from './rival';
+import { challengerFor, counterTypeOf, guideBuild, plainQuillFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices, QUILL_HERO_ID } from '../data/apprentice';
 import { formsFor, wearForm } from './campaignForms';
 import { isReaderHero } from '../data/readerHeroes';
@@ -566,10 +566,10 @@ export function floorLevel(dungeon: Dungeon, rank: DungeonRank, floor: number): 
   return rank.fightLevels[Math.min(fightIndexAt(dungeon, floor), rank.fightLevels.length - 1)];
 }
 
-/** The Rival as the starter's guide: the counter element's body at the starter's level, earning nothing and carrying nothing. */
+/** Quill as the starter's guide: a Basic body at the starter's level, earning nothing and carrying nothing. */
 export function guideEntry(state: CampaignState, content: CampaignContent, seed: number): RosterEntry {
   const starter = state.roster[0];
-  const build = guideFor(content.heroes[starter.heroId].types[0]);
+  const build = guideBuild();
   return growTo(createRosterEntry(APPRENTICE_ROSTER_ID, build.heroId, build.moveIds), apprentices[build.heroId], levelOf(starter), createRng(seed)).entry;
 }
 
@@ -653,7 +653,7 @@ function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies:
     const leads = encounter.run.roster.map((r) => r.rosterId);
     return { run: encounter.run, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
   }
-  const rival = rivalFor({ locationIds: Array.from({ length: rank.act }, () => location.id), actNumber: rank.act });
+  const rival = rank.act <= LAST_PLAIN_ACT ? plainQuillFor(rank.act) : rivalFor({ locationIds: Array.from({ length: rank.act }, () => location.id), actNumber: rank.act });
   const rivalEntry = buildRivalEntry(APPRENTICE_ROSTER_ID, rival.heroId, rival.moveIds, apprentices, seed + 1, scaling);
   const escorts = rank.escorts ? hallwayEncounter(location, rank.act, seed + 5, 0, scaling).run.roster.slice(0, rank.escorts) : [];
   const roster = [...encounter.run.roster, ...(rivalEntry ? [rivalEntry] : []), ...escorts];
@@ -940,10 +940,15 @@ export interface Interlude {
   size: number;
   /** Every one of them in a form and holding a late item of its element, Quill too; its win frees the starters, who join. */
   finest?: boolean;
+  /** Quill still fights as himself, Basic; the starter's counter is on the team beside him. */
+  plain?: boolean;
 }
 
+/** Quill stands beside a Guardian as Basic up to this chapter's rank, and in the Location's element after. */
+const LAST_PLAIN_ACT = 2;
+
 export const INTERLUDES: readonly Interlude[] = [
-  { id: 'quillsChallenge', place: 4, opensOnRank: 1, level: 14, act: 3, size: 2 },
+  { id: 'quillsChallenge', place: 4, opensOnRank: 1, level: 14, act: 3, size: 2, plain: true },
   { id: 'quillsRematch', place: 7, opensOnRank: 2, level: 30, act: 4, size: 5 },
   { id: 'quillsLastChallenge', place: 9, opensOnRank: 2, level: 60, act: 5, size: 5, finest: true },
 ];
@@ -995,7 +1000,7 @@ export function interludeTeam(state: CampaignState, content: CampaignContent, in
 export function interludeEncounter(state: CampaignState, content: CampaignContent, interlude: Interlude): FloorEncounter {
   const party = partyEntries(state);
   const player: Encounter = { run: { ...createRunState(), roster: party }, squad: openingSquad(party) };
-  const build = challengerFor(content.heroes[state.roster[0].heroId].types[0], interlude.act);
+  const build = interlude.plain ? plainQuillFor(interlude.act) : challengerFor(content.heroes[state.roster[0].heroId].types[0], interlude.act);
   const quill = buildRivalEntry(APPRENTICE_ROSTER_ID, build.heroId, build.moveIds, apprentices, state.seed + 21, { level: interlude.level, mastery: 0 });
   const random = seeded(state.seed + 23);
   const team = interludeTeam(state, content, interlude).map((id) => campaignHero(content, id, id, interlude.level, random));

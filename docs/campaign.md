@@ -618,9 +618,10 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 
 **Built** (`src/data/campVisitors.ts`, `src/run/campaignCamp.ts`, `CampScene.tsx`): the camp painting at
 twice the size with its fire animated (four flame frames, sparks, smoke, a pulsing glow), the party around
-the fire (a tap makes one hop), and the visitor beside it (a tap is a line). **Play is a tall coral key** (`PlayKey.tsx`,
+the fire (a tap makes one hop), and the visitor beside it (a tap is a line). **Play is a tall coral key** (`PlayKey.tsx` on the shared `BigKey.tsx`,
 2026-12-23, per user direction, off `art/concepts/play-feel/`): it sinks under the finger, springs back, shakes the camp,
-and the party hops as the trip opens. Never a stock gold or green. Quill always; Burrfox (Forest,
+and the party hops as the trip opens. Never a stock gold or green. **Battle! is the same key** (same day, per user direction),
+standing on the arena's ground with no bar behind it, and **Back under a target pick is the whole bottom row**, a lavender one. Quill always; Burrfox (Forest,
 boxes), Boilerpop (Foundry, candy), Staticrab (Coast, boxes), Peekaboo (Shrine, erasers). A newcomer comes first,
 with a hello; otherwise anyone but the last visitor. Candy is fed from a button beside a hero's XP bar.
 One visit of Quill's, early on, brings an Essence Box of the starter's element (2026-12-22, `docs/campaign-tutorial.md` §3a).
@@ -1429,8 +1430,10 @@ to Route 1's Pidgey. The party grows to six over the campaign; it does not start
 **Built (2026-12-18), every figure a first pass:**
 
 - **The guide.** While the player owns one hero, the Rival (Quill) joins every fight on the player's
-  side, at the starter's level, in the body of the element that beats the starter (Water for Cinder,
-  Nature for Rime, Fire for Crag), which is §5's proposed rivalry. **Its kit is neutral** (2026-12-19,
+  side, at the starter's level, **as a Basic hero** (2026-12-23, per user direction; it was the element that beats the
+  starter). **Quill is Basic wherever he appears early**: the guide, beside a Guardian through act 2 (`LAST_PLAIN_ACT`,
+  Rank I of Chapters 3 and 4), and his first challenge (`Interlude.plain`). After that the Inkmaster writes him in an
+  element as before. Measured on 60 fights each (directional): every early fight within two wins of what it was. **Its kit is neutral** (2026-12-19,
   per user direction, `GUIDE_KIT`): Quillstroke (Ink), Nib Thrust (Basic) and Howl (Basic, both
   allies ATK ▲ SPD ▲), nothing of its body's element. Its Water body once filled the kit with Snow
   Blast, which hits everyone else on the field and so hit Cinder for double; Cinder's Forest boss
@@ -1721,8 +1724,8 @@ fourth dungeon. Its reward was **the two starters the player didn't pick**; sinc
   fourth (`CHALLENGE_PLACE`), with Quill and the two starters on it. It opens on the third
   dungeon's Rank I clear; the fourth dungeon (the Blighted Shrine in every order) opens only once
   it is beaten, and says so.
-- **The fight.** Quill, in the body of the element that beats the starter (the guide's), with its
-  own two attacks and the best of that element's chapter-3 slate (`challengerFor`), leads beside
+- **The fight.** Quill, Basic since 2026-12-23 (the starter that beats the player's stands beside him, so the counter
+  is still on the field), with his own two attacks and the best of the Basic chapter-3 slate (`plainQuillFor`), leads beside
   one starter, the other on the bench. The starters stand at `CHALLENGE_LEVEL` = 14, Quill two over
   as at a Guardian. The party fights whole, from camp.
 - **A loss costs nothing**; Quill's line asks the player to come back stronger. Leaving the fight is
@@ -1740,7 +1743,7 @@ level 14 (the starter, the rest a level under) wins
 | Four | 15 | 24 | 22 |
 | Five | 29 | 34 | 30 |
 
-So it is a wall for a short party and a fair fight for a full one. Quill's counter element is aimed
+So it is a wall for a short party and a fair fight for a full one. Quill's counter element was aimed (he is Basic here now)
 at the starter, which is why Cinder (Fire into a Water Quill) wins least.
 
 ### Wild's Edge, the opening chapter

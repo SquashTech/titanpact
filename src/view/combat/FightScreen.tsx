@@ -45,6 +45,7 @@ import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
 import { EnemyPips } from './EnemyPips';
 import { sensedDanger } from './dangerSense';
 import { ConsoleGlyph } from './consoleGlyphs';
+import { BigKey, LaunchKey } from '../shared/BigKey';
 import { previewOrder } from '../../engine/combat/priority';
 import { playSfx } from '../../audio/sfx';
 import { resolveBattleStartEntries, resolvePassiveReactions } from '../../engine/combat/passiveEngine';
@@ -365,6 +366,8 @@ const DEAL_FLIP_MS = 820;
 const VS_DELAY_MS = 300;
 /** How long a switch beat holds the outgoing hero on the field for its recall (styles.css .recalling) before the swap lands. */
 const RECALL_MS = 440;
+/** Battle! springs back before the leads run on. */
+const BATTLE_SEND_OFF_MS = 260;
 
 /**
  * The act's place, standing behind the fight (docs/locations.md §5.5). Memoised because the
@@ -2319,7 +2322,7 @@ export function FightScreen({
       </div>
 
       {/* Fixed bottom row; buttons stay mounted and disable rather than hide, so the row's height never changes.
-          While a target is being chosen Switch and Rest only go blank, so Back and the row hold still. */}
+          While a target is being chosen Back is the whole row, at the same height. */}
       <div
         className={`bottom-bar${pickingLeads && !resolving ? ' bottom-bar-solo' : ''}${resolving ? ' bottom-bar-playback' : ''}`}
         style={consoleStyle}
@@ -2350,16 +2353,20 @@ export function FightScreen({
             </button>
           </>
         ) : pickingLeads ? (
-          // The lead pick's one exit, where Back sits while a target is chosen.
-          <button key="battle" className="bottom-action bottom-action-primary bottom-action-battle" disabled={!leadsReady} onClick={handleConfirmLeads}>
+          <LaunchKey key="battle" className="fight-battle" root=".app-shell" shake=".battlefield" holdMs={BATTLE_SEND_OFF_MS} disabled={!leadsReady} onClick={handleConfirmLeads}>
             Battle!
-          </button>
+          </LaunchKey>
+        ) : showingTargetPanel ? (
+          <BigKey className="fight-back" data-sfx="ui.back" disabled={actingId === null} onClick={() => setSelecting(null)}>
+            <ConsoleGlyph kind="back" />
+            Back
+          </BigKey>
         ) : (
           <>
           <button
             className="bottom-action bottom-action-primary bottom-action-back"
-            disabled={!(actingId !== null && (showingTargetPanel || stepIndex > 0))}
-            onClick={() => (showingTargetPanel ? setSelecting(null) : setActionStep(stepIndex - 1))}
+            disabled={!(actingId !== null && stepIndex > 0)}
+            onClick={() => setActionStep(stepIndex - 1)}
           >
             <span className="bottom-action-glyph" aria-hidden="true">
               <ConsoleGlyph kind="back" />
@@ -2368,9 +2375,8 @@ export function FightScreen({
           </button>
             <>
               <button
-                className={`bottom-action bottom-action-primary bottom-action-switch${guide && guide.kind !== 'switch' ? ' is-unguided' : ''}${showingTargetPanel ? ' is-blank' : ''}`}
-                aria-hidden={showingTargetPanel || undefined}
-                disabled={showingTargetPanel || !(actingId !== null && playerBench.length > 0 && canSwitchOut(combat, actingId))}
+                className={`bottom-action bottom-action-primary bottom-action-switch${guide && guide.kind !== 'switch' ? ' is-unguided' : ''}`}
+                disabled={!(actingId !== null && playerBench.length > 0 && canSwitchOut(combat, actingId))}
                 onClick={() => setSwitchOpen(true)}
               >
                 {/* ⇄, not an emoji: an emoji cannot take the key's own color. */}
@@ -2386,16 +2392,15 @@ export function FightScreen({
               <button
                 className={`bottom-action bottom-action-primary bottom-action-rest${
                   actingId !== null && pending[actingId]?.kind === 'rest' ? ' selected' : ''
-                }${guide && guide.kind !== 'rest' ? ' is-unguided' : ''}${showingTargetPanel ? ' is-blank' : ''}`}
-                aria-hidden={showingTargetPanel || undefined}
-                disabled={showingTargetPanel || !actingCanRest}
+                }${guide && guide.kind !== 'rest' ? ' is-unguided' : ''}`}
+                disabled={!actingCanRest}
                 onClick={() => actingId !== null && handleRestClick(actingId)}
               >
                 <span className="bottom-action-glyph" aria-hidden="true">
                   ☾
                 </span>
                 Rest
-                {restBurst && !showingTargetPanel && (
+                {restBurst && (
                   <span className="rest-burst-mark" style={{ color: statusColor(restBurst.setsOff!.statusId) }} role="img" aria-label="Sets off the foes' Runes">
                     <StatusGlyph statusId={restBurst.setsOff!.statusId} />
                   </span>
@@ -2664,7 +2669,7 @@ export function FightScreen({
           selector={
             pickingLeads
               ? leadsReady
-                ? '.bottom-action-battle'
+                ? '.fight-battle'
                 : '.lead-formation .lead-card.is-guided'
               : '.switch-card.is-guided:not(.is-featured), .switch-send.is-guided .plate-cta'
           }

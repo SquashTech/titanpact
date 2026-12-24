@@ -177,15 +177,15 @@ test('campaign: every starter opens on Wild\'s Edge, then the dungeon it beats, 
   }
 });
 
-test('campaign: the guide fights beside the starter in the element that beats it, and the boss waits for the Rival', () => {
-  for (const [starter, guide] of [['cinderKnight', 'apprenticeWater'], ['tidecaller', 'apprenticeNature'], ['sprig', 'apprenticeFire']]) {
+test('campaign: the guide fights beside the starter as Basic, and the boss waits for the Rival', () => {
+  for (const starter of STARTER_IDS) {
     const fresh = createCampaign(content, starter, 4);
     const first = campaignDungeon(fresh, fresh.order[0]);
     const place = locations[first.locationId];
     const state = startExpedition(fresh, content, first, 1);
     const fight = floorEncounter(state, content, first, place, enemies);
     const ally = fight.player.run.roster.find((e) => e.rosterId === APPRENTICE_ROSTER_ID)!;
-    assert.strictEqual(ally.heroId, guide);
+    assert.strictEqual(ally.heroId, apprenticeId('Basic'));
     assert.strictEqual(levelOf(ally), STARTING_LEVEL);
     const boss = floorEncounter({ ...state, expedition: { ...state.expedition!, floor: first.floors.length - 1 } }, content, first, place, enemies);
     assert.ok(!boss.ai.run.roster.some((e) => e.heroId.startsWith('apprentice')), 'no Rival across the field while it walks beside you');
@@ -320,7 +320,7 @@ test('campaign: a Guardian fields its gentle kit at Rank I and its own from Rank
   }
 });
 
-test('campaign: Quill\'s challenge fields Quill in the starter\'s counter and the two starters passed over, and opens the fourth dungeon past Wild\'s Edge', () => {
+test('campaign: Quill\'s challenge fields a Basic Quill and the two starters passed over, and opens the fourth dungeon past Wild\'s Edge', () => {
   for (const starter of STARTER_IDS) {
     let state = createCampaign(content, starter, 4);
     assert.ok(!interludeOpen(state, CHALLENGE));
@@ -330,7 +330,8 @@ test('campaign: Quill\'s challenge fields Quill in the starter\'s counter and th
     assert.ok(!dungeonOpen(state, fourth));
     const fight = interludeEncounter(state, content, CHALLENGE);
     const ids = fight.ai.run.roster.map((e) => e.heroId);
-    assert.strictEqual(ids[0], apprenticeId(counterTypeOf(heroes[starter].types[0])), `${starter}: Quill in its counter`);
+    assert.strictEqual(ids[0], apprenticeId('Basic'), `${starter}: Quill as himself`);
+    assert.ok(ids.slice(1).some((id) => heroes[id].types[0] === counterTypeOf(heroes[starter].types[0])), `${starter}: its counter stands beside him`);
     assert.deepStrictEqual(ids.slice(1).sort(), STARTER_IDS.filter((id) => id !== starter).sort());
     assert.ok(fight.boss);
     for (const e of fight.ai.run.roster.slice(1)) assert.strictEqual(levelOf(e), CHALLENGE.level);

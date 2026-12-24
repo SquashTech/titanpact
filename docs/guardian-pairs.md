@@ -24,7 +24,7 @@ whose type and signature move change with what it holds. The apprentice is a cha
 Inkmaster writes into each chapter in that chapter's colours.
 
 - **Enemy only, one body a type, one name** (`src/data/apprentice.ts`): fourteen definitions,
-  `apprenticeFire` to `apprenticeBeast`, all named **Quill**. The player can never recruit it.
+  `apprenticeFire` to `apprenticeBeast`, all named **Quill** (and a Basic one, how the campaign fields him early: `docs/campaign.md` §16). The player can never recruit it.
   No hero's primary type changes, so that rule stands untouched.
 - **Its type covers the Guardian** (per user direction, `rivalTypeFor`, `src/run/rival.ts`).
   Of the Location's types other than the Guardian's, it takes the one that best resists the
