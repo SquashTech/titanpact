@@ -26,7 +26,7 @@ fight that uses what the player can use, built on purpose around an element or a
 
 **Proposed:**
 
-- **The Inkmaster got rid of the Readers by shutting them in his books.** Each leader got as far as one
+- **The Inkmaster got rid of the Readers by shutting them in his books** (decided 2026-12-23, per user direction; the rest of this list is proposed). Each leader got as far as one
   chapter and stayed. This is the beat his opening line owes (`docs/campaign.md` §13).
 - **Quill is what happens to a Reader who stays too long**: he was written in. It answers how he commands
   heroes with no Reader behind him.
@@ -247,8 +247,8 @@ Fern, both required; and the rematches, optional but far harder than they were.
 **Quill explains the Readers** (same day, per user direction): the first time the book is opened with a Reader in the way,
 he stops the party on that chapter's ground, beside the Reader's portrait (`ReaderIntro`, `quillReader`,
 `readerLesson`). Once a campaign, and never to a save that has beaten one. How to Play has a Readers page. He says the
-Inkmaster shut them in too, which is §2's proposal, and that he can always tell a Reader and doesn't know how, a clue to
-what he is. **Neither line is decided lore.**
+Inkmaster shut them in too, and that he can always tell a Reader and does not know how, a clue to
+what he is. **Both lines are decided lore** (2026-12-23, per user direction).
 
 **A shut chapter names everyone still to beat** (`chapterLock`): *Beat Fitz to open*, *Beat the Forbidden Forest Reader to
 open* before that chapter is cleared, and *…, then Quill, to open* where he stands in the way too.
