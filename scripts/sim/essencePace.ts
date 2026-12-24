@@ -147,7 +147,7 @@ function runOne(starterId: string, seed: number): Run {
       const stops = currentStops(state);
       const stopIndex = (seed * 31 + exp * 7 + floor) % stops.length;
       const kind = stops[stopIndex].kind;
-      if (kind === 'rest') state = restFloor(state).state;
+      if (kind === 'rest') state = restFloor(state);
       else if (kind === 'box') state = openBox(state, dungeon, stopIndex).state;
       else if (kind === 'item') state = takeItem(state, stopIndex).state;
       else {

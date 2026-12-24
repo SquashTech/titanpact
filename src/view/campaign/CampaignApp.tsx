@@ -92,6 +92,8 @@ import { JoinScene } from './JoinScene';
 import { HeroHome } from './HeroHome';
 import { RescueIntro } from './RescueIntro';
 import { KeeperScene } from './KeeperScene';
+import { RestScene } from './RestScene';
+import type { RosterEntry } from '../../run/state';
 import { OpeningPick } from './OpeningPick';
 import { RescuePips } from './InkBlot';
 import { INKED_LOOK } from '../../data/looks';
@@ -151,7 +153,7 @@ type View =
   | { kind: 'gymWon'; gym: Gym; bout: GymBout; report: HeroGrowth[]; paint: number; joined: string[] }
   | { kind: 'gymDone'; gym: Gym; bout: GymBout; joined: string[] }
   | { kind: 'heroHome'; heroIds: string[]; ending?: Ending }
-  | { kind: 'rested'; banked: number }
+  | { kind: 'rested'; party: readonly RosterEntry[]; locationId: string }
   | { kind: 'opened'; essence: Record<string, number> }
   | { kind: 'found'; itemId: string }
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number; lostHero: string | null };
@@ -537,14 +539,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'rested') {
     return coached(
-      <div className="cmp-screen cmp-result">
-        <img className="cmp-result-icon" src={campaignIcon('rest')} alt="" draggable={false} />
-        <h2 className="cmp-title">Rested</h2>
-        <p className="cmp-line">The party is whole again{view.banked > 0 ? `, and ${view.banked} Paint is safe` : ''}.</p>
-        <div className="cmp-actions">
-          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
-        </div>
-      </div>
+      <RestScene party={view.party} locationId={view.locationId} onDone={() => setView({ kind: 'dungeon' })} />
     );
   }
   if (view.kind === 'defeat') {
@@ -627,9 +622,9 @@ function Campaign({ onExit }: { onExit: () => void }) {
           const stop = currentStops(state)[stopIndex];
           if (!stop) return;
           if (stop.kind === 'rest') {
-            const rested = restFloor(state);
-            setState(rested.state);
-            return setView({ kind: 'rested', banked: rested.banked });
+            const party = [...partyEntries(state), ...(isGuided(state) ? [guideEntry(state, content, 0)] : [])];
+            setState(restFloor(state));
+            return setView({ kind: 'rested', party, locationId: dungeon.locationId });
           }
           if (stop.kind === 'box') {
             const opened = openBox(state, dungeon, stopIndex);

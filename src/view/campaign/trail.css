@@ -195,6 +195,42 @@
   }
 }
 
+/* A campfire, a box, an item: the thing itself on the ground, its rim lit when picked. */
+.cmp-road .cmp-stop.has-prop .cmp-stop-mound {
+  width: 108px;
+  height: 34px;
+}
+.cmp-road .cmp-stop.has-prop.is-on .cmp-stop-mound {
+  background: #ffe7a6;
+  box-shadow: 0 5px 0 var(--road-ground-dark), 0 5px 0 3px #233041, 0 2px 0 8px #fff, 0 2px 16px 11px rgba(255, 211, 107, 0.9);
+}
+.cmp-road-prop {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: 72px;
+  height: 72px;
+  margin-left: -36px;
+}
+.cmp-road-prop.is-fire {
+  bottom: 10px;
+  width: 108px;
+  margin-left: -54px;
+}
+.cmp-fire.cmp-road-fire {
+  overflow: visible;
+}
+.cmp-road .cmp-stop .cmp-road-prop-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.cmp-road .cmp-stop.has-prop.is-on .cmp-road-prop:not(.is-fire) {
+  animation: cmp-trail-ready 0.9s ease-in-out infinite;
+}
+
 /* An Elite, near or far: red ground between two war banners, its enemies bigger and rimmed in red. */
 .cmp-elite-banners {
   position: absolute;

@@ -32,6 +32,7 @@ import { getTypeColorRgb } from '../combat/typeColors';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 import { campaignIcon, essenceIcon } from './campaignIcons';
+import { CampFire } from './CampScene';
 import { InkBlot } from './InkBlot';
 import { ItemCard } from './ItemSlot';
 import { playSfx } from '../../audio/sfx';
@@ -78,7 +79,7 @@ const BUBBLE_W = 232;
 /** Clear of both edges on a phone narrower than the road. */
 const BUBBLE_EDGE = 26;
 /** From a stop's middle up to its bubble's foot. */
-const bubbleLift = (s: Spot) => (s.kind === 'boss' ? 78 : !s.foes ? 58 : s.kind === 'elite' ? 84 : 59);
+const bubbleLift = (s: Spot) => (s.kind === 'boss' ? 78 : s.prop ? 60 : !s.foes ? 58 : s.kind === 'elite' ? 84 : 59);
 const LANES: Record<number, number[]> = { 1: [0], 2: [-84, 84], 3: [-124, 0, 124] };
 
 type RoadState = 'done' | 'skipped' | 'here' | 'next' | 'ahead';
@@ -92,6 +93,8 @@ interface Spot {
   kind: Stop['kind'];
   /** Its enemies stand on the road in place of its icon. */
   foes: boolean;
+  /** A thing rather than a fight, standing on the road itself. */
+  prop: boolean;
 }
 
 /** The scroll the trail last stood at, so arriving at a new floor walks the view up from the last. */
@@ -124,7 +127,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
           const taken = expedition.taken[f] === i;
           const state_: RoadState =
             f < expedition.floor ? (taken ? (f === expedition.floor - 1 ? 'here' : 'done') : 'skipped') : f === expedition.floor ? 'next' : 'ahead';
-          return { floor: f, index: i, x: spineX(f) + LANES[Math.min(3, stops.length)][i], y: rowY(f), state: state_, kind: stops[i].kind, foes: state_ === 'next' && isFight(stops[i]) && stops[i].kind !== 'boss' };
+          return { floor: f, index: i, x: spineX(f) + LANES[Math.min(3, stops.length)][i], y: rowY(f), state: state_, kind: stops[i].kind, foes: state_ === 'next' && isFight(stops[i]) && stops[i].kind !== 'boss', prop: isProp(stops[i], state_) };
         })
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -259,7 +262,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
             return (
               <div key={`${s.floor}:${s.index}`} className={`road-at cmp-road-at is-${s.state}`} style={{ left: s.x, top: s.y }}>
                 <button
-                  className={`cmp-stop is-${stop.kind} is-${s.state}${on ? ' is-on' : ''}${s.foes ? ' has-foes' : ''}`}
+                  className={`cmp-stop is-${stop.kind} is-${s.state}${on ? ' is-on' : ''}${s.foes ? ' has-foes' : ''}${s.prop ? ' has-prop' : ''}`}
                   disabled={s.state === 'done' || s.state === 'here' || s.state === 'skipped'}
                   onClick={() => pick(s.floor, s.index)}
                 >
@@ -273,6 +276,8 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
                         </span>
                       ))}
                     </span>
+                  ) : s.prop ? (
+                    s.state !== 'here' && (s.state !== 'done' || stop.kind === 'rest') && <RoadProp stop={stop} />
                   ) : s.state !== 'here' && (
                     <span className="cmp-stop-face">
                       <StopFace stop={stop} guardianId={location.guardianFinalEnemyId} hidden={s.state === 'ahead'} />
@@ -385,6 +390,24 @@ function Route({ state, guardianId }: { state: CampaignState; guardianId: string
 
 const isFight = (stop: Stop) => stop.kind === 'fight' || stop.kind === 'elite' || stop.kind === 'rescue' || stop.kind === 'boss' || stop.kind === 'pair';
 
+/** The campfire, a box, an item, and a hero still too deep in the ink to make out. */
+const isProp = (stop: Stop, state: RoadState) => stop.kind === 'rest' || stop.kind === 'box' || stop.kind === 'item' || (stop.kind === 'rescue' && state === 'ahead');
+
+function RoadProp({ stop }: { stop: Stop }) {
+  if (stop.kind === 'rest')
+    return (
+      <span className="cmp-road-prop is-fire">
+        <CampFire className="cmp-road-fire" viewBox="66 236 36 24" />
+      </span>
+    );
+  const item = stop.itemId ? equipment[stop.itemId] : undefined;
+  return (
+    <span className="cmp-road-prop">
+      {stop.kind === 'rescue' ? <InkBlot className="cmp-road-prop-art" /> : item ? <EquipmentIcon item={item} className="cmp-road-prop-art" /> : <img className="cmp-road-prop-art" src={campaignIcon('essenceBox')} alt="" draggable={false} />}
+    </span>
+  );
+}
+
 /** A rescue further up the road stays unread, and so do paired Guardians not drawn yet. */
 function foesAt(state: CampaignState, dungeon: Dungeon, floor: number, index: number): readonly RosterEntry[] {
   const expedition = state.expedition!;
@@ -474,7 +497,7 @@ function StopBubble({ state, dungeon, spot, bubbleRef }: { state: CampaignState;
       : stop.kind === 'elite'
         ? affix?.words
         : stop.kind === 'rest'
-          ? 'Everyone heals, and the Paint you carry is safe.'
+          ? 'Everyone heals, and anyone knocked out gets back up.'
           : stop.kind === 'box'
             ? 'No fight. Anything could be inside.'
             : stop.keeper

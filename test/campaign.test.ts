@@ -439,7 +439,7 @@ test('campaign: XP is scaled by the gap', () => {
   assert.ok(line.toLevel > line.fromLevel);
 });
 
-test('campaign: a win carries wounds and Paint forward, a Rest heals and banks, the boss clears and banks all', () => {
+test('campaign: a win carries wounds and Paint forward, a Rest heals and leaves the Paint carried, the boss clears and banks all', () => {
   let state = startExpedition(pastOpening(createCampaign(content, 'cinderKnight', 5)), content, forest, 1);
   const fight = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
   const combat = createCombatStateFromEncounters(fight, { [state.party[0]]: 5 });
@@ -450,17 +450,17 @@ test('campaign: a win carries wounds and Paint forward, a Rest heals and banks, 
   assert.ok(state.roster[0].wounds > 0);
   state = { ...state, expedition: { ...state.expedition!, floor: 2 } };
   const rest = restFloor(state);
-  assert.strictEqual(rest.banked, forest.ranks[0].paintPerFight);
-  assert.strictEqual(rest.state.paint, forest.ranks[0].paintPerFight);
-  assert.strictEqual(rest.state.roster[0].wounds, 0);
+  assert.strictEqual(rest.expedition!.unsecuredPaint, forest.ranks[0].paintPerFight);
+  assert.strictEqual(rest.paint, 0);
+  assert.strictEqual(rest.roster[0].wounds, 0);
 
-  state = { ...rest.state, expedition: { ...rest.state.expedition!, floor: 5, unsecuredPaint: 20 } };
+  state = { ...rest, expedition: { ...rest.expedition!, floor: 5, unsecuredPaint: 20 } };
   const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
   won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants);
   assert.ok(won.cleared);
   assert.strictEqual(won.state.expedition, null);
   assert.strictEqual(won.state.cleared.forbiddenForest, 1);
-  assert.strictEqual(won.state.paint, forest.ranks[0].paintPerFight + 20 + forest.ranks[0].bossPaint + FIRST_CLEAR_PAINT);
+  assert.strictEqual(won.state.paint, 20 + forest.ranks[0].bossPaint + FIRST_CLEAR_PAINT);
 });
 
 test('campaign: a loss keeps XP, drops the unbanked Paint and pays the rank\'s share of the bank', () => {

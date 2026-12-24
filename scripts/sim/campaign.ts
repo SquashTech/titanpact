@@ -148,7 +148,7 @@ function walkUntilClear(from: CampaignState, starterId: string, seed: number, pl
       const kind = stops[stopIndex].kind;
       tally.stops[kind] = (tally.stops[kind] ?? 0) + 1;
       if (kind === 'rest') {
-        state = restFloor(state).state;
+        state = restFloor(state);
         continue;
       }
       if (kind === 'box') {

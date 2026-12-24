@@ -1,6 +1,6 @@
 // The campaign (docs/campaign.md): heroes kept for good, a party of up to six set at the base and
 // locked in for an expedition, a dungeon walked floor by floor, XP for every fight, and Paint
-// banked at a Rest or the exit. Pure state; the view and the save sit on top.
+// banked at the exit. Pure state; the view and the save sit on top.
 
 import type { HeroDefinition, MoveDefinition, StatKey, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
@@ -101,7 +101,7 @@ export interface Expedition {
   dungeonId: string;
   rank: number;
   floor: number;
-  /** Paint found since the last Rest: lost with the fight that ends the expedition. */
+  /** Paint found on the walk: banked by the clear, lost with the fight that ends the expedition. */
   unsecuredPaint: number;
   seed: number;
   /** The stops on each floor, drawn when the expedition sets out; a floor of two is a fork. */
@@ -832,14 +832,11 @@ function writeQuillIn(state: CampaignState, content: CampaignContent, seed: numb
   return { ...state, roster: [...state.roster, entry], party };
 }
 
-/** A Rest heals the party and banks what was found. */
-export function restFloor(state: CampaignState): { state: CampaignState; banked: number } {
+/** A Rest heals the party. */
+export function restFloor(state: CampaignState): CampaignState {
   const expedition = state.expedition!;
   const roster = mendRoster({ ...createRunState(), roster: state.roster }).roster;
-  return {
-    state: { ...state, roster, paint: state.paint + expedition.unsecuredPaint, expedition: stockGauntlet(state, { ...advance(expedition, 0, 0), unsecuredPaint: 0 }) },
-    banked: expedition.unsecuredPaint,
-  };
+  return { ...state, roster, expedition: stockGauntlet(state, advance(expedition, 0, 0)) };
 }
 
 /** A box's draw: any elements, any sizes, now and then a pile three times over. */

@@ -593,6 +593,12 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **An Elite is seen before it is read** (same day, per user direction): red ground between two war banners from any
   distance, and up close its enemies stand bigger with a red rim, under a red bubble. The red shield
   means an Elite and nothing else: a floor of paired Guardians still up the road wears two horned crests (`pair.png`).
+- **A thing on the road is the thing, not a button** (same day, per user direction): the campfire burns on its ground,
+  and the Essence Box, a found item and a hero still an ink blot stand on theirs, near or far.
+- **The Rest is a scene** (same day, per user direction, `RestScene.tsx`): night falls on the chapter's ground, the fire
+  takes, and each hero mends in turn, the fallen getting up, until morning. A tap skips to it.
+- **The Rest no longer banks Paint** (same day, per user direction): what a walk earns is carried to the clear, so a
+  loss anywhere costs all of it.
 - **The target panel says who a move reaches** (a banner: the move, and *Tap a foe*, *Hits both foes*,
   *Both of your heroes*); each target is a card to tap with its forecast large, and a spread is one plate
   with a button at its foot.
@@ -933,7 +939,7 @@ What it does:
 - **The lock-in** showed each hero's level, element and an empty item slot; it is The Page since
   2026-12-22 (§8).
 - **Inside**, the floors stand as a ladder, with the party's HP and the coins carried shown. Wounds
-  carry from floor to floor. The Rest heals the party and banks the coins carried. The boss clear
+  carry from floor to floor. The Rest heals the party (and banked the coins carried, until 2026-12-23). The boss clear
   banks everything and marks the rank. The party comes home whole either way.
 - **XP**: every enemy pays each party hero 4 XP a level of the enemy, twice that for a boss,
   scaled by the level gap (`gapScaledXp`). Levels teach their learnset moves into the kit, then as
@@ -951,8 +957,8 @@ XP rate. What it leaves open:
   Notice Board or a drop exists.
 - **Rank I is easy with the wheel on your side.** In the browser, Cinder's Singe one-shot a Rank I
   Doodle. The Doodles' bodies are the roguelike chapter's, scaled for a run's par.
-- **No retreat.** Darkest Dungeon lets a party leave with what it carries; here only the Rest and
-  the exit bank coins.
+- **No retreat.** Darkest Dungeon lets a party leave with what it carries; here only the
+  exit banks Paint.
 
 **Phase 5 is BUILT (2026-12-18), the forms half.** Decided per user direction on 2026-12-17/18 (§9,
 §9a): per-element sigils, the first form at level 16 with a Rank I sigil and the second at level 30
