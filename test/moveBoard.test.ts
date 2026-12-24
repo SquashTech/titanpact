@@ -15,7 +15,7 @@ import { STARTING_LEVEL, awardXp, campaignHero, createCampaign, joinHero, type C
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { buildContentIndex } from '../src/run/save';
 import { learnsetFor } from '../src/run/learnset';
-import { BOARD_SLOTS, boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, knownMoveIds, legacyPourRefund, movePool, movePrice, poolMovesKnown, sphereRefusal, startingMoves, treeFor } from '../src/run/moveBoard';
+import { BOARD_SLOTS, boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceLeft, knownMoveIds, legacyPourRefund, movePool, movePrice, poolMovesKnown, sphereRefusal, startingMoves, treeFor } from '../src/run/moveBoard';
 import type { TreeNode } from '../src/run/moveTree';
 import { unlockForm } from '../src/run/campaignForms';
 import { forms } from '../src/data/forms';
@@ -48,7 +48,8 @@ function withFire(fire: number): CampaignState {
 /** The same hero with its third move bought, standing at the fork. */
 function atFork(fire: number): CampaignState {
   const rich = withFire(1000);
-  return { ...climb(rich, rich.roster[0].rosterId, (n) => n.zone === 'trunk'), essence: { Fire: fire } };
+  const climbed = climb(rich, rich.roster[0].rosterId, (n) => n.zone === 'trunk');
+  return { ...climbed, essence: { Fire: fire + climbed.roster[0].essenceSpent! } };
 }
 
 test('move board: every pool is evened to the board, the kit and the signature on it, nothing twice', () => {
@@ -67,10 +68,11 @@ test('move board: a move is bought once in the hero\'s own element, kept, and an
   const fresh = atFork(1000);
   const id = fresh.roster[0].rosterId;
   const firstGem = treeFor('cinderKnight').nodes.find((n) => sphereRefusal(fresh, fresh.roster[0], n.id) === null)!;
-  const state = { ...buySphere(fresh, id, firstGem.id), essence: { Fire: 1000 } };
+  const state = buySphere(fresh, id, firstGem.id);
   const target = boardFor('cinderKnight').find((m) => buyRefusal(state, state.roster[0], m.moveId) === null)!;
   const bought = buyMove(state, id, target.moveId);
-  assert.strictEqual(bought.essence.Fire, 1000 - movePrice('cinderKnight', target.moveId));
+  assert.strictEqual(essenceLeft(bought, bought.roster[0]), essenceLeft(state, state.roster[0]) - movePrice('cinderKnight', target.moveId));
+  assert.strictEqual(bought.essence.Fire, state.essence.Fire, 'the pool never falls');
   assert.ok(knownMoveIds(bought.roster[0]).includes(target.moveId));
   assert.strictEqual(buyRefusal(bought, bought.roster[0], target.moveId), 'known');
   assert.strictEqual(buyMove(bought, id, target.moveId), bought);
@@ -125,9 +127,9 @@ test('move tree: a move opens once the one below it is known, the meeting waits 
   const behind = tree.nodes.find((n) => n.parents.includes(firstSphere.id))!;
   assert.ok(behind.kind === 'move');
   assert.strictEqual(buyRefusal(state, state.roster[0], behind.moveId), 'locked', 'a move waits on the sphere below it');
-  const before = state.essence.Fire;
+  const before = essenceLeft(state, state.roster[0]);
   state = buySphere(state, id, firstSphere.id);
-  assert.ok(firstSphere.kind === 'sphere' && state.essence.Fire === before - firstSphere.price, 'a sphere is paid for');
+  assert.ok(firstSphere.kind === 'sphere' && essenceLeft(state, state.roster[0]) === before - firstSphere.price, 'a sphere is paid for');
   assert.ok(firstSphere.price < behind.price, 'a sphere costs less than its move');
   assert.strictEqual(sphereRefusal(state, state.roster[0], firstSphere.id), 'known');
   const reread = decodeCampaign(encodeCampaign(state), index(), new Set(Object.keys(dungeons)));
@@ -195,9 +197,49 @@ test('move tree: a hero starts on two moves with only its third to buy, that buy
   }
 });
 
-test('move board: a gem the tree no longer has pays its essence back once', () => {
+test('move board: one hero\'s buys leave the whole pool to the next of its element, and none to another element', () => {
+  const full = { ...content, heroes: rosterHeroes };
+  let state: CampaignState = { ...createCampaign(content, 'cinderKnight', 0), essence: { Fire: 1000 } };
+  state = climb(state, state.roster[0].rosterId, () => true);
+  assert.ok(essenceLeft(state, state.roster[0]) < 1000);
+  state = joinHero(joinHero(state, full, 'kiln', 20, 3), full, 'rime', 20, 4);
+  const [, kiln, rime] = state.roster;
+  assert.strictEqual(essenceLeft(state, kiln), 1000);
+  assert.strictEqual(essenceLeft(state, rime), 0);
+  const climbed = climb(state, kiln.rosterId, (n) => n.zone === 'road0');
+  assert.ok(treeFor('kiln').roads[0].every((m) => knownMoveIds(climbed.roster[1]).includes(m)), 'a late joiner walks a road at once');
+  assert.deepStrictEqual(climbed.roster[0], state.roster[0]);
+});
+
+test('move board: a save from before the pool gets every hero\'s buys back in it, and keeps what each could spend', () => {
+  let state: CampaignState = { ...createCampaign(content, 'cinderKnight', 0), essence: { Fire: 500 } };
+  state = joinHero(climb(state, state.roster[0].rosterId, (n) => n.zone === 'trunk' || n.zone === 'road0'), { ...content, heroes: rosterHeroes }, 'kiln', 20, 3);
+  const spent = state.roster[0].essenceSpent!;
+  assert.ok(spent > 0);
+  const raw = JSON.parse(encodeCampaign(state));
+  raw.essence.Fire = 500 - spent;
+  for (const e of raw.roster) delete e.essenceSpent;
+  const read = decodeCampaign(JSON.stringify(raw), index(), new Set(Object.keys(dungeons)));
+  assert.ok(read.ok, read.ok ? '' : read.reason);
+  if (!read.ok) return;
+  assert.deepStrictEqual(read.state.essence, { Fire: 500 });
+  assert.deepStrictEqual(read.state.roster.map((e) => e.essenceSpent), [spent, 0]);
+  const again = decodeCampaign(encodeCampaign(read.state), index(), new Set(Object.keys(dungeons)));
+  assert.deepStrictEqual(again.ok && again.state.essence, { Fire: 500 });
+});
+
+test('move board: a gem gone from the tree gives a hero its price back', () => {
+  const raw = JSON.parse(encodeCampaign(withFire(100)));
+  raw.roster[0].treeSpheres = ['s:singe'];
+  raw.roster[0].essenceSpent = 50;
+  const read = decodeCampaign(JSON.stringify(raw), index(), new Set(Object.keys(dungeons)));
+  assert.ok(read.ok && read.state.essence.Fire === 100 && read.state.roster[0].essenceSpent === 50 - SPHERE_PRICE.early);
+});
+
+test('move board: a gem an old save\'s tree no longer has pays its essence back once', () => {
   const raw = JSON.parse(encodeCampaign(withFire(0)));
   raw.roster[0].treeSpheres = ['s:singe'];
+  delete raw.roster[0].essenceSpent;
   const read = decodeCampaign(JSON.stringify(raw), index(), new Set(Object.keys(dungeons)));
   assert.ok(read.ok, read.ok ? '' : read.reason);
   assert.strictEqual(read.ok && read.state.essence.Fire, SPHERE_PRICE.early);
@@ -209,6 +251,7 @@ test('move board: an old save gets its poured essence and held erasers back', ()
   const state = withFire(0);
   const raw = JSON.parse(encodeCampaign(state));
   raw.roster[0].essenceSteps = { attack: 3, speed: 2 };
+  delete raw.roster[0].essenceSpent;
   raw.erasers = 2;
   raw.coins = 10;
   raw.paint = 6;

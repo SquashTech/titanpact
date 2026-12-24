@@ -130,7 +130,7 @@ export interface CampaignState {
   seed: number;
   /** Evolution forms each hero has opened, in the order opened (campaignForms.ts). */
   forms: Record<string, string[]>;
-  /** Essence held, by element (docs/campaign.md §15). */
+  /** Essence ever earned, by element: a pool that never falls, which every hero of it spends in full (docs/campaign.md §15). */
   essence: Record<string, number>;
   /** Heroes rescued so far. */
   rescued: number;

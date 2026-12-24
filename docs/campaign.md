@@ -1238,6 +1238,26 @@ is committed.
 
 ## 15. Essence
 
+> **Essence is a permanent POOL an element** (2026-12-24, per user direction, BUILT). Spending on one hero and then having to
+> start the next of its element from nothing punished trying anyone new. Now everything earned of an element adds to a
+> total that never falls, and **every hero of that element has the whole total to spend on its own tree**, as talent points
+> work. Wherever a line below has a buy draining the element for everyone, read this.
+> - `CampaignState.essence` is what was ever earned, `RosterEntry.essenceSpent` what a hero has bought with it, `essenceLeft`
+>   the rest. The jar shows what the picked hero has left; the camp's row shows the pools.
+> - **A late joiner can walk a road, and evolve, the day it arrives**, if the pool holds 400. No level gate: play it first.
+> - **The first form's pace is unchanged**: `essencePace.ts` always counted all of the starter's element as the starter's.
+> - **An old save** gets every hero's buys back in the pool. What a joiner arrived knowing was never recorded, so it counts
+>   as what its level now would bring, which can only read low. No hero has less to spend than before.
+> - **Prices stand.** Dearer top steps were proposed so an element never runs out of use, then measured
+>   (`scripts/sim/essenceSupply.ts`, three or four walks a rank, every rescue taken, first-clear bounties, gifts and boxes left out):
+>
+>   | Fire | Nature | Water | Arcane | Spirit | Steel | Light | Shadow | Basic |
+>   |---|---|---|---|---|---|---|---|---|
+>   | 1,578 | 1,815 | 1,785 | 2,837 | 2,313 | 1,897 | 1,644 | 2,187 | 1,163 |
+>
+>   A tree costs about 2,240, so a full file only just finishes most elements. Dearer steps would have put them out of reach.
+> - **To watch:** Arcane pays 80% more than Fire, and Basic falls well short of its trees.
+
 > **Essence buys MOVES, not stats** (2026-12-21, per user direction; BUILT 2026-12-22 but for the mastered innate and Tomes). The pour
 > played as busy work: the points went into whatever the hero was already good at. Final Fantasy
 > Tactics' JP is the anchor: every ability is priced, you buy them in any order, and a maxed job owns

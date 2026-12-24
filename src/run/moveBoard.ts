@@ -125,6 +125,13 @@ export function essenceTypeOf(hero: HeroDefinition): string {
   return hero.types[0];
 }
 
+/** What the hero has still to spend: its element's whole pool, less its own buys and nobody else's. */
+export function essenceLeft(state: CampaignState, entry: RosterEntry): number {
+  return Math.max(0, (state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) - (entry.essenceSpent ?? 0));
+}
+
+const spend = (entry: RosterEntry, price: number): RosterEntry => ({ ...entry, essenceSpent: (entry.essenceSpent ?? 0) + price });
+
 export type BuyRefusal = 'known' | 'locked' | 'short' | 'notInPool';
 
 export function buyRefusal(state: CampaignState, entry: RosterEntry, moveId: string, pool: readonly BoardMove[] = boardFor(entry.heroId)): BuyRefusal | null {
@@ -134,7 +141,7 @@ export function buyRefusal(state: CampaignState, entry: RosterEntry, moveId: str
   const tree = treeFor(entry.heroId);
   const node = tree.nodes.find((n) => n.kind === 'move' && n.moveId === moveId);
   if (!node || !nodeReachable(tree, node, progressOf(entry, state.forms[entry.rosterId] ?? []))) return 'locked';
-  if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < movePrice(entry.heroId, moveId)) return 'short';
+  if (essenceLeft(state, entry) < movePrice(entry.heroId, moveId)) return 'short';
   return null;
 }
 
@@ -150,19 +157,14 @@ export function learnMoves(entry: RosterEntry, moveIds: readonly string[]): Rost
   return withTree({ ...entry, unlockedMoveIds: unlocked, spareMoveIds: spare });
 }
 
-/** Buys one pool move for the hero, paid in its own element; the state unchanged when it can't be. */
+/** Buys one pool move for the hero, out of its own share of the essence; the state unchanged when it can't be. */
 export function buyMove(state: CampaignState, rosterId: string, moveId: string): CampaignState {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   if (!entry) return state;
   const pool = boardFor(entry.heroId);
   if (buyRefusal(state, entry, moveId, pool)) return state;
-  const type = essenceTypeOf(rosterHeroes[entry.heroId]);
   const price = movePrice(entry.heroId, moveId);
-  return {
-    ...state,
-    essence: { ...state.essence, [type]: state.essence[type] - price },
-    roster: state.roster.map((e) => (e === entry ? learnMoves(e, [moveId]) : e)),
-  };
+  return { ...state, roster: state.roster.map((e) => (e === entry ? learnMoves(spend(e, price), [moveId]) : e)) };
 }
 
 export function sphereRefusal(state: CampaignState, entry: RosterEntry, sphereId: string): BuyRefusal | null {
@@ -171,21 +173,16 @@ export function sphereRefusal(state: CampaignState, entry: RosterEntry, sphereId
   if (!node || node.kind !== 'sphere') return 'notInPool';
   if ((entry.treeSpheres ?? []).includes(sphereId)) return 'known';
   if (!nodeReachable(tree, node, progressOf(entry, state.forms[entry.rosterId] ?? []))) return 'locked';
-  if ((state.essence[essenceTypeOf(rosterHeroes[entry.heroId])] ?? 0) < node.price) return 'short';
+  if (essenceLeft(state, entry) < node.price) return 'short';
   return null;
 }
 
-/** Buys one stat sphere for the hero, paid in its own element; the state unchanged when it can't be. */
+/** Buys one stat sphere for the hero, out of its own share of the essence; the state unchanged when it can't be. */
 export function buySphere(state: CampaignState, rosterId: string, sphereId: string): CampaignState {
   const entry = state.roster.find((e) => e.rosterId === rosterId);
   if (!entry || sphereRefusal(state, entry, sphereId)) return state;
-  const type = essenceTypeOf(rosterHeroes[entry.heroId]);
   const price = nodePrice(entry.heroId, sphereId);
-  return {
-    ...state,
-    essence: { ...state.essence, [type]: state.essence[type] - price },
-    roster: state.roster.map((e) => (e === entry ? withTree({ ...e, treeSpheres: [...(e.treeSpheres ?? []), sphereId] }) : e)),
-  };
+  return { ...state, roster: state.roster.map((e) => (e === entry ? withTree({ ...spend(e, price), treeSpheres: [...(e.treeSpheres ?? []), sphereId] }) : e)) };
 }
 
 /** A hero with a move or a sphere it can buy now. */
@@ -213,7 +210,18 @@ export function movesOnJoining(learnset: readonly LearnsetEntry[], pool: readonl
 export function settleOnTree(entry: RosterEntry): RosterEntry {
   const reached = levelOf(entry) <= STARTING_LEVEL ? 0 : knownMoveIds(entry).length;
   const steps = firstSteps(treeFor(entry.heroId), levelOf(entry) <= STARTING_LEVEL ? STARTING_MOVES : Math.max(TRUNK_MOVES, reached));
-  return learnMoves({ ...entry, unlockedMoveIds: [], spareMoveIds: [], treeSpheres: steps.sphereIds }, steps.moveIds);
+  return learnMoves({ ...entry, unlockedMoveIds: [], spareMoveIds: [], treeSpheres: steps.sphereIds, essenceSpent: 0 }, steps.moveIds);
+}
+
+/** What a hero saved before the pool had paid for its tree: every step past those it would have joined with at its level, a starter past its starting moves. */
+export function legacySpent(entry: RosterEntry, starter: boolean): number {
+  const hero = rosterHeroes[entry.heroId];
+  const level = starter ? STARTING_LEVEL : levelOf(entry);
+  const reached = movesOnJoining(learnsetFor(hero, campaignProgression, allMoves), boardFor(entry.heroId), level).length;
+  const free = firstSteps(treeFor(entry.heroId), level <= STARTING_LEVEL ? STARTING_MOVES : Math.max(TRUNK_MOVES, reached));
+  const had = new Set([...knownMoveIds(entry).map(moveNodeId), ...(entry.treeSpheres ?? [])]);
+  for (const id of [...free.moveIds.map(moveNodeId), ...free.sphereIds]) had.delete(id);
+  return [...had].reduce((sum, id) => sum + nodePrice(entry.heroId, id), 0);
 }
 
 /** Essence the old stat pours cost a hero, by step count: what a save refunds. */

@@ -11,7 +11,7 @@ import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { swapMove, type CampaignState } from '../../run/campaign';
 import { MOVE_CAP } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
-import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceTypeOf, knownMoveIds, movePrice, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
+import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceLeft, essenceTypeOf, knownMoveIds, movePrice, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
 import { SPHERE_POINTS } from '../../run/moveTree';
 import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { closeOnTap, TapToClose } from './TapToClose';
@@ -357,7 +357,7 @@ function SphereCard({ state, entry, sphereId, onBuy, onClose }: { state: Campaig
         ) : why === 'locked' ? (
           <span className="cmp-board-why">{lockedReason(entry, sphereId)}</span>
         ) : (
-          <BuyRow state={state} type={essenceTypeOf(hero)} price={node.price} short={why === 'short'} verb="Buy" onBuy={onBuy} />
+          <BuyRow held={essenceLeft(state, entry)} type={essenceTypeOf(hero)} price={node.price} short={why === 'short'} verb="Buy" onBuy={onBuy} />
         )}
         <TapToClose />
       </div>
@@ -376,7 +376,7 @@ function TreeHeader({ state, entry }: { state: CampaignState; entry: RosterEntry
         <span className="cmp-board-name">{hero.name}</span>
         <span className="cmp-board-level">Lv {levelOf(entry)}</span>
       </span>
-      <EssenceJar type={type} held={state.essence[type] ?? 0} />
+      <EssenceJar type={type} held={essenceLeft(state, entry)} />
     </div>
   );
 }
@@ -407,10 +407,10 @@ export function MoveCard({ move, owned, open, short, carried = false, landed, on
 }
 
 /** The jar beside the button, showing how much of it the buy would take. */
-function BuyRow({ state, type, price, short, verb, onBuy }: { state: CampaignState; type: string; price: number; short: boolean; verb: string; onBuy: () => void }) {
+function BuyRow({ held, type, price, short, verb, onBuy }: { held: number; type: string; price: number; short: boolean; verb: string; onBuy: () => void }) {
   return (
     <div className="cmp-buy-row">
-      <EssenceJar type={type} held={state.essence[type] ?? 0} cost={price} />
+      <EssenceJar type={type} held={held} cost={price} />
       <PlateButton className="cmp-board-buy" disabled={short} onClick={onBuy}>
         <img src={essenceIcon(type)} alt="" draggable={false} />
         {verb} · {price}
@@ -426,7 +426,7 @@ function BuyButton({ state, entry, move, onBuy }: { state: CampaignState; entry:
   if (why === 'locked') return <span className="cmp-board-why">{lockedReason(entry, `m:${move.moveId}`)}</span>;
   const price = movePrice(entry.heroId, move.moveId);
   return (
-    <BuyRow state={state} type={essenceTypeOf(hero)} price={price} short={why === 'short'} verb="Learn" onBuy={onBuy} />
+    <BuyRow held={essenceLeft(state, entry)} type={essenceTypeOf(hero)} price={price} short={why === 'short'} verb="Learn" onBuy={onBuy} />
   );
 }
 

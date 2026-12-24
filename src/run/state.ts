@@ -88,6 +88,8 @@ export interface RosterEntry {
   paletteStatGrants?: Partial<Record<StatKey, number>>;
   /** The tree's stat spheres bought, by node id. */
   treeSpheres?: string[];
+  /** What the hero has spent of its element's pool (run/moveBoard.ts). */
+  essenceSpent?: number;
   /** The campaign move tree finished: the innate is mastered (run/moveTree.ts). */
   innateMastered?: boolean;
   /** The Gems placed on this hero, in order (run/gems.ts) — each one also lit a pip. */

@@ -12,7 +12,7 @@ import { campaignProgression, rosterHeroes } from '../data/content';
 import { moves } from '../data/moves';
 import { OPENING_HERO_IDS, rankKey } from './campaignRescue';
 import type { TypeId } from '../engine/content';
-import { learnMoves, legacyPourRefund, startingMoves, treeFor } from './moveBoard';
+import { essenceTypeOf, learnMoves, legacyPourRefund, legacySpent, startingMoves, treeFor } from './moveBoard';
 import { SPHERE_PRICE } from './moveTree';
 import { withPaletteBuffs } from './campaignShop';
 import { rerolledGrowth } from './growth';
@@ -46,7 +46,10 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   const regrow = value.growthRule !== GROWTH_RULE;
   const random = seeded((isInt(value.seed, 0) ? (value.seed as number) : 0) * 31 + 7);
   // A hero whose starting kit changed since the file was written knows the new one too.
-  const roster = (regrow ? read.map((e) => ({ ...e, growthStatGrants: rerolledGrowth(e, rosterHeroes[e.heroId], random) })) : read).map((e) => learnMoves(e, startingMoves(e.heroId)));
+  const known = (regrow ? read.map((e) => ({ ...e, growthStatGrants: rerolledGrowth(e, rosterHeroes[e.heroId], random) })) : read).map((e) => learnMoves(e, startingMoves(e.heroId)));
+  // A file written while a buy drained the element for everyone: each hero's buys are its own, and the pool gets them all back.
+  const pooled = value.roster.some((e) => isObject(e) && e.essenceSpent !== undefined);
+  const roster = pooled ? known : known.map((e, i) => ({ ...e, essenceSpent: legacySpent(e, i === 0) }));
   const ids = new Set(roster.map((e) => e.rosterId));
   if (!isStringArray(value.party) || value.party.some((id) => !ids.has(id))) reject('the party names a hero the campaign does not hold');
   if (!isInt(value.expeditions, 0)) reject('expeditions is not a count');
@@ -77,7 +80,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before forms: nothing opened.
     forms: decodeForms(value.forms, ids, index),
     // Absent on a file written before essence: none held.
-    essence: refundPours(decodeCounts(value.essence, 'essence'), value.roster),
+    essence: pooled ? decodeCounts(value.essence, 'essence') : poolBack(refundPours(decodeCounts(value.essence, 'essence'), value.roster), roster),
     // Absent on a file written before rescues: the heroes it hired.
     rescued: isInt(value.rescued, 0) ? (value.rescued as number) : isInt(value.hires, 0) ? (value.hires as number) : 0,
     rescues: decodeRescues(value.rescues, index),
@@ -106,10 +109,14 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   return !isObject(value.shop) || 'coins' in value ? restock(board) : board;
 }
 
-/** A file written before essence bought moves: every stat step poured is handed back in the hero's own element. */
-/** The tree spheres a hero bought, kept as long as its tree still has them. */
+/** What a hero bought: the tree spheres its tree still has, and what it spent, less any sphere that is gone. */
 function withSpheres(entry: RosterEntry, raw: unknown): RosterEntry {
-  if (!isObject(raw) || !isStringArray(raw.treeSpheres)) return entry;
+  if (!isObject(raw)) return entry;
+  if (raw.essenceSpent !== undefined) {
+    if (!isInt(raw.essenceSpent, 0)) reject('essenceSpent is not a count');
+    entry = { ...entry, essenceSpent: Math.max(0, (raw.essenceSpent as number) - lostSpheres(raw, entry.heroId)) };
+  }
+  if (!isStringArray(raw.treeSpheres)) return entry;
   const ids = new Set(treeFor(entry.heroId).nodes.filter((n) => n.kind === 'sphere').map((n) => n.id));
   return { ...entry, treeSpheres: raw.treeSpheres.filter((id) => ids.has(id)) };
 }
@@ -121,6 +128,17 @@ function lostSpheres(entry: Record<string, unknown>, heroId: string): number {
   return entry.treeSpheres.filter((id) => !ids.has(id)).length * SPHERE_PRICE.early;
 }
 
+/** Every hero's own buys added back to its element's pool. */
+function poolBack(essence: Record<string, number>, roster: readonly RosterEntry[]): Record<string, number> {
+  const out = { ...essence };
+  for (const entry of roster) {
+    const type = essenceTypeOf(rosterHeroes[entry.heroId]);
+    if (entry.essenceSpent) out[type] = (out[type] ?? 0) + entry.essenceSpent;
+  }
+  return out;
+}
+
+/** A file written before the pool: stat steps poured and spheres since dropped are handed back in the hero's own element. */
 function refundPours(essence: Record<string, number>, roster: unknown[]): Record<string, number> {
   const out = { ...essence };
   for (const entry of roster) {

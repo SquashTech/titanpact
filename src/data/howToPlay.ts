@@ -379,7 +379,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Essence',
     GEMS,
     ['type:Fire'],
-    "- Every foe beaten leaves *essence* of its own element. The first clear of a rank pays more, in an element you pick.\n- Spend it in the *Essence* tab, on heroes of that element.",
+    "- Every foe beaten leaves *essence* of its own element. The first clear of a rank pays more, in an element you pick.\n- Spend it in the *Essence* tab. *Every hero* of an element has all of it to spend, so one hero's moves never cost another's.",
     '- *Gems* raise a stat. *Moves* are learned for good.\n- Buy one to reach the next above it.',
     "- Two roads climb the tree, and each ends in a new *form*.\n- Finish the whole tree and the hero's *passive* grows stronger."
   ),

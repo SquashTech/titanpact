@@ -3,7 +3,7 @@ import { moves } from '../../data/moves';
 import { rosterHeroes } from '../../data/content';
 import type { CampaignState } from '../../run/campaign';
 import type { RosterEntry } from '../../run/state';
-import { essenceTypeOf, progressOf, treeFor } from '../../run/moveBoard';
+import { essenceLeft, essenceTypeOf, progressOf, treeFor } from '../../run/moveBoard';
 import { leadsOn, nodeLit, nodeReachable, SPHERE_POINTS, type TreeNode } from '../../run/moveTree';
 import { formStatus, formsFor } from '../../run/campaignForms';
 import { innatePassiveOf, masteredInnateOf } from '../../run/innate';
@@ -32,7 +32,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
   const carried = new Set(entry.unlockedMoveIds);
   const forms = formsFor(entry.heroId);
   const type = essenceTypeOf(hero);
-  const bank = state.essence[type] ?? 0;
+  const bank = essenceLeft(state, entry);
   const scroller = useRef<HTMLDivElement>(null);
 
   const lit = (n: TreeNode) => nodeLit(tree, n, got);
