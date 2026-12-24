@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type MouseEvent } from 'react';
 import { moves } from '../../data/moves';
 import type { HeroDefinition, StatKey } from '../../engine/content';
 import type { Combatant, StatContext } from '../../engine/state';
@@ -16,29 +16,32 @@ import {
   STAGE_LIMIT,
 } from '../../engine/state';
 import type { RosterEntry } from '../../run/state';
-import type { StatScale } from '../../run/statScale';
 import type { EquipmentDefinition } from '../../run/equipment';
-import { chosenEvolutionPaths } from '../../run/progression';
 import { levelOf } from '../../run/growth';
-import { progressionTable } from '../../data/progression';
-import { StatGlyph, STAT_LABELS, STAT_ORDER, PowerReadout, hpTier, ShieldFill, ShieldLabel } from '../shared/StatBars';
-import { StatColumns } from '../shared/StatColumns';
-import { HeroSheetBanner } from '../shared/HeroSheetBanner';
+import { StatGlyph, STAT_COLORS, STAT_LABELS, STAT_ORDER, hpTier, ShieldFill, ShieldLabel } from '../shared/StatBars';
+import { HeroPortrait } from '../shared/HeroPortrait';
+import { ElementGlyph } from '../shared/elementIcons';
+import { TypeBadge } from '../shared/TypeBadge';
+import { typeMatchups } from '../shared/TypeMatchups';
 import { useTabSwipe } from '../shared/useTabSwipe';
 import { stageText } from '../shared/moveKind';
 import { shieldHeld } from '../../engine/status/shield';
 import { statuses } from '../../data/statuses';
-import { EquipmentSlotGrid, ItemReadout } from '../shared/EquipmentBox';
+import { EquipmentIcon } from '../shared/EquipmentBox';
 import { ItemDetailCard } from '../shared/ItemDossier';
 import { MoveButtonReplica, swallowGhostClick } from '../shared/MoveTile';
 import { MoveDetailCard } from './MoveDetailOverlay';
 import { TabStrip, type TabSpec } from '../shared/TabStrip';
-import { TypeMatchups } from '../shared/TypeMatchups';
 import { getTypeColor } from './typeColors';
 import { StatusGlyph, statusColor, statusTint, StatusPips } from '../shared/statusIcons';
 import { passives } from '../../data/passives';
-import { PassiveReadout } from '../shared/passiveIcons';
+import { PassiveGlyph, PassiveStatChips, passiveColor } from '../shared/passiveIcons';
+import { PassiveText } from '../shared/PassiveText';
 import { innatePassiveIdsFor } from '../../run/innate';
+import './fightCard.css';
+
+/** The figures on tiles; HP and Mana are the bars above them. */
+const TILE_STATS: readonly StatKey[] = ['attack', 'defense', 'intelligence', 'wisdom', 'speed', 'mpRegen'];
 
 interface Props {
   hero: HeroDefinition;
@@ -46,8 +49,6 @@ interface Props {
   /** null when the roster has no matching entry (guarded for safety). */
   rosterEntry: RosterEntry | null;
   equipmentLookup: Record<string, EquipmentDefinition>;
-  /** The player's stat reference (run/statScale.ts), either side — both sides read on one scale. */
-  scale?: StatScale;
   /** Field Effect plus the board a conditional passive reads (state.ts StatContext). */
   statCtx: StatContext;
   /** An enemy's kit is never shown: it is read off the fight as it plays (docs/danger-sense.md). */
@@ -55,7 +56,7 @@ interface Props {
   onClose: () => void;
 }
 
-type TabId = 'stats' | 'moves' | 'gear';
+type TabId = 'card' | 'moves';
 type PopupRef = { kind: 'move' | 'equipment'; id: string };
 
 function fmtMod(n: number): string {
@@ -69,19 +70,8 @@ function fmtStatus(statusId: string, magnitude: number | undefined, duration: nu
   return n !== undefined ? `${statusId} ${n}` : statusId;
 }
 
-/**
- * The in-fight hero sheet, either side — the same three-page sheet the run reads a hero on
- * (HeroPreviewOverlay), so a hero checked mid-fight and a hero checked on the map are one design
- * (2026-09-15, per user direction; it was the one-scroll sheet the run retired on 2026-09-07).
- *
- * What the fight adds sits on the Overview page: the HP and MP bars, the → readout and the
- * "can't go any lower" tick on every stat, the modifier chips and the statuses, then the passives.
- * A move on the
- * Moves page is priced as THIS fight prices it — the per-move ledger applied, an unaffordable row
- * dimmed the way the console dims it — because the question asked here is "what can it cast next
- * round", not "what does it know".
- */
-export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLookup, statCtx, scale, hideMoves, onClose }: Props) {
+/** A hero read mid-fight, either side, as a trading card. An own hero turns to its moves, priced as this fight prices them. */
+export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLookup, statCtx, hideMoves, onClose }: Props) {
   // In-fight changes only: what the loadout grants is levels and gear, which a run teaches, and the room is the passives'.
   // A move's stages (docs/stat-stages.md) and the flat changes passives make, as points against what the hero brought.
   const brought = (stat: StatKey) => hero.baseStats[stat] + (combatant.baselineStatModifiers[stat] ?? 0);
@@ -102,7 +92,6 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
   const effectiveTotals = Object.fromEntries(
     STAT_ORDER.map((stat) => [stat, getEffectiveStat(hero, combatant, stat, statCtx)])
   ) as Record<StatKey, number>;
-  const evolved = rosterEntry ? chosenEvolutionPaths(progressionTable, rosterEntry) : [];
   const types = effectiveTypes(hero, combatant);
   // Effective Wisdom (mid-fight buffs and field effect included), not the loadout baseline.
   const healCaster = { wisdom: effectiveTotals.wisdom, types, stats: effectiveTotals };
@@ -111,8 +100,8 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
   const hpFraction = maxHp > 0 ? Math.max(0, combatant.currentHp) / maxHp : 0;
   const manaFraction = maxMana > 0 ? Math.min(1, combatant.currentMana / maxMana) : 0;
   const manaOverFraction = maxMana > 0 ? Math.max(0, Math.min(1, (combatant.currentMana - maxMana) / maxMana)) : 0;
-  // Hide a duration-shape status once its counter hits 0 (see CombatantCard).
-  const visibleStatuses = Object.values(combatant.statuses).filter((s) => s.duration === undefined || s.duration > 0);
+  // Hide a duration-shape status once its counter hits 0 (see CombatantCard); a Shield is on the HP bar.
+  const visibleStatuses = Object.values(combatant.statuses).filter((s) => (s.duration === undefined || s.duration > 0) && statuses[s.statusId]?.pipeline !== 'shield');
   // The innate leads and says so: it is who the hero is, and everything else was handed out by the run.
   const innateIds = (rosterEntry ? innatePassiveIdsFor(hero, rosterEntry) : hero.passiveIds) ?? [];
   const passiveList = Object.values(combatant.passives)
@@ -121,13 +110,12 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
   const moveIds = rosterEntry?.unlockedMoveIds.filter((id) => moves[id]) ?? [];
   const heldItems = rosterEntry?.equipment.flatMap((id) => (equipmentLookup[id] ? [equipmentLookup[id]] : [])) ?? [];
 
-  const [tab, setTab] = useState<TabId>('stats');
+  const [tab, setTab] = useState<TabId>('card');
   const [popup, setPopup] = useState<PopupRef | null>(null);
 
   const tabs: TabSpec<TabId>[] = [
-    { id: 'stats', label: 'Overview', glyph: 'stats' },
-    ...(hideMoves ? [] : [{ id: 'moves' as const, label: 'Moves', glyph: 'moves' as const, count: moveIds.length }]),
-    { id: 'gear', label: 'Gear', glyph: 'equipment', count: heldItems.length },
+    { id: 'card', label: 'Card', glyph: 'stats' },
+    { id: 'moves', label: 'Moves', glyph: 'moves', count: moveIds.length },
   ];
   const { pageRef, select, pageClass, swipeHandlers } = useTabSwipe(
     tabs.map((t) => t.id),
@@ -136,183 +124,155 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
   );
 
   // swallowGhostClick: releasing the hold fires a synthesized click that would otherwise read as a dismiss (MoveTile.tsx).
+  const { weak, resist } = typeMatchups(types);
+  const showMoves = !hideMoves && moveIds.length > 0;
+
   function openPopup(next: PopupRef) {
     swallowGhostClick();
     setPopup(next);
   }
 
 
-  // A click on the backdrop closes only THIS overlay (never bubbles to the screen beneath); with the popup open it closes just the popup.
-  function closeFromBackdrop(e: { stopPropagation: () => void }) {
+  // Any tap but a control closes this overlay alone; with the popup open, just the popup.
+  function closeFromBackdrop(e: MouseEvent) {
     e.stopPropagation();
-    if (popup) {
-      setPopup(null);
-      return;
-    }
-    onClose();
+    if (popup) return setPopup(null);
+    if (!(e.target instanceof Element) || !e.target.closest('button')) onClose();
   }
 
   return (
     <div className="detail-overlay is-sheet" onClick={closeFromBackdrop}>
-      {/* Cut in the hero's INNATE primary colour, as the run's sheet is: a graft changes what the
-          hero fights like, never who it is. The badges below carry the effective pair. */}
-      <div
-        className="detail-panel is-tabbed is-hero-sheet is-gilt-sheet is-banner-sheet"
-        style={{ '--hero-color': getTypeColor(hero.types[0]) } as CSSProperties}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <HeroSheetBanner
-          heroId={hero.id}
-          pathId={combatant.formPathId}
-          name={hero.name}
-          level={rosterEntry ? levelOf(rosterEntry) : undefined}
-          types={types}
-          copies={rosterEntry?.copies}
-          badges={
-            <>
-              {evolved.map((path) => (
-                <span key={path.id} className="evolution-badge">
-                  {path.name}
-                </span>
-              ))}
-            </>
-          }
-          stats={<StatColumns baseStats={hero.baseStats} totals={effectiveTotals} fightDeltas={fightModifiers} scale={scale} withRegen compact />}
-        />
-        <div className="detail-resource-row">
-          <div>
-            <div className="bar-track">
-              <div className={`bar-fill ${hpTier(hpFraction)}`} style={{ width: `${hpFraction * 100}%` }} />
-              <ShieldFill currentHp={combatant.currentHp} maxHp={maxHp} shield={shieldHeld(combatant, statuses)} />
-            </div>
-            <div className="bar-label">
-              HP {Math.max(0, combatant.currentHp)}/{maxHp}
+      {/* The hero's innate colour, whatever a form added: the badges carry the pair. */}
+      <div className="fight-card is-hero-sheet is-gilt-sheet" style={{ '--hero-color': getTypeColor(hero.types[0]) } as CSSProperties}>
+        <div className="fight-card-art">
+          {rosterEntry && <span className="fight-card-level">Lv {levelOf(rosterEntry)}</span>}
+          <span className="fight-card-types">
+            {types.map((t) => (
+              <span key={t} className="fight-card-type" style={{ background: getTypeColor(t) }}>
+                <ElementGlyph type={t} />
+                {t}
+              </span>
+            ))}
+          </span>
+          <HeroPortrait heroId={hero.id} pathId={combatant.formPathId} className="fight-card-sprite" />
+        </div>
+        <h3 className="fight-card-name">{hero.name}</h3>
+
+        <div className="fight-card-bars">
+          <div className="fight-card-bar" aria-label="HP">
+            <div className={`bar-fill ${hpTier(hpFraction)}`} style={{ width: `${hpFraction * 100}%` }} />
+            <ShieldFill currentHp={combatant.currentHp} maxHp={maxHp} shield={shieldHeld(combatant, statuses)} />
+            <span className="fight-card-bar-text">
+              <StatGlyph stat="hp" tone="inherit" />
+              {Math.max(0, combatant.currentHp)}
+              <small>/{maxHp}</small>
               <ShieldLabel shield={shieldHeld(combatant, statuses)} />
-            </div>
+            </span>
           </div>
-          <div>
-            <div className="bar-track">
-              <div className="bar-fill mana" style={{ width: `${manaFraction * 100}%` }} />
-              {manaOverFraction > 0 && <div className="bar-fill mana-over" style={{ width: `${manaOverFraction * 100}%` }} />}
-            </div>
-            <div className={`bar-label${manaOverFraction > 0 ? ' is-overcharged' : ''}`}>
-              MP {combatant.currentMana}/{maxMana}
-            </div>
+          <div className="fight-card-bar" aria-label="Mana">
+            <div className="bar-fill mana" style={{ width: `${manaFraction * 100}%` }} />
+            {manaOverFraction > 0 && <div className="bar-fill mana-over" style={{ width: `${manaOverFraction * 100}%` }} />}
+            <span className="fight-card-bar-text">
+              <StatGlyph stat="manaPool" tone="inherit" />
+              {combatant.currentMana}
+              <small>/{maxMana}</small>
+            </span>
           </div>
         </div>
-        <div className="sheet-head-row">
-          <TypeMatchups types={types} />
-          <PowerReadout stats={effectiveTotals} />
-        </div>
 
-        <div key={tab} ref={pageRef} className={`detail-tab-body${pageClass}`} role="tabpanel" {...swipeHandlers}>
-          {tab === 'stats' && (
-            <>
-              {hasModifiers && (
-                <>
-                  <div className="tab-subhead">Buffs / Debuffs</div>
-                  <div className="detail-modifier-list">
-                    {STAT_ORDER.filter((stat) => fightModifiers[stat] !== 0).map((stat) => {
-                      const mod = fightModifiers[stat];
-                      return (
-                        <span
-                          key={stat}
-                          className={`detail-modifier-chip ${mod > 0 ? 'stat-buff' : 'stat-debuff'}${heldAtFloor(stat) || heldAtCeiling(stat) ? ' stat-held' : ''}`}
-                        >
-                          <StatGlyph stat={stat} tone="inherit" /> {stageOf(stat) !== 0 ? stageText(stat, stageOf(stat)) : STAT_LABELS[stat]}{flatOf(stat) !== 0 ? ` ${fmtMod(flatOf(stat))}` : ''}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-
-              {visibleStatuses.length > 0 && (
-                <>
-                  <div className="tab-subhead">Statuses</div>
-                  <div className="detail-modifier-list">
-                    {visibleStatuses.map((s) => (
-                      <span
-                        key={s.statusId}
-                        className="detail-status-chip"
-                        style={{
-                          color: statusColor(s.statusId),
-                          background: statusTint(s.statusId, 0.12),
-                          borderColor: statusTint(s.statusId, 0.5),
-                        }}
-                      >
-                        <StatusGlyph statusId={s.statusId} />
-                        {fmtStatus(s.statusId, s.magnitude, s.duration)}
-                        <StatusPips instance={s} />
-                      </span>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {passiveList.length > 0 && (
-                <>
-                  <div className="tab-subhead">Passives</div>
-                  <div className="tab-readout-list">
-                    {passiveList.map((instance) => (
-                      <PassiveReadout
-                        key={instance.passiveId}
-                        passive={passives[instance.passiveId]}
-                        source={innateIds.includes(instance.passiveId) ? 'Innate' : undefined}
-                        count={instance.stacks}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </>
-          )}
-
-          {tab === 'moves' && (
-            <div className="tab-move-list">
-              {moveIds.map((id) => {
-                // Priced as the fight prices it: the ledger applied, and dim where the pool can't pay.
-                const move = moveForHero(moves[id], hero);
-                const cost = combatantManaCost(move, combatant);
-                return (
-                  <MoveButtonReplica
-                    key={id}
-                    move={cost === move.manaCost ? move : { ...move, manaCost: cost }}
-                    unusable={combatant.currentMana < cost || chargesLeft(combatant, move) === 0}
-                    caster={healCaster}
-                    chargeHolder={combatant}
-                    onClick={() => openPopup({ kind: 'move', id })}
-                  />
-                );
-              })}
-            </div>
-          )}
-
-          {tab === 'gear' && rosterEntry && (
-            <>
-              <EquipmentSlotGrid
-                loadout={rosterEntry.equipment}
-                capacity={rosterEntry.equipment.length}
-                equipmentLookup={equipmentLookup}
-                onInspect={(id) => openPopup({ kind: 'equipment', id })}
-              />
-              <div className="tab-readout-list">
-                {heldItems.map((item) => (
-                  <ItemReadout key={item.id} item={item} />
+        <div key={tab} ref={pageRef} className={`fight-card-page${pageClass}`} role={showMoves ? 'tabpanel' : undefined} {...(showMoves ? swipeHandlers : {})}>
+          {/* Both sides are laid out, so turning the card never changes its height. */}
+          <div className={`fight-card-side${tab === 'card' ? '' : ' is-turned'}`}>
+            {(hasModifiers || visibleStatuses.length > 0) && (
+              <div className="fight-card-chips">
+                {STAT_ORDER.filter((stat) => fightModifiers[stat] !== 0).map((stat) => (
+                  <span
+                    key={stat}
+                    className={`fight-card-chip ${fightModifiers[stat] > 0 ? 'is-up' : 'is-down'}${heldAtFloor(stat) || heldAtCeiling(stat) ? ' stat-held' : ''}`}
+                  >
+                    <StatGlyph stat={stat} tone="inherit" />
+                    {stageOf(stat) !== 0 ? stageText(stat, stageOf(stat)) : STAT_LABELS[stat]}
+                    {flatOf(stat) !== 0 ? ` ${fmtMod(flatOf(stat))}` : ''}
+                  </span>
+                ))}
+                {visibleStatuses.map((s) => (
+                  <span key={s.statusId} className="fight-card-chip" style={{ '--chip': statusColor(s.statusId) } as CSSProperties}>
+                    <StatusGlyph statusId={s.statusId} />
+                    {fmtStatus(s.statusId, s.magnitude, s.duration)}
+                    <StatusPips instance={s} />
+                  </span>
                 ))}
               </div>
-            </>
+            )}
+
+            <div className="fight-card-stats">
+              {TILE_STATS.map((stat) => (
+                <span key={stat} className="fight-card-stat" style={{ '--stat': STAT_COLORS[stat] } as CSSProperties}>
+                  <StatGlyph stat={stat} tone="inherit" />
+                  <b className={fightModifiers[stat] > 0 ? 'is-up' : fightModifiers[stat] < 0 ? 'is-down' : undefined}>{effectiveTotals[stat]}</b>
+                  <small>{stat === 'mpRegen' ? 'REGEN' : STAT_LABELS[stat]}</small>
+                </span>
+              ))}
+            </div>
+
+            <div className="fight-card-matchups">
+              <Matchups label="Weak" tone="bad" groups={weak} />
+              <Matchups label="Resists" tone="good" groups={resist} />
+            </div>
+
+            {passiveList.map(({ passiveId, stacks }) => (
+              <div key={passiveId} className="fight-card-row" style={{ '--tile': passiveColor(passiveId) } as CSSProperties}>
+                <span className="fight-card-tile">
+                  <PassiveGlyph passiveId={passiveId} />
+                </span>
+                <span className="fight-card-row-body">
+                  <b>
+                    {passives[passiveId].name}
+                    {stacks > 1 && <small> ×{stacks}</small>}
+                  </b>
+                  <span className="fight-card-row-text">
+                    <PassiveText passive={passives[passiveId]} />
+                  </span>
+                  <PassiveStatChips def={passives[passiveId]} />
+                </span>
+              </div>
+            ))}
+
+            {heldItems.map((item) => (
+              <button key={item.id} type="button" className="fight-card-row is-item" onClick={() => openPopup({ kind: 'equipment', id: item.id })}>
+                <EquipmentIcon item={item} className="fight-card-item" />
+                <span className="fight-card-row-body">
+                  <b>{item.name}</b>
+                </span>
+              </button>
+            ))}
+          </div>
+          {showMoves && (
+            <div className={`fight-card-side${tab === 'moves' ? '' : ' is-turned'}`}>
+              <div className="tab-move-list">
+                {moveIds.map((id) => {
+                  // Priced as the fight prices it: the ledger applied, and dim where the pool can't pay.
+                  const move = moveForHero(moves[id], hero);
+                  const cost = combatantManaCost(move, combatant);
+                  return (
+                    <MoveButtonReplica
+                      key={id}
+                      move={cost === move.manaCost ? move : { ...move, manaCost: cost }}
+                      unusable={combatant.currentMana < cost || chargesLeft(combatant, move) === 0}
+                      caster={healCaster}
+                      chargeHolder={combatant}
+                      onClick={() => openPopup({ kind: 'move', id })}
+                    />
+                  );
+                })}
+              </div>
+            </div>
           )}
         </div>
 
-        <TabStrip tabs={tabs} active={tab} onSelect={select} />
+        {showMoves && <TabStrip tabs={tabs} active={tab} onSelect={select} />}
       </div>
-
-      <div className="sheet-footer" onClick={(e) => e.stopPropagation()}>
-        <button className="resolve-button sheet-close-button" onClick={onClose}>
-          Close
-        </button>
-      </div>
+      <div className="fight-card-hint">Tap anywhere to close</div>
 
       {popup && (
         <div
@@ -338,6 +298,23 @@ export function HeroDetailOverlay({ hero, combatant, rosterEntry, equipmentLooku
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function Matchups({ label, tone, groups }: { label: string; tone: 'bad' | 'good'; groups: ReturnType<typeof typeMatchups>['weak'] }) {
+  return (
+    <div className={`fight-card-matchup is-${tone}`}>
+      <b>{label}</b>
+      {groups.length === 0 && <span className="fight-card-none">None</span>}
+      {groups.map((group) => (
+        <span key={group.mult} className="fight-card-matchup-group">
+          {(group.mult >= 4 || group.mult <= 0.25) && <small>{group.mult >= 4 ? '4×' : '¼×'}</small>}
+          {group.types.map((type) => (
+            <TypeBadge key={type} type={type} iconOnly />
+          ))}
+        </span>
+      ))}
     </div>
   );
 }

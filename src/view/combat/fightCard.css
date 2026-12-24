@@ -1,0 +1,309 @@
+/* The mid-fight trading card: the hero on its own colour, a name ribbon, then what the fight has done to it. */
+.fight-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 362px;
+  max-height: calc(100% - 26px);
+  min-height: 0;
+  margin: auto 0 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: #fffaf0;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.fight-card.is-gilt-sheet::after {
+  display: none;
+}
+.fight-card-art {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: end center;
+  height: 168px;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--hero-color) 35%, #fff), var(--hero-color) 74%);
+  border-bottom: 3px solid var(--ink);
+}
+.fight-card-sprite {
+  width: 144px;
+  height: 144px;
+  margin-bottom: 8px;
+  image-rendering: pixelated;
+  filter: var(--look, opacity(1)) drop-shadow(0 3px 0 rgba(43, 35, 64, 0.35));
+}
+.fight-card-level {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 1;
+  padding: 1px 9px;
+  font-size: 14px;
+  font-weight: 900;
+  background: #fffaf0;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+}
+.fight-card-types {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 1;
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+.fight-card-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 2px var(--ink), 0 1px 2px var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+}
+.fight-card-type svg {
+  width: 15px;
+  height: 15px;
+  filter: drop-shadow(0 0 0.8px #2b2340) drop-shadow(0 0 0.8px #2b2340);
+}
+.fight-card-name {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  align-self: center;
+  margin: -21px 0 0;
+  padding: 3px 24px 4px;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  background: #ffc93c;
+  border: 3px solid var(--ink);
+  border-radius: 13px;
+}
+.fight-card-bars {
+  flex: none;
+  display: grid;
+  gap: 7px;
+  padding: 10px 14px 0;
+}
+.fight-card-bar {
+  position: relative;
+  height: 26px;
+  overflow: hidden;
+  background: #d9ceb4;
+  border: 2.5px solid var(--ink);
+  border-radius: 9px;
+}
+.fight-card-bar .bar-fill {
+  border-radius: 0;
+}
+.fight-card-bar-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff;
+  paint-order: stroke;
+  -webkit-text-stroke: 3.5px var(--ink);
+}
+.fight-card-bar-text small {
+  font-size: 11px;
+}
+.fight-card-bar-text .stat-glyph {
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+.fight-card-page {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: grid;
+  padding: 10px 14px 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.fight-card-page::-webkit-scrollbar {
+  display: none;
+}
+.fight-card-side {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.fight-card-side.is-turned {
+  visibility: hidden;
+}
+.fight-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fight-card-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 2px 7px;
+  font-size: 13px;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--chip) 28%, #fff);
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+}
+.fight-card-chip.is-up {
+  --chip: #3fae62;
+}
+.fight-card-chip.is-down {
+  --chip: #d9534f;
+}
+.fight-card-chip svg {
+  width: 15px;
+  height: 15px;
+  color: color-mix(in srgb, var(--chip) 70%, var(--ink));
+}
+.fight-card-stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.fight-card-stat {
+  display: grid;
+  justify-items: center;
+  padding: 6px 0 4px;
+  background: color-mix(in srgb, var(--stat) 20%, #fff);
+  border-radius: 11px;
+}
+.fight-card-stat svg {
+  width: 17px;
+  height: 17px;
+  color: color-mix(in srgb, var(--stat) 78%, var(--ink));
+}
+.fight-card-stat b {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.fight-card-stat b.is-up {
+  color: #1d7a3e;
+}
+.fight-card-stat b.is-down {
+  color: #b3312d;
+}
+.fight-card-stat small {
+  font-size: 10px;
+  font-weight: 800;
+  color: #5d5470;
+}
+.fight-card-matchups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.fight-card-matchup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 12px;
+}
+.fight-card-matchup.is-bad {
+  color: #a3302c;
+  background: #fbdcd6;
+}
+.fight-card-matchup.is-good {
+  color: #1d6a38;
+  background: #d8f1dd;
+}
+.fight-card-matchup > b,
+.fight-card-none {
+  font-size: 12.5px;
+  font-weight: 900;
+}
+.fight-card-matchup-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 900;
+}
+.fight-card-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  color: var(--ink);
+  background: #fff1cf;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+}
+.fight-card-row.is-item {
+  align-items: center;
+  padding: 5px 10px;
+  background: #fff;
+}
+.fight-card-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #fff;
+  background: var(--tile);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+.fight-card-tile svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 0.6px #2b2340) drop-shadow(0 0 0.6px #2b2340);
+}
+.fight-card-row .fight-card-item {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+}
+.fight-card-row-body {
+  flex: 1;
+  min-width: 0;
+}
+.fight-card-row-body > b {
+  font-size: 16px;
+  font-weight: 900;
+}
+.fight-card-row-text {
+  display: block;
+  margin-top: 1px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.fight-card.is-hero-sheet .tab-strip {
+  flex: none;
+  margin: 0 14px 14px;
+}
+.fight-card-hint {
+  flex: none;
+  margin-bottom: auto;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: #fffaf0;
+  text-shadow: 0 1px 3px var(--ink);
+}

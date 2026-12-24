@@ -3613,3 +3613,11 @@ player who watches it.
 - **Shake**: a spread or a heavy single shakes the side it hits; only a signature (and the old
   full-HP knockout, `impactOf`) moves the whole arena. This loosens "the rare moment" on purpose.
 - Solid pieces carry a thin ink rim so they hold against the bright arenas.
+
+## The fight card (2026-12-23)
+
+Holding a hero mid-fight opens a **trading card** (per user direction, picked from three in
+`art/concepts/fight-card/`): the hero large on its own colour, a gold name ribbon, HP and Mana, what the
+fight has changed, six stat tiles, what it is weak to and resists, its passives and its item. An enemy's card
+is one side; your own hero's turns over to its moves. Any tap but a control closes it. The Power figure and
+the stat bars' par ticks are gone from it. `HeroDetailOverlay.tsx`, `fightCard.css`.

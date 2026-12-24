@@ -86,7 +86,6 @@ import type { VersusChannel } from '../versus/versusChannel';
 import { relicTeamStatModifiers } from '../../run/relics';
 import { relicTeamPassiveGrants } from '../../run/passives';
 import { relicTeamStatusGrants } from '../../run/statusGrants';
-import { statScaleFor } from '../../run/statScale';
 import { CombatantCard, type FigureFx, type Popup } from './CombatantCard';
 import { HeroDetailOverlay } from './HeroDetailOverlay';
 import { SwitchInPanel, type SwitchOption } from './SwitchInPanel';
@@ -2626,7 +2625,6 @@ export function FightScreen({
               rosterEntry={rosterEntry}
               equipmentLookup={equipment}
               statCtx={statCtx}
-              scale={statScaleFor(playerRun)}
               hideMoves={combatant.side !== PLAYER_SIDE}
               onClose={() => setInspecting(null)}
             />
