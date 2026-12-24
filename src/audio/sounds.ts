@@ -17,6 +17,7 @@ export type SfxId =
   | 'ui.page'
   | 'ui.commit'
   | 'ui.launch'
+  | 'ui.key'
   | 'ui.tab'
   | 'ui.pick'
   | 'ui.trade'
@@ -169,6 +170,12 @@ export const sounds: Record<SfxId, SoundSpec> = {
   },
 
   /** "Start a Run": the loudest UI sound — a drum, then a marimba fanfare landing on an open fifth. Timed to LAUNCH_ANIM_MS. */
+  'ui.key': {
+    gain: 0.8,
+    jitter: 0.02,
+    voices: [...felt(92, 0, 0.55, 0.16), ...woodBlock(330, 0, 0.3)],
+  },
+
   'ui.launch': {
     gain: 0.85,
     jitter: 0.006,

@@ -1,3 +1,8 @@
+/* A party hero right of the fire turns to face it. */
+.cmp-camp-figure.is-turned {
+  transform: translate(-50%, -88%) scaleX(-1);
+}
+
 /* A visitor's gift: a bubble over its head with what it brought, tapped whenever the player likes. */
 .cmp-gift-bubble {
   position: absolute;

@@ -589,8 +589,9 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 
 ### 8b. The living camp (DECIDED and BUILT, 2026-12-20, per user direction)
 
-- **A couple of characters between expeditions, never a crowd.** The starter keeps a spot by the fire;
-  beside it, at most one visitor a return: a resident or Quill, chosen by what just happened (a chapter
+- **The party stands around the fire, and one visitor with it** (2026-12-23, per user direction, replacing the starter
+  alone and "never a crowd"): whoever is going on the next trip, so the camp changes with the team. A tap makes one hop.
+  Heroes left out of the party are not drawn. Beside them, at most one visitor a return: a resident or Quill, chosen by what just happened (a chapter
   cleared, a Guardian down, a sigil waiting). Hades' house is the reference: the people are just there.
 - **Residents move in one a chapter cleared**, each with a spot of their own. **A resident is one of that
   chapter's Doodles**, beaten and following the party home (per user direction, same day: the enemy who
@@ -614,8 +615,10 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   not. **Looks are renamed Palettes, and their currency is Paint Drops.**
 
 **Built** (`src/data/campVisitors.ts`, `src/run/campaignCamp.ts`, `CampScene.tsx`): the camp painting at
-twice the size with its fire animated (four flame frames, sparks, smoke, a pulsing glow), the starter by
-the fire (a tap makes it hop), and the visitor beside it (a tap is a line). Quill always; Burrfox (Forest,
+twice the size with its fire animated (four flame frames, sparks, smoke, a pulsing glow), the party around
+the fire (a tap makes one hop), and the visitor beside it (a tap is a line). **Play is a tall coral key** (`PlayKey.tsx`,
+2026-12-23, per user direction, off `art/concepts/play-feel/`): it sinks under the finger, springs back, shakes the camp,
+and the party hops as the trip opens. Never a stock gold or green. Quill always; Burrfox (Forest,
 boxes), Boilerpop (Foundry, candy), Staticrab (Coast, boxes), Peekaboo (Shrine, erasers). A newcomer comes first,
 with a hello; otherwise anyone but the last visitor. Candy is fed from a button beside a hero's XP bar.
 One visit of Quill's, early on, brings an Essence Box of the starter's element (2026-12-22, `docs/campaign-tutorial.md` §3a).

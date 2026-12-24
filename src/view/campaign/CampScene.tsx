@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { QUILL_HERO_ID } from '../../data/apprentice';
+import { rosterHeroes } from '../../data/content';
 import { campVisitors } from '../../data/campVisitors';
-import type { CampaignState, CampGift } from '../../run/campaign';
+import { partyEntries, type CampaignState, type CampGift } from '../../run/campaign';
 import { essenceGiftWaiting, takeGift } from '../../run/campaignCamp';
 import { formIdFor } from '../../run/progression';
 import { playSfx } from '../../audio/sfx';
@@ -67,16 +69,28 @@ function tokens(gift: CampGift): { src: string; to: string }[] {
 
 const TOKEN_GAP_MS = 60;
 const SPOKEN_MS = 4200;
-const VISITOR_AT = { '--at-x': 120, '--at-y': 262 } as CSSProperties;
+const at = (x: number, y: number) => ({ '--at-x': x, '--at-y': y }) as CSSProperties;
+const VISITOR_Y = 266;
+const VISITOR_AT = at(118, VISITOR_Y);
+/** Where the party stands, in seat order: around the fire, the back pair first so the front row draws over it. */
+const PARTY_AT = [
+  { x: 50, y: 262 },
+  { x: 164, y: 266 },
+  { x: 70, y: 314 },
+  { x: 118, y: 314 },
+  { x: 24, y: 306 },
+  { x: 166, y: 308 },
+];
 
-/** The camp painting brought to life: the fire burning, the starter beside it, and a visitor with a gift to tap whenever the player likes. */
+/** The camp painting brought to life: the fire burning, the party around it, and a visitor with a gift to tap whenever the player likes. */
 export function CampScene({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const camp = state.camp;
   const visitor = camp.visitor ? campVisitors[camp.visitor] : null;
-  const starter = state.roster[0];
+  // Quill never stands at the fire twice.
+  const party = partyEntries(state).filter((e) => !(visitor?.id === 'quill' && e.heroId === QUILL_HERO_ID));
   const [arrived, setArrived] = useState(!camp.gift);
   const [said, setSaid] = useState<{ line: string; n: number } | null>(null);
-  const [hop, setHop] = useState(0);
+  const [hops, setHops] = useState<Record<string, number>>({});
   const view = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -124,21 +138,26 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
       <div className="cmp-camp-stage">
         <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent on a hilltop and a campfire on the path below it" draggable={false} />
         <CampFire />
-        {starter && (
-          <button
-            className="cmp-camp-figure is-starter"
-            style={{ '--at-x': 52, '--at-y': 262 } as CSSProperties}
-            aria-label={starter.heroId}
-            onClick={() => {
-              playSfx('ui.tap');
-              setHop(hop + 1);
-            }}
-          >
-            <span key={hop} className={`cmp-camp-body${hop ? ' is-hopping' : ''}`}>
-              <HeroPortrait heroId={starter.heroId} pathId={formIdFor(starter)} className="cmp-camp-sprite" />
-            </span>
-          </button>
-        )}
+        {party.map((entry, i) => {
+          const spot = PARTY_AT[i];
+          const hop = hops[entry.rosterId] ?? 0;
+          return (
+            <button
+              key={entry.rosterId}
+              className={`cmp-camp-figure is-party${spot.x > 84 ? ' is-turned' : ''}`}
+              style={{ ...at(spot.x, spot.y), zIndex: spot.y > VISITOR_Y ? 1 : 0 }}
+              aria-label={rosterHeroes[entry.heroId].name}
+              onClick={() => {
+                playSfx('ui.tap');
+                setHops({ ...hops, [entry.rosterId]: hop + 1 });
+              }}
+            >
+              <span key={hop} className={`cmp-camp-body${hop ? ' is-hopping' : ''}`} style={hop ? undefined : { animationDelay: `${-i * 0.43}s` }}>
+                <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-camp-sprite" />
+              </span>
+            </button>
+          );
+        })}
         {visitor && (
           <button
             key={camp.visits}

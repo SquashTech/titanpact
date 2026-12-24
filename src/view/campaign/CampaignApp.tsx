@@ -59,6 +59,7 @@ import { LocationProvider } from '../shared/LocationContext';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
 import { PlateButton } from '../shared/PlateButton';
+import { PlayKey } from './PlayKey';
 import { getTypeColor, getTypeColorRgb } from '../combat/typeColors';
 import { TYPES, WHEEL_ELEMENTS } from '../../data/typechart';
 import type { RosterEntry } from '../../run/state';
@@ -920,9 +921,7 @@ function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState;
       <EssenceRow essence={state.essence} />
       {options && <CampOptions onClose={() => setOptions(false)} onExit={onExit} />}
       <div className="cmp-camp-foot">
-        <PlateButton className="cmp-venture" onClick={onVenture}>
-          Play
-        </PlateButton>
+        <PlayKey onPlay={onVenture} />
       </div>
     </div>
   );

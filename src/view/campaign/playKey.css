@@ -1,0 +1,77 @@
+/* The camp's Play key: a coral cap over a dark base it sinks into. */
+.cmp-venture {
+  position: relative;
+  align-self: center;
+  width: 270px;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+.cmp-venture-base,
+.cmp-venture-cap {
+  position: absolute;
+  border: 3px solid #233041;
+  border-radius: 26px;
+}
+.cmp-venture-base {
+  inset: 16px 0 0;
+  background: #8f2436;
+  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.28);
+}
+.cmp-venture-cap {
+  inset: 0 0 16px;
+  display: grid;
+  place-items: center;
+  background: #ff5d5d;
+  box-shadow: inset 0 5px 0 #ff9a8f;
+  color: #fff;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-shadow: -2px 0 #233041, 2px 0 #233041, 0 -2px #233041, 0 2px #233041, -1.5px -1.5px #233041, 1.5px -1.5px #233041, -1.5px 1.5px #233041, 1.5px 1.5px #233041, 0 4px 0 #233041;
+  transition: transform 0.32s cubic-bezier(0.2, 2.4, 0.4, 1);
+  animation: cmp-key-nudge 3.4s ease-in-out infinite;
+}
+.cmp-venture:active .cmp-venture-cap {
+  transform: translateY(15px);
+  transition-duration: 0.05s;
+  animation: none;
+}
+.cmp-venture.is-sent .cmp-venture-cap {
+  animation: none;
+}
+.cmp-venture.is-sent::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 16px;
+  border: 5px solid #ff5d5d;
+  border-radius: 30px;
+  pointer-events: none;
+  animation: cmp-key-ring 0.42s ease-out both;
+}
+@keyframes cmp-key-nudge {
+  0%,
+  82%,
+  100% {
+    transform: none;
+  }
+  87% {
+    transform: translateY(5px);
+  }
+  93% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes cmp-key-ring {
+  to {
+    opacity: 0;
+    transform: scale(1.55, 2.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-venture-cap {
+    animation: none;
+  }
+}

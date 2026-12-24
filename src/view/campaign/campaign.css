@@ -697,15 +697,6 @@
   gap: 14px;
 }
 
-.cmp-venture {
-  align-self: center;
-  width: 100%;
-  max-width: 260px;
-}
-.plate-socket.cmp-venture {
-  --plate-color: #34466a;
-}
-
 .cmp-chapter {
   display: block;
   font-size: 11px;
