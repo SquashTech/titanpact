@@ -22,10 +22,10 @@ export const moveTrees: Record<string, MoveTreeRow> = {
     crown: [['volcanicSurge'], ['swingingChain', 'onslaught']],
   },
   tidecaller: {
-    trunk: ['splash', 'tideGuard', 'refresh'],
+    trunk: ['splash', 'tideGuard', 'siphon'],
     spurs: ['psiBolt'],
     roads: [
-      ['siphon', 'torrent', 'oasis', 'engulf', 'crest'],
+      ['refresh', 'torrent', 'oasis', 'engulf', 'crest'],
       ['undertow', 'singe', 'aquaSlice', 'blazingRetreat', 'moltenLash'],
     ],
     meet: ['iceShard'],

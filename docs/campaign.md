@@ -568,7 +568,7 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **The Shop is a market stall** (2026-12-22, per user direction, picked from `art/concepts/shop-look/`): an awning
   and a keeper over the counter, recruits as cards three across in their element's colour, wares standing on
   planks with the price on the plank's edge. What it stocks was settled the next day (§8d).
-  The keeper is Nibbit "for now" (2026-12-23, per user direction), unnamed on screen.
+  The keeper is Nibbit (2026-12-23, per user direction), named since the rescue of §8d.
 - **Essence has its own tab** (picked from the comparison page, B with A's counts): a crystal a held
   element, the heroes who take it as a carousel, and a tube a stat whose notches count the pours, each pour
   a stream of crystals, a splash and the figure. **The Items tab is cut**: a party hero's item hangs under
@@ -595,8 +595,11 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **Residents move in one a chapter cleared**, each with a spot of their own. **A resident is one of that
   chapter's Doodles**, beaten and following the party home (per user direction, same day: the enemy who
   becomes a friend). The camp's look grows the same way: a trophy from each Guardian beaten.
-- **A visitor brings a gift, at most one a return and only after an expedition**, raised on screen the
-  moment the party is home: nothing waits to be collected. **Each resident has one kind of gift**, which
+- **A visitor brings a gift, at most one a return and only after an expedition.** ~~Raised on screen the
+  moment the party is home: nothing waits to be collected.~~ **A gift is a bubble over the visitor's head, tapped when
+  the player likes** (2026-12-23, per user direction): it shows what it holds, a tap flies it to its counter, and the
+  visitor speaks after. Nothing holds Play. One left untapped is pocketed as the next visitor arrives, so none is
+  ever lost. A gift's box pops where it stands; the opening scene is for the trail's and the Shop's. **Each resident has one kind of gift**, which
   is how the player learns who they are (show, don't tell). The kinds:
   - an **Essence Box**, weighted to the resident's chapter, opening as the Shop's box does;
   - **Exp. Candy** (Pokémon's Rare Candy), new: XP fed to one hero from the Party screen, and **only up to
@@ -616,7 +619,7 @@ the fire (a tap makes it hop), and the visitor beside it (a tap is a line). Quil
 boxes), Boilerpop (Foundry, candy), Staticrab (Coast, boxes), Peekaboo (Shrine, erasers). A newcomer comes first,
 with a hello; otherwise anyone but the last visitor. Candy is fed from a button beside a hero's XP bar.
 One visit of Quill's, early on, brings an Essence Box of the starter's element (2026-12-22, `docs/campaign-tutorial.md` §3a).
-Gnubble (Wild's Edge, boxes of Basic) moves in first since 2026-12-23. Nothing visits during the guided opening, and no lesson starts while a gift is waiting. A resident is drawn
+Gnubble (Wild's Edge, boxes of Basic) moves in first since 2026-12-23. Nothing visits during the guided opening, and no lesson starts while a gift is waiting, or while its bringer is still talking; Quill's essence is the exception, being the Tree lesson's own first tap. A resident is drawn
 as its Doodle sprite.
 
 > **The figures below are superseded by §8d (2026-12-23):** Paint is the only currency, at coin scale.
@@ -663,6 +666,11 @@ coins, read Paint. The fiction carries the rule: the Inkmaster drains colour, so
 - **The Shop sells Palettes for heroes the player holds**, six at a time, a new shelf each homecoming or reroll.
   At least two are for the party, and no hero shows twice while another has not been shown. **It is the only place
   a Palette is bought**; the hero sheet wears the ones owned and tries on the rest.
+- **The Shop is shut until its keeper is saved** (2026-12-23, per user direction): the tab is grey from the start. Nibbit is
+  cornered on **Chapter 3's** Rank I (`KEEPER_PLACE`, the chapter first-pass, flagged), on the floor that never forks,
+  so nobody can walk past. An ordinary fight with a scene either side of it; the win saves Nibbit for good, even if the walk
+  is lost after. It is no hero rescue and spends no spot (§16b). Paint earned before then is banked. A save whose Shop was
+  already open keeps it.
 - **An Essence Box is always on the counter**, for spare Paint.
 - **Items come only from dungeons.** One rotating item place at the Shop was floated and is **open**.
   Exp. Candy left the counter with them: it comes from visitors and Sketchbook notes.
@@ -1280,6 +1288,8 @@ is committed.
 > opens the two roads. It is the buy Quill's essence gift teaches (`docs/campaign-tutorial.md` §3a). Joiners above
 > the starting level still arrive with the whole trunk, and a save's heroes keep every move they know. Simmed (60 runs a starter,
 > directional), Rank I took 1.27 → 1.40 tries for Cinder, 2.32 → 1.87 for Riptide and 1.25 → 1.43 for Sprig.
+> **Every starter's third move is an attack** (same day, per user direction): Riptide's is Siphon, which heals it for half
+> the damage dealt. Refresh opens its Tidecaller road instead.
 > **The essence jar** (same day, per user direction): the picked hero's essence stands in a jar in the banner, which never
 > scrolls, and the same jar stands beside the button of an open buy card, a paler band showing what the buy would take.
 > It stood on the hero shelf first and was moved off: it met the raised Essence tab and crowded the heroes, so nothing
