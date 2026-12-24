@@ -48,7 +48,7 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const STOP_ICON: Partial<Record<Stop['kind'], string>> = {
   fight: campaignIcon('fight'),
   elite: campaignIcon('elite'),
-  pair: campaignIcon('elite'),
+  pair: campaignIcon('pair'),
   box: campaignIcon('essenceBox'),
   rest: campaignIcon('rest'),
 };
@@ -385,11 +385,11 @@ function Route({ state, guardianId }: { state: CampaignState; guardianId: string
 
 const isFight = (stop: Stop) => stop.kind === 'fight' || stop.kind === 'elite' || stop.kind === 'rescue' || stop.kind === 'boss' || stop.kind === 'pair';
 
-/** A rescue further up the road stays unread. */
+/** A rescue further up the road stays unread, and so do paired Guardians not drawn yet. */
 function foesAt(state: CampaignState, dungeon: Dungeon, floor: number, index: number): readonly RosterEntry[] {
   const expedition = state.expedition!;
   const stop = expedition.stops[floor][index];
-  if (!isFight(stop) || (stop.kind === 'rescue' && floor > expedition.floor)) return [];
+  if (!isFight(stop) || (stop.kind === 'rescue' && floor > expedition.floor) || (stop.kind === 'pair' && !stop.guardianIds)) return [];
   return floorEncounter({ ...state, expedition: { ...expedition, floor } }, content, dungeon, locations[dungeon.locationId], enemies, index).ai.run.roster;
 }
 

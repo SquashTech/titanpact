@@ -6,6 +6,7 @@ import boss from '../../../art/campaign/icons/boss.png';
 import board from '../../../art/campaign/icons/board.png';
 import eraser from '../../../art/campaign/icons/eraser.png';
 import elite from '../../../art/campaign/icons/elite.png';
+import pair from '../../../art/campaign/icons/pair.png';
 import essenceBox from '../../../art/campaign/icons/essenceBox.png';
 import tabParty from '../../../art/campaign/icons/tabs/party.png';
 import tabShop from '../../../art/campaign/icons/tabs/shop.png';
@@ -18,7 +19,7 @@ import paint from '../../../art/campaign/icons/paint.png';
 import candy from '../../../art/campaign/icons/candy.png';
 import tabEssence from '../../../art/campaign/icons/tabs/essence.png';
 
-const ICONS = { paint, candy, fight, rest, boss, elite, essenceBox, board, eraser, tabShop, tabParty, tabItems, tabCamp, tabExpeditions, tabSketchbook, tabEssence } as const;
+const ICONS = { paint, candy, fight, rest, boss, elite, pair, essenceBox, board, eraser, tabShop, tabParty, tabItems, tabCamp, tabExpeditions, tabSketchbook, tabEssence } as const;
 
 export type CampaignIconId = keyof typeof ICONS;
 

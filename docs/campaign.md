@@ -591,7 +591,8 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   it**; the party is one row of cards, down heroes included; and the press is the coral BigKey. Reading a stop further
   up turns the key into *Back to the party*.
 - **An Elite is seen before it is read** (same day, per user direction): red ground between two war banners from any
-  distance, and up close its enemies stand bigger with a red rim, under a red bubble.
+  distance, and up close its enemies stand bigger with a red rim, under a red bubble. The red shield
+  means an Elite and nothing else: a floor of paired Guardians still up the road wears two horned crests (`pair.png`).
 - **The target panel says who a move reaches** (a banner: the move, and *Tap a foe*, *Hits both foes*,
   *Both of your heroes*); each target is a card to tap with its forecast large, and a spread is one plate
   with a button at its foot.
