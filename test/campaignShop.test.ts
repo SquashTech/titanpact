@@ -8,29 +8,64 @@ import { relics } from '../src/data/relics';
 import { passives } from '../src/data/passives';
 import { locations } from '../src/data/locations';
 import { TYPES } from '../src/data/typechart';
-import { CHAMPION_IDS } from '../src/data/enemies';
+import { CHAMPION_IDS, enemies } from '../src/data/enemies';
 import { allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
 import { LOOKS, looks } from '../src/data/looks';
 import { entryStatModifiers } from '../src/run/entryStats';
 import { buildContentIndex } from '../src/run/save';
-import { createCampaign, palettesLeft, restock, SHOP_PARTY_SPOTS, SHOP_STOCK_SIZE, type CampaignState } from '../src/run/campaign';
+import { campaignDungeon, createCampaign, drawStops, floorEncounter, KEEPER_PLACE, loseExpedition, STARTER_IDS, winFloor, palettesLeft, restock, SHOP_PARTY_SPOTS, SHOP_STOCK_SIZE, type CampaignState } from '../src/run/campaign';
 import { BOX_PRICE, buyBox, buyPalette, REROLL_PRICE, REROLL_STEP, rerollPrice, rerollShop, shopOpen, wearLook } from '../src/run/campaignShop';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { joinHero } from '../src/run/campaign';
+import { createCombatStateFromEncounters } from './campaignFixtures';
 
 const content = { heroes, moves, progression: progressionTable };
 const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
 const read = (raw: string) => decodeCampaign(raw, index, new Set(Object.keys(dungeons)));
 const base = { ...createCampaign(content, 'cinderKnight', 5), paint: 5000 };
-const open = restock({ ...base, cleared: { [base.order[0]]: 1 } });
+const open = restock({ ...base, shopkeeper: true });
 const modifiers = (state: CampaignState) => entryStatModifiers(state.roster[0], equipment, passives, {});
 
-test('shop: closed until a dungeon is cleared, then a shelf of Palettes for heroes held', () => {
-  assert.ok(!shopOpen(base) && shopOpen(open));
+test('shop: closed until its keeper is saved, whatever is cleared, then a shelf of Palettes for heroes held', () => {
+  assert.ok(!shopOpen({ ...base, cleared: { [base.order[0]]: 1, [base.order[1]]: 1 } }) && shopOpen(open));
   assert.strictEqual(open.shop.stock.length, SHOP_STOCK_SIZE);
   assert.ok(open.shop.stock.every((o) => o.heroId === 'cinderKnight' && looks[o.lookId]));
   assert.strictEqual(new Set(open.shop.stock.map((o) => o.lookId)).size, SHOP_STOCK_SIZE, 'no Palette twice');
+});
+
+test('shop: the keeper is cornered once on Chapter 3, on a floor every walk must pass, and stays saved after a loss', () => {
+  for (const starterId of STARTER_IDS) {
+    const start = createCampaign(content, starterId, 5);
+    const ready = { ...start, tutorial: false, cleared: { [start.order[0]]: 1, [start.order[1]]: 1 }, party: [starterId] };
+    for (let seed = 0; seed < 40; seed++) {
+      const floorsOf = (state: CampaignState, place: number) => drawStops(state, campaignDungeon(state, state.order[place]), 1, rosterHeroes, seed).filter((stops) => stops.some((s) => s.keeper));
+      const [held, ...more] = floorsOf(ready, KEEPER_PLACE);
+      assert.ok(held?.length === 1 && more.length === 0, 'one floor, with no way round it');
+      assert.strictEqual(held[0].kind, 'fight');
+      assert.strictEqual(floorsOf(ready, KEEPER_PLACE - 1).length + floorsOf({ ...ready, shopkeeper: true }, KEEPER_PLACE).length, 0);
+    }
+  }
+});
+
+test('shop: winning the keeper\'s fight opens it for good, and the save keeps both', () => {
+  const start = createCampaign(content, 'cinderKnight', 5);
+  const dungeon = campaignDungeon(start, start.order[KEEPER_PLACE]);
+  const stops = dungeon.floors.map((kind, i) => [i === 0 ? { kind: 'fight' as const, keeper: true } : { kind }]);
+  const walking: CampaignState = { ...start, tutorial: false, cleared: { [start.order[0]]: 1, [start.order[1]]: 1 }, expedition: { dungeonId: dungeon.id, rank: 1, floor: 0, unsecuredPaint: 0, seed: 9, stops, taken: [] } };
+  const again = read(encodeCampaign(walking));
+  assert.ok(again.ok && !again.state.shopkeeper && again.state.expedition?.stops[0][0].keeper, 'a Shop not yet earned stays shut, its keeper still on the walk');
+  const fight = floorEncounter(walking, content, dungeon, locations[dungeon.locationId], enemies);
+  const combat = createCombatStateFromEncounters(fight, {});
+  const won = winFloor(walking, content, dungeon, fight, combat, allCombatants).state;
+  assert.ok(shopOpen(won));
+  assert.ok(shopOpen(loseExpedition(won, dungeon).state));
+});
+
+test('shop: a file from before the keeper keeps a Shop it had open', () => {
+  const { shopkeeper: _s, ...rest } = JSON.parse(encodeCampaign({ ...base, cleared: { [base.order[0]]: 1 } }));
+  const old = read(JSON.stringify(rest));
+  assert.ok(old.ok && shopOpen(old.state));
 });
 
 test('shop: a full camp\'s shelf keeps places for the party and shows no hero twice', () => {

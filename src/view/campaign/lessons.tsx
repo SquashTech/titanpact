@@ -3,11 +3,12 @@ import type { RosterEntry } from '../../run/state';
 import { rosterHeroes } from '../../data/content';
 import { isGuided, partyEntries, type CampaignState } from '../../run/campaign';
 import { canClimb, essenceTypeOf, knownMoveIds, treeFor } from '../../run/moveBoard';
-import { ESSENCE_GIFT_LESSON } from '../../run/campaignCamp';
+import { ESSENCE_GIFT_LESSON, essenceGiftWaiting } from '../../run/campaignCamp';
 import { rosterOrder } from './EssenceTab';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
 import { shopOpen } from '../../run/campaignShop';
+import { KEEPER, quillEssence } from '../../data/quillLines';
 
 // A system's first lesson (docs/campaign.md §15): the glove walks one tap at a time, raised the first
 // time the system has something to do, and taught once.
@@ -45,10 +46,11 @@ const LESSONS: readonly Lesson[] = [
   {
     id: 'tree',
     // Before the rest, so the essence Quill just gave is spent on the same visit.
-    ready: (state) => state.lessons.includes(ESSENCE_GIFT_LESSON) && !!climber(state),
+    ready: (state) => state.lessons.includes(ESSENCE_GIFT_LESSON) && (!!essenceGiftWaiting(state) || !!climber(state)),
     leave: '.cmp-tab',
     steps: (state) => {
-      const entry = climber(state);
+      const gift = essenceGiftWaiting(state);
+      const entry = gift ? state.roster[0] : climber(state);
       const name = nameOf(entry?.rosterId, state);
       const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
       // One step open: the glove holds the player to it. A hero past it is at the fork, and the pick is theirs.
@@ -57,12 +59,14 @@ const LESSONS: readonly Lesson[] = [
       return [
         { point: '.cmp-board-buy .plate-cta:not(:disabled)', free: !first },
         { point: '.cmp-tree-spot.is-way-up', free: !first, line },
-        { point: tab('essence'), line: `You have ${type} essence to spend! It teaches ${name} new moves.` },
+        gift ? { point: '.cmp-gift-bubble', line: quillEssence(name, gift) } : { point: tab('essence'), line: `You have ${type} essence to spend! It teaches ${name} new moves.` },
       ];
     },
   },
   {
     id: 'items',
+    // Never on the visit that taught the tree.
+    apart: true,
     ready: (state) => state.items.length > 0 && state.roster.every((e) => e.equipment.length === 0),
     steps: (state) => {
       const entry = partyEntries(state)[0];
@@ -78,14 +82,16 @@ const LESSONS: readonly Lesson[] = [
   },
   {
     id: 'palettes',
+    apart: true,
     ready: (state) => shopOpen(state) && state.shop.stock.length > 0,
     steps: () => [
       { point: '.cmp-palette', free: true, line: 'Colour makes a hero stronger. Own a Palette and the boost is theirs for good, even if they never wear it!' },
-      { point: tab('shop'), free: true, line: 'I stay by the fire from here. The Shop is open now, so bring your Paint and take a look.' },
+      { point: tab('shop'), free: true, line: `${KEEPER.name}'s stall is up! The Shop is open now, so bring your Paint and take a look.` },
     ],
   },
   {
     id: 'fork',
+    apart: true,
     ready: (state) => state.lessons.includes('tree') && atFork(climber(state)),
     steps: () => [{ point: '.cmp-tree-spot.is-way-up:not(.is-trunk)', free: true, line: FORK_LINE }],
   },
@@ -106,7 +112,8 @@ export function lessonFor(state: CampaignState, justTaught = false): Lesson | nu
   return LESSONS.find((l) => !state.lessons.includes(l.id) && l.ready(state) && !(justTaught && l.apart)) ?? null;
 }
 
-const OPEN_OVERLAY = '.log-overlay, .cmp-sheet';
+/** Held off by a sheet, or by a visitor still talking. */
+const OPEN_OVERLAY = '.log-overlay, .cmp-sheet, .cmp-camp-bubble';
 
 /** Runs one lesson: re-finds its step as the screen changes, and calls `onTaught` on the last tap. */
 export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Lesson; state: CampaignState; speaker: string; onTaught: () => void }) {

@@ -134,17 +134,22 @@ or pictured, nearest the glove. A line that repeats the screen is cut: the Rest'
 
 | Lesson | When | Taps |
 |---|---|---|
-| Items | the first item in the stash | four: Party, the ring, the item, Give |
-| Shop | the first Rank I clear | two, free: Quill stays behind, then a Palette's boost lasts worn or not (since 2026-12-23) |
-| Tree | Quill's gift is taken, and a party hero can afford a step toward a move it lacks | Essence, then held: the hero's third move, its Learn (2026-12-23, per user direction). A hero already at the fork gets the Fork line instead, free |
-| Fork | Tree is taught and that hero stands at the fork, neither road begun | Free: the first step of a road, with the line that each road ends in a new form |
+| Items (*waits*) | the first item in the stash | four: Party, the ring, the item, Give |
+| Shop (*waits*) | Nibbit is saved, on Chapter 3 (`docs/campaign.md` §8d) | two, free: Nibbit's stall is up, then a Palette's boost lasts worn or not (since 2026-12-23) |
+| Tree | the first visit home, with Quill's gift waiting | the gift's bubble, Essence, then held: the hero's third move, its Learn (2026-12-23, per user direction). A hero already at the fork gets the Fork line instead, free |
+| Fork (*waits*) | Tree is taught and that hero stands at the fork, neither road begun | Free: the first step of a road, with the line that each road ends in a new form |
 | ~~Palettes~~ | folded into the Shop's, 2026-12-23 | |
 | Four moves (*waits*) | a hero knows a fifth move | two, free: a carried move, then the one that replaces it |
 
 **Quill brings the starter its own essence** (2026-12-22, per user direction): the first dungeon drops the
-element the starter beats, never its own, so its tree sat idle. On the first visit after a resident has moved in
+element the starter beats, never its own, so its tree sat idle. On the **first visit home**
 he gives an Essence Box of **100** of the starter's element (`GIFT_ESSENCE`, first-pass, flagged), once, and the
-Tree lesson follows on the same visit. Not the first visit home, which already teaches items and the Shop.
+Tree lesson follows on the same visit.
+
+**One lesson a trip home** (2026-12-23, per user direction, replacing the gift on the second visit): the first teaches the
+tree, the second items, as Gnubble moves in, and the Shop waits for Chapter 3. Riptide's third move, the one this lesson
+buys, is **Siphon** rather than Refresh (same day): on 200 simulated walks a figure of the Foundry it cleared 33% against
+23% at level 7 and 41% against 35% at level 9 (directional). Refresh opens its first road instead.
 
 **The Tree lesson went missing for a player who fought a gym first** (found in play, fixed 2026-12-23). *Waits* was
 cleared only by entering a dungeon, so a gym trip came home to Quill's gift with the lesson still waiting. It is
@@ -158,7 +163,6 @@ What the review changed:
   that finished the old one is taught the tree. **No step may hold a tab that is already open** (`tab()`).
 - **The tree opens on its way up** (`.is-way-up`): the lowest step that is affordable and leads somewhere
   new. The glove points at the same one. A gem under a move already known counts for neither.
-- **The Shop is one tap, not two**, because it follows the items lesson on the first homecoming.
 - **The Rules hold the campaign** (`ManualPage.mode`, `manualPagesFor`), opened from the camp's Options and in
   a fight. The book still taught copies, ranks, packs, Pages and Cycles; those pages are the roguelike's now.
 

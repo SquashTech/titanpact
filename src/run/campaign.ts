@@ -62,7 +62,14 @@ export interface Stop {
   affixId?: string;
   /** Two of the chapters' Guardians, fought together in the Library; unset on a floor not yet reached. */
   guardianIds?: string[];
+  /** The Shop's keeper is cornered here: the win saves them. */
+  keeper?: boolean;
 }
+
+/** The chapter, by its place in the order, whose walk finds the Shop's keeper: Chapter 3. */
+export const KEEPER_PLACE = 2;
+/** Quill's word on the keeper, kept with the lessons once he has said it. */
+export const KEEPER_LESSON = 'keeper';
 
 /** A Library pair stands this many levels over the floor and pays Paint twice over, with a boss's essence and XP. */
 export const PAIR_PAINT_REWARD = 2;
@@ -143,6 +150,8 @@ export interface CampaignState {
   looks: Record<string, string[]>;
   /** The look each hero wears, by hero id; absent wears its own colours. */
   wearing: Record<string, string>;
+  /** The Shop's keeper has been saved, and trades at camp. */
+  shopkeeper: boolean;
   /** The Shop's rotating shelf (campaignShop.ts). */
   shop: ShopShelf;
   /** Paint held: the one currency, spent at the Shop (docs/campaign.md §8d). */
@@ -228,7 +237,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [settleOnTree(campaignHero(content, starterId, starterId, STARTING_LEVEL, random))];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, rescues: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
+  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, rescues: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shopkeeper: false, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
 }
 
 /** The opening, then the dungeon whose element the starter beats, then the one that pays its own; the rest keep their order. */
@@ -395,7 +404,8 @@ export function drawStops(state: CampaignState, dungeon: Dungeon, rank: number, 
     const afterRest = dungeon.floors.indexOf('rest') + 1;
     forks.unshift(...forks.splice(forks.indexOf(afterRest), 1));
   }
-  const [treatFloor, eliteFloor] = forks;
+  const [treatFloor, eliteFloor, plainFloor] = forks;
+  const cornered = !state.shopkeeper && dungeon.id === state.order[KEEPER_PLACE];
   // The tutorial's walk has no forks: the taken hero's floor and the Elite's are their first stop alone.
   const guided = isGuided(state) && dungeon.id === state.order[0];
   const rescue: Stop | null = lost ? { kind: 'rescue', heroId: lost, ...(guided ? {} : { affixId: pick(ELITE_AFFIXES).id }) } : null;
@@ -404,7 +414,7 @@ export function drawStops(state: CampaignState, dungeon: Dungeon, rank: number, 
     if (kind !== 'fight') return [{ kind }];
     if (i === treatFloor) return [rescue ?? { kind: 'fight' }, treat];
     if (i === eliteFloor) return [{ kind: 'fight' }, { kind: 'elite', affixId: pick(ELITE_AFFIXES).id }];
-    return [{ kind: 'fight' }];
+    return [cornered && i === plainFloor ? { kind: 'fight', keeper: true } : { kind: 'fight' }];
   });
 }
 
@@ -781,7 +791,7 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   }
   const moved = advance(expedition, stopIndex, pay);
   const next = freed ? { ...moved, freed: { heroId: freed, level: floorLevel(dungeon, rank, expedition.floor) } } : moved;
-  return { state: { ...grown, expedition: stockGauntlet(grown, next) }, report, paint: pay, cleared: false, essence, freed, joined: null, guideLeft: false, item: null };
+  return { state: { ...grown, shopkeeper: grown.shopkeeper || !!stop?.keeper, expedition: stockGauntlet(grown, next) }, report, paint: pay, cleared: false, essence, freed, joined: null, guideLeft: false, item: null };
 }
 
 /** The elements the party can take a bounty in, each with its heroes. */

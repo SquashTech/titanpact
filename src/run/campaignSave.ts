@@ -89,6 +89,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     items: decodeItems(value.items, roster, cleared, index),
     // Absent on a file written before looks: none owned, none worn.
     ...decodeLooks(value.looks, value.wearing, index),
+    // Absent on a file written before the keeper needed saving: a Shop already open stays open.
+    shopkeeper: typeof value.shopkeeper === 'boolean' ? value.shopkeeper : Object.keys(cleared).length > 0,
     shop: decodeShop(value.shop, index),
     paint: decodePaint(value),
     // Absent on a file written before the living camp: no candy, nobody visiting.
@@ -290,6 +292,7 @@ function decodeStops(value: unknown, index: SaveContentIndex): Stop[][] {
       if (stop.heroId !== undefined) out.heroId = stop.heroId as string;
       if (stop.itemId !== undefined) out.itemId = stop.itemId as string;
       if (stop.affixId !== undefined) out.affixId = stop.affixId as string;
+      if (stop.keeper === true) out.keeper = true;
       if (stop.guardianIds !== undefined) {
         if (!isStringArray(stop.guardianIds) || stop.guardianIds.some((id) => !CHAMPION_IDS.includes(id))) reject('expedition.stops names an unknown Guardian');
         out.guardianIds = [...(stop.guardianIds as string[])];

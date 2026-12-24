@@ -7,6 +7,7 @@ import { equipment } from '../../data/equipment';
 import type { Dungeon } from '../../data/dungeons';
 import { eliteAffix } from '../../run/eliteAffixes';
 import { INKED_LOOK } from '../../data/looks';
+import { KEEPER } from '../../data/quillLines';
 import { levelOf } from '../../run/growth';
 import { formIdFor } from '../../run/progression';
 import {
@@ -278,6 +279,7 @@ function StopFace({ stop, guardianId, hidden }: { stop: Stop; guardianId: string
       </span>
     );
   if (stop.kind === 'rescue' && stop.heroId) return hidden ? <InkBlot className="cmp-stop-art" /> : <HeroPortrait heroId={stop.heroId} className="cmp-stop-art" look={INKED_LOOK.id} />;
+  if (stop.keeper) return <HeroPortrait heroId={KEEPER.id} className="cmp-stop-art" />;
   const item = stop.itemId ? equipment[stop.itemId] : undefined;
   if (item) return <EquipmentIcon item={item} />;
   return <img className="cmp-stop-art" src={STOP_ICON[stop.kind] ?? campaignIcon('fight')} alt="" draggable={false} />;
@@ -320,7 +322,9 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
               ? 'Rest'
               : stop.kind === 'boss'
                 ? guardian ?? 'The Guardian'
-                : 'Fight';
+                : stop.keeper
+                  ? `${KEEPER.name}, cornered`
+                  : 'Fight';
   const line =
     stop.kind === 'pair'
       ? stop.guardianIds ? 'Inked back onto the page, together.' : 'Which two depends on who you face before.'
@@ -332,7 +336,9 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
           ? 'Everyone heals, and the Paint you carry is safe.'
           : stop.kind === 'box'
             ? 'No fight. Anything could be inside.'
-            : undefined;
+            : stop.keeper
+              ? `Win, and ${KEEPER.name} opens a Shop at your camp.`
+              : undefined;
   const go = stop.kind === 'rest' ? 'Rest' : stop.kind === 'box' ? 'Open it' : stop.kind === 'item' ? 'Take it' : stop.kind === 'boss' ? (dungeon.finale ? 'Turn the last page' : 'Face the Guardian') : 'Fight';
 
   return (

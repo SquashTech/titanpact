@@ -1,18 +1,16 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { campVisitors } from '../../data/campVisitors';
-import { boxJackpotAt, type CampaignState, type CampGift } from '../../run/campaign';
-import { rosterHeroes } from '../../data/content';
-import { quillEssence } from '../../data/quillLines';
-import { takeGift } from '../../run/campaignCamp';
-import { boxPerFoe } from '../../run/campaignShop';
+import type { CampaignState, CampGift } from '../../run/campaign';
+import { essenceGiftWaiting, takeGift } from '../../run/campaignCamp';
 import { formIdFor } from '../../run/progression';
 import { playSfx } from '../../audio/sfx';
 import { HeroPortrait } from '../shared/HeroPortrait';
-import { PlateButton } from '../shared/PlateButton';
-import { EssenceBoxOpen } from './EssenceBoxOpen';
-import { campaignIcon } from './campaignIcons';
+import { burst, flyHome, pointIn, squashPunch } from '../shared/juice';
+import { prefersReducedMotion } from '../shared/reducedMotion';
+import { campaignIcon, essenceIcon } from './campaignIcons';
 import campArt from '../../../art/campaign/camp.png';
 import quill from '../../../art/heroes/apprentice/quill.png';
+import './campGift.css';
 
 /** Quill's own sprite; a resident is drawn as its Doodle. */
 function VisitorArt({ id, className }: { id: string; className: string }) {
@@ -61,27 +59,25 @@ export function CampFire() {
   );
 }
 
-function GiftFace({ gift }: { gift: CampGift }) {
-  const icon = gift.kind === 'box' ? 'essenceBox' : gift.kind;
-  return (
-    <span className={`cmp-gift-face is-${gift.kind}`}>
-      <img src={campaignIcon(icon)} alt="" draggable={false} />
-      {gift.kind !== 'box' && <b>×{gift.count}</b>}
-    </span>
-  );
+/** What a gift puts in the air: a few tokens for each thing it holds, and where each lands. */
+function tokens(gift: CampGift): { src: string; to: string }[] {
+  if (gift.kind !== 'box') return Array.from({ length: gift.kind === 'candy' ? gift.count : 5 }, () => ({ src: campaignIcon(gift.kind) ?? '', to: `[data-purse="${gift.kind}"]` }));
+  return Object.keys(gift.essence).flatMap((type) => Array.from({ length: 4 }, () => ({ src: essenceIcon(type) ?? '', to: `[data-essence="${type}"]` })));
 }
 
-const GIFT_NAMES: Record<CampGift['kind'], string> = { box: 'An Essence Box', candy: 'Exp. Candy', paint: 'Paint' };
+const TOKEN_GAP_MS = 60;
+const SPOKEN_MS = 4200;
+const VISITOR_AT = { '--at-x': 120, '--at-y': 262 } as CSSProperties;
 
-/** The camp painting brought to life: the fire burning, the starter beside it, and whoever came to meet the party, gift in hand. */
+/** The camp painting brought to life: the fire burning, the starter beside it, and a visitor with a gift to tap whenever the player likes. */
 export function CampScene({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const camp = state.camp;
   const visitor = camp.visitor ? campVisitors[camp.visitor] : null;
   const starter = state.roster[0];
   const [arrived, setArrived] = useState(!camp.gift);
-  const [opened, setOpened] = useState<Record<string, number> | null>(null);
-  const [said, setSaid] = useState<{ who: 'visitor' | 'starter'; n: number } | null>(null);
+  const [said, setSaid] = useState<{ line: string; n: number } | null>(null);
   const [hop, setHop] = useState(0);
+  const view = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!camp.gift) return;
@@ -96,16 +92,35 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
 
   useEffect(() => {
     if (!said) return;
-    const t = window.setTimeout(() => setSaid(null), 2600);
+    const t = window.setTimeout(() => setSaid(null), SPOKEN_MS);
     return () => clearTimeout(t);
   }, [said]);
 
-  // Quill's only box is the starter's own essence.
-  const starterEssence = visitor?.id === 'quill' && camp.gift?.kind === 'box' ? Object.keys(camp.gift.essence)[0] : null;
-  const line = starterEssence ? quillEssence(rosterHeroes[starter.heroId].name, starterEssence) : visitor ? (camp.hello && visitor.hello ? visitor.hello : visitor.lines[camp.visits % visitor.lines.length]) : '';
+  const say = (line: string) => setSaid((s) => ({ line, n: (s?.n ?? 0) + 1 }));
+
+  const take = () => {
+    if (!visitor || !camp.gift) return;
+    const root = view.current?.closest<HTMLElement>('.cmp-camp');
+    const bubble = root?.querySelector('.cmp-gift-bubble');
+    const flying = tokens(camp.gift);
+    playSfx('loot.twinkle');
+    // On the gift that opens the tree, Quill's lesson does the talking.
+    if (!essenceGiftWaiting(state)) say(camp.hello && visitor.hello ? visitor.hello : visitor.lines[camp.visits % visitor.lines.length]);
+    onChange(takeGift(state));
+    if (!root || !bubble || prefersReducedMotion()) return;
+    const from = pointIn(bubble, root);
+    burst(root, from, '#fffdf6', 10);
+    flying.forEach(({ src, to }, i) =>
+      window.setTimeout(() => {
+        // Looked up as it leaves: the first candy's counter only stands once it is banked.
+        const counter = root.isConnected ? root.querySelector(to) : null;
+        if (counter) void flyHome(root, src, from, pointIn(counter, root)).then(() => counter.isConnected && squashPunch(counter, 0.6));
+      }, i * TOKEN_GAP_MS)
+    );
+  };
 
   return (
-    <div className="cmp-camp-view">
+    <div className="cmp-camp-view" ref={view}>
       <div className="cmp-camp-stage">
         <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent on a hilltop and a campfire on the path below it" draggable={false} />
         <CampFire />
@@ -127,54 +142,32 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
         {visitor && (
           <button
             key={camp.visits}
-            className={`cmp-camp-figure is-visitor${camp.gift ? ' is-arriving' : ''}`}
-            style={{ '--at-x': 120, '--at-y': 262 } as CSSProperties}
+            className={`cmp-camp-figure is-visitor${arrived ? '' : ' is-arriving'}`}
+            style={VISITOR_AT}
             aria-label={visitor.name}
             onClick={() => {
-              if (camp.gift) return setArrived(true);
+              if (camp.gift) return arrived ? take() : undefined;
               playSfx('ui.tap');
-              setSaid({ who: 'visitor', n: (said?.n ?? 0) + 1 });
+              say(visitor.idle);
             }}
           >
             <span className="cmp-camp-body">
               <VisitorArt id={visitor.id} className="cmp-camp-sprite" />
             </span>
-            {said?.who === 'visitor' && (
+            {said && (
               <span key={said.n} className="cmp-camp-bubble">
-                {visitor.idle}
+                {said.line}
               </span>
             )}
           </button>
         )}
+        {visitor && camp.gift && arrived && (
+          <button key={`gift${camp.visits}`} className="cmp-gift-bubble" style={VISITOR_AT} aria-label={`Take ${visitor.name}'s gift`} onClick={take}>
+            <img src={campaignIcon(camp.gift.kind === 'box' ? 'essenceBox' : camp.gift.kind)} alt="" draggable={false} />
+            {camp.gift.kind !== 'box' && <b>{camp.gift.count}</b>}
+          </button>
+        )}
       </div>
-
-      {visitor && camp.gift && arrived && !opened && (
-        <div className="cmp-gift-overlay">
-          <div className="cmp-gift-card">
-            <VisitorArt id={visitor.id} className="cmp-gift-visitor" />
-            <span className="cmp-gift-name">{visitor.name}</span>
-            <p className="cmp-gift-line">{line}</p>
-            <GiftFace gift={camp.gift} />
-            <span className="cmp-gift-what">{GIFT_NAMES[camp.gift.kind]}</span>
-            <PlateButton
-              className="cmp-gift-take"
-              onClick={() => {
-                const gift = camp.gift!;
-                playSfx(gift.kind === 'box' ? 'card.flip' : 'loot.twinkle');
-                // A box is taken on its Thanks: the visit lasts until then, so no lesson starts over it.
-                if (gift.kind === 'box') setOpened(gift.essence);
-                else onChange(takeGift(state));
-              }}
-            >
-              {camp.gift.kind === 'box' ? 'Open it!' : 'Thanks!'}
-            </PlateButton>
-          </div>
-        </div>
-      )}
-      {opened && <EssenceBoxOpen essence={opened} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Thanks!" onDone={() => {
-            setOpened(null);
-            if (camp.gift) onChange(takeGift(state));
-          }} />}
     </div>
   );
 }

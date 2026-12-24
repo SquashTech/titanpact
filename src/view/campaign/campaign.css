@@ -1343,6 +1343,11 @@
   pointer-events: none;
   animation: cmp-fade-in 0.25s ease-out;
 }
+@keyframes cmp-fade-in {
+  from {
+    opacity: 0;
+  }
+}
 
 .cmp-haul-purse .cmp-pill {
   transform-origin: 50% 60%;
@@ -2116,7 +2121,7 @@
 }
 
 /* --- The living camp (2026-12-20, per user direction): the painting at the sprites' 2x, its fire burning, the starter
-   and one visitor standing in it, and the gift raised the moment the party is home. --- */
+   and one visitor standing in it. --- */
 .cmp-camp-view {
   position: absolute;
   inset: 0;
@@ -2307,107 +2312,6 @@
   display: flex;
   gap: 6px;
 }
-.cmp-gift-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: end center;
-  padding: 0 16px 120px;
-  background: rgba(35, 48, 65, 0.35);
-  animation: cmp-fade-in 0.25s ease-out;
-}
-@keyframes cmp-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-.cmp-gift-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  max-width: 330px;
-  padding: 44px 16px 16px;
-  border: 3px solid #233041;
-  border-radius: 20px;
-  background: #fffdf6;
-  box-shadow: 0 5px 0 #233041;
-  animation: cmp-gift-rise 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-@keyframes cmp-gift-rise {
-  from {
-    opacity: 0;
-    transform: translateY(40px) scale(0.9);
-  }
-}
-.cmp-gift-visitor {
-  position: absolute;
-  top: -58px;
-  width: 96px;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 3px 0 rgba(35, 48, 65, 0.3));
-}
-.cmp-gift-name {
-  font-family: Fredoka, sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  color: #233041;
-}
-.cmp-gift-line {
-  margin: 0 0 6px;
-  color: #3a4a5c;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
-  text-align: center;
-}
-.cmp-gift-face {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  border: 3px solid #233041;
-  border-radius: 50%;
-  background: radial-gradient(#fff6d0, #ffd36b);
-  box-shadow: 0 4px 0 #233041;
-  animation: cmp-gift-wobble 1.4s ease-in-out infinite;
-}
-.cmp-gift-face img {
-  width: 60px;
-  image-rendering: pixelated;
-}
-.cmp-gift-face b {
-  position: absolute;
-  right: -8px;
-  bottom: -4px;
-  padding: 0 7px;
-  border: 3px solid #233041;
-  border-radius: 10px;
-  background: #fff;
-  color: #233041;
-  font-size: 16px;
-}
-@keyframes cmp-gift-wobble {
-  25% {
-    transform: rotate(-5deg);
-  }
-  75% {
-    transform: rotate(5deg);
-  }
-}
-.cmp-gift-what {
-  margin: 4px 0 8px;
-  color: #233041;
-  font-size: 14px;
-  font-weight: 700;
-}
-.cmp-gift-take {
-  align-self: stretch;
-}
 .cmp-candy {
   position: relative;
   display: flex;
@@ -2489,8 +2393,7 @@
   .cmp-fire-frame,
   .cmp-fire-spark,
   .cmp-fire-smoke,
-  .cmp-camp-body,
-  .cmp-gift-face {
+  .cmp-camp-body {
     animation: none;
   }
   .cmp-fire-frame:first-of-type {

@@ -10,7 +10,7 @@ export const QUILL_CHOOSE = "Choose which one you'd like to take with you.";
 /** The partner chosen, as the two walk off down the path. */
 export const quillSetOff = (hero: string) => `${hero} it is! Stay close.`;
 /** With his gift of the starter's own essence, ahead of the tree's lesson. */
-export const quillEssence = (hero: string, element: string) => `I've been saving this ${element} essence for ${hero}. Open it, and I'll show you what it does.`;
+export const quillEssence = (hero: string, element: string) => `I've been saving this ${element} essence for ${hero}. Take it, and I'll show you what it does.`;
 /** Over the element chart, ahead of the first recruit. */
 export const QUILL_ELEMENTS = "Every hero has an element. Hit one with what it's weak to, and it hurts twice as much.";
 
@@ -21,6 +21,22 @@ export const quillRescue = (hero: string, forked: boolean): readonly string[] =>
   `Win, and the ink lets go. ${hero} will follow you from there, but won't be fit to fight.`,
   `Then beat the Guardian, and ${hero} is free for good. Fall before that, and the ink takes ${hero} back.`,
   ...(forked ? ["It's a hard fight. If the party is hurting, take the other path."] : []),
+];
+
+/** Who keeps the Shop, by Doodle line. */
+export const KEEPER = { id: 'nibbit', name: 'Nibbit' };
+
+/** Quill at the stop where the keeper is cornered. */
+export const QUILL_KEEPER: readonly string[] = [
+  "That's Nibbit! Nobody in this book mixes better paint.",
+  "But Nibbit sells it to Heroes, and the Inkmaster hates that. He's sent his Doodles to put a stop to it!",
+  "Win here, and Nibbit is safe. We could use a Shop at camp.",
+];
+
+/** The keeper, saved. */
+export const KEEPER_SAVED: readonly string[] = [
+  'You beat them! They were going to pour my paint in the river.',
+  "I'll set up my stall at your camp. Come and see me when you're home, and bring your Paint!",
 ];
 
 /** The first Reader in the way, one tap a line. That he can always tell one is the clue to what he is (docs/readers.md §2). */

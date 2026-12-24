@@ -11,6 +11,7 @@ import {
   PARTY_SIZE,
   boxJackpotAt,
   INTERLUDES,
+  KEEPER_LESSON,
   interludeEncounter,
   interludeOpen,
   interludeTeam,
@@ -81,7 +82,7 @@ import { CampScene } from './CampScene';
 import { OpeningCutscene } from './OpeningCutscene';
 import { QuillArrival } from './QuillArrival';
 import { BookEnding, type CreditLine } from './BookEnding';
-import { welcomeHome } from '../../run/campaignCamp';
+import { essenceGiftWaiting, welcomeHome } from '../../run/campaignCamp';
 import { equipment } from '../../data/equipment';
 import { eraseAllData } from '../../app/profileStorage';
 import { useArmedTap } from '../shared/useArmedTap';
@@ -91,6 +92,7 @@ import { SetOutPage } from './SetOutPage';
 import { JoinScene } from './JoinScene';
 import { HeroHome } from './HeroHome';
 import { RescueIntro } from './RescueIntro';
+import { KeeperScene } from './KeeperScene';
 import { OpeningPick } from './OpeningPick';
 import { RescuePips } from './InkBlot';
 import { INKED_LOOK } from '../../data/looks';
@@ -132,7 +134,8 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; paint: number; cleared: boolean; essence: Record<string, number>; freed: string | null; joined: string | null; item: string | null; ending?: Ending }
+  | { kind: 'floorWon'; report: HeroGrowth[]; paint: number; cleared: boolean; essence: Record<string, number>; freed: string | null; joined: string | null; item: string | null; ending?: Ending; keeper?: boolean }
+  | { kind: 'keeperSaved' }
   | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
@@ -241,7 +244,8 @@ function Campaign({ onExit }: { onExit: () => void }) {
   const picking = !!state && state.bounty > 0 && view.kind === 'home';
   /** The chart comes when a second element is the question: ahead of the first hero to join. */
   const charting = !!state && openingDue(state) && view.kind === 'home' && !state.lessons.includes(ELEMENTS_LESSON);
-  const visiting = !!state && (state.camp.homecoming || !!state.camp.gift) && view.kind === 'home' && view.tab === 'base';
+  /** A lesson waits for the gift in hand, unless the gift is the lesson. */
+  const visiting = !!state && (state.camp.homecoming || (!!state.camp.gift && !essenceGiftWaiting(state))) && view.kind === 'home' && view.tab === 'base';
   const lesson = state && !coach && !visiting && !picking && view.kind === 'home' ? lessonFor(state, taughtOn === state.camp.visits) : null;
   const coached = (screen: ReactElement) =>
     charting ? (
@@ -486,7 +490,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
               const rank = state.expedition!.rank;
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, paint: won.paint, cleared: won.cleared, essence: won.essence, freed: won.freed, joined: won.joined, item: won.item, ending });
+              setView({ kind: 'floorWon', report: won.report, paint: won.paint, cleared: won.cleared, essence: won.essence, freed: won.freed, joined: won.joined, item: won.item, ending, keeper: won.state.shopkeeper && !state.shopkeeper });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -515,9 +519,12 @@ function Campaign({ onExit }: { onExit: () => void }) {
         item={view.item}
         paint={view.paint}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
-        onContinue={() => setView(view.joined ? { kind: 'heroHome', heroIds: [view.joined], ending: view.ending } : view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: 'dungeon' })}
+        onContinue={() => setView(view.joined ? { kind: 'heroHome', heroIds: [view.joined], ending: view.ending } : view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: view.keeper ? 'keeperSaved' : 'dungeon' })}
       />
     );
+  }
+  if (view.kind === 'keeperSaved' && location) {
+    return <KeeperScene saved lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setView({ kind: 'dungeon' })} />;
   }
   if (view.kind === 'ending') {
     return <BookEnding credits={creditsFor(state)} truly={view.truly} onDone={() => setView({ kind: 'home', tab: 'base' })} />;
@@ -609,6 +616,8 @@ function Campaign({ onExit }: { onExit: () => void }) {
           onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, RESCUE_LESSON] })}
         />
       );
+    if (currentStops(state).some((s) => s.keeper) && !state.lessons.includes(KEEPER_LESSON))
+      return <KeeperScene saved={false} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, KEEPER_LESSON] })} />;
     return coached(
       <DungeonTrail
         key={state.expedition.floor}
@@ -897,12 +906,12 @@ function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState;
         </button>
         <div className="cmp-purse">
           {state.candy > 0 && (
-            <div className="cmp-pill is-candy">
+            <div className="cmp-pill is-candy" data-purse="candy">
               <img src={campaignIcon('candy')} alt="Exp. Candy" draggable={false} />
               {state.candy}
             </div>
           )}
-          <div className="cmp-pill">
+          <div className="cmp-pill" data-purse="paint">
             <img src={campaignIcon('paint')} alt="Paint" draggable={false} />
             {state.paint}
           </div>
@@ -974,7 +983,7 @@ function EssenceRow({ essence }: { essence: Record<string, number> }) {
       {types.map((type) => {
         const n = essence[type] ?? 0;
         return (
-          <span key={type} className={`cmp-essence${n > 0 ? '' : ' is-empty'}`} title={`${type} essence`}>
+          <span key={type} data-essence={type} className={`cmp-essence${n > 0 ? '' : ' is-empty'}`} title={`${type} essence`}>
             <img src={essenceIcon(type)} alt="" draggable={false} />
             <span className="cmp-essence-count">{n}</span>
           </span>

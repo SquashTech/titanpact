@@ -1,0 +1,72 @@
+/* A visitor's gift: a bubble over its head with what it brought, tapped whenever the player likes. */
+.cmp-gift-bubble {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--at-x) / 200 * 100%);
+  top: calc(var(--at-y) / 400 * 100%);
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 64px;
+  margin: -156px 0 0 -34px;
+  padding: 0;
+  border: 3px solid #233041;
+  border-radius: 24px;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 #233041;
+  transform-origin: 50% 118%;
+  animation: cmp-gift-pop 0.32s cubic-bezier(0.2, 1.6, 0.4, 1) both, cmp-gift-bob 1.7s ease-in-out 0.32s infinite;
+}
+.cmp-gift-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 13px;
+  height: 13px;
+  margin-left: -8px;
+  border: solid #233041;
+  border-width: 0 3px 3px 0;
+  background: #fffdf6;
+  box-shadow: 2px 2px 0 #233041;
+  transform: rotate(45deg);
+}
+.cmp-gift-bubble img {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+.cmp-gift-bubble b {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  min-width: 26px;
+  padding: 0 6px;
+  border: 3px solid #233041;
+  border-radius: 999px;
+  background: #fff;
+  color: #233041;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 20px;
+  text-align: center;
+}
+.cmp-gift-bubble:active {
+  scale: 0.92;
+}
+@keyframes cmp-gift-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes cmp-gift-bob {
+  50% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-gift-bubble {
+    animation: none;
+  }
+}

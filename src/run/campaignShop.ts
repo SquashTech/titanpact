@@ -10,9 +10,9 @@ export const BOX_PRICE = 100;
 export const REROLL_PRICE = 25;
 export const REROLL_STEP = 25;
 
-/** The Shop opens with the first clear. */
+/** The Shop opens once its keeper is saved on an expedition. */
 export function shopOpen(state: CampaignState): boolean {
-  return Object.keys(state.cleared).length > 0;
+  return state.shopkeeper;
 }
 
 const owns = (state: CampaignState, offer: PaletteOffer) => !!state.looks[offer.heroId]?.includes(offer.lookId);

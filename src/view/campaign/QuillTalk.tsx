@@ -16,6 +16,8 @@ const LEAD = { x: 88, y: 164 };
 export const at = (p: { x: number; y: number }) => ({ left: `${(p.x / 196) * 100}%`, top: `${(p.y / 228) * 100}%`, zIndex: p.y });
 
 interface Props {
+  /** Who is talking; Quill unless named. */
+  speaker?: string;
   lines: readonly string[];
   lead: RosterEntry;
   locationId: string;
@@ -27,7 +29,7 @@ interface Props {
   stage?: Ref<HTMLDivElement>;
 }
 
-export function QuillTalk({ lines, lead, locationId, met, onNext, onDone, stage }: Props) {
+export function QuillTalk({ speaker = APPRENTICE_NAME, lines, lead, locationId, met, onNext, onDone, stage }: Props) {
   const [index, setIndex] = useState(0);
   const speech = useSpoken(lines[index]);
   const last = index === lines.length - 1;
@@ -52,7 +54,7 @@ export function QuillTalk({ lines, lead, locationId, met, onNext, onDone, stage 
       </div>
       <div className="qar-foot">
         <div className="qar-bubble is-on">
-          <b>{APPRENTICE_NAME}</b>
+          <b>{speaker}</b>
           <SpokenLine line={lines[index]} count={speech.count} />
           {speech.done && !last && <span className="qar-more" />}
         </div>

@@ -14,9 +14,9 @@ export const GIFT_ESSENCE = 100;
 /** Kept with the lessons once he has given it. */
 export const ESSENCE_GIFT_LESSON = 'essenceGift';
 
-/** Owed on the first visit after a resident has moved in, so it never lands on the visit that teaches items and the Shop. */
+/** Owed on the first visit home, so the tree is the first thing camp teaches. */
 function essenceGiftDue(state: CampaignState): boolean {
-  return !isGuided(state) && !quillGone(state) && !state.lessons.includes(ESSENCE_GIFT_LESSON) && state.camp.welcomed.length > 0 && state.camp.visitor !== 'quill';
+  return !isGuided(state) && !quillGone(state) && !state.lessons.includes(ESSENCE_GIFT_LESSON);
 }
 
 /** Residents living at camp: one a chapter whose Rank I has fallen. */
@@ -41,10 +41,17 @@ export function giftFor(state: CampaignState, visitorId: string, seed: number): 
   }
 }
 
-/** The party is home: someone comes to meet it with a gift. A resident new to camp comes first; otherwise anyone but the last visitor. */
-export function welcomeHome(state: CampaignState): CampaignState {
+/** Quill's gift of the starter's essence is out and not yet taken: which element, or null. */
+export function essenceGiftWaiting(state: CampaignState): string | null {
+  const { visitor, gift } = state.camp;
+  return visitor === 'quill' && gift?.kind === 'box' ? Object.keys(gift.essence)[0] : null;
+}
+
+/** The party is home: someone comes to meet it with a gift. A gift left untapped last time is pocketed first. A resident new to camp comes first; otherwise anyone but the last visitor. */
+export function welcomeHome(before: CampaignState): CampaignState {
+  if (!before.camp.homecoming) return before;
+  const state = takeGift(before);
   const camp = state.camp;
-  if (!camp.homecoming) return state;
   if (essenceGiftDue(state)) {
     const essence = { [essenceTypeOf(rosterHeroes[state.roster[0].heroId])]: GIFT_ESSENCE };
     return { ...state, lessons: [...state.lessons, ESSENCE_GIFT_LESSON], camp: { ...camp, homecoming: false, visitor: 'quill', gift: { kind: 'box', essence }, hello: false, visits: camp.visits + 1 } };
