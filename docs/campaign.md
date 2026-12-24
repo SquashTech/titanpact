@@ -1262,7 +1262,17 @@ is committed.
 > - **Off-element moves wait for the first form**: the spurs hang beside the meeting, two at most, not off the trunk.
 > - A save's gems that the tree no longer draws come back as essence. Moves it learned out of order stay learned.
 >
-> `test/moveBoard` holds two open steps for every hero at levels 5, 12, 30 and 60. Measured (`essencePace.ts`, 2 runs a
+> **Two moves to start, later on 2026-12-23 (per user direction):** a hero starts with two moves, and **the one step
+> open on its tree is a guaranteed third**, the top of the trunk, at the Early price (30) whatever its tier. Buying it
+> opens the two roads. It is the buy Quill's essence gift teaches (`docs/campaign-tutorial.md` §3a). Joiners above
+> the starting level still arrive with the whole trunk, and a save's heroes keep every move they know. Simmed (60 runs a starter,
+> directional), Rank I took 1.27 → 1.40 tries for Cinder, 2.32 → 1.87 for Riptide and 1.25 → 1.43 for Sprig.
+> **The essence jar** (same day, per user direction): the picked hero's essence stands in a jar at the right end of the
+> hero shelf, so the tree never scrolls under it. The fill is `n / (n + 200)`: it always rises and never reaches the
+> brim, however much is held. While a buy card is open the jar stands over the veil and shows before → after; a buy
+> pours drops from it into the step (`EssenceJar.tsx`).
+>
+> `test/moveBoard` holds two open steps for every hero at levels 5 (its third move bought), 12, 30 and 60. Measured (`essencePace.ts`, 2 runs a
 > starter, directional): first form at level 17.5 / 18 / 16.5, a little under the target of 20.
 > - **The fork is the first form.** From a short trunk the tree splits into two roads, one a form each, each
 >   road holding the moves that play toward that form (Valor: a guardian road to Paladin, a striker road to

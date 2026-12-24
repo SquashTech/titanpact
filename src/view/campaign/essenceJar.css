@@ -1,0 +1,135 @@
+/* The essence jar stands on the hero shelf's right end: beside the heroes, never over the tree. */
+.cmp-board-shelf {
+  display: flex;
+  align-items: flex-end;
+}
+.cmp-board-shelf > .cmp-board-strip {
+  flex: 1;
+  min-width: 0;
+}
+.cmp-jar {
+  position: relative;
+  flex: none;
+  width: 84px;
+  height: 80px;
+  margin: -16px 8px 0 4px;
+  pointer-events: none;
+}
+.cmp-jar.is-weighing {
+  z-index: 21;
+}
+.cmp-jar-glass {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 19px;
+  bottom: 0;
+  overflow: hidden;
+  border: 3px solid #233041;
+  border-radius: 20px 20px 16px 16px;
+  background: #fffdf6;
+  box-shadow: 0 3px 0 rgba(35, 48, 65, 0.3);
+}
+/* The neck and its cork. */
+.cmp-jar::before,
+.cmp-jar::after {
+  content: '';
+  position: absolute;
+  border: 3px solid #233041;
+}
+.cmp-jar::before {
+  left: 17px;
+  right: 17px;
+  top: 2px;
+  height: 13px;
+  border-radius: 5px 5px 2px 2px;
+  background: #d9a066;
+}
+.cmp-jar::after {
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  height: 10px;
+  border-radius: 5px;
+  background: #fffdf6;
+}
+.cmp-jar-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: height 0.55s cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+.cmp-jar-liquid.is-held {
+  height: calc(var(--held) * 100%);
+  background: color-mix(in srgb, var(--jar-el) 40%, #fff);
+}
+.cmp-jar-liquid.is-after {
+  height: calc(var(--after) * 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--jar-el) 78%, #fff), var(--jar-el));
+}
+.cmp-jar-wave {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 2px);
+  width: 200%;
+  height: 6px;
+  fill: color-mix(in srgb, var(--jar-el) 78%, #fff);
+  animation: cmp-jar-slosh 2.6s linear infinite;
+}
+@keyframes cmp-jar-slosh {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.cmp-jar-shine {
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  width: 7px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.cmp-jar-stopper {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  image-rendering: pixelated;
+}
+.cmp-jar-count {
+  position: absolute;
+  right: 0;
+  bottom: 7px;
+  z-index: 1;
+  width: 100%;
+  text-align: center;
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  paint-order: stroke;
+  -webkit-text-stroke: 5.5px #233041;
+}
+.cmp-jar-count.is-long {
+  font-size: 20px;
+}
+.cmp-jar.is-weighing .cmp-jar-count {
+  width: auto;
+  font-size: 30px;
+}
+.cmp-jar-count b {
+  margin-left: 6px;
+  color: #ffd24a;
+}
+.cmp-jar.is-short .cmp-jar-count {
+  right: 50%;
+  transform: translateX(50%);
+  color: #ff9c8f;
+}

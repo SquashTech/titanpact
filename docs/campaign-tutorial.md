@@ -132,7 +132,8 @@ or pictured, nearest the glove. A line that repeats the screen is cut: the Rest'
 |---|---|---|
 | Items | the first item in the stash | four: Party, the ring, the item, Give |
 | Shop | the first Rank I clear | two, free: Quill stays behind, then a Palette's boost lasts worn or not (since 2026-12-23) |
-| Tree | Quill's gift is taken, and a party hero can afford a step toward a move it lacks | Essence, then free: the lowest such step, its Buy |
+| Tree | Quill's gift is taken, and a party hero can afford a step toward a move it lacks | Essence, then held: the hero's third move, its Learn (2026-12-23, per user direction). A hero already at the fork gets the Fork line instead, free |
+| Fork | Tree is taught and that hero stands at the fork, neither road begun | Free: the first step of a road, with the line that each road ends in a new form |
 | ~~Palettes~~ | folded into the Shop's, 2026-12-23 | |
 | Four moves (*waits*) | a hero knows a fifth move | two, free: a carried move, then the one that replaces it |
 

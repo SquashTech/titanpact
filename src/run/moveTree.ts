@@ -116,7 +116,7 @@ function splitByFit(ids: readonly string[], hero: HeroDefinition, forms: readonl
 }
 
 /**
- * The row a hero walks when none is authored: what it starts knowing as the trunk, moves outside both forms'
+ * The row a hero walks when none is authored: what its trunk holds, moves outside both forms'
  * elements as spurs (two at most), every other Early and Mid split between the roads by which form suits it, the
  * Mid that suits both forms most evenly as the meeting, the Late moves split the same way into the crown.
  */
@@ -168,12 +168,12 @@ export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], form
         nodes.push({ id: sphereNodeId(moveId), kind: 'sphere', stat: stats[i % stats.length], tier: tierOf(moveId), price: onRoad.get(sphereNodeId(moveId)) ?? SPHERE_PRICE[tierOf(moveId)], zone, parents });
         parents = [sphereNodeId(moveId)];
       }
-      nodes.push({ id, kind: 'move', moveId, tier: tierOf(moveId), price: onRoad.get(id) ?? MOVE_PRICE[tierOf(moveId)], signature: moveId === hero.signatureMoveId, zone, parents });
+      nodes.push({ id, kind: 'move', moveId, tier: tierOf(moveId), price: onRoad.get(id) ?? (zone === 'trunk' ? MOVE_PRICE.early : MOVE_PRICE[tierOf(moveId)]), signature: moveId === hero.signatureMoveId, zone, parents });
       parents = [id];
     });
     return [...parents];
   };
-  // Known from the start, so no gems to buy under it: the first choice is the fork.
+  // No gems on the way: the first buy is a move, and the second is the fork.
   const trunkEnd = chain(row.trunk, 'trunk', ['root'], null);
   const formEnds = ([0, 1] as const).map((i) => {
     const end = chain(row.roads[i], i === 0 ? 'road0' : 'road1', trunkEnd, roadStats(forms[i], best));
@@ -228,7 +228,7 @@ export function firstSteps(tree: MoveTree, count: number): { moveIds: string[]; 
   const [a, b] = tree.roads.map((road) => road.slice(0, -1));
   const roads = Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter((id) => id !== undefined);
   const walked = roads.slice(0, Math.max(0, count - trunk.length));
-  return { moveIds: [...trunk, ...walked], sphereIds: walked.map(sphereNodeId) };
+  return { moveIds: [...trunk.slice(0, count), ...walked], sphereIds: walked.map(sphereNodeId) };
 }
 
 /** Moves and spheres left on a road before its form opens. */

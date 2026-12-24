@@ -151,7 +151,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
           const on = lit(n);
           const next = !on && open(n);
           const price = n.price;
-          const cls = `cmp-tree-move${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.signature ? ' is-signature' : ''}${n.zone === 'spur' ? ' is-spur' : ''}${n.id === landed ? ' is-landed' : ''}`;
+          const cls = `cmp-tree-move${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.zone === 'trunk' ? ' is-trunk' : ''}${n.signature ? ' is-signature' : ''}${n.zone === 'spur' ? ' is-spur' : ''}${n.id === landed ? ' is-landed' : ''}`;
           return (
             <Spot key={n.id} at={p} className={cls} style={{ '--move-el': getTypeColor(def.type) } as CSSProperties} label={def.name} labelClass={n.signature ? 'is-signature' : ''} onTap={() => onTap({ kind: 'move', moveId: n.moveId })}>
               <span className="cmp-tree-move-disc">

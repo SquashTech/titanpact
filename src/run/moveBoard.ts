@@ -64,14 +64,21 @@ export function poolMovesKnown(entry: RosterEntry, pool: readonly BoardMove[] = 
   return pool.filter((m) => known.has(m.moveId)).length;
 }
 
-/** Moves every hero starts with: the trunk of its tree. */
-const STARTING_MOVES = 3;
+/** Moves up a tree's trunk, before the fork. */
+const TRUNK_MOVES = 3;
+/** How many of them a hero starts with: the last is every tree's first buy. */
+const STARTING_MOVES = 2;
 
-/** The pool moves a hero knows at the starting level. */
-export function startingMoves(heroId: string): string[] {
+/** The moves up a hero's trunk, from the bottom. */
+function trunkMoves(heroId: string): string[] {
   const hero = rosterHeroes[heroId];
   const known = [...new Set([...hero.moveIds, ...movesOnJoining(learnsetFor(hero, campaignProgression, allMoves), boardFor(heroId), STARTING_LEVEL)])];
-  return known.slice(0, Math.max(STARTING_MOVES, hero.moveIds.length));
+  return known.slice(0, Math.max(TRUNK_MOVES, hero.moveIds.length));
+}
+
+/** The moves a hero knows at the starting level. */
+export function startingMoves(heroId: string): string[] {
+  return trunkMoves(heroId).slice(0, STARTING_MOVES);
 }
 
 const treeCache = new Map<string, MoveTree>();
@@ -82,8 +89,8 @@ export function treeFor(heroId: string): MoveTree {
     const hero = rosterHeroes[heroId];
     const pool = boardFor(heroId);
     const heroForms = forms[heroId] ?? [];
-    const start = startingMoves(heroId);
-    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves, start), start);
+    const trunk = trunkMoves(heroId);
+    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves, trunk), startingMoves(heroId));
     treeCache.set(heroId, tree);
   }
   return tree;
@@ -205,7 +212,7 @@ export function movesOnJoining(learnset: readonly LearnsetEntry[], pool: readonl
 /** A hero joining the camp: as many moves as its level had reached, laid from the bottom of its tree so nothing it knows sits past a step it lacks. */
 export function settleOnTree(entry: RosterEntry): RosterEntry {
   const reached = levelOf(entry) <= STARTING_LEVEL ? 0 : knownMoveIds(entry).length;
-  const steps = firstSteps(treeFor(entry.heroId), reached);
+  const steps = firstSteps(treeFor(entry.heroId), levelOf(entry) <= STARTING_LEVEL ? STARTING_MOVES : Math.max(TRUNK_MOVES, reached));
   return learnMoves({ ...entry, unlockedMoveIds: [], spareMoveIds: [], treeSpheres: steps.sphereIds }, steps.moveIds);
 }
 

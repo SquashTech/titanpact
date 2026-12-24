@@ -11,7 +11,7 @@ import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import { swapMove, type CampaignState } from '../../run/campaign';
 import { MOVE_CAP } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
-import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceTypeOf, knownMoveIds, movePrice, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
+import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceTypeOf, knownMoveIds, movePrice, nodePrice, sphereRefusal, treeFor, type BoardMove, type BuyRefusal } from '../../run/moveBoard';
 import { SPHERE_POINTS } from '../../run/moveTree';
 import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { closeOnTap, TapToClose } from './TapToClose';
@@ -19,8 +19,9 @@ import { canEvolve } from '../../run/campaignForms';
 import { innatePassiveOf, masteredInnateOf } from '../../run/innate';
 import type { PassiveDefinition } from '../../engine/content';
 import { PassiveText } from '../shared/PassiveText';
-import { burst, squashPunch } from '../shared/juice';
+import { burst, flyHome, pointIn, squashPunch } from '../shared/juice';
 import { MoveTree, type TreeTap } from './MoveTree';
+import { EssenceJar } from './EssenceJar';
 import { playSfx } from '../../audio/sfx';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { MoveKindGlyph, StatGlyph } from '../shared/statIcons';
@@ -65,8 +66,10 @@ export function EssenceTab({ state, focus, onChange }: { state: CampaignState; f
   const order = rosterOrder(state);
   const [picked, setPicked] = useState(() => (order.find((e) => e.rosterId === focus) ?? order.find((e) => canClimb(state, e)) ?? order.find((e) => canBuyAny(state, e)) ?? order[0]).rosterId);
   const [drawer, setDrawer] = useState(false);
+  const [cost, setCost] = useState<number | null>(null);
   const entry = state.roster.find((e) => e.rosterId === picked) ?? order[0];
 
+  const type = essenceTypeOf(rosterHeroes[entry.heroId]);
   const pick = (rosterId: string) => {
     if (rosterId !== picked) playSfx('card.flip');
     setPicked(rosterId);
@@ -75,19 +78,22 @@ export function EssenceTab({ state, focus, onChange }: { state: CampaignState; f
 
   return (
     <div className="cmp-board-page" aria-label="Essence">
-      <MoveBoard key={entry.rosterId} state={state} entry={entry} onChange={onChange} />
+      <MoveBoard key={entry.rosterId} state={state} entry={entry} onChange={onChange} onWeigh={setCost} />
       <div className={`cmp-board-dock${drawer ? ' is-open' : ''}`}>
         <button className="cmp-board-handle" aria-label={drawer ? 'Close the search' : 'Search your heroes'} onClick={() => setDrawer(!drawer)}>
           {drawer ? '▼' : '▲'}
         </button>
         {drawer && <RosterDrawer state={state} picked={entry.rosterId} onPick={pick} />}
-        <div className="cmp-board-strip">
-          {order.map((e, i) => (
-            <span key={e.rosterId} className="cmp-board-strip-slot">
-              {i === state.party.length && i > 0 && <span className="cmp-board-strip-gap" aria-hidden="true" />}
-              <RosterFace state={state} entry={e} on={e.rosterId === entry.rosterId} onPick={pick} />
-            </span>
-          ))}
+        <div className="cmp-board-shelf">
+          <div className="cmp-board-strip">
+            {order.map((e, i) => (
+              <span key={e.rosterId} className="cmp-board-strip-slot">
+                {i === state.party.length && i > 0 && <span className="cmp-board-strip-gap" aria-hidden="true" />}
+                <RosterFace state={state} entry={e} on={e.rosterId === entry.rosterId} onPick={pick} />
+              </span>
+            ))}
+          </div>
+          <EssenceJar key={type} type={type} held={state.essence[type] ?? 0} cost={cost} />
         </div>
       </div>
     </div>
@@ -157,7 +163,10 @@ function RosterDrawer({ state, picked, onPick }: { state: CampaignState; picked:
   );
 }
 
-function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void }) {
+/** Drops drawn from the jar into a node. */
+const POUR_DROPS = 6;
+
+function MoveBoard({ state, entry, onChange, onWeigh }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void; onWeigh: (cost: number | null) => void }) {
   const hero = rosterHeroes[entry.heroId];
   const type = essenceTypeOf(hero);
   const pool = boardFor(entry.heroId);
@@ -178,6 +187,14 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
   const moveOf = (moveId: string): BoardMove => pool.find((b) => b.moveId === moveId) ?? { moveId, tier: 'early', signature: false };
 
   useEffect(() => setSwapping(null), [entry.rosterId]);
+
+  // What the open card would cost, while it is for sale.
+  const forSale = (why: BuyRefusal | null, price: number) => (why === null || why === 'short' ? price : null);
+  const weighing = detail ? forSale(buyRefusal(state, entry, detail.moveId), movePrice(entry.heroId, detail.moveId)) : sphere ? forSale(sphereRefusal(state, entry, sphere), nodePrice(entry.heroId, sphere)) : null;
+  useEffect(() => {
+    onWeigh(weighing);
+    return () => onWeigh(null);
+  }, [weighing, onWeigh]);
 
   // The node just bought: punched and burst once the tree has drawn it lit.
   useEffect(() => {
@@ -233,7 +250,15 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
 
   const landOn = (nodeId: string) => {
     setLanded(null);
-    requestAnimationFrame(() => setLanded(nodeId));
+    const root = page.current?.parentElement;
+    const jar = root?.querySelector('.cmp-jar');
+    const node = root?.querySelector(`[data-node="${nodeId}"] > :first-child`);
+    const src = essenceIcon(type);
+    if (!root || !jar || !node || !src) return void requestAnimationFrame(() => setLanded(nodeId));
+    const from = pointIn(jar, root);
+    const to = pointIn(node, root);
+    const flights = Array.from({ length: POUR_DROPS }, (_, i) => new Promise<void>((done) => setTimeout(() => void flyHome(root, src, from, to, 22).then(done), i * 45)));
+    void flights[0].then(() => setLanded(nodeId));
   };
   // A buy that finished the tree or a road: the summit or the form's offer, after the node has landed.
   const afterBuy = (next: CampaignState) => {
@@ -280,7 +305,7 @@ function MoveBoard({ state, entry, onChange }: { state: CampaignState; entry: Ro
 
   return (
     <div className="cmp-board is-tree" ref={page} style={{ '--board-el': getTypeColor(type) } as CSSProperties}>
-      <TreeHeader state={state} entry={entry} />
+      <TreeHeader entry={entry} />
       <section className={`cmp-board-tier is-kit cmp-tree-kit${spare.length > 0 ? ' has-spare' : ''}${using ? ' is-choosing' : ''}${swapping ? ' is-swapping' : ''}`}>
         <div className="cmp-board-moves">
           {Array.from({ length: MOVE_CAP }, (_, i) => {
@@ -413,20 +438,15 @@ function SphereCard({ state, entry, sphereId, onBuy, onClose }: { state: Campaig
   );
 }
 
-/** The hero on its element, its essence to spend. */
-function TreeHeader({ state, entry }: { state: CampaignState; entry: RosterEntry }) {
+/** The hero on its element. */
+function TreeHeader({ entry }: { entry: RosterEntry }) {
   const hero = rosterHeroes[entry.heroId];
-  const type = essenceTypeOf(hero);
   return (
     <div className="cmp-tree-head">
       <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-tree-head-hero" />
       <span className="cmp-board-stage-id cmp-tree-head-id">
         <span className="cmp-board-name">{hero.name}</span>
         <span className="cmp-board-level">Lv {levelOf(entry)}</span>
-      </span>
-      <span className="cmp-board-bank" aria-label={`${state.essence[type] ?? 0} ${type} essence`}>
-        <img src={essenceIcon(type)} alt="" draggable={false} />
-        {state.essence[type] ?? 0}
       </span>
     </div>
   );

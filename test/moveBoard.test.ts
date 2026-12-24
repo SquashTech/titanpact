@@ -45,6 +45,12 @@ function withFire(fire: number): CampaignState {
   return { ...createCampaign(content, 'cinderKnight', 0), essence: { Fire: fire } };
 }
 
+/** The same hero with its third move bought, standing at the fork. */
+function atFork(fire: number): CampaignState {
+  const rich = withFire(1000);
+  return { ...climb(rich, rich.roster[0].rosterId, (n) => n.zone === 'trunk'), essence: { Fire: fire } };
+}
+
 test('move board: every pool is evened to the board, the kit and the signature on it, nothing twice', () => {
   const max = BOARD_SLOTS.early + BOARD_SLOTS.mid + BOARD_SLOTS.late;
   for (const hero of Object.values(heroes)) {
@@ -58,7 +64,7 @@ test('move board: every pool is evened to the board, the kit and the signature o
 });
 
 test('move board: a move is bought once in the hero\'s own element, kept, and another element never pays', () => {
-  const fresh = withFire(1000);
+  const fresh = atFork(1000);
   const id = fresh.roster[0].rosterId;
   const firstGem = treeFor('cinderKnight').nodes.find((n) => sphereRefusal(fresh, fresh.roster[0], n.id) === null)!;
   const state = { ...buySphere(fresh, id, firstGem.id), essence: { Fire: 1000 } };
@@ -106,7 +112,7 @@ test('move tree: every road of every hero costs the same from its starting kit, 
 });
 
 test('move tree: a move opens once the one below it is known, the meeting waits on a form, the whole tree masters the innate', () => {
-  let state = withFire(100000);
+  let state = atFork(100000);
   const id = state.roster[0].rosterId;
   const tree = treeFor('cinderKnight');
   const [road0, road1] = tree.roads;
@@ -142,10 +148,10 @@ test('move tree: a move opens once the one below it is known, the meeting waits 
 });
 
 test('move board: a hero can climb only when its essence buys a step toward something unlearned', () => {
-  const poor = withFire(4);
+  const poor = atFork(4);
   assert.ok(!canClimb(poor, poor.roster[0]));
-  const rich = withFire(1000);
-  const able = withFire(Math.min(...treeFor('cinderKnight').nodes.flatMap((n) => (n.kind === 'sphere' && sphereRefusal(rich, rich.roster[0], n.id) === null ? [n.price] : []))));
+  const rich = atFork(1000);
+  const able = atFork(Math.min(...treeFor('cinderKnight').nodes.flatMap((n) => (n.kind === 'sphere' && sphereRefusal(rich, rich.roster[0], n.id) === null ? [n.price] : []))));
   assert.ok(canClimb(able, able.roster[0]));
   const spent = { ...able, roster: able.roster.map((e) => ({ ...e, spareMoveIds: treeFor(e.heroId).moveIds.filter((m) => !e.unlockedMoveIds.includes(m)) })) };
   assert.ok(!canClimb(spent, spent.roster[0]), 'gems below moves already known lead nowhere');
@@ -163,21 +169,27 @@ test('move board: a level teaches nothing; a hero joining arrives with the pool 
   assert.deepStrictEqual(new Set(knownMoveIds(joined)), new Set(reached));
 });
 
-test('move tree: a hero starts at the fork with one step open on each road, and joins at any level with nothing known past a step it lacks', () => {
+test('move tree: a hero starts on two moves with only its third to buy, that buy opens one step on each road, and it joins at any level with nothing known past a step it lacks', () => {
   const rich = Object.fromEntries(TYPES.map((t) => [t, 100000]));
   const openNow = (state: CampaignState, entry: CampaignState['roster'][number]) =>
     treeFor(entry.heroId).nodes.filter((n) => (n.kind === 'move' ? buyRefusal(state, entry, n.moveId) === null : n.kind === 'sphere' && sphereRefusal(state, entry, n.id) === null));
   for (const heroId of Object.keys(forms)) {
     const tree = treeFor(heroId);
     const trunk = tree.nodes.flatMap((n) => (n.kind === 'move' && n.zone === 'trunk' ? [n.moveId] : []));
-    assert.deepStrictEqual([...trunk].sort(), [...startingMoves(heroId)].sort(), `${heroId} starts knowing its trunk`);
+    assert.strictEqual(trunk.length, 3, heroId);
+    assert.deepStrictEqual(startingMoves(heroId), trunk.slice(0, 2), `${heroId} starts up its trunk`);
     for (const level of [STARTING_LEVEL, 12, 30, 60]) {
       const base = createCampaign(content, heroId === 'valor' ? 'rime' : 'valor', 1);
-      const state = { ...joinHero(base, { ...content, heroes: rosterHeroes }, heroId, level, 3), essence: rich };
-      const entry = state.roster.find((e) => e.heroId === heroId)!;
+      let state: CampaignState = { ...joinHero(base, { ...content, heroes: rosterHeroes }, heroId, level, 3), essence: rich };
+      let entry = state.roster.find((e) => e.heroId === heroId)!;
+      if (level === STARTING_LEVEL) {
+        assert.strictEqual(knownMoveIds(entry).length, 2, heroId);
+        assert.deepStrictEqual(openNow(state, entry).map((n) => n.id), [`m:${trunk[2]}`], `${heroId} opens on its third move alone`);
+        state = buyMove(state, entry.rosterId, trunk[2]);
+        entry = state.roster.find((e) => e.heroId === heroId)!;
+      }
       const open = openNow(state, entry);
       assert.deepStrictEqual(open.map((n) => 'zone' in n && n.zone).sort(), ['road0', 'road1'], `${heroId} at ${level}`);
-      if (level === STARTING_LEVEL) assert.strictEqual(knownMoveIds(entry).length, trunk.length, heroId);
       for (const n of tree.nodes) if (n.kind === 'move' && n.zone !== 'trunk' && knownMoveIds(entry).includes(n.moveId)) assert.ok(entry.treeSpheres!.includes(n.parents[0]), `${heroId} at ${level}: ${n.moveId} has its step below`);
     }
   }
@@ -232,7 +244,7 @@ test("move tree: a form that adds an element finds two of that element's moves o
     const side = (i: 0 | 1) => tree.nodes.flatMap((n) => (n.kind === 'move' && (n.zone === `road${i}` || n.zone === `crown${i}`) ? [moves[n.moveId]] : []));
     forms[heroId].forEach((form, i) => {
       for (const type of form.types.filter((t) => !hero.types.includes(t))) {
-        const known = startingMoves(heroId).filter((id) => moves[id].type === type).length;
+        const known = tree.nodes.filter((n) => n.kind === 'move' && n.zone === 'trunk' && moves[n.moveId].type === type).length;
         assert.ok(known + side(i as 0 | 1).filter((m) => m.type === type).length >= 2, `${heroId}'s ${form.name} has two ${type} moves on its side`);
       }
     });

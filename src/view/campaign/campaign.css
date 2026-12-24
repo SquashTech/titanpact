@@ -2937,6 +2937,7 @@
 
 /* The Essence tab buys moves (2026-12-21, per user direction): the picked hero's board above, every hero held along the foot. */
 .cmp-board-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -2984,25 +2985,6 @@
   background: #fffdf6;
   font-size: 12px;
   font-weight: 900;
-}
-.cmp-board-bank {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 9px 2px 3px;
-  border: 2.5px solid #233041;
-  border-radius: 13px;
-  background: #fffdf6;
-  font-size: 15px;
-  font-weight: 900;
-}
-.cmp-board-bank img {
-  width: 24px;
-  height: 24px;
-  image-rendering: pixelated;
 }
 .cmp-board-moves {
   display: grid;

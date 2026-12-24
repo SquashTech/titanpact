@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import type { RosterEntry } from '../../run/state';
 import { rosterHeroes } from '../../data/content';
 import { isGuided, partyEntries, type CampaignState } from '../../run/campaign';
-import { canClimb, essenceTypeOf } from '../../run/moveBoard';
+import { canClimb, essenceTypeOf, knownMoveIds, treeFor } from '../../run/moveBoard';
 import { ESSENCE_GIFT_LESSON } from '../../run/campaignCamp';
 import { rosterOrder } from './EssenceTab';
 import { equipment } from '../../data/equipment';
@@ -32,6 +33,14 @@ const nameOf = (rosterId: string | undefined, state: CampaignState) => {
   return entry ? rosterHeroes[entry.heroId].name : 'this hero';
 };
 
+/** The trunk's last move is still to buy: the one step its tree has open. */
+const onTrunk = (entry: RosterEntry | undefined) => !!entry && treeFor(entry.heroId).nodes.some((n) => n.kind === 'move' && n.zone === 'trunk' && !knownMoveIds(entry).includes(n.moveId));
+
+/** Its trunk climbed and neither road begun. */
+const atFork = (entry: RosterEntry | undefined) => !!entry && !onTrunk(entry) && (entry.treeSpheres ?? []).length === 0 && knownMoveIds(entry).length <= 3;
+
+const FORK_LINE = 'Two roads, and each ends in a new form! Pick one and start climbing.';
+
 const LESSONS: readonly Lesson[] = [
   {
     id: 'tree',
@@ -42,10 +51,12 @@ const LESSONS: readonly Lesson[] = [
       const entry = climber(state);
       const name = nameOf(entry?.rosterId, state);
       const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
-      const line = `Two roads, and each ends in a new form for ${name}. Pick a road and buy its first step.`;
+      // One step open: the glove holds the player to it. A hero past it is at the fork, and the pick is theirs.
+      const first = onTrunk(entry);
+      const line = first ? `This is the first move ${name} can learn. Tap it!` : FORK_LINE;
       return [
-        { point: '.cmp-board-buy .plate-cta:not(:disabled)', free: true },
-        { point: '.cmp-tree-spot.is-way-up', free: true, line },
+        { point: '.cmp-board-buy .plate-cta:not(:disabled)', free: !first },
+        { point: '.cmp-tree-spot.is-way-up', free: !first, line },
         { point: tab('essence'), line: `You have ${type} essence to spend! It teaches ${name} new moves.` },
       ];
     },
@@ -72,6 +83,11 @@ const LESSONS: readonly Lesson[] = [
       { point: '.cmp-palette', free: true, line: 'Colour makes a hero stronger. Own a Palette and the boost is theirs for good, even if they never wear it!' },
       { point: tab('shop'), free: true, line: 'I stay by the fire from here. The Shop is open now, so bring your Paint and take a look.' },
     ],
+  },
+  {
+    id: 'fork',
+    ready: (state) => state.lessons.includes('tree') && atFork(climber(state)),
+    steps: () => [{ point: '.cmp-tree-spot.is-way-up:not(.is-trunk)', free: true, line: FORK_LINE }],
   },
   {
     id: 'kit',
