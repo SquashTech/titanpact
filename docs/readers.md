@@ -93,13 +93,15 @@ Proposed, except where §3a and §3b say otherwise.
 
 | Gym | 1 | 2 | 3 | 4 | 5 | 6 | 7 (Edith) | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Level | 8 | 12 | 15 | 19 | 23 | 29 | 38 | 46 |
-| Heroes | 2 | 3 | 3 | 4 | 4 | 5 | 5 | 6 |
+| Level | 10 | 12 | 15 | 19 | 23 | 29 | 38 | 46 |
+| Heroes | 3 | 3 | 3 | 4 | 4 | 5 | 5 | 6 |
 | Extras | none | none | none | none | an item | an item | two items | three items, the ace in a form |
 | Rematch | 68 | 72 | 76 | 80 | 84 | 88 | 92 | 96 |
 
   Quill's own fights sit at 14, 30 and 60, the last with six in forms, all armed. **The first three gyms can each stand at
-  place 1, 2 or 3**, so their teams grow: `GymHero.fromPlace` holds a hero back until that place, two heroes at place 1 and three after.
+  place 1, 2 or 3**, with the same three
+  heroes wherever they stand. They fielded two at place 1 until Wild's Edge went in front of them (2026-12-23, `docs/campaign.md` §17), which brings
+  the player there with about four.
 - **Decided (2026-12-23, per user direction): the rematches are optional.** They never gate the True Ending.
 - **It pays** Paint and a Sketchbook note; the rematch pays the Reader's own hero (§3a).
 - **Copies are allowed.** A gym may field a hero the player owns, in the gym's own Palette.
@@ -148,12 +150,12 @@ Every number here is a first pass. Each can be the first gym a player meets, so 
 | | Dawn, Light | Greta, Steel | Fitz, Arcane |
 |---|---|---|---|
 | Chapter and field | Forbidden Forest, Sanctuary | Molten Foundry, no field | Storm Coast, Magical Surge |
-| First fight | Empyrean, Sunup; Aegis from place 2 | Iron Warden, Dozer; Valor from place 2 | Zenith, Potluck; Pixie from place 2 |
+| First fight | Empyrean, Sunup, Aegis | Iron Warden, Dozer, Valor | Zenith, Potluck, Pixie |
 | Rematch | Carillon, Hart, Empyrean, Aegis, Aurum, Sunup | Valor, Sentinel, Iron Warden, Gallant, Ferra, Dozer | Zenith, Pixie, Tempest, Runescribe, Folio, Potluck |
 | What it asks | hit one hero until it falls | raise your stats before she sets the field | spend while the Mana is there |
 
 **Their signature heroes** each hit and set their Reader's field with a signature learned at level 7, so it shows even
-at the level 8 gym:
+at the first gym:
 
 - **Sunup**, the rooster. **Rise and Shine**: whoever it heals gains Ambush 20 (40 mastered), and Sanctuary sends heals
   first, so the healed hero swings with it the same round. Signature **Cockcrow** goes at +1 priority. Forms: High Noon
@@ -239,6 +241,9 @@ and then this one, nothing stuck:
 | Corvin | 94 → 87% | 51 → 21% |
 | Edith | 91 → 73% | 63 → 29% |
 | Fern | 78 → 53% | 62 → 34% |
+
+**After Wild's Edge** (same day, 80 fights a line, parties of 4 / 5 / 6 at the bout's level, first fight, place 1 / 2 / 3): Dawn 90 / 93 / 100%,
+Greta 78 / 91 / 98%, Fitz 83 / 95 / 99%. Two levels under, Greta at place 1 is 55%. She runs 12 rounds there.
 
 The figures in §3b to §3d were read against the old AI. **Eased:** Greta's first fight fell to 37% at the first place, so
 Dozer holds Iron Skin there instead of Cold Press; the 57 / 73 / 86 is after that. **Watch:** Greta at the first place and

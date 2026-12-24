@@ -110,7 +110,7 @@ export interface CampaignState {
   roster: RosterEntry[];
   /** Roster ids, leads first: who goes on the next expedition. */
   party: string[];
-  /** Dungeon ids in campaign order: the one the starter beats first (docs/campaign.md §16). */
+  /** Dungeon ids in campaign order: the opening, then the one the starter beats (docs/campaign.md §16). */
   order: string[];
   /** Highest rank cleared, per dungeon. */
   cleared: Record<string, number>;
@@ -231,11 +231,11 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, rescues: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
 }
 
-/** The dungeon whose element the starter beats goes first, then the one that pays its own; the rest keep their order. */
+/** The opening, then the dungeon whose element the starter beats, then the one that pays its own; the rest keep their order. */
 export function dungeonOrderFor(starterType: TypeId): string[] {
   const first = DUNGEON_ORDER.find((id) => dungeons[id].drops.length > 0 && resolveTypeMult(typeChart, starterType, [dungeons[id].drops[0]]) >= 2);
   const own = DUNGEON_ORDER.find((id) => id !== first && dungeons[id].drops.includes(starterType));
-  const lead = [first, own].filter((id): id is string => !!id);
+  const lead = [OPENING_DUNGEON_ID, first, own].filter((id): id is string => !!id);
   return finaleLast([...lead, ...DUNGEON_ORDER.filter((id) => !lead.includes(id))]);
 }
 
@@ -244,10 +244,15 @@ export function finaleLast(order: readonly string[]): string[] {
   return [...order.filter((id) => !dungeons[id]?.finale), ...order.filter((id) => dungeons[id]?.finale)];
 }
 
-/** The Guardians the Library re-inks: every other chapter's, in the order they were met. */
+/** The chapters the Inkmaster writes back at the end: all between the opening and the Library, in the order they were met. */
+function bookChapters(state: CampaignState): string[] {
+  return state.order.filter((id) => dungeons[id] && !dungeons[id].finale && !dungeons[id].opening);
+}
+
+/** The Guardians the Library re-inks. */
 export function gauntletPool(state: CampaignState): string[] {
-  return state.order.flatMap((id) => {
-    const guardian = dungeons[id]?.finale ? undefined : locations[dungeons[id]?.locationId]?.guardianFinalEnemyId;
+  return bookChapters(state).flatMap((id) => {
+    const guardian = locations[dungeons[id].locationId]?.guardianFinalEnemyId;
     return guardian ? [guardian] : [];
   });
 }
@@ -281,10 +286,17 @@ function stockGauntlet(state: CampaignState, expedition: Expedition): Expedition
   return { ...expedition, stops };
 }
 
-/** A dungeon at its place in this campaign, with that place's ranks. */
+/** The dungeon the starter's road leads to past the opening, whose element it beats. */
+function preyDungeon(state: CampaignState): DungeonDefinition {
+  return dungeons[state.order[1]];
+}
+
+/** A dungeon at its place in this campaign, with that place's ranks; the opening borrows the tutorial's Doodles from the starter's next. */
 export function campaignDungeon(state: CampaignState, dungeonId: string): Dungeon {
   const slot = Math.max(0, state.order.indexOf(dungeonId));
-  return { ...dungeons[dungeonId], ranks: DUNGEON_SLOTS[Math.min(slot, DUNGEON_SLOTS.length - 1)] };
+  const definition = dungeons[dungeonId];
+  const { tutorialDoodles, tutorialArrival } = definition.opening ? preyDungeon(state) : definition;
+  return { ...definition, tutorialDoodles, tutorialArrival, ranks: DUNGEON_SLOTS[Math.min(slot, DUNGEON_SLOTS.length - 1)] };
 }
 
 /** The Rival walks beside the player until the first dungeon's Rank I falls (docs/campaign.md §16). */
@@ -292,11 +304,11 @@ export function isGuided(state: CampaignState): boolean {
   return (state.cleared[state.order[0]] ?? 0) === 0;
 }
 
-/** The opening fight: the starter and the guide against two weak Doodles of the first dungeon's element. */
+/** The opening fight: the starter and the guide against two weak Doodles of the element the starter beats. */
 export function tutorialEncounter(state: CampaignState, content: CampaignContent): FloorEncounter {
   const party = [...partyEntries(state), guideEntry(state, content, state.seed + 3)];
   const player: Encounter = { run: { ...createRunState(), roster: party }, squad: openingSquad(party) };
-  const ids = dungeons[state.order[0]].tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(1)));
+  const ids = campaignDungeon(state, state.order[0]).tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(1)));
   const ai = withSpawnBodies(generateFixedEncounter(state.seed + 7, ids, { ...titanspawn, ...doodles }, { level: TUTORIAL_LEVEL, mastery: 0 }), 1);
   return { player, ai, boss: false };
 }
@@ -332,7 +344,7 @@ export function practiceEncounter(state: CampaignState, content: CampaignContent
   const guide = guideEntry(state, content, state.seed + 23);
   const roster = [recruit, guide, starter, ...rest];
   const player: Encounter = { run: { ...createRunState(), roster }, squad: { activeIds: [recruit.rosterId, guide.rosterId], benchIds: [starter.rosterId, ...rest.map((e) => e.rosterId)] } };
-  const ids = dungeons[state.order[0]].tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(1)));
+  const ids = campaignDungeon(state, state.order[0]).tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(1)));
   const ai = withSpawnBodies(generateFixedEncounter(state.seed + 29, ids, { ...titanspawn, ...doodles }, { level: TUTORIAL_LEVEL, mastery: 0 }), 1);
   return { player, ai, boss: false };
 }
@@ -576,7 +588,8 @@ export function floorEncounter(
     return { player, ai: pairEncounter(pair, enemies, seed, floorLevel(dungeon, rank, expedition.floor)), boss: false, stopIndex };
   }
   const level = floorLevel(dungeon, rank, expedition.floor) + (stop.kind === 'elite' ? ELITE_LEVEL_BONUS : 0);
-  const ai = hallwayEncounter(location, rank.act, seed, 1, { level, mastery: 0 });
+  const ground = dungeon.opening ? { ...location, spawnTypes: [preyDungeon(state).drops[0]] } : location;
+  const ai = hallwayEncounter(ground, rank.act, seed, 1, { level, mastery: 0 });
   if (stop.kind === 'elite') return { player, ai: dressElite(ai, { affixIds: stop.affixId ? [stop.affixId] : [], fieldEffectId: '' }, enemies), boss: false, stopIndex };
   if (stop.kind !== 'rescue' || !stop.heroId) return { player, ai, boss: false, stopIndex };
   const taken = campaignHero(content, stop.heroId, RESCUE_ROSTER_ID, level + (guided ? 0 : RESCUE_LEVEL_BONUS), seeded(seed + 5));
@@ -600,9 +613,9 @@ function pairEncounter(guardianIds: readonly string[], enemies: HeroLookup, seed
  */
 function lastPageEncounter(state: CampaignState, content: CampaignContent, rank: DungeonRank, enemies: HeroLookup, seed: number): Encounter {
   const scaling = { level: rank.bossLevel, mastery: 0 };
-  const lines = state.order.flatMap((id) => {
-    const location = locations[dungeons[id]?.locationId];
-    const type = location?.guardianFinalEnemyId && !dungeons[id].finale ? enemies[location.guardianFinalEnemyId]?.types[0] : undefined;
+  const lines = bookChapters(state).flatMap((id) => {
+    const location = locations[dungeons[id].locationId];
+    const type = location?.guardianFinalEnemyId ? enemies[location.guardianFinalEnemyId]?.types[0] : undefined;
     return type ? [lineOf(type, location.name)] : [];
   });
   let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
@@ -713,14 +726,14 @@ export interface FloorWon {
 
 /** Paint a boss pays on top the first time each rank falls: first-pass (docs/campaign.md §8d). */
 export const FIRST_CLEAR_PAINT = 75;
-/** Essence for a rank's first clear, in the element of a party hero the player picks. The book's very first pays none: Quill's gift stands for it. */
+/** Essence for a rank's first clear, in the element of a party hero the player picks. The book's very first pays it in its own element, with no pick. */
 export const FIRST_CLEAR_ESSENCE = 50;
 
-/** Each foe's own element, Ink paying nothing. */
-function foeEssence(fight: FloorEncounter, heroes: HeroLookup, perFoe: number): Record<string, number> {
+/** Each foe's own element, Ink paying nothing; in the opening, every foe the opening's. */
+export function foeEssence(dungeon: DungeonDefinition, foes: readonly string[], heroes: HeroLookup, perFoe: number): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const entry of fight.ai.run.roster) {
-    const type = heroes[entry.heroId]?.types[0];
+  for (const id of foes) {
+    const type = dungeon.opening ? dungeon.drops[0] : heroes[id]?.types[0];
     if (type && type !== 'Ink') out[type] = (out[type] ?? 0) + perFoe;
   }
   return out;
@@ -748,16 +761,18 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const freed = stop?.kind === 'rescue' && stop.heroId && !fight.boss ? stop.heroId : null;
   const pair = stop?.kind === 'pair';
   const reward = stop?.kind === 'elite' ? ELITE_REWARD : 1;
-  const essence = foeEssence(fight, heroes, fight.boss || pair ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
+  const firstEver = fight.boss && Object.keys(state.cleared).length === 0;
+  const left = foeEssence(dungeon, foeIds(fight), heroes, fight.boss || pair ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
+  const essence = firstEver && dungeon.opening ? addCounts(left, { [dungeon.drops[0]]: FIRST_CLEAR_ESSENCE }) : left;
   const { state: grown, report } = awardXp({ ...state, roster: wounded, essence: addCounts(state.essence, essence) }, content, levels, fight.boss || pair, expedition.seed + expedition.floor * 101);
   const pay = fight.boss ? rank.bossPaint : rank.paintPerFight * (pair ? PAIR_PAINT_REWARD : reward);
   if (fight.boss) {
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
     const key = rankKey(dungeon.id, rank.rank);
     const clearsBefore = grown.clears[key] ?? 0;
-    const item = Object.keys(grown.cleared).length === 0 ? FIRST_ITEM_ID : prizeFor(grown, dungeon, rank.rank);
+    const item = firstEver ? FIRST_ITEM_ID : prizeFor(grown, dungeon, rank.rank);
     const paint = pay + (clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0);
-    const bounty = clearsBefore === 0 && Object.keys(grown.cleared).length > 0 ? FIRST_CLEAR_ESSENCE : 0;
+    const bounty = clearsBefore === 0 && !firstEver ? FIRST_CLEAR_ESSENCE : 0;
     const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;
     const saved = expedition.freed;
     const kept = saved ? spendSpot(joinHero(written, content, saved.heroId, saved.level, expedition.seed + 41), content.heroes, dungeon.id, rank.rank, saved.heroId) : written;
@@ -787,6 +802,9 @@ export function takeBounty(state: CampaignState, type: string): CampaignState {
 
 /** The rank of the Library whose first clear is the true ending. */
 export const TRUE_ENDING_RANK = 3;
+
+/** The book's first map: every campaign's first place. */
+export const OPENING_DUNGEON_ID = DUNGEON_ORDER.find((id) => dungeons[id].opening)!;
 
 /** The book's own id: the chapter that is always last. */
 export const FINALE_DUNGEON_ID = DUNGEON_ORDER.find((id) => dungeons[id].finale)!;
@@ -915,9 +933,9 @@ export interface Interlude {
 }
 
 export const INTERLUDES: readonly Interlude[] = [
-  { id: 'quillsChallenge', place: 3, opensOnRank: 1, level: 14, act: 3, size: 2 },
-  { id: 'quillsRematch', place: 6, opensOnRank: 2, level: 30, act: 4, size: 5 },
-  { id: 'quillsLastChallenge', place: 8, opensOnRank: 2, level: 60, act: 5, size: 5, finest: true },
+  { id: 'quillsChallenge', place: 4, opensOnRank: 1, level: 14, act: 3, size: 2 },
+  { id: 'quillsRematch', place: 7, opensOnRank: 2, level: 30, act: 4, size: 5 },
+  { id: 'quillsLastChallenge', place: 9, opensOnRank: 2, level: 60, act: 5, size: 5, finest: true },
 ];
 
 export function interludeOpen(state: CampaignState, interlude: Interlude): boolean {

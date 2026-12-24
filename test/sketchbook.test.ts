@@ -26,14 +26,14 @@ test('sketchbook: a fight won sketches its foes by line, every tier on one sketc
   const won = winTutorial(state, content, fight).state;
   const lines = [...new Set(fight.ai.run.roster.map((e) => sketchId(e.heroId)))];
   assert.deepStrictEqual(won.sketched, lines);
-  assert.deepStrictEqual(dungeons[state.order[0]].tutorialDoodles.every((id) => won.sketched.includes(sketchId(id))), true);
+  assert.deepStrictEqual(campaignDungeon(state, state.order[0]).tutorialDoodles.every((id) => won.sketched.includes(sketchId(id))), true);
 });
 
 test('sketchbook: a boss clear sketches its Guardian', () => {
   const base = createCampaign(content, 'cinderKnight', 8);
   const withTwo = joinHero(base, content, 'dread', STARTING_LEVEL, 1);
   const forest = campaignDungeon(withTwo, 'forbiddenForest');
-  let state = startExpedition(withTwo, content, forest, 1);
+  let state = startExpedition({ ...withTwo, cleared: { wildsEdge: 1 } }, content, forest, 1);
   state = { ...state, expedition: { ...state.expedition!, floor: forest.floors.length - 1 } };
   const boss = floorEncounter(state, content, forest, locations.forbiddenForest, enemies);
   const won = winFloor(state, content, forest, boss, createCombatStateFromEncounters(boss, {}), allCombatants).state;
@@ -51,7 +51,7 @@ test('sketchbook: every page holds its own Doodles and Guardian, each sketch on 
     for (const id of page.sketches) assert.ok(id in allCombatants, `${id} is a combatant`);
   }
   assert.strictEqual(pages[0].dungeonId, state.order[0]);
-  assert.strictEqual(pages[0].chapter, 2, 'the camp is Chapter 1');
+  assert.strictEqual(pages[0].chapter, 1, "Wild's Edge is Chapter 1");
 });
 
 test('sketchbook: a full page and a met note pay once, from the Sketchbook', () => {

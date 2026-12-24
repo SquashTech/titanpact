@@ -11,7 +11,7 @@ import { currentStops, quillGone, STARTER_IDS, type CampaignState } from './camp
 /** Who can join after the opening fight: the player picks one, never of the starter's own element. */
 export const OPENING_HERO_IDS: readonly string[] = ['crimson', 'kappa', 'mordax'];
 
-/** The first dungeon's Rank I holds Fang until he is freed, beside its spots and spending none. */
+/** The opening holds Fang until he is freed: its one spot, for him alone. */
 export const FIRST_RESCUE_ID = 'packAlpha';
 
 /** A taken hero stands this many levels over the floor, with this many times its HP; the guided walk's is gentler. First-pass. */
@@ -33,8 +33,10 @@ export function lostHeroes(state: CampaignState, heroes: Heroes, type: TypeId): 
     .map((h) => h.id);
 }
 
-function firstRescueAt(state: CampaignState, dungeonId: string, rank: number): boolean {
-  return rank === 1 && dungeonId === state.order[0] && !state.roster.some((e) => e.heroId === FIRST_RESCUE_ID);
+const fangHeld = (state: CampaignState) => state.roster.some((e) => e.heroId === FIRST_RESCUE_ID);
+
+function firstRescueAt(state: CampaignState, dungeonId: string): boolean {
+  return !!dungeons[dungeonId].opening && !fangHeld(state);
 }
 
 /** The elements a rank can still give, an element with nobody left to free dropped. */
@@ -50,15 +52,16 @@ export function openSpots(state: CampaignState, heroes: Heroes, dungeonId: strin
 
 /** How many a rank has given and still holds. */
 export function rescueTally(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number): { freed: number; lost: number } {
+  if (dungeons[dungeonId].opening) return fangHeld(state) ? { freed: 1, lost: 0 } : { freed: 0, lost: 1 };
   return {
     freed: (state.rescues[rankKey(dungeonId, rank)] ?? []).length,
-    lost: openSpots(state, heroes, dungeonId, rank).length + (firstRescueAt(state, dungeonId, rank) ? 1 : 0),
+    lost: openSpots(state, heroes, dungeonId, rank).length,
   };
 }
 
 /** Who the ink holds on this walk, or null once the rank has given everyone it can. */
 export function drawRescue(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number, random: () => number): string | null {
-  if (firstRescueAt(state, dungeonId, rank)) return FIRST_RESCUE_ID;
+  if (firstRescueAt(state, dungeonId)) return FIRST_RESCUE_ID;
   const spots = openSpots(state, heroes, dungeonId, rank);
   if (spots.length === 0) return null;
   const pool = lostHeroes(state, heroes, spots[Math.floor(random() * spots.length)]);

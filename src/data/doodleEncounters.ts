@@ -22,6 +22,11 @@ export const doodleEncounters: Record<string, DoodleEncounterDefinition> = {
   // Every run meets Ink at once, beside a Doodle of the place.
   firstDraft:   { id: 'firstDraft',   name: 'First Draft',   locationId: null, acts: [1], opener: true, doodleIds: ['scribble'] },
 
+  // Wild's Edge: a Basic Doodle beside a bare one of whatever element the campaign asks for.
+  meadowGuard:  { id: 'meadowGuard',  name: 'Meadow Guard',  locationId: 'wildsEdge', acts: [1], doodleIds: ['gnubble'] },
+  shortHorns:   { id: 'shortHorns',   name: 'Short Horns',   locationId: 'wildsEdge', acts: [1], doodleIds: ['hornlet'] },
+  peckingOrder: { id: 'peckingOrder', name: 'Pecking Order', locationId: 'wildsEdge', acts: [1], doodleIds: ['pecklet'] },
+
   // The Molten Foundry (docs/doodles.md "The Molten Foundry slice").
   tinderPack:   { id: 'tinderPack',   name: 'Tinder Pack',   locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['kindler', 'emberling'] },
   rivetedLine:  { id: 'rivetedLine',  name: 'Riveted Line',  locationId: 'moltenFoundry', acts: ALL_ACTS, doodleIds: ['rivetWarden', 'boilerpop'] },

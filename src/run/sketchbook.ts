@@ -19,7 +19,7 @@ export interface SketchPage {
   id: string;
   dungeonId: string;
   locationId: string;
-  /** The chapter's number in the book: the camp is Chapter 1. */
+  /** The chapter's number in the book. */
   chapter: number;
   /** Its Doodles in order of meeting, the Guardian last. */
   sketches: readonly string[];
@@ -38,7 +38,7 @@ export function sketchPages(state: CampaignState): SketchPage[] {
       .filter((id) => !placed.has(id) && (placed.add(id), true));
     if (doodleIds.length === 0) return [];
     const guardianId = locations[locationId]?.guardianFinalEnemyId ?? null;
-    return [{ id: `page:${dungeonId}`, dungeonId, locationId, chapter: place + 2, sketches: guardianId ? [...doodleIds, guardianId] : doodleIds, guardianId }];
+    return [{ id: `page:${dungeonId}`, dungeonId, locationId, chapter: place + 1, sketches: guardianId ? [...doodleIds, guardianId] : doodleIds, guardianId }];
   });
 }
 

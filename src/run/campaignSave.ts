@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, GROWTH_RULE, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type PaletteOffer, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, GROWTH_RULE, OPENING_DUNGEON_ID, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type PaletteOffer, type ShopShelf, type Stop, type StopKind } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { CHAMPION_IDS } from '../data/enemies';
@@ -10,7 +10,7 @@ import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 import { campaignProgression, rosterHeroes } from '../data/content';
 import { moves } from '../data/moves';
-import { OPENING_HERO_IDS } from './campaignRescue';
+import { OPENING_HERO_IDS, rankKey } from './campaignRescue';
 import type { TypeId } from '../engine/content';
 import { learnMoves, legacyPourRefund, startingMoves, treeFor } from './moveBoard';
 import { SPHERE_PRICE } from './moveTree';
@@ -58,15 +58,19 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   }
   // Absent on a file written before the starter chose the first dungeon: the Forest first.
   const order = decodeOrder(value.order, dungeonIds);
+  // A file written before the opening map: a party past its first chapter has it behind them, one that isn't comes home to start there.
+  const beforeOpening = dungeonIds.has(OPENING_DUNGEON_ID) && !(isStringArray(value.order) && value.order.includes(OPENING_DUNGEON_ID));
+  const past = Object.keys(cleared).length > 0;
+  const skips = beforeOpening && past;
   const state: CampaignState = {
     version: 1,
     roster,
     party: value.party as string[],
     order,
-    cleared,
+    cleared: skips ? { [OPENING_DUNGEON_ID]: 1, ...cleared } : cleared,
     // Absent on a file written before the second dungeon: no clear counted.
-    clears: decodeCounts(value.clears, 'clears'),
-    expedition: decodeExpedition(value.expedition, dungeonIds, index),
+    clears: { ...(skips ? { [rankKey(OPENING_DUNGEON_ID, 1)]: 1 } : {}), ...decodeCounts(value.clears, 'clears') },
+    expedition: beforeOpening && !past ? null : decodeExpedition(value.expedition, dungeonIds, index),
     expeditions: value.expeditions as number,
     seed: isInt(value.seed, 0) ? (value.seed as number) : 0,
     tutorial: value.tutorial === true,
@@ -212,12 +216,13 @@ function decodeInterludes(value: unknown, order: readonly string[], cleared: Rec
   return [...(value as string[])];
 }
 
-/** Known dungeons in the saved order, any added since appended in the default order. */
+/** Known dungeons in the saved order, any added since appended in the default order, the opening always first. */
 function decodeOrder(value: unknown, dungeonIds: ReadonlySet<string>): string[] {
   if (value === undefined) return finaleLast(DUNGEON_ORDER.filter((id) => dungeonIds.has(id)));
   if (!isStringArray(value) || new Set(value).size !== value.length || value.some((id) => !dungeonIds.has(id))) reject('order is not a list of dungeons');
-  const order = value as string[];
-  return finaleLast([...order, ...DUNGEON_ORDER.filter((id) => dungeonIds.has(id) && !order.includes(id))]);
+  const known = value as string[];
+  const order = [...known, ...DUNGEON_ORDER.filter((id) => dungeonIds.has(id) && !known.includes(id))];
+  return finaleLast([...order.filter((id) => dungeons[id].opening), ...order.filter((id) => !dungeons[id].opening)]);
 }
 
 function decodeMet(value: unknown, index: SaveContentIndex): Record<string, number> {

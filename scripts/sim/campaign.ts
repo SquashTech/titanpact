@@ -1,5 +1,5 @@
 // The campaign's opening as a fault check (docs/element-verbs.md §7, phase 4): for every starter,
-// the tutorial fight, one more hero, then the first dungeon's Rank I walked until it falls. Both sides
+// the tutorial fight, one more hero, then Wild's Edge and the chapter after it, Rank I, each walked until it falls. Both sides
 // fly run/ai.ts, so a win rate here is directional only; what it looks for is a crash, a fight
 // that never ends, a NaN, and a mark or field that never shows up.
 //
@@ -51,11 +51,12 @@ interface Tally {
   nans: string[];
   tutorialTries: number[];
   tutorialFailed: number;
-  expeditions: number[];
-  neverCleared: number;
+  /** By place in the order. */
+  expeditions: number[][];
+  neverCleared: number[];
   floorFights: Record<string, { fought: number; won: number; rounds: number }>;
   stops: Record<string, number>;
-  levelAtClear: number[];
+  levelAtClear: number[][];
   marks: Record<string, number>;
   enemyMarks: Record<string, number>;
   detonations: Record<string, number>;
@@ -64,7 +65,7 @@ interface Tally {
 }
 
 function emptyTally(): Tally {
-  return { runs: 0, crashes: [], stalemates: [], nans: [], tutorialTries: [], tutorialFailed: 0, expeditions: [], neverCleared: 0, floorFights: {}, stops: {}, levelAtClear: [], marks: {}, enemyMarks: {}, detonations: {}, fields: {}, refusals: {} };
+  return { runs: 0, crashes: [], stalemates: [], nans: [], tutorialTries: [], tutorialFailed: 0, expeditions: [[], []], neverCleared: [0, 0], floorFights: {}, stops: {}, levelAtClear: [[], []], marks: {}, enemyMarks: {}, detonations: {}, fields: {}, refusals: {} };
 }
 
 const bump = (rec: Record<string, number>, key: string) => (rec[key] = (rec[key] ?? 0) + 1);
@@ -125,7 +126,13 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
   // The second hero cycles through every hero, so each element's mark and field meets a fight.
   const recruit = RECRUITS[seed % RECRUITS.length];
   state = joinHero(state, content, recruit, STARTING_LEVEL, seed);
-  const dungeon = campaignDungeon(state, state.order[0]);
+  for (const place of [0, 1]) state = walkUntilClear(state, starterId, seed, place, tally);
+}
+
+/** Rank I at one place in the order, walked until it falls or the tries run out. */
+function walkUntilClear(from: CampaignState, starterId: string, seed: number, place: number, tally: Tally): CampaignState {
+  let state = from;
+  const dungeon = campaignDungeon(state, state.order[place]);
   const location = locations[dungeon.locationId];
 
   let expeditions = 0;
@@ -155,9 +162,9 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
       let encounter = floorEncounter(state, content, dungeon, location, enemies, stopIndex);
       if (isGuided(state) && floor === 0 && !encounter.boss) encounter = guidedFirstFloor(state, dungeon, encounter);
       const outcome = fight(encounter, seed * 7919 + expeditions * 97 + floor);
-      const label = `${starterId}@${seed} exp${expeditions} floor${floor} ${kind}`;
+      const label = `${starterId}@${seed} ${dungeon.id} exp${expeditions} floor${floor} ${kind}`;
       audit(outcome, label, tally);
-      const key = `${floor} ${kind}`;
+      const key = `${dungeon.id} ${floor} ${kind}`;
       const f = (tally.floorFights[key] ??= { fought: 0, won: 0, rounds: 0 });
       f.fought += 1;
       f.rounds += outcome.rounds;
@@ -169,9 +176,10 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
       state = winFloor(state, content, dungeon, encounter, outcome.final, allCombatants).state;
     }
   }
-  tally.expeditions.push(expeditions);
-  if ((state.cleared[dungeon.id] ?? 0) < 1) tally.neverCleared += 1;
-  else tally.levelAtClear.push(levelOf(state.roster[0]));
+  tally.expeditions[place].push(expeditions);
+  if ((state.cleared[dungeon.id] ?? 0) < 1) tally.neverCleared[place] += 1;
+  else tally.levelAtClear[place].push(levelOf(state.roster[0]));
+  return state;
 }
 
 function mean(xs: readonly number[]): string {
@@ -179,14 +187,14 @@ function mean(xs: readonly number[]): string {
 }
 
 function report(starterId: string, tally: Tally): string {
-  const dungeon = campaignDungeon(createCampaign(content, starterId, 1), createCampaign(content, starterId, 1).order[0]);
-  const lines = [`== ${starterId} (first dungeon: ${dungeon.id}, ${tally.runs} runs)`];
+  const { order } = createCampaign(content, starterId, 1);
+  const lines = [`== ${starterId} (${tally.runs} runs)`];
   lines.push(`crashes ${tally.crashes.length}, stalemates ${tally.stalemates.length}, NaNs ${tally.nans.length}`);
   for (const c of tally.crashes.slice(0, 5)) lines.push(`  crash: ${c}`);
   for (const s of tally.stalemates.slice(0, 5)) lines.push(`  stalemate: ${s}`);
   for (const n of tally.nans.slice(0, 5)) lines.push(`  nan: ${n}`);
   lines.push(`tutorial tries mean ${mean(tally.tutorialTries)}, never won in ${MAX_TUTORIAL_TRIES}: ${tally.tutorialFailed}`);
-  lines.push(`Rank I expeditions to clear mean ${mean(tally.expeditions)}, never cleared in ${MAX_EXPEDITIONS}: ${tally.neverCleared}, starter level at clear mean ${mean(tally.levelAtClear)}`);
+  tally.expeditions.forEach((tries, place) => lines.push(`${order[place]} Rank I expeditions to clear mean ${mean(tries)}, never cleared in ${MAX_EXPEDITIONS}: ${tally.neverCleared[place]}, starter level at clear mean ${mean(tally.levelAtClear[place])}`));
   for (const [key, f] of Object.entries(tally.floorFights).sort()) lines.push(`  floor ${key}: won ${f.won}/${f.fought} (${((100 * f.won) / f.fought).toFixed(0)}%), rounds mean ${(f.rounds / f.fought).toFixed(1)}`);
   const fmt = (rec: Record<string, number>) => Object.entries(rec).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ') || 'none';
   lines.push(`stops taken: ${fmt(tally.stops)}`);

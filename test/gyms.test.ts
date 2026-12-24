@@ -19,7 +19,7 @@ import { locations } from '../src/data/locations';
 import { chapterLock } from '../src/view/campaign/bookPages';
 import { INTERLUDES, counterTeam, createCampaign, dungeonOpen, TRUE_ENDING_RANK, seeded, STARTER_IDS, type CampaignState } from '../src/run/campaign';
 import { DUNGEON_SLOTS, dungeons } from '../src/data/dungeons';
-import { boutLevel, boutOpen, boutTeam, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../src/run/gyms';
+import { boutLevel, boutOpen, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../src/run/gyms';
 import { learnsetFor } from '../src/run/learnset';
 import { movePool } from '../src/run/moveBoard';
 import { levelOf } from '../src/run/growth';
@@ -45,7 +45,7 @@ test('gyms: every hero of a team fights with what a player could have: moves lea
       for (const bout of gym.bouts) {
         const state = at(starter, gym.dungeonId, 1);
         const level = boutLevel(state, gym, bout);
-        const team = boutTeam(state, gym, bout);
+        const team = bout.team;
         assert.ok(team.length >= 2 && team.length <= 6);
         // Brand's Taper leads: at that level nobody else can set the field.
         assert.strictEqual(team[bout.id === 'gym:fire' ? 0 : team.length - 1].heroId, gym.signatureHeroId, `${bout.id}: the Reader's own hero comes last`);
@@ -65,21 +65,18 @@ test('gyms: every hero of a team fights with what a player could have: moves lea
   }
 });
 
-test('gyms: the first three can each stand first, and bring one more hero from the second place on', () => {
+test('gyms: the first three can each stand first, second or third', () => {
   for (const id of ['light', 'steel', 'arcane']) {
     const gym = gyms.find((g) => g.id === id)!;
-    const sizes = STARTER_IDS.map((starter) => {
-      const state = at(starter, gym.dungeonId, 1);
-      return [state.order.indexOf(gym.dungeonId), boutTeam(state, gym, gym.bouts[0]).length];
-    });
-    assert.deepStrictEqual(sizes.sort((a, b) => a[0] - b[0]), [[0, 2], [1, 3], [2, 3]], id);
+    const places = STARTER_IDS.map((starter) => at(starter, gym.dungeonId, 1).order.indexOf(gym.dungeonId));
+    assert.deepStrictEqual(places.sort(), [1, 2, 3], id);
   }
 });
 
 test('gyms: the first fights climb the road between the Guardians and end under Quill, the rematches climb from the ending to the true one', () => {
   const quill = Math.max(...INTERLUDES.map((i) => i.level));
   GYM_LEVELS.forEach((level, place) => {
-    assert.ok(level > DUNGEON_SLOTS[place][0].bossLevel && level < DUNGEON_SLOTS[place + 1][0].bossLevel, `place ${place}: ${level}`);
+    assert.ok(level > DUNGEON_SLOTS[place + 1][0].bossLevel && level < DUNGEON_SLOTS[place + 2][0].bossLevel, `place ${place}: ${level}`);
     assert.ok(level < quill);
   });
   const [ending, , truly] = DUNGEON_SLOTS[DUNGEON_SLOTS.length - 1];
@@ -280,22 +277,26 @@ test('gyms: Quill says what a Reader is once, at the first in the way, and never
   for (const starter of STARTER_IDS) {
     const fresh = createCampaign(content, starter, 5);
     assert.strictEqual(readerLesson(fresh), null);
-    const cleared = { ...fresh, cleared: { [fresh.order[0]]: 1 } };
-    assert.strictEqual(readerLesson(cleared)?.dungeonId, fresh.order[0]);
+    const [opening, first] = fresh.order;
+    assert.strictEqual(readerLesson({ ...fresh, cleared: { [opening]: 1 } }), null, 'nobody waits past Wild\'s Edge');
+    const cleared = { ...fresh, cleared: { [opening]: 1, [first]: 1 } };
+    assert.strictEqual(readerLesson(cleared)?.dungeonId, first);
     assert.strictEqual(readerLesson({ ...cleared, lessons: [...cleared.lessons, READER_LESSON] }), null);
-    assert.strictEqual(readerLesson({ ...cleared, interludes: [gymAt(fresh.order[0])!.bouts[0].id] }), null);
+    assert.strictEqual(readerLesson({ ...cleared, interludes: [gymAt(first)!.bouts[0].id] }), null);
   }
 });
 
 test('gyms: a shut chapter names everyone still to beat', () => {
   const fresh = createCampaign(content, 'sprig', 5);
-  const [first, second, , fourth] = fresh.order;
+  const [opening, first, second, , fourth] = fresh.order;
+  assert.strictEqual(chapterLock(fresh, first), "Clear Wild's Edge Rank I to open");
+  assert.strictEqual(chapterLock({ ...fresh, cleared: { [opening]: 1 } }, first), '');
   const gym = gymAt(first)!;
   const name = locations[dungeons[first].locationId].name;
   assert.strictEqual(chapterLock(fresh, second), `Beat the ${name} Reader to open`);
   assert.strictEqual(chapterLock({ ...fresh, cleared: { [first]: 1 } }, second), `Beat ${gym.reader} to open`);
   assert.match(chapterLock(fresh, fourth), /^Beat the .+ Reader, then Quill, to open$/);
-  const beaten = { ...fresh, cleared: Object.fromEntries(fresh.order.slice(0, 3).map((id) => [id, 1])), interludes: gyms.map((g) => g.bouts[0].id) };
+  const beaten = { ...fresh, cleared: Object.fromEntries(fresh.order.slice(0, 4).map((id) => [id, 1])), interludes: gyms.map((g) => g.bouts[0].id) };
   assert.strictEqual(chapterLock(beaten, fourth), 'Beat Quill to open');
 });
 

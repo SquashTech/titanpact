@@ -28,6 +28,15 @@ export const CAMP_VISITORS: readonly CampVisitorDefinition[] = [
     idle: "I'll be here when you get back.",
   },
   {
+    id: 'gnubble',
+    name: 'Gnubble',
+    gift: 'box',
+    home: 'wildsEdge',
+    hello: 'You got past the Manticore! Nobody gets past the Manticore. Can I stay with you?',
+    lines: ['I dug this up at the edge of the woods. It smells like you lot.', 'I sat on it until you got back, so nobody took it.', 'It is heavy. I carried it on my head.'],
+    idle: 'I will guard the fire. I am good at standing.',
+  },
+  {
     id: 'burrfox',
     name: 'Burrfox',
     gift: 'box',

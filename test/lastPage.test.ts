@@ -20,7 +20,7 @@ import { effectiveTypes, type CombatState } from '../src/engine/state';
 
 const seal = (actNumber: number, locationId: string, championId: string): BrokenSeal => ({ actNumber, locationId, championId, level: 20, statGrants: {}, growthStatGrants: {} });
 
-const SEALS = [seal(2, 'moltenFoundry', 'dragon'), seal(1, 'wildsEdge', 'manticore'), seal(3, 'necropolis', 'skeletonKing')];
+const SEALS = [seal(2, 'moltenFoundry', 'dragon'), seal(1, 'forbiddenForest', 'elderBough'), seal(3, 'necropolis', 'skeletonKing')];
 
 function finaleState(): CombatState {
   const lines = inkLinesFor(SEALS, enemies, (id) => locations[id]?.name);
@@ -43,7 +43,7 @@ function finaleState(): CombatState {
 test('lastPage: a line a broken seal, in chapter order, typed by the Guardian beaten there', () => {
   const lines = inkLinesFor(SEALS, enemies, (id) => locations[id]?.name);
   assert.deepStrictEqual(lines.map((l) => l.type), ['Nature', 'Fire', 'Spirit']);
-  assert.deepStrictEqual(lines.map((l) => l.label), [locations.wildsEdge.name, locations.moltenFoundry.name, locations.necropolis.name]);
+  assert.deepStrictEqual(lines.map((l) => l.label), [locations.forbiddenForest.name, locations.moltenFoundry.name, locations.necropolis.name]);
   assert.strictEqual(lines[0].fieldEffectId, 'verdantEarth');
   assert.strictEqual(lines[2].fieldEffectId, 'stasisBubble');
   for (const id of Object.values(LINE_FIELDS)) assert.ok(fieldEffects[id!], `${id} is not a field`);

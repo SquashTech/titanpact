@@ -4,11 +4,11 @@ import { campaignDungeon, chapterWaitsOn, type CampaignState } from '../../run/c
 
 /** How far into the book a page sits, and so how finely it is bound. */
 export function pageTier(place: number, finale?: boolean): number {
-  return finale || place >= 6 ? 3 : place >= 3 ? 2 : 1;
+  return finale || place >= 7 ? 3 : place >= 4 ? 2 : 1;
 }
 
 export function chapterName(dungeon: { finale?: boolean }, place: number): string {
-  return dungeon.finale ? 'The End of the Book' : `Chapter ${place + 2}`;
+  return dungeon.finale ? 'The End of the Book' : `Chapter ${place + 1}`;
 }
 
 /** What a shut chapter's clasp says: everyone still to beat, or the chapter before it. A Reader not met yet goes by their chapter. */

@@ -14,6 +14,7 @@ import {
   PAIR_PAINT_REWARD,
   floorEncounter,
   guideEntry,
+  foeEssence,
   isGuided,
   partyEntries,
   rankOf,
@@ -296,11 +297,7 @@ function StopCard({ state, dungeon, floor, index, onTake }: { state: CampaignSta
   const foes = side.map((e) => e.heroId);
   const reward = stop.kind === 'elite' ? ELITE_REWARD : 1;
   const perFoe = stop.kind === 'boss' || stop.kind === 'pair' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward;
-  const essence: Record<string, number> = {};
-  for (const id of foes) {
-    const type = allCombatants[id]?.types[0];
-    if (type && type !== 'Ink') essence[type] = (essence[type] ?? 0) + perFoe;
-  }
+  const essence = foeEssence(dungeon, foes, allCombatants, perFoe);
   const paint = stop.kind === 'boss' ? rank.bossPaint : fights ? rank.paintPerFight * (stop.kind === 'pair' ? PAIR_PAINT_REWARD : reward) : 0;
   const item = stop.itemId ? equipment[stop.itemId] : undefined;
   const affix = stop.affixId ? eliteAffix(stop.affixId) : undefined;

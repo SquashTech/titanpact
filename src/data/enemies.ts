@@ -41,13 +41,13 @@ export const enemies: Record<string, HeroDefinition> = {
   manticore: {
     id: 'manticore',
     name: 'Manticore',
-    types: ['Nature'],
+    types: ['Basic'],
     // 540 — the other champions' 550 less the Wisdom taken out 2026-09-30. What still makes this
     // the run's lightest Guardian is the escorts (Act 1 fields Early spawn at 200) and a Beast
     // kit that has to set Bleed up with Claw before Maul pays out, rather than the spread damage
     // that was killing a hero per round (docs/run-loop.md).
     baseStats: { hp: 780, attack: 70, defense: 60, intelligence: 60, wisdom: 50, speed: 105, manaPool: 105, mpRegen: 20 },
-    moveIds: ['reedSlice', 'maul', 'enfeeble', 'archonBlast'],
+    moveIds: ['gore', 'maul', 'enfeeble', 'archonBlast'],
     growthGrades: CHAMPION_GRADES,
     boss: true,
   },

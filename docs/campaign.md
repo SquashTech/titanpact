@@ -603,7 +603,7 @@ the fire (a tap makes it hop), and the visitor beside it (a tap is a line). Quil
 boxes), Boilerpop (Foundry, candy), Staticrab (Coast, boxes), Peekaboo (Shrine, erasers). A newcomer comes first,
 with a hello; otherwise anyone but the last visitor. Candy is fed from a button beside a hero's XP bar.
 One visit of Quill's, early on, brings an Essence Box of the starter's element (2026-12-22, `docs/campaign-tutorial.md` §3a).
-Nothing visits during the guided opening, and no lesson starts while a gift is waiting. A resident is drawn
+Gnubble (Wild's Edge, boxes of Basic) moves in first since 2026-12-23. Nothing visits during the guided opening, and no lesson starts while a gift is waiting. A resident is drawn
 as its Doodle sprite.
 
 > **The figures below are superseded by §8d (2026-12-23):** Paint is the only currency, at coin scale.
@@ -1630,6 +1630,7 @@ beaten. A rescue is a risk taken on the trail, with the hero as the prize. Nothi
   one of the starter's own element. Fang is the first dungeon's rescue, unforked, with no affix and
   `GUIDED_RESCUE_HP` ×1.25.
 - **Quill's challenges stopped paying their counters.** The last still gives the two passed-over starters.
+- **Fang's mark is on Wild's Edge** (2026-12-23, §17), the one rank with a spot that is authored.
 - **Spots left show as ink marks** under each rank in the book and on the set-out page, clear once freed.
 - **Notes that paid Bookmarks** pay Essence Boxes or Paint Drops (first pass).
 
@@ -1712,6 +1713,35 @@ level 14 (the starter, the rest a level under) wins
 
 So it is a wall for a short party and a fair fight for a full one. Quill's counter element is aimed
 at the starter, which is why Cinder (Fire into a Water Quill) wins least.
+
+### Wild's Edge, the opening chapter
+
+**Decided (2026-12-23, per user direction): Wild's Edge is the first map, ahead of the first real chapter.** Greta
+could stand two walks into a new campaign, against a party of three. Pokémon's Route 1 is the anchor: a map with
+no gym on it, and then the first town.
+
+**Built (same day), every figure a first pass:**
+
+- **The same opening for every starter** (`DungeonDefinition.opening`, `OPENING_DUNGEON_ID`): Quill's guided lessons, Fang, the
+  Manticore. One rank, no Reader, no Rival. It is Chapter 1; the camp is no longer a chapter, so the Library stays past
+  Chapter 10 and every later chapter keeps its number.
+- **Order:** Wild's Edge, then the dungeon the starter beats, then its own element's, then the rest as before.
+- **Its fights** are one Basic Doodle (Gnubble, Hornlet, Pecklet) beside one the starter beats, borrowed from the chapter
+  after it (`floorEncounter`), so the triangle is still what the lessons teach.
+- **The Manticore is Basic** (Gore for Reed Slice), so no starter is weak to it and none hits it hard.
+- **It pays only Basic Essence**, a straight 50 more on the first clear with no pick: about 97 on the first walk, which
+  buys Fang's third move and the step after it. **Fang is its one rescue** (§16b), his mark a star once he is home.
+- **Levels.** Wild's Edge fights at 4–7, its Guardian 6. The first real chapter's Guardian is 9 and its Reader 10, the next's 11
+  and 12; Chapter 4 on is unchanged. The first real chapter has **no Rival at Rank I**: with him it was won 21 to 39%
+  of the time by a party of three or four.
+- **Gnubble moves into the camp** (§8b), with a box of Basic Essence.
+- **Old saves.** A party past its first chapter has Wild's Edge cleared behind it. One still in the guided opening comes
+  home to start there, its walk lost.
+- **The Library is unchanged**: the Manticore is in no pair there, and his page is no ink line of the Hands'.
+
+**Measured** (`scripts/sim/campaign.ts`, 40 runs a starter, directional): Wild's Edge takes 1.1 to 1.5 walks and its Guardian falls 87
+to 93% of the time; the chapter after it takes 1.1 (Sprig, the Coast), 1.3 (Cinder, the Forest) and 2.6 (Riptide, the Foundry).
+**Watch:** Riptide's Foundry, and that the Manticore and the Ember Savanna's Sunmane are both Basic lions.
 
 ### Quill's rematch
 

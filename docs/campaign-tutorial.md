@@ -10,6 +10,10 @@
 > opening fight two heroes stand beside Quill on the battle painting and the player takes one. Read "the hire"
 > below as that hero, and "the Recruit Board" as that scene.
 
+> **The first dungeon is Wild's Edge for every starter since 2026-12-23** (`docs/campaign.md` §17, per user direction). It borrows
+> `tutorialDoodles` and `tutorialArrival` from the chapter after it, so the lessons still answer the starter. Its Guardian is Basic, with no
+> weakness, so Quill says to bring everyone and wear it down.
+
 ## 1. Why
 
 The campaign opens on a starter, one fight, a hire and a first dungeon, and nothing said where to

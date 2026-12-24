@@ -9,8 +9,6 @@ export interface GymHero {
   /** Which of its two forms it wears (data/forms.ts), by index. */
   form?: 0 | 1;
   item?: string;
-  /** Fielded only from this place on the road, first is 0: how a gym that can stand at any of the first three grows. */
-  fromPlace?: number;
 }
 
 export interface GymBout {
@@ -35,8 +33,8 @@ export interface Gym {
   bouts: readonly [GymBout, GymBout];
 }
 
-/** A gym's levels by its chapter's place on the road, as DUNGEON_SLOTS has the ranks: between that Guardian and the next, the last well under Quill's 60. */
-export const GYM_LEVELS: readonly number[] = [8, 12, 15, 19, 23, 29, 38, 46];
+/** A gym's levels by its chapter's place on the road past the opening, which has none: between that Guardian and the next, the last well under Quill's 60. */
+export const GYM_LEVELS: readonly number[] = [10, 12, 15, 19, 23, 29, 38, 46];
 /** The rematches, all open from the book's first ending: a climb to the true ending's 100. */
 export const REMATCH_LEVELS: readonly number[] = [68, 72, 76, 80, 84, 88, 92, 96];
 
@@ -54,7 +52,7 @@ export const gyms: readonly Gym[] = [
         art: 'dawn',
         team: [
           { heroId: 'empyrean', moveIds: ['hallow', 'glimmer', 'blind', 'bless'] },
-          { heroId: 'aegis', moveIds: ['holyStrike', 'blind', 'bless', 'purify'], fromPlace: 1 },
+          { heroId: 'aegis', moveIds: ['holyStrike', 'blind', 'bless', 'purify'] },
           { heroId: 'sunup', moveIds: ['cockcrow', 'glimmer', 'mend', 'vigil'] },
         ],
         lines: {
@@ -98,7 +96,7 @@ export const gyms: readonly Gym[] = [
         art: 'greta',
         team: [
           { heroId: 'ironWarden', moveIds: ['ironFist', 'fortify', 'openingStrike', 'repairKit'] },
-          { heroId: 'valor', moveIds: ['heavyBlow', 'sharpen', 'openingStrike', 'provoke'], fromPlace: 1 },
+          { heroId: 'valor', moveIds: ['heavyBlow', 'sharpen', 'openingStrike', 'provoke'] },
           { heroId: 'dozer', moveIds: ['heavyBlow', 'quench', 'rockToss', 'ironSkin'] },
         ],
         lines: {
@@ -141,7 +139,7 @@ export const gyms: readonly Gym[] = [
         art: 'fitz',
         team: [
           { heroId: 'zenith', moveIds: ['manaFont', 'magicBolt', 'focus', 'barrier'] },
-          { heroId: 'pixie', moveIds: ['resonantBolt', 'infuse', 'magicBolt', 'focus'], fromPlace: 1 },
+          { heroId: 'pixie', moveIds: ['resonantBolt', 'infuse', 'magicBolt', 'focus'] },
           { heroId: 'potluck', moveIds: ['boilOver', 'resonantBolt', 'magicBolt', 'manaFont'] },
         ],
         lines: {

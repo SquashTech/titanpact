@@ -129,7 +129,7 @@ act's tier (`SPAWN_TIER_BY_ACT`, floored at Mid) over escorts whose tiers are th
 
 One enemy id per location, appended to that location's Guardian fight behind its escorts
 (`appendFinalEnemy`; `run-loop.md` "The Guardian's champion" for the mechanism). Every location
-has one: Wild's Edge's **Manticore** (Beast/Ancient), the Blighted Shrine's **Yugzulach**
+has one: Wild's Edge's **Manticore** (Basic since 2026-12-23), the Blighted Shrine's **Yugzulach**
 (Shadow/Ancient), the Storm Coast's **Kraken** (Water/Ancient), the Forbidden Forest's **Elder
 Bough** (Nature/Ancient), the Molten Foundry's **Dragon** (Fire/Ancient), the Necropolis's
 **Skeleton King** (Spirit/Ancient), and the bought locations' **Seraph**, **Sphinx**, **Roc** and

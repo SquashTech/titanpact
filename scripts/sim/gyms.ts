@@ -22,7 +22,7 @@ const RUNS = Number(process.argv[process.argv.indexOf('--runs') + 1]) || 60;
 const ONLY = process.argv.includes('--gym') ? process.argv[process.argv.indexOf('--gym') + 1] : null;
 const YARDSTICK = process.argv.includes('--yardstick');
 /** How many heroes a player has by each of the road's first places, a guess: rescues fill the rest. */
-const PARTY_BY_PLACE = [3, 4, 5];
+const PARTY_BY_PLACE = [4, 5, 6];
 const POOL = Object.values(rosterHeroes).filter((h) => h.types[0] !== 'Ink' && !isReaderHero(h.id)).map((h) => h.id).sort();
 
 /** The four hardest hits it knows for its Mana, one other move kept if it knows any. */
@@ -72,7 +72,7 @@ for (const gym of gyms.filter((g) => !ONLY || g.id === ONLY)) {
   const base = { ...createCampaign(content, 'sprig', 5), tutorial: false };
   const dungeon = campaignDungeon(base, gym.dungeonId);
   const roads = STARTER_IDS.map((starter) => ({ ...createCampaign(content, starter, 5), tutorial: false }));
-  const place = (state: CampaignState) => state.order.indexOf(gym.dungeonId);
+  const place = (state: CampaignState) => state.order.indexOf(gym.dungeonId) - 1;
   const stands = roads.filter((r, i) => roads.findIndex((other) => place(other) === place(r)) === i).sort((a, b) => place(a) - place(b));
   for (const bout of gym.bouts) {
     for (const road of stands) {

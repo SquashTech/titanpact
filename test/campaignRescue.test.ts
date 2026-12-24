@@ -132,6 +132,9 @@ test('rescue: the first dungeon holds Fang after its Rest, alone on his floor, w
     assert.strictEqual(rescue.heroId, FIRST_RESCUE_ID);
     assert.strictEqual(rescue.floor, first.floors.indexOf('rest') + 1);
     assert.strictEqual(walk.expedition!.stops[rescue.floor].length, 1);
+    assert.deepStrictEqual(rescueTally(state, rosterHeroes, first.id, 1), { freed: 0, lost: 1 });
+    const freed = joinHero(state, content, FIRST_RESCUE_ID, STARTING_LEVEL, 1);
+    assert.deepStrictEqual(rescueTally(freed, rosterHeroes, first.id, 1), { freed: 1, lost: 0 }, 'his mark stays, cleared');
   }
 });
 

@@ -58,7 +58,7 @@ test('manticore: the kit is four moves — the MOVE_CAP — spanning both damage
   const lord = enemies[MANTICORE_ID];
 
 
-  assert.deepStrictEqual([...lord.moveIds], ['reedSlice', 'maul', 'enfeeble', 'archonBlast']);
+  assert.deepStrictEqual([...lord.moveIds], ['gore', 'maul', 'enfeeble', 'archonBlast']);
 
   const categories = new Set(lord.moveIds.map((id) => moves[id].category));
   assert.ok(categories.has('physical') && categories.has('magical'));

@@ -179,7 +179,7 @@ test("doodles: Act 1's first fight is a Scribble beside one of the Location's ow
 test('doodles: every authored encounter names bodies that exist, in a Location that exists', () => {
   for (const e of Object.values(doodleEncounters)) {
     assert.ok(e.locationId === null || locations[e.locationId], `${e.id} is set in ${e.locationId}`);
-    assert.ok(e.opener || e.doodleIds.length >= 2, `${e.id} fields fewer than two`);
+    assert.ok(e.opener || e.locationId === 'wildsEdge' || e.doodleIds.length >= 2, `${e.id} fields fewer than two`);
     for (const id of e.doodleIds) assert.ok(titanspawn[id] ?? doodles[id], `${e.id} names ${id}`);
   }
 });
@@ -206,7 +206,7 @@ test('doodles: every line sits on the spawn totals by tier and the grade budget,
 
 test("doodles: every authored Location's pool covers its types, at least four roles and six fights", () => {
   const { doodleLineOf } = require('../src/data/doodles') as typeof import('../src/data/doodles');
-  const authored = new Set(Object.values(doodleEncounters).flatMap((e) => (e.locationId ? [e.locationId] : [])));
+  const authored = new Set(Object.values(doodleEncounters).flatMap((e) => (e.locationId && e.locationId !== 'wildsEdge' ? [e.locationId] : [])));
   for (const id of ['moltenFoundry', 'forbiddenForest', 'stormCoast', 'blightedShrine', 'necropolis', 'holySanctum', 'thunderAerie', 'clockworkVault', 'emberSavanna']) assert.ok(authored.has(id), id);
   for (const id of authored) {
     const pool = Object.values(doodleEncounters).filter((e) => e.locationId === id);

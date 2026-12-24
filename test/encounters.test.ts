@@ -176,7 +176,7 @@ test('encounters: from Cycle II the Guardian wakes — it wears its Mark and gro
 
     for (const e of [asleep, woken]) assert.strictEqual(e.squad.activeIds[0], championId, `act ${act}: the champion leads`);
     assert.deepStrictEqual(champion(asleep).bonusPassiveGrants, [], `act ${act}: Base keeps the Mark off`);
-    assert.deepStrictEqual(champion(woken).bonusPassiveGrants, [wokenChampionMark(enemies[championId])]);
+    assert.deepStrictEqual(champion(woken).bonusPassiveGrants, [wokenChampionMark(enemies[championId])].filter((mark) => mark !== null), 'a Basic champion has no Mark to wear');
     assert.notDeepStrictEqual(wokenChampion(enemies[championId]).growthGrades, enemies[championId].growthGrades, 'the woken champion trades its E grades');
     assert.strictEqual(new Set([...woken.squad.activeIds, ...woken.squad.benchIds]).size, woken.run.roster.length, `act ${act}: every body fielded once`);
   }

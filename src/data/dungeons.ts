@@ -1,6 +1,6 @@
 // Dungeons (docs/campaign.md §7): a Location run as a short line of floors, its Guardian and Rival
-// at the end. A dungeon's ranks come from its place in the campaign, not the dungeon (§16): the
-// first dungeon is whichever the starter beats, and it takes the first slot's levels.
+// at the end. A dungeon's ranks come from its place in the campaign, not the dungeon (§16):
+// Wild's Edge opens the book, and the starter picks which dungeon takes the second slot's levels.
 
 import type { TypeId } from '../engine/content';
 
@@ -22,7 +22,7 @@ export interface DungeonRank {
   bossEssencePerFoe: number;
   /** The share of banked Paint a loss here costs. */
   lossShare: number;
-  /** The Rival stands beside the Guardian (docs/campaign.md §16): off where two heroes must win. */
+  /** The Rival stands beside the Guardian (docs/campaign.md §16): off where two or three heroes must win. */
   rival: boolean;
   /** The chapter's Doodles waiting on the boss's bench. */
   escorts?: number;
@@ -42,10 +42,12 @@ export interface DungeonDefinition {
   bossKits: Partial<Record<number, readonly string[]>>;
   /** The Guardian's own item by rank: it holds it in that fight and pays it on the rank's first clear. */
   bossItems?: Partial<Record<number, string>>;
-  /** The two Doodles of the opening fight when this dungeon comes first: its element, so the starter hits hard. */
+  /** The two Doodles of the opening fight when the starter's road leads here: its element, so the starter hits hard. */
   tutorialDoodles: readonly string[];
   /** The Doodle that walks in on the first floor once one of those falls: the guide's element, which the starter is weak to. */
   tutorialArrival?: string;
+  /** The book's first map, for every starter: its fights borrow the element the starter beats, its foes pay only its own essence, and no Reader follows. */
+  opening?: boolean;
   /** The book's end: its fight floors hold the chapters' Guardians in pairs, its boss the Hands, and it is always last. */
   finale?: boolean;
 }
@@ -58,6 +60,16 @@ export interface Dungeon extends DungeonDefinition {
 const SHORT_LINE: readonly FloorKind[] = ['fight', 'fight', 'rest', 'fight', 'fight', 'boss'];
 
 export const dungeons: Record<string, DungeonDefinition> = {
+  wildsEdge: {
+    id: 'wildsEdge',
+    locationId: 'wildsEdge',
+    floors: SHORT_LINE,
+    drops: ['Basic'],
+    rescues: {},
+    bossKits: { 1: ['wardingSigil', 'abide', 'claw', 'pounce'] },
+    tutorialDoodles: [],
+    opening: true,
+  },
   forbiddenForest: {
     id: 'forbiddenForest',
     locationId: 'forbiddenForest',
@@ -163,18 +175,21 @@ export const dungeons: Record<string, DungeonDefinition> = {
   },
 };
 
-/** The order before the starter moves its dungeon to the front; an old save keeps it. */
-export const DUNGEON_ORDER: readonly string[] = ['forbiddenForest', 'moltenFoundry', 'stormCoast', 'emberSavanna', 'necropolis', 'clockworkVault', 'holySanctum', 'thunderAerie', 'blightedShrine', 'inkmastersLibrary'];
+/** The order before the starter moves its dungeon up behind the opening; an old save keeps it. */
+export const DUNGEON_ORDER: readonly string[] = ['wildsEdge', 'forbiddenForest', 'moltenFoundry', 'stormCoast', 'emberSavanna', 'necropolis', 'clockworkVault', 'holySanctum', 'thunderAerie', 'blightedShrine', 'inkmastersLibrary'];
 
-/** Ranks by place in the campaign: the first dungeon walked takes the first row, whichever it is. */
+/** Ranks by place in the campaign, the opening's one rank first. */
 export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
   [
-    { rank: 1, act: 1, fightLevels: [4, 5, 6, 7], bossLevel: 6, recommendedLevel: 5, paintPerFight: 10, bossPaint: 40, essencePerFoe: 3, bossEssencePerFoe: 12, lossShare: 0.1, rival: false },
+    { rank: 1, act: 1, fightLevels: [4, 5, 6, 7], bossLevel: 6, recommendedLevel: 5, paintPerFight: 10, bossPaint: 40, essencePerFoe: 3, bossEssencePerFoe: 20, lossShare: 0.1, rival: false },
+  ],
+  [
+    { rank: 1, act: 2, fightLevels: [7, 8, 9, 10], bossLevel: 9, recommendedLevel: 8, paintPerFight: 10, bossPaint: 40, essencePerFoe: 3, bossEssencePerFoe: 12, lossShare: 0.1, rival: false },
     { rank: 2, act: 3, fightLevels: [14, 15, 16, 17], bossLevel: 16, recommendedLevel: 15, paintPerFight: 25, bossPaint: 100, essencePerFoe: 6, bossEssencePerFoe: 24, lossShare: 0.15, rival: true },
     { rank: 3, act: 4, fightLevels: [36, 37, 38, 39], bossLevel: 38, recommendedLevel: 37, paintPerFight: 40, bossPaint: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.2, rival: true, opensAfter: 'quillsRematch' },
   ],
   [
-    { rank: 1, act: 2, fightLevels: [8, 9, 10, 11], bossLevel: 10, recommendedLevel: 9, paintPerFight: 15, bossPaint: 60, essencePerFoe: 4, bossEssencePerFoe: 16, lossShare: 0.1, rival: true },
+    { rank: 1, act: 2, fightLevels: [9, 10, 11, 12], bossLevel: 11, recommendedLevel: 10, paintPerFight: 15, bossPaint: 60, essencePerFoe: 4, bossEssencePerFoe: 16, lossShare: 0.1, rival: true },
     { rank: 2, act: 4, fightLevels: [18, 19, 20, 21], bossLevel: 20, recommendedLevel: 19, paintPerFight: 30, bossPaint: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.15, rival: true },
     { rank: 3, act: 5, fightLevels: [42, 43, 44, 45], bossLevel: 44, recommendedLevel: 43, paintPerFight: 45, bossPaint: 180, essencePerFoe: 10, bossEssencePerFoe: 40, lossShare: 0.2, rival: true, opensAfter: 'quillsRematch' },
   ],

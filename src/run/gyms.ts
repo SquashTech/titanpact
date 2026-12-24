@@ -29,8 +29,9 @@ export function nextBout(state: CampaignState, gym: Gym): GymBout | null {
   return gym.bouts.find((b) => boutOpen(state, gym, b) && !boutWon(state, b)) ?? null;
 }
 
+/** Its place among the gyms: the opening, first in the order, has none. */
 function placeOf(state: CampaignState, gym: Gym): number {
-  return Math.max(0, state.order.indexOf(gym.dungeonId));
+  return Math.max(0, state.order.indexOf(gym.dungeonId) - 1);
 }
 
 /** Quill's word on what a Reader is, kept with the lessons once he has said it. */
@@ -40,11 +41,6 @@ export const READER_LESSON = 'reader';
 export function readerLesson(state: CampaignState): Gym | null {
   if (state.lessons.includes(READER_LESSON) || quillGone(state) || gyms.some((g) => boutWon(state, g.bouts[0]))) return null;
   return gyms.find((g) => boutOpen(state, g, g.bouts[0])) ?? null;
-}
-
-/** Who the Reader brings, by how far along the road the gym stands. */
-export function boutTeam(state: CampaignState, gym: Gym, bout: GymBout): readonly GymHero[] {
-  return bout.team.filter((hero) => placeOf(state, gym) >= (hero.fromPlace ?? 0));
 }
 
 export function boutLevel(state: CampaignState, gym: Gym, bout: GymBout): number {
@@ -62,7 +58,7 @@ export function gymEncounter(state: CampaignState, content: CampaignContent, gym
   const party = partyEntries(state);
   const random = seeded(state.seed + 61);
   const level = boutLevel(state, gym, bout);
-  const roster = boutTeam(state, gym, bout).map((hero) => gymEntry(content, hero, level, random));
+  const roster = bout.team.map((hero) => gymEntry(content, hero, level, random));
   const ids = roster.map((e) => e.rosterId);
   return {
     player: { run: { ...createRunState(), roster: party }, squad: openingSquad(party) },

@@ -104,7 +104,7 @@ import { ReaderSplash } from './ReaderSplash';
 import { readerPortrait } from '../shared/readerArt';
 import { isReaderHero } from '../../data/readerHeroes';
 import type { Gym, GymBout } from '../../data/gyms';
-import { boutLevel, boutTeam, boutOpen, boutWon, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../../run/gyms';
+import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../../run/gyms';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
@@ -177,10 +177,10 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       return { point: GO };
     case 'home': {
       if (practiceDue(state)) return view.tab === 'base' ? { point: '.cmp-venture', line: "Before we go anywhere, let's see what your new hero can do." } : { point: '.cmp-tab[data-tab="base"]' };
-      return view.tab === 'base' ? { point: '.cmp-venture', line: 'A party of two. This camp is the first chapter of his book. Time to turn the page.' } : { point: '.cmp-tab[data-tab="base"]' };
+      return view.tab === 'base' ? { point: '.cmp-venture', line: "A party of two. Wild's Edge is the first chapter of his book, and it starts right behind this camp." } : { point: '.cmp-tab[data-tab="base"]' };
     }
     case 'chapters':
-      return { point: `.xb-seal[data-rank="${state.order[0]}:1"]`, line: 'Rank I first. Every rank above it is harder, and pays more.' };
+      return { point: `.xb-seal[data-rank="${state.order[0]}:1"]`, line: 'Rank I. Later chapters have harder ranks too, and those pay more.' };
     case 'dungeon': {
       const expedition = state.expedition;
       // A fork is the player's to choose: the coach lets go of the screen.
@@ -192,7 +192,7 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
         const entry = partyEntries(state).find((e) => rosterEntryTypes(rosterHeroes[e.heroId], e).some(hits));
         const striker = entry && rosterHeroes[entry.heroId].name;
         const element = entry && rosterEntryTypes(rosterHeroes[entry.heroId], entry).find(hits);
-        return { point: GO, line: striker ? `The Guardian. ${striker}'s ${element} attacks hit it hard: keep ${striker} in the fight.` : 'The Guardian. Hit it with what it is weak to.' };
+        return { point: GO, line: striker ? `The Guardian. ${striker}'s ${element} attacks hit it hard: keep ${striker} in the fight.` : 'The Guardian! Nothing is strong against it, so bring everyone and wear it down.' };
       }
       return { point: GO, line: expedition.floor === 0 ? 'One fight at a time. The Guardian waits at the end of the path.' : undefined };
     }
@@ -402,7 +402,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
       <ReaderSplash
         gym={gym}
         bout={bout}
-        team={boutTeam(state, gym, bout)}
+        team={bout.team}
         level={boutLevel(state, gym, bout)}
         line={view.again ? 'again' : 'intro'}
         onGo={() => setView({ kind: 'gymFight', gym, bout, fight: gymEncounter(state, content, gym, bout) })}
@@ -1026,7 +1026,7 @@ function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: Campaign
           const done = (state.cleared[page.id] ?? 0) >= dungeon.ranks.length;
           return (
             <button key={page.id} className={`xb-thumb${open ? '' : ' is-locked'}${i === at ? ' is-on' : ''}`} style={{ '--tint': locations[dungeon.locationId].tintRgb } as CSSProperties} aria-label={chapterName(dungeon, page.place)} onClick={() => turnTo(i, true)}>
-              {dungeon.finale ? '✦' : page.place + 2}
+              {dungeon.finale ? '✦' : page.place + 1}
               {done && <span className="xb-thumb-star">★</span>}
             </button>
           );
@@ -1047,7 +1047,7 @@ function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: Campaign
         <h3 className="xb-name">{location.name}</h3>
         <div className="xb-plate" style={{ backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` }}>
           <span className="xb-types">
-            {(dungeon.finale ? [] : location.spawnTypes ?? []).map((t) => {
+            {(dungeon.finale ? [] : location.spawnTypes ?? dungeon.drops).map((t) => {
               const icon = essenceIcon(t);
               return icon ? <img key={t} src={icon} alt={t} draggable={false} /> : null;
             })}
@@ -1146,7 +1146,7 @@ function creditsFor(state: CampaignState): CreditLine[] {
     return [{ head: `${chapterName(dungeon, place)} · ${location.name}`, name: guardian ?? location.name }];
   });
   const party = partyEntries(state).map((entry) => rosterHeroes[entry.heroId]?.name).filter(Boolean).join(', ');
-  return [{ head: 'Chapter 1 · The Camp', name: 'Where it started' }, ...chapters, { head: 'The End of the Book', name: 'The Inkmaster' }, { head: 'Who read it', name: party }, { head: 'And', name: APPRENTICE_NAME }];
+  return [...chapters, { head: 'The End of the Book', name: 'The Inkmaster' }, { head: 'Who read it', name: party }, { head: 'And', name: APPRENTICE_NAME }];
 }
 
 /** Where an interlude is fought: the ground of the dungeon it guards, or of the last one if none lies past it yet. */

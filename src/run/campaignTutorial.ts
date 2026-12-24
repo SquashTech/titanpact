@@ -5,7 +5,7 @@ import type { HeroDefinition, MoveDefinition, TypeId } from '../engine/content';
 import { resolveTypeMult } from '../engine/damage/typeMult';
 import { APPRENTICE_ROSTER_ID, GUIDE_SPREAD_ID } from '../data/apprentice';
 import { typeChart } from '../data/typechart';
-import { dungeons, type Dungeon } from '../data/dungeons';
+import type { Dungeon } from '../data/dungeons';
 import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
 import { floorLevel, rankOf, type CampaignState, type FloorEncounter } from './campaign';
@@ -123,12 +123,11 @@ export function switchLesson(fight: FloorEncounter, leadId: string, heroes: Reco
   };
 }
 
-/** The guided first floor fields the dungeon's own Doodles, and the one that walks in after the first falls. */
+/** The guided first floor fields the opening fight's Doodles, and the one that walks in after the first falls. */
 export function guidedFirstFloor(state: CampaignState, dungeon: Dungeon, fight: FloorEncounter): FloorEncounter {
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
-  const def = dungeons[dungeon.id];
-  const lines = def.tutorialArrival ? [...def.tutorialDoodles, def.tutorialArrival] : def.tutorialDoodles;
+  const lines = dungeon.tutorialArrival ? [...dungeon.tutorialDoodles, dungeon.tutorialArrival] : dungeon.tutorialDoodles;
   const ids = lines.map((id) => doodleAtTier(id, spawnTierFor(rank.act)));
   const level = floorLevel(dungeon, rank, expedition.floor);
   const ai = withSpawnBodies(generateFixedEncounter(expedition.seed * 31 + 7, ids, { ...titanspawn, ...doodles }, { level, mastery: 0 }), rank.act);
