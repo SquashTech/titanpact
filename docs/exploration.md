@@ -101,7 +101,7 @@ the first pick, the first Doodles, the two in the bushes, Fang in the ink, and h
 
 - **The speech box carries the speaker's battle sprite**, since a small sprite has no room for a face.
 - **A choice still opens the hero's big card.**
-- **A fight opens through a wipe from the road onto the battle painting.** This reverses `docs/campaign.md` §13,
+- **Decided (2026-12-29, per user direction): a fight opens through a wipe from the road onto the battle painting.** This reverses `docs/campaign.md` §13,
   where the scene stands on the fight's own painting "so the fight opens on the same ground".
 - **The library book opening stays as it is.** It has no figures in it.
 
