@@ -77,6 +77,9 @@ import { ShopTab } from './ShopTab';
 import { SketchbookTab, sketchbookOpen, sketchbookWaiting } from './SketchbookTab';
 import { shopOpen } from '../../run/campaignShop';
 import { DungeonTrail } from './DungeonTrail';
+import { ExploreScreen } from './explore/ExploreScreen';
+import { FindsLeft } from './explore/FindsLeft';
+import { keeperAhead, mapOf, startWalk } from '../../run/campaignMap';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { CampScene } from './CampScene';
 import { OpeningCutscene } from './OpeningCutscene';
@@ -232,7 +235,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
     if (state) storeCampaign(state);
   }, [state]);
   // The hero in the ink fights in ink: a rescue, or a Reader's own beside the Guardian until the player holds one.
-  const inkedId = view.kind === 'fight' && state?.expedition ? (view.fight.boss ? heldInInk(state, state.expedition.dungeonId) : currentStops(state)[view.fight.stopIndex ?? 0]?.heroId) : undefined;
+  const inkedId = view.kind === 'fight' && state?.expedition ? (view.fight.boss ? heldInInk(state, state.expedition.dungeonId) : (view.fight.spot?.stop ?? currentStops(state)[view.fight.stopIndex ?? 0])?.heroId) : undefined;
   const wearing = useMemo(() => (inkedId ? { ...state?.wearing, [inkedId]: INKED_LOOK.id } : state?.wearing), [state?.wearing, inkedId]);
   useWearLooks(wearing);
 
@@ -543,7 +546,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   if (view.kind === 'heroHome') {
     const [heroId, ...rest] = view.heroIds;
     const entry = state.roster.find((e) => e.heroId === heroId)!;
-    const after: View = rest.length > 0 ? { ...view, heroIds: rest } : view.ending ? { kind: 'ending', truly: view.ending === 'true' } : { kind: 'home', tab: 'base' };
+    const after: View = rest.length > 0 ? { ...view, heroIds: rest } : view.ending ? { kind: 'ending', truly: view.ending === 'true' } : state.expedition ? { kind: 'dungeon' } : { kind: 'home', tab: 'base' };
     return <HeroHome key={heroId} heroId={heroId} level={levelOf(entry)} seated={state.party.includes(entry.rosterId)} onDone={() => setView(after)} />;
   }
   if (view.kind === 'rested') {
@@ -582,7 +585,8 @@ function Campaign({ onExit }: { onExit: () => void }) {
         onChange={setState}
         onBack={() => setView({ kind: 'chapters' })}
         onSetOut={() => {
-          setState(startExpedition(state, content, target, view.rank));
+          const map = mapOf(target.id);
+          setState(map ? startWalk(state, target, map, view.rank) : startExpedition(state, content, target, view.rank));
           setView({ kind: 'dungeon' });
         }}
       />
@@ -624,8 +628,35 @@ function Campaign({ onExit }: { onExit: () => void }) {
       );
     }
     if (pair) return <ChoiceIntro heroIds={pair} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, CHOICE_LESSON] })} />;
-    if (currentStops(state).some((s) => s.keeper) && !state.lessons.includes(KEEPER_LESSON))
+    if ((currentStops(state).some((s) => s.keeper) || keeperAhead(state, dungeon)) && !state.lessons.includes(KEEPER_LESSON))
       return <KeeperScene saved={false} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, KEEPER_LESSON] })} />;
+    const map = mapOf(dungeon.id);
+    if (map && state.expedition.walk)
+      return (
+        <ExploreScreen
+          state={state}
+          dungeon={dungeon}
+          map={map}
+          onChange={setState}
+          onFight={(fight) => wipeTo(() => setView({ kind: 'fight', fight }))}
+          onRested={(next, party) => {
+            setState(next);
+            setView({ kind: 'rested', party, locationId: dungeon.locationId });
+          }}
+          onItem={(next, itemId) => {
+            setState(next);
+            setView({ kind: 'found', itemId });
+          }}
+          onBox={(next, essence) => {
+            setState(next);
+            setView({ kind: 'opened', essence });
+          }}
+          onHome={(next) => {
+            setState(next);
+            setView({ kind: 'home', tab: 'base' });
+          }}
+        />
+      );
     return coached(
       <DungeonTrail
         key={state.expedition.floor}
@@ -931,8 +962,10 @@ function ExpeditionsTab({ state, onChapter, onPick, onChallenge, onGym }: { stat
                 <button key={rank.rank} data-rank={`${id}:${rank.rank}`} className={`xb-seal ${sealClass(rank.rank)}${done ? ' is-cleared' : ''}${can ? '' : ' is-locked'}${can && !done ? ' is-next' : ''}`} disabled={!can} onClick={() => onPick(id, rank.rank)}>
                   {rank.rank >= 3 && <span className="xb-rays" aria-hidden="true" />}
                   <span className="xb-disc">{ROMAN[rank.rank]}</span>
+                  {mapOf(id) && <span className="xb-seal-name">{mapOf(id)!.areas[rank.rank - 1].name}</span>}
                   <span className="xb-level">Lv {rank.recommendedLevel}</span>
                   <RescuePips {...rescueTally(state, rosterHeroes, id, rank.rank)} />
+                  <FindsLeft state={state} dungeonId={id} area={rank.rank} />
                 </button>
               );
             })}

@@ -1,0 +1,240 @@
+import * as assert from 'assert';
+import { test } from './harness';
+import { moves } from '../src/data/moves';
+import { locations } from '../src/data/locations';
+import { CHAMPION_IDS, enemies } from '../src/data/enemies';
+import { dungeons, DUNGEON_SLOTS } from '../src/data/dungeons';
+import { equipment } from '../src/data/equipment';
+import { relics } from '../src/data/relics';
+import { passives } from '../src/data/passives';
+import { TYPES } from '../src/data/typechart';
+import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
+import { gyms } from '../src/data/gyms';
+import { maps } from '../src/data/maps';
+import type { LocationMap } from '../src/data/maps/types';
+import { buildContentIndex } from '../src/run/save';
+import { levelOf, xpForLevel } from '../src/run/growth';
+import { campaignDungeon, createCampaign, joinHero, loseExpedition, rankOpen, winFloor, type CampaignState } from '../src/run/campaign';
+import { FIRST_RESCUE_ID, rescueTally } from '../src/run/campaignRescue';
+import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
+import { readerAtFire } from '../src/run/gyms';
+import { arrive, facing, gateLevel, gateShut, isClear, keeperAhead, leaveWalk, mapOf, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, takeFind } from '../src/run/campaignMap';
+import { createCombatStateFromEncounters } from './campaignFixtures';
+
+const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
+const dungeonIds = new Set(Object.keys(dungeons));
+const index = () => buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: campaignProgression, combatants: allCombatants });
+const drawn = Object.values(maps) as LocationMap[];
+const forest = mapOf('forbiddenForest')!;
+const ELEMENT_HEROES = { Fire: 'cinderKnight', Water: 'tidecaller', Nature: 'sprig' };
+
+/** At the Forest's camp with a hero of every element its gates ask for, at `level`. */
+function atForest(level = 12, area = 1, cleared: Record<string, number> = {}): CampaignState {
+  let state = createCampaign(content, 'cinderKnight', 5);
+  for (const id of [...Object.values(ELEMENT_HEROES), FIRST_RESCUE_ID]) state = joinHero(state, content, id, level, 3);
+  for (const type of ['Light', 'Arcane'] as const) state = joinHero(state, content, Object.keys(rosterHeroes).find((id) => rosterHeroes[id].types[0] === type)!, level, 4);
+  state = { ...state, roster: state.roster.map((e) => ({ ...e, xp: xpForLevel(level) })), tutorial: false, order: ['wildsEdge', 'forbiddenForest', ...state.order.filter((id) => id !== 'wildsEdge' && id !== 'forbiddenForest')], cleared: { wildsEdge: 1, ...cleared }, interludes: [...gyms.map((g) => g.bouts[0].id), 'quillsRematch'] };
+  return startWalk(state, campaignDungeon(state, 'forbiddenForest'), forest, area);
+}
+const place = (state: CampaignState) => campaignDungeon(state, 'forbiddenForest');
+const go = (state: CampaignState, target: { spot: string } | { gate: string }) => {
+  const plan = planWalk(state, rosterHeroes, place(state), forest, target);
+  return plan ? arrive(state, place(state), forest, plan) : state;
+};
+function win(state: CampaignState, spotId: string) {
+  const fight = spotEncounter(state, content, place(state), locations.forbiddenForest, enemies, forest, spotId)!;
+  return { fight, won: winFloor(state, content, place(state), fight, createCombatStateFromEncounters(fight, {}), allCombatants) };
+}
+/** Walks to `spot` over ground already seen, dealing with everything on the way as a player would. */
+function reach(state: CampaignState, spot: string): CampaignState {
+  state = { ...state, maps: { forbiddenForest: { ...memoryOf(state, forest), seen: Object.keys(forest.spots) } } };
+  for (let n = 0; n < 40; n++) {
+    if (state.expedition!.walk!.at === spot && !state.expedition!.walk!.toward) return state;
+    state = go(state, { spot });
+    const ahead = facing(state, place(state), forest);
+    if (!ahead) continue;
+    if (ahead.gate) {
+      assert.ok(openerFor(state, rosterHeroes, place(state), forest, ahead.path, state.expedition!.walk!.at), `nobody opens ${ahead.gate.id}`);
+      state = openGate(state, forest, ahead.gate.id);
+    } else if (forest.spots[ahead.spotId].kind === 'find') state = takeFind(state, rosterHeroes, place(state), forest, ahead.spotId).state;
+    else {
+      const { won } = win(state, ahead.spotId);
+      state = won.state;
+      if (won.cleared) return state;
+    }
+  }
+  throw new Error(`never reached ${spot}`);
+}
+
+test('map: every area has a camp, a Rest, a nest and a Guardian, and holds exactly the heroes its rank could free', () => {
+  for (const map of drawn) {
+    assert.strictEqual(map.areas.length, DUNGEON_SLOTS[1].length);
+    map.areas.forEach((_, i) => {
+      const here = Object.values(map.spots).filter((s) => s.area === i + 1);
+      for (const kind of ['camp', 'rest', 'nest', 'boss']) assert.strictEqual(here.filter((s) => s.kind === kind).length, 1, `${map.dungeonId} area ${i + 1}: ${kind}`);
+      assert.deepStrictEqual(here.flatMap((s) => (s.kind === 'rescue' ? [s.element] : [])).sort(), [...(dungeons[map.dungeonId].rescues[i + 1] ?? [])].sort());
+      for (const s of here) if (s.step !== undefined) assert.ok(s.step >= 0 && s.step < 4);
+    });
+  }
+});
+
+test('map: spots stand apart and inside the land, and gates stand clear of both ends of their path', () => {
+  for (const map of drawn) {
+    const spots = Object.entries(map.spots);
+    spots.forEach(([id, a], i) => {
+      const { top } = map.areas[a.area - 1];
+      assert.ok(a.x > 60 && a.x < map.width - 60 && a.y > top + 60 && a.y < map.bottom - 60, `${id} is off the land`);
+      for (const [other, b] of spots.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 95, `${id} crowds ${other}`);
+    });
+    for (const p of pathsOf(map)) {
+      assert.ok(map.spots[p.from] && map.spots[p.to], p.key);
+      if (!p.gate) continue;
+      for (const end of [p.from, p.to]) assert.ok(Math.hypot(map.spots[end].x - p.barAt!.x, map.spots[end].y - p.barAt!.y) > (p.gate.stop ?? 58), `${p.gate.id} is on top of ${end}`);
+      if (p.gate.step !== undefined) assert.ok(p.gate.weak?.includes('NAME'), p.gate.id);
+    }
+    assert.strictEqual(new Set(map.paths.flatMap((p) => p.gate?.id ?? [])).size, map.paths.filter((p) => p.gate).length);
+  }
+});
+
+test('map: no gate ever stands on the only way to a Guardian, and the keeper cannot be missed', () => {
+  for (const map of drawn) {
+    const reaches = (area: number, without?: string) => {
+      const start = Object.keys(map.spots).find((id) => map.spots[id].kind === 'camp' && map.spots[id].area === area)!;
+      const seen = new Set([start]);
+      for (const id of seen) for (const p of map.paths) if (!p.gate && (p.from === id || p.to === id)) for (const next of [p.from, p.to]) if (next !== without) seen.add(next);
+      return [...seen].some((id) => map.spots[id].kind === 'boss' && map.spots[id].area === area);
+    };
+    map.areas.forEach((_, i) => assert.ok(reaches(i + 1), `${map.dungeonId} area ${i + 1}`));
+    const keepers = Object.keys(map.spots).filter((id) => map.spots[id].keeper);
+    assert.strictEqual(keepers.length, 1);
+    assert.ok(map.spots[keepers[0]].area === 1 && !reaches(1, keepers[0]));
+  }
+});
+
+test('map: a walk stops short of a fight, goes on once it is won, and dashes over ground it knows', () => {
+  let state = atForest();
+  assert.strictEqual(state.expedition!.walk!.at, 'camp');
+  state = go(state, { spot: 'fork' });
+  state = go(state, { spot: 'ford' });
+  assert.strictEqual(facing(state, place(state), forest)?.spotId, 'ford');
+  assert.strictEqual(planWalk(state, rosterHeroes, place(state), forest, { spot: 'ford' }), null, 'already there');
+  const foot = standing(state, forest);
+  assert.ok(Math.hypot(foot.x - 380, foot.y - 1200) < 80);
+  const { fight, won } = win(state, 'ford');
+  assert.strictEqual(levelOf(fight.ai.run.roster[0]), 7);
+  assert.strictEqual(won.state.expedition!.unsecuredPaint, 10);
+  assert.ok(isClear(won.state, rosterHeroes, forest, 'ford'));
+  state = go(won.state, { spot: 'ford' });
+  assert.deepStrictEqual([state.expedition!.walk!.at, state.expedition!.walk!.toward], ['ford', null]);
+  const back = planWalk(state, rosterHeroes, place(state), forest, { spot: 'camp' })!;
+  assert.ok(back.points.every((p) => p.known));
+});
+
+test('map: home keeps every gate, find and path, brings the Doodles back, and banks the Paint', () => {
+  let state = reach(atForest(), 'ford');
+  state = reach(state, 'pocket');
+  const paint = state.paint;
+  const carried = state.expedition!.unsecuredPaint;
+  assert.ok(carried > 0);
+  const home = leaveWalk(state);
+  assert.strictEqual(home.expedition, null);
+  assert.strictEqual(home.paint, paint + carried);
+  const again = startWalk(home, place(home), forest, 1);
+  assert.ok(!isClear(again, rosterHeroes, forest, 'ford') && isClear(again, rosterHeroes, forest, 'pocket'));
+  assert.ok(memoryOf(again, forest).open.includes('brambles'));
+  const lost = loseExpedition(state, place(state));
+  assert.ok(lost.state.maps.forbiddenForest.found.includes('pocket'), 'a defeat takes nothing found');
+});
+
+test('map: a hero freed is home at once, and the spot is spent for good', () => {
+  const state = reach(reach(atForest(), 'fire'), 'crag');
+  const freed = state.roster.filter((e) => e.heroId !== 'sprig' && rosterHeroes[e.heroId].types[0] === 'Nature');
+  assert.strictEqual(freed.length, 1);
+  assert.deepStrictEqual(state.rescues['forbiddenForest:1'], ['Nature']);
+  assert.deepStrictEqual(rescueTally(state, rosterHeroes, 'forbiddenForest', 1), { freed: 1, lost: 2 });
+  assert.ok(isClear(startWalk(leaveWalk(state), place(state), forest, 1), rosterHeroes, forest, 'crag'));
+});
+
+test('map: a gate asks for the strongest hero owned, party or not, at the level printed on it', () => {
+  const low = atForest(8, 2, { forbiddenForest: 1 });
+  const path = pathsOf(forest).find((p) => p.gate?.id === 'thorns')!;
+  assert.strictEqual(gateLevel(place(low), forest, path), 16);
+  assert.strictEqual(openerFor(low, rosterHeroes, place(low), forest, path, 'webs'), null);
+  const high = atForest(16, 2, { forbiddenForest: 1 });
+  const benched = { ...high, party: high.party.filter((id) => rosterHeroes[id].types[0] !== 'Fire') };
+  assert.strictEqual(openerFor(benched, rosterHeroes, place(benched), forest, path, 'webs')?.heroId, 'cinderKnight');
+  const tried = { ...low, maps: { forbiddenForest: { ...memoryOf(low, forest), tried: ['thorns'] } } };
+  const grown = { ...high, maps: tried.maps };
+  assert.deepStrictEqual(newlyOpenable(tried, grown, rosterHeroes, place(low), forest).map((g) => g.path.gate!.id), ['thorns']);
+});
+
+test('map: the trunk is pushed from the far side only, and is a shortcut for good', () => {
+  let state = go(atForest(), { spot: 'fork' });
+  state = go(state, { spot: 'westBank' });
+  state = win(state, 'westBank').won.state;
+  state = go(go(state, { spot: 'westBank' }), { gate: 'log' });
+  const here = facing(state, place(state), forest)!;
+  assert.strictEqual(here.gate?.id, 'log');
+  assert.strictEqual(openerFor(state, rosterHeroes, place(state), forest, here.path, 'westBank'), null);
+  assert.ok(openerFor(state, rosterHeroes, place(state), forest, here.path, 'logTop'));
+});
+
+test('map: the Guardian beaten clears its area, wakes the nest and opens the next gate', () => {
+  let state = reach(atForest(20), 'thicket');
+  state = go(state, { spot: 'bough' });
+  const { fight, won } = win(state, 'bough');
+  assert.ok(fight.boss && won.cleared && won.item);
+  assert.strictEqual(won.state.cleared.forbiddenForest, 1);
+  assert.strictEqual(won.state.expedition, null);
+  const next = startWalk(won.state, place(won.state), forest, 1);
+  assert.ok(isClear(next, rosterHeroes, forest, 'ford') && nestAwake(next, forest, 'den') && !nestAwake(next, forest, 'den2'));
+  assert.ok(rankOpen(next, place(next), 2) && !gateShut(next, place(next), forest, forest.paths.find((p) => p.gate?.id === 'oldWood')!.gate!));
+  const nest = win(go(next, { spot: 'den' }), 'den');
+  assert.ok(nest.won.state.expedition!.walk!.beaten.length === 0, 'a nest never runs out');
+  const across = reach(next, 'camp2');
+  assert.strictEqual(across.expedition!.rank, 2, 'the pay is the area the party stands in');
+});
+
+test('map: every area can be emptied, and nobody lost there is ever out of reach', () => {
+  let state = atForest(60);
+  for (const area of [1, 2, 3]) {
+    for (const [id, spot] of Object.entries(forest.spots)) if (spot.area === area && spot.kind !== 'boss' && spot.kind !== 'nest') state = reach(state, id);
+    state = reach(state, ['bough', 'bough2', 'bough3'][area - 1]);
+    assert.deepStrictEqual(rescueTally(state, rosterHeroes, 'forbiddenForest', area).lost, 0);
+    if (area < 3) state = startWalk(state, place(state), forest, area + 1);
+  }
+  const memory = memoryOf(state, forest);
+  assert.strictEqual(memory.found.length, Object.values(forest.spots).filter((s) => s.kind === 'find').length);
+  assert.strictEqual(new Set(state.roster.map((e) => e.heroId)).size, state.roster.length);
+});
+
+test('map: a campfire mends once a walk, and the Reader is met at the first', () => {
+  const state = reach(atForest(), 'fire');
+  assert.strictEqual(readerAtFire(state)?.id, 'light');
+  const hurt = { ...state, roster: state.roster.map((e) => ({ ...e, wounds: 9 })) };
+  const rested = restAt(hurt, 'fire');
+  assert.ok(rested.roster.every((e) => !e.wounds) && rested.expedition!.walk!.rested.includes('fire'));
+});
+
+test('map: the keeper is cornered where nobody can miss them, in Chapter 3 alone', () => {
+  const state = atForest();
+  assert.ok(!keeperAhead(go(go(state, { spot: 'fork' }), { spot: 'ford' }), place(state)));
+  const third = { ...state, order: ['wildsEdge', 'stormCoast', 'forbiddenForest', ...state.order.filter((id) => !['wildsEdge', 'stormCoast', 'forbiddenForest'].includes(id))] };
+  const met = go(go(third, { spot: 'fork' }), { spot: 'ford' });
+  assert.ok(keeperAhead(met, place(met)));
+  assert.ok(win(met, 'ford').won.state.shopkeeper);
+});
+
+test('map: a save keeps the walk and the place, and one from before the maps keeps what it freed', () => {
+  const state = go(reach(atForest(), 'ford'), { spot: 'fire' });
+  const read = decodeCampaign(encodeCampaign(state), index(), dungeonIds);
+  assert.ok(read.ok);
+  assert.deepStrictEqual(read.ok && read.state.expedition, state.expedition);
+  assert.deepStrictEqual(read.ok && read.state.maps, state.maps);
+  const { maps: _, ...old } = { ...state, expedition: null, rescues: { 'forbiddenForest:1': ['Nature'] } };
+  const before = decodeCampaign(JSON.stringify(old), index(), dungeonIds);
+  assert.ok(before.ok);
+  assert.deepStrictEqual(before.ok && memoryOf(before.state, forest).freed, ['crag']);
+  const redrawn = decodeCampaign(JSON.stringify({ ...state, expedition: { ...state.expedition, walk: { ...state.expedition!.walk, at: 'gone', toward: null } } }), index(), dungeonIds);
+  assert.strictEqual(redrawn.ok && redrawn.state.expedition!.walk!.at, 'camp');
+});

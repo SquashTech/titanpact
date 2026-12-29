@@ -1,0 +1,51 @@
+.xb-finds {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+}
+.xb-finds img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.xb-finds.is-done {
+  color: #1f7a3d;
+}
+.xb-seal.is-locked .xb-finds {
+  visibility: hidden;
+}
+.xb-seal-name {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+/* Both counts share the plate's corner. */
+.sop-counts {
+  position: absolute;
+  right: 8px;
+  bottom: 9px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+.sop-counts .sop-rescues.cmp-rescue-pips {
+  position: static;
+}
+.sop-counts .xb-finds {
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 3px solid var(--ink);
+  border-radius: 11px;
+  background: var(--paper);
+}

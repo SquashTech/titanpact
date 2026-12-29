@@ -31,7 +31,9 @@ don't silently override it.
 > **new heroes are RESCUED** (2026-12-22, per user direction, §16b): inked mini-bosses after the Rest, kept by clearing the dungeon, three spots a rank by element (`test/campaignRescue` holds 100% possible); Bookmarks and hiring are gone;
 > **a Guardian's partner is the chapter's Reader's signature hero** (2026-12-28, per user direction, `docs/guardian-pairs.md`), the Reader met at the Rest first; Quill only where no Reader stands; a rank's first clear pays an item (`docs/campaign.md` §18);
 > **Coins are gone and Paint is the one currency** (2026-12-23, per user direction, §8d): the Shop sells Palettes, each a permanent buff by its colour, no limit, and items come only from dungeons;
-> a form's +50 points reverse, for the campaign, "No path carries a stat line". Mastery waits.
+> a form's +50 points reverse, for the campaign, "No path carries a stat line". Mastery waits;
+> **chapters become walkable maps whose areas replace ranks** (2026-12-29, per user direction, `docs/exploration.md` §5b): the
+> Forbidden Forest is built, every other chapter still a trail of ranks, and a map keeps a rescued hero at once.
 
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
 > Stats moved onto automatic roster-wide levelling (Fire Emblem growth grades, cap 30), moves

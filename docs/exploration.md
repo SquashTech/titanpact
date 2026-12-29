@@ -1,9 +1,9 @@
 # Exploration and Treasures
 
-> **PARTLY DECIDED; the Camp and the story scenes from above are BUILT** (§3c, §3d), the maps, Treasures and crafting
-> are not (2026-12-29, per user direction). A throwaway mock-up of the
-> Forbidden Forest, with a return visit, is in `art/concepts/explore-forest/`. Until a part of this is built, the trail and
-> the ranks in `docs/campaign.md` §7 are the rule in force. Every number here is a first-pass figure.
+> **PARTLY DECIDED; BUILT: the Camp and the story scenes from above** (§3c, §3d) **and the first map, the Forbidden
+> Forest** (§5b, unplayed). Treasures, crafting and the other chapters' maps are not (2026-12-29, per user direction).
+> The mock-up is `art/concepts/explore-forest/`. A chapter with no map keeps the trail and the ranks of
+> `docs/campaign.md` §7. Every number here is a first-pass figure.
 
 ## 1. Why
 
@@ -192,6 +192,38 @@ Guardian's kit and its own item, and the first-clear item (`docs/campaign.md` §
 - **A chapter's tab wears a green mark while a roadblock there can be broken**, and a gold rim once
   nothing is left. A chapter with things left but nothing new to do stays plain.
 - **The moment counts more than the page**: a level that makes a roadblock breakable says so after the fight.
+
+### 5b. Built: the Forbidden Forest, and how to add a chapter (2026-12-29, per user direction)
+
+An area takes the place of a rank and keeps that rank's figures (`src/data/dungeons.ts`): its levels, pay, rescues,
+Guardian and first-clear item. The Forest's are the Forbidden Forest, the Old Wood and the Heartwood; the third was
+invented here to hold Rank III.
+
+- **A walk** starts at the camp of the area picked on the chapter page. Any open area can be walked to from any other.
+- **Fights stand on the paths** and block them until won. They come back after a trip home while the area's Guardian
+  has never been beaten; after that the nest is the place to fight again.
+- **A rescued hero is kept the moment the fight is won**, not on the clear. All three of an area's lost heroes stand on
+  the map, where the trail offers a choice of two. Losing later does not take one back.
+- **Finds are taken once, for good**: an item, an Essence Box, or Paint worth three of the area's fights
+  (`FIND_PAINT_FIGHTS`), safe at once.
+- **Paint from fights is carried**, and banks on going home or beating the Guardian. A defeat loses it as before, and
+  keeps finds, rescues and opened paths.
+- **Beating the Guardian still ends the walk.**
+- **A roadblock's level** is that of a fight in its own area (`step`), so it moves with the difficulty.
+- **The chapter page** names each area under its seal, with its lost heroes and finds left. §5a's roadblock marks and
+  tab marks are not built.
+
+**To add a chapter**, two files and two index lines, no code:
+
+1. `src/data/maps/<id>.ts`, listed in `maps/index.ts`: spots, paths and gates (`maps/types.ts` says what each is). One
+   area for each of the dungeon's ranks. An area needs a camp, a nest, its fights, a rest, a boss, a few finds and three
+   rescues.
+2. `src/view/campaign/explore/lands/<id>.ts`, listed in `lands/index.ts`: each area's ground, colours, landmarks and
+   what is strewn about, and a drawing for every gate id (`gateArt.ts` holds the shared ones).
+   Props come from `roadScenery.ts`.
+
+Rules are `src/run/campaignMap.ts`, the screen `explore/ExploreScreen.tsx`, the walking `useWalkers.ts`, the paper over
+unseen land `fog.ts`, the tests `test/campaignMap.test.ts`.
 
 ## 6. Open
 

@@ -1,0 +1,554 @@
+/* A chapter walked as a map: the land, the paper over what is unseen, and what stands on both. */
+.cmp-screen.xp-screen {
+  padding: 0;
+  overflow: hidden;
+  background: #f7eed6;
+}
+.xp-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.xp-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.xp-world > * {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+.xp-ground {
+  background: var(--road-ground);
+}
+/* Nothing pokes up into the blank past the last open area. */
+.xp-land {
+  clip-path: inset(0 0 -200px);
+}
+.xp-land svg {
+  display: block;
+  overflow: visible;
+}
+.xp-gates,
+.xp-paper {
+  z-index: 10;
+}
+.xp-over {
+  z-index: 11;
+}
+.xp-things {
+  z-index: 12;
+  isolation: isolate;
+}
+
+.xp-gate {
+  position: absolute;
+}
+.xp-gate > svg[width] {
+  position: absolute;
+  left: -60px;
+  top: -90px;
+  overflow: visible;
+  transform-origin: 50% 90%;
+}
+.xp-gate.is-opening > svg {
+  transition: transform 0.35s, opacity 0.35s;
+  transform: scale(1.25, 0.2);
+  opacity: 0;
+}
+.xp-trunk {
+  position: absolute;
+  left: -15px;
+  bottom: 0;
+  width: 30px;
+  height: 86px;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  transform: rotate(-9deg);
+}
+.xp-trunk.is-down {
+  transform: rotate(180deg);
+}
+.xp-trunk.is-falling {
+  transition: transform 0.55s cubic-bezier(0.6, 0, 0.9, 0.5);
+}
+.xp-eyes {
+  transform-origin: 50% 54%;
+  animation: xp-blink 3.4s infinite;
+}
+@keyframes xp-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+.xp-spot {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* Only its shape can be made out from here. */
+.xp-spot.is-far {
+  filter: brightness(0);
+  opacity: 0.45;
+}
+.xp-spot.is-far .cmp-elite-banners {
+  display: none;
+}
+.xp-foes {
+  position: absolute;
+  bottom: -12px;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  transform: translateX(-50%);
+}
+.xp-foe {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  margin: 0 -7px;
+  transform-origin: 50% 100%;
+  animation: xp-breathe 1.9s ease-in-out infinite;
+}
+.xp-foe:last-child {
+  animation-delay: -0.8s;
+}
+.xp-foe > :not(.road-walker) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.xp-foes.is-elite .xp-foe {
+  width: 86px;
+  height: 86px;
+  margin: 0 -10px;
+  filter: drop-shadow(2px 0 0 #ff4a3d) drop-shadow(-2px 0 0 #ff4a3d) drop-shadow(0 2px 0 #ff4a3d) drop-shadow(0 -2px 0 #ff4a3d);
+}
+.xp-spot .cmp-elite-banners {
+  bottom: -14px;
+  transform: translateX(-50%);
+}
+.xp-foe.is-guardian {
+  width: 184px;
+  height: 184px;
+  animation-duration: 3s;
+}
+.xp-foes.is-boss .xp-foe:not(.is-guardian) {
+  width: 104px;
+  height: 104px;
+  margin-left: -46px;
+}
+.xp-foe.is-walker {
+  position: relative;
+}
+.xp-foe .road-walker {
+  --cell: 92px;
+  left: -8px;
+  top: -20px;
+}
+@keyframes xp-breathe {
+  50% {
+    transform: scale(1.02, 0.965);
+  }
+}
+.xp-treat {
+  position: absolute;
+  left: -30px;
+  bottom: 2px;
+  width: 60px;
+  height: 60px;
+  animation: xp-bob 1.6s ease-in-out infinite;
+}
+.xp-treat > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@keyframes xp-bob {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+/* Beside its spot, so the path runs past it and not through it. */
+.xp-fire {
+  position: absolute;
+  left: -122px;
+  bottom: 6px;
+  width: 108px;
+}
+.xp-fire > svg {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.xp-fire.is-out :is(.cmp-fire-frame, .cmp-fire-glow, .cmp-fire-spark) {
+  display: none;
+}
+.xp-tent {
+  position: absolute;
+  left: -136px;
+  bottom: -2px;
+  width: 104px;
+}
+.xp-nest {
+  position: absolute;
+  left: -76px;
+  bottom: -26px;
+  width: 152px;
+}
+
+.xp-fig {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.xp-fig::before {
+  content: '';
+  position: absolute;
+  left: -17px;
+  top: -5px;
+  width: 34px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(35, 25, 35, 0.3);
+}
+.xp-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.xp-fig .road-walker {
+  --cell: 84px;
+}
+.xp-fig .road-walker.is-walking {
+  animation-duration: 0.56s;
+}
+.xp-big {
+  position: absolute;
+  left: -34px;
+  top: -62px;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.xp-fig.is-down .xp-body {
+  rotate: 90deg;
+  translate: 22px -10px;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.xp-next,
+.xp-ring {
+  position: absolute;
+  border: 4px solid #fff;
+  border-radius: 50%;
+}
+.xp-next {
+  width: 104px;
+  height: 40px;
+  margin: -20px 0 0 -52px;
+  box-shadow: 0 0 0 2.5px var(--pn-ink);
+  animation: xp-next 1.5s ease-in-out infinite;
+}
+@keyframes xp-next {
+  50% {
+    transform: scale(0.86);
+    opacity: 0.55;
+  }
+}
+.xp-ring {
+  width: 90px;
+  height: 40px;
+  margin: -16px 0 0 -45px;
+  animation: xp-ring 0.5s ease-out forwards;
+}
+@keyframes xp-ring {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+.xp-badge {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 3px solid var(--pn-ink);
+  border-radius: 16px;
+  background: var(--pn-face);
+  color: var(--pn-ink);
+  font-size: 15px;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.xp-badge:has(b) {
+  padding-right: 9px;
+}
+.xp-badge img {
+  width: 24px;
+  height: 24px;
+}
+.xp-badge.is-ready {
+  background: #b6f0a0;
+  animation: xp-bob 1.2s ease-in-out infinite;
+}
+
+.xp-top {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--pn-ink);
+  pointer-events: none;
+}
+.xp-top .cmp-pill {
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  gap: 5px;
+  background: var(--pn-head);
+  box-shadow: var(--pn-gloss), 0 3px 0 var(--pn-ink);
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.xp-paint img {
+  width: 22px;
+  height: 22px;
+}
+.xp-tool {
+  width: 50px;
+  height: 50px;
+  box-sizing: border-box;
+  padding: 6px;
+  border: 3px solid var(--pn-ink);
+  border-radius: 15px;
+  background: var(--pn-face);
+  box-shadow: 0 3px 0 var(--pn-ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.xp-tool > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.xp-tool:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.xp-tool.is-on {
+  background: var(--pn-gold);
+}
+.xp-home {
+  margin-left: auto;
+}
+
+.xp-notes {
+  position: absolute;
+  z-index: 6;
+  top: 72px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.xp-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 3px solid var(--pn-ink);
+  border-radius: 15px;
+  background: #ffe9a6;
+  color: var(--pn-ink);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+  animation: xp-note 2.4s both;
+}
+.xp-note img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+@keyframes xp-note {
+  0% {
+    transform: translateY(-14px) scale(0.7);
+    opacity: 0;
+  }
+  10% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  16%,
+  86% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.xp-dock {
+  pointer-events: none;
+}
+.xp-dock > :is(.big-key, .big-key-holder, .xp-bubble) {
+  pointer-events: auto;
+}
+.big-key.xp-key {
+  width: 100%;
+  height: 86px;
+}
+.canvas-short .big-key.xp-key {
+  height: 70px;
+}
+.xp-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  max-width: 330px;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+  padding: 0 16px 10px;
+  overflow: hidden;
+  border: 3px solid var(--pn-ink);
+  border-radius: 16px;
+  background: var(--pn-face);
+  box-shadow: 0 4px 0 rgba(35, 48, 65, 0.4);
+  color: var(--pn-ink);
+  text-align: center;
+  animation: xp-rise 0.18s ease-out;
+}
+.xp-bubble-title {
+  align-self: stretch;
+  margin: 0 -16px;
+  padding: 6px 16px 5px;
+  background: var(--pn-bar);
+  box-shadow: var(--pn-bar-gloss);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+}
+.xp-bubble-title small {
+  margin-left: 4px;
+  color: #ffdf8a;
+  font-size: 15px;
+}
+.xp-bubble:is(.is-elite, .is-boss) .xp-bubble-title {
+  background: #c23a42;
+}
+.xp-bubble.is-rescue .xp-bubble-title {
+  background: #5b3f8f;
+}
+.xp-bubble p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.xp-pay {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 12px;
+}
+@keyframes xp-rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+.xp-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(340px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 0 18px 14px;
+  overflow: hidden;
+  border: 3px solid var(--pn-ink);
+  border-radius: 20px;
+  background: var(--pn-tray);
+  color: var(--pn-ink);
+  text-align: center;
+}
+.xp-sheet h3 {
+  align-self: stretch;
+  margin: 0 -18px;
+  padding: 10px;
+  background: var(--pn-head);
+  box-shadow: var(--pn-gloss);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 900;
+}
+.xp-sheet p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* The map: the land's whole width at once, everything on it a little larger than life. */
+.xp-spot > *,
+.xp-badge,
+.xp-body {
+  transition: scale 0.2s;
+}
+.is-map .xp-spot > *,
+.is-map .xp-badge,
+.is-map .xp-body {
+  scale: 1.35;
+  transform-origin: 50% 100%;
+}
+.is-map .xp-dock {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-foe,
+  .xp-treat,
+  .xp-next,
+  .xp-badge,
+  .xp-eyes {
+    animation: none !important;
+  }
+}

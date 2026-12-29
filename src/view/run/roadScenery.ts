@@ -319,6 +319,12 @@ const snowman = (x: number, y: number) =>
 const cloudBank = (puffs: readonly [number, number, number][]) =>
   puffs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 3}" fill="${INK}"/>`).join('') + puffs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf0"/>`).join('') + puffs.map(([x, y, r]) => `<circle cx="${x - r * 0.25}" cy="${y - r * 0.3}" r="${r * 0.45}" fill="#ffffff"/>`).join('');
 
+/** The props, for land drawn outside the trail; `wear` sets the colours the next ones take. */
+export const props = { INK, R, inked, shadow, oak, pine, bush, rock, flowers, tuft, mushroom, stump, hay, fence, sign, wheat, pond, river, riverY, bridge, blob, deadTree, tombstone, column, lantern, crystal, chimney, crate, anvil, embers, shell, driftwood, nest, hedge, lamp, fountain, snowman, cloudBank };
+export const wear = (look: RoadLook) => {
+  L = look;
+};
+
 interface Placed {
   x: number;
   y: number;

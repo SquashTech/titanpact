@@ -8,6 +8,7 @@ import { equipment } from '../../data/equipment';
 import { locations } from '../../data/locations';
 import { moves } from '../../data/moves';
 import { guideEntry, isGuided, partyEntries, prizeFor, type CampaignState } from '../../run/campaign';
+import { mapOf } from '../../run/campaignMap';
 import { rescueTally } from '../../run/campaignRescue';
 import { levelOf } from '../../run/growth';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
@@ -19,6 +20,7 @@ import { PlateButton } from '../shared/PlateButton';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import { ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { essenceIcon } from './campaignIcons';
+import { FindsLeft } from './explore/FindsLeft';
 import { RescuePips } from './InkBlot';
 import { HeldMark, ItemCard } from './ItemSlot';
 import { closeOnTap, TapToClose } from './TapToClose';
@@ -62,13 +64,16 @@ export function SetOutPage({ state, dungeon, rank, onChange, onBack, onSetOut }:
             </svg>
           </button>
           <span className="xb-chapter">{chapterName(dungeon, place)}</span>
-          <h2 className="xb-name">{location.name}</h2>
+          <h2 className="xb-name">{mapOf(dungeon.id)?.areas[rank - 1].name ?? location.name}</h2>
           <span className={`xb-seal ${sealClass(rank)} sop-seal`} aria-label={`Rank ${ROMAN[rank]}`}>
             <span className="xb-disc">{ROMAN[rank]}</span>
           </span>
           <div className="xb-plate" style={{ backgroundImage: `url(${locationBackdrop(location.id, 'map') ?? ''})` }}>
             {location.guardianFinalEnemyId && <HeroPortrait heroId={location.guardianFinalEnemyId} className="xb-guardian" />}
-            <RescuePips {...rescueTally(state, rosterHeroes, dungeon.id, rank)} className="sop-rescues" />
+            <div className="sop-counts">
+              <FindsLeft state={state} dungeonId={dungeon.id} area={rank} />
+              <RescuePips {...rescueTally(state, rosterHeroes, dungeon.id, rank)} className="sop-rescues" />
+            </div>
             <div className="sop-loot">
               {prize && (
                 <button className="sop-find is-prize" aria-label={prize.name} onClick={() => setShowPrize(true)}>

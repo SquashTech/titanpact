@@ -1,8 +1,9 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, GROWTH_RULE, OPENING_DUNGEON_ID, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type PaletteOffer, type ShopShelf, type Stop, type StopKind } from './campaign';
+import { EMPTY_CAMP, GROWTH_RULE, OPENING_DUNGEON_ID, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type PaletteOffer, type PlaceMemory, type ShopShelf, type Stop, type StopKind, type Walk } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
+import { maps } from '../data/maps';
 import { CHAMPION_IDS } from '../data/enemies';
 import { locations } from '../data/locations';
 import { looks } from '../data/looks';
@@ -18,6 +19,7 @@ import { withPaletteBuffs } from './campaignShop';
 import { rerolledGrowth } from './growth';
 import { REPLACED_FORMS } from '../data/forms';
 import { formsFor, wearForm } from './campaignForms';
+import { pathsOf } from './campaignMap';
 
 /** What an eraser cost when essence still bought stats: a held one is paid back at it. */
 const LEGACY_ERASER_PRICE = 150;
@@ -86,6 +88,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before rescues: the heroes it hired.
     rescued: isInt(value.rescued, 0) ? (value.rescued as number) : isInt(value.hires, 0) ? (value.hires as number) : 0,
     rescues: decodeRescues(value.rescues, index),
+    // Absent on a file written before the maps: every map unseen.
+    maps: decodeMaps(value.maps),
     // Absent on a file written before first clears paid essence: none owed.
     bounty: isInt(value.bounty, 0) ? (value.bounty as number) : 0,
     // Absent on a file written before lessons: none taught.
@@ -301,7 +305,43 @@ function decodeExpedition(value: unknown, dungeonIds: ReadonlySet<string>, index
     stops,
     taken: taken as number[],
     ...decodeFreed(value.freed, index),
+    ...decodeWalk(value.walk, value.dungeonId, value.rank as number),
   };
+}
+
+/** A walk on a map. A spot or path since redrawn puts the party back at the area's camp. */
+function decodeWalk(value: unknown, dungeonId: string, area: number): Pick<Expedition, 'walk'> {
+  const map = maps[dungeonId];
+  if (value === undefined || !map) return {};
+  if (!isObject(value) || typeof value.at !== 'string' || !isStringArray(value.beaten) || !isStringArray(value.rested)) reject('expedition.walk is not a walk');
+  const spots = (ids: string[]) => ids.filter((id) => map.spots[id]);
+  const used = { beaten: spots(value.beaten as string[]), rested: spots(value.rested as string[]) };
+  const path = isObject(value.toward) ? pathsOf(map).find((p) => p.key === (value.toward as Record<string, unknown>).path) : undefined;
+  const step = isObject(value.toward) ? value.toward.step : undefined;
+  const lost = !map.spots[value.at] || (value.toward !== null && !(path && (path.from === value.at || path.to === value.at) && isInt(step, 0) && (step as number) < path.points.length));
+  const camp = Object.keys(map.spots).find((id) => map.spots[id].kind === 'camp' && map.spots[id].area === area)!;
+  const walk: Walk = lost ? { at: camp, toward: null, ...used } : { at: value.at, toward: path ? { path: path.key, step: step as number } : null, ...used };
+  return { walk };
+}
+
+/** Anything a map no longer has is forgotten. */
+function decodeMaps(value: unknown): Record<string, PlaceMemory> {
+  if (value === undefined) return {};
+  if (!isObject(value)) reject('maps is not an object');
+  const out: Record<string, PlaceMemory> = {};
+  for (const [id, held] of Object.entries(value)) {
+    const map = maps[id];
+    if (!map) continue;
+    if (!isObject(held)) reject(`maps.${id} is not a place remembered`);
+    const list = (key: keyof PlaceMemory, known: (id: string) => boolean): string[] => {
+      const ids = held[key];
+      return isStringArray(ids) ? ids.filter(known) : reject(`maps.${id}.${key} is not a list`);
+    };
+    const spot = (s: string) => !!map.spots[s];
+    const gate = (g: string) => map.paths.some((p) => p.gate?.id === g);
+    out[id] = { seen: list('seen', spot), walked: list('walked', (k) => pathsOf(map).some((p) => p.key === k)), open: list('open', gate), found: list('found', spot), freed: list('freed', spot), tried: list('tried', gate) };
+  }
+  return out;
 }
 
 function decodeStops(value: unknown, index: SaveContentIndex): Stop[][] {

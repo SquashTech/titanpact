@@ -58,7 +58,7 @@ const STOP_ICON: Partial<Record<Stop['kind'], string>> = {
   rest: campaignIcon('rest'),
 };
 
-function Chip({ icon, n }: { icon: string | undefined; n: number }) {
+export function Chip({ icon, n }: { icon: string | undefined; n: number }) {
   return (
     <span className="cmp-loot-chip">
       {icon && <img src={icon} alt="" draggable={false} />}
@@ -361,7 +361,7 @@ function goWord(stop: Stop, dungeon: Dungeon): string {
   return 'Fight!';
 }
 
-function PartyCard({ entry, hp }: { entry: RosterEntry; hp: number }) {
+export function PartyCard({ entry, hp }: { entry: RosterEntry; hp: number }) {
   return (
     <span className={`cmp-trail-card${entry.down ? ' is-down' : ''}`} style={{ '--type-rgb': getTypeColorRgb(rosterEntryTypes(allCombatants[entry.heroId], entry)[0]) } as CSSProperties}>
       <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-trail-card-art" />
@@ -426,7 +426,7 @@ function foesAt(state: CampaignState, dungeon: Dungeon, floor: number, index: nu
 }
 
 /** An Elite's ground is planted with its war banners. */
-function EliteBanners() {
+export function EliteBanners() {
   return (
     <svg className="cmp-elite-banners" width="172" height="78" viewBox="0 0 172 78" aria-hidden="true">
       {[0, 1].map((side) => (

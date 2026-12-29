@@ -9,6 +9,7 @@ import { openingSquad } from './squad';
 import { createRunState, type RosterEntry } from './state';
 import { levelOf } from './growth';
 import { dungeons } from '../data/dungeons';
+import { maps } from '../data/maps';
 import { GYM_LEVELS, REMATCH_LEVELS, gyms, type Gym, type GymBout, type GymHero } from '../data/gyms';
 
 export function gymAt(dungeonId: string): Gym | null {
@@ -56,7 +57,8 @@ export const metReader = (gym: Gym) => `met:${gym.id}`;
 /** The Reader already sitting at the Rest the party has reached: once each, on the first walk through their chapter. */
 export function readerAtFire(state: CampaignState): Gym | null {
   const walk = state.expedition;
-  if (!walk || dungeons[walk.dungeonId]?.floors[walk.floor] !== 'rest') return null;
+  const resting = walk?.walk ? maps[walk.dungeonId]?.spots[walk.walk.at]?.kind === 'rest' : walk && dungeons[walk.dungeonId]?.floors[walk.floor] === 'rest';
+  if (!walk || !resting) return null;
   const gym = gymAt(walk.dungeonId);
   if (!gym || state.lessons.includes(metReader(gym)) || (state.cleared[walk.dungeonId] ?? 0) >= 1) return null;
   return gym;
