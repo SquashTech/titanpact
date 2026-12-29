@@ -3,7 +3,7 @@ import { locations } from '../../data/locations';
 import { goalMedals, readerMedals, type MedalFace, type NoteReward, type SketchbookMedal } from '../../data/sketchbookNotes';
 import { gyms } from '../../data/gyms';
 import { allCombatants } from '../../data/content';
-import { boxJackpotAt, dungeonOpen, type CampaignState } from '../../run/campaign';
+import { boxJackpotAt, chapterChoice, dungeonOpen, type CampaignState } from '../../run/campaign';
 import { boxPerFoe } from '../../run/campaignShop';
 import { formsFor } from '../../run/campaignForms';
 import { levelOf } from '../../run/growth';
@@ -210,7 +210,7 @@ function Payout({ id, reward, ready, done, onTake }: { id: string; reward: NoteR
 function Sketches({ state, waiting, onTake }: { state: CampaignState; waiting: readonly string[]; onTake: Take }) {
   const pages = sketchPages(state);
   const drawn = (id: string) => state.sketched.includes(id);
-  const open = (page: SketchPage) => dungeonOpen(state, page.dungeonId) || page.sketches.some(drawn);
+  const open = (page: SketchPage) => (dungeonOpen(state, page.dungeonId) && !chapterChoice(state)?.includes(page.dungeonId)) || page.sketches.some(drawn);
   const [at, setAt] = useState(() => {
     const ready = pages.findIndex((p) => waiting.includes(p.id));
     return ready >= 0 ? ready : Math.max(0, pages.map((p) => p.sketches.some(drawn)).lastIndexOf(true));

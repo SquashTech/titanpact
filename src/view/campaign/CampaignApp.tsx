@@ -39,8 +39,10 @@ import {
   winTutorial,
   loseExpedition,
   partyEntries,
+  chapterChoice,
   dungeonBefore,
   dungeonOpen,
+  pickChapter,
   rankOpen,
   restFloor,
   startExpedition,
@@ -105,6 +107,7 @@ import { FIGHT_TIPS, RUNES_TIP_ID } from '../../data/tips';
 import { ReaderAtFire, ReaderIntro } from './ReaderIntro';
 import { ReaderSplash } from './ReaderSplash';
 import { readerPortrait } from '../shared/readerArt';
+import { ChapterChoice } from './ChapterChoice';
 import type { Gym, GymBout } from '../../data/gyms';
 import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, heldInInk, meetReader, nextBout, READER_LESSON, readerAtFire, readerLesson, winBout } from '../../run/gyms';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
@@ -663,7 +666,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
     return coached(
       <div className="cmp-screen cmp-home">
         <div className="cmp-page">
-          <ExpeditionsTab state={state} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={(interlude) => setView({ kind: 'challenge', interlude, again: false })} onGym={(gym, bout) => setView({ kind: 'gym', gym, bout, again: false })} />
+          <ExpeditionsTab state={state} onChapter={(id) => setState(pickChapter(state, id))} onPick={(dungeonId, rank) => setView({ kind: 'lockIn', dungeonId, rank })} onChallenge={(interlude) => setView({ kind: 'challenge', interlude, again: false })} onGym={(gym, bout) => setView({ kind: 'gym', gym, bout, again: false })} />
         </div>
         <div className="cmp-actions cmp-chapters-back">
           <button className="cmp-quiet-button" onClick={() => setView({ kind: 'home', tab: 'base' })}>
@@ -871,16 +874,18 @@ function EssenceRow({ essence }: { essence: Record<string, number> }) {
   );
 }
 
-type BookPage = { kind: 'chapter'; id: string; place: number } | { kind: 'interlude'; interlude: Interlude; place: number };
+type BookPage = { kind: 'chapter'; id: string; place: number } | { kind: 'choice'; pair: [string, string]; place: number } | { kind: 'interlude'; interlude: Interlude; place: number };
 
 const PAGE_GAP = 18;
 
 /** The Inkmaster's Book: a chapter a page, turned sideways, with every chapter a tab on the fore edge. */
-function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: CampaignState; onPick: (dungeonId: string, rank: number) => void; onChallenge: (interlude: Interlude) => void; onGym: (gym: Gym, bout: GymBout) => void }) {
+function ExpeditionsTab({ state, onChapter, onPick, onChallenge, onGym }: { state: CampaignState; onChapter: (dungeonId: string) => void; onPick: (dungeonId: string, rank: number) => void; onChallenge: (interlude: Interlude) => void; onGym: (gym: Gym, bout: GymBout) => void }) {
   const interludesAt = (place: number): BookPage[] =>
     INTERLUDES.filter((i) => (place < state.order.length ? i.place === place : i.place >= place)).map((interlude) => ({ kind: 'interlude', interlude, place }));
-  const pages: BookPage[] = [...state.order.flatMap((id, place): BookPage[] => [...interludesAt(place), { kind: 'chapter', id, place }]), ...interludesAt(state.order.length)];
-  const pageOpen = (page: BookPage) => (page.kind === 'chapter' ? dungeonOpen(state, page.id) || !dungeonBefore(state, page.id) : interludeOpen(state, page.interlude));
+  const pair = chapterChoice(state);
+  const pageAt = (id: string, place: number): BookPage[] => (!pair?.includes(id) ? [{ kind: 'chapter', id, place }] : id === pair[0] ? [{ kind: 'choice', pair, place }] : []);
+  const pages: BookPage[] = [...state.order.flatMap((id, place): BookPage[] => [...interludesAt(place), ...pageAt(id, place)]), ...interludesAt(state.order.length)];
+  const pageOpen = (page: BookPage) => page.kind === 'choice' || (page.kind === 'chapter' ? dungeonOpen(state, page.id) || !dungeonBefore(state, page.id) : interludeOpen(state, page.interlude));
   const reading = pages.reduce((last, page, i) => (pageOpen(page) ? i : last), 0);
   const [at, setAt] = useState(reading);
   const strip = useRef<HTMLDivElement>(null);
@@ -890,6 +895,12 @@ function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: Campaign
     if (el) el.scrollTo({ left: i * (el.clientWidth + PAGE_GAP), behavior: smooth ? 'smooth' : 'auto' });
   };
   useLayoutEffect(() => turnTo(reading, false), []);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const choose = (id: string) => {
+    playSfx('ui.page');
+    setChosen(id);
+    onChapter(id);
+  };
 
   return (
     <div className="xb-book">
@@ -902,11 +913,15 @@ function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: Campaign
           setAt(Math.round(el.scrollLeft / (el.clientWidth + PAGE_GAP)));
         }}
       >
-        {pages.map((page, i) => (page.kind === 'chapter' ? chapterPage(page.id, page.place, i) : interludePage(page.interlude, page.place, i)))}
+        {pages.map((page, i) => {
+          if (page.kind === 'choice') return <ChapterChoice key="choice" state={state} pair={page.pair} place={page.place} onPick={choose} />;
+          return page.kind === 'chapter' ? chapterPage(page.id, page.place, i) : interludePage(page.interlude, page.place, i);
+        })}
       </div>
       <div className="xb-thumbs">
         {pages.map((page, i) => {
           const open = pageOpen(page);
+          if (page.kind === 'choice') return <button key="choice" className={`xb-thumb is-choice${i === at ? ' is-on' : ''}`} aria-label="Pick the next chapter" onClick={() => turnTo(i, true)}>?</button>;
           if (page.kind === 'interlude')
             return <button key={page.interlude.id} className={`xb-thumb is-interlude${open ? '' : ' is-locked'}${i === at ? ' is-on' : ''}`} aria-label={QUILL_INTERLUDE[page.interlude.id].name} onClick={() => turnTo(i, true)} />;
           const dungeon = campaignDungeon(state, page.id);
@@ -928,7 +943,7 @@ function ExpeditionsTab({ state, onPick, onChallenge, onGym }: { state: Campaign
     const cleared = state.cleared[id] ?? 0;
     const open = pageOpen({ kind: 'chapter', id, place });
     return (
-      <div key={id} className={`xb-page xb-tier-${pageTier(place, dungeon.finale)}${open ? '' : ' is-locked'}`} style={{ '--tint': location.tintRgb } as CSSProperties}>
+      <div key={id} className={`xb-page xb-tier-${pageTier(place, dungeon.finale)}${open ? '' : ' is-locked'}${id === chosen ? ' is-chosen' : ''}`} style={{ '--tint': location.tintRgb } as CSSProperties}>
         {index === reading && <span className="xb-ribbon" aria-hidden="true" />}
         <span className="xb-chapter">{chapterName(dungeon, place)}</span>
         <h3 className="xb-name">{location.name}</h3>

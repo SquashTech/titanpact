@@ -1742,7 +1742,21 @@ offered a walk, against a treat, so the player accepted a hero and never picked 
 - **A lone hero left at a rank forks against the treat**, as before. Wild's Edge is unchanged: Fang, alone.
 - **Quill explains the first pair** (`CHOICE_LESSON`), once.
 - **To watch:** a player who can choose may never try the heroes they pass.
-- **Proposed, not decided:** choosing between two chapters once Wild's Edge is cleared.
+
+**Which chapter comes next (§16c, DECIDED and BUILT 2026-12-29, per user direction).** Once Wild's Edge falls, the book's
+next page is *Where to next?*: the two chapters past the opening, one to be picked (`chapterChoice`, `pickChapter`).
+- **The two are the pair the starter's road already held**: the chapter it beats, then its own element's.
+- **The pick comes next and the other right after it.** They trade places in `state.order`, and levels, pay, the keeper and
+  the gyms all go by place, so nothing is missed and nothing is re-tuned.
+- **Each road shows** its Guardian, its Reader, its elements, and the party with the lead pick's arrow against that
+  Guardian. Tapping one stamps *Chapter 2* on it and *Chapter 3* on the other, which is how the page says the other follows.
+- **The arrows are there because the roads are not equal at first.** In the sim the chapter the starter beats took 1.4 to 4.7
+  tries as Chapter 2 and the other 4.9 to 6.1. **Over both chapters the two orders came out close**: Fire 13 and 13 tries, Water
+  14 and 15, Nature 11 and 8. The sim buys no moves and holds no items, so only the comparison is worth reading
+  (`scripts/sim/campaign.ts --other`).
+- **Wild's Edge keeps its own Doodles** whichever is picked: they are read off the starter, not off the second place.
+- **A campaign already past either chapter is never asked**; one that has only cleared Wild's Edge is.
+- **Open:** whether later chapters should be picked in pairs too.
 
 **The count (2026-12-22, off the content).** 89 heroes: the starter, the two others and Quill come from the
 story, and Fang from the first dungeon. That leaves 84 to place, over 27 ranks (nine dungeons, I to III;

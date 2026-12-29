@@ -26,6 +26,8 @@ import {
   tutorialEncounter,
   winTutorial,
   campaignDungeon,
+  chapterChoice,
+  pickChapter,
   gauntletFloor,
   gauntletPool,
   finaleLast,
@@ -181,6 +183,29 @@ test('campaign: every starter opens on Wild\'s Edge, then the dungeon it beats, 
       assert.ok(dungeonOpen({ ...before, interludes: [...INTERLUDES.filter((x) => x.place <= i).map((x) => x.id), ...FIRST_BOUTS] }, id), `${starter}: ${id} opens`);
       assert.ok(campaignDungeon(state, id).ranks[0].recommendedLevel > campaignDungeon(state, state.order[i - 1]).ranks[0].recommendedLevel);
     }
+  }
+});
+
+test('campaign: past the opening the player picks which of two chapters comes next, and the other follows', () => {
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
+  for (const starter of STARTER_IDS) {
+    const fresh = createCampaign(content, starter, 1);
+    assert.strictEqual(chapterChoice(fresh), null, 'the opening is everyone\'s');
+    const state = { ...fresh, tutorial: false, cleared: { wildsEdge: 1 } };
+    const [one, other] = chapterChoice(state)!;
+    assert.deepStrictEqual([one, other], fresh.order.slice(1, 3));
+    assert.deepStrictEqual(pickChapter(state, one).order, state.order);
+    assert.strictEqual(pickChapter(state, state.order[4]), state, 'only one of the two');
+    const swapped = pickChapter(state, other);
+    assert.deepStrictEqual(swapped.order, ['wildsEdge', other, one, ...state.order.slice(3)]);
+    assert.deepStrictEqual(campaignDungeon(swapped, other).ranks, campaignDungeon(state, one).ranks, 'at the same levels either way');
+    assert.ok(dungeonOpen(swapped, other) && !dungeonOpen(swapped, one));
+    assert.deepStrictEqual(campaignDungeon(swapped, 'wildsEdge').tutorialDoodles, campaignDungeon(state, 'wildsEdge').tutorialDoodles, 'the opening still faces what the starter beats');
+    assert.strictEqual(chapterChoice(swapped), null, 'picked once');
+    const read = decodeCampaign(encodeCampaign(swapped), index, new Set(DUNGEON_ORDER));
+    assert.deepStrictEqual(read.ok && read.state.order, swapped.order);
+    assert.ok(read.ok && chapterChoice(read.state) === null);
+    assert.strictEqual(chapterChoice({ ...state, cleared: { wildsEdge: 1, [one]: 1 } }), null, 'a campaign already past it is never asked');
   }
 });
 

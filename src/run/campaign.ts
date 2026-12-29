@@ -5,6 +5,7 @@
 import type { HeroDefinition, MoveDefinition, StatKey, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
 import { locations, type LocationDefinition } from '../data/locations';
+import { rosterHeroes } from '../data/content';
 import { LIBRARY_HAND_IDS, libraryHands } from '../data/enemies';
 import { lineOf } from './lastPage';
 import { addSketches } from './sketches';
@@ -120,7 +121,7 @@ export interface CampaignState {
   roster: RosterEntry[];
   /** Roster ids, leads first: who goes on the next expedition. */
   party: string[];
-  /** Dungeon ids in campaign order: the opening, then the one the starter beats (docs/campaign.md §16). */
+  /** Dungeon ids in campaign order: the opening, then the two the player picks between (`chapterChoice`). */
   order: string[];
   /** Highest rank cleared, per dungeon. */
   cleared: Record<string, number>;
@@ -298,12 +299,12 @@ function stockGauntlet(state: CampaignState, expedition: Expedition): Expedition
   return { ...expedition, stops };
 }
 
-/** The dungeon the starter's road leads to past the opening, whose element it beats. */
+/** The dungeon whose element the starter beats, wherever the player's pick put it. */
 function preyDungeon(state: CampaignState): DungeonDefinition {
-  return dungeons[state.order[1]];
+  return dungeons[dungeonOrderFor(rosterHeroes[state.roster[0].heroId].types[0])[1]];
 }
 
-/** A dungeon at its place in this campaign, with that place's ranks; the opening borrows the tutorial's Doodles from the starter's next. */
+/** A dungeon at its place in this campaign, with that place's ranks; the opening borrows the tutorial's Doodles from the one the starter beats. */
 export function campaignDungeon(state: CampaignState, dungeonId: string): Dungeon {
   const slot = Math.max(0, state.order.indexOf(dungeonId));
   const definition = dungeons[dungeonId];
@@ -471,6 +472,24 @@ export function holdItem(state: CampaignState, rosterId: string, itemId: string 
     e.rosterId === rosterId ? { ...e, equipment: itemId === null ? [] : [itemId] } : e === donor ? { ...e, equipment: entry.equipment } : e,
   );
   return { ...state, roster, items };
+}
+
+/** Kept with the lessons once the player has picked which of the two comes first. */
+export const CHAPTER_PICKED = 'chapterPicked';
+
+/** The two chapters past the opening while the player has yet to pick between them; none once either is walked. */
+export function chapterChoice(state: CampaignState): [string, string] | null {
+  const [opening, one, other] = state.order;
+  if (state.lessons.includes(CHAPTER_PICKED) || !state.cleared[opening] || state.cleared[one] || state.cleared[other]) return null;
+  return [one, other];
+}
+
+/** One of the two picked: it comes next, at the next chapter's levels, and the other right after it. */
+export function pickChapter(state: CampaignState, dungeonId: string): CampaignState {
+  const pair = chapterChoice(state);
+  if (!pair?.includes(dungeonId)) return state;
+  const other = pair.find((id) => id !== dungeonId)!;
+  return { ...state, order: [state.order[0], dungeonId, other, ...state.order.slice(3)], lessons: [...state.lessons, CHAPTER_PICKED] };
 }
 
 export function rankOf(dungeon: Dungeon, rank: number): DungeonRank {

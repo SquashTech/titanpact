@@ -1,9 +1,10 @@
 // The campaign's opening as a fault check (docs/element-verbs.md §7, phase 4): for every starter,
-// the tutorial fight, one more hero, then Wild's Edge and the chapter after it, Rank I, each walked until it falls. Both sides
+// the tutorial fight, one more hero, then Wild's Edge and the two chapters after it, Rank I, each walked until it falls. Both sides
 // fly run/ai.ts, so a win rate here is directional only; what it looks for is a crash, a fight
 // that never ends, a NaN, and a mark or field that never shows up.
 //
-//   node dist/scripts/sim/campaign.js --runs 100
+//   node dist/scripts/sim/campaign.js --runs 100 [--other]
+// --other picks the second of the two chapters past the opening.
 
 import { moves } from '../../src/data/moves';
 import { progressionTable } from '../../src/data/progression';
@@ -11,6 +12,7 @@ import { allCombatants, rosterHeroes } from '../../src/data/content';
 import { locations } from '../../src/data/locations';
 import { isReaderHero } from '../../src/data/readerHeroes';
 import { enemies } from '../../src/data/enemies';
+import { gyms } from '../../src/data/gyms';
 import { WHEEL_ELEMENTS } from '../../src/data/typechart';
 import { ELEMENT_LINES } from '../../src/data/elementLines';
 import type { CombatEvent } from '../../src/engine/events';
@@ -18,6 +20,8 @@ import {
   STARTER_IDS,
   STARTING_LEVEL,
   campaignDungeon,
+  chapterChoice,
+  pickChapter,
   createCampaign,
   floorEncounter,
   joinHero,
@@ -43,6 +47,7 @@ const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 const MAX_TUTORIAL_TRIES = 5;
 const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink' && !isReaderHero(h.id)).map((h) => h.id).sort();
 const MAX_EXPEDITIONS = 12;
+const OTHER = process.argv.includes('--other');
 
 interface Tally {
   runs: number;
@@ -65,7 +70,7 @@ interface Tally {
 }
 
 function emptyTally(): Tally {
-  return { runs: 0, crashes: [], stalemates: [], nans: [], tutorialTries: [], tutorialFailed: 0, expeditions: [[], []], neverCleared: [0, 0], floorFights: {}, stops: {}, levelAtClear: [[], []], marks: {}, enemyMarks: {}, detonations: {}, fields: {}, refusals: {} };
+  return { runs: 0, crashes: [], stalemates: [], nans: [], tutorialTries: [], tutorialFailed: 0, expeditions: [[], [], []], neverCleared: [0, 0, 0], floorFights: {}, stops: {}, levelAtClear: [[], [], []], marks: {}, enemyMarks: {}, detonations: {}, fields: {}, refusals: {} };
 }
 
 const bump = (rec: Record<string, number>, key: string) => (rec[key] = (rec[key] ?? 0) + 1);
@@ -126,7 +131,13 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
   // The second hero cycles through every hero, so each element's mark and field meets a fight.
   const recruit = RECRUITS[seed % RECRUITS.length];
   state = joinHero(state, content, recruit, STARTING_LEVEL, seed);
-  for (const place of [0, 1]) state = walkUntilClear(state, starterId, seed, place, tally);
+  state = walkUntilClear(state, starterId, seed, 0, tally);
+  const pair = chapterChoice(state);
+  if (pair) state = pickChapter(state, pair[OTHER ? 1 : 0]);
+  state = walkUntilClear(state, starterId, seed, 1, tally);
+  if (!state.cleared[state.order[1]]) return;
+  // The Reader between them counts as beaten: gyms.ts measures those.
+  walkUntilClear({ ...state, interludes: gyms.map((g) => g.bouts[0].id) }, starterId, seed, 2, tally);
 }
 
 /** Rank I at one place in the order, walked until it falls or the tries run out. */
@@ -187,7 +198,8 @@ function mean(xs: readonly number[]): string {
 }
 
 function report(starterId: string, tally: Tally): string {
-  const { order } = createCampaign(content, starterId, 1);
+  const { order: road } = createCampaign(content, starterId, 1);
+  const order = [road[0], road[OTHER ? 2 : 1], road[OTHER ? 1 : 2]];
   const lines = [`== ${starterId} (${tally.runs} runs)`];
   lines.push(`crashes ${tally.crashes.length}, stalemates ${tally.stalemates.length}, NaNs ${tally.nans.length}`);
   for (const c of tally.crashes.slice(0, 5)) lines.push(`  crash: ${c}`);
