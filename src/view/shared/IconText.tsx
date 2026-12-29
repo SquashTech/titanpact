@@ -144,7 +144,8 @@ export function IconText({ text, glyphs = true, tags = true, explain = true }: {
   return <>{gluePunctuation(out)}</>;
 }
 
-const STAT_MEANINGS: Partial<Record<StatKey, string>> = {
+/** What each stat does, in a line. */
+export const STAT_MEANINGS: Partial<Record<StatKey, string>> = {
   attack: 'Attack powers physical hits.',
   defense: 'Defense softens physical hits.',
   intelligence: 'Intelligence powers magical hits.',

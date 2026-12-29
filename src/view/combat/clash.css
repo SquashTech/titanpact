@@ -2,7 +2,7 @@
 
 .combat-banner.is-clash.is-clash {
   --rim: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), -1px -1px var(--ink), 1px -1px var(--ink), -1px 1px var(--ink), 1px 1px var(--ink), 0 3px 0 var(--ink);
-  --bar: 58px;
+  --bar: 56px;
   justify-content: flex-start;
   gap: 0;
   width: auto;
@@ -35,36 +35,79 @@
   inset: 0;
   display: block;
 }
-.is-clash .combat-banner-declare-body {
+/* The move: its name on its element, slammed in from the caster's side. */
+.clash-move {
   position: absolute;
   inset: 0 0 auto;
   height: var(--bar);
-  flex-direction: row;
+  overflow: hidden;
+  border-bottom: 4px solid var(--ink);
+  background: var(--move-el);
+}
+.clash-move::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 70px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translateX(-140px) skewX(-14deg);
+  animation: clash-shine 420ms ease-in 200ms both;
+}
+.clash-move-face {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px 0 10px;
-  border-bottom: 3px solid var(--ink);
-  background: var(--ink);
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 0 12px;
+  animation: clash-call 300ms cubic-bezier(0.2, 1.5, 0.45, 1) both;
 }
-.is-clash .combat-banner-declare.is-enemy .combat-banner-declare-body {
+.is-enemy .clash-move-face {
   flex-direction: row-reverse;
-  padding: 0 10px 0 8px;
+  --from: 90px;
 }
-.is-clash .combat-banner-declare-move {
-  flex: 1 1 0;
-  width: auto;
+.clash-move-type {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  color: color-mix(in srgb, var(--move-el) 78%, var(--ink));
+}
+.clash-move-type svg {
+  width: 24px;
+  height: 24px;
+}
+.clash-move-name {
   min-width: 0;
+  padding-bottom: 3px;
+  font-size: 29px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink), -1.5px -1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px 1.5px var(--ink), 1.5px 1.5px var(--ink), 0 4px 0 var(--ink);
+}
+.clash-move-name.is-long {
+  font-size: 24px;
 }
 .is-clash .combat-banner-declare-name {
-  flex: none;
-  max-width: 112px;
-  padding: 2px 11px 4px;
-  border-radius: 9px;
-  background: var(--declare-side);
-  font-size: 14px;
+  position: absolute;
+  z-index: 1;
+  left: 64px;
+  bottom: 21px;
+  width: max-content;
+  max-width: 124px;
+  translate: -50% 0;
+  font-size: 15px;
   font-weight: 900;
-  line-height: 1.15;
-  letter-spacing: 0.02em;
+  line-height: 1.1;
+  letter-spacing: 0;
   text-align: center;
   text-transform: none;
   white-space: normal;
@@ -72,45 +115,48 @@
   color: #fff;
   text-shadow: var(--rim);
 }
+.is-clash .combat-banner-declare.is-enemy .combat-banner-declare-name {
+  left: calc(100% - 64px);
+}
+.is-clash .combat-banner-declare.is-item .combat-banner-declare-name {
+  bottom: 14px;
+  font-size: 13px;
+}
 .is-clash .combat-banner-declare-portrait,
 .is-clash .combat-banner-declare-item-art {
   position: absolute;
-  left: 10px;
-  bottom: 24px;
-  width: 144px;
-  height: 144px;
+  left: 4px;
+  bottom: 36px;
+  width: 120px;
+  height: 120px;
   margin: 0;
   filter: var(--look, opacity(1)) drop-shadow(0 5px 0 rgba(43, 35, 64, 0.28));
   animation: clash-enter 260ms cubic-bezier(0.2, 1.3, 0.5, 1) both;
 }
 .is-clash .combat-banner-declare-item-art {
-  left: 32px;
-  bottom: 42px;
-  width: 104px;
-  height: 104px;
+  left: 18px;
+  bottom: 50px;
+  width: 92px;
+  height: 92px;
 }
 .is-clash .combat-banner-declare-item-icon.combat-banner-declare-item-icon {
-  width: 84px;
-  height: 84px;
+  width: 72px;
+  height: 72px;
 }
 .is-clash .combat-banner-declare-item-holder.combat-banner-declare-item-holder {
   width: 44px;
   height: 44px;
-}
-.is-clash .combat-banner-declare.is-item .combat-banner-declare-name {
-  max-width: 122px;
-  font-size: 12px;
 }
 .is-clash .combat-banner-declare.is-ally .combat-banner-declare-portrait {
   scale: -1 1;
 }
 .is-clash .combat-banner-declare.is-enemy .combat-banner-declare-portrait {
   left: auto;
-  right: 10px;
+  right: 4px;
 }
 .is-clash .combat-banner-declare.is-enemy .combat-banner-declare-item-art {
   left: auto;
-  right: 32px;
+  right: 18px;
 }
 .is-clash.is-winding .combat-banner-declare-portrait {
   animation: clash-enter 260ms cubic-bezier(0.2, 1.3, 0.5, 1) both, clash-coil 340ms ease-in 250ms both;
@@ -230,34 +276,34 @@
 .is-split .clash-cards.of-1 {
   position: absolute;
   inset: 0;
-  --fig: 132px;
+  --fig: 120px;
 }
 .is-split .of-1 .clash-figure {
   position: absolute;
-  right: 14px;
-  bottom: 22px;
+  right: 4px;
+  bottom: 21px;
 }
 .is-split.is-from-enemy .of-1 .clash-figure {
   right: auto;
-  left: 14px;
+  left: 4px;
 }
 .is-split .of-1 .clash-result {
   position: absolute;
   z-index: 4;
   left: 50%;
-  top: 48%;
-  width: 172px;
+  top: 46%;
+  width: 142px;
   transform: translate(-50%, -50%);
 }
 /* No number to stand on the seam: the mark sits over the figure instead. */
 .is-split .of-1 .clash-card:not([class*='hit-']) .clash-result {
-  left: calc(100% - 82px);
-  top: 6px;
-  width: 156px;
+  left: calc(100% - 66px);
+  top: 5px;
+  width: 130px;
   transform: translateX(-50%);
 }
 .is-split.is-from-enemy .of-1 .clash-card:not([class*='hit-']) .clash-result {
-  left: 82px;
+  left: 66px;
 }
 
 /* Several: a row each on the far side, every number beside its own figure. */
@@ -331,13 +377,13 @@
 .clash-own {
   position: absolute;
   z-index: 5;
-  left: 4px;
-  top: 6px;
-  width: 156px;
+  left: 1px;
+  top: 5px;
+  width: 130px;
 }
 .is-from-enemy .clash-own {
   left: auto;
-  right: 4px;
+  right: 1px;
 }
 .clash-own .clash-ko {
   top: 90px;
@@ -469,8 +515,8 @@
 }
 .is-split .of-1 .clash-burst,
 .is-solo .clash-burst {
-  min-width: 118px;
-  height: 88px;
+  min-width: 112px;
+  height: 84px;
 }
 .clash-burst-star {
   position: absolute;
@@ -793,6 +839,12 @@
 
 @keyframes clash-enter {
   from { opacity: 0; transform: translateX(var(--from, 60px)); }
+}
+@keyframes clash-call {
+  from { opacity: 0; transform: translateX(var(--from, -90px)) scale(1.5); }
+}
+@keyframes clash-shine {
+  to { transform: translateX(460px) skewX(-14deg); }
 }
 @keyframes clash-far-in {
   from { translate: var(--slide, 100%) 0; }

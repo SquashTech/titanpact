@@ -1722,7 +1722,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
   brimming: {
     id: 'brimming',
     name: 'Brimming',
-    description: 'Renew counts too. Gains ATK ▲.',
+    description: 'Gains ATK ▲.',
     reactive: {
       hook: 'Healed',
       condition: { relativeTo: 'self' },
@@ -2676,7 +2676,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   bottomlessDish: {
     id: 'bottomlessDish',
     name: 'Brimming+',
-    description: 'Renew counts too. Gains ATK ▲▲.',
+    description: 'Gains ATK ▲▲.',
     reactive: {
       hook: 'Healed',
       condition: { relativeTo: 'self' },

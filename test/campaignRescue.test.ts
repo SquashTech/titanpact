@@ -123,14 +123,15 @@ test("rescue: after the opening fight two heroes wait, neither of the starter's 
   }
 });
 
-test('rescue: the first dungeon holds Fang after its Rest, alone on his floor, whichever starter was picked', () => {
+test('rescue: the first dungeon holds Fang two floors before its Rest, alone, whichever starter was picked', () => {
   for (const starter of STARTER_IDS) {
     const state = joinHero(createCampaign(content, starter, 9), content, 'kappa', STARTING_LEVEL, 1);
     const first = campaignDungeon(state, state.order[0]);
     const walk = startExpedition(state, content, first, 1);
     const rescue = rescueAt(walk)!;
     assert.strictEqual(rescue.heroId, FIRST_RESCUE_ID);
-    assert.strictEqual(rescue.floor, first.floors.indexOf('rest') + 1);
+    assert.strictEqual(rescue.floor, first.floors.indexOf('rest') - 2);
+    assert.strictEqual(first.floors.indexOf('rest'), first.floors.indexOf('boss') - 1, 'the starter reaches the Guardian rested');
     assert.strictEqual(walk.expedition!.stops[rescue.floor].length, 1);
     assert.deepStrictEqual(rescueTally(state, rosterHeroes, first.id, 1), { freed: 0, lost: 1 });
     const freed = joinHero(state, content, FIRST_RESCUE_ID, STARTING_LEVEL, 1);

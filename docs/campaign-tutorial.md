@@ -88,6 +88,11 @@ player has done each thing once.
   a lost hero! Defeat Fang in battle, and we will be able to recruit it back at the campsite."* At the
   Guardian he names the party hero whose element hits it hard, and says to keep it in the fight.
 
+- **The Rest is the last stop before the Guardian, and Fang stands alone** (2026-12-28, per user direction): a playtest lost
+  the starter to Fang and met the Guardian without it. Wild's Edge runs fight, fight, Fang, fight, Rest, Guardian; the
+  Doodle beside Fang is gone and he stands at 1.5x his HP for it. `scripts/sim/firstWalk.ts` (directional, plain AI both
+  sides): the starter at the Guardian 54-79% to 93-98%. Every other chapter keeps its rescue after the Rest.
+
 - **Quill explains the first rescue in a scene of its own** (2026-12-23, per user direction), replacing his one
   line over the trail. As the party reaches the first hero in the ink, he knows them, the ink takes hold in front of
   him, and he says what a win does, that the Guardian must fall too, and what a loss costs. Told once

@@ -78,7 +78,7 @@ export const waterPathPassives: Record<string, PassiveDefinition> = {
   sharedDish: {
     id: 'sharedDish',
     name: 'Shared Dish',
-    description: 'Renew counts too. Partner gains ATK ▲ and INT ▲.',
+    description: 'Partner gains ATK ▲ and INT ▲.',
     reactive: {
       hook: 'Healed',
       condition: { relativeTo: 'self' },
@@ -94,7 +94,7 @@ export const waterPathPassives: Record<string, PassiveDefinition> = {
   yokaiDish: {
     id: 'yokaiDish',
     name: 'Spilled Dish',
-    description: 'Renew counts too. A random enemy is Haunted.',
+    description: 'A random enemy is Haunted.',
     reactive: {
       hook: 'Healed',
       condition: { relativeTo: 'self' },

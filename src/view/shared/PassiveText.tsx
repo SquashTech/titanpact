@@ -86,6 +86,7 @@ function ordinal(n: number): string {
 export function keywordMeaning(keyword: PassiveKeyword): string {
   const narrowed = keyword.moveType ?? keyword.category;
   if (narrowed) return `When this hero hits a foe with a ${narrowed} move.`;
+  if (keyword.renewed) return 'When a move or Renew heals this hero.';
   if (keyword.everyNRounds) return `At the end of every ${ordinal(keyword.everyNRounds)} round.`;
   return triggerKeywords[keyword.id].meaning;
 }

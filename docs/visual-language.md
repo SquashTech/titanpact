@@ -3630,6 +3630,9 @@ the number lands on the same picture by itself (`runsInto`, `WIND_UP_MS`, `Clash
 **The look is the Clash** (B of `art/concepts/combat-box/`, per user direction, same day): the console is a slanted
 split, the caster large on its own side in its side's colour, the target on the other, the number on the seam. An
 enemy's move mirrors it.
+- **The move is the top bar** (2026-12-28, per user direction, replacing the move's own button): its name large on its
+  element's colour, slammed in from the caster's side. The caster's name stands under it, as the target's does.
+- **The number never covers a hero**: both figures stand at the edges, 120px, and the star keeps to the gap.
 - **Several targets** stack on the far side, each number beside its own figure; an ally caught in a move that hits
   everyone wears its own side's colour on its name.
 - **A move on an ally** keeps the split, the far side a paler tint of the caster's; what the caster got sits over its head.

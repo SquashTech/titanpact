@@ -408,8 +408,10 @@ export function drawStops(state: CampaignState, dungeon: Dungeon, rank: number, 
     [forks[i], forks[j]] = [forks[j], forks[i]];
   }
   if (lost) {
-    const afterRest = dungeon.floors.indexOf('rest') + 1;
-    forks.unshift(...forks.splice(forks.indexOf(afterRest), 1));
+    // After the Rest, unless the Rest is the last stop before the Guardian.
+    const rest = dungeon.floors.indexOf('rest');
+    const rescueFloor = dungeon.floors[rest + 1] === 'fight' ? rest + 1 : rest - 2;
+    forks.unshift(...forks.splice(forks.indexOf(rescueFloor), 1));
   }
   const [treatFloor, eliteFloor, plainFloor] = forks;
   const cornered = !state.shopkeeper && dungeon.id === state.order[KEEPER_PLACE];
@@ -541,7 +543,8 @@ export function startExpedition(state: CampaignState, content: CampaignContent, 
 }
 
 export function currentFloor(state: CampaignState, dungeon: Dungeon): FloorKind | null {
-  return state.expedition ? dungeon.floors[state.expedition.floor] ?? null : null;
+  const kind = state.expedition ? currentStops(state)[0]?.kind ?? dungeon.floors[state.expedition.floor] : undefined;
+  return kind === undefined ? null : kind === 'rest' || kind === 'boss' ? kind : 'fight';
 }
 
 /** The stops on the floor the party stands at. */
@@ -615,7 +618,7 @@ export function floorEncounter(
   if (stop.kind === 'elite') return { player, ai: dressElite(ai, { affixIds: stop.affixId ? [stop.affixId] : [], fieldEffectId: '' }, enemies), boss: false, stopIndex };
   if (stop.kind !== 'rescue' || !stop.heroId) return { player, ai, boss: false, stopIndex };
   const taken = campaignHero(content, stop.heroId, RESCUE_ROSTER_ID, level + (guided ? 0 : RESCUE_LEVEL_BONUS), seeded(seed + 5));
-  const roster = [taken, ...ai.run.roster.slice(0, 1)];
+  const roster = guided ? [taken] : [taken, ...ai.run.roster.slice(0, 1)];
   const side: Encounter = { run: { ...ai.run, roster }, squad: { activeIds: [roster[0].rosterId, roster[1]?.rosterId ?? null], benchIds: [] } };
   const dressed = stop.affixId ? dressElite(side, { affixIds: [stop.affixId], fieldEffectId: '' }, { ...enemies, ...content.heroes }) : side;
   return { player, ai: inked(dressed, content.heroes, guided ? GUIDED_RESCUE_HP : RESCUE_HP), boss: false, stopIndex };

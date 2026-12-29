@@ -14,10 +14,10 @@ export const OPENING_HERO_IDS: readonly string[] = ['crimson', 'kappa', 'mordax'
 /** The opening holds Fang until he is freed: its one spot, for him alone. */
 export const FIRST_RESCUE_ID = 'packAlpha';
 
-/** A taken hero stands this many levels over the floor, with this many times its HP; the guided walk's is gentler. First-pass. */
+/** A taken hero stands this many levels over the floor, with this many times its HP; on the guided walk it stands alone, at the floor's level. First-pass. */
 export const RESCUE_LEVEL_BONUS = 2;
 export const RESCUE_HP = 1.75;
-export const GUIDED_RESCUE_HP = 1.25;
+export const GUIDED_RESCUE_HP = 1.5;
 
 export const RESCUE_ROSTER_ID = 'rescue';
 

@@ -57,13 +57,15 @@ export interface Dungeon extends DungeonDefinition {
   ranks: readonly DungeonRank[];
 }
 
+/** The opening's: the Rest is the last stop, so the starter reaches the Guardian standing. */
+const OPENING_LINE: readonly FloorKind[] = ['fight', 'fight', 'fight', 'fight', 'rest', 'boss'];
 const SHORT_LINE: readonly FloorKind[] = ['fight', 'fight', 'rest', 'fight', 'fight', 'boss'];
 
 export const dungeons: Record<string, DungeonDefinition> = {
   wildsEdge: {
     id: 'wildsEdge',
     locationId: 'wildsEdge',
-    floors: SHORT_LINE,
+    floors: OPENING_LINE,
     drops: ['Basic'],
     rescues: {},
     bossKits: { 1: ['claw', 'pounce', 'venomBite', 'smudge'] },

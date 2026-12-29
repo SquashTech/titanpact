@@ -38,8 +38,6 @@ import './inkmaster.css';
 import './midnight.css';
 import { applyForcedReplacement, placeLeads, replacementCandidates } from '../../engine/combat/switching';
 import { describeOrder, orderKey, orderMarksFor, type OrderMark, type OrderSource } from './orderMarks';
-import { ItemMoveRow } from '../shared/ItemMoveRow';
-import { itemSourceOf } from './ItemCharge';
 import { EquipmentIcon, RARITY_COLOR_VARS } from '../shared/EquipmentBox';
 import { OrderTrack, type OrderTrackEntry } from './OrderTrack';
 import { EnemyPips } from './EnemyPips';
@@ -105,10 +103,10 @@ import { ReaderVoice, type FightReader } from './ReaderVoice';
 import { AUTO_PLAY_CAST_MS, AUTO_PLAY_STEP_MS, FAST_WIND_UP_MS, ITEM_POP_MS, LANDED_GRACE_MS, SIGNATURE_WIND_UP_MS, WIND_UP_MS, readAutoPlayMode, writeAutoPlayMode, type AutoPlayMode } from './autoPlay';
 import { playBeatSfx } from '../../audio/beatSfx';
 import { setMusicRate } from '../../audio/music';
-import { getTypeColorRgb } from './typeColors';
+import { getTypeColor, getTypeColorRgb } from './typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
 import { FieldGlyph } from '../shared/fieldIcons';
-import { MoveButtonReplica, TARGET_MODE_LABELS, healReadout, riderMagnitude, useLongPress } from '../shared/MoveTile';
+import { TARGET_MODE_LABELS, healReadout, riderMagnitude, useLongPress } from '../shared/MoveTile';
 import { MoveName, MoveStrip, MoveStub, withoutCrit } from '../shared/MoveStrip';
 import { ReferenceOverlay } from '../shared/ReferenceOverlay';
 import { AudioSettings } from '../shared/AudioSettings';
@@ -239,23 +237,20 @@ function MoveRow({ move, affordable, gateUnmet, cost, selected, forceBonus, bank
 }
 
 /**
- * The move being narrated: the caster's sprite and name in its side's colour beside the move as the
- * bar the player presses to cast it — so a move is recognised by the object that offers it. It
- * stays up across every beat of the action, so its result is read under the move that caused it.
+ * The move being narrated: its name across the top on its element's colour, the caster and its own name
+ * on their side below. It stays up across every beat of the action, so its result is read under the move that caused it.
  */
 function ActionStrip({
   name,
   enemy,
   combatant,
   move,
-  caster,
   itemId,
 }: {
   name: string;
   enemy: boolean;
   combatant: Combatant;
   move: MoveDefinition;
-  caster: HealCaster;
   /** The firing is the holder's item, not its move. */
   itemId?: string;
 }) {
@@ -270,15 +265,14 @@ function ActionStrip({
       ) : (
         <HeroPortrait heroId={combatant.heroId} pathId={combatant.formPathId} className="combat-banner-declare-portrait" />
       )}
-      <div className="combat-banner-declare-body">
-        <span className="combat-banner-declare-name">{itemId && equipment[itemId] ? `${name}'s ${equipment[itemId].name}` : name}</span>
-        <div className="combat-banner-declare-move">
-          {itemId && combatant.item ? (
-            <ItemMoveRow item={itemSourceOf(equipment[itemId])} move={move} caster={caster} />
-          ) : (
-            <MoveButtonReplica move={move} caster={caster} chargeHolder={combatant} />
-          )}
-        </div>
+      <span className="combat-banner-declare-name">{itemId && equipment[itemId] ? `${name}'s ${equipment[itemId].name}` : name}</span>
+      <div className="clash-move" style={{ '--move-el': getTypeColor(move.type) } as CSSProperties}>
+        <span className="clash-move-face">
+          <span className="clash-move-type">
+            <ElementGlyph type={move.type} />
+          </span>
+          <b className={`clash-move-name${move.name.length > 14 ? ' is-long' : ''}`}>{move.name}</b>
+        </span>
       </div>
     </div>
   );
@@ -1993,7 +1987,6 @@ export function FightScreen({
                 enemy={bannerAction.enemy}
                 combatant={combat.combatants[bannerAction.casterId]}
                 move={moves[bannerAction.moveId]}
-                caster={healCasterOf(bannerAction.casterId)}
                 itemId={bannerAction.itemId}
               />
             )}

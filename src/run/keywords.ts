@@ -14,13 +14,21 @@ export interface PassiveKeyword {
   moveType?: string;
   /** An On Hit narrowed to one pipeline ("On Magical Hit"). */
   category?: 'physical' | 'magical';
+  /** A Healed that Renew's heals set off too. */
+  renewed?: true;
 }
 
 const HIT_QUALIFIERS = new Set(['moveType', 'category']);
 
 /** The keyword a passive's main reaction reads as, or nothing when its trigger stays a sentence. */
 export function passiveKeywordOf(def: PassiveDefinition): PassiveKeyword | undefined {
-  return def.reactive ? reactionKeywordOf(def.reactive) : undefined;
+  const keyword = def.reactive ? reactionKeywordOf(def.reactive) : undefined;
+  return keyword?.id === 'healed' && hearsOwnRenew(def.alsoReactive) ? { ...keyword, renewed: true } : keyword;
+}
+
+function hearsOwnRenew(also: PassiveDefinition['alsoReactive']): boolean {
+  const fields = also?.condition.eventFieldEquals;
+  return also?.hook === 'StatusTicked' && also.condition.relativeTo === 'self' && fields?.statusId === 'Renew' && fields.kind === 'heal';
 }
 
 /** The keyword one reaction reads as — a card's second reaction included. */
@@ -68,6 +76,7 @@ export function reactionKeywordOf(reactive: PassiveReaction): PassiveKeyword | u
 
 /** The badge's words: "Enter", "On Fire Hit", "Round End". */
 export function passiveKeywordLabel(keyword: PassiveKeyword, name: string): string {
+  if (keyword.renewed) return `${name} or Renewed`;
   if (keyword.id !== 'hit') return name;
   if (keyword.moveType) return `On ${keyword.moveType} Hit`;
   if (keyword.category) return `On ${keyword.category === 'magical' ? 'Magical' : 'Physical'} Hit`;

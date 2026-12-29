@@ -13,6 +13,7 @@ import { MOVE_CAP } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
 import { boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceLeft, essenceTypeOf, knownMoveIds, movePrice, sphereRefusal, treeFor, type BoardMove } from '../../run/moveBoard';
 import { SPHERE_POINTS } from '../../run/moveTree';
+import { STAT_MEANINGS } from '../shared/IconText';
 import { STAT_FULL_LABELS } from '../shared/relicStacks';
 import { closeOnTap, TapToClose } from './TapToClose';
 import { canEvolve } from '../../run/campaignForms';
@@ -370,6 +371,7 @@ function SphereCard({ state, entry, sphereId, onBuy, onClose }: { state: Campaig
         <h3 className="cmp-tree-sphere-card-name">
           +{SPHERE_POINTS} {STAT_FULL_LABELS[node.stat]}
         </h3>
+        <p className="cmp-tree-sphere-card-text">{STAT_MEANINGS[node.stat]}</p>
         {why === 'known' ? (
           <span className="cmp-board-why">Already {hero.name}'s</span>
         ) : why === 'locked' ? (
