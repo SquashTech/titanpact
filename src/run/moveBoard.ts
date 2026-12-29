@@ -90,7 +90,7 @@ export function treeFor(heroId: string): MoveTree {
     const pool = boardFor(heroId);
     const heroForms = forms[heroId] ?? [];
     const trunk = trunkMoves(heroId);
-    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves, trunk), startingMoves(heroId));
+    tree = buildTree(hero, pool, heroForms, moveTrees[heroId] ?? derivedRow(hero, pool, heroForms, allMoves, trunk), startingMoves(heroId), allMoves);
     treeCache.set(heroId, tree);
   }
   return tree;

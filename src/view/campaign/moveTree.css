@@ -183,8 +183,10 @@
   display: none;
 }
 .cmp-tree-price.is-small {
-  top: -12px;
-  right: -30px;
+  top: 50%;
+  right: auto;
+  left: calc(100% + 5px);
+  translate: 0 -50%;
   font-size: 11px;
 }
 .cmp-tree-price.is-small img {
@@ -288,8 +290,8 @@
   left: 50%;
   z-index: 1;
   width: max-content;
-  max-width: 124px;
   padding: 2px 8px 3px;
+  white-space: nowrap;
   border-radius: 8px;
   background: #141b31;
   translate: -50% 0;
@@ -480,6 +482,7 @@
 .cmp-tree-label.is-innate {
   top: calc(100% + 8px);
   max-width: 160px;
+  white-space: normal;
   padding: 2px 10px;
   border: 2.5px solid #233041;
   border-radius: 10px;
@@ -651,6 +654,7 @@
 .cmp-tree-label.is-cap {
   top: calc(100% + 14px);
   max-width: 150px;
+  white-space: normal;
   font-size: 13px;
   color: #e3d0ff;
 }

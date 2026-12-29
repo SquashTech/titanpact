@@ -1191,6 +1191,10 @@ The slot opens one card an item: its art on a medallion over a band in its eleme
 pills, one tap to give. An item's copy says "20% HP", never "a fifth of its max HP"; the locket pills
 read "Below 50% HP".
 
+**Giving an item is a page of its own** (2026-12-28, per user direction, replacing the picker popup): the hero on a stage
+in its element beside the item at full size, what it does written out, every item with its name below, and one
+*Give to* key. Given, the item flies to the hero, who squashes and bursts, and the page closes on its own.
+
 **Built for a long stash** (2026-12-20, per user direction; the mock is `art/concepts/item-late/`). A
 held item sits as a medallion on its hero's Party card, and an empty ring marks a hero with nothing while
 the stash has something to give. The picker is a grid of medallions with element chips, opening on the
@@ -1341,6 +1345,14 @@ is committed.
 >   so nobody joins with a form already open. Foes keep their learnset.
 > - **Off-element moves wait for the first form**: the spurs hang beside the meeting, two at most, not off the trunk.
 > - A save's gems that the tree no longer draws come back as essence. Moves it learned out of order stay learned.
+>
+> **Trees that make sense, 2026-12-28 (per user direction, off a playtest of Thane):**
+> - **No gem or form raises a hand the hero hardly uses** (`idleHand`: three attacks to one or worse; a hero within 5
+>   Attack and Intelligence at base is even on purpose). Its gem goes to the hero's next best stat. Six forms
+>   moved their +50: Spellsword, Polarity, Hemlock, Gallows, Furnace and Hot Spring.
+> - **A road's new element opens on an attack** of 55 power or less where it has one, **a Force waits for an attack of its
+>   element, and a payoff for its setup** on the same road (`sensibleOrder`). Thane learns Icicle Thrust, then Undercurrent.
+>   A payoff whose setup is on no road of its own is left alone: a partner can set it. `test/moveBoard` pins both.
 >
 > **Two moves to start, later on 2026-12-23 (per user direction):** a hero starts with two moves, and **the one step
 > open on its tree is a guaranteed third**, the top of the trunk, at the Early price (30) whatever its tier. Buying it

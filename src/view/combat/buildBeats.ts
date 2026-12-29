@@ -62,6 +62,8 @@ export interface BeatPopup {
   glyph?: string;
   /** The passive that produced it, named beside it in the console. */
   source?: string;
+  /** The bench's own regen: worth a popup, never a place in the console. */
+  bench?: true;
 }
 
 /** Per-status flavor for DoT/HoT ticks. Poison only ticks once (on detonation) but shares the treatment. */
@@ -656,6 +658,7 @@ export function buildBeats(
           text: `${tick.delta > 0 ? '+' : ''}${tick.delta}`,
           className: flavored ? `popup-${tick.glyph.toLowerCase()}` : tick.delta > 0 ? 'popup-heal' : 'popup-damage',
           glyph: tick.glyph || undefined,
+          ...(tick.named ? {} : { bench: true as const }),
         });
       }
       if (shift) {

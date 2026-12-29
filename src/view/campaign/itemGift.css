@@ -1,0 +1,302 @@
+/* A hero's item page (ItemSlot.tsx): the stage, what the item does, everything there is to give, and the key. */
+.cmp-gift {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff8ea;
+  color: var(--ink);
+  animation: cmp-gift-in 0.22s ease-out both;
+}
+@keyframes cmp-gift-in {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+  }
+}
+.cmp-gift-stage {
+  position: relative;
+  flex: none;
+  height: 262px;
+  overflow: hidden;
+  border-bottom: 4px solid var(--ink);
+  background: var(--hero-el);
+}
+.cmp-gift-rays {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 900px;
+  height: 900px;
+  margin: -450px;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.2) 0 10deg, transparent 10deg 20deg);
+  animation: cmp-gift-turn 60s linear infinite;
+}
+@keyframes cmp-gift-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+.cmp-gift .stc-back {
+  z-index: 3;
+}
+.cmp-gift-title {
+  position: absolute;
+  z-index: 2;
+  top: 15px;
+  left: 60px;
+  right: 60px;
+  margin: 0;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: #fff;
+  text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink), -1.5px -1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px 1.5px var(--ink), 1.5px 1.5px var(--ink), 0 4px 0 var(--ink);
+}
+.is-given .cmp-gift-title {
+  animation: cmp-gift-stamp 0.36s 0.44s cubic-bezier(0.2, 1.6, 0.45, 1) both;
+}
+@keyframes cmp-gift-stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+.cmp-gift-ground {
+  position: absolute;
+  left: 34px;
+  bottom: 14px;
+  width: 170px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(35, 48, 65, 0.28);
+}
+.cmp-gift-hero {
+  position: absolute;
+  left: 40px;
+  bottom: 22px;
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+.cmp-gift-medal {
+  position: absolute;
+  right: 42px;
+  bottom: 38px;
+  display: grid;
+  place-items: center;
+  width: 122px;
+  height: 122px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--item-band, #fff) 55%, #fff3cf));
+  box-shadow: 0 6px 0 var(--ink);
+  font-size: 66px;
+}
+.cmp-gift-medal.is-empty {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+.cmp-gift-ring {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  animation: cmp-gift-pop 0.3s cubic-bezier(0.2, 1.8, 0.45, 1) both;
+}
+@keyframes cmp-gift-pop {
+  from {
+    scale: 0.4;
+  }
+}
+.cmp-gift-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 14px;
+  border-bottom: 4px solid var(--ink);
+  background: #fff;
+  text-align: center;
+  animation: cmp-gift-card 0.2s ease-out both;
+}
+@keyframes cmp-gift-card {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+.cmp-gift-name {
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.cmp-gift-card .cmp-item-desc {
+  font-size: 17px;
+}
+.cmp-gift-card .active-item-face {
+  align-self: stretch;
+  align-items: center;
+  text-align: center;
+}
+.cmp-gift-card .item-trigger-line {
+  flex-direction: column;
+  align-items: center;
+}
+.cmp-gift-card .item-trigger-line > .item-move-row {
+  flex: none;
+  align-self: stretch;
+}
+.cmp-gift-card .item-kw-then {
+  transform: rotate(90deg);
+}
+.cmp-gift-card .active-item-note {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a4160;
+}
+.cmp-gift-from {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b5f80;
+}
+.cmp-gift-from-face {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+.cmp-gift-stash {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px 0;
+}
+.cmp-gift-chips {
+  flex: none;
+  display: flex;
+  gap: 7px;
+}
+/* Nine or more elements fill the row edge to edge. */
+.cmp-gift-chips:has(> :nth-child(9)) {
+  justify-content: space-between;
+  gap: 2px;
+}
+.cmp-gift-chip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.cmp-gift-chip img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+.cmp-gift-chip.is-all {
+  width: auto;
+  padding: 0 11px;
+  border-radius: 16px;
+  font: 700 15px Fredoka, system-ui, sans-serif;
+  color: var(--ink);
+}
+.cmp-gift-chip.is-on {
+  background: #ffd36b;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.cmp-gift-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px 8px;
+  overflow-y: auto;
+  padding: 8px 4px 12px;
+}
+.cmp-item-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.cmp-item-tile-art {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe6, color-mix(in srgb, var(--item-band) 55%, #fff3cf));
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 36px;
+}
+.cmp-item-tile:active .cmp-item-tile-art {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.cmp-item-tile.is-on .cmp-item-tile-art {
+  outline: 4px solid #ffb347;
+  outline-offset: 1px;
+}
+.cmp-item-tile-name {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+/* An item another hero holds wears that hero's face. */
+.cmp-item-holder {
+  position: absolute;
+  left: calc(50% + 10px);
+  top: 38px;
+  width: 32px;
+  height: 32px;
+  padding: 1px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.cmp-gift-foot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-height: 60px;
+  padding: 6px 20px 16px;
+}
+.cmp-gift-foot .big-key {
+  height: 84px;
+}
+.cmp-gift-foot .big-key-cap {
+  font-size: 28px;
+}
+.is-given .cmp-gift-stash,
+.is-given .cmp-gift-foot {
+  opacity: 0.35;
+  pointer-events: none;
+}

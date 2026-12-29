@@ -3637,5 +3637,7 @@ enemy's move mirrors it.
   everyone wears its own side's colour on its name.
 - **A move on an ally** keeps the split, the far side a paler tint of the caster's; what the caster got sits over its head.
 - **A self-cast** is one colour, no slant. **An item** stands where the caster does, its holder a badge on it.
-- **A beat with no caster** (the round's end, a lasting condition) is a slanted panel a figure.
+- **A beat with no caster** (the round's end, a lasting condition) is a tally (2026-12-28, per user direction, replacing a
+  panel a figure): your side against theirs across the slant, a row a hero, the numbers toward the middle. One side
+  alone takes the whole box. The bench's own regen shows on the field only.
 - A line with no figure and no number (a field turning, a Rest) keeps its plate.

@@ -15,7 +15,7 @@
 .combat-banner.is-clash .combat-banner-hint {
   z-index: 6;
 }
-.combat-banner.is-clash:has(.is-split, .is-panels) .combat-banner-hint {
+.combat-banner.is-clash:has(.is-split, .is-tally) .combat-banner-hint {
   bottom: 5px;
   font-size: 10px;
   font-weight: 800;
@@ -402,50 +402,72 @@
   right: 42%;
 }
 
-/* --- A beat with no caster: a slanted panel a figure. --- */
+/* --- A beat with no caster: your side against theirs, a row a figure, the numbers meeting at the slant. --- */
 
-.clash.is-panels {
-  background: var(--ink);
+.is-tally {
+  --near: var(--ally);
+  --far: var(--enemy);
+  --top: 0px;
 }
-.is-panels .clash-cards {
+.is-tally.has-title { --top: 42px; }
+.is-tally.is-enemy-only { --near: var(--enemy); }
+.is-tally:not(.is-both) .clash-ground::after { display: none; }
+.clash-tally-title {
   position: absolute;
-  inset: 0 -40px;
-  display: flex;
-  gap: 5px;
-  padding: 0 40px;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: var(--top);
+  display: grid;
+  place-items: center;
+  padding-bottom: 3px;
+  background: var(--ink);
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  animation: clash-call 260ms cubic-bezier(0.2, 1.4, 0.45, 1) both;
 }
-.is-panels .clash-card {
-  --fig: 96px;
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
+.clash-tally-side {
+  --fig: 112px;
+  position: absolute;
+  inset: calc(var(--top) + 4px) 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.clash-tally-side.of-3 { --fig: 80px; }
+.is-both .clash-tally-side {
+  --fig: 86px;
+  right: 50%;
+  flex-direction: column;
+  align-items: stretch;
+  padding-left: 6px;
+}
+.is-both .clash-tally-side.of-2 { --fig: 76px; }
+.is-both .clash-tally-side.of-3 { --fig: 50px; }
+.is-both .clash-tally-side.is-far {
+  left: 50%;
+  right: 0;
+  padding: 0 6px 0 0;
+}
+.is-tally .clash-card {
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
-  justify-content: flex-start;
   gap: 6px;
-  padding-bottom: 26px;
+  min-width: 0;
 }
-.is-panels .of-1 .clash-card { --fig: 124px; }
-.is-panels .of-3 .clash-card { --fig: 78px; }
-.is-panels .of-4 .clash-card { --fig: 64px; }
-.is-panels .clash-card::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-  background: var(--side);
-  transform: skewX(-14deg);
+.is-both .clash-card {
+  flex-direction: row;
+  gap: 5px;
 }
-.is-panels .clash-card:first-child::before { left: -80px; }
-.is-panels .clash-card:last-child::before { right: -80px; }
-.is-panels .clash-card.is-landed {
-  animation: clash-deal 240ms cubic-bezier(0.2, 1.2, 0.5, 1) calc(var(--i) * 50ms) both;
+.is-both .is-far .clash-card { flex-direction: row-reverse; }
+.is-tally .clash-card.is-landed {
+  animation: clash-deal 240ms cubic-bezier(0.2, 1.2, 0.5, 1) calc(var(--i) * 60ms) both;
 }
-.is-panels .clash-result {
-  position: relative;
-  max-width: 100%;
-}
-.is-panels .of-4 .clash-name { font-size: 12px; }
+.is-tally .clash-mark.is-lead .clash-mark-body { font-size: 24px; }
+.is-both .clash-mark.is-lead .clash-mark-body { font-size: 20px; padding: 2px 8px 4px; }
+.is-tally .clash-mark.is-lead.is-long .clash-mark-body { font-size: 14px; }
+.is-both .of-3 .clash-name { font-size: 12px; }
 
 /* --- Stamps. --- */
 
@@ -706,7 +728,7 @@
   gap: 4px;
 }
 .is-split .clash-notes,
-.is-panels .clash-notes {
+.is-tally .clash-notes {
   position: absolute;
   bottom: 22px;
   left: 12px;

@@ -62,7 +62,7 @@ export function clashCards(beat: Beat, aimedAt: readonly string[] = []): ClashCa
     return { id, ...(hit ? { hit } : {}), marks, ko: kos.has(id) };
   });
   if (!closing) return cards;
-  // Everyone regains Mana at a round's end; it is only worth a card when nothing else happened.
-  const told = cards.map((c) => ({ ...c, marks: c.marks.filter((m) => m.source || m.className !== 'popup-mana') })).filter((c) => c.hit || c.ko || c.marks.length > 0);
+  // Everyone regains Mana at a round's end, and the bench HP; neither is worth a card beside something that happened.
+  const told = cards.map((c) => ({ ...c, marks: c.marks.filter((m) => m.source || (m.className !== 'popup-mana' && !m.bench)) })).filter((c) => c.hit || c.ko || c.marks.length > 0);
   return told.length > 0 ? told : cards;
 }

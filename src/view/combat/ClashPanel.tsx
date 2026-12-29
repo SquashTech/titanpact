@@ -8,6 +8,9 @@ import type { Beat, BeatPopup } from './buildBeats';
 import { clashCards, MAX_CLASH_CARDS, type ClashCard } from './clash';
 import './clash.css';
 
+/** Figures a side stands when a beat has no caster. */
+const MAX_TALLY_ROWS = 3;
+
 const STATUS_ID_BY_NAME = new Map(Object.entries(statuses).map(([id, def]) => [def.name ?? id, id]));
 
 /** The colour family a mark wears, off the popup it repeats on the figure. */
@@ -29,7 +32,7 @@ function Mark({ mark, lead = false }: { mark: BeatPopup; lead?: boolean }) {
       {mark.source && <small>{mark.source}</small>}
       <span className="clash-mark-body">
         {glyph && statuses[glyph] && <StatusGlyph statusId={glyph} className="clash-mark-glyph" />}
-        <b>{mark.text}</b>
+        <b>{mark.className === 'popup-mana' && /^\+\d+$/.test(mark.text) ? `${mark.text} Mana` : mark.text}</b>
       </span>
     </span>
   );
@@ -121,7 +124,7 @@ function Plate({ beat, combat, playerSide, bare = false }: { beat: Beat; combat:
 /**
  * The console while a round plays. A move is a split: its caster (FightScreen's ActionStrip) on one side of the
  * slant and whoever it is aimed at on the other. The split is mounted with the declaration and stays for the
- * hit, so the reticle closes and the number lands in one picture. A beat with no caster is a panel a figure.
+ * hit, so the reticle closes and the number lands in one picture. A beat with no caster is a tally: your side against theirs, a row a figure.
  */
 export function ClashPanel({ beat, beatSeq, actionKey, combat, playerSide }: { beat: Beat; beatSeq: number; actionKey: string | null; combat: CombatState; playerSide: string }) {
   const action = actionKey ? beat.actionMove : undefined;
@@ -176,15 +179,20 @@ export function ClashPanel({ beat, beatSeq, actionKey, combat, playerSide }: { b
       </div>
     );
   }
-  const shown = cards.slice(0, MAX_CLASH_CARDS);
+  const sides = [true, false]
+    .map((ally) => ({ ally, cards: cards.filter((c) => (combat.combatants[c.id].side === playerSide) === ally).slice(0, MAX_TALLY_ROWS) }))
+    .filter((side) => side.cards.length > 0);
   return (
-    <div className="clash is-panels" key={beatSeq}>
-      {title && <span className="clash-title">{title}</span>}
-      <div className={`clash-cards of-${shown.length}`}>
-        {shown.map((card, i) => (
-          <Card key={card.id} card={card} combat={combat} playerSide={playerSide} winding={winding} index={i} />
-        ))}
-      </div>
+    <div className={`clash is-tally${sides.length > 1 ? ' is-both' : sides[0]?.ally === false ? ' is-enemy-only' : ''}${title ? ' has-title' : ''}`} key={beatSeq}>
+      <span className="clash-ground" aria-hidden="true" />
+      {title && <span className="clash-tally-title">{title}</span>}
+      {sides.map((side) => (
+        <div key={String(side.ally)} className={`clash-tally-side of-${side.cards.length}${side.ally ? '' : ' is-far'}`}>
+          {side.cards.map((card, i) => (
+            <Card key={card.id} card={card} combat={combat} playerSide={playerSide} winding={winding} index={i} />
+          ))}
+        </div>
+      ))}
       <Notes notes={notes} />
     </div>
   );

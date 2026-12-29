@@ -16,7 +16,7 @@ import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { buildContentIndex } from '../src/run/save';
 import { learnsetFor } from '../src/run/learnset';
 import { BOARD_SLOTS, boardFor, buyMove, buyRefusal, buySphere, canBuyAny, canClimb, essenceLeft, knownMoveIds, legacyPourRefund, movePool, movePrice, poolMovesKnown, sphereRefusal, startingMoves, treeFor } from '../src/run/moveBoard';
-import type { TreeNode } from '../src/run/moveTree';
+import { idleHand, setsUp, type TreeNode } from '../src/run/moveTree';
 import { unlockForm } from '../src/run/campaignForms';
 import { forms } from '../src/data/forms';
 import { moveTrees } from '../src/data/moveTrees';
@@ -300,5 +300,31 @@ test('campaign pools: every move a change adds lands on the board, and every mov
     const board = new Set(boardFor(heroId).map((m) => m.moveId));
     for (const moveId of change.add) assert.ok(board.has(moveId), `${heroId}: ${moveId} is on the board`);
     for (const moveId of change.drop) assert.ok(progressionTable.moveTiers[heroId].includes(moveId), `${heroId}: ${moveId} was in the shared pool`);
+  }
+});
+
+test('trees: no gem and no form raises an attack stat the hero hardly swings with', () => {
+  for (const hero of Object.values(rosterHeroes)) {
+    const tree = treeFor(hero.id);
+    const idle = idleHand(hero, tree.moveIds, moves);
+    if (!idle) continue;
+    for (const node of tree.nodes) assert.ok(node.kind !== 'sphere' || node.stat !== idle, `${hero.id} ${node.id} raises ${idle}`);
+    for (const form of forms[hero.id] ?? []) assert.ok(!form.statGrants[idle], `${form.id} raises ${idle}`);
+  }
+});
+
+test('trees: an Elemental Force never comes before an attack of its element, nor a payoff before its setup on the same road', () => {
+  for (const hero of Object.values(rosterHeroes)) {
+    const tree = treeFor(hero.id);
+    const trunk = tree.nodes.flatMap((n) => (n.kind === 'move' && n.zone === 'trunk' ? [n.moveId] : []));
+    for (const road of tree.roads) {
+      road.forEach((id, i) => {
+        if (i === 0 && moves[id].kind === 'damage') return;
+        const before = [...trunk, ...road.slice(0, i + 1)];
+        if (before.some((s) => setsUp(moves[s], moves[id]))) return;
+        const late = road.slice(i + 1).find((s) => setsUp(moves[s], moves[id]));
+        assert.ok(!late, `${hero.id} learns ${id} before ${late}`);
+      });
+    }
   }
 });

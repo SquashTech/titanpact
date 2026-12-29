@@ -86,6 +86,26 @@ function roadStats(form: FormDefinition | undefined, fallback: readonly StatKey[
   return unique.length > 0 ? unique : [...fallback];
 }
 
+/** Attack and Intelligence this close at base are kept even on purpose (Reverie, Motley). */
+const EVEN_HANDS = 5;
+
+/** The attack stat a hero's gems never raise: the one its attacks hardly swing with, three to one or worse. Null for a hero that uses both. */
+export function idleHand(hero: HeroDefinition, moveIds: readonly string[], moves: Record<string, MoveDefinition>): StatKey | null {
+  const hits = moveIds.filter((id) => moves[id]?.kind === 'damage').map((id) => leanOf(moves[id]));
+  const physical = hits.filter((s) => s === 'attack').length;
+  const magical = hits.length - physical;
+  if (physical === magical || Math.abs(hero.baseStats.attack - hero.baseStats.intelligence) <= EVEN_HANDS) return null;
+  const [idle, few, many]: [StatKey, number, number] = physical > magical ? ['intelligence', magical, physical] : ['attack', physical, magical];
+  return few * 3 <= many ? idle : null;
+}
+
+/** Gem stats with the idle hand swapped for the hero's next best. */
+function usefulStats(stats: readonly StatKey[], idle: StatKey | null, next: readonly StatKey[]): StatKey[] {
+  const kept = stats.filter((stat) => stat !== idle);
+  if (kept.length === stats.length) return [...stats];
+  return [...new Set([...kept, ...next.filter((stat) => stat !== idle)])].slice(0, 2);
+}
+
 /** What a move leans toward, for splitting a pool between two forms: its offence for a hit, its guard otherwise. */
 function leanOf(move: MoveDefinition): StatKey {
   if (move.kind === 'damage') return OFFENSE[move.category === 'magical' ? 'magical' : 'physical'];
@@ -113,6 +133,39 @@ function splitByFit(ids: readonly string[], hero: HeroDefinition, forms: readonl
     sides[side].push(id);
   }
   return sides;
+}
+
+const statusesOf = (move: MoveDefinition) => [move.statusApplication ?? [], move.randomStatusApplication ?? []].flat().map((a) => a.statusId as string);
+
+/** Whether `setter` gives `move` what it waits on: the status or field it pays off, or for an Elemental Force an attack to use it. */
+export function setsUp(setter: MoveDefinition, move: MoveDefinition): boolean {
+  const wants = [move.requiresTargetStatus, move.conditionalPower?.requiresTargetStatus, move.detonatesStatus].filter((s): s is string => s !== undefined);
+  if (wants.some((s) => statusesOf(setter).includes(s))) return true;
+  const field = move.conditionalPower?.requiresFieldEffect ?? move.advancesField;
+  if (field !== undefined && setter.fieldEffectApplication === field) return true;
+  return setter.kind === 'damage' && statusesOf(move).includes(`${setter.type}Force`);
+}
+
+/** The hardest hit a road brings forward to open a new element. */
+const OPENING_POWER = 55;
+
+/** A road in the order it makes sense to learn: an element new to the hero opens on an attack, and a payoff waits for what sets it up. */
+function sensibleOrder(ids: readonly string[], hero: HeroDefinition, moves: Record<string, MoveDefinition>): string[] {
+  const out = [...ids];
+  for (const type of new Set(ids.map((id) => moves[id].type))) {
+    if (hero.types.includes(type)) continue;
+    const first = out.findIndex((id) => moves[id].type === type);
+    const attack = out.findIndex((id) => moves[id].type === type && moves[id].kind === 'damage');
+    if (attack > first && (moves[out[attack]].basePower ?? 0) <= OPENING_POWER) out.splice(first, 0, ...out.splice(attack, 1));
+  }
+  for (const id of ids) {
+    const at = out.indexOf(id);
+    if (at === 0 && moves[id].kind === 'damage') continue;
+    if (out.slice(0, at).some((s) => setsUp(moves[s], moves[id])) || setsUp(moves[id], moves[id])) continue;
+    const setter = out.findIndex((s, i) => i > at && setsUp(moves[s], moves[id]));
+    if (setter > at) out.splice(setter, 0, ...out.splice(at, 1));
+  }
+  return out;
 }
 
 /**
@@ -147,17 +200,19 @@ export function derivedRow(hero: HeroDefinition, pool: readonly BoardMove[], for
   return {
     trunk: kit,
     spurs,
-    roads: [order(roads[0]), order(roads[1])],
+    roads: [sensibleOrder(order(roads[0]), hero, moves), sensibleOrder(order(roads[1]), hero, moves)],
     meet: order(meet),
     crown: [order(crown[0]), order(crown[1])],
   };
 }
 
 /** The tree off a row: nodes with their parents and the sphere on the way into each move. `kit` is what the hero knows at the start, free on its roads. */
-export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], row: MoveTreeRow, kit: readonly string[]): MoveTree {
+export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], forms: readonly FormDefinition[], row: MoveTreeRow, kit: readonly string[], moves: Record<string, MoveDefinition>): MoveTree {
   const tierOf = (id: string): BoardTier => pool.find((m) => m.moveId === id)?.tier ?? 'mid';
   const shares = fightingShares(gradesFor(hero));
-  const best = [...FIGHTING_STATS].sort((a, b) => shares[b] - shares[a]).slice(0, 2) as StatKey[];
+  const ranked = [...FIGHTING_STATS].sort((a, b) => shares[b] - shares[a]) as StatKey[];
+  const idle = idleHand(hero, pool.map((m) => m.moveId), moves);
+  const best = usefulStats(ranked.slice(0, 2), idle, ranked);
   const nodes: TreeNode[] = [{ id: 'root', kind: 'root', parents: [] }];
   const onRoad = new Map([...roadPrices(row.roads[0], kit), ...roadPrices(row.roads[1], kit)]);
   const chain = (ids: readonly string[], zone: TreeZone, from: readonly string[], stats: readonly StatKey[] | null): string[] => {
@@ -176,7 +231,7 @@ export function buildTree(hero: HeroDefinition, pool: readonly BoardMove[], form
   // No gems on the way: the first buy is a move, and the second is the fork.
   const trunkEnd = chain(row.trunk, 'trunk', ['root'], null);
   const formEnds = ([0, 1] as const).map((i) => {
-    const end = chain(row.roads[i], i === 0 ? 'road0' : 'road1', trunkEnd, roadStats(forms[i], best));
+    const end = chain(row.roads[i], i === 0 ? 'road0' : 'road1', trunkEnd, usefulStats(roadStats(forms[i], best), idle, ranked));
     if (!forms[i]) return end;
     nodes.push({ id: formNodeId(i), kind: 'form', formIndex: i, formId: forms[i].id, parents: end });
     return [formNodeId(i)];
