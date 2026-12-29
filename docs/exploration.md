@@ -139,11 +139,13 @@ Raised 2026-12-29 by the user: the plain white bubble reads as amateurish, on th
 a cream tray under a coloured head, ink all round, a picture on a coloured plate, and dark bars for counters. The shared
 colours are in `src/view/campaign/panels.css`; a new panel uses those. The Treasures page follows the mock-up when it is built.
 
-**The icons, raised the same day by the user: never happy with them after several redraws. Open, waiting on a pick.** The cause is
-size, not drawing: one 48px pixel drawing is shown at 18 to 52px with hard edges, so rows of pixels drop out. Proposed rule:
+**The icons, raised the same day by the user: never happy with them after several redraws. Decided: glossy vector drawings, built (2026-12-29, per user
+direction).** The cause is
+size, not drawing: one 48px pixel drawing is shown at 18 to 52px with hard edges, so rows of pixels drop out. The rule:
 **pixel art is for characters and places, and interface icons are smooth vector drawings** (`scripts/art/ui-icons.mjs`), sharp at
-any size. PixelLab cannot make these; asked for no pixels at 192px, it still draws them. Two styles are in
-`art/concepts/icons/`: glossy, where an essence is the symbol itself, and tokens, where it is a round coin.
+any size. PixelLab cannot make these; asked for no pixels at 192px, it still draws them. The pick was from
+`art/concepts/icons/`: glossy, where an essence is the symbol itself, over round tokens. **Open:** the item pictures
+(`art/equipment`) are still pixel art, and have the same fault.
 
 ## 4. Proposed: what keeps farming optional
 

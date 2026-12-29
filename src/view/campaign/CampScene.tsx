@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { QUILL_HERO_ID } from '../../data/apprentice';
 import { rosterHeroes } from '../../data/content';
 import { campVisitors } from '../../data/campVisitors';
-import { boxJackpotAt, partyEntries, type CampaignState, type CampGift } from '../../run/campaign';
+import { partyEntries, type CampaignState, type CampGift } from '../../run/campaign';
 import { essenceGiftWaiting, takeGift } from '../../run/campaignCamp';
 import { boxPerFoe } from '../../run/campaignShop';
 import { formIdFor } from '../../run/progression';
@@ -162,7 +162,7 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
           </button>
         )}
       </CampGround>
-      {opening && camp.gift?.kind === 'box' && <EssenceBoxOpen essence={camp.gift.essence} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Nice!" onDone={take} />}
+      {opening && camp.gift?.kind === 'box' && <EssenceBoxOpen essence={camp.gift.essence} perFoe={boxPerFoe(state)} goLabel="Nice!" onDone={take} />}
     </div>
   );
 }

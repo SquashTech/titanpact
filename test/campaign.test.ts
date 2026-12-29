@@ -66,6 +66,9 @@ import {
   BOX_PILE_FOES,
   boxPiles,
   openBox,
+  BOX_TIERS,
+  boxTier,
+  rollBox,
   itemPool,
   takeItem,
   type Expedition,
@@ -310,6 +313,18 @@ test('campaign: an Essence Box opens to a random draw, the same on a reload, and
     for (const [t, n] of Object.entries(opened.essence)) assert.strictEqual(opened.state.essence[t], n);
   }
   assert.ok(kinds.size >= 4, 'boxes draw from across the wheel');
+});
+
+test('campaign: a box turns a better colour only for holding more, and every colour turns up', () => {
+  const seen = BOX_TIERS.map(() => 0).concat(0);
+  for (let seed = 1; seed <= 2000; seed++) {
+    const essence = rollBox(seed * 31 + 7, 16);
+    const foes = Object.values(essence).reduce((a, b) => a + b, 0) / 16;
+    const tier = boxTier(essence, 16);
+    assert.ok((tier === 0 || foes >= BOX_TIERS[tier - 1]) && (tier === BOX_TIERS.length || foes < BOX_TIERS[tier]), `${foes} foes' worth is colour ${tier}`);
+    seen[tier] += 1;
+  }
+  assert.ok(seen.every((n, i) => n > 100 && (i === 0 || n < seen[i - 1])), `each colour rarer than the last: ${seen}`);
 });
 
 test('campaign: items lie on the road only once a boss has fallen, never one already owned, and go to the stash', () => {

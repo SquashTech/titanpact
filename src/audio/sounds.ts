@@ -50,6 +50,11 @@ export type SfxId =
   | 'blessing'
   | 'class.learn'
   | 'cache.open'
+  | 'box.tap'
+  | 'box.land'
+  | 'box.up'
+  | 'box.charge'
+  | 'box.burst'
   | 'anvil.strike'
   | 'anvil.ring'
   | 'enchant.bind'
@@ -427,6 +432,47 @@ export const sounds: Record<SfxId, SoundSpec> = {
       ...xylo(2093, 0.03, 0.12, 0.2),
       ...xylo(2637, 0.07, 0.1, 0.24),
       ...xylo(3136, 0.11, 0.09, 0.3),
+    ],
+  },
+
+  /** An Essence Box knocked into a spin: a hard wooden smack and a whirl. Pitched up tap by tap. */
+  'box.tap': { gain: 0.7, jitter: 0.02, voices: [...woodBlock(420, 0, 0.6), ...felt(150, 0, 0.5, 0.12), ...swish(700, 3800, 0.02, 0.26, 0.24)] },
+
+  /** The box thumping back down. */
+  'box.land': { gain: 0.75, jitter: 0.03, voices: [...felt(74, 0, 0.9, 0.26), ...woodBlock(230, 0, 0.42), ...shaker(0, 0.1, 0.12, 0.005)] },
+
+  /** The box turning a better colour: a rip upward into a bright chord. Pitched up a colour at a time. */
+  'box.up': {
+    gain: 0.75,
+    jitter: 0,
+    voices: [...slide(262, 1047, 0, 0.14, 0.04, 0.2), ...felt(98, 0.02, 0.5, 0.3), ...marimba(523, 0.1, 0.32, 0.7), ...bar(659, 0.1, 0.24, 0.7), ...bar(784, 0.1, 0.24, 0.7), ...xylo(2093, 0.17, 0.16, 0.5), ...xylo(3136, 0.23, 0.12, 0.6)],
+  },
+
+  /** The box straining at its lid: a rising whistle over a quickening knock, cut dead by the burst. */
+  'box.charge': {
+    gain: 0.7,
+    jitter: 0,
+    voices: [...slide(131, 1319, 0, 0.16, 0.45, 0.2), ...[0, 0.14, 0.26, 0.36, 0.44, 0.51, 0.57].flatMap((at, i) => woodBlock(300 + i * 50, at, 0.28 + i * 0.04)), ...shaker(0, 0.14, 0.55, 0.4)],
+  },
+
+  /** The box blown apart: a drum you feel, splitting wood, and a wide chord splashing out over it. */
+  'box.burst': {
+    gain: 0.95,
+    jitter: 0,
+    voices: [
+      { wave: 'sine', freq: 150, freqEnd: 32, gain: 1, attack: 0.001, decay: 0.7 },
+      { wave: 'noise', gain: 0.6, attack: 0.001, decay: 0.45, filter: { type: 'lowpass', freq: 5200, freqEnd: 260 } },
+      ...woodBlock(260, 0, 0.6),
+      ...woodBlock(410, 0.05, 0.4),
+      ...woodBlock(330, 0.11, 0.3),
+      ...marimba(392, 0.06, 0.34, 1.2),
+      ...bar(523, 0.06, 0.26, 1.2),
+      ...bar(659, 0.06, 0.26, 1.2),
+      ...bar(784, 0.06, 0.24, 1.2),
+      ...xylo(2093, 0.14, 0.14, 0.6),
+      ...xylo(2637, 0.2, 0.12, 0.6),
+      ...xylo(3136, 0.26, 0.12, 0.8),
+      ...shaker(0.06, 0.18, 0.9, 0.02),
     ],
   },
 

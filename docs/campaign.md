@@ -562,7 +562,10 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
   the piles exactly": a box is closed until opened, and opens as a draw (`EssenceBoxOpen`): it rattles,
   cracks, sprays crystals, and every pile lands with its count, a jackpot pile in gold. 2–4 piles of any
   wheel element or Basic, 1–5 foes' worth each, 8% of piles ×3. In the Shop a box costs 100 and draws at
-  the richest rank cleared. **All first-pass, flagged** (`BOX_PILE_COUNTS`, `BOX_PILE_FOES`,
+  the richest rank cleared. **Tapped open since 2026-12-29, per user direction** (Brawl Stars the reference): four taps
+  spin a real six-sided box, each may turn it blue, purple, then gold, and the last blows it apart. The colour is a
+  reading of what was already drawn, never a reroll: `BOX_TIERS` 8 / 11 / 15 foes' worth, about 38 / 30 / 20 / 12% of
+  boxes from wood to gold, first pass. A tap skips the piles; reduced motion shows them at once. **All first-pass, flagged** (`BOX_PILE_COUNTS`, `BOX_PILE_FOES`,
   `BOX_JACKPOT_CHANCE`, `BOX_PRICE`). The starter dry spell the first pile used to ease is back open.
 - ~~**Recruits are in the Shop**~~ (replaced by rescues 2026-12-22, §16b): the Recruit Board and its Camp door are
   gone; every hero met waits at the top of the Shop, and the Shop tab stands once anyone is met. The Camp is

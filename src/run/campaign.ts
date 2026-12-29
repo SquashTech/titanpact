@@ -91,6 +91,14 @@ export const BOX_JACKPOT = 3;
 /** What a box draws from: every wheel element and Basic, alike. */
 export const BOX_ELEMENTS: readonly TypeId[] = [...WHEEL_ELEMENTS, 'Basic'];
 
+/** Foes' worth of essence at which a box is blue, purple, then gold: the colour its taps work up to says how much is in it. */
+export const BOX_TIERS: readonly number[] = [8, 11, 15];
+
+export function boxTier(essence: Record<string, number>, perFoe: number): number {
+  const foes = Object.values(essence).reduce((sum, n) => sum + n, 0) / perFoe;
+  return BOX_TIERS.filter((from) => foes >= from).length;
+}
+
 /** The Shop's shelf: this many Palettes, rolled anew each time the party comes home or a reroll is bought. */
 export const SHOP_STOCK_SIZE = 6;
 /** Shelf places kept for the party, so what is on sale is mostly for heroes in use. */

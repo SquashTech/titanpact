@@ -8,7 +8,7 @@ import { levelOf } from '../../run/growth';
 import { rosterEntryTypes } from '../../run/progression';
 import { typeChart } from '../../data/typechart';
 import {
-  boxJackpotAt,
+ 
   INTERLUDES,
   KEEPER_LESSON,
   interludeEncounter,
@@ -592,7 +592,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
     const perFoe = dungeon && state.expedition ? dungeon.ranks.find((r) => r.rank === state.expedition!.rank)?.essencePerFoe ?? 1 : 1;
     return coached(
       <div className="cmp-screen cmp-result">
-        <EssenceBoxOpen essence={view.essence} jackpotAt={boxJackpotAt(perFoe)} goLabel="Go on" onDone={() => setView({ kind: 'dungeon' })} />
+        <EssenceBoxOpen essence={view.essence} perFoe={perFoe} goLabel="Go on" onDone={() => setView({ kind: 'dungeon' })} />
       </div>
     );
   }

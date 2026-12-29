@@ -10,3 +10,9 @@
   --pn-gloss: inset 0 3px 0 rgba(255, 255, 255, 0.35);
   --pn-bar-gloss: inset 0 3px 0 rgba(255, 255, 255, 0.16);
 }
+
+/* Interface icons are vector drawings: smooth wherever they sit, whatever the rule around them says of pixel art. */
+img[src*='.svg'],
+img[src^='data:image/svg'] {
+  image-rendering: auto !important;
+}

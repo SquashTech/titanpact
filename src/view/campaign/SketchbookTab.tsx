@@ -3,7 +3,7 @@ import { locations } from '../../data/locations';
 import { goalMedals, readerMedals, type MedalFace, type NoteReward, type SketchbookMedal } from '../../data/sketchbookNotes';
 import { gyms } from '../../data/gyms';
 import { allCombatants } from '../../data/content';
-import { boxJackpotAt, chapterChoice, dungeonOpen, type CampaignState } from '../../run/campaign';
+import { chapterChoice, dungeonOpen, type CampaignState } from '../../run/campaign';
 import { boxPerFoe } from '../../run/campaignShop';
 import { formsFor } from '../../run/campaignForms';
 import { levelOf } from '../../run/growth';
@@ -120,7 +120,7 @@ export function SketchbookTab({ state, onChange }: { state: CampaignState; onCha
         ))}
       </div>
       {mode === 'notes' ? <Notes state={state} onTake={take} /> : <Sketches state={state} waiting={waiting} onTake={take} />}
-      {opened && <EssenceBoxOpen essence={opened} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Nice!" onDone={() => setOpened(null)} />}
+      {opened && <EssenceBoxOpen essence={opened} perFoe={boxPerFoe(state)} goLabel="Nice!" onDone={() => setOpened(null)} />}
     </div>
   );
 }

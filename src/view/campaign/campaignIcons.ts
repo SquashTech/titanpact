@@ -1,25 +1,24 @@
-// The campaign's own icons: Paint, the dungeon's floors and each element's essence, drawn as stickers like the items.
+// The campaign's own icons: Paint, the dungeon's floors and each element's essence, drawn by scripts/art/ui-icons.mjs.
 
-import fight from '../../../art/campaign/icons/fight.png';
-import rest from '../../../art/campaign/icons/rest.png';
-import boss from '../../../art/campaign/icons/boss.png';
-import board from '../../../art/campaign/icons/board.png';
-import eraser from '../../../art/campaign/icons/eraser.png';
-import elite from '../../../art/campaign/icons/elite.png';
-import pair from '../../../art/campaign/icons/pair.png';
-import essenceBox from '../../../art/campaign/icons/essenceBox.png';
-import tabParty from '../../../art/campaign/icons/tabs/party.png';
-import tabShop from '../../../art/campaign/icons/tabs/shop.png';
-import tabItems from '../../../art/campaign/icons/tabs/items.png';
-import tabCamp from '../../../art/campaign/icons/tabs/camp.png';
-import tabExpeditions from '../../../art/campaign/icons/tabs/expeditions.png';
-import tabSketchbook from '../../../art/campaign/icons/tabs/sketchbook.png';
+import fight from '../../../art/campaign/icons/fight.svg';
+import rest from '../../../art/campaign/icons/rest.svg';
+import boss from '../../../art/campaign/icons/boss.svg';
+import board from '../../../art/campaign/icons/board.svg';
+import elite from '../../../art/campaign/icons/elite.svg';
+import pair from '../../../art/campaign/icons/pair.svg';
+import essenceBox from '../../../art/campaign/icons/essenceBox.svg';
+import tabParty from '../../../art/campaign/icons/tabs/party.svg';
+import tabShop from '../../../art/campaign/icons/tabs/shop.svg';
+import tabItems from '../../../art/campaign/icons/tabs/items.svg';
+import tabCamp from '../../../art/campaign/icons/tabs/camp.svg';
+import tabExpeditions from '../../../art/campaign/icons/tabs/expeditions.svg';
+import tabSketchbook from '../../../art/campaign/icons/tabs/sketchbook.svg';
 
-import paint from '../../../art/campaign/icons/paint.png';
-import candy from '../../../art/campaign/icons/candy.png';
-import tabEssence from '../../../art/campaign/icons/tabs/essence.png';
+import paint from '../../../art/campaign/icons/paint.svg';
+import candy from '../../../art/campaign/icons/candy.svg';
+import tabEssence from '../../../art/campaign/icons/tabs/essence.svg';
 
-const ICONS = { paint, candy, fight, rest, boss, elite, pair, essenceBox, board, eraser, tabShop, tabParty, tabItems, tabCamp, tabExpeditions, tabSketchbook, tabEssence } as const;
+const ICONS = { paint, candy, fight, rest, boss, elite, pair, essenceBox, board, tabShop, tabParty, tabItems, tabCamp, tabExpeditions, tabSketchbook, tabEssence } as const;
 
 export type CampaignIconId = keyof typeof ICONS;
 
@@ -28,7 +27,7 @@ export function campaignIcon(id: CampaignIconId): string {
 }
 
 const ESSENCE: Record<string, string> = Object.fromEntries(
-  Object.entries(import.meta.glob<string>('../../../art/campaign/icons/essence/*.png', { eager: true, import: 'default' })).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url])
+  Object.entries(import.meta.glob<string>('../../../art/campaign/icons/essence/*.svg', { eager: true, import: 'default' })).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url])
 );
 
 /** The element's essence crystal; undefined for an element without one. */

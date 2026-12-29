@@ -4,7 +4,7 @@ import { STAT_ORDER, type StatKey } from '../../engine/content';
 import { looks } from '../../data/looks';
 import { equipment } from '../../data/equipment';
 import { passives } from '../../data/passives';
-import { boxJackpotAt, palettesLeft, type CampaignState, type PaletteOffer } from '../../run/campaign';
+import { palettesLeft, type CampaignState, type PaletteOffer } from '../../run/campaign';
 import { BOX_PRICE, boxPerFoe, buyBox, buyPalette, rerollPrice, rerollShop, wearLook } from '../../run/campaignShop';
 import { entryPassiveCounts, entryStatModifiers } from '../../run/entryStats';
 import { innatePassiveIdsFor } from '../../run/innate';
@@ -158,7 +158,7 @@ export function ShopTab({ state, onChange }: { state: CampaignState; onChange: (
           </button>
         )}
       </section>
-      {spilled && <EssenceBoxOpen essence={spilled} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Nice!" onDone={() => setSpilled(null)} />}
+      {spilled && <EssenceBoxOpen essence={spilled} perFoe={boxPerFoe(state)} goLabel="Nice!" onDone={() => setSpilled(null)} />}
     </div>
   );
 }
