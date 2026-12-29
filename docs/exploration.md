@@ -144,8 +144,10 @@ direction).** The cause is
 size, not drawing: one 48px pixel drawing is shown at 18 to 52px with hard edges, so rows of pixels drop out. The rule:
 **pixel art is for characters and places, and interface icons are smooth vector drawings** (`scripts/art/ui-icons.mjs`), sharp at
 any size. PixelLab cannot make these; asked for no pixels at 192px, it still draws them. The pick was from
-`art/concepts/icons/`: glossy, where an essence is the symbol itself, over round tokens. **Open:** the item pictures
-(`art/equipment`) are still pixel art, and have the same fault.
+`art/concepts/icons/`: glossy, where an essence is the symbol itself, over round tokens. **The items follow, by hand in the
+same script** (same day, per user direction): the first ten are in, `art/equipment/<item id>.svg`, each drawn as what its name
+says, since about a third of the early items borrowed another's picture. The game uses a drawing where one exists. The campaign
+can drop 65 items, so 55 are left.
 
 ## 4. Proposed: what keeps farming optional
 

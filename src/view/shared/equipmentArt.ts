@@ -1,7 +1,7 @@
 import type { EnchantmentId, EquipmentDefinition } from '../../run/equipment';
 import { parseEquipmentId } from '../../run/equipment';
 
-// Pixel item art (art/equipment): every catalog item's own 48x48 sticker sprite, named by its id;
+// Item art (art/equipment), named by item id: a vector drawing (scripts/art/ui-icons.mjs) where one exists, else its own 48x48 sprite;
 // the older 32x32 family sprites and their enchanted edits (art/equipment/enchanted/<enchant>/<family>)
 // as the fallback; and one 24x24 gem per enchant. Tier never changes the sprite: the box carries it.
 
@@ -13,6 +13,9 @@ function byName(files: Record<string, string>): Record<string, string> {
 
 const ITEM_ART = byName(
   import.meta.glob<string>('../../../art/equipment/*.png', { eager: true, query: '?url', import: 'default' })
+);
+const DRAWN_ART = byName(
+  import.meta.glob<string>('../../../art/equipment/*.svg', { eager: true, query: '?url', import: 'default' })
 );
 /** Keyed "<enchant>/<family>". */
 const ENCHANTED_ART = Object.fromEntries(
@@ -43,14 +46,14 @@ export function equipmentArt(item: EquipmentDefinition): string | undefined {
   const enchantId = item.look ?? parsed;
   const family = item.familyId ?? base;
   const borrowed = BORROWED_ART[item.id];
-  return ITEM_ART[item.id] ?? (borrowed ? ITEM_ART[borrowed] : undefined) ?? (enchantId ? ENCHANTED_ART[`${enchantId}/${family}`] : undefined) ?? ITEM_ART[family];
+  return DRAWN_ART[item.id] ?? ITEM_ART[item.id] ?? (borrowed ? ITEM_ART[borrowed] : undefined) ?? (enchantId ? ENCHANTED_ART[`${enchantId}/${family}`] : undefined) ?? ITEM_ART[family];
 }
 
 /** True when the item's element is drawn into its sprite, so no gem is needed to say it. */
 export function hasEnchantedArt(item: EquipmentDefinition): boolean {
   const { base, enchantId: parsed } = parseEquipmentId(item.id);
   const enchantId = item.look ?? parsed;
-  return !!enchantId && (!!ITEM_ART[item.id] || !!BORROWED_ART[item.id] || !!ENCHANTED_ART[`${enchantId}/${item.familyId ?? base}`]);
+  return !!enchantId && (!!DRAWN_ART[item.id] || !!ITEM_ART[item.id] || !!BORROWED_ART[item.id] || !!ENCHANTED_ART[`${enchantId}/${item.familyId ?? base}`]);
 }
 
 export function enchantArt(enchantId: EnchantmentId): string | undefined {

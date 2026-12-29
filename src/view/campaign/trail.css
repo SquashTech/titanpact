@@ -318,6 +318,24 @@
 .cmp-stop-card:is(.is-rest, .is-item, .is-box, .is-candy) {
   --head: #3f9d58;
 }
+/* The stop's own card is the frame, so the item inside brings none. */
+.cmp-stop-card .cmp-item-card {
+  align-self: stretch;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.cmp-stop-card .cmp-item-band {
+  display: none;
+}
+.cmp-stop-card .cmp-item-card .cmp-item-medal {
+  top: 2px;
+}
+.cmp-stop-card .cmp-item-card .cmp-item-text {
+  padding: 86px 0 0;
+}
 .cmp-stop-card.is-boss {
   --head: #7f4bc0;
 }
