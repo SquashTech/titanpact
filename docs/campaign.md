@@ -1213,6 +1213,8 @@ is a candidate payoff for mastery**, which lost its trigger with copies (§9).
 
 **Still no stats on items.** Stats belong to levels and growth grades; stat gear would bring back the
 bare number that gets a screen. A stat axis on gear would be a decision of its own.
+**Treasures are that decision** (2026-12-29, per user direction, `docs/exploration.md`, not built):
+permanent stats for the whole team, never equipped. Items stay without stats.
 
 **The catalog re-sorted onto the wheel** (`docs/item-catalog.md`, four a type today):
 
