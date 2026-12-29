@@ -1,29 +1,41 @@
-// Builds the test Camp into one file: node art/concepts/camp-walkers/build.mjs
+// Builds the test Camp and Quill's scenes, one file each: node art/concepts/camp-walkers/build.mjs
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
+const read = (f) => readFileSync(resolve(here, f), 'utf8').replace(/\r\n/g, '\n');
 const uri = (p) => `data:image/png;base64,${readFileSync(p).toString('base64')}`;
-const art = Object.fromEntries(readdirSync(resolve(here, 'art')).map((f) => [f.slice(0, -4), uri(resolve(here, 'art', f))]));
-const game = {
-  today: 'campaign/camp', 'big-cinder': 'heroes/cinder', 'big-riptide': 'heroes/starters/riptide', 'big-sprig': 'heroes/starters/sprig', 'big-pixie': 'heroes/pixie',
-  'big-crag': 'heroes/starters/Crag', 'big-coil': 'heroes/coil', 'big-tinker': 'heroes/doodles/tinker',
-  heart: 'equipment/dragonheart', bramble: 'equipment/shield', amber: 'equipment/emberheart', stone: 'equipment/sword',
-  ...Object.fromEntries(readdirSync(resolve(root, 'art/campaign/icons/tabs')).filter((f) => f.endsWith('.png')).map((f) => [`tab-${f.slice(0, -4)}`, `campaign/icons/tabs/${f.slice(0, -4)}`])),
-};
-for (const [k, p] of Object.entries(game)) art[k] = uri(resolve(root, 'art', `${p}.png`));
+const cut = (s, from, to) => s.slice(s.indexOf(from), s.indexOf(to, s.indexOf(from)));
 
 // The fire and the materials are the ones already drawn for the Camp and the Forest.
-const camp = readFileSync(resolve(root, 'src/view/campaign/CampScene.tsx'), 'utf8').replace(/\r\n/g, '\n');
-const cut = (s, from, to) => s.slice(s.indexOf(from), s.indexOf(to, s.indexOf(from)));
-const fire = cut(camp, 'const FLAME_FRAMES', 'function pixels').replace(': Record<string, string>', '');
-const forest = readFileSync(resolve(here, '../explore-forest/main.js'), 'utf8').replace(/\r\n/g, '\n');
-const mats = `${cut(forest, 'const MATS', '\n};')}\n};`;
+const fire = cut(read('../../../src/view/campaign/CampScene.tsx'), 'const FLAME_FRAMES', 'function pixels').replace(': Record<string, string>', '');
+const mats = `${cut(read('../explore-forest/main.js'), 'const MATS', '\n};')}\n};`;
+const shared = `${fire}\n${read('kit.js').replaceAll('export ', '')}\n${read('stage.js')}`;
 
-const page = readFileSync(resolve(here, 'index.html'), 'utf8')
-  .replace('/*CSS*/', () => readFileSync(resolve(here, 'camp.css'), 'utf8'))
-  .replace('/*JS*/', () => `const ART = ${JSON.stringify(art)};\n${fire}\n${mats}\n${readFileSync(resolve(here, 'camp.js'), 'utf8')}`);
-writeFileSync(resolve(here, 'camp-walkers.html'), page);
-console.log('camp-walkers.html', Math.round(page.length / 1024), 'KB', Object.keys(game).filter((k) => k.startsWith('tab')).join(' '));
+function page(name, cast, props, game, css, js) {
+  const art = {};
+  for (const f of readdirSync(resolve(here, 'art'))) if (props.includes(f.slice(0, -4)) || cast.includes(f.split('-')[0])) art[f.slice(0, -4)] = uri(resolve(here, 'art', f));
+  for (const [k, p] of Object.entries(game)) art[k] = uri(resolve(root, 'art', `${p}.png`));
+  const html = read(name.html)
+    .replace('/*CSS*/', () => css.map(read).join('\n'))
+    .replace('/*JS*/', () => `const ART = ${JSON.stringify(art)};\n${shared}\n${js}`);
+  writeFileSync(resolve(here, name.out), html);
+  console.log(name.out, Math.round(html.length / 1024), 'KB');
+}
+
+const FOUND = ['dragonheart', 'moonfang', 'warHorn', 'tideShell', 'sunFang', 'graveBell', 'rainChime', 'winterCrown', 'heartwood', 'phoenixPlume', 'manaPrism', 'crest', 'nightKnife', 'emberKnife', 'boots', 'magnetCore', 'moonLocket', 'seraphHalo', 'thornWhip', 'rocTalon', 'spiritLantern', 'mainspring', 'bearClaws', 'voidOrb', 'sling', 'tome', 'boneCrown', 'ring'];
+page({ html: 'index.html', out: 'camp-walkers.html' }, ['cinder', 'riptide', 'sprig', 'pixie', 'crag', 'coil', 'tinker'], ['clearing', 'tent', 'bench', 'cart'], {
+  bramble: 'equipment/shield', amber: 'equipment/emberheart', stone: 'equipment/sword',
+  ...Object.fromEntries(FOUND.map((f, i) => [`t${i}`, `equipment/${f}`])),
+  ...Object.fromEntries(['shop', 'party', 'camp', 'essence', 'sketchbook'].map((t) => [`tab-${t}`, `campaign/icons/tabs/${t}`])),
+}, ['camp.css'], `${mats}\n${read('camp.js')}`);
+
+page({ html: 'opening.html', out: 'quill-scenes.html' }, ['quill', 'cinder', 'riptide', 'sprig', 'crimson', 'kappa', 'mordax', 'fang'], ['clearing', 'road', 'tent'], {
+  painting: 'locations/battle/wildsEdge',
+  'big-quill': 'heroes/apprentice/quill', 'big-cinder': 'heroes/cinder', 'big-riptide': 'heroes/starters/riptide', 'big-sprig': 'heroes/starters/sprig',
+  'big-crimson': 'heroes/starters/crimson', 'big-kappa': 'heroes/unlocks/kappa', 'big-mordax': 'heroes/mordax', 'big-fang': 'heroes/starters/fang',
+  'big-seedsower': 'heroes/doodles/seedsower', 'big-brambleback': 'heroes/doodles/brambleback',
+  ...Object.fromEntries(['Fire', 'Water', 'Nature'].map((e) => [`ess-${e}`, `campaign/icons/essence/${e}`])),
+}, ['camp.css', 'opening.css'], read('opening.js'));

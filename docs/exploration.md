@@ -69,17 +69,19 @@ hide the other, and the Shop is shut until Chapter 3.
 - **A maker with a workbench lives at the camp**, a Doodle met on a map. Tapping either opens the Treasures shelf.
 - **When something can be made, its picture is in a bubble over the maker's head**, as a visitor's gift is.
   Nothing has to be remembered or checked, and nothing holds Play.
-- **Made and found Treasures stand in the camp**, so it fills up as the party gets stronger.
+- **Made and found Treasures show on one stall in the camp** (§3e).
 - **An exception to "one visitor a return"** (`docs/campaign.md` §8b): the maker is always there.
 
-### 3c. Being tried: the Camp from above, with walking sprites
+### 3c. The world from above, with walking sprites
 
 Raised 2026-12-29 by the user, after HeartGold and SoulSilver: heroes get a small map sprite with four
-directions, apart from the bigger battle sprite. A test Camp is in `art/concepts/camp-walkers/`; the
-look is not decided yet.
+directions, apart from the bigger battle sprite. **Adopted the same day, per user direction**, for the Camp,
+the explorable maps and the story scenes. Mock-ups: `art/concepts/camp-walkers/` (the Camp and Quill's
+scenes) and `art/concepts/explore-forest/`. Nothing is in the game yet.
 
-- **Proposed: the same sprites walk the explorable maps.** Small sprites are the world, battle sprites are
-  fights and cards.
+- **Small sprites are the world, battle sprites are fights and cards.** On a map they are drawn at 1.5 times.
+- **Proposed: Doodles, Guardians and Readers keep their big sprites on the map.** They stand still, and the size reads
+  as a threat. It also saves making walking sprites for them.
 - **Nothing in the Camp needs walking to.** One tap opens the maker; the tabs and Play stay.
 - **The player's Reader is left out for now** (per user direction). A later project: letting the player
   dress their Reader in clothes, looks and Palettes.
@@ -91,6 +93,27 @@ outline". That is 10 and keeps the hero's look in every view. The walk is `anima
 `pixminimax` for south, east and north, 1 each; west is east mirrored. Legged heroes take
 `template_action: walking`; Coil and Pixie took a written motion instead. A small thing in the hand can
 change colour mid-walk (Cinder's shield did).
+
+### 3d. Story scenes in the same style
+
+Per user direction, 2026-12-29, Quill's early scenes included. Mocked up with the game's own lines: his arrival and
+the first pick, the first Doodles, the two in the bushes, Fang in the ink, and his gift at the Camp. Proposed:
+
+- **The speech box carries the speaker's battle sprite**, since a small sprite has no room for a face.
+- **A choice still opens the hero's big card.**
+- **A fight opens through a wipe from the road onto the battle painting.** This reverses `docs/campaign.md` §13,
+  where the scene stands on the fight's own painting "so the fight opens on the same ground".
+- **The library book opening stays as it is.** It has no figures in it.
+
+### 3e. The Camp never fills up
+
+**Decided (2026-12-29, per user direction): owning a lot of Treasures must not crowd the Camp.** Replaces "made and found
+Treasures stand in the camp" (§3b). Proposed:
+
+- **One stall, one size, for good.** It shows the newest six. A new Treasure flies onto it.
+- **Tapping Tinker, the bench or the stall opens one page**: what every Treasure adds up to, what can be made, then
+  everything owned.
+- **At most eight figures**: the party of six, Tinker and one visitor.
 
 ## 4. Proposed: what keeps farming optional
 

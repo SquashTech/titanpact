@@ -1,0 +1,40 @@
+#chapter,#title{position:absolute;top:calc(58px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
+#chapter{font-family:'Segoe Script','Bradley Hand','Snell Roundhand',cursive;font-size:38px;color:#1b1430;text-shadow:0 0 8px #fff,0 0 3px #fff,0 0 14px #fff;transition:opacity .4s}
+#chapter span{opacity:0;animation:ink .1s linear forwards}
+@keyframes ink{to{opacity:1}}
+#title{font-size:25px;color:#fff;-webkit-text-stroke:6px #233041;paint-order:stroke fill;opacity:0;transition:opacity .3s}
+#title.is-on{opacity:1}
+#skip{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;padding:6px 14px;background:#fffdf6;border:3px solid #233041;border-radius:999px;font-size:14px;z-index:7}
+#foot{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;gap:12px}
+#talk{position:relative;display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center;min-height:104px;padding:8px 14px 10px 8px;background:#fffdf6;border:3px solid #233041;border-radius:18px;box-shadow:0 5px 0 #233041;visibility:hidden}
+#talk.is-on{visibility:visible}
+#face{width:76px;height:76px;object-fit:cover;object-position:50% 0;background:#bfe0ff;border:3px solid #233041;border-radius:14px}
+#who{font-size:14px;color:#8f5316}
+#line{font-size:16px;line-height:1.32}
+#line i{font-style:normal;visibility:hidden}
+#more{position:absolute;right:14px;bottom:8px;border:7px solid transparent;border-top:9px solid #8f5316;border-bottom:0;display:none;animation:bob .8s steps(2) infinite}
+#more.is-on{display:block}
+@keyframes bob{50%{transform:translateY(3px)}}
+#go,#won,.card button{height:58px;border:3px solid #233041;border-radius:18px;background:#ff7a6b;box-shadow:0 6px 0 #233041;color:#fff;font-size:24px;text-shadow:0 2px 0 #233041,2px 0 0 #233041,-2px 0 0 #233041,0 -2px 0 #233041;margin-bottom:6px}
+#go{display:none}
+#go.is-on{display:block}
+#go:active,#won:active{transform:translateY(5px);box-shadow:0 1px 0 #233041}
+#taps button{position:absolute;width:20%;height:11%;transform:translate(-50%,-92%);padding:0}
+#taps .tag{position:absolute;left:50%;top:103%;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border:3px solid #233041;border-radius:999px;font-size:14px;color:#fff;text-shadow:0 1px 0 #233041,1px 0 0 #233041,-1px 0 0 #233041,0 -1px 0 #233041}
+#taps .gift{width:44px;height:44px;padding:3px;background:#fffdf6;border:3px solid #233041;border-radius:14px;transform:translate(-50%,-100%);animation:nod 1.4s ease-in-out infinite}
+#taps .gift img{width:100%;display:block}
+.card{width:100%;max-width:320px;background:#fffdf6;border:3px solid #233041;border-radius:20px;padding:14px;display:grid;gap:10px;text-align:center}
+.card h2{font-size:24px}
+.card img{width:192px;height:192px;object-fit:contain;justify-self:stretch;width:100%;border:3px solid #233041;border-radius:14px}
+#battle{position:absolute;inset:0;background:#233041;display:none;z-index:3}
+#battle.is-on{display:block}
+#ground{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;aspect-ratio:196/228;background-size:cover;image-rendering:pixelated}
+#ground img{position:absolute;width:18%;transform:translate(-50%,-92%)}
+#ground img.is-turned{transform:translate(-50%,-92%) scaleX(-1)}
+#won{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+#fade,#wipe{position:absolute;inset:0;pointer-events:none;z-index:8}
+#fade{background:#fff;opacity:1;transition:opacity .5s}
+#wipe{display:grid;grid-template-rows:repeat(8,1fr)}
+#wipe i{background:#233041;transform:scaleX(0);transform-origin:left;transition:transform .32s ease-in}
+#wipe i:nth-child(even){transform-origin:right}
+#wipe.is-shut i{transform:scaleX(1.01)}

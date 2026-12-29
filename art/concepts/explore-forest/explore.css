@@ -39,8 +39,10 @@ img { -webkit-user-drag: none; pointer-events: none; image-rendering: pixelated;
 .foe { width: 74px; height: 74px; margin: 0 -6px; animation: breathe 1.9s ease-in-out infinite; transform-origin: 50% 100%; object-fit: contain; }
 .foe:last-child { animation-delay: -0.8s; }
 .is-tough .foe { width: 88px; height: 88px; filter: drop-shadow(2px 0 0 #ff4a3d) drop-shadow(-2px 0 0 #ff4a3d) drop-shadow(0 -2px 0 #ff4a3d); }
-.lost { width: 100px; height: 100px; object-fit: contain; animation: breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
-.is-seen .lost { filter: grayscale(1) sepia(1) hue-rotate(215deg) saturate(2.6) brightness(0.62); }
+.stood { position: absolute; image-rendering: pixelated; }
+.is-inked .stood { filter: drop-shadow(0 0 5px #8a6ce0); }
+.is-inked { bottom: 0; }
+.spot.is-landmark:not(.is-seen) canvas { filter: brightness(0) opacity(0.55); }
 .guardian { width: 192px; height: 192px; object-fit: contain; animation: breathe 3s ease-in-out infinite; transform-origin: 50% 100%; }
 .foes .is-beaten { transition: transform 0.4s, opacity 0.4s; animation: none; transform: translateY(-34px) scale(0.4) rotate(24deg); opacity: 0; }
 @keyframes breathe { 50% { transform: scale(1.02, 0.965); } }
@@ -57,12 +59,10 @@ img { -webkit-user-drag: none; pointer-events: none; image-rendering: pixelated;
 .walkers { z-index: 2; }
 .things { z-index: 1; }
 .walker { position: absolute; left: 0; top: 0; }
-.walker::before { content: ''; position: absolute; left: -22px; top: -5px; width: 44px; height: 13px; border-radius: 50%; background: rgba(35, 25, 35, 0.3); }
-.walker span { position: absolute; left: -38px; bottom: -2px; width: 76px; height: 76px; transform-origin: 50% 100%; }
-.walker img { width: 100%; height: 100%; object-fit: contain; }
-.walker.is-flipped img { transform: scaleX(-1); }
-.walker.is-walking span { animation: hop 0.34s ease-out infinite; }
-.walker:nth-child(even).is-walking span { animation-delay: -0.17s; }
+.walker::before { content: ''; position: absolute; left: -17px; top: -5px; width: 34px; height: 10px; border-radius: 50%; background: rgba(35, 25, 35, 0.3); }
+.walker span { position: absolute; left: 0; top: 0; }
+.walker canvas { position: absolute; image-rendering: pixelated; }
+.walker.is-hurt canvas { filter: brightness(2.4) saturate(0.4); }
 .walker.is-down span { opacity: 0.55; filter: grayscale(1); transform: rotate(80deg) translate(10px, 8px); animation: none !important; }
 @keyframes hop { 40% { transform: translateY(-9px) scale(0.97, 1.04); } }
 
@@ -133,8 +133,6 @@ img { -webkit-user-drag: none; pointer-events: none; image-rendering: pixelated;
 .mat { width: 28px; height: 28px; flex: none; }
 .treat .mat { width: 100%; height: 100%; }
 .is-treasure .treat { left: -38px; width: 76px; height: 76px; }
-.maker { position: absolute; left: -44px; bottom: -8px; width: 88px; height: 88px; animation: breathe 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
-.walker.is-dashing span { animation-duration: 0.14s; }
 .team { gap: 5px; }
 .card { flex: 0 1 58px; min-width: 0; }
 .card u { right: auto; transition: width 0.5s cubic-bezier(0.3, 1.6, 0.6, 1); }

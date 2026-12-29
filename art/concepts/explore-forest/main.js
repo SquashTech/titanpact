@@ -1,8 +1,37 @@
 // A throwaway: is the Forbidden Forest fun to wander? Tap to walk, fog as blank paper, fights faked as lost HP.
 import './explore.css';
+import { headed, pose as walkPose, views } from '../camp-walkers/kit.js';
 import { W, H, TOP, SPOTS, EDGES, GATE_ART, drawLand, gateOf } from './land.js';
 
 const files = import.meta.glob(['../../heroes/{cinder,cinderattack,cinderdamaged}.png', '../../heroes/starters/{riptide,sprig,fang,Crag,sylva}{,attack,damaged}.png', '../../heroes/unlocks/carillon{,attack,damaged}.png', '../../heroes/guardians/elderBough{,attack,damaged}.png', '../../heroes/doodles/{seedsower,burrfox,flashbug,brambleback,lampkin,edelweiss,mothlight,gloomspring,gnubble,tinker}{,attack,damaged}.png', '../../heroes/titanspawn/{sproutling,cubling,slabback,wildwood,monolith}{,attack,damaged}.png', '../../readers/dawn.png', '../../equipment/{briarSpear,dawnbell,heartLocket,bow,dragonheart,seedOfSpring,shield,emberheart,sword}.png', '../../campaign/icons/essence/{Fire,Water,Nature,Light}.png', '../../campaign/icons/{paint,fight,rest,essenceBox}.png'], { eager: true, query: '?inline', import: 'default' });
+const WALKERS = ['cinder', 'riptide', 'sprig', 'fang', 'crag', 'carillon', 'sylva', 'tinker'];
+const walkFiles = import.meta.glob('../camp-walkers/art/{cinder,riptide,sprig,fang,crag,carillon,sylva,tinker}-*.png', { eager: true, query: '?inline', import: 'default' });
+const walkArt = Object.fromEntries(await Promise.all(Object.entries(walkFiles).map(async ([path, src]) => {
+  const i = new Image();
+  i.src = src;
+  await i.decode();
+  return [path.split('/').pop().slice(0, -4), i];
+})));
+const VIEW = Object.fromEntries(WALKERS.map((id) => [id, views(walkArt, id)]));
+/** A walking sprite's pixel, on the ground. */
+const PX = 1.5;
+/** Puts one picture of a walker on its canvas, feet on the ground. */
+function dress(canvas, { img, base, flip, up = 0 }) {
+  if (canvas.shown !== img || canvas.flip !== flip) {
+    canvas.shown = img;
+    canvas.flip = flip;
+    canvas.width = img.width;
+    canvas.height = img.height;
+    canvas.getContext('2d').drawImage(img, 0, 0);
+    canvas.style.cssText = `width:${img.width * PX}px;height:${img.height * PX}px;left:${(-img.width * PX) / 2}px;top:${-base * PX}px`;
+  }
+  canvas.style.transform = `translateY(${-up * PX}px)${flip ? ' scaleX(-1)' : ''}`;
+}
+const stood = (id, ink) => {
+  const v = VIEW[id], c = el('<canvas class="stood"></canvas>');
+  dress(c, ink ? { img: v.ink.still, base: v.ink.foot.bottom } : { img: v.south.still, base: v.south.foot.bottom });
+  return c;
+};
 const art = (path) => files[`../../${path}.png`] ?? '';
 const HERO = {
   cinder: { name: 'Cinder', el: 'Fire', at: 'heroes/cinder', right: true },
@@ -173,14 +202,16 @@ function build() {
     let inner = '';
     if (s.kind === 'nest') inner = `<svg class="den" viewBox="0 0 190 74"><g fill="none" stroke-linecap="round"><path d="M14 46 C40 78 150 78 176 46 M8 38 C44 66 146 66 182 38 M20 56 L6 30 M170 56 L186 28 M60 66 L44 48 M128 66 L146 48" stroke="#2b2340" stroke-width="15"/><path d="M14 46 C40 78 150 78 176 46 M8 38 C44 66 146 66 182 38 M20 56 L6 30 M170 56 L186 28 M60 66 L44 48 M128 66 L146 48" stroke="#9a6a3c" stroke-width="8"/></g></svg><div class="foes">${s.foes.map((f) => sprite(HERO[f], 'foe')).join('')}</div><div class="drop">${icon('bramble')}</div>`;
     else if (s.kind === 'fight') inner = `<div class="foes">${s.foes.map((f) => sprite(HERO[f], 'foe')).join('')}</div>`;
-    else if (s.kind === 'rescue') inner = `<div class="foes">${sprite(HERO[s.hero], 'lost')}</div>`;
+    else if (s.kind === 'rescue') inner = `<div class="foes is-inked"></div>`;
     else if (s.kind === 'boss') inner = `<div class="foes">${sprite(HERO[s.foes[0]], 'guardian')}</div>`;
     else if (s.kind === 'find') inner = `<img class="treat" src="${prize(s)}" alt="">`;
     if (s.mats) inner = `<div class="treat">${icon(Object.keys(s.mats)[0])}</div>`;
     else if (s.kind === 'rest') inner = FIRE;
-    else if (s.kind === 'talk') inner = s.who === 'dawn' ? `<img class="reader" src="${art('readers/dawn')}" alt="Dawn">` : `<img class="maker" src="${art('heroes/doodles/tinker')}" alt="Tinker">`;
+    else if (s.kind === 'talk') inner = s.who === 'dawn' ? `<img class="reader" src="${art('readers/dawn')}" alt="Dawn">` : '';
     else if (s.kind === 'home') inner = '<svg class="tent" viewBox="0 0 90 80"><path d="M45 6 L84 74 H6 Z" fill="#ff9a4a" stroke="#2b2340" stroke-width="4" stroke-linejoin="round"/><path d="M45 6 L62 74 H28 Z" fill="#e8743a" stroke="#2b2340" stroke-width="3" stroke-linejoin="round"/><path d="M45 36 L54 74 H36 Z" fill="#4a2a3a"/></svg>';
     const node = el(`<div class="spot is-${s.kind}${s.landmark ? ' is-landmark' : ''}${s.tough ? ' is-tough' : ''}${s.treasure ? ' is-treasure' : ''}" style="left:${s.x}px;top:${s.y}px;z-index:${depth(s.y)}">${inner}</div>`);
+    if (s.kind === 'rescue') node.firstElementChild.append(stood(s.hero, true));
+    if (s.who === 'tinker') node.append(stood('tinker'));
     things.append(node);
     nodes.set(id, node);
     if (G.seen.has(id)) node.classList.add('is-seen');
@@ -230,21 +261,26 @@ function team(foes) {
 }
 function dressWalkers() {
   walkers.innerHTML = '';
-  for (const h of G.party) walkers.append(el(`<div class="walker"><span>${sprite(h)}</span></div>`));
+  for (const h of G.party) walkers.append(el(`<div class="walker"><span><canvas></canvas></span></div>`));
 }
-function placeWalkers() {
+const GAP = 9;
+/** What the party has stopped in front of. */
+const facing = () => (stand.gate ? EDGES.find((e) => e.gate?.id === stand.gate).gate : SPOTS[stand.id]);
+function placeWalkers(dt) {
   const order = [...G.party].sort((a, b) => (b.hp > 0) - (a.hp > 0));
   order.forEach((h, i) => {
     const node = walkers.children[G.party.indexOf(h)];
-    const back = i === 0 ? { x, y } : trail[Math.max(0, trail.length - 1 - i * 7)] ?? { x, y };
-    const spread = i === 0 ? 0 : (i % 2 ? -1 : 1) * 34;
-    node.style.transform = `translate(${back.x + (route ? 0 : spread)}px, ${back.y}px)`;
+    // One behind another, where the leader has just been; they stop in the line they walked in.
+    const back = i === 0 ? { x, y } : trail[Math.max(0, trail.length - 1 - i * GAP)] ?? { x, y };
+    const dx = back.x - (node.px ?? back.x), dy = back.y - (node.py ?? back.y), moving = !!route && Math.hypot(dx, dy) > 0.05;
+    if (moving) node.way = headed(dx, dy, node.way === 'east' || node.way === 'west' ? 0.4 : -0.4);
+    else if (!route && stand) node.way = headed(facing().x - back.x, facing().y - back.y);
+    node.t = (node.t ?? i) + dt;
+    dress(node.querySelector('canvas'), walkPose(VIEW[h.id], { id: h.id, dir: (node.way ??= 'north'), moving, rate: route?.dash ? 20 : 12, t: node.t }));
+    node.style.transform = `translate(${back.x}px, ${back.y}px)`;
     node.style.zIndex = depth(back.y);
     node.py = back.y;
-    node.classList.toggle('is-dashing', !!route?.dash);
-    node.classList.toggle('is-walking', !!route);
     node.classList.toggle('is-down', h.hp <= 0);
-    if (i > 0 ? Math.abs(back.x - (node.px ?? back.x)) > 0.2 : Math.abs(x - (node.px ?? x)) > 0.2) node.classList.toggle('is-flipped', back.x > node.px !== !!h.right);
     node.px = back.x;
   });
 }
@@ -531,9 +567,9 @@ function strike(share) {
   for (const h of G.party) if (h.hp < 1) h.hp = 0;
 }
 async function fight(id) {
-  const s = SPOTS[id], spot = nodes.get(id), foes = [...spot.querySelectorAll('.foes img')], names = foesOf(s);
+  const s = SPOTS[id], spot = nodes.get(id), foes = [...spot.querySelectorAll('.foes img, .foes canvas')], names = foesOf(s);
   const share = toll(s), rounds = s.kind === 'boss' ? 5 : 3;
-  const pose = (img, h, p) => (img.src = art(h.at + p) || art(h.at));
+  const pose = (img, h, p) => img?.src && (img.src = art(h.at + p) || art(h.at));
   const pull = (n, dx, dy) => n.animate([{ translate: '0 0' }, { translate: `${dx}px ${dy}px`, offset: 0.45 }, { translate: '0 0' }], { duration: 330, easing: 'ease-in-out' });
   for (let r = 0; r < rounds; r++) {
     const ups = standing();
@@ -557,7 +593,7 @@ async function fight(id) {
     for (const p of ups) {
       const lost = Math.round(before.get(p) - p.hp);
       const n = node(p);
-      pose(n.querySelector('img'), p, 'damaged');
+      n.classList.add('is-hurt');
       if (lost > 0 && !fast) {
         const num = el(`<b style="left:${n.px}px;top:${n.py - 66}px">${lost}</b>`);
         sparks.append(num);
@@ -567,7 +603,7 @@ async function fight(id) {
     view.animate([{ translate: '0 0' }, { translate: '5px 3px' }, { translate: '-4px -2px' }, { translate: '0 0' }], { duration: 170 });
     team(names);
     await wait(260);
-    for (const p of ups) pose(node(p).querySelector('img'), p, '');
+    for (const p of ups) node(p).classList.remove('is-hurt');
     pose(foe, f, '');
   }
   if (!standing().length) return defeat();
@@ -721,7 +757,12 @@ function start() {
   y += 20;
   stand = route = null;
   trail.length = 0;
-  for (let i = 0; i < 40; i++) trail.push({ x: x - 34 + i * 0.8, y: y + 26 - i * 0.6 });
+  // Gathered round the camp, each a stop along the line they will walk off in.
+  const camped = [[-52, 6], [-48, 40], [-12, 50], [26, 46], [52, 18], [0, 0]];
+  for (let i = 0; i < 5; i++) for (let k = i ? 1 : 0; k <= GAP; k++) {
+    const [[ax, ay], [bx, by]] = [camped[i], camped[i + 1]];
+    trail.push({ x: x + ax + ((bx - ax) * k) / GAP, y: y + ay + ((by - ay) * k) / GAP });
+  }
   dressWalkers();
   for (const node of nodes.values()) node.querySelectorAll('.is-beaten').forEach((f) => f.classList.remove('is-beaten'));
   refresh();
@@ -915,7 +956,7 @@ function frame(now) {
   cam.x += (cam.tx - cam.x) * pace;
   cam.y += cam.slow ? Math.min(cam.ty - cam.y, dt * 900) : (cam.ty - cam.y) * pace;
   world.style.transform = `translate3d(${b.w / 2 - cam.z * (cam.x + b.w / 2)}px, ${b.h / 2 - cam.z * (cam.y + b.h / 2)}px, 0) scale(${cam.z})`;
-  if (G.party.length) placeWalkers();
+  if (G.party.length) placeWalkers(dt);
   requestAnimationFrame(frame);
 }
 build();
