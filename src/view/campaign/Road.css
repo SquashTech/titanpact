@@ -1,0 +1,258 @@
+/* The road from above: a 200×400 painting framed as the camp is, small walkers on it. */
+.cmp-screen.road {
+  padding: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #6cbf52;
+}
+.road-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(400px, 100cqw, 50cqh);
+  aspect-ratio: 200 / 400;
+  transform: translateX(-50%);
+}
+.road-stage.is-shaken {
+  animation: road-shake 0.35s steps(5) 0.36s;
+}
+.road-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+/* A figure's own point is the ground it stands on. */
+.road-fig {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transition: left linear, top linear;
+  transition-duration: 0ms;
+}
+.road-fig::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: -4px;
+  width: 40px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(34, 48, 58, 0.28);
+}
+.road-hop {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* One 56px cell of the sheet, drawn at the painting's own pixel: its ground line is 52 down. */
+.road-walker {
+  --cell: calc(max(400px, 100cqw, 50cqh) * 0.28);
+  position: absolute;
+  left: calc(var(--cell) / -2);
+  top: calc(var(--cell) * -52 / 56);
+  width: var(--cell);
+  height: var(--cell);
+  background-size: 900% 300%;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+.road-walker.is-east,
+.road-walker.is-west {
+  background-position-y: 50%;
+}
+.road-walker.is-west {
+  transform: scaleX(-1);
+}
+.road-walker.is-north {
+  background-position-y: 100%;
+}
+.road-walker.is-walking {
+  animation: road-walk 0.7s steps(8) infinite;
+}
+@keyframes road-walk {
+  from {
+    background-position-x: 12.5%;
+  }
+  to {
+    background-position-x: 112.5%;
+  }
+}
+.road-big {
+  position: absolute;
+  left: calc(max(400px, 100cqw, 50cqh) * -0.12);
+  top: calc(max(400px, 100cqw, 50cqh) * -0.225);
+  width: calc(max(400px, 100cqw, 50cqh) * 0.24);
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+.is-doodle::before {
+  left: -30px;
+  width: 60px;
+}
+.is-leaping .road-big {
+  animation: road-drop 0.42s cubic-bezier(0.5, 0, 0.7, 1) both;
+}
+.is-leaping::before {
+  animation: road-appear 0.42s both;
+}
+.is-leaping.is-late .road-big,
+.is-leaping.is-late::before {
+  animation-delay: 0.16s;
+}
+.is-alarmed .road-hop {
+  animation: road-hop 0.34s ease-out;
+}
+.road-alarm {
+  position: absolute;
+  left: -13px;
+  top: -112px;
+  width: 26px;
+  height: 28px;
+}
+/* The ink takes hold: it swells and shudders. */
+.is-taken .road-hop {
+  animation: road-taken 0.7s steps(8);
+}
+
+.road-choice {
+  position: absolute;
+  width: 88px;
+  height: 96px;
+  padding: 0;
+  border: none;
+  background: none;
+  transform: translate(-50%, -90%);
+  cursor: pointer;
+}
+.road-choice-plate {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+}
+.road-title {
+  position: absolute;
+  top: 74px;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  color: #fff;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  -webkit-text-stroke: 7px #22303a;
+  paint-order: stroke fill;
+  animation: road-title 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.qar-bubble.road-speech {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 10px;
+  align-items: center;
+  min-height: 96px;
+  padding-left: 9px;
+}
+.road-speech > img {
+  width: 72px;
+  height: 72px;
+  background: #bfe0ff;
+  border: 3px solid #22303a;
+  border-radius: 12px;
+  image-rendering: pixelated;
+}
+
+/* The land shuts in bars from either side, and the fight opens out of them. */
+.wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+}
+.wipe i {
+  margin: -1px 0;
+  background: #22303a;
+  transform-origin: left;
+  animation: wipe-shut 0.32s ease-in both;
+}
+.wipe i:nth-child(even) {
+  transform-origin: right;
+}
+.wipe.is-opening {
+  pointer-events: none;
+}
+.wipe.is-opening i {
+  transform-origin: right;
+  animation: wipe-open 0.32s ease-out both;
+}
+.wipe.is-opening i:nth-child(even) {
+  transform-origin: left;
+}
+@keyframes wipe-shut {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes wipe-open {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes road-hop {
+  45% {
+    transform: translateY(-18px);
+  }
+}
+@keyframes road-taken {
+  20% {
+    transform: translateX(-4px) scale(1.12);
+  }
+  40% {
+    transform: translateX(4px) scale(1.12);
+  }
+  60% {
+    transform: translateX(-3px) scale(1.08);
+  }
+  80% {
+    transform: translateX(2px) scale(1.04);
+  }
+}
+@keyframes road-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-190px);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+}
+@keyframes road-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes road-title {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.7);
+  }
+}
+@keyframes road-shake {
+  25% {
+    translate: 0 5px;
+  }
+  60% {
+    translate: 0 -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .road *,
+  .road *::before {
+    animation: none;
+  }
+}

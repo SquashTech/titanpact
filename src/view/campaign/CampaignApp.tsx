@@ -63,7 +63,6 @@ import { PlayKey } from './PlayKey';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { WHEEL_ELEMENTS } from '../../data/typechart';
 import { locationBackdrop } from '../shared/locationBackdrops';
-import { SpokenLine, useSpoken } from './Spoken';
 import { hasMusic, setTrack } from '../../audio/music';
 import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
@@ -90,7 +89,11 @@ import { useArmedTap } from '../shared/useArmedTap';
 import { BountyPick } from './BountyPick';
 import { ElementChart } from './ElementChart';
 import { SetOutPage } from './SetOutPage';
+import { FirstDoodles } from './FirstDoodles';
 import { JoinScene } from './JoinScene';
+import { hasRoad } from './Road';
+import { RoadRescue } from './RoadRescue';
+import { WipeLayer, wipeTo } from './Wipe';
 import { HeroHome } from './HeroHome';
 import { ChoiceIntro, RescueIntro } from './RescueIntro';
 import { KeeperScene } from './KeeperScene';
@@ -99,7 +102,7 @@ import type { RosterEntry } from '../../run/state';
 import { OpeningPick } from './OpeningPick';
 import { RescuePips } from './InkBlot';
 import { INKED_LOOK } from '../../data/looks';
-import { CHOICE_LESSON, choiceLesson, RESCUE_LESSON, rescueLesson, rescueTally } from '../../run/campaignRescue';
+import { CHOICE_LESSON, choiceLesson, FIRST_RESCUE_ID, RESCUE_LESSON, rescueLesson, rescueTally } from '../../run/campaignRescue';
 import { chapterLock, ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
@@ -212,6 +215,7 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
   return (
     <ManualModeContext.Provider value="campaign">
       <Campaign onExit={onExit} />
+      <WipeLayer />
     </ManualModeContext.Provider>
   );
 }
@@ -290,7 +294,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   if (picking) return <BountyPick state={state} onTake={(type) => setState(takeBounty(state, type))} />;
 
   if (view.kind === 'tutorial') {
-    return coached(<TutorialIntro state={state} again={view.again} onFight={() => setView({ kind: 'tutorialFight', fight: tutorialEncounter(state, content) })} />);
+    return coached(<FirstDoodles starterId={state.roster[0].heroId} dungeon={campaignDungeon(state, state.order[0])} again={view.again} onFight={() => wipeTo(() => setView({ kind: 'tutorialFight', fight: tutorialEncounter(state, content) }))} />);
   }
   if (view.kind === 'tutorialFight') {
     const fight = view.fight;
@@ -327,6 +331,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
     return coached(
       <OpeningPick
         waiting={charting}
+        starterId={state.roster[0].heroId}
         heroIds={openingHeroes(state, content)}
         dungeon={campaignDungeon(state, state.order[0])}
         onPick={(heroId) => {
@@ -339,7 +344,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   }
 
   if (view.kind === 'practiceIntro') {
-    return <JoinScene heroId={view.heroId} dungeon={campaignDungeon(state, state.order[0])} again={view.again} onFight={() => setView({ kind: 'practiceFight', fight: practiceEncounter(state, content) })} />;
+    return <JoinScene heroId={view.heroId} heroIds={openingHeroes(state, content)} starterId={state.roster[0].heroId} dungeon={campaignDungeon(state, state.order[0])} again={view.again} onFight={() => wipeTo(() => setView({ kind: 'practiceFight', fight: practiceEncounter(state, content) }))} />;
   }
   if (view.kind === 'practiceFight') {
     const fight = view.fight;
@@ -609,16 +614,15 @@ function Campaign({ onExit }: { onExit: () => void }) {
       return <ReaderAtFire gym={host} first={!state.lessons.includes(READER_LESSON)} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && meetReader(s, host))} />;
     const taken = rescueLesson(state);
     const pair = choiceLesson(state);
-    if (taken)
-      return (
-        <RescueIntro
-          heroId={taken}
-          lead={partyEntries(state)[0]}
-          locationId={location.id}
-          forked={currentStops(state).length > 1 && !pair}
-          onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, RESCUE_LESSON] })}
-        />
+    if (taken) {
+      const forked = currentStops(state).length > 1 && !pair;
+      const told = () => setState((s) => s && { ...s, lessons: [...s.lessons, RESCUE_LESSON] });
+      return hasRoad(location.id) ? (
+        <RoadRescue heroId={taken} party={partyEntries(state)} locationId={location.id} forked={forked} onDone={told} />
+      ) : (
+        <RescueIntro heroId={taken} lead={partyEntries(state)[0]} locationId={location.id} forked={forked} onDone={told} />
       );
+    }
     if (pair) return <ChoiceIntro heroIds={pair} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, CHOICE_LESSON] })} />;
     if (currentStops(state).some((s) => s.keeper) && !state.lessons.includes(KEEPER_LESSON))
       return <KeeperScene saved={false} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, KEEPER_LESSON] })} />;
@@ -646,7 +650,9 @@ function Campaign({ onExit }: { onExit: () => void }) {
             return setView(taken.itemId ? { kind: 'found', itemId: taken.itemId } : { kind: 'dungeon' });
           }
           const fight = floorEncounter(state, content, dungeon, location, enemies, stopIndex);
-          setView({ kind: 'fight', fight: isGuided(state) && state.expedition?.floor === 0 && !fight.boss ? guidedFirstFloor(state, dungeon, fight) : fight });
+          const enter = () => setView({ kind: 'fight', fight: isGuided(state) && state.expedition?.floor === 0 && !fight.boss ? guidedFirstFloor(state, dungeon, fight) : fight });
+          if (stop.heroId === FIRST_RESCUE_ID) wipeTo(enter);
+          else enter();
         }}
       />
     );
@@ -733,47 +739,6 @@ function Campaign({ onExit }: { onExit: () => void }) {
 
 /** Quill wears one look in every element, so any body draws him before a starter exists. */
 const QUILL_PORTRAIT = apprenticeId('Fire');
-
-// Spots on the fight's own painting (196×228), the party near and the Doodles up the ground from them.
-const FACE_OFF_PARTY = [{ x: 64, y: 138 }, { x: 86, y: 158 }];
-const FACE_OFF_FOES = [{ x: 114, y: 106 }, { x: 136, y: 121 }];
-/** Sprites drawn looking right; the rest look left. */
-const LOOKS_RIGHT = new Set([QUILL_PORTRAIT, 'cinderKnight', 'seedsower']);
-
-/** Before the first fight: the two of them face the chapter's Doodles on the ground they fight on. */
-function TutorialIntro({ state, again, onFight }: { state: CampaignState; again: boolean; onFight: () => void }) {
-  const starter = rosterHeroes[state.roster[0].heroId];
-  const dungeon = campaignDungeon(state, state.order[0]);
-  const line = again
-    ? `Up you get. Again, and lead with ${starter.name} this time.`
-    : 'Doodles, already! They belong to the Inkmaster: lost drawings he never finished, and every one of them does as he says.';
-  const speech = useSpoken(line);
-  const figure = (id: string, spot: { x: number; y: number }, foe: boolean, i: number) => (
-    <span key={`${id}${i}`} className={`cmp-face-off-fig${LOOKS_RIGHT.has(id) === foe ? ' is-turned' : ''}`} style={{ left: `${(spot.x / 196) * 100}%`, top: `${(spot.y / 228) * 100}%`, zIndex: spot.y }}>
-      <HeroPortrait heroId={id} seed={`${id}${i}`} className="cmp-face-off-hero" />
-    </span>
-  );
-  return (
-    <div className="cmp-screen cmp-face-off" onClick={speech.finish}>
-      <div className="cmp-face-off-stage" style={{ backgroundImage: `url(${locationBackdrop(dungeon.locationId, 'battle') ?? ''})` }}>
-        {[QUILL_PORTRAIT, starter.id].map((id, i) => figure(id, FACE_OFF_PARTY[i], false, i))}
-        {dungeon.tutorialDoodles.map((id, i) => figure(id, FACE_OFF_FOES[i], true, i))}
-      </div>
-      <div className="qar-foot">
-        <div className="qar-bubble is-on">
-          <b>{APPRENTICE_NAME}</b>
-          <SpokenLine line={line} count={speech.count} />
-        </div>
-        <div className="qar-go is-on">
-          <PlateButton className="cmp-coach-go" onClick={onFight}>
-            <PlateIcon kind="fight" />
-            Fight
-          </PlateButton>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState; onChange: (next: CampaignState) => void; onExit: () => void; onVenture: () => void }) {
   const [options, setOptions] = useState(false);

@@ -1,4 +1,4 @@
-/* The second hero joins on the chapter's ground, and its Doodles drop in. */
+/* Figures talking on a chapter's battle painting. */
 
 .cmp-screen.joi {
   padding: 0;
@@ -74,18 +74,6 @@
   height: 100%;
   image-rendering: pixelated;
 }
-.is-hero .joi-sprite {
-  animation: joi-hop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-.is-foe .joi-sprite {
-  animation: joi-drop 0.42s cubic-bezier(0.5, 0, 0.7, 1) both;
-}
-.is-foe-1 .joi-sprite {
-  animation-delay: 0.16s;
-}
-.joi.is-ambush .joi-stage {
-  animation: joi-shake 0.35s steps(5) 0.36s;
-}
 .joi-title {
   position: absolute;
   top: 74px;
@@ -134,43 +122,10 @@
     transform: translateY(26px) scale(0.7);
   }
 }
-@keyframes joi-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-190px);
-  }
-  80% {
-    opacity: 1;
-    transform: translateY(0) scale(1.08, 0.9);
-  }
-}
-@keyframes joi-shake {
-  25% {
-    translate: 0 5px;
-  }
-  60% {
-    translate: 0 -3px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .joi .joi-sprite,
   .joi .joi-title,
   .joi .joi-stage {
     animation: none;
   }
-}
-.joi-choice {
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-.joi-choice-plate {
-  position: absolute;
-  left: 50%;
-  bottom: -20px;
-  transform: translateX(-50%);
-}
-.joi-choice:active .joi-sprite {
-  transform: scale(0.94);
 }

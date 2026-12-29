@@ -77,7 +77,7 @@ hide the other, and the Shop is shut until Chapter 3.
 Raised 2026-12-29 by the user, after HeartGold and SoulSilver: heroes get a small map sprite with four
 directions, apart from the bigger battle sprite. **Adopted the same day, per user direction**, for the Camp,
 the explorable maps and the story scenes. Mock-ups: `art/concepts/camp-walkers/` (the Camp and Quill's
-scenes) and `art/concepts/explore-forest/`. Nothing is in the game yet.
+scenes) and `art/concepts/explore-forest/`. Only the road scenes (§3d) are in the game.
 
 - **Small sprites are the world, battle sprites are fights and cards.** On a map they are drawn at 1.5 times.
 - **Proposed: Doodles, Guardians and Readers keep their big sprites on the map.** They stand still, and the size reads
@@ -97,7 +97,19 @@ change colour mid-walk (Cinder's shield did).
 ### 3d. Story scenes in the same style
 
 Per user direction, 2026-12-29, Quill's early scenes included. Mocked up with the game's own lines: his arrival and
-the first pick, the first Doodles, the two in the bushes, Fang in the ink, and his gift at the Camp. Proposed:
+the first pick, the first Doodles, the two in the bushes, Fang in the ink, and his gift at the Camp.
+
+**The three road scenes are built** (2026-12-29, per user direction): the first Doodles, the two in the trees and the
+one who joins, and Fang (`FirstDoodles`, `OpeningPick`, `JoinScene`, `RoadRescue` on `Road.tsx`). The arrival and the
+gift wait for the new Camp.
+
+- A walking sheet is `art/walkers/<heroId>.png`, packed by `scripts/art/walker-sheets.mjs`; a hero without one shows
+  its battle sprite. A chapter's road is `art/locations/road/<id>.png`, and only Wild's Edge has one, so later scenes
+  with Quill still stand on the battle painting.
+- The wipe (`Wipe.tsx`) opens the two opening fights and Fang's. Fang's scene still ends on the trail, where the player
+  presses Fight.
+
+The rules:
 
 - **The speech box carries the speaker's battle sprite**, since a small sprite has no room for a face.
 - **A choice still opens the hero's big card.**

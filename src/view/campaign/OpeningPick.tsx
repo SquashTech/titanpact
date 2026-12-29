@@ -1,58 +1,49 @@
-// After the first fight, two lost heroes step up and the player takes one: the element chart's first use.
+// After the first fight, two lost heroes come out of the trees and the player takes one: the element chart's first use.
 import { useState } from 'react';
-import { APPRENTICE_NAME, apprenticeId } from '../../data/apprentice';
 import { rosterHeroes } from '../../data/content';
 import type { Dungeon } from '../../data/dungeons';
 import { playSfx } from '../../audio/sfx';
-import { HeroPortrait } from '../shared/HeroPortrait';
-import { locationBackdrop } from '../shared/locationBackdrops';
 import { TypeBadge } from '../shared/TypeBadge';
-import { SpokenLine, useSpoken } from './Spoken';
+import { QUILL, Road, RoadChoice, RoadSpeech, Walker, walkMs, type Spot } from './Road';
+import { useBeats } from './roadBeats';
+import { useSpoken } from './Spoken';
 import { StarterCard } from './StarterCard';
-import './JoinScene.css';
-import './QuillArrival.css';
 
-// Points on the fight's own painting, 196×228.
-const QUILL = { x: 60, y: 166 };
-const SPOTS = [{ x: 84, y: 118 }, { x: 128, y: 142 }];
-const at = (p: { x: number; y: number }) => ({ left: `${(p.x / 196) * 100}%`, top: `${(p.y / 228) * 100}%`, zIndex: p.y });
+/** Where the party stands on the road through the opening, and the two who come out to it. */
+export const PARTY_SPOTS = { quill: { x: 86, y: 262 }, starter: { x: 114, y: 268 }, joined: { x: 142, y: 264 } };
+export const LOST_SPOTS: readonly Spot[] = [{ x: 70, y: 184 }, { x: 132, y: 184 }];
+export const TREES: readonly Spot[] = [{ x: -30, y: 184 }, { x: 230, y: 184 }];
 
-/** `waiting`: the element chart is up, and Quill holds his line until it closes. */
-export function OpeningPick({ heroIds, dungeon, waiting, onPick }: { heroIds: readonly string[]; dungeon: Dungeon; waiting: boolean; onPick: (heroId: string) => void }) {
+const LINE = 'Look who was hiding in there! They both want to come. Take whichever you like: two elements have an answer for more foes.';
+
+/** `waiting`: the element chart is up, and nobody moves until it closes. */
+export function OpeningPick({ starterId, heroIds, dungeon, waiting, onPick }: { starterId: string; heroIds: readonly string[]; dungeon: Dungeon; waiting: boolean; onPick: (heroId: string) => void }) {
   const [viewing, setViewing] = useState<string | null>(null);
-  const line = 'Look who was hiding in there! They both want to come. Take whichever you like: two elements have an answer for more foes.';
-  const speech = useSpoken(line, !waiting);
+  const { beat, done, skip } = useBeats([['quiet', 350], ['come', walkMs([TREES[0], LOST_SPOTS[0]]) + 200], ['talk', 0]] as const, 'quiet', !waiting);
+  const speech = useSpoken(LINE, !waiting && done);
   return (
-    <div className="cmp-screen joi" onClick={speech.finish}>
-      <div className="joi-stage" style={{ backgroundImage: `url(${locationBackdrop(dungeon.locationId, 'battle') ?? ''})` }}>
-        <span className="joi-fig is-quill" style={at(QUILL)}>
-          <HeroPortrait heroId={apprenticeId('Fire')} className="joi-sprite" />
-        </span>
-        {heroIds.map((id, i) => (
-          <button
-            key={id}
-            className="joi-fig joi-choice is-hero"
-            style={at(SPOTS[i])}
-            aria-label={rosterHeroes[id].name}
-            onClick={(e) => {
-              e.stopPropagation();
-              playSfx('ui.select');
-              setViewing(id);
-            }}
-          >
-            <HeroPortrait heroId={id} className="joi-sprite" />
-            <span className="joi-choice-plate">
+    <div className="cmp-screen road" onClick={done ? speech.finish : skip}>
+      <Road locationId={dungeon.locationId}>
+        <Walker heroId={QUILL} path={[PARTY_SPOTS.quill]} alarmed={beat === 'come'} />
+        <Walker heroId={starterId} path={[PARTY_SPOTS.starter]} />
+        {beat !== 'quiet' && heroIds.map((id, i) => <Walker key={id} heroId={id} path={[TREES[i], LOST_SPOTS[i]]} facing="south" arrived={done} />)}
+        {done &&
+          heroIds.map((id, i) => (
+            <RoadChoice
+              key={id}
+              spot={LOST_SPOTS[i]}
+              label={rosterHeroes[id].name}
+              onTap={() => {
+                playSfx('ui.select');
+                setViewing(id);
+              }}
+            >
               <TypeBadge type={rosterHeroes[id].types[0]} />
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="qar-foot">
-        <div className={`qar-bubble${waiting ? '' : ' is-on'}`}>
-          <b>{APPRENTICE_NAME}</b>
-          <SpokenLine line={line} count={speech.count} />
-        </div>
-      </div>
+            </RoadChoice>
+          ))}
+      </Road>
+      {done && <h2 className="road-title">Choose who comes along</h2>}
+      <RoadSpeech line={LINE} speech={speech} on={!waiting && done} />
       {viewing && <StarterCard heroId={viewing} onBack={() => setViewing(null)} onChoose={() => onPick(viewing)} />}
     </div>
   );

@@ -1104,8 +1104,8 @@ six-card comic (`src/data/opening.ts`) for the campaign. **Built** (2026-12-20,
 **Quill speaks his lines out** (2026-12-22, per user direction): a letter at a time, a tap anywhere
 finishing the line and the next tap moving on, with no button (`Spoken.tsx`). **Before the first fight** the party
 and the Doodles stand facing each other on the fight's own battle painting, so the fight opens on the same ground.
-(**To be replaced**, 2026-12-29, per user direction: the scene plays on the road from above and wipes to the
-battle painting, `docs/exploration.md` §3d. Not built yet.)
+(**Replaced** 2026-12-29, per user direction: the scene plays on the road from above and wipes to the battle
+painting, `docs/exploration.md` §3d.)
 
 **Decided (2026-12-20, per user direction): the player is a Reader.** A Reader can command the Heroes
 inside the Inkmaster's story, which is why the starter pick, every recruit and every fight answer to the

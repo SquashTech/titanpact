@@ -23,6 +23,8 @@ export function useSpoken(line: string | null, on = true) {
   return { count, done, finish: () => setSaid({ line, count: length }) };
 }
 
+export type Speech = ReturnType<typeof useSpoken>;
+
 export function SpokenLine({ line, count }: { line: string; count: number }) {
   return (
     <span aria-label={line}>

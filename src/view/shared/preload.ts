@@ -8,6 +8,7 @@
 import { locationBackdropUrls } from './locationBackdrops';
 import { heroArt, heroPoses } from './heroArt';
 import { allMapNodeArtUrls } from '../run/mapNodeArt';
+import { walkerArt } from './walkerArt';
 import { enchantedArtUrls } from './equipmentArt';
 
 /** Held so a decoded image is not collected before the screen that wants it mounts. */
@@ -62,5 +63,6 @@ export function locationArtUrls(locationIds: readonly string[]): string[] {
 export function allArtUrls(): string[] {
   const heroes = Object.values(heroArt).filter((url): url is string => !!url);
   const poses = Object.values(heroPoses).flatMap((p) => (p ? Object.values(p).filter((url): url is string => typeof url === 'string') : []));
-  return [...locationBackdropUrls(), ...allMapNodeArtUrls(), ...heroes, ...poses, ...enchantedArtUrls()];
+  const walkers = Object.values(walkerArt).filter((url): url is string => !!url);
+  return [...walkers, ...locationBackdropUrls(), ...allMapNodeArtUrls(), ...heroes, ...poses, ...enchantedArtUrls()];
 }
