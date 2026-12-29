@@ -17,7 +17,7 @@ got stronger". Essence is the closest, and it needs spending in a tree first.
 - **Some Treasures can be crafted**, which is where random loot comes in.
 - **Farming is optional.**
 - **Roadblocks ask for more as the story goes on.** Early ones open to anyone of the right element; later
-  ones need a hero of it who is strong enough (§4a). How strength is judged is open.
+  ones need a hero of it at a level printed on the roadblock (§4a).
 - **The materials list stays short**: enough that where to farm matters, few enough to keep in mind (§3a).
 
 ## 3. Proposed: Treasures and crafting
@@ -66,10 +66,10 @@ a second.
 - **Repeat fights are at one or two marked nests a beaten area**, near its entrance. They also serve
   a hero who needs to catch up on XP.
 
-### 4a. Proposed: strong enough for a roadblock
+### 4a. Strong enough for a roadblock
 
-**A level, printed on the roadblock**: "Fire, Lv 16". A player reads it at once, any hero of the element can
-get there, and a hero who falls short is told by how much.
+**Decided (2026-12-29, per user direction): a level, printed on the roadblock**: "Fire, Lv 16". A player reads it at once, any hero of the element can
+get there, and a hero who falls short is told by how much. The rules below are proposed.
 
 - **The strongest hero owned of that element counts, in the party or not**, so nobody goes home to swap.
 - **It never stands on the only way forward.** It hides a prize or a shorter road, so the story never
