@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QUILL_HERO_ID } from '../../data/apprentice';
 import { rosterHeroes } from '../../data/content';
 import { campVisitors } from '../../data/campVisitors';
@@ -10,55 +10,25 @@ import { playSfx } from '../../audio/sfx';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { burst, flyHome, pointIn, squashPunch } from '../shared/juice';
 import { prefersReducedMotion } from '../shared/reducedMotion';
+import { walkerArt } from '../shared/walkerArt';
 import { campaignIcon, essenceIcon } from './campaignIcons';
+import { CampGround } from './CampGround';
+import { PARTY_SPOTS } from './campYard';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
-import campArt from '../../../art/campaign/camp.png';
-import quill from '../../../art/heroes/apprentice/quill.png';
+import { ARRIVE_MS, useYard, VISITOR } from './useYard';
 import './campGift.css';
 
-/** Quill's own sprite; a resident is drawn as its Doodle. */
-function VisitorArt({ id, className }: { id: string; className: string }) {
-  return id === 'quill' ? <img className={className} src={quill} alt="" draggable={false} /> : <HeroPortrait heroId={id} className={className} />;
+function CampSprite({ heroId, pathId }: { heroId: string; pathId: string | null }) {
+  const sheet = (pathId && walkerArt[pathId]) || walkerArt[heroId];
+  return sheet ? <span className="road-walker" style={{ backgroundImage: `url(${sheet})` }} /> : <HeroPortrait heroId={heroId} pathId={pathId} className="road-big" />;
 }
 
-// The fire, in camp.png's own pixels: logs and stones on the path below the tent, flames over them in four frames.
-const FIRE_X = 84;
-const FIRE_BASE = 256;
-const FLAME_FRAMES = [
-  ['......r.....', '.....ro.....', '.....ro..r..', '....roor.r..', '....royor...', '...royyor...', '..rroyyoor..', '..royywyor..', '.royywwyor..', '.royywwyyor.', 'roywwwwwyyor', 'royywwwwyyor', '.ryyyyyyyyr.'],
-  ['.....r......', '....or......', '..r.oor.....', '..r.ryo.....', '...royor..r.', '...royyor.r.', '..rooyyorr..', '..roywyyor..', '.royywwyor..', '.royywwyyor.', 'roywwwwwyyor', 'royywwwwyyor', '.ryyyyyyyyr.'],
-  ['.......r....', '......or....', '..r...ro....', '..r..royr...', '...rroyor...', '...royyor...', '..royyyoor..', '..royywyor..', '.rooywwyyor.', '.royywwyyor.', 'roywwwwwyyor', 'royywwwwyyor', '.ryyyyyyyyr.'],
-  ['............', '......r.....', '.....ror....', '.r...ror....', '.r..royor...', '..rroyyor...', '..royyyyor..', '..royywyor..', '.royywwyor..', '.royywwyyor.', 'roywwwwwyyor', 'royywwwwyyor', '.ryyyyyyyyr.'],
-];
-const LOGS = ['.s..LL..LL..s.', 'ssLLLLLLLLLLss', 'sdLLLLLLLLLLds', '.sdddLLLLddds.'];
-const FIRE_COLOURS: Record<string, string> = { r: '#ff4e58', o: '#ff9a2e', y: '#fbf936', w: '#fffbe0', L: '#9a6a3c', d: '#5e3a22', s: '#8f88a0' };
-
-function pixels(rows: readonly string[], x0: number, y0: number) {
-  return rows.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}:${y}`} x={x0 + x} y={y0 + y} width="1" height="1" fill={FIRE_COLOURS[c]} />)));
-}
-
-export function CampFire({ className = '', viewBox = '0 0 200 400' }: { className?: string; viewBox?: string }) {
+function Heart() {
   return (
-    <svg className={`cmp-fire ${className}`} viewBox={viewBox} aria-hidden="true">
-      <defs>
-        <radialGradient id="cmp-fire-glow">
-          <stop offset="0" stopColor="#ffd36b" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#ff9a2e" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse className="cmp-fire-glow" cx={FIRE_X} cy={FIRE_BASE - 3} rx="26" ry="13" fill="url(#cmp-fire-glow)" />
-      <g shapeRendering="crispEdges">{pixels(LOGS, FIRE_X - 7, FIRE_BASE - 3)}</g>
-      {FLAME_FRAMES.map((rows, f) => (
-        <g key={f} className="cmp-fire-frame" style={{ animationDelay: `${-f * 0.15}s` }} shapeRendering="crispEdges">
-          {pixels(rows, FIRE_X - 6, FIRE_BASE - 13)}
-        </g>
-      ))}
-      {[-2, 2, -1, 1].map((dx, i) => (
-        <rect key={`s${i}`} className="cmp-fire-spark" x={FIRE_X + dx} y={FIRE_BASE - 13} width="1" height="1" fill="#ffd36b" style={{ animationDelay: `${i * 0.45}s` }} shapeRendering="crispEdges" />
-      ))}
-      {[0, 1, 2].map((i) => (
-        <rect key={`k${i}`} className="cmp-fire-smoke" x={FIRE_X - 1} y={FIRE_BASE - 16} width="3" height="3" fill="#d8d4cc" style={{ animationDelay: `${i * 1.1}s` }} shapeRendering="crispEdges" />
-      ))}
+    <svg className="yard-heart" viewBox="0 0 13 12" shapeRendering="crispEdges" aria-hidden="true">
+      <path fill="#22303a" d="M1 0h11v1h1v8h-1v1H8v1H7v1H6v-1H5v-1H1V9H0V1h1z" />
+      <path fill="#fff8e6" d="M1 1h11v8H7v1H6V9H1z" />
+      <path fill="#ff4e58" d="M4 2h2v1h1V2h2v1h1v2H9v1H8v1H7v1H6V7H5V6H4V5H3V3h1z" />
     </svg>
   );
 }
@@ -71,38 +41,32 @@ function tokens(gift: CampGift): { src: string; to: string }[] {
 
 const TOKEN_GAP_MS = 60;
 const SPOKEN_MS = 4200;
-const at = (x: number, y: number) => ({ '--at-x': x, '--at-y': y }) as CSSProperties;
-const VISITOR_Y = 266;
-const VISITOR_AT = at(118, VISITOR_Y);
-/** Where the party stands, in seat order: around the fire, the back pair first so the front row draws over it. */
-const PARTY_AT = [
-  { x: 50, y: 262 },
-  { x: 164, y: 266 },
-  { x: 70, y: 314 },
-  { x: 118, y: 314 },
-  { x: 24, y: 306 },
-  { x: 166, y: 308 },
-];
+/** The visit whose homecoming has been walked, so changing tabs doesn't play it again. */
+let walkedVisit = -1;
 
-/** The camp painting brought to life: the fire burning, the party around it, and a visitor with a gift to tap whenever the player likes. */
+/** The camp: the party home round the fire and strolling, and a visitor with a gift to tap whenever the player likes. */
 export function CampScene({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
   const camp = state.camp;
   const visitor = camp.visitor ? campVisitors[camp.visitor] : null;
   // Quill never stands at the fire twice.
   const party = partyEntries(state).filter((e) => !(visitor?.id === 'quill' && e.heroId === QUILL_HERO_ID));
-  const [arrived, setArrived] = useState(!camp.gift);
+  const fresh = camp.homecoming || (!!camp.gift && walkedVisit !== camp.visits);
+  const [arrived, setArrived] = useState(!camp.homecoming && !fresh);
   const [said, setSaid] = useState<{ line: string; n: number } | null>(null);
   const [opening, setOpening] = useState(false);
-  const [hops, setHops] = useState<Record<string, number>>({});
   const view = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!camp.gift) return;
+    if (!fresh || !camp.gift) return;
     setArrived(false);
-    const t = window.setTimeout(() => {
-      playSfx('discovery');
-      setArrived(true);
-    }, 1100);
+    const t = window.setTimeout(
+      () => {
+        walkedVisit = camp.visits;
+        playSfx('discovery');
+        setArrived(true);
+      },
+      prefersReducedMotion() ? 0 : ARRIVE_MS,
+    );
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [camp.visits]);
@@ -118,7 +82,7 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
   const take = () => {
     if (!visitor || !camp.gift) return;
     const root = view.current?.closest<HTMLElement>('.cmp-camp');
-    const giver = root?.querySelector('.cmp-gift-bubble') ?? root?.querySelector('.cmp-camp-figure.is-visitor');
+    const giver = root?.querySelector('.cmp-gift-bubble') ?? root?.querySelector('.yard-fig.is-visitor');
     const flying = tokens(camp.gift);
     setOpening(false);
     playSfx('loot.twinkle');
@@ -140,60 +104,64 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
   // A box is banked only once its opening has been seen.
   const tapGift = () => (camp.gift?.kind === 'box' ? setOpening(true) : take());
 
+  const members = party.map((entry, i) => ({ id: entry.rosterId, home: PARTY_SPOTS[i] }));
+  const { place, greet, call } = useYard(members, visitor ? `${visitor.id}${camp.visits}` : null, fresh, arrived);
+
   return (
     <div className="cmp-camp-view" ref={view}>
-      <div className="cmp-camp-stage">
-        <img className="cmp-camp-scene" src={campArt} alt="The camp: a tent on a hilltop and a campfire on the path below it" draggable={false} />
-        <CampFire />
-        {party.map((entry, i) => {
-          const spot = PARTY_AT[i];
-          const hop = hops[entry.rosterId] ?? 0;
-          return (
-            <button
-              key={entry.rosterId}
-              className={`cmp-camp-figure is-party${spot.x > 84 ? ' is-turned' : ''}`}
-              style={{ ...at(spot.x, spot.y), zIndex: spot.y > VISITOR_Y ? 1 : 0 }}
-              aria-label={rosterHeroes[entry.heroId].name}
-              onClick={() => {
-                playSfx('ui.tap');
-                setHops({ ...hops, [entry.rosterId]: hop + 1 });
-              }}
-            >
-              <span key={hop} className={`cmp-camp-body${hop ? ' is-hopping' : ''}`} style={hop ? undefined : { animationDelay: `${-i * 0.43}s` }}>
-                <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-camp-sprite" />
-              </span>
-            </button>
-          );
-        })}
+      <CampGround onClick={call}>
+        {party.map((entry) => (
+          <button
+            key={entry.rosterId}
+            ref={place(entry.rosterId)}
+            className="yard-fig is-party"
+            aria-label={rosterHeroes[entry.heroId].name}
+            onClick={(e) => {
+              e.stopPropagation();
+              playSfx('ui.tap');
+              greet(entry.rosterId);
+            }}
+          >
+            <span className="yard-body">
+              <CampSprite heroId={entry.heroId} pathId={formIdFor(entry)} />
+              <Heart />
+            </span>
+          </button>
+        ))}
         {visitor && (
           <button
-            key={camp.visits}
-            className={`cmp-camp-figure is-visitor${arrived ? '' : ' is-arriving'}`}
-            style={VISITOR_AT}
+            key={`visitor${camp.visits}`}
+            ref={place(VISITOR)}
+            className={`yard-fig is-visitor${visitor.id === 'quill' ? '' : ' is-doodle'}`}
             aria-label={visitor.name}
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               if (camp.gift) return arrived ? tapGift() : undefined;
               playSfx('ui.tap');
+              greet(VISITOR);
               say(visitor.idle);
             }}
           >
-            <span className="cmp-camp-body">
-              <VisitorArt id={visitor.id} className="cmp-camp-sprite" />
+            <span className="yard-body">
+              <CampSprite heroId={visitor.id} pathId={null} />
+              <Heart />
             </span>
-            {said && (
-              <span key={said.n} className="cmp-camp-bubble">
-                {said.line}
-              </span>
-            )}
+            <span className="yard-over">
+              {said && (
+                <span key={said.n} className="cmp-camp-bubble">
+                  {said.line}
+                </span>
+              )}
+              {camp.gift && arrived && !opening && (
+                <span key={`gift${camp.visits}`} className="cmp-gift-bubble">
+                  <img src={campaignIcon(camp.gift.kind === 'box' ? 'essenceBox' : camp.gift.kind)} alt={`${visitor.name}'s gift`} draggable={false} />
+                  {camp.gift.kind !== 'box' && <b>{camp.gift.count}</b>}
+                </span>
+              )}
+            </span>
           </button>
         )}
-        {visitor && camp.gift && arrived && !opening && (
-          <button key={`gift${camp.visits}`} className="cmp-gift-bubble" style={VISITOR_AT} aria-label={`Take ${visitor.name}'s gift`} onClick={tapGift}>
-            <img src={campaignIcon(camp.gift.kind === 'box' ? 'essenceBox' : camp.gift.kind)} alt="" draggable={false} />
-            {camp.gift.kind !== 'box' && <b>{camp.gift.count}</b>}
-          </button>
-        )}
-      </div>
+      </CampGround>
       {opening && camp.gift?.kind === 'box' && <EssenceBoxOpen essence={camp.gift.essence} jackpotAt={boxJackpotAt(boxPerFoe(state))} goLabel="Nice!" onDone={take} />}
     </div>
   );

@@ -6,7 +6,7 @@ import type { RosterEntry } from '../../run/state';
 import { APPRENTICE_NAME } from '../../data/apprentice';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { readerPortrait } from '../shared/readerArt';
-import { CampFire } from './CampScene';
+import { CampFire } from './CampFire';
 import { at, QuillTalk } from './QuillTalk';
 
 const READER = { x: 130, y: 108 };

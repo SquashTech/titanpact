@@ -10,7 +10,7 @@ const uri = (p) => `data:image/png;base64,${readFileSync(p).toString('base64')}`
 const cut = (s, from, to) => s.slice(s.indexOf(from), s.indexOf(to, s.indexOf(from)));
 
 // The fire and the materials are the ones already drawn for the Camp and the Forest.
-const fire = cut(read('../../../src/view/campaign/CampScene.tsx'), 'const FLAME_FRAMES', 'function pixels').replace(': Record<string, string>', '');
+const fire = cut(read('../../../src/view/campaign/CampFire.tsx'), 'const FLAME_FRAMES', 'function pixels').replace(': Record<string, string>', '');
 const mats = `${cut(read('../explore-forest/main.js'), 'const MATS', '\n};')}\n};`;
 const shared = `${fire}\n${read('kit.js').replaceAll('export ', '')}\n${read('stage.js')}`;
 

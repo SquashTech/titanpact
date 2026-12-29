@@ -10,7 +10,7 @@ import { locationBackdrop } from '../shared/locationBackdrops';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import { hpTier } from '../shared/StatBars';
 import { entryHp } from '../shared/WoundBar';
-import { CampFire } from './CampScene';
+import { CampFire } from './CampFire';
 import './JoinScene.css';
 import './restScene.css';
 

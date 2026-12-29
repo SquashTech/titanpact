@@ -1,0 +1,94 @@
+/* The camp from above, on the road's own stage and figures. */
+.yard-tent {
+  position: absolute;
+  width: 32%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.yard-fire {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 36 / 24;
+  pointer-events: none;
+}
+.yard-fire .cmp-fire {
+  overflow: visible;
+}
+
+/* A figure at camp is moved by its transform; its point is the ground it stands on. */
+.yard-fig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  will-change: transform;
+}
+.yard-fig::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: -4px;
+  width: 40px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(34, 48, 58, 0.28);
+}
+.yard-fig.is-doodle::before {
+  left: -30px;
+  width: 60px;
+}
+/* What a finger can hit. */
+.yard-fig::after {
+  content: '';
+  position: absolute;
+  left: -32px;
+  top: -74px;
+  width: 64px;
+  height: 84px;
+}
+.yard-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.yard-fig.is-doodle .road-big {
+  transform: scaleX(-1);
+}
+.yard-fig.is-doodle.is-moving .yard-body {
+  animation: yard-bound 0.3s ease-in-out infinite;
+}
+@keyframes yard-bound {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+.yard-heart {
+  position: absolute;
+  left: -14px;
+  top: -104px;
+  width: 28px;
+  opacity: 0;
+  pointer-events: none;
+}
+.yard-fig.is-doodle .yard-heart {
+  top: -128px;
+}
+/* A gift and words hang over a visitor's head. */
+.yard-over {
+  position: absolute;
+  left: 0;
+  top: -76px;
+}
+.yard-fig.is-doodle .yard-over {
+  top: -96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-fire-frame:nth-of-type(2) {
+    opacity: 1;
+  }
+}

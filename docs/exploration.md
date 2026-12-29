@@ -1,6 +1,7 @@
 # Exploration and Treasures
 
-> **PARTLY DECIDED, NOTHING BUILT** (2026-12-29, per user direction). A throwaway mock-up of the
+> **PARTLY DECIDED; the Camp and the story scenes from above are BUILT** (§3c, §3d), the maps, Treasures and crafting
+> are not (2026-12-29, per user direction). A throwaway mock-up of the
 > Forbidden Forest, with a return visit, is in `art/concepts/explore-forest/`. Until a part of this is built, the trail and
 > the ranks in `docs/campaign.md` §7 are the rule in force. Every number here is a first-pass figure.
 
@@ -77,12 +78,16 @@ hide the other, and the Shop is shut until Chapter 3.
 Raised 2026-12-29 by the user, after HeartGold and SoulSilver: heroes get a small map sprite with four
 directions, apart from the bigger battle sprite. **Adopted the same day, per user direction**, for the Camp,
 the explorable maps and the story scenes. Mock-ups: `art/concepts/camp-walkers/` (the Camp and Quill's
-scenes) and `art/concepts/explore-forest/`. Only the road scenes (§3d) are in the game.
+scenes) and `art/concepts/explore-forest/`. The Camp and the story scenes (§3d) are in the game.
 
 - **Small sprites are the world, battle sprites are fights and cards.** On a map they are drawn at 1.5 times.
 - **Proposed: Doodles, Guardians and Readers keep their big sprites on the map.** They stand still, and the size reads
   as a threat. It also saves making walking sprites for them.
 - **Nothing in the Camp needs walking to.** One tap opens the maker; the tabs and Play stay.
+- **The Camp is built** (2026-12-29, per user direction; `CampScene`, `CampGround`, `useYard`, `campYard`). The party walks
+  home up the road, strolls and settles by the fire or a friend; a tap makes a hero hop, and a tap on the grass calls the
+  nearest one over. **The maker, bench and stall are left out** until materials exist: they come only from the maps.
+- **A form shows its hero's base walking sprite** unless `art/walkers/<pathId>.png` exists.
 - **The player's Reader is left out for now** (per user direction). A later project: letting the player
   dress their Reader in clothes, looks and Palettes.
 
@@ -100,8 +105,8 @@ Per user direction, 2026-12-29, Quill's early scenes included. Mocked up with th
 the first pick, the first Doodles, the two in the bushes, Fang in the ink, and his gift at the Camp.
 
 **The three road scenes are built** (2026-12-29, per user direction): the first Doodles, the two in the trees and the
-one who joins, and Fang (`FirstDoodles`, `OpeningPick`, `JoinScene`, `RoadRescue` on `Road.tsx`). The arrival and the
-gift wait for the new Camp.
+one who joins, and Fang (`FirstDoodles`, `OpeningPick`, `JoinScene`, `RoadRescue` on `Road.tsx`). The arrival and
+the gift are built too, on the Camp's clearing (`QuillArrival`).
 
 - A walking sheet is `art/walkers/<heroId>.png`, packed by `scripts/art/walker-sheets.mjs`; a hero without one shows
   its battle sprite. A chapter's road is `art/locations/road/<id>.png`, and only Wild's Edge has one, so later scenes
@@ -126,6 +131,12 @@ Treasures stand in the camp" (§3b). Proposed:
 - **Tapping Tinker, the bench or the stall opens one page**: what every Treasure adds up to, what can be made, then
   everything owned.
 - **At most eight figures**: the party of six, Tinker and one visitor.
+
+### 3f. How the Treasures page looks
+
+Raised 2026-12-29 by the user: the plain white bubble reads as amateurish, on this page and everywhere else it is used.
+**Open, waiting on a pick.** `art/concepts/panels/` shows three styles on four real screens: hero cards, night and gold,
+and storybook. The pick covers every cream panel in `src/view/campaign/`, this page included.
 
 ## 4. Proposed: what keeps farming optional
 

@@ -35,7 +35,7 @@ import { locationBackdrop } from '../shared/locationBackdrops';
 import { EquipmentIcon } from '../shared/EquipmentBox';
 import { TypeBadge } from '../shared/TypeBadge';
 import { campaignIcon, essenceIcon } from './campaignIcons';
-import { CampFire } from './CampScene';
+import { CampFire } from './CampFire';
 import { InkBlot } from './InkBlot';
 import { ItemCard } from './ItemSlot';
 import { StarterCard } from './StarterCard';

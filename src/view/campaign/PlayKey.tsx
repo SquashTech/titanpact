@@ -5,7 +5,7 @@ const SEND_OFF_MS = 440;
 
 function hopParty(camp: HTMLElement) {
   camp
-    .querySelectorAll('.cmp-camp-figure.is-party .cmp-camp-body')
+    .querySelectorAll('.yard-fig.is-party .yard-body')
     .forEach((body, i) =>
       body.animate([{ translate: '0 0' }, { translate: '0 -26px', easing: 'ease-in' }, { translate: '0 0' }], { duration: 300, delay: i * 24, easing: 'ease-out' })
     );

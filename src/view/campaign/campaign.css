@@ -409,13 +409,9 @@
   height: 100%;
   justify-content: center;
   padding: 0;
-  background: linear-gradient(#7ffafb 50%, #74bd57 50%);
+  background: #6cbf52;
 }
 
-.cmp-camp-scene {
-  width: 100%;
-  image-rendering: pixelated;
-}
 
 .cmp-pill {
   display: flex;
@@ -1577,27 +1573,12 @@
   }
 }
 
-/* --- The living camp (2026-12-20, per user direction): the painting at the sprites' 2x, its fire burning, the starter
-   and one visitor standing in it. --- */
+/* --- The living camp --- */
 .cmp-camp-view {
   position: absolute;
   inset: 0;
   overflow: hidden;
   container-type: size;
-}
-.cmp-camp-stage {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: max(400px, 100cqw);
-  aspect-ratio: 200 / 400;
-  transform: translateX(-50%);
-}
-.cmp-camp-stage .cmp-camp-scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 .cmp-fire {
   position: absolute;
@@ -1681,70 +1662,10 @@
     transform: translate(3px, -28px);
   }
 }
-.cmp-camp-figure {
-  position: absolute;
-  left: calc(var(--at-x) / 200 * 100%);
-  top: calc(var(--at-y) / 400 * 100%);
-  width: 24%;
-  padding: 0;
-  border: 0;
-  background: none;
-  transform: translate(-50%, -88%);
-}
-.cmp-camp-body {
-  display: block;
-  transform-origin: 50% 100%;
-  animation: cmp-camp-breathe 2.6s ease-in-out infinite;
-}
-.cmp-camp-figure.is-visitor .cmp-camp-body {
-  animation-delay: -1.3s;
-}
-.cmp-camp-body.is-hopping {
-  animation: cmp-camp-hop 0.45s ease-out, cmp-camp-breathe 2.6s ease-in-out 0.45s infinite;
-}
-@keyframes cmp-camp-breathe {
-  50% {
-    transform: scale(1.02, 0.97);
-  }
-}
-@keyframes cmp-camp-hop {
-  40% {
-    transform: translateY(-22%) scale(0.95, 1.06);
-  }
-  80% {
-    transform: translateY(0) scale(1.06, 0.94);
-  }
-}
-.cmp-camp-sprite,
-.cmp-camp-figure .cmp-camp-sprite img {
-  display: block;
-  width: 100%;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 3px 0 rgba(35, 48, 65, 0.3));
-}
-.cmp-camp-figure.is-visitor {
-  transform: translate(-50%, -88%) scaleX(-1);
-}
-.cmp-camp-figure.is-visitor.is-arriving {
-  animation: cmp-camp-walk-in 1s ease-out both;
-}
-@keyframes cmp-camp-walk-in {
-  from {
-    left: 110%;
-  }
-}
-.cmp-camp-figure.is-arriving .cmp-camp-body {
-  animation: cmp-camp-step 0.25s ease-in-out 4;
-}
-@keyframes cmp-camp-step {
-  50% {
-    transform: translateY(-6%);
-  }
-}
 .cmp-camp-bubble {
   position: absolute;
-  bottom: 96%;
-  left: 50%;
+  bottom: 0;
+  left: 0;
   width: max-content;
   max-width: 180px;
   padding: 6px 10px;
@@ -1756,13 +1677,13 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.25;
-  transform: translateX(-50%) scaleX(-1);
+  transform: translateX(-50%);
   animation: cmp-bubble-in 0.2s ease-out;
 }
 @keyframes cmp-bubble-in {
   from {
     opacity: 0;
-    transform: translateX(-50%) scaleX(-1) translateY(6px) scale(0.85);
+    transform: translateX(-50%) translateY(6px) scale(0.85);
   }
 }
 .cmp-purse {
@@ -1849,8 +1770,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cmp-fire-frame,
   .cmp-fire-spark,
-  .cmp-fire-smoke,
-  .cmp-camp-body {
+  .cmp-fire-smoke {
     animation: none;
   }
   .cmp-fire-frame:first-of-type {

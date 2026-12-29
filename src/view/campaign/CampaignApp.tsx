@@ -283,7 +283,6 @@ function Campaign({ onExit }: { onExit: () => void }) {
   if (!state)
     return (
       <QuillArrival
-        name={APPRENTICE_NAME}
         onPick={(heroId) => {
           setState(createCampaign(content, heroId));
           setView({ kind: 'tutorial', again: false });

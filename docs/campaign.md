@@ -610,6 +610,8 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 
 ### 8b. The living camp (DECIDED and BUILT, 2026-12-20, per user direction)
 
+> **Seen from above since 2026-12-29** (per user direction), with small walking sprites: `docs/exploration.md` §3c.
+
 - **The party stands around the fire, and one visitor with it** (2026-12-23, per user direction, replacing the starter
   alone and "never a crowd"): whoever is going on the next trip, so the camp changes with the team. A tap makes one hop.
   Heroes left out of the party are not drawn. Beside them, at most one visitor a return: a resident or Quill, chosen by what just happened (a chapter

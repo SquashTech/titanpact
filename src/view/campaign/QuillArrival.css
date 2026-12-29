@@ -20,8 +20,7 @@
   }
 }
 
-.qar-chapter,
-.qar-title {
+.qar-chapter {
   position: absolute;
   top: 64px;
   left: 0;
@@ -29,13 +28,13 @@
   z-index: 1;
   margin: 0;
   text-align: center;
-  transition: opacity 0.5s;
 }
 .qar-chapter {
   font-family: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Comic Sans MS', cursive;
   font-size: 38px;
-  color: #1b1430;
-  text-shadow: 0 0 8px #fff, 0 0 3px #fff;
+  color: #fff;
+  -webkit-text-stroke: 6px #22303a;
+  paint-order: stroke fill;
 }
 .qar-chapter span {
   opacity: 0;
@@ -46,105 +45,10 @@
     opacity: 1;
   }
 }
-.qar-title {
-  top: 78px;
-  font-size: 22px;
-  font-weight: 900;
-  color: #fff;
-  -webkit-text-stroke: 5px #22303a;
-  paint-order: stroke fill;
-  opacity: 0;
-}
-.qar.is-pick .qar-chapter {
-  opacity: 0;
-}
-.qar.is-pick .qar-title {
-  opacity: 1;
-}
-
-/* The painting framed as the camp tab frames it; figures stand at points on its 200×400 grid. */
-.qar-stage {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: max(400px, 100cqw, 50cqh);
-  aspect-ratio: 200 / 400;
-  transform: translateX(-50%);
-}
-.qar-camp {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-.qar-fig {
-  position: absolute;
-  left: calc(var(--at-x) / 200 * 100%);
-  top: calc(var(--at-y) / 400 * 100%);
-  transform: translate(-50%, -88%);
-}
-
-/* Quill walks on to the path, then steps aside for the summon. */
-.qar-quill-fig {
-  z-index: 3;
-  width: 24%;
-  transition: left 0.5s ease-in-out;
-}
-.qar-quill-fig.is-walking {
-  transition-duration: 1.4s;
-  transition-timing-function: ease-out;
-}
-.qar-quill {
-  display: block;
-  width: 100%;
-  image-rendering: pixelated;
-  transform-origin: 50% 100%;
-}
-.qar-quill-fig.is-walking .qar-quill {
-  animation: qar-step 0.28s ease-in-out 5;
-}
-@keyframes qar-step {
-  50% {
-    transform: translateY(-6px);
-  }
-}
-.qar-quill-fig.is-casting .qar-quill {
-  animation: qar-cast 0.5s ease-out;
-}
-@keyframes qar-cast {
-  40% {
-    transform: translateY(-12px) rotate(-6deg) scale(1.06);
-  }
-}
-.qar-spark {
-  position: absolute;
-  left: 70%;
-  top: 2%;
-  width: 26px;
-  height: 26px;
-  margin: -13px;
-  border-radius: 50%;
-  background: radial-gradient(#fff4c2 0 25%, #8a6ce0 45%, rgba(75, 47, 134, 0) 70%);
-  animation: qar-spark 0.9s ease-out forwards;
-}
-@keyframes qar-spark {
-  0% {
-    transform: scale(0);
-  }
-  40% {
-    transform: scale(1.6);
-  }
-  100% {
-    transform: scale(0);
-    opacity: 0;
-  }
-}
-
 /* Ink flies from his quill to three spots on the grass. */
 .qar-mote {
   position: absolute;
-  z-index: 4;
+  z-index: 700;
   width: 10px;
   height: 10px;
   margin: -5px;
@@ -153,7 +57,7 @@
   box-shadow: 0 0 0 2px #8a6ce0, 0 0 10px #8a6ce0;
   left: calc(var(--from-x) / 200 * 100%);
   top: calc(var(--from-y) / 400 * 100%);
-  animation: qar-fly 0.7s cubic-bezier(0.4, 0, 0.4, 1) forwards;
+  animation: qar-fly 0.5s cubic-bezier(0.4, 0, 0.4, 1) forwards;
 }
 @keyframes qar-fly {
   to {
@@ -162,21 +66,11 @@
   }
 }
 
-/* The three starters, each out of its blot, its plate under its feet. */
-.qar-starter {
-  z-index: 2;
-  width: 20%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
+/* The three starters, each out of its blot. */
 .qar-blot {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 120%;
-  aspect-ratio: 1;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   background: radial-gradient(#1b1430 0 45%, #4b2f86 62%, rgba(138, 108, 224, 0) 72%);
   transform: translate(-50%, -50%) scale(0.1);
@@ -193,13 +87,7 @@
     opacity: 0;
   }
 }
-.qar-starter-sprite {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  image-rendering: pixelated;
-  transform-origin: 50% 100%;
+.is-born .road-hop {
   animation: qar-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 @keyframes qar-pop {
@@ -207,22 +95,39 @@
     transform: scale(0);
   }
 }
-.qar-starter-plate {
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  margin-top: -4px;
-  transform: translateX(-50%);
-  animation: qar-plate 0.3s ease-out 0.2s both;
+.is-unborn .road-hop {
+  animation: qar-unink 0.4s ease-in forwards;
 }
-@keyframes qar-plate {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 6px);
+.is-unborn::before {
+  display: none;
+}
+@keyframes qar-unink {
+  to {
+    transform: scale(0);
+  }
+}
+.road-walker.qar-casting {
+  background-size: 900% 100%;
+  animation: qar-cast 0.76s steps(8, jump-end) forwards;
+}
+@keyframes qar-cast {
+  to {
+    background-position-x: 100%;
+  }
+}
+/* The page goes sky blue as they walk off it. */
+.qar.is-leave::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #9fdcf0;
+  opacity: 0;
+  animation: qar-leave 0.6s ease-in 1.4s forwards;
+}
+@keyframes qar-leave {
+  to {
+    opacity: 1;
   }
 }
 
@@ -289,46 +194,3 @@
   transform: none;
 }
 
-/* Setting off: the two not taken go back into the ink, the partner falls in beside Quill, and both walk down the path. */
-.qar-starter.is-gone {
-  pointer-events: none;
-  animation: qar-unink 0.5s ease-in forwards;
-}
-@keyframes qar-unink {
-  to {
-    transform: translate(-50%, -88%) scale(0);
-    opacity: 0;
-  }
-}
-.qar-starter.is-chosen {
-  pointer-events: none;
-  transition:
-    left 0.6s ease-in-out,
-    top 0.6s ease-in-out;
-}
-.qar-starter.is-chosen .qar-starter-plate {
-  display: none;
-}
-.qar.is-leave .qar-starter.is-chosen,
-.qar-quill-fig.is-leaving {
-  transition:
-    left 1.5s ease-in,
-    top 1.5s ease-in;
-}
-.qar.is-leave::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 8;
-  background: #9fdcf0;
-  opacity: 0;
-  animation: qar-leave 0.6s ease-in 1.3s forwards;
-}
-@keyframes qar-leave {
-  to {
-    opacity: 1;
-  }
-}
-.qar.is-leave .qar-starter.is-chosen .qar-starter-sprite {
-  animation: qar-step 0.3s ease-in-out 5;
-}

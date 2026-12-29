@@ -50,35 +50,38 @@ interface WalkerProps {
   arrived?: boolean;
   alarmed?: boolean;
   inked?: boolean;
+  /** Ground covered a second. */
+  pace?: number;
+  className?: string;
   figure?: Ref<HTMLSpanElement>;
 }
 
-export function Walker({ heroId, pathId, path, facing = 'north', arrived = false, alarmed = false, inked = false, figure }: WalkerProps) {
+export function Walker({ heroId, pathId, path, facing = 'north', arrived = false, alarmed = false, inked = false, pace = PACE, className = '', figure }: WalkerProps) {
   const last = path.length - 1;
   const [leg, setLeg] = useState(0);
   const now = arrived || prefersReducedMotion() ? last : leg;
   useEffect(() => {
     if (now >= last) return;
     // The first leg starts a frame after the walker is drawn where it stands.
-    const timer = setTimeout(() => setLeg(now + 1), now === 0 ? 40 : legMs(path[now - 1], path[now], PACE));
+    const timer = setTimeout(() => setLeg(now + 1), now === 0 ? 40 : legMs(path[now - 1], path[now], pace));
     return () => clearTimeout(timer);
-  }, [now, last]);
+  }, [now, last, pace]);
   const [there, setThere] = useState(last === 0);
   useEffect(() => {
     if (now < last || there) return;
-    const timer = setTimeout(() => setThere(true), last > 0 && !arrived ? legMs(path[last - 1], path[last], PACE) : 0);
+    const timer = setTimeout(() => setThere(true), last > 0 && !arrived ? legMs(path[last - 1], path[last], pace) : 0);
     return () => clearTimeout(timer);
   }, [now, last, there]);
   const done = arrived || there || prefersReducedMotion();
   const way = done || now === 0 ? (done ? facing : wayOf(path[0], path[Math.min(1, last)])) : wayOf(path[now - 1], path[now]);
-  const sheet = walkerArt[heroId];
+  const sheet = (pathId && walkerArt[pathId]) || walkerArt[heroId];
   const moving = !done && last > 0;
   const style = {
     ...at(path[now]),
-    ...(moving && now > 0 ? { transitionDuration: `${legMs(path[now - 1], path[now], PACE)}ms` } : { transitionDuration: '0ms' }),
+    ...(moving && now > 0 ? { transitionDuration: `${legMs(path[now - 1], path[now], pace)}ms` } : { transitionDuration: '0ms' }),
   } as CSSProperties;
   return (
-    <span ref={figure} className={`road-fig${alarmed ? ' is-alarmed' : ''}${inked ? ' is-taken' : ''}`} style={style}>
+    <span ref={figure} className={`road-fig${alarmed ? ' is-alarmed' : ''}${inked ? ' is-taken' : ''} ${className}`} style={style}>
       <span className="road-hop">
         {sheet ? (
           <span
