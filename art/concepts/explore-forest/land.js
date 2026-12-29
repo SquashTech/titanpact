@@ -3,6 +3,8 @@ import * as P from './props.ts';
 
 export const W = 760;
 export const H = 1800;
+/** The Old Wood lies north of the first Forest, so it runs up into negative y. */
+export const TOP = -1160;
 const RIVER = 1030;
 export const LAKE = { x: 600, y: 1030, rx: 104, ry: 62 };
 
@@ -13,7 +15,7 @@ const LOOK = {
 };
 P.wear(LOOK);
 
-/** kind: home, turn (nothing but a way on), fight, rescue, boss, find, rest, talk, deeper. */
+/** kind: home, turn (nothing but a way on), fight, nest (a fight that never runs out), rescue, boss, find, rest, talk. */
 export const SPOTS = {
   home: { x: 380, y: 1530, kind: 'home' },
   fork: { x: 380, y: 1400, kind: 'turn' },
@@ -30,12 +32,25 @@ export const SPOTS = {
   hollow: { x: 670, y: 600, kind: 'find', item: 'dawnbell' },
   thicket: { x: 380, y: 680, kind: 'fight', foes: ['brambleback', 'burrfox'], level: 10, base: 80, tough: true },
   ledge: { x: 140, y: 520, kind: 'find', item: 'bow', lookout: true },
-  dawn: { x: 575, y: 455, kind: 'talk' },
-  boss: { x: 380, y: 400, kind: 'boss', level: 11, base: 230, landmark: true },
-  deeper: { x: 380, y: 170, kind: 'deeper' },
+  dawn: { x: 575, y: 455, kind: 'talk', who: 'dawn' },
+  boss: { x: 380, y: 400, kind: 'boss', foes: ['elderBough'], level: 11, base: 230, landmark: true },
+  camp2: { x: 380, y: 150, kind: 'home', area: 2 },
+  tinker: { x: 530, y: 80, kind: 'talk', who: 'tinker', area: 2 },
+  nest: { x: 235, y: 45, kind: 'nest', foes: ['lampkin', 'edelweiss'], level: 13, base: 90, area: 2 },
+  moss: { x: 380, y: -95, kind: 'fight', foes: ['lampkin', 'mothlight'], level: 14, base: 110, area: 2 },
+  glade: { x: 380, y: -225, kind: 'turn', area: 2 },
+  spring: { x: 145, y: -330, kind: 'fight', foes: ['slabback', 'edelweiss'], level: 15, base: 150, area: 2 },
+  webs: { x: 620, y: -330, kind: 'fight', foes: ['mothlight', 'gloomspring'], level: 15, base: 150, area: 2 },
+  falls: { x: 115, y: -600, kind: 'find', treasure: 'giantsHeart', landmark: true, area: 2 },
+  burrow: { x: 650, y: -590, kind: 'rescue', hero: 'sylva', level: 16, base: 170, landmark: true, area: 2 },
+  fire2: { x: 380, y: -520, kind: 'rest', area: 2 },
+  elder: { x: 380, y: -715, kind: 'fight', foes: ['wildwood', 'gnubble'], level: 17, base: 260, tough: true, area: 2 },
+  hush: { x: 640, y: -850, kind: 'find', treasure: 'firstAcorn', landmark: true, area: 2 },
+  lone: { x: 115, y: -840, kind: 'find', mats: { gold: 1 }, area: 2 },
+  boss2: { x: 380, y: -955, kind: 'boss', foes: ['monolith'], level: 18, base: 420, landmark: true, area: 2 },
 };
 
-/** [from, to, bend, gate]: a gate stands `at` along its path and opens to an element, or from one side only. */
+/** [from, to, bend, gate]: a gate stands `at` along its path and opens to an element, to a hero of it at level `lv`, or from one side only. */
 export const PATHS = [
   ['home', 'fork', 0],
   ['fork', 'westBank', 60],
@@ -54,7 +69,22 @@ export const PATHS = [
   ['thicket', 'ledge', -26, { id: 'vine', needs: 'Nature', at: 0.7 }],
   ['thicket', 'dawn', 34],
   ['thicket', 'boss', 0],
-  ['boss', 'deeper', 0, { id: 'rank2', at: 0.5 }],
+  ['boss', 'camp2', 0, { id: 'rank2', at: 0.55 }],
+  ['camp2', 'tinker', -12],
+  ['camp2', 'nest', 12],
+  ['camp2', 'moss', 0],
+  ['moss', 'glade', 0],
+  ['glade', 'spring', 24],
+  ['glade', 'webs', -24],
+  ['spring', 'falls', 0, { id: 'torrent', needs: 'Water', lv: 14, at: 0.5 }],
+  ['webs', 'burrow', 0, { id: 'thorns', needs: 'Fire', lv: 16, at: 0.5 }],
+  ['glade', 'fire2', 0, { id: 'root', needs: 'Nature', lv: 15, at: 0.55 }],
+  ['spring', 'fire2', 20],
+  ['webs', 'fire2', -20],
+  ['fire2', 'elder', 0],
+  ['elder', 'hush', 24, { id: 'gloom', needs: 'Light', lv: 16, at: 0.5 }],
+  ['elder', 'lone', -24],
+  ['elder', 'boss2', 0],
 ];
 
 /** A path as points, a bow of `bend` pixels off the straight line. */
@@ -96,6 +126,13 @@ export function drawLand() {
     // The ledge: a stone shelf with a face too steep to climb.
     `<path d="M40 540 V590 Q140 636 240 590 V540 Z" fill="${LOOK.rock}" ${P.R()}/><path d="M74 572 v22 M118 586 v26 M168 588 v20 M212 574 v18" stroke="${P.INK}" stroke-width="2.4" opacity="0.35" stroke-linecap="round"/><ellipse cx="140" cy="536" rx="100" ry="40" style="fill:var(--road-ground-light)" ${P.R()}/>`,
   ];
+  // The Old Wood: darker ground, and a stream too quick to wade.
+  const STREAM = 'M-20 -478 C50 -446 110 -480 188 -462';
+  under.unshift(`<path d="M0 ${TOP} H${W} V250 C640 300 560 236 470 262 S300 300 210 256 S70 292 0 250 Z" fill="#5fa57c"/>`);
+  under.push(
+    ...[[140, -60, 190, 150], [640, -120, 170, 200], [380, -520, 230, 110], [130, -760, 180, 200], [640, -720, 170, 230], [380, -960, 220, 130]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#4b8c6b" opacity="0.55"/>`),
+    `<ellipse cx="196" cy="-460" rx="35" ry="20" fill="${P.INK}"/><path d="${STREAM}" fill="none" stroke="${P.INK}" stroke-width="46"/><path d="${STREAM}" fill="none" stroke="#3f97b8" stroke-width="39"/><ellipse cx="196" cy="-460" rx="32" ry="17" fill="#3f97b8"/><path d="${STREAM}" fill="none" stroke="${LOOK.waterHi}" stroke-width="3" stroke-dasharray="12 18" stroke-linecap="round" transform="translate(0 -8)"/>`,
+  );
   const roads = EDGES.flatMap((e) => {
     if (e.gate?.id === 'log') return [e.pts.filter((p) => p.y > e.gate.y + 34), e.pts.filter((p) => p.y < e.gate.y - 34)].map(line);
     // The way onto the island is open water; onto the ledge, it is the vine.
@@ -103,7 +140,7 @@ export function drawLand() {
     return line(pts);
   });
   const paths = `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${roads.join('')}" stroke="${P.INK}" stroke-width="30"/><path d="${roads.join('')}" stroke="#f6e6bd" stroke-width="23"/><path d="${roads.join('')}" stroke="#e2c88c" stroke-width="4" stroke-dasharray="2 14"/></g>`;
-  const mounds = Object.entries(SPOTS).filter(([, s]) => s.kind !== 'turn' && s.kind !== 'deeper').map(([id, s]) => (id === 'island' ? '' : `<ellipse cx="${s.x}" cy="${s.y + 4}" rx="${s.kind === 'boss' ? 104 : 58}" ry="${s.kind === 'boss' ? 38 : 22}" style="fill:var(--road-ground-light)" ${P.R()}/>`)).join('');
+  const mounds = Object.entries(SPOTS).filter(([, s]) => s.kind !== 'turn').map(([id, s]) => (id === 'island' ? '' : `<ellipse cx="${s.x}" cy="${s.y + 4}" rx="${s.kind === 'boss' ? 104 : 58}" ry="${s.kind === 'boss' ? 38 : 22}" style="fill:var(--road-ground-light)" ${P.R()}/>`)).join('');
 
   const taken = [
     ...Object.values(SPOTS).map((s) => ({ x: s.x, y: s.y, r: s.kind === 'boss' ? 118 : s.kind === 'turn' ? 34 : 66 })),
@@ -138,8 +175,20 @@ export function drawLand() {
   scatter(18, all, 9, (x, y) => P.mushroom(x, y, 1.1));
   scatter(26, all, 12, (x, y) => P.flowers(x, y, 5, Math.floor(rnd() * 9)));
   scatter(40, all, 6, P.tuft);
+  taken.push(...Array.from({ length: 13 }, (_, i) => ({ x: i * 18, y: -462, r: 32 })));
+  P.wear({ ...LOOK, leaf: ['#2c6b62', '#255a58'], leafHi: '#3f8f7c', pine: ['#235a58', '#1e4c50'], pineHi: '#3a8076', trunk: '#5f4452', rock: '#9a98b4', rockHi: '#c8c6de' });
+  const deep = [0, W, TOP + 40, 215];
+  for (const x of [268, 492]) props.push([-1010, P.column(x, -1000, 1.1, x > 400)]);
+  scatter(58, deep, 27, (x, y) => P.oak(x, y, 0.95 + rnd() * 0.4, tone()));
+  scatter(60, deep, 21, (x, y) => P.pine(x, y, 0.95 + rnd() * 0.4, tone()));
+  scatter(20, deep, 18, (x, y) => P.bush(x, y, 0.8, false));
+  scatter(16, deep, 13, (x, y) => P.rock(x, y, 0.8));
+  scatter(34, deep, 9, (x, y) => P.mushroom(x, y, 1.3));
+  scatter(16, deep, 12, (x, y) => P.flowers(x, y, 4, Math.floor(rnd() * 9)));
+  scatter(30, deep, 6, P.tuft);
+  P.wear(LOOK);
   props.sort((a, b) => a[0] - b[0]);
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${under.join('')}${paths}${mounds}${props.map((p) => p[1]).join('')}</svg>`;
+  return `<svg style="position:absolute;top:${TOP}px" width="${W}" height="${H - TOP}" viewBox="0 ${TOP} ${W} ${H - TOP}">${under.join('')}${paths}${mounds}${props.map((p) => p[1]).join('')}</svg>`;
 }
 
 const K = `stroke="${P.INK}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -160,3 +209,15 @@ export const GATE_ART = {
   ],
   rank2: [`<path d="M20 90 V46 Q60 8 100 46 V90 Z" fill="#8a7f9e" ${K} stroke-width="4"/><path d="M34 90 V52 Q60 26 86 52 V90 Z" fill="#4a3f66" ${K} stroke-width="3"/><circle cx="60" cy="66" r="13" fill="#d8e0ec" ${K} stroke-width="3"/><text x="60" y="71" text-anchor="middle" font-size="14" font-weight="900" fill="${P.INK}">II</text>`, `<path d="M20 90 V46 Q60 8 100 46 V90 M34 90 V52 Q60 26 86 52 V90" fill="none" ${K} stroke-width="4"/>`],
 };
+// The Old Wood's gates are the same kinds of trouble, grown up.
+const [thorn, ash] = GATE_ART.brambles;
+GATE_ART.thorns = [`<g transform="translate(-24 -44) scale(1.4)">${thorn}</g>`, ash];
+GATE_ART.gloom = [`<g transform="translate(-24 -40) scale(1.4)">${GATE_ART.dark[0]}</g>`, ''];
+GATE_ART.torrent = [
+  `<g fill="none" stroke-linecap="round"><path d="M2 84 q14 -26 28 -4 q14 -30 30 -4 q14 -28 30 0 q12 -20 26 2" ${K} stroke-width="16"/><path d="M2 84 q14 -26 28 -4 q14 -30 30 -4 q14 -28 30 0 q12 -20 26 2" stroke="#e8fbff" stroke-width="9"/><path d="M10 98 q16 -16 32 0 q16 -18 34 0 q14 -14 30 0" stroke="#9be6f0" stroke-width="6"/></g>`,
+  [[62, 112], [58, 92], [62, 72]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="22" ry="9" fill="#d8f4ff" ${K} stroke-width="3"/>`).join(''),
+];
+GATE_ART.root = [
+  `<g fill="none"><path d="M-34 96 C-6 40 24 84 58 48 S112 34 156 96 M0 98 C24 66 62 100 86 66 S122 70 136 98" ${K} stroke-width="26"/><path d="M-34 96 C-6 40 24 84 58 48 S112 34 156 96 M0 98 C24 66 62 100 86 66 S122 70 136 98" stroke="#7a5a4a" stroke-width="18" stroke-linecap="round"/><path d="M-22 84 C0 52 26 80 56 54 M92 54 q30 8 48 34" stroke="#a5806a" stroke-width="4" stroke-linecap="round"/></g>`,
+  `<g fill="none"><path d="M-34 96 C-20 60 0 70 4 40 M156 96 C140 60 122 70 116 40" ${K} stroke-width="22"/><path d="M-34 96 C-20 60 0 70 4 40 M156 96 C140 60 122 70 116 40" stroke="#7a5a4a" stroke-width="14" stroke-linecap="round"/></g>`,
+];

@@ -1,7 +1,7 @@
 # Exploration and Treasures
 
 > **PARTLY DECIDED, NOTHING BUILT** (2026-12-29, per user direction). A throwaway mock-up of the
-> Forbidden Forest is in `art/concepts/explore-forest/`. Until a part of this is built, the trail and
+> Forbidden Forest, with a return visit, is in `art/concepts/explore-forest/`. Until a part of this is built, the trail and
 > the ranks in `docs/campaign.md` §7 are the rule in force. Every number here is a first-pass figure.
 
 ## 1. Why
@@ -16,6 +16,9 @@ got stronger". Essence is the closest, and it needs spending in a tree first.
 - **Treasures found whole are fairly rare and hard to get.**
 - **Some Treasures can be crafted**, which is where random loot comes in.
 - **Farming is optional.**
+- **Roadblocks ask for more as the story goes on.** Early ones open to anyone of the right element; later
+  ones need a hero of it who is strong enough (§4a). How strength is judged is open.
+- **The materials list stays short**: enough that where to farm matters, few enough to keep in mind (§3a).
 
 ## 3. Proposed: Treasures and crafting
 
@@ -26,12 +29,33 @@ got stronger". Essence is the closest, and it needs spending in a tree first.
 | Example | Ember Crown: Fire heroes +10 Attack and Intelligence | Whetstone: all heroes +5 Attack, then +10, then +15 |
 
 - **Materials, not Paint.** Paint would set every Treasure against a Palette and make a second shop.
-- **Two materials a place**: a common one from its Doodles, a rare one from its hardest fights. They
-  show on the place's page, never in a bag.
+- **Ten materials in all** (§3a). They show on the Treasures shelf beside what they make, never in a bag.
 - **The drop is random, the result never is.** No rolls on a Treasure, so nothing to compare or discard.
-- **The rare drop gets likelier with every miss**, and a Guardian's first defeat always pays one.
+- **Gold Leaf gets likelier with every miss**, and a Guardian's first defeat always pays one.
 - **Leftover materials trade for Paint** once nothing is left to make from them.
 - **A shelf at camp** shows the Treasures owned and a gap for each one missing.
+
+### 3a. The materials
+
+**One a place, and Gold Leaf from the hardest fights anywhere.** Wild's Edge and the Inkmaster's Library
+have none, being the first map and the last. Each material is in **exactly two Treasures**: the one its own
+place leads, and one other. That is the whole of what a player has to remember.
+
+| Place | Material | The Treasure it leads | Each step, all heroes | Second material |
+|---|---|---|---|---|
+| Forbidden Forest | Bramblewood | Bramble Shield | +5 Defense | Forge Iron |
+| Molten Foundry | Forge Iron | Whetstone | +5 Attack | Amber |
+| Ember Savanna | Amber | Amber Heart | +15 HP | Bramblewood |
+| Storm Coast | Sea Glass | Tide Bottle | +5 Mana | Runestone |
+| Runepeak | Runestone | Rune Tablet | +5 Intelligence | Sea Glass |
+| Necropolis | Candle Wax | Vigil Candle | +5 Wisdom | Silver Bell |
+| Holy Sanctum | Silver Bell | Morning Chime | heals restore more | Candle Wax |
+| Clockwork Vault | Brass Gear | Pocket Watch | +5 Speed | Black Feather |
+| Blighted Shrine | Black Feather | Feather Quill | more XP | Brass Gear |
+
+**Three steps each.** The first needs only its own place, the second adds the other place, and the third
+adds Gold Leaf. So a player makes something from the first place they farm, and finishing it sends them to
+a second.
 
 ## 4. Proposed: what keeps farming optional
 
@@ -41,6 +65,19 @@ got stronger". Essence is the closest, and it needs spending in a tree first.
 - **Materials come from ordinary play too**, so a first pass through a place makes something.
 - **Repeat fights are at one or two marked nests a beaten area**, near its entrance. They also serve
   a hero who needs to catch up on XP.
+
+### 4a. Proposed: strong enough for a roadblock
+
+**A level, printed on the roadblock**: "Fire, Lv 16". A player reads it at once, any hero of the element can
+get there, and a hero who falls short is told by how much.
+
+- **The strongest hero owned of that element counts, in the party or not**, so nobody goes home to swap.
+- **It never stands on the only way forward.** It hides a prize or a shorter road, so the story never
+  stops on an element the player neglected.
+- **The number sits at the area's own level or just over it**, so a hero in use passes on the way through
+  and only a neglected element needs work.
+- **A few late ones ask for an evolved form instead.** Judging by stats or by a total across an element was
+  passed over: neither can be read at a glance.
 
 ## 5. Proposed: the map
 
@@ -61,6 +98,8 @@ Guardian's kit and its own item, and the first-clear item (`docs/campaign.md` §
   some on maps changes that, or adds to it.
 - **Treasure sizes.** They must be felt in the next fight, and later ones must keep up with levels.
 - **The Shop's Palettes** also give permanent stats, to one hero. Whether both are wanted.
+- **Mana and healing Treasures.** A deeper pool and stronger heals change how long a fight lasts, so those
+  two want watching first.
 - **The number of areas.** Ten chapters at up to three each is near 30 laid by hand. One full map is
   proven before the rest are planned.
 
