@@ -238,3 +238,77 @@ test('map: a save keeps the walk and the place, and one from before the maps kee
   const redrawn = decodeCampaign(JSON.stringify({ ...state, expedition: { ...state.expedition, walk: { ...state.expedition!.walk, at: 'gone', toward: null } } }), index(), dungeonIds);
   assert.strictEqual(redrawn.ok && redrawn.state.expedition!.walk!.at, 'camp');
 });
+
+// --- The Molten Foundry.
+const foundry = mapOf('moltenFoundry')!;
+const foundryPlace = (state: CampaignState) => campaignDungeon(state, 'moltenFoundry');
+/** At a Foundry camp, with everything seen and the strongest hero of every element at `level`. */
+function atFoundry(level: number, area = 1, cleared: Record<string, number> = {}): CampaignState {
+  const state = { ...atForest(level), expedition: null, cleared: { wildsEdge: 1, forbiddenForest: 1, ...cleared } };
+  const steel = Object.keys(rosterHeroes).find((id) => rosterHeroes[id].types[0] === 'Steel')!;
+  const joined = joinHero(state, content, steel, level, 4);
+  const owned = { ...joined, roster: joined.roster.map((e) => ({ ...e, xp: xpForLevel(level) })) };
+  return startWalk({ ...owned, maps: { moltenFoundry: { ...memoryOf(owned, foundry), seen: Object.keys(foundry.spots) } } }, foundryPlace(owned), foundry, area);
+}
+const goFoundry = (state: CampaignState, target: { spot: string } | { gate: string }) => {
+  const plan = planWalk(state, rosterHeroes, foundryPlace(state), foundry, target);
+  return plan ? arrive(state, foundryPlace(state), foundry, plan) : state;
+};
+function reachFoundry(state: CampaignState, spot: string): CampaignState {
+  for (let n = 0; n < 60; n++) {
+    if (state.expedition!.walk!.at === spot && !state.expedition!.walk!.toward) return state;
+    state = goFoundry(state, { spot });
+    const ahead = facing(state, foundryPlace(state), foundry);
+    if (!ahead) continue;
+    if (ahead.gate) {
+      assert.ok(openerFor(state, rosterHeroes, foundryPlace(state), foundry, ahead.path, state.expedition!.walk!.at), `nobody opens ${ahead.gate.id}`);
+      state = openGate(state, foundry, ahead.gate.id);
+    } else if (foundry.spots[ahead.spotId].kind === 'find') state = takeFind(state, rosterHeroes, foundryPlace(state), foundry, ahead.spotId).state;
+    else {
+      const fight = spotEncounter(state, content, foundryPlace(state), locations.moltenFoundry, enemies, foundry, ahead.spotId)!;
+      const won = winFloor(state, content, foundryPlace(state), fight, createCombatStateFromEncounters(fight, {}), allCombatants);
+      state = won.state;
+      if (won.cleared) return state;
+    }
+  }
+  throw new Error(`never reached ${spot}`);
+}
+
+test('map: every spot in the Foundry can be reached, and all of it emptied', () => {
+  let state = atFoundry(60);
+  for (const area of [1, 2, 3]) {
+    const here = Object.keys(foundry.spots).filter((id) => foundry.spots[id].area === area);
+    for (const id of here) if (!['boss', 'nest'].includes(foundry.spots[id].kind)) state = reachFoundry(state, id);
+    state = reachFoundry(state, here.find((id) => foundry.spots[id].kind === 'boss')!);
+    assert.strictEqual(state.cleared.moltenFoundry, area);
+    assert.strictEqual(rescueTally(state, rosterHeroes, 'moltenFoundry', area).lost, 0);
+    if (area < 3) state = startWalk(state, foundryPlace(state), foundry, area + 1);
+  }
+  assert.strictEqual(memoryOf(state, foundry).found.length, Object.values(foundry.spots).filter((s) => s.kind === 'find').length);
+});
+
+test('map: the Foundry asks no level in its first area, and one in every area after', () => {
+  const levels = (area: number) => pathsOf(foundry).filter((p) => p.gate?.needs && foundry.spots[p.from].area === area).map((p) => gateLevel(foundryPlace(atFoundry(12)), foundry, p));
+  assert.deepStrictEqual(levels(1), [null, null, null]);
+  for (const area of [2, 3]) {
+    assert.strictEqual(levels(area).length, 4);
+    assert.ok(levels(area).every((l) => l !== null && l >= foundryPlace(atFoundry(12)).ranks[area - 1].fightLevels[0]));
+  }
+});
+
+test('map: the Foundry bridge comes down from the far side only, and then skips the yard', () => {
+  let state = goFoundry(atFoundry(20), { gate: 'drawbridge' });
+  const near = facing(state, foundryPlace(state), foundry)!;
+  assert.strictEqual(near.gate?.id, 'drawbridge');
+  assert.strictEqual(openerFor(state, rosterHeroes, foundryPlace(state), foundry, near.path, 'camp'), null);
+  assert.ok(openerFor(state, rosterHeroes, foundryPlace(state), foundry, near.path, 'bend'));
+  state = openGate(reachFoundry(reachFoundry(atFoundry(20), 'casks'), 'bend'), foundry, 'drawbridge');
+  const again = startWalk(leaveWalk(state), foundryPlace(state), foundry, 1);
+  assert.strictEqual(goFoundry(again, { spot: 'bend' }).expedition!.walk!.at, 'bend');
+});
+
+test('map: the Foundry keeper cannot be missed, even with every roadblock open', () => {
+  const seen = new Set(['camp']);
+  for (const id of seen) for (const p of foundry.paths) if (!p.gate?.from && (p.from === id || p.to === id)) for (const next of [p.from, p.to]) if (!foundry.spots[next].keeper) seen.add(next);
+  assert.ok(seen.has('fire') && !seen.has('lair'));
+});

@@ -222,6 +222,18 @@ invented here to hold Rank III.
    what is strewn about, and a drawing for every gate id (`gateArt.ts` holds the shared ones).
    Props come from `roadScenery.ts`.
 
+**Leave 300 or more of land under the lowest spots** (`bottom`): the view stops at the land's edge, so a fight nearer to it
+stands behind its own bubble. And keep the first fight within a screen's width of the camp.
+
+**The Molten Foundry is built** (2026-12-29, unplayed). Each area has its own shape:
+
+- **The Cinder Yard** zigzags up between lava channels. A raised bridge comes down from its far side, and from then on the
+  way out skips the two lower fights. Fire lights a boiler for a lift, Steel turns the storeroom's gear, Water cools a pool.
+- **The Casting Hall** is a ring around one crucible with an Essence Box in the middle: one side or the other, a fight on each. Water, Fire
+  and Steel each open something, and a Basic hero shoves an ore cart, so Fang has a way to open too.
+- **The Dragon's Forge** winds in to the Guardian, who is in sight across the lava from the start. Water cools a short way
+  past three fights to the Elite. Arcane starts an engine, Steel forces the hoard door, Fire melts black glass.
+
 Rules are `src/run/campaignMap.ts`, the screen `explore/ExploreScreen.tsx`, the walking `useWalkers.ts`, the paper over
 unseen land `fog.ts`, the tests `test/campaignMap.test.ts`.
 
