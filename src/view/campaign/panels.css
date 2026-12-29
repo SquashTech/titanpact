@@ -1,0 +1,12 @@
+/* The hero card look every campaign panel shares: a tray, a coloured head, ink all round (docs/exploration.md §3f). */
+:root {
+  --pn-ink: #233041;
+  --pn-tray: #fbe9cd;
+  --pn-face: #fffaf0;
+  --pn-bar: #26344c;
+  --pn-bar-dim: #7f8fae;
+  --pn-head: #3f7fd8;
+  --pn-gold: #ffc93f;
+  --pn-gloss: inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  --pn-bar-gloss: inset 0 3px 0 rgba(255, 255, 255, 0.16);
+}

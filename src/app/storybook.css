@@ -438,38 +438,44 @@ body,
 .moveoffer-confirm:disabled .moveoffer-icon { color: #8a7d5e !important; text-shadow: none !important; }
 .moveoffer-sub { color: var(--text-dim) !important; text-shadow: none !important; }
 
-/* Every dialog is paper with a gold rim; the stone frame is gone. */
+/* Every dialog is a tray with ink round it, as the campaign's panels are. */
 :is(.log-panel, .detail-panel, .result-panel):not(.is-gilt-sheet) {
-  border: 3px solid #f0d49b !important;
+  border: 3px solid #233041 !important;
   border-image: none !important;
   border-radius: 18px !important;
-  background: linear-gradient(180deg, #fffaf0, #fff3d8 60%) !important;
-  box-shadow: 0 4px 0 #d8bd87, 0 12px 30px rgba(120, 90, 40, 0.25) !important;
+  background: #fbe9cd !important;
+  box-shadow: 0 6px 0 #233041 !important;
   color: var(--ink);
 }
 .log-panel:not(.is-gilt-sheet) { padding: 12px !important; }
 
-/* Dialogs on the gilt sheet (Options and its kin): paper with a gold rim. */
+/* Dialogs on the gilt sheet (Options and its kin): the same tray under a blue head. */
 .log-panel.is-gilt-sheet {
-  background:
-    radial-gradient(120% 50% at 16% -6%, color-mix(in srgb, var(--hero-color, var(--accent)) 22%, transparent), transparent 62%),
-    linear-gradient(180deg, #fffaf0, #fff3d8 60%) !important;
-  border: 3px solid #f0d49b !important;
-  box-shadow: 0 4px 0 #d8bd87, 0 12px 30px rgba(120, 90, 40, 0.25) !important;
+  background: #fbe9cd !important;
+  border: 3px solid #233041 !important;
+  box-shadow: 0 6px 0 #233041 !important;
   color: var(--ink);
 }
 .gilt-dialog-title {
+  margin: -18px -16px 2px !important;
+  padding: 9px 0 11px !important;
+  border-bottom: 3px solid #233041 !important;
+  border-radius: 13px 13px 0 0;
+  background: #3f7fd8;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  font-family: inherit !important;
+  font-weight: 900 !important;
   color: #fff !important;
   text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 3px 0 var(--ink) !important;
 }
 .options-item {
   background: #fffaf0 !important;
-  border: 2px solid #e3cfa4 !important;
+  border: 3px solid #233041 !important;
   color: var(--ink) !important;
-  box-shadow: 0 2px 0 #d8bd87 !important;
+  box-shadow: 0 3px 0 #233041 !important;
 }
 .options-item-glyph { color: #a5520a !important; }
-.options-item.options-item-danger { background: #fff0ea !important; border-color: #f0b8a8 !important; color: #c0392b !important; }
+.options-item.options-item-danger { background: #ffdcd4 !important; border-color: #233041 !important; color: #b32d20 !important; }
 
 /* Dark-era text shadows smudge ink text on paper: buttons drop them, and the coloured plates
    hand their ink rim down to their labels. */

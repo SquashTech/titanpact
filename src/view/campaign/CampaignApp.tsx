@@ -119,6 +119,7 @@ import { AudioSettings } from '../shared/AudioSettings';
 import { OfflineStatus } from '../shared/OfflineStatus';
 import { guidedFirstFloor, practiceGuide, switchLesson, tutorialGuide } from '../../run/campaignTutorial';
 import { APPRENTICE_NAME, apprenticeId } from '../../data/apprentice';
+import './panels.css';
 import './campaign.css';
 import './ExpeditionBook.css';
 

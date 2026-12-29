@@ -9,7 +9,7 @@
   padding: 46px 12px 14px;
   border: 3px solid #233041;
   border-radius: 22px;
-  background: linear-gradient(color-mix(in srgb, var(--el) 34%, #fffdf6), #fffdf6 130px);
+  background: linear-gradient(color-mix(in srgb, var(--el) 62%, var(--pn-tray)), var(--pn-tray) 130px);
   box-shadow: 0 6px 0 #233041;
   animation: cmp-equip-in 260ms cubic-bezier(0.2, 1.4, 0.5, 1) both;
 }

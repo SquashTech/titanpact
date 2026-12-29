@@ -150,19 +150,29 @@
 }
 .qar-bubble.road-speech {
   display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 10px;
-  align-items: center;
+  grid-template-columns: 86px 1fr;
+  gap: 12px;
+  align-items: stretch;
   min-height: 96px;
-  padding-left: 9px;
+  padding: 0 14px 0 0;
 }
 .road-speech > img {
-  width: 72px;
-  height: 72px;
-  background: #bfe0ff;
-  border: 3px solid #22303a;
-  border-radius: 12px;
+  width: 86px;
+  height: 100%;
+  background: #6fb2f2;
+  border-radius: 12px 0 0 12px;
   image-rendering: pixelated;
+  min-height: 96px;
+  object-fit: contain;
+  border-right: 3px solid var(--pn-ink);
+  box-shadow: var(--pn-gloss);
+}
+.road-speech > div {
+  align-self: center;
+  padding: 18px 0 12px;
+}
+.qar-bubble.road-speech b {
+  left: 98px;
 }
 
 /* The land shuts in bars from either side, and the fight opens out of them. */

@@ -22,6 +22,8 @@
   font-size: 15px;
   font-weight: 900;
   white-space: nowrap;
+  background: var(--pn-head);
+  box-shadow: var(--pn-gloss), 0 3px 0 var(--pn-ink);
 }
 .cmp-trail-name .cmp-pill img {
   width: 20px;
@@ -35,16 +37,16 @@
   box-sizing: border-box;
   padding: 0 8px;
   border: 3px solid #233041;
-  border-radius: 18px;
-  background: #fffdf6;
-  box-shadow: 0 4px 0 #233041;
+  border-radius: 14px;
+  background: var(--pn-bar);
+  box-shadow: var(--pn-bar-gloss), 0 4px 0 var(--pn-ink);
 }
 .cmp-route i {
   flex: 1;
   height: 7px;
   box-sizing: border-box;
   border-block: 2px solid #233041;
-  background: #ddd2b8;
+  background: #566a8f;
 }
 .cmp-route i.is-walked {
   background: #ffc23c;
@@ -59,7 +61,7 @@
   box-sizing: border-box;
   border: 3px solid #233041;
   border-radius: 50%;
-  background: #efe6d0;
+  background: #f7dfb6;
 }
 .cmp-route-dot :is(img, svg) {
   width: 20px;
@@ -303,14 +305,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 9px 10px 10px;
+  gap: 7px;
+  padding: 0 10px 10px;
   border: 3px solid #233041;
   border-radius: 16px;
-  background: #fffdf6;
-  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.45);
+  background: var(--pn-tray);
+  box-shadow: 0 5px 0 var(--pn-ink);
   transform-origin: var(--tip) 100%;
   animation: cmp-bubble-pop 0.22s cubic-bezier(0.2, 1.6, 0.4, 1);
+  --head: #e2574c;
+}
+.cmp-stop-card:is(.is-rest, .is-item, .is-box, .is-candy) {
+  --head: #3f9d58;
+}
+.cmp-stop-card.is-boss {
+  --head: #7f4bc0;
 }
 .cmp-stop-card::after {
   content: '';
@@ -323,8 +332,9 @@
   margin-left: -10px;
   border: solid #233041;
   border-width: 0 3px 3px 0;
-  background: #fffdf6;
+  background: var(--pn-tray);
   transform: rotate(45deg);
+  box-shadow: 2px 2px 0 var(--pn-ink);
 }
 @keyframes cmp-bubble-pop {
   from {
@@ -337,6 +347,16 @@
   font-weight: 900;
   line-height: 1.15;
   text-align: center;
+  align-self: stretch;
+  margin: 0 -10px;
+  padding: 4px 8px 6px;
+  border-bottom: 3px solid var(--pn-ink);
+  border-radius: 13px 13px 0 0;
+  background: var(--head);
+  box-shadow: var(--pn-gloss);
+  color: #fff;
+  -webkit-text-stroke: 5px var(--pn-ink);
+  paint-order: stroke fill;
 }
 .cmp-stop-card-line {
   font-size: 13px;
@@ -352,7 +372,7 @@
   padding: 3px 5px;
   border: 2px solid #233041;
   border-radius: 99px;
-  background: #fff;
+  background: var(--pn-face);
   color: #233041;
   font-size: 13px;
   font-weight: 800;
@@ -381,7 +401,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2px 12px;
+  gap: 6px;
 }
 .cmp-loot-chip {
   display: flex;
@@ -389,6 +409,11 @@
   gap: 2px;
   font-size: 16px;
   font-weight: 900;
+  height: 30px;
+  padding: 0 8px 0 4px;
+  border: 2px solid var(--pn-ink);
+  border-radius: 9px;
+  background: var(--pn-face);
 }
 .cmp-loot-chip img {
   width: 24px;

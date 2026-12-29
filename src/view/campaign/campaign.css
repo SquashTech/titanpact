@@ -197,9 +197,10 @@
   padding: 6px 10px;
   border: 3px solid #233041;
   border-radius: 12px;
-  background: #fffdf6;
+  background: var(--pn-face);
   text-align: left;
   color: inherit;
+  box-shadow: 0 3px 0 var(--pn-ink);
 }
 .cmp-hero-row.is-open {
   border-style: dashed;
@@ -419,10 +420,12 @@
   gap: 6px;
   padding: 4px 12px 4px 6px;
   border: 3px solid #233041;
-  border-radius: 999px;
-  background: #fffdf6;
+  border-radius: 12px;
+  background: var(--pn-bar);
   font-weight: 800;
   font-size: 16px;
+  box-shadow: var(--pn-bar-gloss), 0 3px 0 var(--pn-ink);
+  color: #fff;
 }
 .cmp-pill img {
   width: 24px;
@@ -446,10 +449,10 @@
   height: 40px;
   padding: 0;
   border: 3px solid #233041;
-  border-radius: 999px;
-  background: #fffdf6;
-  box-shadow: 0 3px 0 #233041;
-  color: #233041;
+  border-radius: 12px;
+  background: var(--pn-head);
+  box-shadow: var(--pn-gloss), 0 3px 0 var(--pn-ink);
+  color: #fff;
 }
 .cmp-menu-button svg {
   width: 22px;
@@ -457,7 +460,7 @@
 }
 .cmp-menu-button:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #233041;
+  box-shadow: var(--pn-gloss), 0 1px 0 var(--pn-ink);
 }
 
 .cmp-essence-row {
@@ -467,11 +470,11 @@
   right: 12px;
   display: flex;
   justify-content: space-between;
-  padding: 6px 8px 4px;
+  padding: 7px 8px 5px;
   border: 3px solid #233041;
   border-radius: 14px;
-  background: rgba(255, 253, 246, 0.92);
-  box-shadow: 0 3px 0 #233041;
+  background: var(--pn-bar);
+  box-shadow: var(--pn-bar-gloss), 0 4px 0 var(--pn-ink);
 }
 
 .cmp-essence {
@@ -489,23 +492,19 @@
 .cmp-essence-count {
   position: relative;
   min-width: 20px;
-  padding: 0 4px;
-  border: 2px solid #233041;
-  border-radius: 8px;
-  background: #fff;
-  font-size: 11px;
+  padding: 0;
+  font-size: 13px;
   font-weight: 900;
-  line-height: 13px;
+  line-height: 16px;
   text-align: center;
-  color: #233041;
+  color: #fff;
 }
 .cmp-essence.is-empty img {
   opacity: 0.3;
   filter: grayscale(0.8);
 }
 .cmp-essence.is-empty .cmp-essence-count {
-  color: #b6aec2;
-  border-color: #cfc8d8;
+  color: var(--pn-bar-dim);
 }
 
 .cmp-camp-foot {
@@ -567,7 +566,7 @@
   padding: 8px 6px 10px;
   border: 3px solid #233041;
   border-radius: 12px;
-  background: #fffdf6;
+  background: var(--pn-face);
   color: inherit;
   font: inherit;
 }
@@ -657,20 +656,31 @@
   align-items: center;
   gap: 12px;
   width: min(92%, 380px);
-  padding: 16px 14px;
+  padding: 0 14px 16px;
   border: 4px solid #233041;
   border-radius: 18px;
-  background: #fffdf6;
+  background: var(--pn-tray);
   color: #22303a;
+  box-shadow: 0 6px 0 var(--pn-ink);
 }
 .cmp-altar.is-ready {
   box-shadow: 0 0 0 4px #fff3b0, 0 0 30px 6px color-mix(in srgb, var(--glow) 60%, #ffffff);
 }
 
 .cmp-altar-title {
-  margin: 0;
+  margin: 0 -14px;
   font-size: 20px;
   font-weight: 900;
+  align-self: stretch;
+  padding: 9px 0 11px;
+  border-bottom: 3px solid var(--pn-ink);
+  border-radius: 14px 14px 0 0;
+  background: var(--pn-head);
+  box-shadow: var(--pn-gloss);
+  text-align: center;
+  color: #fff;
+  -webkit-text-stroke: 5px var(--pn-ink);
+  paint-order: stroke fill;
 }
 
 .cmp-altar .cmp-form-pair {
@@ -700,7 +710,7 @@
 }
 
 .cmp-altar .cmp-form.is-ready {
-  background: #fffdf6;
+  background: var(--pn-face);
   border-color: color-mix(in srgb, var(--path-lead) 70%, #233041);
   cursor: pointer;
 }
@@ -811,14 +821,15 @@
 }
 .cmp-coach-bubble {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px 8px 8px;
-  border: 3px solid #2b1d0e;
-  border-radius: 12px;
-  background: #fffaf0;
-  box-shadow: 0 4px 0 rgba(43, 29, 14, 0.35);
+  align-items: stretch;
+  gap: 0;
+  padding: 0 12px 0 0;
+  border: 3px solid var(--pn-ink);
+  border-radius: 14px;
+  background: var(--pn-tray);
+  box-shadow: 0 5px 0 var(--pn-ink);
   animation: cmp-coach-bubble-in 0.22s ease-out;
+  position: relative;
 }
 @keyframes cmp-coach-bubble-in {
   from {
@@ -828,9 +839,15 @@
 }
 .cmp-coach-portrait {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 66px;
+  height: auto;
   image-rendering: pixelated;
+  min-height: 66px;
+  object-fit: contain;
+  border-right: 3px solid var(--pn-ink);
+  border-radius: 11px 0 0 11px;
+  background: #6fb2f2;
+  box-shadow: var(--pn-gloss);
 }
 .cmp-coach-text {
   display: flex;
@@ -838,11 +855,22 @@
   font-weight: 700;
   font-size: 14px;
   line-height: 1.25;
-  color: #2b1d0e;
+  color: var(--pn-ink);
+  justify-content: center;
+  padding: 15px 0 9px 11px;
 }
 .cmp-coach-name {
-  font-size: 12px;
-  color: #8a5a1c;
+  font-size: 14px;
+  color: #fff;
+  position: absolute;
+  top: -15px;
+  left: 76px;
+  padding: 1px 11px 2px;
+  border: 3px solid var(--pn-ink);
+  border-radius: 9px;
+  background: var(--pn-head);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  font-weight: 900;
 }
 
 /* --- The haul after a won floor (CampaignHaul) --- */
@@ -1119,7 +1147,7 @@
   padding: 16px 14px 12px;
   border: 3px solid #233041;
   border-radius: 18px;
-  background: linear-gradient(135deg, #fffdf6 40%, rgba(var(--met-rgb), 0.45));
+  background: linear-gradient(135deg, var(--pn-face) 40%, rgba(var(--met-rgb), 0.45));
   box-shadow: 0 5px 0 #233041;
   overflow: hidden;
 }
@@ -1671,7 +1699,7 @@
   padding: 6px 10px;
   border: 3px solid #233041;
   border-radius: 12px;
-  background: #fffdf6;
+  background: var(--pn-tray);
   box-shadow: 0 3px 0 #233041;
   color: #233041;
   font-size: 13px;
@@ -1749,7 +1777,7 @@
   margin-left: 5px;
   padding: 0 5px 0 3px;
   border-radius: 7px;
-  background: #fffdf6;
+  background: var(--pn-face);
   font-weight: 900;
 }
 @keyframes cmp-candy-float {
@@ -2542,12 +2570,13 @@
   padding: 0;
   border: 2.5px solid #233041;
   border-radius: 10px;
-  background: #fffdf6;
+  background: var(--pn-face);
   font: inherit;
   font-size: 12px;
   font-weight: 900;
   color: #233041;
   cursor: pointer;
+  box-shadow: 0 2px 0 var(--pn-ink);
 }
 .cmp-board-chip img {
   width: 24px;
@@ -2572,12 +2601,13 @@
   padding: 7px 0;
   border: 2.5px solid #233041;
   border-radius: 10px;
-  background: #fffdf6;
+  background: var(--pn-face);
   font: inherit;
   font-size: 12px;
   font-weight: 800;
   color: #233041;
   cursor: pointer;
+  box-shadow: 0 2px 0 var(--pn-ink);
 }
 .cmp-board-sorts button.is-on {
   background: #ffe7a8;
@@ -2777,7 +2807,7 @@
   padding: 6px 14px;
   border: 3px solid #2b2340;
   border-radius: 18px;
-  background: #fffaf0;
+  background: var(--pn-tray);
   box-shadow: 0 5px 0 #2b2340;
 }
 .cmp-spot-stat {

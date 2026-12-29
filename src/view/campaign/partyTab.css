@@ -359,12 +359,13 @@
   margin-left: auto;
   padding: 0 12px;
   border: 2.5px solid #233041;
-  border-radius: 999px;
-  background: #fffdf6;
+  border-radius: 10px;
+  background: var(--pn-face);
   font: inherit;
   font-size: 12px;
   font-weight: 900;
   color: #233041;
+  box-shadow: 0 2px 0 var(--pn-ink);
 }
 .cmp-collection {
   display: grid;
@@ -514,8 +515,8 @@
   padding: 9px;
   border: 3px solid #233041;
   border-radius: 16px;
-  background: #fffdf6;
-  box-shadow: 0 5px 0 rgba(35, 48, 65, 0.45);
+  background: var(--pn-tray);
+  box-shadow: 0 5px 0 var(--pn-ink);
   animation: cmp-pick-bar-in 0.18s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 @keyframes cmp-pick-bar-in {

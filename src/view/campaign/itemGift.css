@@ -124,7 +124,7 @@
   gap: 8px;
   padding: 12px 18px 14px;
   border-bottom: 4px solid var(--ink);
-  background: #fff;
+  background: var(--pn-tray);
   text-align: center;
   animation: cmp-gift-card 0.2s ease-out both;
 }
