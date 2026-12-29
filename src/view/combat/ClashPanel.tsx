@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import type { CombatState } from '../../engine/state';
 import { allCombatants } from '../../data/content';
 import { statuses } from '../../data/statuses';
@@ -35,49 +35,70 @@ function Mark({ mark, lead = false }: { mark: BeatPopup; lead?: boolean }) {
   );
 }
 
-function Card({ card, enemy, winding, heroId, pathId, index }: { card: ClashCard; enemy: boolean; winding: boolean; heroId: string; pathId?: string; index: number }) {
-  const { hit, marks, ko } = card;
+/** The number, its verdict, and whatever came with it. */
+function Result({ card }: { card: ClashCard }) {
+  const { hit, marks } = card;
   const headless = !hit && marks.length > 0;
   const small = headless ? marks.slice(1) : marks;
+  if (!hit && !headless) return null;
+  return (
+    <span className="clash-result">
+      {hit && (
+        <span className="clash-burst">
+          <span className="clash-burst-star" aria-hidden="true" />
+          <b className="clash-number">{hit.amount}</b>
+          {hit.count > 1 && <small className="clash-count">×{hit.count}</small>}
+        </span>
+      )}
+      {hit?.tag && <span className="clash-tag">{hit.tag}</span>}
+      {headless && <Mark mark={marks[0]} lead />}
+      {small.length > 0 && (
+        <span className="clash-marks">
+          {small.slice(0, 4).map((mark, i) => (
+            <Mark key={i} mark={mark} />
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Card({ card, combat, playerSide, winding, index }: { card: ClashCard; combat: CombatState; playerSide: string; winding: boolean; index: number }) {
+  const { heroId, formPathId, side } = combat.combatants[card.id];
+  const { hit, marks, ko } = card;
   const quiet = !winding && !hit && marks.length === 0 && !ko;
-  const tone = hit ? ` hit-${hit.tone}` : headless ? ` mark-${markTone(marks[0].className)}` : '';
   return (
     <div
-      className={`clash-card${enemy ? ' is-enemy' : ' is-ally'}${winding ? ' is-winding' : ' is-landed'}${tone}${ko ? ' is-ko' : ''}${quiet ? ' is-quiet' : ''}`}
+      className={`clash-card${side === playerSide ? ' is-ally' : ' is-enemy'}${winding ? ' is-winding' : ' is-landed'}${hit ? ` hit-${hit.tone}` : ''}${ko ? ' is-ko' : ''}${quiet ? ' is-quiet' : ''}`}
       style={{ '--i': index } as CSSProperties}
     >
       <span className="clash-figure">
-        <HeroPortrait heroId={heroId} pathId={pathId} pose={hit && !winding ? 'hurt' : 'idle'} className="clash-portrait" />
+        <HeroPortrait heroId={heroId} pathId={formPathId} pose={hit && !winding ? 'hurt' : 'idle'} className="clash-portrait" />
         <span className="clash-name">{allCombatants[heroId]?.name}</span>
         {winding && <span className="clash-reticle" aria-hidden="true" />}
         {ko && !winding && <span className="clash-ko">KO!</span>}
       </span>
-      {!winding && !quiet && (
-        <span className="clash-result">
-          {hit && (
-            <span className="clash-burst">
-              <span className="clash-burst-star" aria-hidden="true" />
-              <b className="clash-number">{hit.amount}</b>
-              {hit.count > 1 && <small className="clash-count">×{hit.count}</small>}
-            </span>
-          )}
-          {hit?.tag && <span className="clash-tag">{hit.tag}</span>}
-          {headless && <Mark mark={marks[0]} lead />}
-          {small.length > 0 && (
-            <span className="clash-marks">
-              {small.slice(0, 4).map((mark, i) => (
-                <Mark key={i} mark={mark} />
-              ))}
-            </span>
-          )}
-        </span>
-      )}
+      {!winding && <Result card={card} />}
     </div>
   );
 }
 
+/** Lines about the action that belong to nobody on the panel. */
+function Notes({ notes }: { notes: readonly string[] }) {
+  if (notes.length === 0) return null;
+  return (
+    <span className="clash-notes">
+      {notes.map((note, i) => (
+        <span key={i} className="clash-note">
+          {note}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** A beat with nobody's number in it: the line on a plate, with the figures it is about. */
-function Plate({ beat, combat, playerSide }: { beat: Beat; combat: CombatState; playerSide: string }) {
+function Plate({ beat, combat, playerSide, bare = false }: { beat: Beat; combat: CombatState; playerSide: string; bare?: boolean }) {
   const about = beat.summonCombatantIds ?? beat.events.flatMap((e) => (e.type === 'ActionBlocked' || e.type === 'MoveGuarded' || e.type === 'Fainted' || e.type === 'Rested' ? [e.combatantId] : []));
   const figures = [...new Set(about)].filter((id) => combat.combatants[id]).slice(0, 2);
   const line = beat.bannerFocus ?? beat.banner;
@@ -85,7 +106,7 @@ function Plate({ beat, combat, playerSide }: { beat: Beat; combat: CombatState; 
   const enemy = figures.length > 0 && combat.combatants[figures[0]].side !== playerSide;
   return (
     <div className={`clash-plate${down ? ' is-down' : ''}${enemy ? ' is-enemy' : ''}${figures.length > 0 ? '' : ' is-bare'}`}>
-      {figures.map((id) => (
+      {!bare && figures.map((id) => (
         <HeroPortrait key={id} heroId={combat.combatants[id].heroId} pathId={combat.combatants[id].formPathId} pose={down ? 'hurt' : 'idle'} className="clash-plate-figure" />
       ))}
       <span className="clash-plate-words">
@@ -98,67 +119,73 @@ function Plate({ beat, combat, playerSide }: { beat: Beat; combat: CombatState; 
 }
 
 /**
- * The console while a round plays. The cards are mounted with the declaration and stay for the hit,
- * so the wind-up and what it does are one picture: the reticle closes, then the number lands on it.
+ * The console while a round plays. A move is a split: its caster (FightScreen's ActionStrip) on one side of the
+ * slant and whoever it is aimed at on the other. The split is mounted with the declaration and stays for the
+ * hit, so the reticle closes and the number lands in one picture. A beat with no caster is a panel a figure.
  */
 export function ClashPanel({ beat, beatSeq, actionKey, combat, playerSide }: { beat: Beat; beatSeq: number; actionKey: string | null; combat: CombatState; playerSide: string }) {
-  const action = beat.actionMove;
+  const action = actionKey ? beat.actionMove : undefined;
   const winding = !!beat.bannerMove;
-  const cards = clashCards(beat, actionKey ? action!.targetIds : []).filter((c) => combat.combatants[c.id]);
+  const cards = clashCards(beat, action?.targetIds ?? []).filter((c) => combat.combatants[c.id]);
   const told = cards.some((c) => c.hit || c.marks.length > 0);
   const useCards = (winding && cards.length > 0) || (told && beat.bannerFocusKind !== 'field' && !beat.summonCombatantIds && !(beat.bannerFocusKind === 'mana' && !action));
-  const shown = cards.slice(0, MAX_CLASH_CARDS);
-  const notes: ReactNode[] = [];
-  if (useCards && !winding) {
-    if (beat.bannerNote) notes.push(beat.bannerNote);
-    for (const rider of beat.bannerRiders ?? []) if (!rider.who) notes.push(rider.source && rider.source !== rider.text ? `${rider.source}: ${rider.text}` : rider.text);
+  const riders = beat.bannerRiders ?? [];
+  const notes = [
+    ...(beat.bannerNote ? [beat.bannerNote] : []),
+    ...riders.filter((r) => !r.who).map((r) => (r.source && r.source !== r.text ? `${r.source}: ${r.text}` : r.text)),
+  ].slice(0, 3);
+  const allNotes = riders.slice(0, 5).map((r) => [r.source, r.who, r.text].filter(Boolean).join(' · '));
+  const title = !winding && (!action || beat.bannerFocusKind === 'detonate') ? beat.bannerLead : undefined;
+
+  if (action) {
+    const own = useCards ? cards.find((c) => c.id === action.casterId) : undefined;
+    const foes = useCards ? cards.filter((c) => c !== own).slice(0, MAX_CLASH_CARDS) : [];
+    const friendly = foes.length > 0 && foes.every((c) => combat.combatants[c.id].side === combat.combatants[action.casterId].side);
+    const solo = foes.length === 0;
+    const ownTold = !!own && !winding && (!!own.hit || own.marks.length > 0 || own.ko);
+    return (
+      <div key={actionKey} className={`clash is-split${action.enemy ? ' is-from-enemy' : ''}${friendly ? ' is-friendly' : ''}${solo ? ' is-solo' : ''}`}>
+        <span className="clash-ground" aria-hidden="true" />
+        {title && useCards && <span className="clash-title">{title}</span>}
+        {foes.length > 0 && (
+          <div className={`clash-cards of-${foes.length}`}>
+            {foes.map((card, i) => (
+              <Card key={card.id} card={card} combat={combat} playerSide={playerSide} winding={winding} index={i} />
+            ))}
+          </div>
+        )}
+        {ownTold && (
+          <span className={`clash-own${own.hit ? ` hit-${own.hit.tone}` : ''}`} style={{ '--i': 0 } as CSSProperties}>
+            {own.ko && <span className="clash-ko">KO!</span>}
+            <Result card={own} />
+          </span>
+        )}
+        {!useCards && !winding && <Plate beat={beat} combat={combat} playerSide={playerSide} bare />}
+        {!winding && <Notes notes={useCards ? notes : allNotes} />}
+      </div>
+    );
   }
-  const title = useCards && !winding && (!action || beat.bannerFocusKind === 'detonate') ? beat.bannerLead : undefined;
 
   if (!useCards) {
     if (winding) return null;
     return (
       <div className="clash" key={beatSeq}>
         <Plate beat={beat} combat={combat} playerSide={playerSide} />
-        {beat.bannerRiders && (
-          <span className="clash-notes">
-            {beat.bannerRiders.slice(0, 5).map((rider, i) => (
-              <span key={i} className="clash-note">
-                {[rider.source, rider.who, rider.text].filter(Boolean).join(' · ')}
-              </span>
-            ))}
-          </span>
-        )}
+        <Notes notes={allNotes} />
         {beat.bannerMeta && <span className="clash-meta">{beat.bannerMeta}</span>}
       </div>
     );
   }
+  const shown = cards.slice(0, MAX_CLASH_CARDS);
   return (
-    <div className="clash" key={actionKey ?? beatSeq}>
+    <div className="clash is-panels" key={beatSeq}>
       {title && <span className="clash-title">{title}</span>}
       <div className={`clash-cards of-${shown.length}`}>
         {shown.map((card, i) => (
-          <Card
-            key={card.id}
-            card={card}
-            index={i}
-            winding={winding}
-            enemy={combat.combatants[card.id].side !== playerSide}
-            heroId={combat.combatants[card.id].heroId}
-            pathId={combat.combatants[card.id].formPathId}
-          />
+          <Card key={card.id} card={card} combat={combat} playerSide={playerSide} winding={winding} index={i} />
         ))}
       </div>
-      {notes.length > 0 && (
-        <span className="clash-notes">
-          {notes.slice(0, 3).map((note, i) => (
-            <span key={i} className="clash-note">
-              {note}
-            </span>
-          ))}
-        </span>
-      )}
-      {beat.bannerMeta && <span className="clash-meta">{beat.bannerMeta}</span>}
+      <Notes notes={notes} />
     </div>
   );
 }

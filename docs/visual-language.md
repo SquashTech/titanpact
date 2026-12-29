@@ -3625,5 +3625,14 @@ the stat bars' par ticks are gone from it. `HeroDetailOverlay.tsx`, `fightCard.c
 ## The console plays a move as one beat (2026-12-28, per user direction)
 
 The wind-up and the hit are one picture: a card for everyone aimed at arrives with the declaration, a reticle closes on it, and
-the number lands on the same card by itself (`runsInto`, `WIND_UP_MS`, `ClashPanel.tsx`). Three looks for the
-landing are in `art/concepts/combat-box/`; A is built, the pick is open.
+the number lands on the same picture by itself (`runsInto`, `WIND_UP_MS`, `ClashPanel.tsx`).
+
+**The look is the Clash** (B of `art/concepts/combat-box/`, per user direction, same day): the console is a slanted
+split, the caster large on its own side in its side's colour, the target on the other, the number on the seam. An
+enemy's move mirrors it.
+- **Several targets** stack on the far side, each number beside its own figure; an ally caught in a move that hits
+  everyone wears its own side's colour on its name.
+- **A move on an ally** keeps the split, the far side a paler tint of the caster's; what the caster got sits over its head.
+- **A self-cast** is one colour, no slant. **An item** stands where the caster does, its holder a badge on it.
+- **A beat with no caster** (the round's end, a lasting condition) is a slanted panel a figure.
+- A line with no figure and no number (a field turning, a Rest) keeps its plate.
