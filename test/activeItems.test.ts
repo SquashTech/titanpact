@@ -2,7 +2,9 @@
 // trigger, and a full one's payoff resolves right after, free, aimed at what the trigger touched.
 
 import * as assert from 'assert';
+import * as fs from 'fs';
 import { test } from './harness';
+import { GUARDIAN_ITEMS, ITEM_CATALOG } from '../src/data/itemCatalog';
 import { createFightState, withFullPools } from './fixtures';
 import { heroes } from '../src/data/heroes';
 import { moves } from '../src/data/moves';
@@ -289,5 +291,11 @@ test('item triggers: a status that cannot land twice on one foe fills in one', (
     const statusId = trigger?.hook === 'StatusApplied' ? trigger.condition.eventFieldEquals?.statusId : undefined;
     const def = statusId ? statuses[statusId] : undefined;
     if (def && def.stacking === 'none' && !def.timed) assert.strictEqual(trigger!.count, 1, `${item.id} waits for a second ${statusId} that never lands`);
+  }
+});
+
+test('every item has its own drawing', () => {
+  for (const item of [...ITEM_CATALOG, ...GUARDIAN_ITEMS]) {
+    assert.ok(fs.existsSync(`art/equipment/${item.id}.svg`), `${item.id} has a drawing`);
   }
 });
