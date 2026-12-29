@@ -19,7 +19,7 @@ import { locations } from '../src/data/locations';
 import { chapterLock } from '../src/view/campaign/bookPages';
 import { INTERLUDES, counterTeam, createCampaign, dungeonOpen, TRUE_ENDING_RANK, seeded, STARTER_IDS, type CampaignState } from '../src/run/campaign';
 import { DUNGEON_SLOTS, dungeons } from '../src/data/dungeons';
-import { boutLevel, boutOpen, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../src/run/gyms';
+import { boutLevel, boutOpen, gymAt, gymEncounter, meetReader, nextBout, READER_LESSON, readerAtFire, readerLesson, winBout } from '../src/run/gyms';
 import { learnsetFor } from '../src/run/learnset';
 import { movePool } from '../src/run/moveBoard';
 import { levelOf } from '../src/run/growth';
@@ -345,4 +345,20 @@ test("Pollinate: a hit gives the partner Renew, Honeyflow heals Bumble, and Verd
   assert.ok(!state.combatants['A:bumble'].statuses.Renew);
   assert.strictEqual(state.activeFieldEffect?.fieldEffectId, 'verdantEarth');
   assert.strictEqual(state.combatants['A:valor'].statStages?.attack, 1);
+});
+
+test('gyms: a Reader sits at their own chapter\'s Rest on the first walk, once', () => {
+  for (const gym of gyms) {
+    const base = createCampaign(content, 'sprig', 5);
+    const floors = dungeons[gym.dungeonId].floors;
+    const walk = (floor: number, cleared = {}) => ({ ...base, cleared, expedition: { dungeonId: gym.dungeonId, rank: 1, floor, unsecuredPaint: 0, seed: 1, stops: [], taken: [] } }) as CampaignState;
+    const rest = floors.indexOf('rest');
+    assert.strictEqual(readerAtFire(walk(rest)), gym);
+    assert.strictEqual(readerAtFire(walk(rest - 1)), null);
+    assert.strictEqual(readerAtFire(walk(rest, { [gym.dungeonId]: 1 })), null);
+    const met = meetReader(walk(rest), gym);
+    assert.strictEqual(readerAtFire(met), null);
+    assert.ok(met.lessons.includes(READER_LESSON), 'Quill has explained them');
+    assert.ok(gym.meet.length <= 3);
+  }
 });

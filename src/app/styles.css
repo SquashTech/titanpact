@@ -1046,10 +1046,10 @@ textarea,
   animation: field-effect-strip-arrive 0.45s var(--ease-spring) both;
 }
 .field-effect-strip .field-effect-name {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  -webkit-text-stroke: 3px rgba(20, 22, 30, 0.85);
-  paint-order: stroke fill;
+  overflow: visible;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-shadow: -1.5px 0 #2b2340, 1.5px 0 #2b2340, 0 -1.5px #2b2340, 0 1.5px #2b2340, -1px -1px #2b2340, 1px -1px #2b2340, -1px 1px #2b2340, 1px 1px #2b2340;
 }
 .field-effect-strip .field-effect-glyph {
   width: 16px;
@@ -1990,7 +1990,7 @@ textarea,
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: 14px;
   text-align: center;
   font-size: 12px;
   font-weight: 900;

@@ -22,8 +22,9 @@ import { mendRoster, recordWounds } from './wounds';
 import { hallwayEncounter, withSpawnBodies } from './spawn';
 import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
-import { spawnTierFor } from './difficulty';
+import { championLevel, spawnTierFor } from './difficulty';
 import { appendFinalEnemy, buildRivalEntry, generateFixedEncounter, growTo, type Encounter } from './enemyGen';
+import { signatureEntry } from './signature';
 import { challengerFor, counterTypeOf, guideBuild, plainQuillFor, rivalFor } from './rival';
 import { APPRENTICE_ROSTER_ID, apprentices, QUILL_HERO_ID } from '../data/apprentice';
 import { formsFor, wearForm } from './campaignForms';
@@ -79,6 +80,8 @@ export const ELITE_LEVEL_BONUS = 2;
 export const ELITE_REWARD = 2;
 /** Once any boss has fallen, the odds a fork's treat is an item rather than an Essence Box. */
 export const ITEM_CHANCE = 1 / 3;
+/** The same odds while the player owns fewer items than a full party has hands. */
+export const SHORT_ITEM_CHANCE = 1 / 2;
 /** An Essence Box opens at random: this many piles, each worth this many foes of essence, sometimes a jackpot. */
 export const BOX_PILE_COUNTS: readonly number[] = [2, 2, 3, 3, 3, 4];
 export const BOX_PILE_FOES: readonly number[] = [1, 2, 2, 3, 3, 4, 5];
@@ -373,9 +376,13 @@ export function joinHero(state: CampaignState, content: CampaignContent, heroId:
   return { ...state, roster: [...state.roster, entry], party };
 }
 
+export function itemsOwned(state: CampaignState): string[] {
+  return [...state.items, ...state.roster.flatMap((e) => e.equipment)];
+}
+
 /** Early items of the dungeon's elements that the player holds nowhere yet; never the first clear's. */
 export function itemPool(state: CampaignState, dungeon: DungeonDefinition): string[] {
-  const owned = new Set([...state.items, ...state.roster.flatMap((e) => e.equipment), FIRST_ITEM_ID]);
+  const owned = new Set([...itemsOwned(state), FIRST_ITEM_ID]);
   return ITEM_CATALOG.filter((item) => item.tier === 'early' && !!item.requiresType && dungeon.drops.includes(item.requiresType) && !owned.has(item.id)).map((item) => item.id);
 }
 
@@ -394,7 +401,7 @@ export function drawStops(state: CampaignState, dungeon: Dungeon, rank: number, 
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)];
   const lost = drawRescue(state, heroes, dungeon.id, rank, random);
   const items = Object.keys(state.cleared).length > 0 ? itemPool(state, dungeon) : [];
-  const treat: Stop = items.length > 0 && random() < ITEM_CHANCE ? { kind: 'item', itemId: pick(items) } : { kind: 'box' };
+  const treat: Stop = items.length > 0 && random() < (itemsOwned(state).length < PARTY_SIZE ? SHORT_ITEM_CHANCE : ITEM_CHANCE) ? { kind: 'item', itemId: pick(items) } : { kind: 'box' };
   const forks = dungeon.floors.map((kind, i) => (kind === 'fight' && i > 0 ? i : -1)).filter((i) => i >= 0);
   for (let i = forks.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -553,7 +560,12 @@ function fightIndexAt(dungeon: Dungeon, floor: number): number {
   return dungeon.floors.slice(0, floor).filter((f) => f === 'fight').length;
 }
 
+/** The act from which a Guardian and its partner plan their turns: every rank but Rank I of the book's first four places. */
+const PLANNING_ACT = 3;
+
 export interface FloorEncounter {
+  /** Its side plans its turns (run/pilot.ts) rather than drawing them: a Guardian from PLANNING_ACT. */
+  plans?: boolean;
   player: Encounter;
   ai: Encounter;
   boss: boolean;
@@ -592,7 +604,7 @@ export function floorEncounter(
   const playerRun = { ...createRunState(), roster: party };
   const player: Encounter = { run: playerRun, squad: openingSquad(party) };
   if (stop.kind === 'boss' && dungeon.finale) return { player, ai: lastPageEncounter(state, content, rank, enemies, seed), boss: true, stopIndex };
-  if (stop.kind === 'boss') return { player, ai: bossEncounter(rank, location, enemies, seed, rank.rival && !guided, dungeon.bossKits[rank.rank], dungeon.bossItems?.[rank.rank]), boss: true, stopIndex };
+  if (stop.kind === 'boss') return { player, ai: bossEncounter(content, dungeon, rank, location, enemies, seed, rank.rival && !guided), boss: true, plans: rank.act >= PLANNING_ACT, stopIndex };
   if (stop.kind === 'pair') {
     const pair = stop.guardianIds ?? gauntletFloor(gauntletPool(state), foughtOnWalk(expedition), expedition.seed + expedition.floor * 13)[stopIndex]?.guardianIds ?? [];
     return { player, ai: pairEncounter(pair, enemies, seed, floorLevel(dungeon, rank, expedition.floor)), boss: false, stopIndex };
@@ -640,7 +652,10 @@ function lastPageEncounter(state: CampaignState, content: CampaignContent, rank:
   return { run: { ...encounter.run, roster }, squad: { activeIds: [ids[0] ?? null, ids[1] ?? null], benchIds: ids.slice(2) } };
 }
 
-function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withRival: boolean, kit?: readonly string[], item?: string): Encounter {
+/** The Guardian, and beside it the chapter's Reader's own hero, or Quill where no Reader stands. */
+function bossEncounter(content: CampaignContent, dungeon: Dungeon, rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withPartner: boolean): Encounter {
+  const kit = dungeon.bossKits[rank.rank];
+  const item = dungeon.bossItems?.[rank.rank];
   const scaling = { level: rank.bossLevel, mastery: 0 };
   let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
   const guardianId = location.guardianFinalEnemyId;
@@ -649,16 +664,21 @@ function bossEncounter(rank: DungeonRank, location: LocationDefinition, enemies:
     const roster = encounter.run.roster.map((e) => (e.heroId === guardianId ? { ...e, ...(kit ? { unlockedMoveIds: [...kit] } : {}), ...(item ? { equipment: [item] } : {}) } : e));
     encounter = { ...encounter, run: { ...encounter.run, roster } };
   }
-  if (!withRival) {
+  if (!withPartner) {
     const leads = encounter.run.roster.map((r) => r.rosterId);
     return { run: encounter.run, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
   }
-  const rival = rank.act <= LAST_PLAIN_ACT ? plainQuillFor(rank.act) : rivalFor({ locationIds: Array.from({ length: rank.act }, () => location.id), actNumber: rank.act });
-  const rivalEntry = buildRivalEntry(APPRENTICE_ROSTER_ID, rival.heroId, rival.moveIds, apprentices, seed + 1, scaling);
+  const partner = signatureEntry(content, dungeon.id, championLevel(rank.bossLevel), seeded(seed + 1)) ?? quillBeside(rank, location, seed + 1);
   const escorts = rank.escorts ? hallwayEncounter(location, rank.act, seed + 5, 0, scaling).run.roster.slice(0, rank.escorts) : [];
-  const roster = [...encounter.run.roster, ...(rivalEntry ? [rivalEntry] : []), ...escorts];
+  const roster = [...encounter.run.roster, ...(partner ? [partner] : []), ...escorts];
   const leads = roster.map((r) => r.rosterId);
   return { run: { ...encounter.run, roster }, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
+}
+
+/** Quill in the Location's element. */
+function quillBeside(rank: DungeonRank, location: LocationDefinition, seed: number): RosterEntry | null {
+  const rival = rivalFor({ locationIds: Array.from({ length: rank.act }, () => location.id), actNumber: rank.act });
+  return buildRivalEntry(APPRENTICE_ROSTER_ID, rival.heroId, rival.moveIds, apprentices, seed, { level: rank.bossLevel, mastery: 0 });
 }
 
 export interface HeroGrowth {
@@ -671,11 +691,34 @@ export interface HeroGrowth {
   gained: Partial<Record<StatKey, number>>;
 }
 
-/** The Guardian's own item a rank still owes: its first clear pays it, unless it is held already. */
-export function prizeFor(state: CampaignState, dungeon: Dungeon, rank: number): string | null {
-  const prize = dungeon.bossItems?.[rank];
-  if (!prize || (state.clears[`${dungeon.id}:${rank}`] ?? 0) > 0) return null;
-  return state.items.includes(prize) || state.roster.some((e) => e.equipment.includes(prize)) ? null : prize;
+/** From this act a Guardian's drop is a mid-tier item, once there is one left. */
+const MID_ITEM_ACT = 4;
+
+/**
+ * The item this clear would pay: a rank's first, its Guardian's own at Rank III and one off the catalog below it.
+ * A repeat pays one only while the player owns fewer items than ranks cleared, which is how an older save catches up.
+ */
+export function prizeFor(state: CampaignState, dungeon: Dungeon, rank: number, heroes: Record<string, HeroDefinition>): string | null {
+  if (dungeon.finale) return null;
+  const owned = itemsOwned(state);
+  const first = (state.clears[rankKey(dungeon.id, rank)] ?? 0) === 0;
+  const own = dungeon.bossItems?.[rank];
+  if (own) return first && !owned.includes(own) ? own : null;
+  if (!first && owned.length >= Object.keys(state.clears).length) return null;
+  return catalogDrop(state, dungeon, rankOf(dungeon, rank), heroes);
+}
+
+/** One nobody holds yet, for an element the roster fights with, the chapter's own elements first. */
+function catalogDrop(state: CampaignState, dungeon: Dungeon, rank: DungeonRank, heroes: Record<string, HeroDefinition>): string | null {
+  const owned = new Set([...itemsOwned(state), FIRST_ITEM_ID]);
+  const fielded = new Set(state.roster.flatMap((e) => heroes[e.heroId]?.types ?? []));
+  const left = ITEM_CATALOG.filter((item) => item.requiresType && fielded.has(item.requiresType) && !owned.has(item.id));
+  const tier = (t: string) => left.filter((item) => item.tier === t);
+  const pool = [...(rank.act >= MID_ITEM_ACT ? [tier('mid')] : []), tier('early'), tier('mid')].find((list) => list.length > 0) ?? [];
+  const local = pool.filter((item) => dungeon.drops.includes(item.requiresType!));
+  const list = local.length > 0 ? local : pool;
+  if (list.length === 0) return null;
+  return list[Math.floor(seeded(state.seed + state.order.indexOf(dungeon.id) * 101 + rank.rank * 7)() * list.length)].id;
 }
 
 /** XP for one won fight, enemy by enemy on the level gap, to every party hero. */
@@ -780,7 +823,7 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
     const key = rankKey(dungeon.id, rank.rank);
     const clearsBefore = grown.clears[key] ?? 0;
-    const item = firstEver ? FIRST_ITEM_ID : prizeFor(grown, dungeon, rank.rank);
+    const item = firstEver ? FIRST_ITEM_ID : prizeFor(grown, dungeon, rank.rank, content.heroes);
     const paint = pay + (clearsBefore === 0 ? FIRST_CLEAR_PAINT : 0);
     const bounty = clearsBefore === 0 && !firstEver ? FIRST_CLEAR_ESSENCE : 0;
     const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;
@@ -940,9 +983,6 @@ export interface Interlude {
   /** Quill still fights as himself, Basic; the starter's counter is on the team beside him. */
   plain?: boolean;
 }
-
-/** Quill stands beside a Guardian as Basic up to this chapter's rank, and in the Location's element after. */
-const LAST_PLAIN_ACT = 2;
 
 export const INTERLUDES: readonly Interlude[] = [
   { id: 'quillsChallenge', place: 4, opensOnRank: 1, level: 14, act: 3, size: 2, plain: true },

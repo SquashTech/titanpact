@@ -16,6 +16,8 @@ import { essenceTypeOf, learnMoves, legacyPourRefund, legacySpent, startingMoves
 import { SPHERE_PRICE } from './moveTree';
 import { withPaletteBuffs } from './campaignShop';
 import { rerolledGrowth } from './growth';
+import { REPLACED_FORMS } from '../data/forms';
+import { formsFor, wearForm } from './campaignForms';
 
 /** What an eraser cost when essence still bought stats: a held one is paid back at it. */
 const LEGACY_ERASER_PRICE = 150;
@@ -41,7 +43,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   if (!isObject(value)) reject('the campaign is not an object');
   if (value.version !== CAMPAIGN_SAVE_VERSION) reject(`campaign version ${String(value.version)} is not ${CAMPAIGN_SAVE_VERSION}`);
   if (!Array.isArray(value.roster) || value.roster.length === 0) reject('the campaign holds no heroes');
-  const read = value.roster.map((entry, i) => withSpheres(decodeRosterEntry(entry, index, `roster[${i}]`), entry));
+  const read = value.roster.map((entry, i) => withCurrentForm(withSpheres(decodeRosterEntry(entry, index, `roster[${i}]`), entry)));
   // A file grown under an older level roll: every hero re-rolled from level 1 under this one.
   const regrow = value.growthRule !== GROWTH_RULE;
   const random = seeded((isInt(value.seed, 0) ? (value.seed as number) : 0) * 31 + 7);
@@ -107,6 +109,12 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
   const board = withPaletteBuffs(welcomeMet(state, decodeMet(value.met, index)));
   // A file written before the shelf sold Palettes: its first shelf is rolled now.
   return !isObject(value.shop) || 'coins' in value ? restock(board) : board;
+}
+
+/** A hero wearing a form that was replaced wears the one that took its place. */
+function withCurrentForm(entry: RosterEntry): RosterEntry {
+  const form = formsFor(entry.heroId).find((f) => f.id === REPLACED_FORMS[entry.formId ?? '']);
+  return form ? wearForm(entry, form) : entry;
 }
 
 /** What a hero bought: the tree spheres its tree still has, and what it spent, less any sphere that is gone. */
@@ -257,7 +265,7 @@ function decodeForms(value: unknown, rosterIds: ReadonlySet<string>, index: Save
   const out: Record<string, string[]> = {};
   for (const [id, list] of Object.entries(value)) {
     if (!rosterIds.has(id) || !isStringArray(list) || list.some((f) => !index.evolutionPathIds.has(f))) reject(`forms.${id} is not a hero's forms`);
-    out[id] = list as string[];
+    out[id] = (list as string[]).map((f) => REPLACED_FORMS[f] ?? f);
   }
   return out;
 }

@@ -16,8 +16,8 @@ const LEAD = { x: 88, y: 164 };
 export const at = (p: { x: number; y: number }) => ({ left: `${(p.x / 196) * 100}%`, top: `${(p.y / 228) * 100}%`, zIndex: p.y });
 
 interface Props {
-  /** Who is talking; Quill unless named. */
-  speaker?: string;
+  /** Who is talking, by the line being said; Quill unless named. */
+  speaker?: string | ((index: number) => string);
   lines: readonly string[];
   lead: RosterEntry;
   locationId: string;
@@ -54,7 +54,7 @@ export function QuillTalk({ speaker = APPRENTICE_NAME, lines, lead, locationId, 
       </div>
       <div className="qar-foot">
         <div className="qar-bubble is-on">
-          <b>{speaker}</b>
+          <b>{typeof speaker === 'function' ? speaker(index) : speaker}</b>
           <SpokenLine line={lines[index]} count={speech.count} />
           {speech.done && !last && <span className="qar-more" />}
         </div>

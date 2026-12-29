@@ -8,7 +8,7 @@ export interface PoolChange {
 
 export const campaignPoolChanges: Record<string, PoolChange> = {
   kettle: { add: ['backdraft', 'immolate'], drop: ['consecrate', 'benediction'] },
-  crimson: { add: ['requiem'], drop: ['radiantBeam'] },
+  crimson: { add: ['arcFlash', 'manaFont', 'arcaneBlast', 'arcPulse', 'thunderbolt'], drop: ['radiantBeam', 'sparkFlash', 'psiBolt', 'wisp', 'cerebralShock', 'heatHaze', 'flareUp'] },
   brimstone: { add: ['rockfall', 'magicGrowth', 'greenwood'], drop: ['poltergeist', 'chainLightning', 'umbralBeam', 'ionCascade', 'banish'] },
   drake: { add: ['wardblade', 'skyfall'], drop: ['rendingLeap'] },
   tinder: { add: ['blindingFlash', 'blind', 'dawnsong'], drop: ['flicker', 'immolate', 'wisp', 'spite'] },
@@ -82,5 +82,5 @@ export const campaignPoolChanges: Record<string, PoolChange> = {
   ferra: { add: ['overheat'], drop: [] },
   lucius: { add: ['umbralBeam'], drop: [] },
   rook: { add: ['enfeeble', 'smokeBomb'], drop: ['mindLeech', 'disorient'] },
-  kitsu: { add: ['scorch', 'inferno'], drop: ['ascendant'] },
+  kitsu: { add: ['leafDart', 'toxicSpores', 'corrode', 'rockfall', 'scorch', 'inferno', 'forceOfNature'], drop: ['secondWind', 'unbound', 'poltergeist', 'heatHaze', 'firestorm', 'ascendant'] },
 };

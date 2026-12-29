@@ -60,6 +60,8 @@ export interface BeatPopup {
    * points back at the badge that caused it.
    */
   glyph?: string;
+  /** The passive that produced it, named beside it in the console. */
+  source?: string;
 }
 
 /** Per-status flavor for DoT/HoT ticks. Poison only ticks once (on detonation) but shares the treatment. */
@@ -147,6 +149,8 @@ export interface BeatFlavor {
    * per consequence. The figures carry the same facts as stacked popups.
    */
   bannerRiders?: readonly BeatRider[];
+  /** The headline said in words when others in its beat carry the numbers. */
+  bannerNote?: string;
   /** "Selkie is knocked out!" — a folded KO's stamp, set under the headline in the KO's colour. */
   bannerKo?: string;
   /** The beat's Fainted events wait KO_HOLD_MS before landing, so the bar empties before the card goes. */
@@ -215,6 +219,13 @@ export function impactOf(events: readonly CombatEvent[]): Impact | undefined {
     if (start && start.hp >= start.max && (endHp.get(id) ?? 1) <= 0) return 'massive';
   }
   return maxedBuff ? 'heavy' : undefined;
+}
+
+/** The first beat only announces the move the second one lands: played as one, the second following on its own. */
+export function runsInto(beat: Beat | null | undefined, next: Beat | null | undefined): boolean {
+  const said = beat?.bannerMove;
+  const lands = next?.actionMove;
+  return !!said && !!lands && !next?.bannerMove && said.casterId === lands.casterId && said.moveId === lands.moveId && said.itemId === lands.itemId;
 }
 
 /** What the cast strip calls the move's kind: the damage pipeline it swings on, or what a non-damage move does. */
@@ -1705,10 +1716,15 @@ export function buildBeats(
         if (!nm || nm.group !== m.group || nm.declares || nm.solo) break;
         run.push(raw[k + run.length]);
       }
-      out.push(run.length === 1 ? first : merge(run));
+      out.push(run.length === 1 ? { ...first, popups: sourced(first) } : merge(run));
       k += run.length;
     }
     return out;
+  }
+
+  function sourced(beat: Beat): BeatPopup[] {
+    const source = meta.get(beat)?.source;
+    return source ? beat.popups.map((p) => ({ ...p, source })) : beat.popups;
   }
 
   function merge(run: readonly Beat[]): Beat {
@@ -1782,7 +1798,7 @@ export function buildBeats(
 
     const all = run.flatMap((b) => b.events);
     merged.events = [...all.filter((e) => e.type !== 'Fainted'), ...all.filter((e) => e.type === 'Fainted')];
-    merged.popups = run.flatMap((b) => b.popups);
+    merged.popups = run.flatMap(sourced);
     const fx = run.flatMap((b) => b.fx ?? []).filter((l, n, list) => list.findIndex((o) => o.combatantId === l.combatantId) === n);
     merged.fx = fx.length > 0 ? fx : undefined;
     if (riders.length > 0) merged.bannerRiders = riders;
@@ -1790,6 +1806,7 @@ export function buildBeats(
       merged.bannerKo = `${joinNames(kos.map(name))} ${kos.length > 1 ? 'are' : 'is'} knocked out!`;
       merged.holdsKo = true;
     }
+    if (host.popups.length === 0 && !host.bannerFocus) merged.bannerNote = host.banner;
     if (arrivals.length <= 1) merged.banner = run.map((b) => b.banner).join(' ');
     return merged;
   }

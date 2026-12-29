@@ -39,6 +39,12 @@ export const KEEPER_SAVED: readonly string[] = [
   "I'll set up my stall at your camp. Come and see me when you're home, and bring your Paint!",
 ];
 
+/** Quill either side of the first Reader met at a Rest. */
+export const quillAtFire = (reader: string, element: string): { before: string; after: string } => ({
+  before: `Somebody's at the fire! That's ${reader}, a Reader like you. I can always tell. I've never known how.`,
+  after: `The Inkmaster shut other Readers in this book before you. Each one stopped at a chapter, for love of one element. ${reader}'s is ${element}.`,
+});
+
 /** The first Reader in the way, one tap a line. That he can always tell one is the clue to what he is (docs/readers.md §2). */
 export const quillReader = (reader: string, element: string): readonly string[] => [
   `Somebody's up ahead! That's ${reader}, a Reader like you. I can always tell. I've never known how.`,

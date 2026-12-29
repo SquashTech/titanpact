@@ -4,7 +4,8 @@
 
 import * as assert from 'assert';
 import { test } from './harness';
-import { buildBeats } from '../src/view/combat/buildBeats';
+import { buildBeats, runsInto } from '../src/view/combat/buildBeats';
+import { clashCards } from '../src/view/combat/clash';
 import { allCombatants } from '../src/data/content';
 import { moves } from '../src/data/moves';
 import type { CombatEvent, DamageDealtEvent } from '../src/engine/events';
@@ -182,4 +183,16 @@ test("beats: an Eye laying bare the player's raised stats is one beat, a drop on
   assert.ok(bare, `no Red Pen beat in ${JSON.stringify(beats.map((b) => b.bannerLead))}`);
   assert.strictEqual(bare.bannerFocus, 'Every buff undone');
   assert.deepStrictEqual(bare.popups.map((p) => [p.combatantId, p.className]), [['a1', 'popup-debuff'], ['a2', 'popup-debuff']]);
+});
+
+test('beats: a declaration runs into its own blow and nothing else', () => {
+  const [said, landed] = beatsOf([...declared, hit('b1', 30)]);
+  assert.ok(runsInto(said, landed));
+  assert.ok(!runsInto(landed, said) && !runsInto(said, null));
+});
+
+test('beats: the console shows one card a foe, blows summed and a knockout marked', () => {
+  const beats = beatsOf([...declared, hit('b1', 30), hit('b1', 25), hit('b2', 12), { type: 'Fainted', round: 1, combatantId: 'b2' } as CombatEvent]);
+  const cards = clashCards(beats[1], ['b1']);
+  assert.deepStrictEqual(cards.map((c) => [c.id, c.hit?.amount, c.hit?.count, c.ko]), [['b1', 55, 2, false], ['b2', 12, 1, true]]);
 });

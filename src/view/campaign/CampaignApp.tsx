@@ -102,11 +102,11 @@ import { chapterLock, ROMAN, chapterName, pageTier, sealClass } from './bookPage
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { FIGHT_TIPS, RUNES_TIP_ID } from '../../data/tips';
-import { ReaderIntro } from './ReaderIntro';
+import { ReaderAtFire, ReaderIntro } from './ReaderIntro';
 import { ReaderSplash } from './ReaderSplash';
 import { readerPortrait } from '../shared/readerArt';
 import type { Gym, GymBout } from '../../data/gyms';
-import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, nextBout, READER_LESSON, readerLesson, winBout } from '../../run/gyms';
+import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, heldInInk, meetReader, nextBout, READER_LESSON, readerAtFire, readerLesson, winBout } from '../../run/gyms';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
@@ -223,8 +223,8 @@ function Campaign({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (state) storeCampaign(state);
   }, [state]);
-  // The hero in the ink fights in ink; nobody holds it, so no worn look is covered.
-  const inkedId = view.kind === 'fight' && state?.expedition ? currentStops(state)[view.fight.stopIndex ?? 0]?.heroId : undefined;
+  // The hero in the ink fights in ink: a rescue, or a Reader's own beside the Guardian until the player holds one.
+  const inkedId = view.kind === 'fight' && state?.expedition ? (view.fight.boss ? heldInInk(state, state.expedition.dungeonId) : currentStops(state)[view.fight.stopIndex ?? 0]?.heroId) : undefined;
   const wearing = useMemo(() => (inkedId ? { ...state?.wearing, [inkedId]: INKED_LOOK.id } : state?.wearing), [state?.wearing, inkedId]);
   useWearLooks(wearing);
 
@@ -483,6 +483,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           xpGained={0}
           equipmentReward={null}
           cinematicWin
+          aiPilot={fight.plans}
           tips={lesson ? undefined : (fightTips ?? undefined)}
           story={lesson?.script}
           storyCues={lesson?.cues}
@@ -600,6 +601,9 @@ function Campaign({ onExit }: { onExit: () => void }) {
     );
   }
   if (view.kind === 'dungeon' && dungeon && location && state.expedition) {
+    const host = readerAtFire(state);
+    if (host)
+      return <ReaderAtFire gym={host} first={!state.lessons.includes(READER_LESSON)} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && meetReader(s, host))} />;
     const taken = rescueLesson(state);
     if (taken)
       return (

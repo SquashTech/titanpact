@@ -95,15 +95,6 @@ const LESSONS: readonly Lesson[] = [
     ready: (state) => state.lessons.includes('tree') && atFork(climber(state)),
     steps: () => [{ point: '.cmp-tree-spot.is-way-up:not(.is-trunk)', free: true, line: FORK_LINE }],
   },
-  {
-    id: 'kit',
-    apart: true,
-    ready: (state) => state.roster.some((e) => e.spareMoveIds.length > 0),
-    steps: () => [
-      { point: '.cmp-moves-spare .move-button', free: true, line: 'Now the one that takes its place.' },
-      { point: '.cmp-tree-kit.has-spare .cmp-board-move', free: true, line: 'Only four moves go into battle. Tap one to swap it for another this hero knows.' },
-    ],
-  },
 ];
 
 /** The lesson to teach now, if any: never inside the guided opening. */

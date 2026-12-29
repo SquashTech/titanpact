@@ -3621,3 +3621,9 @@ Holding a hero mid-fight opens a **trading card** (per user direction, picked fr
 fight has changed, six stat tiles, what it is weak to and resists, its passives and its item. An enemy's card
 is one side; your own hero's turns over to its moves. Any tap but a control closes it. The Power figure and
 the stat bars' par ticks are gone from it. `HeroDetailOverlay.tsx`, `fightCard.css`.
+
+## The console plays a move as one beat (2026-12-28, per user direction)
+
+The wind-up and the hit are one picture: a card for everyone aimed at arrives with the declaration, a reticle closes on it, and
+the number lands on the same card by itself (`runsInto`, `WIND_UP_MS`, `ClashPanel.tsx`). Three looks for the
+landing are in `art/concepts/combat-box/`; A is built, the pick is open.

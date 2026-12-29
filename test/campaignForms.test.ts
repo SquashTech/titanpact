@@ -16,7 +16,7 @@ import { allCombatants, rosterHeroes } from '../src/data/content';
 import { buildContentIndex } from '../src/run/save';
 import { xpForLevel } from '../src/run/growth';
 import { rosterEntryTypes } from '../src/run/progression';
-import { campaignDungeon, createCampaign, startExpedition, type CampaignState } from '../src/run/campaign';
+import { campaignDungeon, createCampaign, joinHero, startExpedition, type CampaignState } from '../src/run/campaign';
 import { canEvolve, formStatus, switchForm, unlockForm } from '../src/run/campaignForms';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { isReaderHero } from '../src/data/readerHeroes';
@@ -106,6 +106,19 @@ test('forms: a mono form on a dual hero drops the born secondary', () => {
   const mono = a.types.length === 1 ? a : b;
   const entry = { ...createCampaign(content, 'crag', 1).roster[0], heroId, formId: mono.id, evolutionTypeGraft: mono.types[0] };
   assert.deepStrictEqual(rosterEntryTypes(heroes[heroId], entry), mono.types);
+});
+
+test('forms: a save wearing a replaced form reads back in the one that took its road', () => {
+  const index = buildContentIndex({ heroes: rosterHeroes, moves, equipment, relics, passives, locations, championIds: CHAMPION_IDS, types: TYPES, progression: progressionTable, combatants: allCombatants });
+  const base = joinHero(createCampaign(content, 'crag', 1), { ...content, heroes: rosterHeroes }, 'crimson', 40, 3);
+  const id = base.roster[1].rosterId;
+  const old = { ...base, forms: { [id]: ['crimson-cinderveil'] }, roster: base.roster.map((e) => (e.rosterId === id ? { ...e, formId: 'crimson-cinderveil', evolutionTypeGraft: 'Spirit' as const } : e)) };
+  const read = decodeCampaign(encodeCampaign(old), index, new Set(Object.keys(dungeons)));
+  assert.ok(read.ok, read.ok ? '' : read.reason);
+  if (!read.ok) return;
+  assert.deepStrictEqual(read.state.forms[id], ['crimson-emberweave']);
+  assert.strictEqual(read.state.roster[1].formId, 'crimson-emberweave');
+  assert.deepStrictEqual(rosterEntryTypes(heroes.crimson, read.state.roster[1]), ['Fire', 'Arcane']);
 });
 
 test('forms: opened forms and the worn one survive the save', () => {

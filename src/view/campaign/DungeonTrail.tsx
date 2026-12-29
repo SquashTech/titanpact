@@ -9,6 +9,7 @@ import { eliteAffix } from '../../run/eliteAffixes';
 import { INKED_LOOK } from '../../data/looks';
 import { KEEPER } from '../../data/quillLines';
 import { levelOf } from '../../run/growth';
+import { heldInInk } from '../../run/gyms';
 import { formIdFor, rosterEntryTypes } from '../../run/progression';
 import type { RosterEntry } from '../../run/state';
 import {
@@ -461,6 +462,7 @@ function StopBubble({ state, dungeon, spot, bubbleRef }: { state: CampaignState;
   const unseen = stop.kind === 'rescue' && floor > expedition.floor;
   const side = useMemo(() => foesAt(state, dungeon, floor, index), [state, floor, index]);
   const foes = side.map((e) => e.heroId);
+  const inked = stop.kind === 'boss' ? heldInInk(state, dungeon.id) : stop.heroId;
   const reward = stop.kind === 'elite' ? ELITE_REWARD : 1;
   const perFoe = stop.kind === 'boss' || stop.kind === 'pair' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward;
   const essence = foeEssence(dungeon, foes, allCombatants, perFoe);
@@ -518,7 +520,7 @@ function StopBubble({ state, dungeon, spot, bubbleRef }: { state: CampaignState;
       {!spot.foes && (stop.kind !== 'boss' || foes.length > 1) && foes.length > 0 && (
         <div className="cmp-stop-foes">
           {foes.map((id, i) => (
-            <HeroPortrait key={`${id}:${i}`} heroId={id} className="cmp-stop-foe" look={id === stop.heroId ? INKED_LOOK.id : undefined} />
+            <HeroPortrait key={`${id}:${i}`} heroId={id} className="cmp-stop-foe" look={id === inked ? INKED_LOOK.id : undefined} />
           ))}
         </div>
       )}

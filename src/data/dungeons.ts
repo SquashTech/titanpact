@@ -22,7 +22,7 @@ export interface DungeonRank {
   bossEssencePerFoe: number;
   /** The share of banked Paint a loss here costs. */
   lossShare: number;
-  /** The Rival stands beside the Guardian (docs/campaign.md §16): off where two or three heroes must win. */
+  /** The Reader's hero, or Quill, stands beside the Guardian (docs/campaign.md §16): off where two or three heroes must win. */
   rival: boolean;
   /** The chapter's Doodles waiting on the boss's bench. */
   escorts?: number;
@@ -38,7 +38,7 @@ export interface DungeonDefinition {
   drops: readonly TypeId[];
   /** The heroes each rank can free, by element (§16b): over the book, an element has at least as many spots as lost heroes. */
   rescues: Partial<Record<number, readonly TypeId[]>>;
-  /** The Guardian's kit by rank, gentle at the bottom (§16); a rank not named fields the Guardian's own. */
+  /** The Guardian's kit by rank, every one of them on the attack (§16, 2026-12-28); a rank not named fields the Guardian's own. */
   bossKits: Partial<Record<number, readonly string[]>>;
   /** The Guardian's own item by rank: it holds it in that fight and pays it on the rank's first clear. */
   bossItems?: Partial<Record<number, string>>;
@@ -66,7 +66,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Basic'],
     rescues: {},
-    bossKits: { 1: ['wardingSigil', 'abide', 'claw', 'pounce'] },
+    bossKits: { 1: ['claw', 'pounce', 'venomBite', 'smudge'] },
     tutorialDoodles: [],
     opening: true,
   },
@@ -76,7 +76,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Nature', 'Light'],
     rescues: { 1: ['Nature', 'Nature', 'Light'], 2: ['Nature', 'Nature', 'Nature'], 3: ['Nature', 'Nature', 'Light'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'vineLash', 'seedShot'], 3: ['forceOfNature', 'titanicCrush', 'branchSlam', 'greenwood'] },
+    bossKits: { 1: ['vineLash', 'tremor', 'toxicSpores', 'corrode'], 2: ['branchSlam', 'rockfall', 'corrode', 'tremor'], 3: ['forceOfNature', 'titanicCrush', 'branchSlam', 'corrode'] },
     bossItems: { 3: 'heartwood' },
     tutorialDoodles: ['seedsower', 'brambleback'],
     tutorialArrival: 'raincaller',
@@ -87,7 +87,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Fire', 'Steel'],
     rescues: { 1: ['Fire', 'Fire', 'Steel'], 2: ['Fire', 'Steel', 'Steel'], 3: ['Fire', 'Fire', 'Steel'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'singe', 'ember'], 3: ['spreadingBlaze', 'firestorm', 'volcanicSurge', 'inferno'] },
+    bossKits: { 1: ['singe', 'flareUp', 'sparkFlash', 'moltenLash'], 3: ['moltenLash', 'firestorm', 'volcanicSurge', 'inferno'] },
     bossItems: { 3: 'dragonheart' },
     tutorialDoodles: ['kindler', 'kindler'],
     tutorialArrival: 'seedsower',
@@ -98,7 +98,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Water', 'Arcane'],
     rescues: { 1: ['Water', 'Water', 'Arcane'], 2: ['Water', 'Water', 'Arcane'], 3: ['Water', 'Water', 'Arcane'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'undertow', 'splash'], 3: ['maelstrom', 'tsunami', 'absoluteZero', 'highTide'] },
+    bossKits: { 1: ['undertow', 'splash', 'rimeWind', 'engulf'], 3: ['maelstrom', 'tsunami', 'absoluteZero', 'engulf'] },
     bossItems: { 3: 'deepcoil' },
     tutorialDoodles: ['raincaller', 'tidekin'],
     tutorialArrival: 'kindler',
@@ -109,7 +109,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Shadow', 'Arcane', 'Spirit', 'Steel'],
     rescues: { 1: ['Shadow', 'Shadow', 'Steel'], 2: ['Shadow', 'Steel', 'Arcane'], 3: ['Shadow', 'Steel', 'Steel'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'shadowSlice', 'umbralBeam'], 3: ['eclipse', 'duskBlade', 'umbralWave', 'shadowForm'] },
+    bossKits: { 1: ['shadowSlice', 'umbralBeam', 'knifeFan', 'gash'], 3: ['eclipse', 'duskBlade', 'umbralWave', 'shadowSlice'] },
     bossItems: { 3: 'voidMaw' },
     tutorialDoodles: ['gloomcap', 'peekaboo'],
   },
@@ -119,7 +119,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Spirit', 'Water'],
     rescues: { 1: ['Spirit', 'Spirit', 'Water'], 2: ['Spirit', 'Spirit', 'Water'], 3: ['Spirit', 'Spirit', 'Water'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'phantomStrike', 'wisp'], 3: ['requiem', 'lastRites', 'psionicWave', 'wailingFlight'] },
+    bossKits: { 1: ['phantomStrike', 'poltergeist', 'spookySlice', 'psiPulse'], 3: ['requiem', 'lastRites', 'psionicWave', 'wailingFlight'] },
     bossItems: { 3: 'boneCrown' },
     tutorialDoodles: ['stopclock', 'wailette'],
   },
@@ -129,7 +129,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Light', 'Spirit'],
     rescues: { 1: ['Light', 'Spirit', 'Spirit'], 2: ['Light', 'Light', 'Spirit'], 3: ['Light', 'Spirit', 'Spirit'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'holySlice', 'radiantBeam'], 3: ['consecrate', 'judgment', 'solarFlare', 'dawnsong'] },
+    bossKits: { 1: ['holySlice', 'radiantBeam', 'smite', 'blindingFlash'], 2: ['holySlice', 'smite', 'sunlance', 'blindingFlash'], 3: ['holySlice', 'judgment', 'solarFlare', 'radiantBeam'] },
     bossItems: { 3: 'seraphHalo' },
     tutorialDoodles: ['chimelet', 'haloward'],
   },
@@ -139,7 +139,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Arcane', 'Nature'],
     rescues: { 1: ['Arcane', 'Arcane', 'Nature'], 2: ['Arcane', 'Arcane', 'Arcane'], 3: ['Arcane', 'Arcane', 'Nature'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'shockSlice', 'stunningBolt'], 3: ['skyfall', 'stormpiercer', 'cataclysm', 'stormSurge'] },
+    bossKits: { 1: ['shockSlice', 'stunningBolt', 'ionize', 'arcPulse'], 3: ['skyfall', 'stormpiercer', 'cataclysm', 'shockSlice'] },
     bossItems: { 3: 'rocTalon' },
     tutorialDoodles: ['glyphstone', 'runepuff'],
   },
@@ -149,7 +149,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Steel', 'Shadow'],
     rescues: { 1: ['Steel', 'Steel', 'Shadow'], 2: ['Steel', 'Shadow', 'Shadow'], 3: ['Steel', 'Steel', 'Shadow'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'cogBop', 'heavyBlow'], 3: ['juggernaut', 'onslaught', 'salvo', 'overdrive'] },
+    bossKits: { 1: ['heavyBlow', 'shrapnel', 'rendArmor', 'whirlingBlades'], 3: ['juggernaut', 'onslaught', 'salvo', 'rendArmor'] },
     bossItems: { 3: 'mainspring' },
     tutorialDoodles: ['lockjaw', 'tocklet'],
   },
@@ -159,7 +159,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Basic', 'Fire', 'Water', 'Nature'],
     rescues: { 1: ['Basic', 'Fire', 'Fire', 'Water'], 2: ['Basic', 'Fire', 'Fire', 'Water'], 3: ['Basic', 'Basic', 'Fire', 'Water'] },
-    bossKits: { 1: ['wardingSigil', 'abide', 'claw', 'pounce'], 3: ['apexPredator', 'eviscerate', 'rendingLeap', 'thrash'] },
+    bossKits: { 1: ['claw', 'pounce', 'scaleRake', 'gore'], 2: ['howl', 'maul', 'thrash', 'gore'], 3: ['maul', 'eviscerate', 'rendingLeap', 'thrash'] },
     bossItems: { 3: 'sunFang' },
     tutorialDoodles: ['cinderhog', 'cackle'],
   },

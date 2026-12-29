@@ -126,7 +126,7 @@ export const spiritPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'ally', statusId: 'Shield', magnitude: 15 },
     },
   },
-  // Kitsu's Emberfox: Foxfire lights the one it hits, and the fire jumps to its partner.
+  // Foxfire lights the one it hits, and the fire jumps to its partner.
   spreadingFlame: {
     id: 'spreadingFlame',
     name: 'Spreading Flame',

@@ -245,7 +245,7 @@ export function CampaignHaul({ state, report, paint, cleared, essence, freed = n
   return (
     <div
       ref={rootRef}
-      className={`fight-result is-win cmp-haul${landed ? ' is-landed' : ''}`}
+      className={`fight-result is-win cmp-haul${landed ? ' is-landed' : ''}${freed ? ' has-freed' : ''}`}
       style={{ '--node-rgb': NODE_TINT_GOLD } as CSSProperties}
       onClick={() => setStage(done)}
     >
@@ -280,7 +280,7 @@ export function CampaignHaul({ state, report, paint, cleared, essence, freed = n
         </LandedContext.Provider>
 
         <section className={`fight-result-party has-risers${stage >= STAGE_FILL ? ' is-filling' : ''}`}>
-          <div className={`fight-result-risers${entries.length <= 2 ? ' is-few' : ''}`} style={haulGrid(entries.length)}>
+          <div className={`fight-result-risers${entries.length <= 2 ? ' is-few' : ''}`} style={haulGrid(entries.length, !!freed)}>
             {entries.map((e, i) => member(e, i))}
           </div>
         </section>
@@ -312,8 +312,9 @@ export function CampaignHaul({ state, report, paint, cleared, essence, freed = n
   );
 }
 
-/** Four fit a row; five or six go three over two, a size down. */
-function haulGrid(count: number): CSSProperties {
+/** Four fit a row; five or six go three over two, a size down, or all in one small row beside a hero freed. */
+function haulGrid(count: number, oneRow: boolean): CSSProperties {
+  if (oneRow && count > 2) return { '--riser-cols': count, '--riser-size': `${Math.min(84, Math.floor(330 / count) - 8)}px` } as CSSProperties;
   const cols = count <= 4 ? count : 3;
   return { '--riser-cols': cols, '--riser-size': count <= 3 ? '96px' : count === 4 ? '78px' : '84px' } as CSSProperties;
 }

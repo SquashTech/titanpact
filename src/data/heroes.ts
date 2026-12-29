@@ -945,11 +945,11 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['badLuck'],
     masteredPassiveIds: ['calamity'],
   },
-  // The kitsune: Spirit's fast caster, every ghost-fire volley leaving the target burning.
+  // The kitsune: Fire and Spirit's fast caster, every ghost-fire volley leaving the target burning.
   kitsu: {
     id: 'kitsu',
     name: 'Kitsu',
-    types: ['Fire'],
+    types: ['Fire', 'Spirit'],
     baseStats: { hp: 180, attack: 20, defense: 40, intelligence: 95, wisdom: 55, speed: 100, manaPool: 60, mpRegen: 10 },
     moveIds: ['flameDart', 'stokeTheFlames'],
     unlock: 'starfall',

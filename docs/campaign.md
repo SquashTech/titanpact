@@ -2181,3 +2181,19 @@ three dungeons away, so Cinder's second form took far longer than the others'. T
 - **Watch:** two dungeons now cover levels 30 to 60, where three did. The first three chapters' Rank III fills it (§7b).
 - **Saves** keep their order, but levels and the rematch go by place: on an old order the sixth dungeon stands lower
   and comes before the rematch.
+
+## 18. Items on a steady pace (2026-12-28, per user direction)
+
+A player reached the Ember Savanna, Chapter 5, holding only the Heart Locket: the road's one item stop stood on the rescue's fork at one
+in three, so it was rarely there and always cost a hero to take.
+
+- **A rank's first clear pays one item** (`prizeFor`), shown on the set-out page. It is for an element the roster fights with, the
+  chapter's own elements first; early tier, then mid from act 4. Rank III still pays its Guardian's own.
+- **A repeat clear pays one only while the player owns fewer items than ranks cleared**, so an older save catches up one clear at a time.
+- **The road's item stop is one in two until the player owns six**, one a party member, then one in three.
+
+## 19. Kitsu and Crimson no longer share a road (2026-12-28, per user direction)
+
+Both chose between Fire and Fire/Spirit. **Kitsu is Fire/Spirit from the start**: Trickster keeps that, **Maplefox** is
+Fire/Nature. **Crimson** keeps Pyroclasm and trades Cinderveil for **Emberweave**, Fire/Arcane. A save wearing a replaced form reads
+back in the new one (`REPLACED_FORMS`), its learned moves kept.

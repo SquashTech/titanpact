@@ -49,6 +49,17 @@
   box-shadow: 0 0 0 4px #fff, 0 0 0 8px rgb(var(--el));
   transform: translate(-50%, -92%);
 }
+.joi-camp {
+  position: absolute;
+  width: 120px;
+  height: 80px;
+  transform: translate(-50%, -90%);
+}
+.joi-camp .rst-fire-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 .joi-reader img {
   position: absolute;
   left: 50%;

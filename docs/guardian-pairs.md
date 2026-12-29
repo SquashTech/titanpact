@@ -65,3 +65,24 @@ Guardian no longer fields an engine of escorts.
   playing. The dials are the Rival's level (now the champion's) and `CHAMPION_GRADE_BY_ACT`.
 - **Selling the apprentice.** Still open: a line at the VS card, a mark on the map's Guardian
   tap card, whether beating it pays anything, and whether it has a last word at the finale.
+
+## In the campaign: the Reader's own hero, and a Guardian that means it (2026-12-28, per user direction)
+
+**The partner is the chapter's Reader's signature hero, not Quill** (`src/run/signature.ts`). It wears the ink, as a
+rescue does, until the player owns it. Its kit is the one its Reader's gym gives it, as far as its level has learned; from
+level 20 it is evolved, from 40 it fights with the rematch's kit. **Quill still stands at the Blighted Shrine**, which has
+no Reader. Wild's Edge and the first chapter's Rank I still field the Guardian alone.
+
+**The Reader is met first**, at the fire of their own chapter's Rest, the first time through: up to three lines, once, their
+hero gone on ahead to the Guardian (`Gym.meet`, `readerAtFire`). Quill's word on what a Reader is comes either side of the
+first of them. A save already past a chapter keeps the old introduction on the book's page.
+
+**Guardians attack.** Every authored `bossKits` row holds at least three attacks (the Rank I kits were half shields and
+self-heals). **From act 3 a Guardian and its partner plan their turns** (`PLANNING_ACT`): every rank but Rank I of the first
+four places. This bends the 2026-12-23 line that Readers alone play the smart pilot: a Guardian gets the planning and the
+switching, a Reader alone keeps a field up and gangs up as a pair.
+
+**Measured** (`scripts/sim/guardians.ts`, random parties at the rank's level, directional): turns that hit nobody at Rank I
+fell from about 40% to 0-29%, heroes lost rose from under 1 to 1-4 a fight. Sunmane traded 25 Attack for Intelligence and
+loses Howl at Rank I, after a first build beat 42% of parties. **Watch:** Ember Savanna (85 / 75 / 65% won by rank), the Clockwork
+Vault's Rank II (68%) and Runepeak's Rank III (63%).

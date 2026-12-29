@@ -16,11 +16,11 @@ type FormRow = readonly [look: string, name: string, types: readonly TypeId[], g
 const formRows: Record<string, readonly [FormRow, FormRow]> = {
   // Fire
   cinderKnight: [['explosive', 'Explosive', ['Fire'], { attack: 30, speed: 20 }], ['ironclad', 'Ironclad', ['Fire', 'Steel'], { defense: 30, wisdom: 20 }]],
-  crimson: [['pyroclasm', 'Pyroclasm', ['Fire'], { intelligence: 35, manaPool: 15 }], ['cinderveil', 'Cinderveil', ['Fire', 'Spirit'], { wisdom: 30, speed: 20 }]],
+  crimson: [['pyroclasm', 'Pyroclasm', ['Fire'], { intelligence: 35, manaPool: 15 }], ['emberweave', 'Emberweave', ['Fire', 'Arcane'], { wisdom: 25, speed: 25 }]],
   brimstone: [['rotflame', 'Rotflame', ['Fire', 'Shadow'], { intelligence: 30, speed: 20 }], ['hexfume', 'Hexfume', ['Fire', 'Nature'], { defense: 20, wisdom: 30 }]],
   drake: [['hoardwyrm', 'Hoardwyrm', ['Fire'], { attack: 20, defense: 30 }], ['wyvern', 'Wyvern', ['Fire', 'Arcane'], { attack: 15, speed: 35 }]],
   ashwing: [['firebird', 'Firebird', ['Fire'], { intelligence: 30, speed: 20 }], ['sunbird', 'Sunbird', ['Fire', 'Light'], { wisdom: 35, manaPool: 15 }]],
-  kitsu: [['ninetails', 'Ninetails', ['Fire'], { intelligence: 35, manaPool: 15 }], ['trickster', 'Trickster', ['Fire', 'Spirit'], { wisdom: 30, speed: 20 }]],
+  kitsu: [['maplefox', 'Maplefox', ['Fire', 'Nature'], { hp: 20, intelligence: 30 }], ['trickster', 'Trickster', ['Fire', 'Spirit'], { wisdom: 30, speed: 20 }]],
   tinder: [['sparkler', 'Sparkler', ['Fire', 'Arcane'], { intelligence: 30, manaPool: 20 }], ['limelight', 'Limelight', ['Fire', 'Light'], { wisdom: 25, speed: 25 }]],
   kiln: [['stoneware', 'Stoneware', ['Fire', 'Nature'], { hp: 30, wisdom: 20 }], ['furnace', 'Furnace', ['Fire'], { attack: 40, speed: 10 }]],
   kettle: [['teahouse', 'Teahouse', ['Fire', 'Light'], { hp: 20, wisdom: 30 }], ['spiced', 'Spiced', ['Fire'], { intelligence: 40, speed: 10 }]],
@@ -122,6 +122,12 @@ const formRows: Record<string, readonly [FormRow, FormRow]> = {
 };
 
 export const FORM_POINTS = 50;
+
+/** A form a hero no longer has, and the one that took its road. */
+export const REPLACED_FORMS: Record<string, string> = {
+  'crimson-cinderveil': 'crimson-emberweave',
+  'kitsu-ninetails': 'kitsu-maplefox',
+};
 
 export const forms: Record<string, readonly [FormDefinition, FormDefinition]> = Object.fromEntries(
   Object.entries(formRows).map(([heroId, rows]) => [heroId, rows.map(([look, name, types, statGrants]) => ({ id: `${heroId}-${look}`, name, types, statGrants })) as unknown as readonly [FormDefinition, FormDefinition]])

@@ -41,7 +41,7 @@ export function SetOutPage({ state, dungeon, rank, onChange, onBack, onSetOut }:
   const [showPrize, setShowPrize] = useState(false);
   const location = locations[dungeon.locationId];
   const place = state.order.indexOf(dungeon.id);
-  const prizeId = prizeFor(state, dungeon, rank);
+  const prizeId = prizeFor(state, dungeon, rank, rosterHeroes);
   const prize = prizeId ? equipment[prizeId] : undefined;
   const guide = isGuided(state) ? guideEntry(state, content, 0) : null;
 

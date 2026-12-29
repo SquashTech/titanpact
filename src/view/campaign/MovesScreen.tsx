@@ -12,6 +12,7 @@ import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
 import { casterOf, rosterOrder } from './EssenceTab';
 import { closeOnTap, TapToClose } from './TapToClose';
+import { campaignIcon } from './campaignIcons';
 import './movesScreen.css';
 
 /** An open slot, picked like a move. */
@@ -91,8 +92,22 @@ export function MovesScreen({ state, rosterId, picked = null, onChange, onStep, 
         )}
       </div>
       <footer className="cmp-moves-foot">
-        <button className="cmp-btn" onClick={onParty}>Party</button>
-        <button className="cmp-btn is-go" onClick={onLearn}>Learn moves</button>
+        <button className="cmp-go" onClick={onParty}>
+          <i aria-hidden="true">◀</i>
+          <img src={campaignIcon('tabParty')} alt="" draggable={false} />
+          <span>
+            <small>Back to</small>
+            Party
+          </span>
+        </button>
+        <button className="cmp-go is-learn" onClick={onLearn}>
+          <img src={campaignIcon('tabEssence')} alt="" draggable={false} />
+          <span>
+            <small>Learn more in</small>
+            Essence
+          </span>
+          <i aria-hidden="true">▶</i>
+        </button>
       </footer>
       {read && (
         <div className="log-overlay" onClick={closeOnTap(() => setRead(null))}>

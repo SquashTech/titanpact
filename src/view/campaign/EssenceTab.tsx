@@ -31,6 +31,7 @@ import { MoveDetailCard } from '../combat/MoveDetailOverlay';
 import { getTypeColor } from '../combat/typeColors';
 import { essenceIcon } from './campaignIcons';
 import { EvolveOffer, FormsPanel } from './Forms';
+import { EquipOffer } from './EquipOffer';
 
 const ELEMENT_ORDER = ['Fire', 'Water', 'Nature', 'Arcane', 'Spirit', 'Steel', 'Light', 'Shadow', 'Basic'];
 type Sort = 'party' | 'ready' | 'level' | 'element';
@@ -160,6 +161,8 @@ function RosterDrawer({ state, picked, onPick }: { state: CampaignState; picked:
 
 /** Drops drawn from the jar into a node. */
 const POUR_DROPS = 6;
+/** The bought node lights before the offer to carry it covers the tree. */
+const EQUIP_AFTER_MS = 900;
 
 function MoveBoard({ state, entry, onChange, onMoves }: { state: CampaignState; entry: RosterEntry; onChange: (next: CampaignState) => void; onMoves: (picked?: string) => void }) {
   const hero = rosterHeroes[entry.heroId];
@@ -172,6 +175,8 @@ function MoveBoard({ state, entry, onChange, onMoves }: { state: CampaignState; 
   const [landed, setLanded] = useState<string | null>(null);
   const [evolving, setEvolving] = useState(false);
   const [forming, setForming] = useState(false);
+  /** A move bought past the four carried, and what its purchase set off once that is answered. */
+  const [equipping, setEquipping] = useState<{ moveId: string; then: () => void } | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const caster = casterOf(entry);
   const kit = entry.unlockedMoveIds;
@@ -254,7 +259,8 @@ function MoveBoard({ state, entry, onChange, onMoves }: { state: CampaignState; 
     onChange(next);
     landOn(`m:${move.moveId}`);
     setDetail(null);
-    afterBuy(next);
+    if (kit.length < MOVE_CAP) return afterBuy(next);
+    setTimeout(() => setEquipping({ moveId: move.moveId, then: () => afterBuy(next) }), EQUIP_AFTER_MS);
   };
   const buyGem = (sphereId: string) => {
     const next = buySphere(state, entry.rosterId, sphereId);
@@ -331,6 +337,18 @@ function MoveBoard({ state, entry, onChange, onMoves }: { state: CampaignState; 
             </FormsPanel>
           </div>
         </div>
+      )}
+      {equipping && (
+        <EquipOffer
+          state={state}
+          entry={entry}
+          moveId={equipping.moveId}
+          onChange={onChange}
+          onDone={() => {
+            setEquipping(null);
+            equipping.then();
+          }}
+        />
       )}
       {evolving && <EvolveOffer state={state} entry={state.roster.find((e) => e.rosterId === entry.rosterId)!} onChange={onChange} onDone={() => setEvolving(false)} />}
     </div>

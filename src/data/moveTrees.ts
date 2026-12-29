@@ -21,6 +21,16 @@ export const moveTrees: Record<string, MoveTreeRow> = {
     meet: ['pinDown', 'rendArmor', 'metallicBlade'],
     crown: [['volcanicSurge'], ['swingingChain', 'onslaught']],
   },
+  kitsu: {
+    trunk: ['flameDart', 'stokeTheFlames', 'ember'],
+    spurs: [],
+    roads: [
+      ['leafDart', 'toxicSpores', 'corrode', 'rockfall'],
+      ['wisp', 'torment', 'soulRend', 'vengeance'],
+    ],
+    meet: ['sparkFlash', 'immolate', 'backdraft', 'scorch'],
+    crown: [['forceOfNature', 'inferno'], ['seance', 'lastRites']],
+  },
   tidecaller: {
     trunk: ['splash', 'tideGuard', 'siphon'],
     spurs: ['psiBolt'],

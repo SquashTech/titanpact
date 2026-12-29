@@ -97,11 +97,12 @@ import { forecastMove, forecastSetOff, restSetOffMove, REST_SET_OFF_ID } from '.
 import { StatusGlyph, statusColor } from '../shared/statusIcons';
 import { formatEvents, type LogLine } from './formatEvent';
 import { applyEventToState } from './applyEventToState';
-import { buildBeats, beatDwellMs, KO_HOLD_MS, type Beat, type BeatRider } from './buildBeats';
+import { buildBeats, beatDwellMs, KO_HOLD_MS, runsInto, type Beat } from './buildBeats';
+import { ClashPanel } from './ClashPanel';
 import { MoveFxLayer } from './MoveFxLayer';
 import { openingBeat } from './openingBeats';
 import { ReaderVoice, type FightReader } from './ReaderVoice';
-import { AUTO_PLAY_CAST_MS, AUTO_PLAY_STEP_MS, ITEM_POP_MS, readAutoPlayMode, writeAutoPlayMode, type AutoPlayMode } from './autoPlay';
+import { AUTO_PLAY_CAST_MS, AUTO_PLAY_STEP_MS, FAST_WIND_UP_MS, ITEM_POP_MS, LANDED_GRACE_MS, SIGNATURE_WIND_UP_MS, WIND_UP_MS, readAutoPlayMode, writeAutoPlayMode, type AutoPlayMode } from './autoPlay';
 import { playBeatSfx } from '../../audio/beatSfx';
 import { setMusicRate } from '../../audio/music';
 import { getTypeColorRgb } from './typeColors';
@@ -237,38 +238,6 @@ function MoveRow({ move, affordable, gateUnmet, cost, selected, forceBonus, bank
   );
 }
 
-/** The most rider chips a beat shows; the rest are counted, and every one is in the Battle Log. */
-const RIDER_LIMIT = 5;
-
-/** A rider chip wears the colour of the popup it repeats (styles.css .banner-rider.tone-*). */
-function riderTone(className: string | undefined): string {
-  switch (className) {
-    case 'popup-heal':
-    case 'popup-passive-heal':
-    case 'popup-renew':
-      return 'heal';
-    case 'popup-buff':
-    case 'popup-ceiling':
-      return 'buff';
-    case 'popup-debuff':
-    case 'popup-floor':
-      return 'debuff';
-    case 'popup-mana':
-      return 'mana';
-    case 'popup-shield':
-    case 'popup-shield-gain':
-    case 'popup-shield-broken':
-      return 'shield';
-    case 'popup-status':
-    case 'popup-haunt':
-      return 'status';
-    case undefined:
-      return 'plain';
-    default:
-      return 'damage';
-  }
-}
-
 /**
  * The move being narrated: the caster's sprite and name in its side's colour beside the move as the
  * bar the player presses to cast it — so a move is recognised by the object that offers it. It
@@ -312,42 +281,6 @@ function ActionStrip({
         </div>
       </div>
     </div>
-  );
-}
-
-/** The declaration beat's lower half: who the move is aimed at, before anything lands. */
-function DeclaredTargets({ targets }: { targets: readonly { id: string; name: string; combatant: Combatant; enemy: boolean }[] }) {
-  if (targets.length === 0) return null;
-  return (
-    <div className="combat-banner-aim">
-      <span className="combat-banner-aim-mark" aria-hidden="true">
-        ▸
-      </span>
-      {targets.map((t, i) => (
-        <span key={t.id} className={`combat-banner-aim-target${t.enemy ? ' is-enemy' : ' is-ally'}`} style={{ animationDelay: `${0.08 + 0.06 * i}s` }}>
-          <HeroPortrait heroId={t.combatant.heroId} pathId={t.combatant.formPathId} className="combat-banner-aim-portrait" />
-          <span className="combat-banner-aim-name">{t.name}</span>
-        </span>
-      ))}
-    </div>
-  );
-}
-
-/** Everything an action did beside its headline, one chip each (buildBeats `fold`). */
-function BannerRiders({ riders }: { riders: readonly BeatRider[] }) {
-  const shown = riders.slice(0, RIDER_LIMIT);
-  const more = riders.length - shown.length;
-  return (
-    <span className="combat-banner-riders">
-      {shown.map((rider, i) => (
-        <span key={i} className={`banner-rider tone-${riderTone(rider.className)}`} style={{ animationDelay: `${0.1 + 0.05 * i}s` }}>
-          {rider.source && <span className="banner-rider-source">{rider.source}</span>}
-          {rider.who && <span className="banner-rider-who">{rider.who}</span>}
-          <span className="banner-rider-text">{rider.text}</span>
-        </span>
-      ))}
-      {more > 0 && <span className="banner-rider banner-rider-more">+{more} more</span>}
-    </span>
   );
 }
 
@@ -811,6 +744,9 @@ export function FightScreen({
   const holdTimer = useRef<number | null>(null);
   const autoPlayTimer = useRef<number | null>(null);
   const autoEngaged = useRef(false);
+  /** Lands a declared move's hit by itself (windUpFor), and when it last did. */
+  const windUpTimer = useRef<number | null>(null);
+  const landedAt = useRef(0);
   // The latched Auto keys. Mirrored in a ref because the interval callback and startBeatPlayback
   // both run from closures older than the press that changed it.
   const [autoMode, setAutoMode] = useState<AutoPlayMode>(readAutoPlayMode);
@@ -820,6 +756,7 @@ export function FightScreen({
     return () => {
       if (holdTimer.current !== null) clearTimeout(holdTimer.current);
       if (autoPlayTimer.current !== null) clearTimeout(autoPlayTimer.current);
+      if (windUpTimer.current !== null) clearTimeout(windUpTimer.current);
       // The act's track keeps playing past this screen, so the dread rate is restored here or never.
       setMusicRate(1);
     };
@@ -965,6 +902,7 @@ export function FightScreen({
   const awaitingEngagementTap = resolving && beat?.engagement === true;
   /** The move the console is narrating, held over every beat of its action. */
   const bannerAction = resolving && beat?.actionMove && combat.combatants[beat.actionMove.casterId] ? beat.actionMove : null;
+  const bannerActionKey = bannerAction ? `${bannerAction.casterId}:${bannerAction.moveId}${bannerAction.itemId ? ':item' : ''}` : null;
   /** A scene is playing over the field (buildBeats `cinematic`): playback waits on its own done, and its own tap skips it. */
   const awaitingCinematic = resolving && beat?.cinematic !== undefined;
   const stepIndex = canAct ? Math.min(actionStep, playerActiveAlive.length - 1) : 0;
@@ -1578,6 +1516,15 @@ export function FightScreen({
     if (handleAdvance() && !opensOnEngagement && autoModeRef.current !== 'off') startAutoPlay(autoModeRef.current);
   }
 
+  /** How long a declared move winds up before its hit lands by itself, or null for a beat that waits. */
+  function windUpFor(shown: Beat | null, fast = false): number | null {
+    const next = beatQueue.current[0];
+    if (!shown || !next || !runsInto(shown, next)) return null;
+    if (shown.bannerMove?.itemId) return ITEM_POP_MS;
+    if (fast) return FAST_WIND_UP_MS;
+    return shown.bannerMove?.fx?.grand === 'signature' ? SIGNATURE_WIND_UP_MS : WIND_UP_MS;
+  }
+
   /** The VS card's one tap: reveal what follows it, and only then let a latched Auto key take over. */
   function resumeAfterEngagement() {
     if (handleAdvance() && autoModeRef.current !== 'off') startAutoPlay(autoModeRef.current);
@@ -1597,6 +1544,7 @@ export function FightScreen({
   }
 
   function handleAdvance(): boolean {
+    clearWindUp();
     landPending();
     const revealed = beatQueue.current.shift();
     shownBeat.current = revealed ?? null;
@@ -1651,6 +1599,15 @@ export function FightScreen({
     if (revealed.cinematic) stopAutoAdvance();
     setBeat(revealed);
     setBeatSeq((n) => n + 1);
+    const windUp = windUpFor(revealed);
+    if (windUp !== null) {
+      windUpTimer.current = window.setTimeout(() => {
+        // A running auto-play keeps its own, faster clock.
+        if (autoPlayTimer.current !== null || holdTimer.current !== null) return;
+        landedAt.current = performance.now();
+        handleAdvance();
+      }, windUp);
+    }
     const byFigure: Record<string, Popup[]> = {};
     for (const p of revealed.popups) {
       (byFigure[p.combatantId] ??= []).push({ key: popupSeq.current++, text: p.text, className: p.className, glyph: p.glyph });
@@ -1664,6 +1621,11 @@ export function FightScreen({
       }));
     }
     return true;
+  }
+
+  function clearWindUp() {
+    if (windUpTimer.current !== null) clearTimeout(windUpTimer.current);
+    windUpTimer.current = null;
   }
 
   function stopAutoAdvance() {
@@ -1685,8 +1647,8 @@ export function FightScreen({
   function startAutoPlay(mode: Exclude<AutoPlayMode, 'off'>) {
     if (autoPlayTimer.current !== null) clearTimeout(autoPlayTimer.current);
     const shown = shownBeat.current;
-    const cast = shown?.events.some((e) => e.type === 'MoveUsed' || e.type === 'ItemFired') ? AUTO_PLAY_CAST_MS[mode] : 0;
-    const paced = AUTO_PLAY_STEP_MS[mode] + cast + (shown ? beatDwellMs(shown, mode === 'fast' ? 0.35 : 1) : 0);
+    const cast = shown?.actionMove ? AUTO_PLAY_CAST_MS[mode] : 0;
+    const paced = windUpFor(shown, mode === 'fast') ?? AUTO_PLAY_STEP_MS[mode] + cast + (shown ? beatDwellMs(shown, mode === 'fast' ? 0.35 : 1) : 0);
     // An item firing is the beat the change was for: its pop plays out at any speed.
     const wait = shown?.events.some((e) => e.type === 'ItemFired') ? Math.max(paced, ITEM_POP_MS) : paced;
     const timer = window.setTimeout(() => {
@@ -1729,6 +1691,7 @@ export function FightScreen({
       autoEngaged.current = false;
       return;
     }
+    if (performance.now() - landedAt.current < LANDED_GRACE_MS) return;
     handleAdvance();
   }
 
@@ -2019,13 +1982,13 @@ export function FightScreen({
         {resolving && beat && !vsHeld && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */
           <div
-            className={`combat-banner${beat.bannerFocusKind ? ` banner-kind-${beat.bannerFocusKind}` : ''}${bannerAction ? ' has-action' : ''}`}
+            className={`combat-banner${beat.bannerFocusKind ? ` banner-kind-${beat.bannerFocusKind}` : ''}${bannerAction ? ' has-action' : ''}${beat.bannerRoster ? '' : ` is-clash${beat.bannerMove ? ' is-winding' : beat.actionMove ? ' is-landing' : ''}`}`}
             style={beat.bannerAccent ? ({ '--banner-accent': beat.bannerAccent } as CSSProperties) : undefined}
           >
             {bannerAction && (
               /* Keyed on the action, not the beat: it arrives with the declaration and holds while the result lands. */
               <ActionStrip
-                key={`${bannerAction.casterId}:${bannerAction.moveId}${bannerAction.itemId ? ':item' : ''}`}
+                key={bannerActionKey}
                 name={allCombatants[combat.combatants[bannerAction.casterId].heroId]?.name ?? ''}
                 enemy={bannerAction.enemy}
                 combatant={combat.combatants[bannerAction.casterId]}
@@ -2034,24 +1997,9 @@ export function FightScreen({
                 itemId={bannerAction.itemId}
               />
             )}
-            <div className="combat-banner-current" key={beatSeq}>
-              {beat.bannerMove ? (
-                <DeclaredTargets
-                  targets={beat.bannerMove.targetIds
-                    .filter((id) => id !== beat.bannerMove!.casterId && combat.combatants[id])
-                    .map((id) => ({
-                      id,
-                      name: allCombatants[combat.combatants[id].heroId]?.name ?? id,
-                      combatant: combat.combatants[id],
-                      enemy: combat.combatants[id].side !== PLAYER_SIDE,
-                    }))}
-                />
-              ) : (
-              <>
-              {beat.bannerLead && <span className="combat-banner-lead">{beat.bannerLead}</span>}
-              {beat.bannerRoster ? (
-                /* The opening beat: the bars open, the leads dash in dark, VS slams down between them and their names follow. */
-                <>
+            {!beat.bannerRoster && <ClashPanel beat={beat} beatSeq={beatSeq} actionKey={bannerActionKey} combat={combat} playerSide={PLAYER_SIDE} />}
+            {beat.bannerRoster && <div className="combat-banner-current" key={beatSeq}>
+                {/* The opening beat: the bars open, the leads dash in dark, VS slams down between them and their names follow. */}
                   <span className="opening-bars" aria-hidden="true">
                     <i />
                     <i />
@@ -2091,37 +2039,10 @@ export function FightScreen({
                     {beat.bannerTag && <span className="opening-tag">{beat.bannerTag}</span>}
                   </span>
                   <span className="opening-flash" aria-hidden="true" />
-                </>
-              ) : (
-                <span className={`combat-banner-focus${beat.bannerFocus ? '' : ' banner-focus-sentence'}`}>
-                  {beat.bannerFocus ?? beat.banner}
-                </span>
-              )}
-              {beat.bannerSub && <span className="combat-banner-sub">{beat.bannerSub}</span>}
-              {beat.bannerTag && !beat.bannerRoster && <span className="combat-banner-tag">{beat.bannerTag}</span>}
-              {beat.bannerKo && <span className="combat-banner-ko">{beat.bannerKo}</span>}
-              {beat.bannerRiders && <BannerRiders riders={beat.bannerRiders} />}
-              {beat.bannerCast && (
-                <span
-                  className="combat-banner-cast"
-                  aria-label={`${beat.bannerCast.label}, ${beat.bannerCast.cost} mana`}
-                >
-                  <span className={`combat-banner-cast-kind is-${beat.bannerCast.kind}`}>
-                    <MoveKindGlyph kind={beat.bannerCast.kind} className="combat-banner-cast-glyph" />
-                    {beat.bannerCast.label}
-                  </span>
-                  <span className="combat-banner-cast-cost">
-                    <ManaCost cost={beat.bannerCast.cost} />
-                    <span className="combat-banner-cast-unit">Mana</span>
-                  </span>
-                </span>
-              )}
-              </>
-              )}
               {beat.bannerMeta && (
                 <span className={`combat-banner-meta${beat.bannerMetaClass ? ` ${beat.bannerMetaClass}` : ''}`}>{beat.bannerMeta}</span>
               )}
-            </div>
+            </div>}
             <span className="combat-banner-hint">
               {awaitingEngagementTap
                 ? 'tap to begin'

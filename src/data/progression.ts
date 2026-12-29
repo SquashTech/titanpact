@@ -1201,7 +1201,7 @@ const evolutionRows: Record<string, readonly [PathRow, PathRow, PathRow]> = {
   scree: [['Tor', 'bulwark', 'Nature', 'rampart'], ['Ironscale', 'hexer', 'Steel', 'rendArmor'], ['Pangolin', 'striker', null, 'maul']],
   aurum: [['Sunlord', 'hexer', null, 'blindingFlash'], ['Pride', 'berserker', 'Basic', 'rampage'], ['Sunfire', 'striker', 'Fire', 'firebrand']],
   jinx: [['Black Cat', 'trickster', null, 'shadowstrike'], ['Nekomata', 'burner', 'Spirit', 'spookySlice'], ['Lucky Cat', 'striker', 'Steel', 'cogSlam']],
-  kitsu: [['Ninetails', 'striker', null, 'inferno'], ['Emberfox', 'burner', null, 'scorch'], ['Trickster', 'hexer', 'Spirit', 'psyshock']],
+  kitsu: [['Ninetails', 'striker', null, 'inferno'], ['Maplefox', 'burner', 'Nature', 'corrode'], ['Trickster', 'hexer', null, 'psyshock']],
   kiln: [['Stoneware', 'bulwark', 'Nature', 'rampart'], ['Furnace', 'burner', null, 'spreadingBlaze'], ['Cast Iron', 'striker', 'Steel', 'onslaught']],
   kettle: [['Teahouse', 'bulwark', 'Light', 'vigil'], ['Spiced', 'hexer', null, 'heatHaze'], ['Herbal', 'mender', 'Nature', 'wildBloom']],
   flicker: [['Wildcat', 'berserker', 'Basic', 'rampage'], ['Ember', 'trickster', null, 'blazingRetreat'], ['Duskstalker', 'striker', 'Shadow', 'shadowstrike']],
