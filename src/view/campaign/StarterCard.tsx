@@ -16,7 +16,8 @@ import { evolutionArt } from '../shared/evolutionArt';
 import { getTypeColor } from '../combat/typeColors';
 import './StarterCard.css';
 
-export function StarterCard({ heroId, onBack, onChoose }: { heroId: string; onBack: () => void; onChoose: () => void }) {
+/** `go`: the button's words, when picking them means more than a tap. */
+export function StarterCard({ heroId, go, onBack, onChoose }: { heroId: string; go?: string; onBack: () => void; onChoose: () => void }) {
   const hero = rosterHeroes[heroId];
   const type = hero.types[0];
   const caster = { wisdom: hero.baseStats.wisdom, types: hero.types, stats: hero.baseStats };
@@ -53,7 +54,7 @@ export function StarterCard({ heroId, onBack, onChoose }: { heroId: string; onBa
       </div>
       <div className="stc-go" onClick={(e) => e.stopPropagation()}>
         <PlateButton className="cmp-coach-go" onClick={onChoose}>
-          Choose {hero.name}
+          {go ?? `Choose ${hero.name}`}
         </PlateButton>
       </div>
     </div>

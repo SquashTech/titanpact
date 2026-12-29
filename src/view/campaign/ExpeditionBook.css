@@ -204,8 +204,8 @@
 .xb-reader-face {
   position: relative;
   width: 104px;
-  height: 104px;
-  overflow: hidden;
+  height: 92px;
+  margin-top: 40px;
   border: 3px solid var(--ink);
   border-radius: 18px;
   background: color-mix(in srgb, rgb(var(--el)) 45%, #fff);
@@ -217,7 +217,7 @@
 .xb-reader-face img {
   position: absolute;
   left: 50%;
-  bottom: -14px;
+  bottom: 0;
   width: 128px;
   height: 128px;
   margin-left: -64px;

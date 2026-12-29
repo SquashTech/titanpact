@@ -32,7 +32,7 @@ import {
   winFloor,
   type CampaignState,
 } from '../src/run/campaign';
-import { drawRescue, FIRST_RESCUE_ID, RESCUE_LESSON, rescueLesson, lostHeroes, openSpots, OPENING_HERO_IDS, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, rescueTally, spendSpot } from '../src/run/campaignRescue';
+import { CHOICE_LESSON, choiceLesson, drawRescues, FIRST_RESCUE_ID, RESCUE_LESSON, rescueLesson, lostHeroes, openSpots, OPENING_HERO_IDS, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, rescueTally, spendSpot } from '../src/run/campaignRescue';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
@@ -95,7 +95,8 @@ test('rescue: any file, walked in any order, ends holding every hero', () => {
     while (ranks.length > 0) {
       const at = Math.floor(random() * ranks.length);
       const { id, rank } = ranks[at];
-      const heroId = drawRescue(state, rosterHeroes, id, rank, random);
+      const held = drawRescues(state, rosterHeroes, id, rank, random);
+      const heroId = held[Math.floor(random() * held.length)];
       if (!heroId) {
         ranks.splice(at, 1);
         continue;
@@ -139,7 +140,7 @@ test('rescue: the first dungeon holds Fang two floors before its Rest, alone, wh
   }
 });
 
-test('rescue: past the first chapter it forks right after the Rest against a treat, and a new walk rolls anew', () => {
+test('rescue: past the first chapter two wait right after the Rest, of two elements, a treat between them, and a new walk rolls anew', () => {
   const base = pastFirst();
   const id = base.order[1];
   const dungeon = campaignDungeon(base, id);
@@ -148,12 +149,40 @@ test('rescue: past the first chapter it forks right after the Rest against a tre
     const state = startExpedition({ ...base, expeditions: walk }, content, dungeon, 1);
     const rescue = rescueAt(state)!;
     assert.strictEqual(rescue.floor, dungeon.floors.indexOf('rest') + 1);
-    const [, other] = state.expedition!.stops[rescue.floor];
-    assert.ok(other.kind === 'box' || other.kind === 'item');
+    const [one, treat, other] = state.expedition!.stops[rescue.floor];
+    assert.ok(one.kind === 'rescue' && other.kind === 'rescue');
+    assert.ok(treat.kind === 'box' || treat.kind === 'item');
+    assert.notStrictEqual(rosterHeroes[one.heroId!].types[0], rosterHeroes[other.heroId!].types[0]);
     assert.ok(dungeon.rescues[1]!.includes(rosterHeroes[rescue.heroId].types[0]));
     seen.add(rescue.heroId);
   }
   assert.ok(seen.size > 4, `${seen.size} different of 30`);
+});
+
+test('rescue: two of one element wait when a rank has only that left, and one alone forks against the treat', () => {
+  const base = pastFirst();
+  const id = base.order[1];
+  const dungeon = campaignDungeon(base, id);
+  const [last, ...spent] = [...dungeon.rescues[1]!].reverse();
+  const state = { ...base, rescues: { [`${id}:1`]: spent } };
+  const random = seeded(4);
+  const two = drawRescues(state, rosterHeroes, id, 1, random);
+  assert.strictEqual(new Set(two).size, 2);
+  assert.ok(two.every((h) => rosterHeroes[h].types[0] === last));
+  const others = lostHeroes(state, rosterHeroes, last).slice(1);
+  const thin = { ...state, roster: [...state.roster, ...others.map((heroId) => ({ ...state.roster[0], rosterId: heroId, heroId }))] };
+  const walk = startExpedition(thin, content, dungeon, 1);
+  const floor = walk.expedition!.stops[rescueAt(walk)!.floor];
+  assert.deepStrictEqual([floor.length, floor.filter((s) => s.kind === 'rescue').length], [2, 1]);
+});
+
+test('rescue: Quill explains the first fork with two, once', () => {
+  const base = pastFirst();
+  const walk = startExpedition(base, content, campaignDungeon(base, base.order[1]), 1);
+  const at = rescueAt(walk)!.floor;
+  assert.strictEqual(choiceLesson(standAt(walk, at - 1)), null);
+  assert.strictEqual(choiceLesson(standAt(walk, at))!.length, 2);
+  assert.strictEqual(choiceLesson({ ...standAt(walk, at), lessons: [CHOICE_LESSON] }), null);
 });
 
 test('rescue: a taken hero is a mini-boss, walks along once freed without fighting, and joins on the clear', () => {

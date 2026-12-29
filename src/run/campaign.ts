@@ -34,7 +34,7 @@ import { LOOKS } from '../data/looks';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
 import { dressElite } from './eliteAffixes';
-import { drawRescue, GUIDED_RESCUE_HP, inked, OPENING_HERO_IDS, rankKey, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, spendSpot } from './campaignRescue';
+import { drawRescues, GUIDED_RESCUE_HP, inked, OPENING_HERO_IDS, rankKey, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, spendSpot } from './campaignRescue';
 
 export const PARTY_SIZE = 6;
 export const STARTING_LEVEL = 5;
@@ -399,7 +399,7 @@ export function drawStops(state: CampaignState, dungeon: Dungeon, rank: number, 
   }
   const random = seeded(seed);
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)];
-  const lost = drawRescue(state, heroes, dungeon.id, rank, random);
+  const lost = drawRescues(state, heroes, dungeon.id, rank, random);
   const items = Object.keys(state.cleared).length > 0 ? itemPool(state, dungeon) : [];
   const treat: Stop = items.length > 0 && random() < (itemsOwned(state).length < PARTY_SIZE ? SHORT_ITEM_CHANCE : ITEM_CHANCE) ? { kind: 'item', itemId: pick(items) } : { kind: 'box' };
   const forks = dungeon.floors.map((kind, i) => (kind === 'fight' && i > 0 ? i : -1)).filter((i) => i >= 0);
@@ -407,7 +407,7 @@ export function drawStops(state: CampaignState, dungeon: Dungeon, rank: number, 
     const j = Math.floor(random() * (i + 1));
     [forks[i], forks[j]] = [forks[j], forks[i]];
   }
-  if (lost) {
+  if (lost.length > 0) {
     // After the Rest, unless the Rest is the last stop before the Guardian.
     const rest = dungeon.floors.indexOf('rest');
     const rescueFloor = dungeon.floors[rest + 1] === 'fight' ? rest + 1 : rest - 2;
@@ -417,11 +417,11 @@ export function drawStops(state: CampaignState, dungeon: Dungeon, rank: number, 
   const cornered = !state.shopkeeper && dungeon.id === state.order[KEEPER_PLACE];
   // The tutorial's walk has no forks: the taken hero's floor and the Elite's are their first stop alone.
   const guided = isGuided(state) && dungeon.id === state.order[0];
-  const rescue: Stop | null = lost ? { kind: 'rescue', heroId: lost, ...(guided ? {} : { affixId: pick(ELITE_AFFIXES).id }) } : null;
+  const rescues = lost.map((heroId): Stop => ({ kind: 'rescue', heroId, ...(guided ? {} : { affixId: pick(ELITE_AFFIXES).id }) }));
   return dungeon.floors.map((kind, i): Stop[] => {
-    if (guided && kind === 'fight') return [i === treatFloor && rescue ? rescue : { kind: 'fight' }];
+    if (guided && kind === 'fight') return [i === treatFloor && rescues[0] ? rescues[0] : { kind: 'fight' }];
     if (kind !== 'fight') return [{ kind }];
-    if (i === treatFloor) return [rescue ?? { kind: 'fight' }, treat];
+    if (i === treatFloor) return [rescues[0] ?? { kind: 'fight' }, treat, ...rescues.slice(1)];
     if (i === eliteFloor) return [{ kind: 'fight' }, { kind: 'elite', affixId: pick(ELITE_AFFIXES).id }];
     return [cornered && i === plainFloor ? { kind: 'fight', keeper: true } : { kind: 'fight' }];
   });

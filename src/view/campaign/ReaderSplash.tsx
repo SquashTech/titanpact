@@ -6,7 +6,7 @@ import { forms } from '../../data/forms';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { PlateButton } from '../shared/PlateButton';
-import { readerPortrait } from '../shared/readerArt';
+import { ReaderPose } from '../shared/ReaderPose';
 import { TypeBadge } from '../shared/TypeBadge';
 import './ReaderSplash.css';
 
@@ -27,8 +27,9 @@ export function ReaderSplash({ gym, bout, team, level, line, onGo, onBack }: Pro
     <div className="rsp" style={{ '--el': getTypeColorRgb(gym.element) } as CSSProperties}>
       <div className="rsp-leaf is-top">
         <div className="rsp-plate">
-          <img className="rsp-face" src={readerPortrait(bout.art)} alt="" draggable={false} />
+          <span className="reader-rays" />
         </div>
+        <ReaderPose art={bout.art} name={gym.reader} className="rsp-figure" />
         <h2 className="rsp-name">{gym.reader}</h2>
         <span className="rsp-tag">
           <TypeBadge type={gym.element} iconOnly />

@@ -50,15 +50,21 @@
   border-radius: 8px;
   background: linear-gradient(color-mix(in srgb, rgb(var(--el)) 60%, #fff), color-mix(in srgb, rgb(var(--el)) 22%, #fff));
 }
-.rsp-face {
+/* Over the plate's own edge: too big for the page. */
+.rsp-figure {
+  --px: 3px;
+  --strike: 0.95s;
   position: absolute;
   left: 50%;
-  bottom: 0;
-  width: 256px;
-  height: 256px;
-  margin-left: -128px;
-  image-rendering: pixelated;
-  animation: rsp-rise 0.5s 0.45s ease-out both;
+  bottom: 88px;
+  margin-left: -144px;
+}
+.rsp-figure i {
+  translate: 0 0;
+  animation: rsp-rise 0.4s 0.45s ease-out backwards, reader-strike 0.56s var(--strike) steps(8, end) backwards;
+}
+.rsp-plate .reader-rays::before {
+  animation-delay: 1.4s, 0s;
 }
 
 .rsp-name {
@@ -144,7 +150,7 @@
   from { transform: scaleY(0); }
 }
 @keyframes rsp-rise {
-  from { transform: translateY(90%); }
+  from { translate: 0 40px; opacity: 0; }
 }
 @keyframes rsp-fade {
   from { opacity: 0; }

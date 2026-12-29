@@ -23,6 +23,13 @@ export const quillRescue = (hero: string, forked: boolean): readonly string[] =>
   ...(forked ? ["It's a hard fight. If the party is hurting, take the other path."] : []),
 ];
 
+/** The first fork with a hero in the ink either side. */
+export const quillChoice = (one: string, other: string): readonly string[] => [
+  `There are two of them this time! The ink has ${one} and ${other}.`,
+  "We can only reach one before the other is dragged off. Don't worry. We'll run into whoever we leave another day.",
+  "Have a good look at them both, and go for the one you'd most like with us. If the party is hurting, there's a way between.",
+];
+
 /** Who keeps the Shop, by Doodle line. */
 export const KEEPER = { id: 'nibbit', name: 'Nibbit' };
 

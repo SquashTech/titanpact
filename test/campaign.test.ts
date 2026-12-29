@@ -243,7 +243,7 @@ test('campaign: a walk forks, keeps three fights whatever is picked, and never m
     stops.forEach((floor, i) => assert.strictEqual(floor.length === 1 ? floor[0].kind : 'fork', i === 0 || forest.floors[i] !== 'fight' ? forest.floors[i] : floor.length === 1 ? 'fight' : 'fork'));
     const fights = (floor: Stop[]) => floor.every((s) => s.kind === 'fight' || s.kind === 'elite' || s.kind === 'rescue');
     assert.ok(stops.filter((floor) => fights(floor)).length >= 3, 'three fights before the boss on any path');
-    for (const floor of stops) if (floor.some((s) => s.kind === 'rescue')) assert.strictEqual(floor.length, 2, 'the rescue is one side of a fork');
+    for (const floor of stops) if (floor.some((s) => s.kind === 'rescue')) assert.ok(floor.some((s) => s.kind !== 'rescue'), 'a rescue can always be passed');
     assert.ok(stops.flat().some((s) => s.kind === 'elite'));
     assert.ok(stops.flat().some((s) => s.kind === 'box' || s.kind === 'item'));
   }

@@ -4,6 +4,7 @@ import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
 import { locations } from '../../data/locations';
 import { equipment } from '../../data/equipment';
+import { heroRoles } from '../../data/heroRoles';
 import type { Dungeon } from '../../data/dungeons';
 import { eliteAffix } from '../../run/eliteAffixes';
 import { INKED_LOOK } from '../../data/looks';
@@ -32,10 +33,12 @@ import { prefersReducedMotion } from '../shared/reducedMotion';
 import { getTypeColorRgb } from '../combat/typeColors';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { EquipmentIcon } from '../shared/EquipmentBox';
+import { TypeBadge } from '../shared/TypeBadge';
 import { campaignIcon, essenceIcon } from './campaignIcons';
 import { CampFire } from './CampScene';
 import { InkBlot } from './InkBlot';
 import { ItemCard } from './ItemSlot';
+import { StarterCard } from './StarterCard';
 import { playSfx } from '../../audio/sfx';
 import { buildScenery, ROAD_PLACES } from '../run/roadScenery';
 import { curve, mulberry, shade, useGroundColor } from '../run/MapRoad';
@@ -113,6 +116,8 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
   const party = partyEntries(state);
   const lead = party[0];
   const reading = current.floor !== expedition.floor;
+  const lostAt = (index: number) => expedition.stops[expedition.floor][index]?.heroId;
+  const [viewing, setViewing] = useState<number | null>(null);
   /** Who waits at each stop the party could take now. */
   const waiting = useMemo(() => expedition.stops[expedition.floor].map((_, i) => foesAt(state, dungeon, expedition.floor, i).map((e) => e.heroId)), [state]);
 
@@ -296,7 +301,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
               {expedition.freed && <HeroPortrait heroId={expedition.freed.heroId} className="cmp-road-freed" />}
             </div>
           )}
-          <StopBubble key={`${current.floor}:${current.index}`} bubbleRef={bubble} spot={at} state={state} dungeon={dungeon} />
+          <StopBubble key={`${current.floor}:${current.index}`} bubbleRef={bubble} spot={at} state={state} dungeon={dungeon} onView={() => setViewing(current.index)} />
         </div>
       </div>
       <div className="cmp-trail-top" ref={top}>
@@ -334,6 +339,9 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
           </LaunchKey>
         )}
       </div>
+      {viewing !== null && lostAt(viewing) && (
+        <StarterCard heroId={lostAt(viewing)!} go={`Free ${rosterHeroes[lostAt(viewing)!].name}`} onBack={() => setViewing(null)} onChoose={() => onTake(viewing)} />
+      )}
     </div>
   );
 }
@@ -452,7 +460,7 @@ function StopFace({ stop, guardianId, hidden }: { stop: Stop; guardianId: string
 }
 
 /** What a stop holds, read before it is taken: the foes and their pay, the box's piles, the item, the Rest. */
-function StopBubble({ state, dungeon, spot, bubbleRef }: { state: CampaignState; dungeon: Dungeon; spot: Spot; bubbleRef: Ref<HTMLDivElement> }) {
+function StopBubble({ state, dungeon, spot, bubbleRef, onView }: { state: CampaignState; dungeon: Dungeon; spot: Spot; bubbleRef: Ref<HTMLDivElement>; onView: () => void }) {
   const { floor, index } = spot;
   const expedition = state.expedition!;
   const stop = expedition.stops[floor][index];
@@ -460,6 +468,7 @@ function StopBubble({ state, dungeon, spot, bubbleRef }: { state: CampaignState;
   const rank = rankOf(dungeon, expedition.rank);
   const fights = isFight(stop);
   const unseen = stop.kind === 'rescue' && floor > expedition.floor;
+  const lost = stop.kind === 'rescue' && stop.heroId && !unseen ? rosterHeroes[stop.heroId] : undefined;
   const side = useMemo(() => foesAt(state, dungeon, floor, index), [state, floor, index]);
   const foes = side.map((e) => e.heroId);
   const inked = stop.kind === 'boss' ? heldInInk(state, dungeon.id) : stop.heroId;
@@ -513,6 +522,13 @@ function StopBubble({ state, dungeon, spot, bubbleRef }: { state: CampaignState;
         {stop.kind === 'elite' && <img src={campaignIcon('elite')} alt="" draggable={false} />}
         {title}
       </b>
+      {lost && (
+        <button className="cmp-stop-lost" onClick={onView}>
+          <TypeBadge type={lost.types[0]} />
+          {heroRoles[lost.id]}
+          <span className="cmp-stop-lost-see">See card</span>
+        </button>
+      )}
       {line && <span className="cmp-stop-card-line">{line}</span>}
       {item && <ItemCard item={item} />}
       {unseen && <InkBlot className="cmp-stop-foe" />}

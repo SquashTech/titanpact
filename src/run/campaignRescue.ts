@@ -59,13 +59,22 @@ export function rescueTally(state: CampaignState, heroes: Heroes, dungeonId: str
   };
 }
 
-/** Who the ink holds on this walk, or null once the rank has given everyone it can. */
-export function drawRescue(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number, random: () => number): string | null {
-  if (firstRescueAt(state, dungeonId)) return FIRST_RESCUE_ID;
+/** The two the ink holds on this walk, one to be freed: of two elements while the rank has them, fewer once hardly anyone is left. */
+export function drawRescues(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number, random: () => number): string[] {
+  if (firstRescueAt(state, dungeonId)) return [FIRST_RESCUE_ID];
   const spots = openSpots(state, heroes, dungeonId, rank);
-  if (spots.length === 0) return null;
-  const pool = lostHeroes(state, heroes, spots[Math.floor(random() * spots.length)]);
-  return pool[Math.floor(random() * pool.length)];
+  const drawn: string[] = [];
+  const elements: TypeId[] = [];
+  for (let i = 0; i < 2 && spots.length > 0; i++) {
+    const fresh = spots.filter((type) => !elements.includes(type));
+    const types = fresh.length > 0 ? fresh : spots;
+    const type = types[Math.floor(random() * types.length)];
+    const pool = lostHeroes(state, heroes, type).filter((id) => !drawn.includes(id));
+    if (pool.length === 0) break;
+    drawn.push(pool[Math.floor(random() * pool.length)]);
+    elements.push(type);
+  }
+  return drawn;
 }
 
 /** Quill's word on what a rescue is, kept with the lessons once he has said it. */
@@ -75,6 +84,16 @@ export const RESCUE_LESSON = 'rescue';
 export function rescueLesson(state: CampaignState): string | null {
   if (!state.expedition || state.lessons.includes(RESCUE_LESSON) || quillGone(state)) return null;
   return currentStops(state).find((s) => s.kind === 'rescue')?.heroId ?? null;
+}
+
+/** Quill's word on the first fork with a hero either side. */
+export const CHOICE_LESSON = 'rescueChoice';
+
+/** The two waiting at that fork, or null once he has said it. */
+export function choiceLesson(state: CampaignState): string[] | null {
+  if (!state.expedition || state.lessons.includes(CHOICE_LESSON) || quillGone(state)) return null;
+  const held = currentStops(state).flatMap((s) => (s.kind === 'rescue' && s.heroId ? [s.heroId] : []));
+  return held.length > 1 ? held : null;
 }
 
 /** A rescue made good: its element's spot at that rank is spent. */

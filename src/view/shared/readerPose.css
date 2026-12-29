@@ -1,0 +1,52 @@
+/* --px: screen pixels a sprite pixel. --strike: when the pose starts; it lands half a second on. */
+.reader-pose {
+  --px: 2px;
+  --strike: 0.3s;
+  display: block;
+  width: calc(96 * var(--px));
+  height: calc(96 * var(--px));
+  transform-origin: 50% 98%;
+  animation: reader-land 0.3s calc(var(--strike) + 0.42s) ease-out;
+}
+.reader-pose i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: 900% 100%;
+  background-position: 100% 0;
+  image-rendering: pixelated;
+  animation: reader-strike 0.56s var(--strike) steps(8, end) backwards;
+}
+/* Rays behind whoever is posing, thrown out as the pose lands. */
+.reader-rays {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.reader-rays::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 760px;
+  height: 760px;
+  margin: -380px 0 0 -380px;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.42) 0 10deg, transparent 10deg 24deg);
+  animation: reader-rays 0.4s 0.7s ease-out backwards, reader-turn 40s linear infinite;
+}
+@keyframes reader-strike {
+  from { background-position: 0 0; }
+}
+@keyframes reader-land {
+  35% { transform: scale(1.14, 1.08); }
+  70% { transform: scale(0.98, 1.02); }
+}
+@keyframes reader-rays {
+  from { scale: 0.05; opacity: 0; }
+}
+@keyframes reader-turn {
+  to { rotate: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-pose, .reader-pose i, .reader-rays::before { animation: none; }
+}

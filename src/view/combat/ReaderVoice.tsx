@@ -1,22 +1,26 @@
-// A Reader commanding from outside the board (docs/readers.md §4): they speak as their field first goes up, and cut in at their last hero.
+// A Reader commanding from outside the board (docs/readers.md §4): they strike their pose as their field first goes up, and again at their last hero.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { CombatState, Side } from '../../engine/state';
 import type { FieldEffectId, TypeId } from '../../engine/content';
 import type { Beat } from './buildBeats';
 import { getTypeColorRgb } from './typeColors';
 import { playSfx } from '../../audio/sfx';
+import { ReaderPose } from '../shared/ReaderPose';
 import './readerVoice.css';
 
 export interface FightReader {
   name: string;
-  portrait: string;
+  /** art/readers/<art>. */
+  art: string;
   element: TypeId;
   fieldEffectId?: FieldEffectId;
   lines: { field?: string; last: string };
 }
 
 type Moment = 'field' | 'last';
-const HOLD_MS: Record<Moment, number> = { field: 2800, last: 2600 };
+const HOLD_MS: Record<Moment, number> = { field: 3000, last: 3000 };
+/** When the pose lands (readerPose.css). */
+const LAND_MS = 720;
 
 export function ReaderVoice({ reader, beat, beatSeq, combat, side }: { reader: FightReader; beat: Beat | null; beatSeq: number; combat: CombatState; side: Side }) {
   const said = useRef(new Set<Moment>());
@@ -39,16 +43,21 @@ export function ReaderVoice({ reader, beat, beatSeq, combat, side }: { reader: F
 
   useEffect(() => {
     if (!moment) return;
+    const land = window.setTimeout(() => playSfx('card.slam'), LAND_MS);
     const timer = window.setTimeout(() => setMoment(null), HOLD_MS[moment]);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(land);
+      window.clearTimeout(timer);
+    };
   }, [moment]);
 
   if (!moment || !reader.lines[moment]) return null;
   return (
     <div key={moment} className={`rvo is-${moment}`} style={{ '--el': getTypeColorRgb(reader.element) } as CSSProperties}>
       <span className="rvo-band">
-        <img className="rvo-face" src={reader.portrait} alt={reader.name} draggable={false} />
+        <span className="reader-rays" />
       </span>
+      <ReaderPose art={reader.art} name={reader.name} className="rvo-figure" />
       <span className="rvo-say">{reader.lines[moment]}</span>
     </div>
   );

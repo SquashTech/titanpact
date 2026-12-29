@@ -90,14 +90,14 @@ import { ElementChart } from './ElementChart';
 import { SetOutPage } from './SetOutPage';
 import { JoinScene } from './JoinScene';
 import { HeroHome } from './HeroHome';
-import { RescueIntro } from './RescueIntro';
+import { ChoiceIntro, RescueIntro } from './RescueIntro';
 import { KeeperScene } from './KeeperScene';
 import { RestScene } from './RestScene';
 import type { RosterEntry } from '../../run/state';
 import { OpeningPick } from './OpeningPick';
 import { RescuePips } from './InkBlot';
 import { INKED_LOOK } from '../../data/looks';
-import { RESCUE_LESSON, rescueLesson, rescueTally } from '../../run/campaignRescue';
+import { CHOICE_LESSON, choiceLesson, RESCUE_LESSON, rescueLesson, rescueTally } from '../../run/campaignRescue';
 import { chapterLock, ROMAN, chapterName, pageTier, sealClass } from './bookPages';
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
@@ -427,7 +427,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           aiRun={fight.ai.run}
           aiSquad={fight.ai.squad}
           tips={fightTips ?? undefined}
-          reader={{ name: gym.reader, portrait: readerPortrait(bout.art), element: gym.element, fieldEffectId: gym.fieldEffectId, lines: bout.lines }}
+          reader={{ name: gym.reader, art: bout.art, element: gym.element, fieldEffectId: gym.fieldEffectId, lines: bout.lines }}
           xpGained={0}
           equipmentReward={null}
           cinematicWin
@@ -605,16 +605,18 @@ function Campaign({ onExit }: { onExit: () => void }) {
     if (host)
       return <ReaderAtFire gym={host} first={!state.lessons.includes(READER_LESSON)} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && meetReader(s, host))} />;
     const taken = rescueLesson(state);
+    const pair = choiceLesson(state);
     if (taken)
       return (
         <RescueIntro
           heroId={taken}
           lead={partyEntries(state)[0]}
           locationId={location.id}
-          forked={currentStops(state).length > 1}
+          forked={currentStops(state).length > 1 && !pair}
           onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, RESCUE_LESSON] })}
         />
       );
+    if (pair) return <ChoiceIntro heroIds={pair} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, CHOICE_LESSON] })} />;
     if (currentStops(state).some((s) => s.keeper) && !state.lessons.includes(KEEPER_LESSON))
       return <KeeperScene saved={false} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, KEEPER_LESSON] })} />;
     return coached(

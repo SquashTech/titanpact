@@ -260,6 +260,18 @@ open* before that chapter is cleared, and *…, then Quill, to open* where he st
 
 ## 4. How a Reader looks and sounds
 
+**Redrawn (DECIDED and BUILT 2026-12-28, per user direction): full cartoon figures, drawn like the heroes.** The
+128px portraits were finer, older-faced and moodier than everything beside them. This replaces "large portraits,
+not battle sprites" below; the element pushed to the extreme and the two looks both stand.
+- **What sets a Reader apart from a hero:** 64px against a hero's 48 at the same pixel size, so a head taller; a ring of
+  their element underfoot at the fire; rays of it behind them everywhere else; and a pose no hero has.
+- **Each strikes a pose** (`ReaderPose`, nine 96px frames): Dawn leaps, Greta punches at the page, Fitz points, Edith lifts
+  her lantern, Brand's fist goes up, Barnaby orders full ahead, Corvin's cloak opens into wings, Fern jumps. It plays on
+  the splash and on both cards mid-fight, landing with a slam. Greta sets no field, so she has only the last-hero card.
+- **Recipe:** PixelLab `create_image_pro_flash` at 64px, seed 11, Quill's sprite as style reference with the palette off;
+  the rematch and the pose by `edit_image_pro_flash`; the frames between by `animate_image_pixminimax`, first and last
+  frame pinned. Loose specks are stripped.
+
 **Decided (2026-12-23, per user direction):** Readers need telling apart from heroes better, in an art pass at
 some point; how is open.
 

@@ -80,6 +80,15 @@
   width: 18px;
   height: 18px;
 }
+/* Three ways on: the two heroes over the treat between them. */
+.cmp-route-dot.is-fork:has(> :nth-child(3)) {
+  grid-template-columns: 1fr 1fr;
+  width: 42px;
+}
+.cmp-route-dot.is-fork > :nth-child(2):not(:last-child) {
+  order: 1;
+  grid-column: 1 / -1;
+}
 .cmp-route-dot .cmp-stop-pair {
   display: block;
   margin: 0;
@@ -334,6 +343,27 @@
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
+}
+.cmp-stop-lost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  padding: 3px 5px;
+  border: 2px solid #233041;
+  border-radius: 99px;
+  background: #fff;
+  color: #233041;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+.cmp-stop-lost-see {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #233041;
+  color: #fff;
+  text-transform: none;
 }
 .cmp-stop-foes {
   display: flex;

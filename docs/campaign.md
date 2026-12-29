@@ -1731,6 +1731,19 @@ beaten. A rescue is a risk taken on the trail, with the hero as the prize. Nothi
 - **Spots left show as ink marks** under each rank in the book and on the set-out page, clear once freed.
 - **Notes that paid Bookmarks** pay Essence Boxes or Paint Drops (first pass).
 
+**Two to choose from (DECIDED and BUILT 2026-12-28, per user direction).** Progression felt on the rails: one hero was
+offered a walk, against a treat, so the player accepted a hero and never picked one.
+- **The fork after the Rest holds two inked heroes, of two elements while the rank has them, and one is freed.**
+  The other goes back in the pool. Only the freed hero's spot is spent, so 100% stays possible (`drawRescues`).
+- **Each shows element and role on the bubble, and a card** (innate, moves, forms) to compare before picking.
+- **The treat stays, between them**, so a hurt party can still pass. A plain two-way fork was tried first and dropped the
+  same day: with a mini-boss on every walk the sim needed 3.3 tries at the second chapter where it had needed 2.0 (the
+  Fire starter; 6.2 against 4.3 for Water).
+- **A lone hero left at a rank forks against the treat**, as before. Wild's Edge is unchanged: Fang, alone.
+- **Quill explains the first pair** (`CHOICE_LESSON`), once.
+- **To watch:** a player who can choose may never try the heroes they pass.
+- **Proposed, not decided:** choosing between two chapters once Wild's Edge is cleared.
+
 **The count (2026-12-22, off the content).** 89 heroes: the starter, the two others and Quill come from the
 story, and Fang from the first dungeon. That leaves 84 to place, over 27 ranks (nine dungeons, I to III;
 the Library has no elements and holds none).
