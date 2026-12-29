@@ -22,6 +22,7 @@ got stronger". Essence is the closest, and it needs spending in a tree first.
 - **The chapter select says what is left**: which chapters still hide something, and which roadblocks the
   player can and can't break (§5a).
 - **The materials list stays short**: enough that where to farm matters, few enough to keep in mind (§3a).
+- **Crafting is at the Camp** (§3b), and the Camp is reworked to hold it (§3c).
 
 ## 3. Proposed: Treasures and crafting
 
@@ -60,7 +61,7 @@ place leads, and one other. That is the whole of what a player has to remember.
 adds Gold Leaf. So a player makes something from the first place they farm, and finishing it sends them to
 a second.
 
-### 3b. Proposed: crafting is at the Camp, not the Shop
+### 3b. Crafting is at the Camp, not the Shop (the place decided 2026-12-29, per user direction; the details proposed)
 
 The Shop is Paint, spent on one hero. Crafting is materials, spent on everyone. On one screen each would
 hide the other, and the Shop is shut until Chapter 3.
@@ -70,6 +71,26 @@ hide the other, and the Shop is shut until Chapter 3.
   Nothing has to be remembered or checked, and nothing holds Play.
 - **Made and found Treasures stand in the camp**, so it fills up as the party gets stronger.
 - **An exception to "one visitor a return"** (`docs/campaign.md` §8b): the maker is always there.
+
+### 3c. Being tried: the Camp from above, with walking sprites
+
+Raised 2026-12-29 by the user, after HeartGold and SoulSilver: heroes get a small map sprite with four
+directions, apart from the bigger battle sprite. A test Camp is in `art/concepts/camp-walkers/`; the
+look is not decided yet.
+
+- **Proposed: the same sprites walk the explorable maps.** Small sprites are the world, battle sprites are
+  fights and cards.
+- **Nothing in the Camp needs walking to.** One tap opens the maker; the tabs and Play stay.
+- **The player's Reader is left out for now** (per user direction). A later project: letting the player
+  dress their Reader in clothes, looks and Palettes.
+
+**How the sprites were made** (PixelLab, 13 generations a hero): `create_character` in `pro` mode at 40px
+(48 for Crag), low top-down, the battle sprite as `concept_image_url`, the description opening "small chibi
+overworld map sprite, Pokemon HeartGold follower style, big head and tiny body, simple bold shapes, dark
+outline". That is 10 and keeps the hero's look in every view. The walk is `animate_character` on
+`pixminimax` for south, east and north, 1 each; west is east mirrored. Legged heroes take
+`template_action: walking`; Coil and Pixie took a written motion instead. A small thing in the hand can
+change colour mid-walk (Cinder's shield did).
 
 ## 4. Proposed: what keeps farming optional
 
