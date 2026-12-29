@@ -18,6 +18,9 @@ got stronger". Essence is the closest, and it needs spending in a tree first.
 - **Farming is optional.**
 - **Roadblocks ask for more as the story goes on.** Early ones open to anyone of the right element; later
   ones need a hero of it at a level printed on the roadblock (§4a).
+- **New areas and roadblocks replace ranks**, in every chapter.
+- **The chapter select says what is left**: which chapters still hide something, and which roadblocks the
+  player can and can't break (§5a).
 - **The materials list stays short**: enough that where to farm matters, few enough to keep in mind (§3a).
 
 ## 3. Proposed: Treasures and crafting
@@ -57,6 +60,17 @@ place leads, and one other. That is the whole of what a player has to remember.
 adds Gold Leaf. So a player makes something from the first place they farm, and finishing it sends them to
 a second.
 
+### 3b. Proposed: crafting is at the Camp, not the Shop
+
+The Shop is Paint, spent on one hero. Crafting is materials, spent on everyone. On one screen each would
+hide the other, and the Shop is shut until Chapter 3.
+
+- **A maker with a workbench lives at the camp**, a Doodle met on a map. Tapping either opens the Treasures shelf.
+- **When something can be made, its picture is in a bubble over the maker's head**, as a visitor's gift is.
+  Nothing has to be remembered or checked, and nothing holds Play.
+- **Made and found Treasures stand in the camp**, so it fills up as the party gets stronger.
+- **An exception to "one visitor a return"** (`docs/campaign.md` §8b): the maker is always there.
+
 ## 4. Proposed: what keeps farming optional
 
 - **The story is tuned for a player who never farms** and found about half the Treasures within reach.
@@ -81,7 +95,7 @@ get there, and a hero who falls short is told by how much. The rules below are p
 
 ## 5. Proposed: the map
 
-- **New areas replace ranks.** Each map opens further as the story goes on, each area with its own
+- **How areas open.** Each map opens further as the story goes on, each area with its own
   Guardian and a camp at its gate, so a return visit starts at the new part.
 - **Solved ground is never crossed twice.** A tap on anywhere already seen dashes there; only new
   ground is walked.
@@ -91,6 +105,15 @@ get there, and a hero who falls short is told by how much. The rules below are p
 **What ranks carry that areas must take over** (`src/data/dungeons.ts`): enemy levels and tier, Essence
 and Paint pay, the rescue spots that hold the roster at 100% possible (`test/campaignRescue`), the
 Guardian's kit and its own item, and the first-clear item (`docs/campaign.md` §18).
+
+### 5a. Proposed: the chapter select
+
+- **A chapter's page shows its roadblocks**, each as its element and level: green when a hero can break it,
+  grey when none can, gone once broken. Only ones the party has stood at.
+- **Treasures and heroes not found yet are dark outlines**, for areas already open.
+- **A chapter's tab wears a green mark while a roadblock there can be broken**, and a gold rim once
+  nothing is left. A chapter with things left but nothing new to do stays plain.
+- **The moment counts more than the page**: a level that makes a roadblock breakable says so after the fight.
 
 ## 6. Open
 
@@ -106,4 +129,4 @@ Guardian's kit and its own item, and the first-clear item (`docs/campaign.md` §
 ## 7. What it reverses, once built
 
 - "Stats belong to levels and growth grades" (`docs/campaign.md` §14). Items still carry no stats.
-- Ranks and the straight trail (`docs/campaign.md` §7, §7a, §7b), if §5 is decided.
+- Ranks and the straight trail (`docs/campaign.md` §7, §7a, §7b).
