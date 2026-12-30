@@ -245,6 +245,10 @@ A changed spot has a new id, so a save from before keeps its heroes and loses no
 - **A drag carries on when flicked.** Once the party is out of view its leader's face sits under the map button, and brings the view back.
 - **The map button frames the whole area the party is in**, clear of the bars. Dragging on from there reaches the other areas, and the plate names the one in view.
 - **Pinching out far enough is the map too.** Marks on the land never shrink past 0.7 of their size.
+- **The land clears generously** (2026-12-30, per user direction): most of the way across the map around the party's road, and no scrap
+  of paper is left between two clearings or against a side. Paper stays only where a circle 260 wide fits (`LEAST_PAPER`,
+  first-pass), so what is still covered is always land worth going to. A lone
+  patch about 400 across or smaller goes too, unless something not yet seen is under it.
 - **A tap while walking runs the rest of the way**, and a tap skips the opening look at the Guardian.
 
 **To add a chapter**, two files and two index lines, no code:
@@ -291,7 +295,7 @@ A land's colour is sampled from its fight painting; where that comes out wrong, 
 beach does.
 
 Rules are `src/run/campaignMap.ts`, the screen `explore/ExploreScreen.tsx`, the walking `useWalkers.ts`, the paper over
-unseen land `fog.ts`, the tests `test/campaignMap.test.ts`.
+unseen land `sight.ts` (what is clear) and `fog.ts` (drawing it), the tests `test/campaignMap.test.ts`.
 
 ## 6. Open
 

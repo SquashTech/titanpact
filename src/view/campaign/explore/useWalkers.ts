@@ -6,7 +6,8 @@ import type { CampaignState } from '../../../run/campaign';
 import { standing, type Point, type WalkPlan } from '../../../run/campaignMap';
 import { playSfx } from '../../../audio/sfx';
 import { prefersReducedMotion } from '../../shared/reducedMotion';
-import { Fog, holesFor } from './fog';
+import { Fog } from './fog';
+import { holesFor, WALKED } from './sight';
 
 type Way = 'south' | 'east' | 'west' | 'north';
 
@@ -189,7 +190,7 @@ export function useWalkers(input: WalkersInput) {
         r.next++;
         trail.current.push(at.current);
         if (trail.current.length > TRAIL) trail.current.shift();
-        if (!to.known && r.next % 6 === 0) fog.current?.open({ ...at.current, r: 96 }, false);
+        if (!to.known && r.next % 6 === 0) fog.current?.open({ ...at.current, r: WALKED }, false);
       }
     };
 

@@ -64,7 +64,7 @@ import { campaignIcon, essenceIcon } from '../campaignIcons';
 import { Chip, EliteBanners, PartyCard } from '../DungeonTrail';
 import { StarterCard } from '../StarterCard';
 import { closeOnTap, TapToClose } from '../TapToClose';
-import { visited } from './fog';
+import { visited } from './sight';
 import { drawArea } from './land';
 import { lands } from './lands';
 import { depth, useWalkers } from './useWalkers';

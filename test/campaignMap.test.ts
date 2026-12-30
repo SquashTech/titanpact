@@ -21,6 +21,7 @@ import { FIRST_RESCUE_ID, rescueLesson, rescueTally } from '../src/run/campaignR
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { readerAtFire } from '../src/run/gyms';
 import { canClean, cleanHero } from '../src/run/campaignCleaning';
+import { CLEAR, holesFor, scraps, type Hole } from '../src/view/campaign/explore/sight';
 import { arrive, facing, gateLevel, gateShut, isClear, isFirstFight, keeperAhead, leaveWalk, mapOf, LATER_LEVELS, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, stopAhead, takeFind } from '../src/run/campaignMap';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
@@ -496,4 +497,27 @@ test('map: the Foundry keeper cannot be missed, even with every roadblock open',
   const seen = new Set(['camp']);
   for (const id of seen) for (const p of foundry.paths) if (p.from === id || p.to === id) for (const next of [p.from, p.to]) if (!foundry.spots[next].keeper) seen.add(next);
   assert.ok(seen.has('fire') && !seen.has('lair'));
+});
+
+test('map: the paper leaves no scraps behind the party, and stays over land it has not come near', () => {
+  const start = atForest();
+  const { top } = forest.areas[forest.areas.length - 1];
+  const bare = (holes: readonly Hole[], x: number, y: number) => holes.some((h) => Math.hypot(h.x - x, h.y - y) <= h.r * CLEAR);
+  const pair: Hole[] = [{ x: 200, y: 1000, r: 200 }, { x: 560, y: 1000, r: 200 }];
+  assert.ok(!bare(pair, 380, 1000) && bare([...pair, ...scraps(pair, [], forest.width, top, forest.bottom)], 380, 1000), 'a gap between two clearings');
+  for (const state of [start, go(start, { spot: 'fork' })]) {
+    const holes = holesFor(state, forest);
+    const left = new Set<string>();
+    for (let x = 10; x < forest.width; x += 20) for (let y = top + 10; y < forest.bottom; y += 20) if (!bare(holes, x, y)) left.add(`${x},${y}`);
+    while (left.size > 0) {
+      const patch = [[...left][0]];
+      left.delete(patch[0]);
+      for (const at of patch) {
+        const [x, y] = at.split(',').map(Number);
+        for (const next of [`${x - 20},${y}`, `${x + 20},${y}`, `${x},${y - 20}`, `${x},${y + 20}`]) if (left.delete(next)) patch.push(next);
+      }
+      assert.ok(patch.length >= 200 || Object.values(forest.spots).some((s) => patch.includes(`${Math.floor(s.x / 20) * 20 + 10},${top + Math.floor((s.y - top) / 20) * 20 + 10}`)), `a scrap of ${patch.length} squares left at ${patch[0]}`);
+    }
+    for (const [x, y] of [[380, 400], [10, top + 10], [forest.width - 10, top + 10]]) assert.ok(!bare(holes, x, y), `${x}, ${y} is not seen yet`);
+  }
 });

@@ -1,36 +1,9 @@
 // Unseen land is blank paper, coloured in as the party reaches it.
-import type { LocationMap } from '../../../data/maps/types';
-import { memoryOf, pathsOf, standing } from '../../../run/campaignMap';
-import type { CampaignState } from '../../../run/campaign';
-
-export interface Hole {
-  x: number;
-  y: number;
-  r: number;
-}
+import { CLEAR, type Hole } from './sight';
 
 const SCALE = 0.5;
 const PAPER = 'rgba(247,238,214,0.92)';
 const NEAR = 26;
-
-/** Spots the party has stood on: the ends of every path it has walked, and where it is. */
-export function visited(state: CampaignState, map: LocationMap): Set<string> {
-  const { walked } = memoryOf(state, map);
-  return new Set([...pathsOf(map).flatMap((p) => (walked.includes(p.key) ? [p.from, p.to] : [])), state.expedition!.walk!.at]);
-}
-
-/** Everything the party has laid eyes on, as holes in the paper. */
-export function holesFor(state: CampaignState, map: LocationMap): Hole[] {
-  const { seen, walked, tried } = memoryOf(state, map);
-  const been = visited(state, map);
-  const barred = pathsOf(map).filter((p) => p.gate && (tried.includes(p.gate.id) || been.has(p.from) || been.has(p.to)));
-  return [
-    ...seen.map((id) => ({ x: map.spots[id].x, y: map.spots[id].y - 10, r: been.has(id) ? (map.spots[id].kind === 'turn' ? 130 : 150) : 96 })),
-    ...pathsOf(map).flatMap((p) => (walked.includes(p.key) ? p.points.filter((_, i) => i % 8 === 0).map((q) => ({ ...q, r: 96 })) : [])),
-    ...barred.map((p) => ({ x: p.barAt!.x, y: p.barAt!.y - 20, r: 84 })),
-    { ...standing(state, map), r: 118 },
-  ];
-}
 
 export class Fog {
   private readonly ink: CanvasRenderingContext2D | null;
@@ -67,7 +40,7 @@ export class Fog {
   private punch({ x, y }: Hole, r: number): void {
     if (!this.ink) return;
     const [cx, cy, cr] = [x * SCALE, (y - this.top) * SCALE, r * SCALE];
-    const g = this.ink.createRadialGradient(cx, cy, cr * 0.62, cx, cy, cr);
+    const g = this.ink.createRadialGradient(cx, cy, cr * CLEAR, cx, cy, cr);
     g.addColorStop(0, 'rgba(0,0,0,1)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     this.ink.fillStyle = g;
