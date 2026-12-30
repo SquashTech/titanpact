@@ -33,7 +33,7 @@ don't silently override it.
 > **Coins are gone and Paint is the one currency** (2026-12-23, per user direction, §8d): the Shop sells Palettes, each a permanent buff by its colour, no limit, and items come only from dungeons;
 > a form's +50 points reverse, for the campaign, "No path carries a stat line". Mastery waits;
 > **chapters become walkable maps whose areas replace ranks** (2026-12-29, per user direction, `docs/exploration.md` §5b): the
-> ten chapters are built (2026-12-30), the Library still a trail of ranks, and a map keeps a rescued hero at once;
+> ten chapters are built (2026-12-30), the Library stays a trail of ranks for good (same day, per user direction), and a map keeps a rescued hero at once;
 > **Treasures are permanent stats for the whole team** (2026-12-30, per user direction, §3): found on maps, or made at the Camp by
 > Tinker from materials map fights drop; some map fights have a goal (`docs/campaign.md` §7c).
 

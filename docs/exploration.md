@@ -320,7 +320,7 @@ stands behind its own bubble. And keep the first fight within a screen's width o
   kelp, Arcane lifts sunken stones out to someone cut off, and Fire lights the lighthouse.
 
 **The other six are built** (2026-12-30, per user direction, unplayed), three areas each, so every chapter but the Inkmaster's
-Library is a map. The Library is still a trail; whether it gets a map is open.
+Library is a map. **The Library stays a trail** (2026-12-30, per user direction): it is the finale.
 
 - **Ember Savanna**: the Watering Hole (a ring round the water), the Burnt Ground (a zigzag), the Lion's Rise (three shelves of rock).
 - **Necropolis**: the Quiet Rows (a square grid), the Frozen Canal (a street on each bank), the Candle Avenue (one long street).
