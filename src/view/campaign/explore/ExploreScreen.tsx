@@ -37,6 +37,7 @@ import {
   stopAt,
   strongest,
   takeFind,
+  type Point,
   type TracedPath,
 } from '../../../run/campaignMap';
 import { guidedFirstFloor } from '../../../run/campaignTutorial';
@@ -79,6 +80,8 @@ const OPEN_MS = 640;
 const TAP_REACH = 96;
 const GATE_REACH = 60;
 const DRAG_FROM = 9;
+/** A flick's speed is read off its last moments. */
+const FLICK_MS = 90;
 
 interface Props {
   state: CampaignState;
@@ -117,7 +120,6 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
   const [walking, setWalking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState<string | null>(null);
-  const [mapped, setMapped] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [ring, setRing] = useState<{ id: string; n: number } | null>(null);
@@ -146,6 +148,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
     ahead: ahead ? (ahead.gate ? ahead.path.barAt! : map.spots[ahead.spotId]) : null,
     glimpse,
   });
+  const { mapped } = walkers;
   const still = !walking && !busy && !walkers.glimpsing;
 
   const here = Object.keys(map.spots).filter((id) => map.spots[id].area <= openArea);
@@ -247,35 +250,83 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
   };
 
   // --- Taps and drags.
-  const held = useRef<{ x: number; y: number; cam: { x: number; y: number }; moved: boolean } | null>(null);
-  const local = (e: React.PointerEvent) => {
+  const fingers = useRef(new Map<number, Point>());
+  /** What the fingers have hold of: the land under them, and for two, how far apart they began. */
+  const grip = useRef<{ land: Point; from: Point; apart: number; zoom: number } | null>(null);
+  const moved = useRef(false);
+  const flick = useRef<{ x: number; y: number; t: number }[]>([]);
+  const local = (e: { clientX: number; clientY: number }) => {
     const r = view.current!.getBoundingClientRect();
     const scale = r.width / view.current!.offsetWidth || 1;
     return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
   };
+  const spread = () => {
+    const [a, second] = [...fingers.current.values()];
+    const b = second ?? a;
+    return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, apart: Math.hypot(a.x - b.x, a.y - b.y) };
+  };
+  const take = () => {
+    const { mid, apart } = spread();
+    grip.current = { land: walkers.toLand(mid.x, mid.y), from: mid, apart, zoom: walkers.camera.current.z };
+    flick.current = [];
+  };
   const down = (e: React.PointerEvent) => {
-    const p = local(e);
-    held.current = { ...p, cam: { x: walkers.camera.current.x, y: walkers.camera.current.y }, moved: false };
+    if (walkers.glimpsing) return walkers.skipGlimpse();
+    if (fingers.current.size === 0) moved.current = false;
+    else if (fingers.current.size > 1) return;
+    fingers.current.set(e.pointerId, local(e));
     view.current!.setPointerCapture(e.pointerId);
+    // Land still sliding is caught, not tapped.
+    const { vx, vy, mode } = walkers.camera.current;
+    if (mode === 'free' && Math.hypot(vx, vy) > 60) moved.current = true;
+    take();
+    if (moved.current) walkers.hold(grip.current!.land, grip.current!.from);
   };
   const move = (e: React.PointerEvent) => {
-    const d = held.current;
-    if (!d || walkers.glimpsing) return;
-    const p = local(e);
-    if (!d.moved && Math.hypot(p.x - d.x, p.y - d.y) < DRAG_FROM) return;
-    d.moved = true;
-    walkers.drag({ x: p.x - d.x, y: p.y - d.y }, d.cam);
+    if (!fingers.current.has(e.pointerId) || !grip.current) return;
+    fingers.current.set(e.pointerId, local(e));
+    const { mid, apart } = spread();
+    const { land, from, apart: began, zoom } = grip.current;
+    const two = fingers.current.size > 1;
+    if (!moved.current && !two && Math.hypot(mid.x - from.x, mid.y - from.y) < DRAG_FROM) return;
+    moved.current = true;
+    walkers.hold(land, mid, two && began > 0 ? (zoom * apart) / began : undefined);
+    flick.current = [...flick.current, { ...mid, t: e.timeStamp }].filter((f) => e.timeStamp - f.t < FLICK_MS);
   };
   const up = (e: React.PointerEvent) => {
-    const d = held.current;
-    held.current = null;
-    if (!d || d.moved || !still) return;
+    if (!fingers.current.delete(e.pointerId)) return;
+    if (fingers.current.size > 0) return take();
+    grip.current = null;
+    if (moved.current) {
+      const run = flick.current.filter((f) => e.timeStamp - f.t < FLICK_MS);
+      const [a, b] = [run[0], run[run.length - 1]];
+      const took = a && b ? (b.t - a.t) / 1000 : 0;
+      return walkers.release(took > 0.01 ? { x: (b.x - a.x) / took, y: (b.y - a.y) / took } : { x: 0, y: 0 });
+    }
+    if (e.type === 'pointercancel') return;
+    if (walking) return walkers.hurry();
+    if (!still) return;
     const p = local(e);
     tap(walkers.toLand(p.x, p.y));
   };
+  // Not React's own: that one can't stop a trackpad's pinch from zooming the page.
+  useEffect(() => {
+    const el = view.current!;
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const p = local(e);
+      walkers.hold(walkers.toLand(p.x, p.y), p, walkers.camera.current.z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0014)));
+      walkers.release({ x: 0, y: 0 });
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const tap = (at: { x: number; y: number }) => {
     let best: { spot: string } | { gate: string } | null = null;
-    let reach = mapped ? 130 : TAP_REACH;
+    // As wide for a finger however far out the view is.
+    const zoom = Math.min(1, walkers.camera.current.z);
+    let reach = Math.min(130, (TAP_REACH * 0.8) / zoom);
     for (const id of here) {
       const s = map.spots[id];
       const away = Math.hypot(s.x - at.x, (s.kind === 'turn' ? s.y : s.y - 24) - at.y);
@@ -287,12 +338,11 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
     for (const p of pathsOf(map)) {
       if (!p.gate || !gateShut(state, dungeon, map, p.gate) || !(been.has(p.from) || been.has(p.to))) continue;
       const away = Math.hypot(p.barAt!.x - at.x, p.barAt!.y - 30 - at.y);
-      if (away < Math.min(reach, mapped ? 80 : GATE_REACH)) {
+      if (away < Math.min(reach, Math.min(80, (GATE_REACH * 0.8) / zoom))) {
         best = { gate: p.gate.id };
         reach = away;
       }
     }
-    if (mapped) zoom(false);
     if (!best) return;
     playSfx('ui.tap');
     if ('spot' in best) {
@@ -301,10 +351,6 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
       setRing((r) => ({ id, n: (r?.n ?? 0) + 1 }));
     }
     go(best);
-  };
-  const zoom = (on: boolean) => {
-    setMapped(on);
-    walkers.setMap(on);
   };
 
   // --- What the party has stopped at, and the one press it asks for.
@@ -349,7 +395,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
 
   return (
     <div ref={root} className={`cmp-screen xp-screen${mapped ? ' is-map' : ''}`} style={vars}>
-      <div ref={view} className="xp-view" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => (held.current = null)}>
+      <div ref={view} className="xp-view" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <div ref={world} className="xp-world">
           <div className="xp-ground" style={{ top: skyTop, width: map.width, height: map.bottom - skyTop }} />
           {drawn.map((a, i) => near.includes(i + 1) && <Ground key={i} svg={a.svg} top={a.top} layer={i + 1} />)}
@@ -400,7 +446,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
       </div>
 
       <div className="xp-top">
-        <span className="cmp-pill xp-name">{map.areas[area - 1].name}</span>
+        <span className="cmp-pill xp-name">{map.areas[walkers.camera.current.mode === 'free' ? Math.min(walkers.over, openArea) - 1 : area - 1].name}</span>
         {state.expedition!.unsecuredPaint > 0 && (
           <span className="cmp-pill xp-paint">
             <img src={campaignIcon('paint')} alt="Paint carried" draggable={false} />
@@ -410,9 +456,14 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
         <button className="xp-tool xp-home" aria-label="Go home" disabled={!still} onClick={() => { playSfx('ui.tap'); setLeaving(true); }}>
           <img src={campArt} alt="" draggable={false} />
         </button>
-        <button className={`xp-tool xp-map${mapped ? ' is-on' : ''}`} aria-label="Map" disabled={!still} onClick={() => { playSfx('ui.page'); zoom(!mapped); }}>
+        <button className={`xp-tool xp-map${mapped ? ' is-on' : ''}`} aria-label="Map" disabled={!still} onClick={() => { playSfx('ui.page'); if (mapped) walkers.follow(); else walkers.frame(area); }}>
           <MapGlyph />
         </button>
+        {walkers.away && !walking && (
+          <button className="xp-tool xp-back" aria-label="Back to the party" onClick={() => { playSfx('ui.tap'); walkers.follow(); }}>
+            <HeroPortrait heroId={order[0].heroId} pathId={formIdFor(order[0])} className="xp-back-art" />
+          </button>
+        )}
       </div>
       <div className="xp-notes" aria-live="polite">
         {notes.map((n) => (

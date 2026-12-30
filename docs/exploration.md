@@ -213,6 +213,14 @@ invented here to hold Rank III.
 - **The chapter page** names each area under its seal, with its lost heroes and finds left. §5a's roadblock marks and
   tab marks are not built.
 
+**Moving the view** (2026-12-29, per user direction, after the first playtest):
+
+- **It starts further out**, at 0.8, so more of an area is in sight. A pinch or the wheel goes in or out, and the zoom chosen is kept.
+- **A drag carries on when flicked.** Once the party is out of view its leader's face sits under the map button, and brings the view back.
+- **The map button frames the whole area the party is in**, clear of the bars. Dragging on from there reaches the other areas, and the plate names the one in view.
+- **Pinching out far enough is the map too.** Marks on the land never shrink past 0.7 of their size.
+- **A tap while walking runs the rest of the way**, and a tap skips the opening look at the Guardian.
+
 **To add a chapter**, two files and two index lines, no code:
 
 1. `src/data/maps/<id>.ts`, listed in `maps/index.ts`: spots, paths and gates (`maps/types.ts` says what each is). One
@@ -260,6 +268,12 @@ Rules are `src/run/campaignMap.ts`, the screen `explore/ExploreScreen.tsx`, the 
 unseen land `fog.ts`, the tests `test/campaignMap.test.ts`.
 
 ## 6. Open
+
+- **Shortcuts and how fast heroes come** (raised 2026-12-29 by the user after a playtest: many shortcuts aren't worth opening and a
+  reward behind the gate would be better; and the collection fills too fast, with too many of one element). Counted the same day:
+  9 of the 40 roadblocks on the four maps only shorten a walk, and 24 of the 27 heroes on the three later maps stand in the
+  open. The trail gave one hero a clear; an area gives three. The Forest holds 7 of the 9 Nature heroes there are to rescue.
+  Every rescue spot is needed: 84 spots for 84 heroes.
 
 - **Tomes on the map.** `docs/campaign.md` §15 has them crafted from Essence at the Library. Finding
   some on maps changes that, or adds to it.

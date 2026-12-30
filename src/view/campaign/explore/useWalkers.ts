@@ -19,9 +19,19 @@ const GAP = 9;
 const TRAIL = 60;
 /** Where the party gathers at a camp, last in line to first. */
 const CAMPED = [[-52, 6], [-48, 40], [-12, 50], [26, 46], [52, 18], [0, 0]] as const;
-/** The leader's height on screen, from the top. */
-const EYE_LINE = 0.5;
 const GLIMPSE_MS = 1100;
+/** How close the view may come, how close it starts, and the zoom under which it is a map to read. */
+const NEAREST = 1.15;
+const PLAY_ZOOM = 0.8;
+const MAP_ZOOM = 0.6;
+const FURTHEST = 0.3;
+/** Screen kept clear of the bars over the top and foot of a map. */
+const MAP_HEAD = 72;
+const MAP_FOOT = 20;
+/** A flick loses this much of its speed a second. */
+const DRAG_LOSS = 4.5;
+/** Figures never shrink past this share of their own size. */
+const LEAST_MARK = 0.7;
 
 /** The way a step looks, slow to turn off the way it already looks so a slanting path never flickers. */
 function headed(dx: number, dy: number, was: Way): Way {
@@ -39,6 +49,27 @@ interface Route {
 
 /** The line the party last stood in, kept over a fight's screens. */
 let lastLine: { seed: number; at: Point; trail: Point[] } | null = null;
+/** The zoom the player last chose to walk at. */
+let playZoom = PLAY_ZOOM;
+
+/** `x`, `y`: the land under the middle of the screen. */
+interface Camera {
+  x: number;
+  y: number;
+  z: number;
+  tx: number;
+  ty: number;
+  tz: number;
+  vx: number;
+  vy: number;
+  mode: 'glimpse' | 'follow' | 'free';
+  slow: boolean;
+  /** Following the finger exactly. */
+  held: boolean;
+  ready: boolean;
+}
+
+const between = (low: number, n: number, high: number) => (low > high ? (low + high) / 2 : Math.max(low, Math.min(high, n)));
 
 export interface WalkersInput {
   state: CampaignState;
@@ -69,8 +100,13 @@ export function useWalkers(input: WalkersInput) {
   const at = useRef<Point>(first);
   const trail = useRef<Point[]>(kept && Math.hypot(kept.at.x - first.x, kept.at.y - first.y) < 4 ? kept.trail : camped(first));
   const [glimpsing, setGlimpsing] = useState(!!input.glimpse && !prefersReducedMotion());
-  const cam = useRef({ x: 0, y: 0, tx: 0, ty: 0, z: 1, held: glimpsing, slow: false, map: false, ready: false });
+  const cam = useRef<Camera>({ x: 0, y: 0, z: playZoom, tx: 0, ty: 0, tz: playZoom, vx: 0, vy: 0, mode: glimpsing ? 'glimpse' : 'follow', slow: false, held: false, ready: false });
   const [near, setNear] = useState('');
+  const [mapped, setMapped] = useState(false);
+  /** The area under the middle of the view. */
+  const [over, setOver] = useState(1);
+  /** The party is out of view. */
+  const [away, setAway] = useState(false);
   /** Read off the page only when it changes: asking each frame would lay the whole land out again. */
   const size = useRef({ w: 1, h: 1 });
   useLayoutEffect(() => {
@@ -99,7 +135,7 @@ export function useWalkers(input: WalkersInput) {
     const c = cam.current;
     const timers = [
       setTimeout(() => {
-        c.held = false;
+        c.mode = 'follow';
         c.slow = true;
       }, GLIMPSE_MS),
       setTimeout(() => {
@@ -180,38 +216,47 @@ export function useWalkers(input: WalkersInput) {
       lastLine = { seed, at: at.current, trail: line };
     };
 
+    let mark = '';
     const look = (dt: number) => {
       const c = cam.current;
       const { view, world, map, roof, glimpse } = live.current;
       const el = view.current;
       if (!el || !world.current) return;
       const { w, h } = size.current;
-      const zoom = w / map.width;
-      if (!c.ready) {
-        c.x = c.tx = (c.held && glimpse ? glimpse.x : at.current.x) - w / 2;
-        c.y = c.ty = c.held && glimpse ? glimpse.y - h * 0.45 : at.current.y - h * EYE_LINE;
+      if (c.mode !== 'free') {
+        const on = c.mode === 'glimpse' && glimpse ? glimpse : at.current;
+        c.tx = on.x;
+        c.ty = on.y;
+      } else if (!c.held) {
+        c.tx += c.vx * dt;
+        c.ty += c.vy * dt;
+        const keep = Math.exp(-DRAG_LOSS * dt);
+        c.vx *= keep;
+        c.vy *= keep;
       }
-      if (!c.held) {
-        c.tx = c.map ? (map.width - w) / 2 : at.current.x - w / 2;
-        c.ty = at.current.y - h * (c.map ? 0.5 : EYE_LINE);
-      }
-      if (c.map) {
-        // Pulled clear of the bars over the top and foot of the land.
-        const half = h / 2 / zoom;
-        c.ty = Math.max(roof + half - 150 - h / 2, Math.min(map.bottom - half + 220 - h / 2, c.ty));
-      } else {
-        c.tx = Math.max(0, Math.min(Math.max(0, map.width - w), c.tx));
-        c.ty = Math.max(roof, Math.min(map.bottom - h, c.ty));
-      }
-      const pace = c.ready ? Math.min(1, dt * (c.map || (route.current && route.current.plan.points[route.current.next]?.known) ? 13 : 7)) : 1;
-      c.z += ((c.map ? zoom : 1) - c.z) * (c.ready ? Math.min(1, dt * 13) : 1);
-      if (Math.abs(c.z - (c.map ? zoom : 1)) < 0.002) c.z = c.map ? zoom : 1;
+      const far = c.tz < MAP_ZOOM;
+      const half = { x: w / 2 / c.tz, y: h / 2 / c.tz };
+      c.tx = between(half.x, c.tx, map.width - half.x);
+      c.ty = between(roof + half.y - (far ? MAP_HEAD / c.tz : 0), c.ty, map.bottom - half.y + (far ? MAP_FOOT / c.tz : 0));
+      const now = !c.ready || c.held;
+      const pace = now ? 1 : Math.min(1, dt * (c.mode === 'free' || (route.current && route.current.plan.points[route.current.next]?.known) ? 13 : 7));
+      c.z = now || Math.abs(c.z - c.tz) < 0.002 ? c.tz : c.z + (c.tz - c.z) * Math.min(1, dt * 13);
       c.x += (c.tx - c.x) * pace;
       c.y += c.slow ? Math.min(c.ty - c.y, dt * Math.max(900, (c.ty - c.y) * 1.6)) : (c.ty - c.y) * pace;
       c.ready = true;
-      world.current.style.transform = `translate3d(${(w / 2 - c.z * (c.x + w / 2)).toFixed(2)}px, ${(h / 2 - c.z * (c.y + h / 2)).toFixed(2)}px, 0) scale(${c.z.toFixed(4)})`;
+      world.current.style.transform = `translate3d(${(w / 2 - c.z * c.x).toFixed(2)}px, ${(h / 2 - c.z * c.y).toFixed(2)}px, 0) scale(${c.z.toFixed(4)})`;
+      const drawn = Math.max(1, LEAST_MARK / c.z).toFixed(2);
+      if (drawn !== mark) {
+        mark = drawn;
+        // Not on the world itself: the land's own thousands of shapes would all be styled again.
+        world.current.querySelectorAll<HTMLElement>('.xp-things, .xp-over').forEach((e) => e.style.setProperty('--mark', drawn));
+      }
+      setMapped(far);
+      const off = { x: Math.abs(at.current.x - c.x) * c.z, y: (at.current.y - c.y) * c.z + h / 2 };
+      setAway(c.mode === 'free' && (off.x > w / 2 || off.y < 60 || off.y > h * (far ? 1 : 0.74)));
       const shown = h / c.z / 2 + 260;
-      const mid = c.y + h / 2;
+      const mid = c.y;
+      setOver(map.areas.reduce((n, { top }, i) => (mid < top && i + 1 < map.areas.length ? i + 2 : n), 1));
       setNear(map.areas.flatMap(({ top }, i) => (mid - shown < (i ? map.areas[i - 1].top : map.bottom) && mid + shown > top ? [i + 1] : [])).join());
     };
 
@@ -223,31 +268,59 @@ export function useWalkers(input: WalkersInput) {
   const go = useCallback((plan: WalkPlan, done: () => void) => {
     const known = plan.points.filter((p) => p.known).length;
     playSfx('map.path', { gain: 0.6 });
-    cam.current.held = false;
-    cam.current.map = false;
+    follow();
     route.current = { plan, next: 0, dash: Math.max(DASH, known * DASH_PER_POINT), done };
   }, []);
 
-  const drag = useCallback((by: { x: number; y: number }, from: { x: number; y: number }) => {
-    const c = cam.current;
-    c.held = true;
-    if (!c.map) c.x = c.tx = from.x - by.x;
-    c.y = c.ty = from.y - by.y / c.z;
+  /** The rest of the way at a run. */
+  const hurry = useCallback(() => {
+    for (const p of route.current?.plan.points.slice(route.current.next) ?? []) p.known = true;
   }, []);
 
-  const setMap = useCallback((on: boolean) => {
-    cam.current.map = on;
-    cam.current.held = false;
+  const skipGlimpse = useCallback(() => {
+    Object.assign(cam.current, { mode: 'follow', slow: false });
+    setGlimpsing(false);
+  }, []);
+
+  /** Back over the party, at the zoom the player walks at. */
+  const follow = useCallback(() => {
+    Object.assign(cam.current, { mode: 'follow', held: false, slow: false, tz: playZoom, vx: 0, vy: 0 });
+  }, []);
+
+  /** Holds `land` under a point of the screen, at a zoom if one is given: a drag, a pinch or a wheel. */
+  const hold = useCallback((land: Point, screen: Point, zoom?: number) => {
+    const c = cam.current;
+    const { w, h } = size.current;
+    const { map, roof } = live.current;
+    c.tz = Math.max(Math.min(FURTHEST, w / map.width), h / (map.bottom - roof) / 1.2, Math.min(NEAREST, zoom ?? c.z));
+    if (zoom !== undefined && c.tz >= MAP_ZOOM) playZoom = c.tz;
+    Object.assign(c, { mode: 'free', held: true, vx: 0, vy: 0, tx: land.x - (screen.x - w / 2) / c.tz, ty: land.y - (screen.y - h / 2) / c.tz });
+  }, []);
+
+  /** Let go, still moving at `speed` in screen pixels a second. */
+  const release = useCallback((speed: Point) => {
+    const c = cam.current;
+    Object.assign(c, { held: false, vx: prefersReducedMotion() ? 0 : -speed.x / c.z, vy: prefersReducedMotion() ? 0 : -speed.y / c.z });
+  }, []);
+
+  /** The whole of an area, clear of the bars. */
+  const frame = useCallback((area: number) => {
+    const { w, h } = size.current;
+    const { map } = live.current;
+    const ys = Object.values(map.spots).flatMap((s) => (s.area === area ? [s.y] : []));
+    const [top, foot] = [Math.min(...ys) - 170, Math.max(...ys) + 90];
+    const z = Math.min(w / map.width, (h - MAP_HEAD - MAP_FOOT) / (foot - top));
+    Object.assign(cam.current, { mode: 'free', held: false, slow: false, vx: 0, vy: 0, tz: z, tx: map.width / 2, ty: (top + foot) / 2 - (MAP_HEAD - MAP_FOOT) / 2 / z });
   }, []);
 
   /** A point on the screen, in its own pixels, as a point on the land. */
   const toLand = useCallback((x: number, y: number): Point => {
     const c = cam.current;
     const { w, h } = size.current;
-    return { x: (x - w / 2) / c.z + c.x + w / 2, y: (y - h / 2) / c.z + c.y + h / 2 };
+    return { x: (x - w / 2) / c.z + c.x, y: (y - h / 2) / c.z + c.y };
   }, []);
 
-  return { figure, go, drag, setMap, toLand, camera: cam, near, glimpsing };
+  return { figure, go, hurry, skipGlimpse, follow, hold, release, frame, toLand, camera: cam, near, over, mapped, away, glimpsing };
 }
 
 /** The land runs into negative y, so what stands further south is still in front. */
