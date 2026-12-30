@@ -726,9 +726,13 @@ export function stopEncounter(
 /** Fights' worth of Paint and essence a stop pays. */
 export const rewardFor = (stop: Stop): number => (stop.kind === 'elite' || stop.goal ? ELITE_REWARD : 1);
 
+/** The Guardian's unpaid bench (DungeonRank.bench): no XP and no essence, so a harder boss speeds nothing up. */
+const BENCH_ID = 'bossBench';
+const isBench = (e: RosterEntry) => e.rosterId.startsWith(BENCH_ID);
+
 /** The foes that leave essence: all but a third Doodle, so a longer fight fills no tree faster. */
 export function essenceFoes(side: readonly RosterEntry[]): string[] {
-  return side.filter((e) => e.rosterId !== THIRD_FOE_ID).map((e) => e.heroId);
+  return side.filter((e) => e.rosterId !== THIRD_FOE_ID && !isBench(e)).map((e) => e.heroId);
 }
 
 /** Two Guardians from the chapters behind, at the Library's floor level, both on the field. */
@@ -766,12 +770,13 @@ function lastPageEncounter(state: CampaignState, content: CampaignContent, rank:
 function bossEncounter(content: CampaignContent, dungeon: Dungeon, rank: DungeonRank, location: LocationDefinition, enemies: HeroLookup, seed: number, withPartner: boolean): Encounter {
   const kit = dungeon.bossKits[rank.rank];
   const item = dungeon.bossItems?.[rank.rank];
+  const grants = dungeon.bossGrants?.[rank.rank];
   const scaling = { level: rank.bossLevel, mastery: 0 };
   let encounter: Encounter = { run: createRunState(), squad: { activeIds: [null, null], benchIds: [] } };
   const guardianId = location.guardianFinalEnemyId;
   if (guardianId) encounter = appendFinalEnemy(encounter, guardianId, enemies, seed, scaling);
-  if (guardianId && (kit || item)) {
-    const roster = encounter.run.roster.map((e) => (e.heroId === guardianId ? { ...e, ...(kit ? { unlockedMoveIds: [...kit] } : {}), ...(item ? { equipment: [item] } : {}) } : e));
+  if (guardianId && (kit || item || grants)) {
+    const roster = encounter.run.roster.map((e) => (e.heroId === guardianId ? { ...e, ...(kit ? { unlockedMoveIds: [...kit] } : {}), ...(item ? { equipment: [item] } : {}), ...(grants ? { bonusStatGrants: grants } : {}) } : e));
     encounter = { ...encounter, run: { ...encounter.run, roster } };
   }
   if (!withPartner) {
@@ -780,7 +785,8 @@ function bossEncounter(content: CampaignContent, dungeon: Dungeon, rank: Dungeon
   }
   const partner = signatureEntry(content, dungeon.id, championLevel(rank.bossLevel), seeded(seed + 1)) ?? quillBeside(rank, location, seed + 1);
   const escorts = rank.escorts ? hallwayEncounter(location, rank.act, seed + 5, 0, scaling).run.roster.slice(0, rank.escorts) : [];
-  const roster = [...encounter.run.roster, ...(partner ? [partner] : []), ...escorts];
+  const bench = rank.bench ? hallwayEncounter(location, rank.act, seed + 5, 0, scaling).run.roster.slice(0, rank.bench).map((e, i) => ({ ...e, rosterId: `${BENCH_ID}${i}` })) : [];
+  const roster = [...encounter.run.roster, ...(partner ? [partner] : []), ...escorts, ...bench];
   const leads = roster.map((r) => r.rosterId);
   return { run: { ...encounter.run, roster }, squad: { activeIds: [leads[0] ?? null, leads[1] ?? null], benchIds: leads.slice(2) } };
 }
@@ -920,7 +926,7 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
   const wounded = recordWounds({ ...createRunState(), roster: state.roster }, combat, 'A', heroes).roster;
-  const levels = fight.ai.run.roster.map((entry) => levelOf(entry) - (fight.goal?.kind === 'hold' ? HOLD_LEVELS : 0));
+  const levels = fight.ai.run.roster.filter((e) => !isBench(e)).map((entry) => levelOf(entry) - (fight.goal?.kind === 'hold' ? HOLD_LEVELS : 0));
   const stopIndex = fight.stopIndex ?? 0;
   const spot = fight.spot;
   const stop = spot?.stop ?? expedition.stops[expedition.floor]?.[stopIndex];

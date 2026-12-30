@@ -419,6 +419,36 @@ Doodle's heart or arrow marks who the goal is about, and dots on the horizon cou
 Sim, with a pilot that does not know the goal: keep 56–84% won, catch 72–90%, hold 100% and played to the end about three times in four. Every figure is first-pass.
 One stands in each of the Forest's, Foundry's and Coast's second and third areas.
 
+### 7d. The later areas hold Ember Savanna's spike (BUILT 2026-12-30, per user direction)
+
+Ember Savanna's first area is the book's first hard one, on purpose, and every area after it should be as hard. They were
+not: the walk through its first area cleared 26–34% of the time, and the areas after it 51–95%, the Blighted Shrine easiest.
+
+- **The Guardian is what was raised**; the fights before it are as they were. Levels hardly move it (six more left the
+  Shrine at 86–92%) and growth grades only reach its HP.
+- **Two Doodles on its bench** (`DungeonRank.bench`) from Necropolis on, in Ranks I and II, and on the fourth place's Rank II.
+  They pay no XP and no essence, so a harder boss levels nobody faster. Clockwork Vault II has none: it was hard enough.
+- **Stats over its own, by rank** (`DungeonDefinition.bossGrants`): Attack, Intelligence and HP, on the dungeon and not
+  the creature, so the Library's pairs of Guardians are unchanged.
+- **The Shrine's Guardian** fights with its heavy moves from Rank I.
+- **This reverses "These three field no extra Doodles"** (§7b): the first three chapters' Rank III have one, one and two.
+
+Whole walks cleared, a random party of six at the recommended level, no items (80 walks each, so give or take ten points):
+
+| Area | Before | Now |
+|---|---|---|
+| Ember Savanna I / II | 26 / 35% | 34 / 46% (unchanged, other seeds) |
+| Necropolis I / II | 69 / 61% | 36 / 38% |
+| Clockwork Vault I / II | 84 / 51% | 38 / 33% |
+| Holy Sanctum I / II | 71 / 93% | 35 / 53% |
+| Runepeak I / II | 74 / 79% | 46 / 43% |
+| Blighted Shrine I / II | 95 / 93% | 39 / 43% |
+| Place four, II | 73% | 33% |
+| First three chapters, III | 89 / 63 / 86% | 64 / 50 / 70% |
+| Necropolis / Sanctum / Shrine III | 64 / 74 / 76% | 45 / 54 / 36% |
+
+Directional: a real party has items, Treasures, picked matchups and a camp to walk back to. Every figure is first-pass.
+
 ### 7b. Rank III, the postgame (DECIDED and BUILT, 2026-12-22, per user direction)
 
 > **The first three chapters' Rank III opens early** (2026-12-22, per user direction): on Quill's rematch, not the
@@ -426,7 +456,7 @@ One stands in each of the Forest's, Foundry's and Coast's second and third areas
 > the postgame.
 > - **Bosses from the rematch at 30:** Sanctum I 34, **first chapter III 38**, Runepeak I 41, **second III 44**,
 >   Sanctum II 47, **third III 51**, Runepeak II 55, the last challenge at 60. All three are optional.
-> - **These three field no extra Doodles.** They keep the new kit and the item. Two Doodles on the bench measured as
+> - **These three fielded no extra Doodles until 2026-12-30** (§7d). They keep the new kit and the item. Two Doodles on the bench measured as
 >   the wall: a party of six won 60 / 33 / 35% with them (75 fights each) and 86 / 77 / 78% without (150 each), against
 >   95–98% for the Sanctum and Runepeak bosses around them. Directional: the party wears no items and one form.
 > - **The first is chapter 4's body and Doodle tier**, the other two chapter 5's; they pay 40, 45 and 55 coins a fight,

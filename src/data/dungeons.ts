@@ -2,7 +2,7 @@
 // at the end. A dungeon's ranks come from its place in the campaign, not the dungeon (§16):
 // Wild's Edge opens the book, and the starter picks which dungeon takes the second slot's levels.
 
-import type { TypeId } from '../engine/content';
+import type { StatKey, TypeId } from '../engine/content';
 
 export type FloorKind = 'fight' | 'rest' | 'boss';
 
@@ -26,6 +26,8 @@ export interface DungeonRank {
   rival: boolean;
   /** The chapter's Doodles waiting on the boss's bench. */
   escorts?: number;
+  /** More of them on the boss's bench that pay no XP or essence: there for the difficulty alone. */
+  bench?: number;
   /** The interlude whose win opens this Rank III; one without it waits on the book's first ending. */
   opensAfter?: string;
 }
@@ -40,6 +42,8 @@ export interface DungeonDefinition {
   rescues: Partial<Record<number, readonly TypeId[]>>;
   /** The Guardian's kit by rank, every one of them on the attack (§16, 2026-12-28); a rank not named fields the Guardian's own. */
   bossKits: Partial<Record<number, readonly string[]>>;
+  /** Stats the Guardian stands over its own by rank, so a later one hits as hard for its level as Ember Savanna's (docs/campaign.md §7d). */
+  bossGrants?: Partial<Record<number, Partial<Record<StatKey, number>>>>;
   /** The Guardian's own item by rank: it holds it in that fight and pays it on the rank's first clear. */
   bossItems?: Partial<Record<number, string>>;
   /** The two Doodles of the opening fight when the starter's road leads here: its element, so the starter hits hard. */
@@ -111,7 +115,8 @@ export const dungeons: Record<string, DungeonDefinition> = {
     floors: SHORT_LINE,
     drops: ['Shadow', 'Arcane', 'Spirit', 'Steel'],
     rescues: { 1: ['Shadow', 'Steel', 'Arcane'], 2: ['Shadow', 'Steel', 'Arcane'], 3: ['Shadow', 'Steel', 'Arcane'] },
-    bossKits: { 1: ['shadowSlice', 'umbralBeam', 'knifeFan', 'gash'], 3: ['eclipse', 'duskBlade', 'umbralWave', 'shadowSlice'] },
+    bossKits: { 1: ['eclipse', 'umbralBeam', 'duskBlade', 'gash'], 2: ['eclipse', 'umbralWave', 'duskBlade', 'umbralBeam'], 3: ['eclipse', 'umbralWave', 'duskBlade', 'umbralBeam'] },
+    bossGrants: { 1: { attack: 120, intelligence: 120, hp: 300 }, 2: { attack: 120, intelligence: 120, hp: 300 }, 3: { attack: 150, intelligence: 150, hp: 300 } },
     bossItems: { 3: 'voidMaw' },
     tutorialDoodles: ['gloomcap', 'peekaboo'],
   },
@@ -122,6 +127,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     drops: ['Spirit', 'Water'],
     rescues: { 1: ['Spirit', 'Shadow', 'Water'], 2: ['Spirit', 'Shadow', 'Water'], 3: ['Spirit', 'Shadow', 'Water'] },
     bossKits: { 1: ['phantomStrike', 'poltergeist', 'spookySlice', 'psiPulse'], 3: ['requiem', 'lastRites', 'psionicWave', 'wailingFlight'] },
+    bossGrants: { 3: { attack: 60, intelligence: 60, hp: 100 } },
     bossItems: { 3: 'boneCrown' },
     tutorialDoodles: ['stopclock', 'wailette'],
   },
@@ -132,6 +138,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     drops: ['Light', 'Spirit'],
     rescues: { 1: ['Light', 'Spirit', 'Steel'], 2: ['Light', 'Spirit', 'Steel'], 3: ['Light', 'Spirit', 'Steel'] },
     bossKits: { 1: ['holySlice', 'radiantBeam', 'smite', 'blindingFlash'], 2: ['holySlice', 'smite', 'sunlance', 'blindingFlash'], 3: ['holySlice', 'judgment', 'solarFlare', 'radiantBeam'] },
+    bossGrants: { 1: { attack: 30, intelligence: 30 }, 2: { attack: 100, intelligence: 100, hp: 250 }, 3: { attack: 150, intelligence: 150, hp: 250 } },
     bossItems: { 3: 'seraphHalo' },
     tutorialDoodles: ['chimelet', 'haloward'],
   },
@@ -142,6 +149,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     drops: ['Arcane', 'Nature'],
     rescues: { 1: ['Arcane', 'Nature', 'Spirit'], 2: ['Arcane', 'Nature', 'Spirit'], 3: ['Arcane', 'Light', 'Water'] },
     bossKits: { 1: ['shockSlice', 'stunningBolt', 'ionize', 'arcPulse'], 3: ['skyfall', 'stormpiercer', 'cataclysm', 'shockSlice'] },
+    bossGrants: { 1: { attack: 40, intelligence: 40, hp: 50 }, 2: { attack: 100, intelligence: 100, hp: 150 } },
     bossItems: { 3: 'rocTalon' },
     tutorialDoodles: ['glyphstone', 'runepuff'],
   },
@@ -152,6 +160,7 @@ export const dungeons: Record<string, DungeonDefinition> = {
     drops: ['Steel', 'Shadow'],
     rescues: { 1: ['Steel', 'Fire', 'Arcane'], 2: ['Steel', 'Fire', 'Basic'], 3: ['Steel', 'Water', 'Spirit'] },
     bossKits: { 1: ['heavyBlow', 'shrapnel', 'rendArmor', 'whirlingBlades'], 3: ['juggernaut', 'onslaught', 'salvo', 'rendArmor'] },
+    bossGrants: { 1: { attack: 30, intelligence: 30, hp: 60 } },
     bossItems: { 3: 'mainspring' },
     tutorialDoodles: ['lockjaw', 'tocklet'],
   },
@@ -188,17 +197,17 @@ export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
   [
     { rank: 1, act: 2, fightLevels: [7, 8, 9, 10], bossLevel: 9, recommendedLevel: 8, paintPerFight: 10, bossPaint: 40, essencePerFoe: 3, bossEssencePerFoe: 12, lossShare: 0.1, rival: false },
     { rank: 2, act: 3, fightLevels: [14, 15, 16, 17], bossLevel: 16, recommendedLevel: 15, paintPerFight: 25, bossPaint: 100, essencePerFoe: 6, bossEssencePerFoe: 24, lossShare: 0.15, rival: true },
-    { rank: 3, act: 4, fightLevels: [36, 37, 38, 39], bossLevel: 38, recommendedLevel: 37, paintPerFight: 40, bossPaint: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.2, rival: true, opensAfter: 'quillsRematch' },
+    { rank: 3, act: 4, fightLevels: [36, 37, 38, 39], bossLevel: 38, recommendedLevel: 37, paintPerFight: 40, bossPaint: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.2, rival: true, bench: 1, opensAfter: 'quillsRematch' },
   ],
   [
     { rank: 1, act: 2, fightLevels: [9, 10, 11, 12], bossLevel: 11, recommendedLevel: 10, paintPerFight: 15, bossPaint: 60, essencePerFoe: 4, bossEssencePerFoe: 16, lossShare: 0.1, rival: true },
     { rank: 2, act: 4, fightLevels: [18, 19, 20, 21], bossLevel: 20, recommendedLevel: 19, paintPerFight: 30, bossPaint: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [42, 43, 44, 45], bossLevel: 44, recommendedLevel: 43, paintPerFight: 45, bossPaint: 180, essencePerFoe: 10, bossEssencePerFoe: 40, lossShare: 0.2, rival: true, opensAfter: 'quillsRematch' },
+    { rank: 3, act: 5, fightLevels: [42, 43, 44, 45], bossLevel: 44, recommendedLevel: 43, paintPerFight: 45, bossPaint: 180, essencePerFoe: 10, bossEssencePerFoe: 40, lossShare: 0.2, rival: true, bench: 1, opensAfter: 'quillsRematch' },
   ],
   [
     { rank: 1, act: 2, fightLevels: [11, 12, 13, 14], bossLevel: 13, recommendedLevel: 12, paintPerFight: 20, bossPaint: 80, essencePerFoe: 5, bossEssencePerFoe: 20, lossShare: 0.1, rival: true },
-    { rank: 2, act: 4, fightLevels: [21, 22, 23, 24], bossLevel: 23, recommendedLevel: 22, paintPerFight: 35, bossPaint: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.15, rival: true },
-    { rank: 3, act: 5, fightLevels: [49, 50, 51, 52], bossLevel: 51, recommendedLevel: 50, paintPerFight: 55, bossPaint: 220, essencePerFoe: 12, bossEssencePerFoe: 48, lossShare: 0.2, rival: true, opensAfter: 'quillsRematch' },
+    { rank: 2, act: 4, fightLevels: [21, 22, 23, 24], bossLevel: 23, recommendedLevel: 22, paintPerFight: 35, bossPaint: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.15, rival: true, bench: 2 },
+    { rank: 3, act: 5, fightLevels: [49, 50, 51, 52], bossLevel: 51, recommendedLevel: 50, paintPerFight: 55, bossPaint: 220, essencePerFoe: 12, bossEssencePerFoe: 48, lossShare: 0.2, rival: true, bench: 2, opensAfter: 'quillsRematch' },
   ],
   [
     { rank: 1, act: 3, fightLevels: [15, 16, 17, 18], bossLevel: 17, recommendedLevel: 16, paintPerFight: 25, bossPaint: 100, essencePerFoe: 6, bossEssencePerFoe: 24, lossShare: 0.1, rival: true },
@@ -206,28 +215,28 @@ export const DUNGEON_SLOTS: readonly (readonly DungeonRank[])[] = [
     { rank: 3, act: 5, fightLevels: [65, 66, 67, 68], bossLevel: 67, recommendedLevel: 66, paintPerFight: 80, bossPaint: 320, essencePerFoe: 16, bossEssencePerFoe: 64, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
-    { rank: 1, act: 3, fightLevels: [19, 20, 21, 22], bossLevel: 21, recommendedLevel: 20, paintPerFight: 30, bossPaint: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.1, rival: true },
-    { rank: 2, act: 4, fightLevels: [25, 26, 27, 28], bossLevel: 27, recommendedLevel: 26, paintPerFight: 40, bossPaint: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
+    { rank: 1, act: 3, fightLevels: [19, 20, 21, 22], bossLevel: 21, recommendedLevel: 20, paintPerFight: 30, bossPaint: 120, essencePerFoe: 7, bossEssencePerFoe: 28, lossShare: 0.1, rival: true, bench: 2 },
+    { rank: 2, act: 4, fightLevels: [25, 26, 27, 28], bossLevel: 27, recommendedLevel: 26, paintPerFight: 40, bossPaint: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true, bench: 2 },
     { rank: 3, act: 5, fightLevels: [70, 71, 72, 73], bossLevel: 72, recommendedLevel: 71, paintPerFight: 84, bossPaint: 336, essencePerFoe: 17, bossEssencePerFoe: 68, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
-    { rank: 1, act: 3, fightLevels: [22, 23, 24, 25], bossLevel: 24, recommendedLevel: 23, paintPerFight: 35, bossPaint: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
+    { rank: 1, act: 3, fightLevels: [22, 23, 24, 25], bossLevel: 24, recommendedLevel: 23, paintPerFight: 35, bossPaint: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true, bench: 2 },
     { rank: 2, act: 4, fightLevels: [26, 27, 28, 29], bossLevel: 28, recommendedLevel: 27, paintPerFight: 40, bossPaint: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.15, rival: true },
     { rank: 3, act: 5, fightLevels: [76, 77, 78, 79], bossLevel: 78, recommendedLevel: 77, paintPerFight: 88, bossPaint: 352, essencePerFoe: 18, bossEssencePerFoe: 72, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
-    { rank: 1, act: 4, fightLevels: [32, 33, 34, 35], bossLevel: 34, recommendedLevel: 33, paintPerFight: 35, bossPaint: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true },
-    { rank: 2, act: 5, fightLevels: [45, 46, 47, 48], bossLevel: 47, recommendedLevel: 46, paintPerFight: 50, bossPaint: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.15, rival: true },
+    { rank: 1, act: 4, fightLevels: [32, 33, 34, 35], bossLevel: 34, recommendedLevel: 33, paintPerFight: 35, bossPaint: 140, essencePerFoe: 8, bossEssencePerFoe: 32, lossShare: 0.1, rival: true, bench: 2 },
+    { rank: 2, act: 5, fightLevels: [45, 46, 47, 48], bossLevel: 47, recommendedLevel: 46, paintPerFight: 50, bossPaint: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.15, rival: true, bench: 2 },
     { rank: 3, act: 5, fightLevels: [85, 86, 87, 88], bossLevel: 87, recommendedLevel: 86, paintPerFight: 93, bossPaint: 372, essencePerFoe: 19, bossEssencePerFoe: 76, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
-    { rank: 1, act: 4, fightLevels: [39, 40, 41, 42], bossLevel: 41, recommendedLevel: 40, paintPerFight: 40, bossPaint: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.1, rival: true },
-    { rank: 2, act: 5, fightLevels: [53, 54, 55, 56], bossLevel: 55, recommendedLevel: 54, paintPerFight: 60, bossPaint: 240, essencePerFoe: 13, bossEssencePerFoe: 52, lossShare: 0.15, rival: true },
+    { rank: 1, act: 4, fightLevels: [39, 40, 41, 42], bossLevel: 41, recommendedLevel: 40, paintPerFight: 40, bossPaint: 160, essencePerFoe: 9, bossEssencePerFoe: 36, lossShare: 0.1, rival: true, bench: 2 },
+    { rank: 2, act: 5, fightLevels: [53, 54, 55, 56], bossLevel: 55, recommendedLevel: 54, paintPerFight: 60, bossPaint: 240, essencePerFoe: 13, bossEssencePerFoe: 52, lossShare: 0.15, rival: true, bench: 2 },
     { rank: 3, act: 5, fightLevels: [89, 90, 91, 92], bossLevel: 91, recommendedLevel: 90, paintPerFight: 97, bossPaint: 388, essencePerFoe: 19, bossEssencePerFoe: 76, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [
-    { rank: 1, act: 5, fightLevels: [47, 48, 49, 50], bossLevel: 49, recommendedLevel: 48, paintPerFight: 50, bossPaint: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.1, rival: true },
-    { rank: 2, act: 5, fightLevels: [57, 58, 59, 60], bossLevel: 59, recommendedLevel: 58, paintPerFight: 65, bossPaint: 260, essencePerFoe: 14, bossEssencePerFoe: 56, lossShare: 0.15, rival: true },
+    { rank: 1, act: 5, fightLevels: [47, 48, 49, 50], bossLevel: 49, recommendedLevel: 48, paintPerFight: 50, bossPaint: 200, essencePerFoe: 11, bossEssencePerFoe: 44, lossShare: 0.1, rival: true, bench: 2 },
+    { rank: 2, act: 5, fightLevels: [57, 58, 59, 60], bossLevel: 59, recommendedLevel: 58, paintPerFight: 65, bossPaint: 260, essencePerFoe: 14, bossEssencePerFoe: 56, lossShare: 0.15, rival: true, bench: 2 },
     { rank: 3, act: 5, fightLevels: [93, 94, 95, 96], bossLevel: 95, recommendedLevel: 94, paintPerFight: 100, bossPaint: 400, essencePerFoe: 20, bossEssencePerFoe: 80, lossShare: 0.2, rival: true, escorts: 2 },
   ],
   [

@@ -821,7 +821,8 @@ test('campaign: a Rank III Guardian fields its own kit and item, two Doodles beh
     const guardian = fight.ai.run.roster.find((e) => e.heroId === location.guardianFinalEnemyId)!;
     assert.deepStrictEqual(guardian.unlockedMoveIds, kit);
     assert.deepStrictEqual(guardian.equipment, [prize]);
-    const escorts = placing.order.indexOf(id) <= 3 ? 0 : 2;
+    const place = placing.order.indexOf(id);
+    const escorts = place === 1 || place === 2 ? 1 : 2;
     assert.strictEqual(fight.ai.run.roster.length, 2 + escorts, `${id}: Guardian, Rival and ${escorts} Doodles`);
     assert.strictEqual(fight.ai.squad.benchIds.length, escorts);
     const won = winFloor(boss, content, dungeon, fight, createCombatStateFromEncounters(fight, {}), allCombatants);
@@ -832,6 +833,24 @@ test('campaign: a Rank III Guardian fields its own kit and item, two Doodles beh
     const fightAgain = floorEncounter(bossAgain, book, dungeon, location, enemies);
     assert.strictEqual(winFloor(bossAgain, content, dungeon, fightAgain, createCombatStateFromEncounters(fightAgain, {}), allCombatants).item, null, `${id} pays it once`);
   }
+});
+
+test("campaign: a later Guardian's extra Doodles pay no XP and no essence, and its boosts reach the fight", () => {
+  const placing = withSecond(createCampaign(content, 'cinderKnight', 5));
+  const dungeon = campaignDungeon(placing, 'blightedShrine');
+  const ready = { ...placing, cleared: Object.fromEntries(DUNGEON_ORDER.map((d) => [d, 2])), interludes: [...INTERLUDES.map((x) => x.id), ...FIRST_BOUTS] };
+  const at = startExpedition(ready, content, dungeon, 1);
+  const boss = { ...at, expedition: { ...at.expedition!, floor: dungeon.floors.length - 1 } };
+  const fight = floorEncounter(boss, book, dungeon, locations.blightedShrine, enemies);
+  const side = fight.ai.run.roster;
+  assert.strictEqual(side.length, 4);
+  assert.strictEqual(new Set(side.map((e) => e.rosterId)).size, 4);
+  assert.strictEqual(essenceFoes(side).length, 2);
+  assert.deepStrictEqual(side[0].bonusStatGrants, dungeon.bossGrants![1]);
+  const combat = createCombatStateFromEncounters(fight, {});
+  const bare = { ...fight, ai: { ...fight.ai, run: { ...fight.ai.run, roster: side.slice(0, 2) } } };
+  const won = winFloor(boss, content, dungeon, fight, combat, allCombatants);
+  assert.deepStrictEqual(won.report.map((r) => r.xp), winFloor(boss, content, dungeon, bare, combat, allCombatants).report.map((r) => r.xp));
 });
 
 test('campaign: a Guardian mostly attacks, and plans its turns past Rank I of the first four places', () => {
