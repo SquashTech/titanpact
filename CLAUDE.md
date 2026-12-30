@@ -33,7 +33,7 @@ don't silently override it.
 > **Coins are gone and Paint is the one currency** (2026-12-23, per user direction, §8d): the Shop sells Palettes, each a permanent buff by its colour, no limit, and items come only from dungeons;
 > a form's +50 points reverse, for the campaign, "No path carries a stat line". Mastery waits;
 > **chapters become walkable maps whose areas replace ranks** (2026-12-29, per user direction, `docs/exploration.md` §5b): the
-> Forbidden Forest and the Molten Foundry are built, a chapter with no map still a trail of ranks, and a map keeps a rescued hero at once.
+> Forbidden Forest, the Molten Foundry and the Storm Coast are built, a chapter with no map still a trail of ranks, and a map keeps a rescued hero at once.
 
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
 > Stats moved onto automatic roster-wide levelling (Fire Emblem growth grades, cap 30), moves

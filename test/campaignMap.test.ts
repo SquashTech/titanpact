@@ -1,4 +1,5 @@
 import * as assert from 'assert';
+import { readFileSync } from 'fs';
 import { test } from './harness';
 import { moves } from '../src/data/moves';
 import { locations } from '../src/data/locations';
@@ -206,6 +207,50 @@ test('map: every area can be emptied, and nobody lost there is ever out of reach
   const memory = memoryOf(state, forest);
   assert.strictEqual(memory.found.length, Object.values(forest.spots).filter((s) => s.kind === 'find').length);
   assert.strictEqual(new Set(state.roster.map((e) => e.heroId)).size, state.roster.length);
+});
+
+test('map: the Storm Coast can be emptied by a party with a hero of every element, and asks for no level in its first area', () => {
+  const coast = mapOf('stormCoast')!;
+  let state = atForest(75);
+  for (const type of ['Steel', 'Spirit'] as const) state = joinHero(state, content, Object.keys(rosterHeroes).find((id) => rosterHeroes[id].types[0] === type)!, 75, 4);
+  state = { ...leaveWalk(state), order: ['wildsEdge', 'stormCoast', ...state.order.filter((id) => id !== 'wildsEdge' && id !== 'stormCoast')] };
+  const shore = campaignDungeon(state, 'stormCoast');
+  for (const p of pathsOf(coast)) if (p.gate?.needs) assert.strictEqual(gateLevel(shore, coast, p) === null, coast.spots[p.to].area === 1, p.gate.id);
+  for (const area of [1, 2, 3]) {
+    state = startWalk(state, shore, coast, area);
+    const all = Object.keys(coast.spots).filter((id) => coast.spots[id].area === area && coast.spots[id].kind !== 'boss');
+    for (const id of [...all, Object.keys(coast.spots).find((b) => coast.spots[b].area === area && coast.spots[b].kind === 'boss')!]) {
+      state = { ...state, maps: { ...state.maps, stormCoast: { ...memoryOf(state, coast), seen: Object.keys(coast.spots) } } };
+      for (let n = 0; n < 40 && state.expedition && state.expedition.walk!.at !== id; n++) {
+        const plan = planWalk(state, rosterHeroes, shore, coast, { spot: id });
+        if (plan) state = arrive(state, shore, coast, plan);
+        const ahead = facing(state, shore, coast);
+        if (!ahead) continue;
+        if (nestAwake(state, coast, ahead.spotId) || (ahead.spotId === id && coast.spots[id].kind === 'nest')) break;
+        if (ahead.gate) {
+          assert.ok(openerFor(state, rosterHeroes, shore, coast, ahead.path, state.expedition!.walk!.at), `nobody opens ${ahead.gate.id}`);
+          state = openGate(state, coast, ahead.gate.id);
+        } else if (coast.spots[ahead.spotId].kind === 'find') state = takeFind(state, rosterHeroes, shore, coast, ahead.spotId).state;
+        else {
+          const fight = spotEncounter(state, content, shore, locations.stormCoast, enemies, coast, ahead.spotId)!;
+          state = winFloor(state, content, shore, fight, createCombatStateFromEncounters(fight, {}), allCombatants).state;
+        }
+      }
+      assert.ok(isClear(state, rosterHeroes, coast, id), `${id} is out of reach`);
+    }
+    assert.strictEqual(state.cleared.stormCoast, area);
+    assert.strictEqual(rescueTally(state, rosterHeroes, 'stormCoast', area).lost, 0);
+    if (area === 2) state = { ...state, interludes: [...state.interludes, 'quillsRematch'] };
+  }
+  const gates = coast.paths.flatMap((p) => (p.gate && !p.gate.area ? [p.gate.id] : []));
+  assert.deepStrictEqual(gates.filter((id) => !memoryOf(state, coast).open.includes(id)), ['creek', 'ladder', 'hatch', 'sunken'], 'every way but a shortcut leads to something');
+});
+
+test('map: every gate has a drawing', () => {
+  for (const map of drawn) {
+    const land = readFileSync(`src/view/campaign/explore/lands/${map.dungeonId}.ts`, 'utf8');
+    for (const { gate } of map.paths) if (gate) assert.ok(new RegExp(`\\b${gate.id}\\b`).test(land), `${map.dungeonId} has no drawing of ${gate.id}`);
+  }
 });
 
 test('map: a campfire mends once a walk, and the Reader is met at the first', () => {

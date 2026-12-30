@@ -234,6 +234,18 @@ stands behind its own bubble. And keep the first fight within a screen's width o
 - **The Dragon's Forge** winds in to the Guardian, who is in sight across the lava from the start. Water cools a short way
   past three fights to the Elite. Arcane starts an engine, Steel forces the hoard door, Fire melts black glass.
 
+**The Storm Coast is built** (2026-12-29, unplayed). Each area is a different kind of ground:
+
+- **The Tide Flats** are a beach with a creek across it. Water holds the tide off a sandbar, Fire burns through tarred
+  nets, Arcane drains lightning glass, and Nature regrows the short bridge north. A ladder let down from above is the way back.
+- **The Wreck Shore** goes round a wreck that fills the middle, and Steel opens the hatch straight through it. A rescue is
+  stranded behind a waterspout (Arcane), an item behind a whirlpool (Water), an Essence Box in sea fog (Light).
+- **The Sea Stacks** are islands joined by rope bridges. Spirit talks the ferryman across to a ghost ship, Nature parts the
+  kelp, Arcane lifts sunken stones back into a short way, and Fire lights the lighthouse.
+
+A land's colour is sampled from its fight painting; where that comes out wrong, the area names its own `ground`, as this
+beach does.
+
 Rules are `src/run/campaignMap.ts`, the screen `explore/ExploreScreen.tsx`, the walking `useWalkers.ts`, the paper over
 unseen land `fog.ts`, the tests `test/campaignMap.test.ts`.
 
