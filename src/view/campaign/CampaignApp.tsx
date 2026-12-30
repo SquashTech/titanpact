@@ -67,6 +67,8 @@ import { hasMusic, setTrack } from '../../audio/music';
 import { campaignSaveFailing, flushCampaign, loadCampaign, onCampaignSaveHealth, storeCampaign } from '../../app/campaignStorage';
 import { SaveTroubleBanner } from '../run/SaveTroubleBanner';
 import { UnreadableSave } from './UnreadableSave';
+import type { FightSource } from '../../app/campaignRecords';
+import { useCampaignTelemetry } from '../../app/useCampaignTelemetry';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
@@ -177,6 +179,24 @@ type View =
 
 const GO = '.cmp-coach-go :is(.plate-cta, .big-key)';
 const ELEMENTS_LESSON = 'elements';
+
+/** The fight on screen, as the play data names it. */
+function fightOn(view: View): FightSource | null {
+  switch (view.kind) {
+    case 'fight':
+      return { of: 'walk', fight: view.fight };
+    case 'gymFight':
+      return { of: 'reader', fight: view.fight, gym: view.gym, bout: view.bout };
+    case 'challengeFight':
+      return { of: 'quill', fight: view.fight, interlude: view.interlude };
+    case 'tutorialFight':
+      return { of: 'tutorial', fight: view.fight };
+    case 'practiceFight':
+      return { of: 'practice', fight: view.fight };
+    default:
+      return null;
+  }
+}
 
 /** The practice's lead-in: the hero just picked, on the first chapter's ground. */
 function practiceIntro(state: CampaignState, again = false): View {
@@ -292,6 +312,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
       document.removeEventListener('visibilitychange', hidden);
     };
   }, []);
+  const recorder = useCampaignTelemetry(state, view.kind === 'home' ? view.tab : view.kind, fightOn(view));
   // The hero in the ink fights in ink: a rescue, or a Reader's own beside the Guardian until the player holds one.
   const inkedId = view.kind === 'fight' && state?.expedition ? (view.fight.boss ? heldInInk(state, state.expedition.dungeonId) : (view.fight.spot?.stop ?? currentStops(state)[view.fight.stopIndex ?? 0])?.heroId) : undefined;
   const wearing = useMemo(() => (inkedId ? { ...state?.wearing, [inkedId]: INKED_LOOK.id } : state?.wearing), [state?.wearing, inkedId]);
@@ -370,16 +391,21 @@ function Campaign({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          onCommandPhase={recorder.onCommandPhase}
           cinematicWin
           story={guide.script}
           storyCues={guide.cues}
-          onResolved={(outcome) => {
+          onResolved={(outcome, combat) => {
+            recorder.fightEnded(outcome, combat);
             if (outcome !== 'win') return setView({ kind: 'tutorial', again: true });
             const won = winTutorial(state, content, fight);
             setState(won.state);
             setView({ kind: 'tutorialWon', report: won.report, paint: won.paint });
           }}
-          onExitToTitle={() => setView({ kind: 'tutorial', again: true })}
+          onExitToTitle={() => {
+            recorder.fightEnded('giveUp');
+            setView({ kind: 'tutorial', again: true });
+          }}
           exitLabel="Start the fight again"
         />
       </LocationProvider>
@@ -420,16 +446,21 @@ function Campaign({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          onCommandPhase={recorder.onCommandPhase}
           cinematicWin
           story={guide.script}
           storyCues={guide.cues}
-          onResolved={(outcome) => {
+          onResolved={(outcome, combat) => {
+            recorder.fightEnded(outcome, combat);
             if (outcome !== 'win') return setView(practiceIntro(state, true));
             const won = winPractice(state, content, fight);
             setState(won.state);
             setView({ kind: 'practiceWon', report: won.report });
           }}
-          onExitToTitle={() => setView({ kind: 'home', tab: 'base' })}
+          onExitToTitle={() => {
+            recorder.fightEnded('giveUp');
+            setView({ kind: 'home', tab: 'base' });
+          }}
           exitLabel="Leave the practice"
         />
       </LocationProvider>
@@ -454,15 +485,20 @@ function Campaign({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          onCommandPhase={recorder.onCommandPhase}
           tips={fightTips ?? undefined}
           cinematicWin
-          onResolved={(outcome) => {
+          onResolved={(outcome, combat) => {
+            recorder.fightEnded(outcome, combat);
             if (outcome !== 'win') return setView({ kind: 'challenge', interlude, again: true });
             const won = winInterlude(state, content, interlude, fight);
             setState(won.state);
             setView({ kind: 'challengeWon', interlude, report: won.report, joined: won.joined });
           }}
-          onExitToTitle={() => setView({ kind: 'challenge', interlude, again: true })}
+          onExitToTitle={() => {
+            recorder.fightEnded('giveUp');
+            setView({ kind: 'challenge', interlude, again: true });
+          }}
           exitLabel="Leave the challenge"
         />
       </LocationProvider>
@@ -500,14 +536,19 @@ function Campaign({ onExit }: { onExit: () => void }) {
           reader={{ name: gym.reader, art: bout.art, element: gym.element, fieldEffectId: gym.fieldEffectId, lines: bout.lines }}
           xpGained={0}
           equipmentReward={null}
+          onCommandPhase={recorder.onCommandPhase}
           cinematicWin
-          onResolved={(outcome) => {
+          onResolved={(outcome, combat) => {
+            recorder.fightEnded(outcome, combat);
             if (outcome !== 'win') return leave();
             const won = winBout(state, content, gym, bout, fight);
             setState(won.state);
             setView({ kind: 'gymWon', gym, bout, report: won.report, paint: won.paint, joined: won.joined });
           }}
-          onExitToTitle={leave}
+          onExitToTitle={() => {
+            recorder.fightEnded('giveUp');
+            leave();
+          }}
           exitLabel="Leave the gym"
         />
       </LocationProvider>
@@ -553,12 +594,14 @@ function Campaign({ onExit }: { onExit: () => void }) {
           aiSquad={fight.ai.squad}
           xpGained={0}
           equipmentReward={null}
+          onCommandPhase={recorder.onCommandPhase}
           cinematicWin
           aiPilot={fight.plans}
           tips={lesson ? undefined : (fightTips ?? undefined)}
           story={lesson?.script}
           storyCues={lesson?.cues}
           onResolved={(outcome, combat: CombatState) => {
+            recorder.fightEnded(outcome, combat);
             if (outcome === 'win') {
               const won = winFloor(state, content, dungeon, fight, combat, allCombatants);
               const rank = state.expedition!.rank;
@@ -572,6 +615,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
             }
           }}
           onExitToTitle={() => {
+            recorder.fightEnded('giveUp');
             const lost = loseExpedition(state, dungeon);
             setState(lost.state);
             setView({ kind: 'defeat', unsecuredLost: lost.unsecuredLost, bankLost: lost.bankLost, lostHero: state.expedition?.freed?.heroId ?? null });

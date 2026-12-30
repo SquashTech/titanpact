@@ -1,6 +1,6 @@
 // Minimal test harness: no Jest/Vitest because the installed Node (v14) predates them.
 
-type TestFn = () => void;
+type TestFn = () => void | Promise<void>;
 
 const tests: { name: string; fn: TestFn }[] = [];
 
@@ -8,12 +8,12 @@ export function test(name: string, fn: TestFn): void {
   tests.push({ name, fn });
 }
 
-export function run(): void {
+export async function run(): Promise<void> {
   let pass = 0;
   let fail = 0;
   for (const t of tests) {
     try {
-      t.fn();
+      await t.fn();
       pass++;
       console.log(`  ok - ${t.name}`);
     } catch (err) {

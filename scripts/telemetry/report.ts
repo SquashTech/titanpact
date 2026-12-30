@@ -1,6 +1,9 @@
-// Reads every playtest run off Supabase and prints the tables the sim report prints, for real play.
+// Reads the playtest data off Supabase and prints it: the campaign's tables, or with --runs the roguelike's.
 // SUPABASE_URL and SUPABASE_SERVICE_KEY (the secret key — never commit it) in the environment.
 // Optional: --build <sha> to read one build only. docs/telemetry.md.
+
+import type { CampaignRow } from '../../src/app/campaignRecords';
+import { campaignReport } from './campaignReport';
 
 interface Fight {
   act: number;
@@ -26,17 +29,33 @@ interface Row {
 const pct = (n: number, d: number): string => (d === 0 ? '—' : `${((100 * n) / d).toFixed(0)}%`);
 const pad = (s: string | number, w: number): string => String(s).padEnd(w);
 
-async function main(): Promise<void> {
+/** The server hands out at most this many rows at once. */
+const PAGE = 1000;
+
+async function fetchAll<T>(table: string, build: string | null): Promise<T[]> {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
   if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SERVICE_KEY.');
+  const rows: T[] = [];
+  for (;;) {
+    const query = `select=*&order=id.asc&limit=${PAGE}&offset=${rows.length}${build ? `&build=eq.${encodeURIComponent(build)}` : ''}`;
+    const res = await fetch(`${url}/rest/v1/${table}?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
+    const page = (await res.json()) as T[];
+    if (page.length === 0) return rows;
+    rows.push(...page);
+  }
+}
+
+async function main(): Promise<void> {
   const buildArg = process.argv.indexOf('--build');
   const build = buildArg >= 0 ? process.argv[buildArg + 1] : null;
 
-  const query = `select=*&order=received_at.asc${build ? `&build=eq.${encodeURIComponent(build)}` : ''}`;
-  const res = await fetch(`${url}/rest/v1/runs?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-  if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
-  const rows = (await res.json()) as Row[];
+  if (!process.argv.includes('--runs')) {
+    for (const line of campaignReport(await fetchAll<CampaignRow>('campaign_events', build))) console.log(line);
+    return;
+  }
+  const rows = await fetchAll<Row>('runs', build);
 
   const finished = rows.filter((row) => row.outcome !== 'abandoned');
   const wins = finished.filter((row) => row.outcome === 'win').length;
