@@ -14,7 +14,8 @@ import { prefersReducedMotion } from '../shared/reducedMotion';
 import { TypeBadge } from '../shared/TypeBadge';
 import { entryHp } from '../shared/WoundBar';
 import { xpBarSegments, xpBarTickTimes, xpBarTotalMs } from '../shared/xpBar';
-import { campaignIcon, essenceIcon } from './campaignIcons';
+import { materialName } from '../../data/treasures';
+import { campaignIcon, essenceIcon, materialIcon } from './campaignIcons';
 import { LevelSpotlight } from './LevelSpotlight';
 import { equipment } from '../../data/equipment';
 import { EquipmentIcon } from '../shared/EquipmentBox';
@@ -46,6 +47,8 @@ export interface HaulProps {
   essence: Record<string, number>;
   /** The hero freed on this floor, walking along from here. */
   freed?: string | null;
+  /** What to make Treasures of. */
+  materials?: Record<string, number>;
   /** An item found. */
   item?: string | null;
   continueLabel: string;
@@ -72,7 +75,7 @@ interface Home {
  * A won floor, as a sequence: the strike, the haul dropping out and counting up, each pile flying
  * home to its counter, every hero's bar sweeping its XP, then who it freed. A tap lands it all.
  */
-export function CampaignHaul({ state, report, paint, cleared, essence, freed = null, item = null, continueLabel, onContinue }: HaulProps) {
+export function CampaignHaul({ state, report, paint, cleared, essence, freed = null, item = null, materials = {}, continueLabel, onContinue }: HaulProps) {
   const entries = report
     .map((line) => {
       const entry = state.roster.find((e) => e.rosterId === line.rosterId);
@@ -125,6 +128,10 @@ export function CampaignHaul({ state, report, paint, cleared, essence, freed = n
       label: found.name,
       sub: 'An item to hold',
     });
+  }
+
+  for (const [id, n] of Object.entries(materials)) {
+    loot.push({ key: `material-${id}`, color: '#e0a43a', art: <img className="cmp-haul-loot-art" src={materialIcon(id)} alt="" draggable={false} />, label: `+${n} ${materialName(id)}` });
   }
 
   const rows: HaulRow[] = [];

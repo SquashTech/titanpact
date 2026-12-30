@@ -2,7 +2,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ITEMS, MARGIN, ROOM } from './item-drawings.mjs';
-import { INK, circle, box, star, part, mark, render, SHAPE, COLOUR, INNER, drop, sword, SHIELD, heart, HEART } from './vector-kit.mjs';
+import { MATERIALS, TREASURES } from './treasure-drawings.mjs';
+import { INK, circle, box, star, part, mark, render, SHAPE, COLOUR, INNER, drop, sword, SHIELD } from './vector-kit.mjs';
 
 const [out = 'art/campaign/icons', itemsOut = 'art/equipment'] = process.argv.slice(2);
 
@@ -24,14 +25,8 @@ const ICONS = {
   'tabs/camp': [part('M32 13V3L46 7L33 11.500Z', '#ff4f55', { edge: 1 }), part('M32 10L61 57H3Z', '#ff9330', { edge: 0.01 }), mark('M32 11.500L59 55.700H44Z', '#e06a1c'), part('M32 25L44 57H20Z', '#4a2433', { edge: -2 }), mark('M20 56.500L31 27L25.500 56.500ZM44 56.500L33 27L38.500 56.500Z', '#ffc27a')],
   'tabs/essence': [drop('Fire', 15, 1, 0.53), drop('Water', 0.5, 26, 0.54), drop('Nature', 30.500, 27.500, 0.52)],
   'tabs/sketchbook': [part(box(9, 8, 40, 50, 5), '#3f7fd8', { edge: 4 }), part(box(17, 12, 30, 41, 2), '#fff7ea', { edge: 0.01 }), mark(circle(29, 27, 6), '#ffc21f'), mark('M19 48L28 35L34 42L38 37L45 48Z', '#4cc23c'), ...[16, 26, 36, 46].map((y) => part(box(5, y, 11, 5, 2.5), '#dfe8f5', { line: 2, edge: 1 })), part('M58 10L62 14L46 44L40 48L41 40Z', '#ffb92e', { edge: 1.5 }), mark('M41 41L45.500 43.800L40.500 47.300Z', INK)],
-  'treasure/bramble': [part(SHIELD, '#b9743a', { edge: 4 }), mark('M31 14h2.400v41h-2.400ZM20 19h2.400v30h-2.400ZM42 19h2.400v30h-2.400Z', '#8d5226'), part('M5 21C15 13 24 21 30 29C37 38 46 47 60 40L61 46C46 55 34 47 26 36C20 28 14 23 7 27Z', '#4cc23c', { edge: 2 }), part('M33 25C33 15 41 11 50 12C49 22 43 27 33 25Z', '#7ede5a', { edge: 2 }), part('M30 44C21 42 15 46 14 54C22 57 29 53 30 44Z', '#7ede5a', { edge: 2 }), part(circle(20, 22, 5), '#ff5f8f', { line: 2, edge: 1.5 }), part(circle(47, 46, 5), '#ff5f8f', { line: 2, edge: 1.5 })],
-  'treasure/amber': [part(HEART, '#ff9a1f', { edge: 5 }), mark('M32 17L45 28L32 53L19 28Z', '#ffc654'), mark('M32 17L45 28H19Z', '#ffe6a0'), mark('M45 28L32 53L32 28Z', '#f08a10')],
-  'treasure/whetstone': [part('M4 44L18 33H60L48 45V57H4Z', '#8b9bb5', { edge: 0.01 }), mark('M5.500 44.500H48V56H5.500Z', '#66758f'), mark('M18.500 34.500H57L47.500 43.500H8Z', '#b7c6de'), ...sword('translate(9 2) rotate(58 32 32) translate(7 5) scale(.74)')],
-  'treasure/acorn': [part('M12 27H52C52 44 43 54 32 60C21 54 12 44 12 27Z', '#d98a3a', { edge: 5 }), part('M6 27C6 15 18 10 32 10C46 10 58 15 58 27C58 32 54 33 50 33H14C10 33 6 32 6 27Z', '#8d5226', { edge: 3 }), part('M30 11C29 7 31 4 36 2L39 6C36 7 35 9 35 11Z', '#6b3d1e', { edge: 1 })],
-  'treasure/heart': [part(HEART, '#e8354a', { edge: 5 }), mark('M14 17C16 12 22 11 24 14C20 15 17 18 16 24C13 23 13 20 14 17Z', '#ffc2c8'), part('M6 28L58 28L55 38H9Z', '#ffc83a', { line: 2.4, edge: 2 }), part(box(25, 24, 14, 18, 4), '#ffe07a', { line: 2.4, edge: 2 }), mark(star(4, 32, 33, 5.5, 2.4), '#e8354a')],
-  'mat/bramble': [part('M6 54C18 44 28 32 40 20L52 6L58 12L46 26C36 38 26 50 12 60Z', '#a0633a', { edge: 3 }), part('M22 38L14 26L30 30Z', '#e8c79a', { line: 2 }), part('M34 36L46 42L40 27Z', '#e8c79a', { line: 2 })],
-  'mat/amber': [part('M32 4L54 20L48 52L32 60L14 50L9 20Z', '#ff9a1f', { edge: 5 }), mark('M32 9L46 20L32 30L17 20Z', '#ffd98a')],
-  'mat/iron': [part('M12 20H52L61 48H3Z', '#8fa3bf', { edge: 5 }), mark('M16 24H48L50.500 32H13.500Z', '#cfdcee')],
+  ...Object.fromEntries(Object.entries(TREASURES).map(([id, parts]) => [`treasure/${id}`, parts])),
+  ...Object.fromEntries(Object.entries(MATERIALS).map(([id, parts]) => [`mat/${id}`, parts])),
 };
 
 for (const [folder, name, parts, margin] of [...Object.entries(ICONS).map(([n, p]) => [out, n, p, 0]), ...Object.entries(ITEMS).map(([n, p]) => [itemsOut, n, p, ROOM[n] ?? MARGIN])]) {

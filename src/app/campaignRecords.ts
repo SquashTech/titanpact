@@ -114,7 +114,7 @@ export function fightFacts(state: CampaignState, source: FightSource): { place: 
   const { fight } = source;
   const { dungeonId, rank } = state.expedition;
   const stop = fight.spot?.stop ?? currentStops(state)[fight.stopIndex ?? 0];
-  const kind = fight.boss ? 'guardian' : fight.spot?.returns ? 'nest' : !stop || stop.kind === 'fight' ? 'doodles' : stop.kind;
+  const kind = fight.goal ? fight.goal.kind : fight.boss ? 'guardian' : fight.spot?.returns ? 'nest' : !stop || stop.kind === 'fight' ? 'doodles' : stop.kind;
   const repeat = (state.cleared[dungeonId] ?? 0) >= rank;
   return { place: placeNow(state), data: facts(kind, fight.spot?.id ?? null, rankOf(campaignDungeon(state, dungeonId), rank).recommendedLevel, repeat) };
 }

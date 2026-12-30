@@ -26,9 +26,19 @@ export function campaignIcon(id: CampaignIconId): string {
   return ICONS[id];
 }
 
-const ESSENCE: Record<string, string> = Object.fromEntries(
-  Object.entries(import.meta.glob<string>('../../../art/campaign/icons/essence/*.svg', { eager: true, import: 'default' })).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url])
-);
+const byName = (files: Record<string, string>): Record<string, string> => Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url]));
+const TREASURE = byName(import.meta.glob<string>('../../../art/campaign/icons/treasure/*.svg', { eager: true, import: 'default' }));
+const MATERIAL = byName(import.meta.glob<string>('../../../art/campaign/icons/mat/*.svg', { eager: true, import: 'default' }));
+
+export function treasureIcon(id: string): string | undefined {
+  return TREASURE[id];
+}
+
+export function materialIcon(id: string): string | undefined {
+  return MATERIAL[id];
+}
+
+const ESSENCE: Record<string, string> = byName(import.meta.glob<string>('../../../art/campaign/icons/essence/*.svg', { eager: true, import: 'default' }));
 
 /** The element's essence crystal; undefined for an element without one. */
 export function essenceIcon(type: string): string | undefined {

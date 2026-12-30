@@ -9,12 +9,13 @@ import { equipment } from '../src/data/equipment';
 import { relics } from '../src/data/relics';
 import { passives } from '../src/data/passives';
 import { TYPES } from '../src/data/typechart';
+import { INTERLUDES } from '../src/run/campaign';
 import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
 import { gyms } from '../src/data/gyms';
 import { maps } from '../src/data/maps';
 import type { LocationMap } from '../src/data/maps/types';
 import { buildContentIndex } from '../src/run/save';
-import { levelOf, xpForLevel } from '../src/run/growth';
+import { MAX_LEVEL, levelOf, xpForLevel } from '../src/run/growth';
 import { campaignDungeon, createCampaign, floorEncounter, guideEntry, joinHero, loseExpedition, openingHeroes, practiceEncounter, rankOf, rankOpen, startExpedition, stopEncounter, STARTER_IDS, STARTING_LEVEL, tutorialEncounter, winFloor, winPractice, winTutorial, type CampaignState } from '../src/run/campaign';
 import { guidedFirstFloor, switchLesson } from '../src/run/campaignTutorial';
 import { FIRST_RESCUE_ID, rescueLesson, rescueTally } from '../src/run/campaignRescue';
@@ -23,6 +24,7 @@ import { readerAtFire } from '../src/run/gyms';
 import { canClean, cleanHero } from '../src/run/campaignCleaning';
 import { CLEAR, holesFor, scraps, type Hole } from '../src/view/campaign/explore/sight';
 import { fightWinner, type CombatState } from '../src/engine/state';
+import { FOUND_TREASURES } from '../src/data/treasures';
 import { fellBack, goalTriggers, WARD_ROSTER_ID } from '../src/run/fightGoals';
 import { arrive, fallBack, facing, gateLevel, gateShut, hiddenSpots, isClear, isFirstFight, keeperAhead, leaveWalk, mapOf, LATER_LEVELS, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, stopAhead, takeFind } from '../src/run/campaignMap';
 import { createCombatStateFromEncounters } from './campaignFixtures';
@@ -210,7 +212,7 @@ test('map: past the opening an area has one hero in the open, others behind road
       });
       const [open, ...barred] = asks.sort((a, b) => a - b);
       const later = barred.pop();
-      assert.ok(open === -1 && barred.length > 0 && barred.every((now) => now >= 0 && now <= fightLevels[3]) && later === fightLevels[3] + LATER_LEVELS, `${map.dungeonId} area ${i + 1}: ${asks}`);
+      assert.ok(open === -1 && barred.length > 0 && barred.every((now) => now >= 0 && now <= fightLevels[3]) && later === Math.min(MAX_LEVEL, fightLevels[3] + LATER_LEVELS), `${map.dungeonId} area ${i + 1}: ${asks}`);
       assert.strictEqual(new Set(lost.map(([, s]) => s.element)).size, lost.length);
     });
   }
@@ -302,6 +304,58 @@ test('map: the Storm Coast can be emptied by a party with a hero of every elemen
   }
   const gates = coast.paths.flatMap((p) => (p.gate && !p.gate.area ? [p.gate.id] : []));
   assert.deepStrictEqual(gates.filter((id) => !memoryOf(state, coast).open.includes(id)), [], 'every roadblock has something behind it');
+});
+
+test('map: every map past the opening can be emptied by a party of every element, its Treasure with it', () => {
+  for (const map of drawn.filter((m) => !dungeons[m.dungeonId].opening)) {
+    const id = map.dungeonId;
+    let state = createCampaign(content, 'cinderKnight', 5);
+    for (const type of TYPES) for (const hero of Object.keys(rosterHeroes).filter((h) => rosterHeroes[h].types[0] === type).slice(0, 1)) state = joinHero(state, content, hero, MAX_LEVEL, 4);
+    state = { ...state, roster: state.roster.map((e) => ({ ...e, xp: xpForLevel(MAX_LEVEL) })), tutorial: false, clears: { 'inkmastersLibrary:1': 1 }, cleared: Object.fromEntries(state.order.filter((d) => d !== id).map((d) => [d, 3])), interludes: [...gyms.map((g) => g.bouts[0].id), ...INTERLUDES.map((i) => i.id)] };
+    const dungeon = campaignDungeon(state, id);
+    map.areas.forEach((_, i) => {
+      const area = i + 1;
+      const here = Object.keys(map.spots).filter((s) => map.spots[s].area === area && map.spots[s].kind !== 'nest');
+      state = startWalk(state, dungeon, map, area);
+      for (const target of [...here.filter((s) => map.spots[s].kind !== 'boss'), here.find((s) => map.spots[s].kind === 'boss')!]) {
+        state = { ...state, maps: { ...state.maps, [id]: { ...memoryOf(state, map), seen: Object.keys(map.spots) } } };
+        for (let n = 0; n < 60 && state.expedition && state.expedition.walk!.at !== target; n++) {
+          const plan = planWalk(state, rosterHeroes, dungeon, map, { spot: target });
+          if (plan) state = arrive(state, dungeon, map, plan);
+          const ahead = facing(state, dungeon, map);
+          if (!ahead) continue;
+          if (ahead.gate) {
+            assert.ok(openerFor(state, rosterHeroes, dungeon, map, ahead.path), `${id}: nobody opens ${ahead.gate.id}`);
+            state = openGate(state, map, ahead.gate.id);
+          } else if (map.spots[ahead.spotId].kind === 'find') state = takeFind(state, rosterHeroes, dungeon, map, ahead.spotId).state;
+          else {
+            const fight = spotEncounter(state, content, dungeon, locations[dungeon.locationId], enemies, map, ahead.spotId)!;
+            state = winFloor(state, content, dungeon, fight, createCombatStateFromEncounters(fight, {}), allCombatants).state;
+          }
+        }
+        assert.ok(isClear(state, rosterHeroes, map, target), `${id}: ${target} is out of reach`);
+      }
+      assert.strictEqual(state.cleared[id], area);
+      assert.strictEqual(rescueTally(state, rosterHeroes, id, area).lost, 0, `${id} area ${area}`);
+    });
+    const shut = map.paths.flatMap((p) => (p.gate && !p.gate.area ? [p.gate.id] : [])).filter((g) => !memoryOf(state, map).open.includes(g));
+    assert.deepStrictEqual(shut, [], `${id}: every roadblock has something behind it`);
+    assert.strictEqual(state.hoard.found.length, 1, `${id} holds one Treasure`);
+  }
+});
+
+test('map: every map past the opening holds its own Treasure behind a roadblock in its last area, and a fight with a goal in every area but the first', () => {
+  const lying = drawn.flatMap((m) => Object.entries(m.spots).filter(([, s]) => s.find === 'treasure').map(([id, s]) => ({ m, id, s })));
+  assert.strictEqual(new Set(lying.map(({ s }) => s.treasure)).size, lying.length);
+  for (const { m, id, s } of lying) {
+    assert.ok(FOUND_TREASURES.some((t) => t.id === s.treasure), id);
+    assert.ok(s.area === m.areas.length && m.paths.find((p) => p.to === id)?.gate, id);
+  }
+  for (const map of drawn.filter((m) => !dungeons[m.dungeonId].opening)) map.areas.forEach((_, i) => {
+    const goals = Object.values(map.spots).filter((s) => s.area === i + 1 && s.goal);
+    assert.strictEqual(goals.length, i === 0 ? 0 : 1, `${map.dungeonId} area ${i + 1}`);
+    assert.ok(goals.every((s) => s.kind === 'fight' && !s.tough && !s.keeper));
+  });
 });
 
 test('map: every gate has a drawing', () => {

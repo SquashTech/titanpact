@@ -60,7 +60,7 @@ export const moltenFoundryMap: LocationMap = {
     crown: { area: 3, x: 400, y: -1960, kind: 'fight', step: 1 },
     engine: { area: 3, x: 560, y: -2190, kind: 'rescue', step: 2, element: 'Steel', landmark: true },
     chains: { area: 3, x: 250, y: -2160, kind: 'find', find: 'box', landmark: true },
-    hoard: { area: 3, x: 390, y: -2340, kind: 'find', find: 'item', landmark: true },
+    hoard: { area: 3, x: 390, y: -2340, kind: 'find', find: 'treasure', treasure: 'dragonEmber', landmark: true },
     gallows: { area: 3, x: 130, y: -1840, kind: 'turn' },
     embers: { area: 3, x: 105, y: -2030, kind: 'find', find: 'paint', landmark: true },
     warden: { area: 3, x: 120, y: -1590, kind: 'fight', step: 3, tough: true },

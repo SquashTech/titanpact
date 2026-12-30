@@ -66,6 +66,10 @@ export const MATERIALS: readonly Material[] = [
   { id: 'blackFeather', name: 'Black Feather', dungeonId: 'blightedShrine' },
 ];
 
+export function materialName(id: string): string {
+  return id === GOLD_LEAF_ID ? 'Gold Leaf' : MATERIALS.find((m) => m.id === id)?.name ?? id;
+}
+
 export const CRAFTED_TREASURES: readonly CraftedTreasure[] = [
   { id: 'brambleShield', name: 'Bramble Shield', step: { stats: { defense: 5 } }, lead: 'bramblewood', second: 'forgeIron' },
   { id: 'whetstone', name: 'Whetstone', step: { stats: { attack: 5 } }, lead: 'forgeIron', second: 'amber' },

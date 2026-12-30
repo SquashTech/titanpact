@@ -80,11 +80,14 @@ import { useWearLooks } from '../shared/looks';
 import { ShopTab } from './ShopTab';
 import { SketchbookTab, sketchbookOpen, sketchbookWaiting } from './SketchbookTab';
 import { shopOpen } from '../../run/campaignShop';
+import { FoundCard } from './TreasurePage';
+import { FOUND_TREASURES } from '../../data/treasures';
 import { DungeonTrail } from './DungeonTrail';
 import { ExploreScreen } from './explore/ExploreScreen';
 import { FindsLeft } from './explore/FindsLeft';
+import { Roadblocks } from './explore/Roadblocks';
 import { fellBack } from '../../run/fightGoals';
-import { fallBack, gateShut, isFirstFight, keeperAhead, mapOf, memoryOf, pathsOf, startWalk, stopAhead } from '../../run/campaignMap';
+import { fallBack, gateShut, isFirstFight, keeperAhead, knownGates, mapOf, memoryOf, pathsOf, startWalk, stopAhead } from '../../run/campaignMap';
 import type { Dungeon } from '../../data/dungeons';
 import type { LocationMap } from '../../data/maps/types';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
@@ -154,7 +157,7 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; paint: number; cleared: boolean; essence: Record<string, number>; freed: string | null; saved: string | null; item: string | null; ending?: Ending; keeper?: boolean }
+  | { kind: 'floorWon'; report: HeroGrowth[]; paint: number; cleared: boolean; essence: Record<string, number>; freed: string | null; saved: string | null; item: string | null; materials: Record<string, number>; ending?: Ending; keeper?: boolean }
   | { kind: 'keeperSaved' }
   | { kind: 'missed'; fight: FloorEncounter }
   | { kind: 'ending'; truly: boolean }
@@ -177,6 +180,7 @@ type View =
   | { kind: 'rested'; party: readonly RosterEntry[]; locationId: string }
   | { kind: 'opened'; essence: Record<string, number> }
   | { kind: 'found'; itemId: string }
+  | { kind: 'treasure'; treasureId: string }
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number; lostHero: string | null };
 
 const GO = '.cmp-coach-go :is(.plate-cta, .big-key)';
@@ -610,7 +614,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
               const rank = state.expedition!.rank;
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, paint: won.paint, cleared: won.cleared, essence: won.essence, freed: won.freed, saved: won.saved, item: won.item, ending, keeper: won.state.shopkeeper && !state.shopkeeper });
+              setView({ kind: 'floorWon', report: won.report, paint: won.paint, cleared: won.cleared, essence: won.essence, freed: won.freed, saved: won.saved, item: won.item, materials: won.materials, ending, keeper: won.state.shopkeeper && !state.shopkeeper });
             } else if (fellBack(fight.goal, combat)) {
               setState(fallBack(state, combat, allCombatants));
               setView({ kind: 'missed', fight });
@@ -639,6 +643,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
         report={view.report}
         cleared={view.cleared}
         essence={view.essence}
+        materials={view.materials}
         freed={view.freed}
         item={view.item}
         paint={view.paint}
@@ -756,6 +761,20 @@ function Campaign({ onExit }: { onExit: () => void }) {
       </div>
     );
   }
+  if (view.kind === 'treasure') {
+    const treasure = FOUND_TREASURES.find((t) => t.id === view.treasureId)!;
+    return coached(
+      <div className="cmp-screen cmp-result">
+        <h2 className="cmp-title">A Treasure!</h2>
+        <div className="cmp-found-treasure">
+          <FoundCard treasure={treasure} />
+        </div>
+        <div className="cmp-actions">
+          <PlateButton className="cmp-coach-go" onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
+        </div>
+      </div>
+    );
+  }
   if (view.kind === 'dungeon' && dungeon && location && state.expedition) {
     const host = readerAtFire(state);
     if (host)
@@ -797,6 +816,10 @@ function Campaign({ onExit }: { onExit: () => void }) {
           onBox={(next, essence) => {
             setState(next);
             setView({ kind: 'opened', essence });
+          }}
+          onTreasure={(next, treasureId) => {
+            setState(next);
+            setView({ kind: 'treasure', treasureId });
           }}
           onHome={(next) => {
             setState(next);
@@ -1069,10 +1092,12 @@ function ExpeditionsTab({ state, onChapter, onPick, onChallenge, onGym }: { stat
             return <button key={page.interlude.id} className={`xb-thumb is-interlude${open ? '' : ' is-locked'}${i === at ? ' is-on' : ''}`} aria-label={QUILL_INTERLUDE[page.interlude.id].name} onClick={() => turnTo(i, true)} />;
           const dungeon = campaignDungeon(state, page.id);
           const done = (state.cleared[page.id] ?? 0) >= dungeon.ranks.length;
+          const map = mapOf(page.id);
           return (
             <button key={page.id} className={`xb-thumb${open ? '' : ' is-locked'}${i === at ? ' is-on' : ''}`} style={{ '--tint': locations[dungeon.locationId].tintRgb } as CSSProperties} aria-label={chapterName(dungeon, page.place)} onClick={() => turnTo(i, true)}>
               {dungeon.finale ? '✦' : page.place + 1}
               {done && <span className="xb-thumb-star">★</span>}
+              {open && map && knownGates(state, rosterHeroes, dungeon, map).some((g) => g.can) && <span className="xb-thumb-ready" role="img" aria-label="A roadblock here can be opened" />}
             </button>
           );
         })}
@@ -1113,6 +1138,7 @@ function ExpeditionsTab({ state, onChapter, onPick, onChallenge, onGym }: { stat
                   <span className="xb-level">Lv {rank.recommendedLevel}</span>
                   <RescuePips {...rescueTally(state, rosterHeroes, id, rank.rank)} />
                   <FindsLeft state={state} dungeonId={id} area={rank.rank} />
+                  <Roadblocks state={state} dungeon={dungeon} area={rank.rank} />
                 </button>
               );
             })}

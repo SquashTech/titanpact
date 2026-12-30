@@ -59,7 +59,7 @@ export const stormCoastMap: LocationMap = {
     drowned: { area: 3, x: 372, y: -1752, kind: 'rescue', step: 2, element: 'Spirit', landmark: true },
     fire3: { area: 3, x: 390, y: -1885, kind: 'rest' },
     gale: { area: 3, x: 255, y: -2065, kind: 'fight', step: 3, tough: true },
-    reef: { area: 3, x: 670, y: -2105, kind: 'find', find: 'box', landmark: true },
+    reef: { area: 3, x: 670, y: -2105, kind: 'find', find: 'treasure', treasure: 'lighthouseLens', landmark: true },
     grotto: { area: 3, x: 100, y: -2240, kind: 'find', find: 'paint', landmark: true },
     maw3: { area: 3, x: 470, y: -2330, kind: 'boss', landmark: true },
   },

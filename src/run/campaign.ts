@@ -20,6 +20,7 @@ import { learnMoves, movePool, movesOnJoining, settleOnTree } from './moveBoard'
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { openingSquad } from './squad';
 import { mendRoster, recordWounds } from './wounds';
+import { EMPTY_HOARD, materialsWon, treasureBonus, withTreasure, type Hoard } from './treasures';
 import { goalEncounter, HOLD_LEVELS, type FightGoal, type GoalKind } from './fightGoals';
 import { THIRD_FOE_ID, hallwayEncounter, withSpawnBodies, withThirdFoe } from './spawn';
 import { doodleAtTier, doodles } from '../data/doodles';
@@ -223,6 +224,8 @@ export interface CampaignState {
   sketched: string[];
   /** Sketchbook pages and notes already paid (sketchbook.ts). */
   claimed: string[];
+  /** Treasures owned, and what the next is made of (treasures.ts). */
+  hoard: Hoard;
   /** Which level roll the roster grew under; a save on an older one is re-rolled when read. */
   growthRule: number;
 }
@@ -296,7 +299,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [settleOnTree(campaignHero(content, starterId, starterId, STARTING_LEVEL, random))];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, inked: [], rescues: {}, maps: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shopkeeper: false, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
+  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, inked: [], rescues: {}, maps: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shopkeeper: false, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], hoard: EMPTY_HOARD, growthRule: GROWTH_RULE };
 }
 
 /** The opening, then the dungeon whose element the starter beats, then the one that pays its own; the rest keep their order. */
@@ -427,7 +430,7 @@ export function winPractice(state: CampaignState, content: CampaignContent, figh
 /** A hero joins at `level`, into the party if a seat is free. */
 export function joinHero(state: CampaignState, content: CampaignContent, heroId: string, level: number, seed: number): CampaignState {
   if (state.roster.some((e) => e.heroId === heroId)) return state;
-  const entry = settleOnTree(campaignHero(content, heroId, heroId, level, seeded(seed)));
+  const entry = withTreasure(settleOnTree(campaignHero(content, heroId, heroId, level, seeded(seed))), state.hoard, content.heroes[heroId]);
   const party = state.party.length < PARTY_SIZE ? [...state.party, heroId] : state.party;
   return { ...state, roster: [...state.roster, entry], party };
 }
@@ -837,10 +840,10 @@ export function awardXp(state: CampaignState, content: CampaignContent, enemyLev
     if (!party.has(entry.rosterId)) return entry;
     const hero = content.heroes[entry.heroId];
     const fromLevel = levelOf(entry);
-    const xp = enemyLevels.reduce(
+    const xp = Math.round(enemyLevels.reduce(
       (sum, level) => sum + gapScaledXp(foeXp(level, boss), level, fromLevel),
       0
-    );
+    ) * (1 + treasureBonus(state.hoard).xpShare));
     const { entry: next, gained } = grantXp(entry, hero, xp, random);
     report.push({ rosterId: entry.rosterId, heroId: entry.heroId, xp, fromLevel, toLevel: levelOf(next), gained });
     return next;
@@ -882,6 +885,8 @@ export interface FloorWon {
   guideLeft: boolean;
   /** An item found, now in the stash. */
   item: string | null;
+  /** What it left to make Treasures of, by material. */
+  materials: Record<string, number>;
 }
 
 /** Paint a boss pays on top the first time each rank falls: first-pass (docs/campaign.md §8d). */
@@ -925,7 +930,9 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const firstEver = fight.boss && Object.keys(state.cleared).length === 0;
   const left = foeEssence(dungeon, essenceFoes(fight.ai.run.roster), heroes, fight.boss || pair ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
   const essence = firstEver && dungeon.opening ? addCounts(left, { [dungeon.drops[0]]: FIRST_CLEAR_ESSENCE }) : left;
-  const { state: grown, report } = awardXp({ ...state, roster: wounded, essence: addCounts(state.essence, essence) }, content, levels, fight.boss || pair, spot ? expedition.seed + spot.index * 101 + state.roster[0].xp : expedition.seed + expedition.floor * 101);
+  const first = fight.boss && !(state.clears[rankKey(dungeon.id, rank.rank)] ?? 0);
+  const { hoard, won: materials } = spot ? materialsWon(state.hoard, dungeon.id, { kind: fight.boss ? 'boss' : reward > 1 ? 'hard' : spot.returns ? 'nest' : 'plain', first }, seeded(expedition.seed * 7 + spot.index * 131 + state.roster[0].xp)) : { hoard: state.hoard, won: {} };
+  const { state: grown, report } = awardXp({ ...state, hoard, roster: wounded, essence: addCounts(state.essence, essence) }, content, levels, fight.boss || pair, spot ? expedition.seed + spot.index * 101 + state.roster[0].xp : expedition.seed + expedition.floor * 101);
   const pay = fight.boss ? rank.bossPaint : rank.paintPerFight * (pair ? PAIR_PAINT_REWARD : reward);
   if (fight.boss) {
     const cleared = { ...grown.cleared, [dungeon.id]: Math.max(grown.cleared[dungeon.id] ?? 0, rank.rank) };
@@ -938,18 +945,18 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const saved = expedition.freed;
     const kept = saved ? spendSpot({ ...written, inked: [...written.inked, saved] }, content.heroes, dungeon.id, rank.rank, saved.heroId) : written;
     const home = goHome({ ...kept, bounty: grown.bounty + bounty, paint: grown.paint + expedition.unsecuredPaint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, items: item ? [...grown.items, item] : grown.items });
-    return { state: home, report, paint, cleared: true, essence, freed: null, saved: saved?.heroId ?? null, guideLeft: isGuided(state) && !isGuided(home), item };
+    return { state: home, report, paint, cleared: true, essence, freed: null, saved: saved?.heroId ?? null, guideLeft: isGuided(state) && !isGuided(home), item, materials };
   }
   if (spot && expedition.walk) {
     const beaten = spot.returns || freed ? expedition.walk.beaten : [...expedition.walk.beaten, spot.id];
     const walking = { ...grown, shopkeeper: grown.shopkeeper || !!stop?.keeper, expedition: { ...expedition, unsecuredPaint: expedition.unsecuredPaint + pay, walk: { ...expedition.walk, beaten } } };
     // Freed on a map is freed for good: nobody waits on the Guardian to come home.
     const next = freed ? freeAt(spendSpot({ ...walking, inked: [...walking.inked, { heroId: freed, level: spot.level }] }, content.heroes, dungeon.id, rank.rank, freed), dungeon.id, spot.id) : walking;
-    return { state: next, report, paint: pay, cleared: false, essence, freed: null, saved: freed, guideLeft: false, item: null };
+    return { state: next, report, paint: pay, cleared: false, essence, freed: null, saved: freed, guideLeft: false, item: null, materials };
   }
   const moved = advance(expedition, stopIndex, pay);
   const next = freed ? { ...moved, freed: { heroId: freed, level: floorLevel(dungeon, rank, expedition.floor) } } : moved;
-  return { state: { ...grown, shopkeeper: grown.shopkeeper || !!stop?.keeper, expedition: stockGauntlet(grown, next) }, report, paint: pay, cleared: false, essence, freed, saved: null, guideLeft: false, item: null };
+  return { state: { ...grown, shopkeeper: grown.shopkeeper || !!stop?.keeper, expedition: stockGauntlet(grown, next) }, report, paint: pay, cleared: false, essence, freed, saved: null, guideLeft: false, item: null, materials };
 }
 
 function freeAt(state: CampaignState, dungeonId: string, spotId: string): CampaignState {

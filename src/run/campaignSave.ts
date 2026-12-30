@@ -16,6 +16,7 @@ import type { TypeId } from '../engine/content';
 import { essenceTypeOf, learnMoves, legacyPourRefund, legacySpent, startingMoves, treeFor } from './moveBoard';
 import { SPHERE_PRICE } from './moveTree';
 import { withPaletteBuffs } from './campaignShop';
+import { EMPTY_HOARD, withTreasures, type Hoard } from './treasures';
 import { rerolledGrowth } from './growth';
 import { REPLACED_FORMS } from '../data/forms';
 import { formsFor, wearForm } from './campaignForms';
@@ -111,9 +112,10 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before the Sketchbook: every cleared chapter's Guardian sketched, nothing paid.
     sketched: value.sketched === undefined ? clearedGuardians(cleared) : isStringArray(value.sketched) ? [...value.sketched] : reject('sketched is not a list'),
     claimed: value.claimed === undefined ? [] : isStringArray(value.claimed) ? [...value.claimed] : reject('claimed is not a list'),
+    hoard: decodeHoard(value.hoard, decodeMaps(value.maps)),
     growthRule: GROWTH_RULE,
   };
-  const board = withPaletteBuffs(welcomeMet(state, decodeMet(value.met, index)));
+  const board = withTreasures(withPaletteBuffs(welcomeMet(state, decodeMet(value.met, index))), rosterHeroes);
   // A file written before the shelf sold Palettes: its first shelf is rolled now.
   return !isObject(value.shop) || 'coins' in value ? restock(board) : board;
 }
@@ -275,6 +277,15 @@ function decodeForms(value: unknown, rosterIds: ReadonlySet<string>, index: Save
     out[id] = (list as string[]).map((f) => REPLACED_FORMS[f] ?? f);
   }
   return out;
+}
+
+/** Absent on a file written before Treasures: none owned. */
+function decodeHoard(value: unknown, walked: CampaignState['maps']): Hoard {
+  // A spot emptied before a Treasure lay there gives it now.
+  const lying = Object.entries(walked).flatMap(([id, m]) => m.found.flatMap((spot) => maps[id]?.spots[spot]?.treasure ?? []));
+  if (value === undefined) return { ...EMPTY_HOARD, found: lying };
+  if (!isObject(value) || !isStringArray(value.found) || !isInt(value.missed, 0)) return reject('hoard is damaged');
+  return { found: [...new Set([...value.found, ...lying])], made: decodeCounts(value.made, 'hoard.made'), materials: decodeCounts(value.materials, 'hoard.materials'), missed: value.missed as number };
 }
 
 function decodeCounts(value: unknown, name: string): Record<string, number> {

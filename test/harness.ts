@@ -13,7 +13,9 @@ export async function run(): Promise<void> {
   let fail = 0;
   // TEST_SHARD=1/2 runs every second test, so two processes can share the suite.
   const [shard, of] = (process.env.TEST_SHARD ?? '1/1').split('/').map(Number);
-  for (const t of tests.filter((_, i) => i % of === shard - 1)) {
+  // TEST_ONLY=map: runs only the tests whose name holds it.
+  const only = process.env.TEST_ONLY ?? '';
+  for (const t of tests.filter((x, i) => i % of === shard - 1 && x.name.includes(only))) {
     try {
       await t.fn();
       pass++;

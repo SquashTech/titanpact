@@ -14,7 +14,10 @@ export const VISITOR_SPOT: Spot = { x: 152, y: 266 };
 /** Where the party stands, in seat order. */
 export const PARTY_SPOTS: readonly Spot[] = [{ x: 64, y: 214 }, { x: 104, y: 256 }, { x: 66, y: 286 }, { x: 100, y: 304 }, { x: 32, y: 248 }, { x: 142, y: 300 }];
 /** Where the freed wait to be cleaned, back by the trees; any more of them are met through these two. */
-export const INKED_SPOTS: readonly Spot[] = [{ x: 160, y: 180 }, { x: 132, y: 170 }];
+export const INKED_SPOTS: readonly Spot[] = [{ x: 126, y: 168 }, { x: 84, y: 158 }];
+/** Tinker and his one stall, across the fire from the tent. */
+export const STALL_SPOT: Spot = { x: 168, y: 214 };
+export const TINKER_SPOT: Spot = { x: 146, y: 226 };
 const BY_FIRE: readonly Spot[] = [{ x: 68, y: 222 }, { x: 84, y: 254 }, { x: 118, y: 254 }];
 
 const CELL = 8;
@@ -23,6 +26,7 @@ const COLS = 25;
 const WALLS = [
   [TENT.x - 34, 140, 68, 42],
   [FIRE.x - 15, FIRE.y - 12, 30, 20],
+  [STALL_SPOT.x - 36, STALL_SPOT.y - 16, 60, 30],
   [VISITOR_SPOT.x - 14, VISITOR_SPOT.y - 10, 28, 18],
 ];
 

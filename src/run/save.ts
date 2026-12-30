@@ -277,6 +277,11 @@ function decodeStatusGrants(value: unknown, index: SaveContentIndex, label: stri
   if (!isObject(value)) reject(`${label} is not a status map`);
   const out: Record<StatusId, number> = {};
   for (const [key, amount] of Object.entries(value)) {
+    if (key === 'Grace') {
+      if (!isInt(amount, 0)) reject(`${label}.Grace is not a magnitude`);
+      out.Grace = amount;
+      continue;
+    }
     const raw = key.endsWith('Force') ? key.slice(0, -'Force'.length) : null;
     const type = raw === null ? null : (LEGACY_TYPE_FOLD[raw] ?? raw);
     if (type === null || !index.typeIds.has(type as TypeId)) reject(`${label} names unknown status "${key}"`);

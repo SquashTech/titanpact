@@ -86,6 +86,8 @@ export interface RosterEntry {
   treeStatGrants?: Partial<Record<StatKey, number>>;
   /** What the hero's owned Palettes grant (campaignShop.ts), worked out from the campaign's `looks` and never saved. */
   paletteStatGrants?: Partial<Record<StatKey, number>>;
+  /** What the campaign's Treasures grant (treasures.ts), worked out and never saved. */
+  treasureStatGrants?: Partial<Record<StatKey, number>>;
   /** The tree's stat spheres bought, by node id. */
   treeSpheres?: string[];
   /** What the hero has spent of its element's pool (run/moveBoard.ts). */

@@ -1,0 +1,287 @@
+/* The Treasures page and Tinker's stall (docs/exploration.md §3e, §3f), in the hero-card look. */
+/* A Treasure on the ground shines behind itself. */
+.xp-treat .is-treasure {
+  filter: drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 3px #fff);
+}
+.trs-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 24, 44, 0.62);
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trs-veil > .cmp-tap-close {
+  color: rgba(255, 253, 246, 0.85);
+}
+.trs-page {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 24px);
+  max-height: calc(100% - 90px);
+  border: 3px solid var(--pn-ink);
+  border-radius: 20px;
+  background: var(--pn-tray);
+  box-shadow: 0 6px 0 var(--pn-ink);
+  color: var(--pn-ink);
+  overflow: hidden;
+}
+.trs-head {
+  flex: none;
+  margin: 0;
+  padding: 9px 0 11px;
+  border-bottom: 3px solid var(--pn-ink);
+  background: var(--pn-head);
+  box-shadow: var(--pn-gloss);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 900;
+  text-align: center;
+  -webkit-text-stroke: 5px var(--pn-ink);
+  paint-order: stroke fill;
+}
+.trs-sums {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-bottom: 3px solid var(--pn-ink);
+  background: var(--pn-bar);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.trs-sums b {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #fff;
+  color: #1c6b37;
+  font-weight: 900;
+}
+.trs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px 10px 16px;
+  overflow-y: auto;
+}
+.trs-card {
+  display: grid;
+  flex: none;
+  grid-template-columns: 82px 1fr;
+  min-height: 78px;
+  border: 3px solid var(--pn-ink);
+  border-radius: 14px;
+  background: var(--pn-face);
+  box-shadow: 0 4px 0 rgba(35, 48, 65, 0.4);
+  overflow: hidden;
+}
+.trs-art {
+  display: grid;
+  place-items: center;
+  border-right: 3px solid var(--pn-ink);
+  background: var(--trs-plate, #ffd36b);
+  box-shadow: var(--pn-gloss);
+}
+.trs-art img {
+  width: 60px;
+  height: 60px;
+}
+.trs-card.is-unmade .trs-art {
+  background: #cdbf9f;
+}
+.trs-card.is-unmade:not(.is-ready) .trs-art img {
+  opacity: 0.55;
+}
+.trs-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 11px 10px;
+  text-align: left;
+}
+.trs-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: 900;
+}
+.trs-steps {
+  display: flex;
+  gap: 3px;
+}
+.trs-steps i {
+  width: 17px;
+  height: 17px;
+  background: #d3c3a3;
+  clip-path: polygon(50% 0, 63% 34%, 100% 36%, 71% 58%, 82% 95%, 50% 74%, 18% 95%, 29% 58%, 0 36%, 37% 34%);
+}
+.trs-steps i.is-made {
+  background: #ec9b00;
+}
+.trs-gain {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.trs-stocks {
+  display: flex;
+  gap: 8px;
+}
+.trs-stock {
+  position: relative;
+  display: grid;
+  flex: 1;
+  max-width: 130px;
+  height: 26px;
+  place-items: center;
+  margin-left: 12px;
+  border: 2px solid var(--pn-ink);
+  border-radius: 8px;
+  background: var(--pn-bar);
+  color: #fff;
+}
+.trs-stock i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: #a8641a;
+}
+.trs-stock.is-full i {
+  background: #25823c;
+}
+.trs-stock b {
+  position: relative;
+  padding-left: 12px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.trs-stock img {
+  position: absolute;
+  left: -15px;
+  top: -5px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+}
+.trs-make {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 3px;
+  border: 3px solid var(--pn-ink);
+  border-radius: 13px;
+  background: #2f9a4b;
+  box-shadow: var(--pn-gloss), 0 4px 0 var(--pn-ink);
+  color: #fff;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 900;
+}
+.trs-make:active {
+  box-shadow: var(--pn-gloss), 0 1px 0 var(--pn-ink);
+  transform: translateY(3px);
+}
+.trs-make.is-trade {
+  flex: none;
+  background: var(--pn-bar);
+}
+.trs-make img {
+  width: 28px;
+  height: 28px;
+}
+.trs-missing {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+.trs-missing span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 3px dashed #b48e5c;
+  border-radius: 12px;
+  background: #f3d9b0;
+}
+.trs-missing img {
+  width: 34px;
+  height: 34px;
+  filter: brightness(0);
+  opacity: 0.32;
+}
+
+/* One stall, one size, however many are owned. */
+.yard-stall {
+  position: absolute;
+  width: 96px;
+  height: 82px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -100%);
+}
+.yard-stall > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.yard-stall-shelf {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 27px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px 2px;
+  justify-items: center;
+}
+.yard-stall-shelf img {
+  width: 22px;
+  height: 22px;
+}
+.yard-want {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  display: grid;
+  width: 52px;
+  height: 50px;
+  place-items: center;
+  border: 3px solid var(--pn-ink);
+  border-radius: 15px;
+  background: var(--pn-gold);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.5), 0 3px 0 var(--pn-ink);
+  transform: translateX(-50%);
+  animation: yard-want 1.6s ease-in-out infinite;
+}
+.yard-want img {
+  width: 38px;
+  height: 38px;
+}
+@keyframes yard-want {
+  50% {
+    transform: translate(-50%, -5px);
+  }
+}
+.cmp-found-treasure {
+  width: 100%;
+  max-width: 340px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .yard-want {
+    animation: none;
+  }
+}

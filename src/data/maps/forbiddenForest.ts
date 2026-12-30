@@ -48,7 +48,7 @@ export const forbiddenForestMap: LocationMap = {
     camp3: { area: 3, x: 380, y: -1210, kind: 'camp' },
     den3: { area: 3, x: 550, y: -1290, kind: 'nest', step: 1 },
     rootway: { area: 3, x: 380, y: -1420, kind: 'fight', step: 0 },
-    shade: { area: 3, x: 130, y: -1330, kind: 'find', find: 'item', landmark: true },
+    shade: { area: 3, x: 130, y: -1330, kind: 'find', find: 'treasure', treasure: 'oldAcorn', landmark: true },
     crossing: { area: 3, x: 380, y: -1560, kind: 'turn' },
     fernway: { area: 3, x: 135, y: -1640, kind: 'fight', step: 1 },
     amberfall: { area: 3, x: 625, y: -1630, kind: 'fight', step: 1, goal: 'keep' },

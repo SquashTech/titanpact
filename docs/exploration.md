@@ -25,7 +25,18 @@ got stronger". Essence is the closest, and it needs spending in a tree first.
 - **The materials list stays short**: enough that where to farm matters, few enough to keep in mind (§3a).
 - **Crafting is at the Camp** (§3b), and the Camp is reworked to hold it (§3c).
 
-## 3. Proposed: Treasures and crafting
+## 3. Built: Treasures and crafting (2026-12-30, per user direction, unplayed)
+
+**The figures are first-pass**, in `src/run/treasures.ts` and `src/data/treasures.ts`:
+
+- **A step costs** 4 of its own material; then 6 and 4 of the second; then 8, 6 and 3 Gold Leaf.
+- **Materials come from map fights**: half the time from an ordinary one, always from a nest or a hard fight, two from a Guardian.
+- **Gold Leaf** is a 10% chance on a hard fight or a Guardian, and 10% more for every one that paid none, so never past ten.
+- **A found Treasure is +10 Attack, +10 Intelligence and +20 HP to one element's heroes**: one a map past Wild's Edge, behind a
+  roadblock in its third area. A spot already emptied when a Treasure moved in gives it on loading.
+- **A step a hero**: +5 of a stat (HP 15), healing +5, XP +5%.
+- **Spare materials** are 5 Paint each, and only what no Treasure still needs can be traded.
+- **The maker is Tinker**, the Foundry's Doodle, at camp with his stall once the first material or Treasure is held.
 
 | | Found | Crafted |
 |---|---|---|
@@ -86,7 +97,7 @@ scenes) and `art/concepts/explore-forest/`. The Camp and the story scenes (§3d)
 - **Nothing in the Camp needs walking to.** One tap opens the maker; the tabs and Play stay.
 - **The Camp is built** (2026-12-29, per user direction; `CampScene`, `CampGround`, `useYard`, `campYard`). The party walks
   home up the road, strolls and settles by the fire or a friend; a tap makes a hero hop, and a tap on the grass calls the
-  nearest one over. **The maker, bench and stall are left out** until materials exist: they come only from the maps.
+  nearest one over. Tinker and his stall joined them 2026-12-30.
 - **A form shows its hero's base walking sprite** unless `art/walkers/<pathId>.png` exists.
 - **The player's Reader is left out for now** (per user direction). A later project: letting the player
   dress their Reader in clothes, looks and Palettes.
@@ -137,7 +148,7 @@ Treasures stand in the camp" (§3b). Proposed:
 Raised 2026-12-29 by the user: the plain white bubble reads as amateurish, on this page and everywhere else it is used.
 **Decided (same day, per user direction): hero cards**, picked from `art/concepts/panels/`, and built across the campaign:
 a cream tray under a coloured head, ink all round, a picture on a coloured plate, and dark bars for counters. The shared
-colours are in `src/view/campaign/panels.css`; a new panel uses those. The Treasures page follows the mock-up when it is built.
+colours are in `src/view/campaign/panels.css`; a new panel uses those. The Treasures page is `TreasurePage.tsx`.
 
 **The icons, raised the same day by the user: never happy with them after several redraws. Decided: glossy vector drawings, built (2026-12-29, per user
 direction).** The cause is
@@ -184,7 +195,7 @@ get there, and a hero who falls short is told by how much. The rules below are p
 and Paint pay, the rescue spots that hold the roster at 100% possible (`test/campaignRescue`), the
 Guardian's kit and its own item, and the first-clear item (`docs/campaign.md` §18).
 
-### 5a. Proposed: the chapter select
+### 5a. The chapter select (roadblock marks built 2026-12-30; outlines and the gold rim are not)
 
 - **A chapter's page shows its roadblocks**, each as its element and level: green when a hero can break it,
   grey when none can, gone once broken. Only ones the party has stood at.
@@ -210,8 +221,7 @@ invented here to hold Rank III.
   keeps finds, rescues and opened paths.
 - **Beating the Guardian still ends the walk.**
 - **A roadblock's level** is that of a fight in its own area (`step`), so it moves with the difficulty.
-- **The chapter page** names each area under its seal, with its lost heroes and finds left. §5a's roadblock marks and
-  tab marks are not built.
+- **The chapter page** names each area under its seal, with its lost heroes, finds left and the roadblocks met there (§5a).
 
 **Who is lost where** (2026-12-30, per user direction, after the first playtest: shortcuts weren't worth opening, and heroes came too
 fast with too many of one element). For every area past Wild's Edge, and held by a test:
@@ -236,6 +246,24 @@ fast with too many of one element). For every area past Wild's Edge, and held by
 | The Tide Flats | Water | Nature (Water) | Arcane (Basic) |
 | The Wreck Shore | Water | Fire (Water) | Arcane (Arcane) |
 | The Sea Stacks | Water | Spirit (Arcane) | Arcane (Spirit) |
+| The Watering Hole | Water | Nature (Fire), Basic (Nature) | Fire (Steel) |
+| The Burnt Ground | Fire | Nature (Water), Water (Basic) | Basic (Spirit) |
+| The Lion's Rise | Basic | Water (Shadow), Fire (Arcane) | Nature (Nature) |
+| The Quiet Rows | Spirit | Shadow (Fire) | Water (Shadow) |
+| The Frozen Canal | Water | Spirit (Water) | Shadow (Spirit) |
+| The Candle Avenue | Shadow | Water (Fire) | Spirit (Steel) |
+| The Counting Hall | Steel | Arcane (Fire) | Fire (Spirit) |
+| The Great Works | Steel | Basic (Nature) | Fire (Arcane) |
+| The Strongroom | Steel | Water (Shadow) | Spirit (Basic) |
+| The Cloister | Light | Spirit (Water) | Steel (Light) |
+| The Bell Yard | Steel | Light (Basic) | Spirit (Steel) |
+| The Choir | Spirit | Steel (Steel) | Light (Arcane) |
+| The Carved Meadow | Nature | Arcane (Basic) | Spirit (Nature) |
+| The Switchbacks | Arcane | Spirit (Fire) | Nature (Steel) |
+| Above the Clouds | Light | Water (Basic) | Arcane (Nature) |
+| The Lychgate Steps | Shadow | Steel (Steel) | Arcane (Nature) |
+| The Moonlit Pond | Arcane | Shadow (Fire) | Steel (Light) |
+| The Hollow Halls | Arcane | Steel (Basic) | Shadow (Steel) |
 
 A changed spot has a new id, so a save from before keeps its heroes and loses nobody.
 
@@ -290,6 +318,19 @@ stands behind its own bubble. And keep the first fight within a screen's width o
   stranded behind a whirlpool (Water) and a waterspout (Arcane), an Essence Box in sea fog (Light).
 - **The Sea Stacks** are islands joined by rope bridges. Spirit talks the ferryman across to a ghost ship, Nature parts the
   kelp, Arcane lifts sunken stones out to someone cut off, and Fire lights the lighthouse.
+
+**The other six are built** (2026-12-30, per user direction, unplayed), three areas each, so every chapter but the Inkmaster's
+Library is a map. The Library is still a trail; whether it gets a map is open.
+
+- **Ember Savanna**: the Watering Hole (a ring round the water), the Burnt Ground (a zigzag), the Lion's Rise (three shelves of rock).
+- **Necropolis**: the Quiet Rows (a square grid), the Frozen Canal (a street on each bank), the Candle Avenue (one long street).
+- **Clockwork Vault**: the Counting Hall (a corridor of rooms), the Great Works (an S round two gears), the Strongroom (a clock face).
+- **Holy Sanctum**: the Cloister (a square walk), the Bell Yard (three terraces), the Choir (a cross).
+- **Runepeak**: the Carved Meadow (spokes), the Switchbacks (up a cliff), Above the Clouds (a figure eight of floating rocks).
+- **Blighted Shrine**: the Lychgate Steps (a stair that forks), the Moonlit Pond (a ring), the Hollow Halls (rooms and passages).
+
+To watch: the last hero in the Hollow Halls asks for a level 100 Steel hero, and three-wide fights near the left edge stand a
+little off the land in the zoomed-out view.
 
 A land's colour is sampled from its fight painting; where that comes out wrong, the area names its own `ground`, as this
 beach does.

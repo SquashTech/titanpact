@@ -85,6 +85,7 @@ import './campaignRescue.test';
 import './campaignMap.test';
 import './campaignTelemetry.test';
 import './campaignShop.test';
+import './treasures.test';
 import './sketchbook.test';
 import './campaignCamp.test';
 import './moveBoard.test';

@@ -61,7 +61,7 @@ import { TypeBadge } from '../../shared/TypeBadge';
 import { walkerArt } from '../../shared/walkerArt';
 import { entryHp } from '../../shared/WoundBar';
 import { CampFire } from '../CampFire';
-import { campaignIcon, essenceIcon } from '../campaignIcons';
+import { campaignIcon, essenceIcon, treasureIcon } from '../campaignIcons';
 import { Chip, EliteBanners, PartyCard } from '../DungeonTrail';
 import { StarterCard } from '../StarterCard';
 import { closeOnTap, TapToClose } from '../TapToClose';
@@ -95,13 +95,14 @@ interface Props {
   onRested: (next: CampaignState, party: readonly RosterEntry[]) => void;
   onItem: (next: CampaignState, itemId: string) => void;
   onBox: (next: CampaignState, essence: Record<string, number>) => void;
+  onTreasure: (next: CampaignState, treasureId: string) => void;
   onHome: (next: CampaignState) => void;
 }
 
 /** The campaign as this screen last saw it: a level gained since may open a way the party has stood at. */
 let lastSeen: CampaignState | null = null;
 
-export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, onRested, onItem, onBox, onHome }: Props) {
+export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, onRested, onItem, onBox, onTreasure, onHome }: Props) {
   const location = locations[dungeon.locationId];
   const land = lands[dungeon.id]!;
   const walk = state.expedition!.walk!;
@@ -202,6 +203,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
       playSfx('discovery');
       pop(id, '#ffd84a');
       if (spot.lookout) note('You can see the whole place from here');
+      if (got.treasureId) return onTreasure(got.state, got.treasureId);
       if (got.itemId) return onItem(got.state, got.itemId);
       if (got.essence) return onBox(got.state, got.essence);
       note(
@@ -441,7 +443,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
                   {s.kind === 'rest' && <span className={`xp-fire${walk.rested.includes(id) ? ' is-out' : ''}`}><CampFire viewBox="66 236 36 24" /></span>}
                   {s.kind === 'nest' && <Nest />}
                   {s.kind === 'find' && !gone && (
-                    <span className="xp-treat">{s.find === 'paint' ? <img src={campaignIcon('paint')} alt="" draggable={false} /> : held?.itemId ? <EquipmentIcon item={equipment[held.itemId]} /> : <img src={campaignIcon('essenceBox')} alt="" draggable={false} />}</span>
+                    <span className="xp-treat">{s.treasure ? <img className="is-treasure" src={treasureIcon(s.treasure)} alt="" draggable={false} /> : s.find === 'paint' ? <img src={campaignIcon('paint')} alt="" draggable={false} /> : held?.itemId ? <EquipmentIcon item={equipment[held.itemId]} /> : <img src={campaignIcon('essenceBox')} alt="" draggable={false} />}</span>
                   )}
                   {fights[id] && <Foes fight={fights[id]} stop={held} inked={s.kind === 'boss' ? heldInInk(state, dungeon.id) : held?.heroId} />}
                 </div>

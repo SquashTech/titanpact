@@ -1,6 +1,7 @@
 // Walking a Location's map (docs/exploration.md §5): what stands where, what bars a path, and the way
 // between two spots. What the place remembers outlives a walk; beaten Doodles and a used campfire do not.
 
+import { findTreasure } from './treasures';
 import type { HeroDefinition, TypeId } from '../engine/content';
 import type { CombatState, HeroLookup } from '../engine/state';
 import type { LocationDefinition } from '../data/locations';
@@ -399,6 +400,7 @@ export interface Found {
   itemId?: string;
   essence?: Record<string, number>;
   paint?: number;
+  treasureId?: string;
 }
 
 /** Whatever lies at a spot, taken and safe at once; a lookout shows the rest of its area too. */
@@ -409,6 +411,7 @@ export function takeFind(state: CampaignState, heroes: Record<string, HeroDefini
   const hidden = hiddenSpots(state, dungeon, map);
   const view = spot.lookout ? Object.keys(map.spots).filter((id) => map.spots[id].area === spot.area && !hidden.has(id)) : [];
   const next = withMemory(state, map, { found: together(memory.found, [spotId]), seen: together(memory.seen, view) });
+  if (spot.treasure) return { state: findTreasure(next, heroes, spot.treasure), treasureId: spot.treasure };
   if (spot.find === 'paint') {
     const paint = rank.paintPerFight * FIND_PAINT_FIGHTS;
     return { state: { ...next, paint: next.paint + paint }, paint };
@@ -459,6 +462,16 @@ export function findTally(state: CampaignState, map: LocationMap, area: number):
   const finds = Object.keys(map.spots).filter((id) => map.spots[id].area === area && map.spots[id].kind === 'find');
   const found = finds.filter((id) => memoryOf(state, map).found.includes(id)).length;
   return { found, left: finds.length - found };
+}
+
+/** Every roadblock the party has stood at and left shut, with the hero it asks for and whether one is ready. */
+export function knownGates(state: CampaignState, heroes: Record<string, HeroDefinition>, dungeon: Dungeon, map: LocationMap): { id: string; name: string; area: number; needs: TypeId; level: number | null; can: boolean }[] {
+  const memory = memoryOf(state, map);
+  return pathsOf(map).flatMap((path) =>
+    path.gate?.needs && memory.tried.includes(path.gate.id) && !memory.open.includes(path.gate.id)
+      ? [{ id: path.gate.id, name: path.gate.name, area: map.spots[path.from].area, needs: path.gate.needs, level: gateLevel(dungeon, map, path), can: !!openerFor(state, heroes, dungeon, map, path) }]
+      : []
+  );
 }
 
 /** Gates the party has stood at and could not open that it can now: worth a word the moment a level makes it so. */

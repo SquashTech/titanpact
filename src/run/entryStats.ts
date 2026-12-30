@@ -56,6 +56,7 @@ export function entryStatModifiers(
     entry.bonusStatGrants,
     entry.treeStatGrants ?? {},
     entry.paletteStatGrants ?? {},
+    entry.treasureStatGrants ?? {},
     entry.growthStatGrants,
     gemStatModifiers(entry),
     rankStatModifiers(entry),
