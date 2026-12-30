@@ -20,9 +20,7 @@
   margin-left: -105px;
   border-radius: 50%;
   background: #16102a;
-}
-.cln-stage .hho-hero {
-  position: relative;
+  transition: scale 0.3s;
 }
 .cln-text {
   display: flex;

@@ -507,7 +507,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
           </div>
         </div>
       )}
-      {viewing && fight && <StarterCard heroId={viewing} go={`Free ${rosterHeroes[viewing].name}`} onBack={() => setViewing(null)} onChoose={() => onFight(fight)} />}
+      {viewing && fight && <StarterCard heroId={viewing} go={`Rescue ${rosterHeroes[viewing].name}`} onBack={() => setViewing(null)} onChoose={() => onFight(fight)} />}
     </div>
   );
 }
@@ -544,7 +544,7 @@ function FightBubble({ state, dungeon, area, stop, fight, nest, onView }: { stat
   const about = fight.goal?.rosterId ? allCombatants[(fight.goal.kind === 'keep' ? fight.player : fight.ai).run.roster.find((e) => e.rosterId === fight.goal!.rosterId)!.heroId].name : '';
   const goalLine = fight.goal && { keep: `${about} is cornered. Win with it still standing.`, catch: `${about} is about to run. Knock it out within ${fight.goal.rounds} rounds.`, hold: `Too strong to beat quickly. Last ${fight.goal.rounds} rounds and they give up.` }[fight.goal.kind];
   const who = nest ? 'A Doodle nest' : lost ? `Inked ${lost.name}` : stop.kind === 'elite' ? `Elite · ${affix?.name ?? ''}` : stop.kind === 'boss' ? allCombatants[ids[0]]?.name : stop.keeper ? `${KEEPER.name}, cornered` : names;
-  const line = goalLine ? goalLine : nest ? 'There are always more of them.' : lost ? `Win, and ${lost.name} is free.` : stop.kind === 'elite' ? affix?.words : stop.keeper ? `Win, and ${KEEPER.name} opens a Shop at your camp.` : undefined;
+  const line = goalLine ? goalLine : nest ? 'There are always more of them.' : lost ? `Win, and the ink lets go of ${lost.name}.` : stop.kind === 'elite' ? affix?.words : stop.keeper ? `Win, and ${KEEPER.name} opens a Shop at your camp.` : undefined;
   return (
     <Bubble title={<>{who} <small>Lv {levelOf(side[0])}</small></>} line={line} className={`is-${stop.kind}`}>
       {lost && (

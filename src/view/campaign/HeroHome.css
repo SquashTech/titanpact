@@ -38,6 +38,7 @@
   margin-top: auto;
 }
 .hho-hero {
+  position: relative;
   display: block;
   width: 208px;
   height: 208px;
@@ -48,6 +49,42 @@
 }
 .is-out .hho-stage {
   animation: hho-pop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+/* Washed with Paint: the same dark room as CleanHero, brightening a splash at a time. */
+.cmp-screen.hho.is-wash:not(.is-out) {
+  background: radial-gradient(circle at 50% 40%, #6d5a99 0, #3b2f5c 48%, #2b2340 100%);
+}
+.hho.is-wash:not(.is-out) .hho-stage {
+  animation: none;
+}
+.hho-bright {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 38%, #fff 0, rgba(var(--hho-rgb), 0.7) 30%, transparent 68%);
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.is-out .hho-bright {
+  display: none;
+}
+.hho-washed {
+  position: absolute;
+  inset: 0;
+  width: 208px;
+  height: 208px;
+  overflow: visible;
+}
+.hho-washed image {
+  image-rendering: pixelated;
+}
+.hho-purse {
+  position: absolute;
+  z-index: 6;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%) scale(1.7);
+  font-variant-numeric: tabular-nums;
+  animation: hho-purse 0.42s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .hho-text {
   position: relative;
@@ -103,6 +140,9 @@
 .hho.is-out .cmp-actions {
   opacity: 1;
 }
+@keyframes hho-purse {
+  0% { top: 12px; left: 100%; transform: translateX(calc(-100% - 12px)) scale(1); }
+}
 @keyframes hho-shake {
   0% { transform: scale(0.8); }
   15%, 45%, 75% { transform: scale(0.88) rotate(-4deg); }
@@ -122,6 +162,7 @@
   .hho .hho-rays,
   .hho .hho-flash,
   .hho .hho-stage,
+  .hho .hho-purse,
   .hho .hho-text {
     animation: none;
   }

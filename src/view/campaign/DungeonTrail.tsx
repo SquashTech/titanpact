@@ -341,7 +341,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
         )}
       </div>
       {viewing !== null && lostAt(viewing) && (
-        <StarterCard heroId={lostAt(viewing)!} go={`Free ${rosterHeroes[lostAt(viewing)!].name}`} onBack={() => setViewing(null)} onChoose={() => onTake(viewing)} />
+        <StarterCard heroId={lostAt(viewing)!} go={`Rescue ${rosterHeroes[lostAt(viewing)!].name}`} onBack={() => setViewing(null)} onChoose={() => onTake(viewing)} />
       )}
     </div>
   );

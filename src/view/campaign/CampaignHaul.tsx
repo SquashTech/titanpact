@@ -141,10 +141,9 @@ export function CampaignHaul({ state, report, paint, cleared, essence, freed = n
       render: () => (
         <div className="cmp-haul-met" style={{ '--met-rgb': getTypeColorRgb(rosterHeroes[freed].types[0]) } as CSSProperties}>
           <span className="cmp-haul-met-rays" aria-hidden="true" />
-          <span className="cmp-haul-met-ribbon">Freed!</span>
+          <span className="cmp-haul-met-ribbon">Rescued!</span>
           <span className="cmp-haul-met-stage">
-            <HeroPortrait heroId={freed} className="cmp-haul-met-hero" />
-            <HeroPortrait heroId={freed} className="cmp-haul-met-hero is-inked" look={INKED_LOOK.id} />
+            <HeroPortrait heroId={freed} className="cmp-haul-met-hero" look={INKED_LOOK.id} />
           </span>
           <span className="cmp-haul-met-text">
             <span className="cmp-haul-met-name">

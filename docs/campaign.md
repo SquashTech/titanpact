@@ -1846,6 +1846,11 @@ stops the ink; Paint washes it off, and only then does the hero join** (`src/run
   starts from nothing reads as a rule changing.
 - **Asked right after the win**, so a hero who opens the next roadblock can still do it on the same walk. Paint found on the
   walk is spent before the bank's, since a fall would spill it. On a trail the hero is kept by the clear, and asked for then.
+- **The win never says "free"** (2026-12-30, per user direction): the ink *lets go*, and the hero is *rescued*, still inked. They are only
+  clean once the Paint is spent.
+- **The player sees the Paint spent** (same day, per user direction, `PaintWash.tsx`): the purse moves to the middle and throws ten globs
+  at the hero, its count falling with each. Each clears the ink where it lands, and the last, biggest one, in the hero's own colour, clears the face. About three
+  seconds whatever the price; a tap skips it.
 - **One not paid for waits at camp, still inked, and is never lost.** Two stand by the trees, the first with the price over its
   head once there is the Paint; tapping either reaches everyone waiting, in any order. The Collection lists them all.
 - **They join at the level they were freed at**, however long they waited, and cannot fight or open a roadblock until then.

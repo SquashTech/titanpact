@@ -108,8 +108,9 @@ import { hasRoad } from './Road';
 import { RoadRescue } from './RoadRescue';
 import { WipeLayer, wipeTo } from './Wipe';
 import { CleanHero } from './CleanHero';
-import { cleanHero } from '../../run/campaignCleaning';
+import { cleanHero, cleanPrice, paintHeld } from '../../run/campaignCleaning';
 import { HeroHome } from './HeroHome';
+import type { Wash } from './PaintWash';
 import { ChoiceIntro, RescueIntro } from './RescueIntro';
 import { KeeperScene } from './KeeperScene';
 import { RestScene } from './RestScene';
@@ -176,7 +177,7 @@ type View =
   | { kind: 'gymWon'; gym: Gym; bout: GymBout; report: HeroGrowth[]; paint: number; joined: string[] }
   | { kind: 'gymDone'; gym: Gym; bout: GymBout; joined: string[] }
   | { kind: 'clean'; heroId: string; freed: boolean; back: View }
-  | { kind: 'heroHome'; heroIds: string[]; back?: View }
+  | { kind: 'heroHome'; heroIds: string[]; back?: View; wash?: Wash }
   | { kind: 'rested'; party: readonly RosterEntry[]; locationId: string }
   | { kind: 'opened'; essence: Record<string, number> }
   | { kind: 'found'; itemId: string }
@@ -684,9 +685,9 @@ function Campaign({ onExit }: { onExit: () => void }) {
         heroIds={view.freed ? [view.heroId] : state.inked.map((h) => h.heroId)}
         first={view.heroId}
         freed={view.freed}
-        onClean={(heroId) => {
+        onClean={(heroId, fromY) => {
           setState(cleanHero(state, content, heroId));
-          setView({ kind: 'heroHome', heroIds: [heroId], back });
+          setView({ kind: 'heroHome', heroIds: [heroId], back, wash: { held: paintHeld(state), price: cleanPrice(state), fromY } });
         }}
         onLeave={() => setView(back)}
       />
@@ -696,7 +697,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
     const [heroId, ...rest] = view.heroIds;
     const entry = state.roster.find((e) => e.heroId === heroId)!;
     const after: View = rest.length > 0 ? { ...view, heroIds: rest } : view.back ?? { kind: 'home', tab: 'base' };
-    return <HeroHome key={heroId} heroId={heroId} level={levelOf(entry)} seated={state.party.includes(entry.rosterId)} onDone={() => setView(after)} />;
+    return <HeroHome key={heroId} heroId={heroId} level={levelOf(entry)} seated={state.party.includes(entry.rosterId)} wash={view.wash} onDone={() => setView(after)} />;
   }
   if (view.kind === 'rested') {
     return coached(
