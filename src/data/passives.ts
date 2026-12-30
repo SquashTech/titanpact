@@ -1645,6 +1645,13 @@ const innatePassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'self', statusId: 'Shield', magnitude: { kind: 'matchTriggerAmount', field: 'manaRestored' } },
     },
   },
+  // A Doodle the party is keeping safe (run/fightGoals.ts).
+  standsFast: {
+    id: 'standsFast',
+    name: 'Stands Fast',
+    description: 'This hero cannot switch out.',
+    cannotSwitchOut: true,
+  },
   // The Burden (docs/innate-passives.md §4): a cost, and the hero born with it comes in
   // BURDEN_SURPLUS over the 550. Bellows and Leviathan carry one.
   ironbound: {

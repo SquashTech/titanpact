@@ -20,6 +20,7 @@ import { learnMoves, movePool, movesOnJoining, settleOnTree } from './moveBoard'
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { openingSquad } from './squad';
 import { mendRoster, recordWounds } from './wounds';
+import { goalEncounter, HOLD_LEVELS, type FightGoal, type GoalKind } from './fightGoals';
 import { THIRD_FOE_ID, hallwayEncounter, withSpawnBodies, withThirdFoe } from './spawn';
 import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
@@ -76,6 +77,8 @@ export interface Stop {
   guardianIds?: string[];
   /** The Shop's keeper is cornered here: the win saves them. */
   keeper?: boolean;
+  /** Won or lost by something else than who is left standing. */
+  goal?: GoalKind;
 }
 
 /** The chapter, by its place in the order, whose walk finds the Shop's keeper: Chapter 4, once there is a collection to spend on. */
@@ -645,6 +648,8 @@ export interface FloorEncounter {
   boss: boolean;
   /** The stop fought, by its place on the floor. */
   stopIndex?: number;
+  /** What wins or loses it, besides a wiped side. */
+  goal?: FightGoal;
   /** The spot fought on a map; one that `returns` is there again after the win. */
   spot?: { id: string; index: number; stop: Stop; level: number; returns: boolean };
 }
@@ -703,6 +708,7 @@ export function stopEncounter(
   const ground = dungeon.opening ? { ...location, spawnTypes: [preyDungeon(state).drops[0]] } : location;
   const ai = hallwayEncounter(ground, rank.act, seed, 1, { level, mastery: 0 });
   if (stop.kind === 'elite') return { player, ai: dressElite(ai, { affixIds: stop.affixId ? [stop.affixId] : [], fieldEffectId: '' }, enemies), boss: false, stopIndex };
+  if (stop.goal) return { ...goalEncounter(stop.goal, player, ground, { act: rank.act, level, seed }), boss: false, stopIndex };
   if (stop.kind !== 'rescue' || !stop.heroId) {
     const third = rank.act >= THIRD_FOE_ACT && !guided;
     return { player, ai: third ? withThirdFoe(ai, hallwayEncounter(ground, rank.act, seed + 900, 1, { level, mastery: 0 })) : ai, boss: false, stopIndex };
@@ -713,6 +719,9 @@ export function stopEncounter(
   const dressed = stop.affixId ? dressElite(side, { affixIds: [stop.affixId], fieldEffectId: '' }, { ...enemies, ...content.heroes }) : side;
   return { player, ai: inked(dressed, content.heroes, guided ? GUIDED_RESCUE_HP : RESCUE_HP), boss: false, stopIndex };
 }
+
+/** Fights' worth of Paint and essence a stop pays. */
+export const rewardFor = (stop: Stop): number => (stop.kind === 'elite' || stop.goal ? ELITE_REWARD : 1);
 
 /** The foes that leave essence: all but a third Doodle, so a longer fight fills no tree faster. */
 export function essenceFoes(side: readonly RosterEntry[]): string[] {
@@ -906,13 +915,13 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const expedition = state.expedition!;
   const rank = rankOf(dungeon, expedition.rank);
   const wounded = recordWounds({ ...createRunState(), roster: state.roster }, combat, 'A', heroes).roster;
-  const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
+  const levels = fight.ai.run.roster.map((entry) => levelOf(entry) - (fight.goal?.kind === 'hold' ? HOLD_LEVELS : 0));
   const stopIndex = fight.stopIndex ?? 0;
   const spot = fight.spot;
   const stop = spot?.stop ?? expedition.stops[expedition.floor]?.[stopIndex];
   const freed = stop?.kind === 'rescue' && stop.heroId && !fight.boss ? stop.heroId : null;
   const pair = stop?.kind === 'pair';
-  const reward = stop?.kind === 'elite' ? ELITE_REWARD : 1;
+  const reward = stop ? rewardFor(stop) : 1;
   const firstEver = fight.boss && Object.keys(state.cleared).length === 0;
   const left = foeEssence(dungeon, essenceFoes(fight.ai.run.roster), heroes, fight.boss || pair ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
   const essence = firstEver && dungeon.opening ? addCounts(left, { [dungeon.drops[0]]: FIRST_CLEAR_ESSENCE }) : left;

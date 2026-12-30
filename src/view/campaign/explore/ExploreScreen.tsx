@@ -14,7 +14,7 @@ import type { LocationMap, MapGate } from '../../../data/maps/types';
 import { equipment } from '../../../data/equipment';
 import { moves } from '../../../data/moves';
 import { KEEPER } from '../../../data/quillLines';
-import { ELITE_REWARD, essenceFoes, foeEssence, guideEntry, isGuided, partyEntries, rankOf, rankOpen, type CampaignState, type FloorEncounter, type Stop } from '../../../run/campaign';
+import { essenceFoes, foeEssence, guideEntry, isGuided, partyEntries, rankOf, rankOpen, rewardFor, type CampaignState, type FloorEncounter, type Stop } from '../../../run/campaign';
 import {
   areaBeaten,
   arrive,
@@ -533,14 +533,16 @@ function FightBubble({ state, dungeon, area, stop, fight, nest, onView }: { stat
   const side = fight.ai.run.roster;
   const ids = side.map((e) => e.heroId);
   const rank = rankOf(dungeon, area);
-  const reward = stop.kind === 'elite' ? ELITE_REWARD : 1;
+  const reward = rewardFor(stop);
   const essence = foeEssence(dungeon, essenceFoes(side), allCombatants, stop.kind === 'boss' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
   const paint = stop.kind === 'boss' ? rank.bossPaint : rank.paintPerFight * reward;
   const affix = stop.affixId ? eliteAffix(stop.affixId) : undefined;
   const lost = stop.kind === 'rescue' && stop.heroId ? rosterHeroes[stop.heroId] : undefined;
   const names = [...new Set(ids)].map((id) => allCombatants[id]?.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const about = fight.goal?.rosterId ? allCombatants[(fight.goal.kind === 'keep' ? fight.player : fight.ai).run.roster.find((e) => e.rosterId === fight.goal!.rosterId)!.heroId].name : '';
+  const goalLine = fight.goal && { keep: `${about} is cornered. Win with it still standing.`, catch: `${about} is about to run. Knock it out within ${fight.goal.rounds} rounds.`, hold: `Too strong to beat quickly. Last ${fight.goal.rounds} rounds and they give up.` }[fight.goal.kind];
   const who = nest ? 'A Doodle nest' : lost ? `Inked ${lost.name}` : stop.kind === 'elite' ? `Elite · ${affix?.name ?? ''}` : stop.kind === 'boss' ? allCombatants[ids[0]]?.name : stop.keeper ? `${KEEPER.name}, cornered` : names;
-  const line = nest ? 'There are always more of them.' : lost ? `Win, and ${lost.name} is free.` : stop.kind === 'elite' ? affix?.words : stop.keeper ? `Win, and ${KEEPER.name} opens a Shop at your camp.` : undefined;
+  const line = goalLine ? goalLine : nest ? 'There are always more of them.' : lost ? `Win, and ${lost.name} is free.` : stop.kind === 'elite' ? affix?.words : stop.keeper ? `Win, and ${KEEPER.name} opens a Shop at your camp.` : undefined;
   return (
     <Bubble title={<>{who} <small>Lv {levelOf(side[0])}</small></>} line={line} className={`is-${stop.kind}`}>
       {lost && (

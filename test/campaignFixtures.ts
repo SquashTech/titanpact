@@ -9,7 +9,7 @@ import type { FloorEncounter } from '../src/run/campaign';
 export function createCombatStateFromEncounters(fight: FloorEncounter, damage: Record<string, number>): CombatState {
   const player = fight.player.run.roster.map((e) => e.rosterId);
   const state = buildCombatState(1, allCombatants, equipment, [
-    { side: 'A', squad: { activeIds: [player[0] ?? null, player[1] ?? null], benchIds: player.slice(2) }, roster: fight.player.run.roster },
+    { side: 'A', squad: fight.goal?.kind === 'keep' ? fight.player.squad : { activeIds: [player[0] ?? null, player[1] ?? null], benchIds: player.slice(2) }, roster: fight.player.run.roster },
     { side: 'B', squad: fight.ai.squad, roster: fight.ai.run.roster },
   ]);
   const combatants = { ...state.combatants };

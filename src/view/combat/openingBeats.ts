@@ -24,7 +24,8 @@ export function openingBeat(
   state: CombatState,
   heroes: Record<string, HeroDefinition>,
   enemySide: Side,
-  location: LocationDefinition | null
+  location: LocationDefinition | null,
+  tag?: string
 ): Beat {
   const roster: BeatRosterEntry[] = state.active[enemySide]
     .filter((id): id is string => id !== null)
@@ -50,7 +51,7 @@ export function openingBeat(
     // No lead line above the VS: the Location's name sat there and read as a combatant —
     // "Wild's Edge VS Goblin Warrior". The arena already says where this is.
     bannerRoster: roster.length > 0 ? roster : [{ name: 'The enemy', colors: [] }],
-    bannerTag: state.active[enemySide].some((id) => id !== null && isTitanEye(state.combatants[id]?.heroId ?? '')) ? 'The last fight' : 'Battle begins',
+    bannerTag: tag ?? (state.active[enemySide].some((id) => id !== null && isTitanEye(state.combatants[id]?.heroId ?? '')) ? 'The last fight' : 'Battle begins'),
     // No bannerFocusKind, and no accent when placeless: the beat then lands in the console's
     // own gold, which is already the "nobody is commanding" color of the resolving state.
     ...(location ? { bannerAccent: `rgb(${location.tintRgb})` } : null),

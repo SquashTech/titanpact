@@ -28,6 +28,8 @@ import { koLabel, type MoveForecast, type SetOffForecast } from './forecast';
 import { SetOffReadout } from './SetOffReadout';
 import { ForecastBite } from './ForecastBite';
 import { ManaCost } from '../shared/ManaCost';
+import type { GoalKind } from '../../run/fightGoals';
+import { GoalMark } from './GoalMark';
 import { ItemChargeRing, meterOf } from './ItemCharge';
 
 export interface Popup {
@@ -176,6 +178,8 @@ interface Props {
   summoning?: boolean;
   /** The passive warding this combatant right now (engine/combat/ward.ts wardOn) — worn as a badge beside its statuses, since it is not one. */
   warded?: PassiveId | null;
+  /** The fight's goal is about this one. */
+  goalMark?: GoalKind;
   /** What the move being targeted would do to THIS hero (forecast.ts) — drawn on its HP bar and beside the effectiveness chip. */
   forecast?: MoveForecast | null;
   /** What it would do with the marks this hero holds (SetOffReadout), under the forecast. */
@@ -358,6 +362,7 @@ export function CombatantCard({
   midnight,
   guide,
   dealIn,
+  goalMark,
 }: Props) {
   const [inspectingStatus, setInspectingStatus] = useState<string | null>(null);
   const shown = (popups ?? []).slice(0, MAX_POPUPS_PER_FIGURE);
@@ -506,6 +511,7 @@ export function CombatantCard({
           </span>
         )}
         {sensing && <span className="danger-rim" role="img" aria-label="Senses danger" />}
+        {goalMark && !combatant.fainted && <GoalMark kind={goalMark} />}
         {midnight && !combatant.fainted && (
           <span className="midnight-mark" role="img" aria-label="Midnight strikes this hero at the end of the round" style={{ '--midnight-rgb': getTypeColorRgb('Spirit') } as CSSProperties}>
             <FieldGlyph fieldEffectId="stasisBubble" />

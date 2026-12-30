@@ -185,6 +185,8 @@ test('roster: every passive in the catalog has a granter — a passive nobody gr
   // The Elite's affixes and opening field (run/eliteAffixes.ts).
   for (const affix of require('../src/data/eliteAffixes').ELITE_AFFIXES) if (affix.passiveId) granted.add(affix.passiveId);
   for (const id of Object.values(require('../src/data/passives').eliteOpeningFieldPassiveFor as Record<string, string>)) granted.add(id);
+  // The Doodle a fight asks the party to keep standing (run/fightGoals.ts).
+  granted.add(require('../src/run/fightGoals').WARD_PASSIVE_ID);
   // A lesson fight's party (data/lessons.ts StoryHeroSpec.passiveIds).
   const { TUTORIAL_FIGHT } = require('../src/data/tutorial');
   for (const spec of [...TUTORIAL_FIGHT.player, ...TUTORIAL_FIGHT.enemy]) for (const id of spec.passiveIds ?? []) granted.add(id);

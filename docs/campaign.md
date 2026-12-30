@@ -403,6 +403,22 @@ as it stands.
 **Not built:** the **Event** stop (the roguelike's event engine runs on `RunState` and needs porting).
 A walk saved before forks resumes on its old line, the wanderer where it stood.
 
+### 7c. Fights with a goal (BUILT 2026-12-30, per user direction)
+
+Some fights on a map are won or lost by something else than who is left standing (`src/run/fightGoals.ts`, `goal` on a map's
+spot). Each pays twice the Paint and essence, as an Elite does. The anchors are Into the Breach's objectives.
+
+- **Keep**: one of the place's own Doodles is cornered and fights beside the party's leader. The player commands it, it can't switch out, and
+  the fight is lost if it falls.
+- **Catch**: one foe is about to run. It must be knocked out within 3 rounds; the other two need not be.
+- **Hold**: the foes stand 10 levels over the spot, and give up after 5 rounds.
+
+**A miss is not a defeat.** While anyone in the party stands, they fall back to the same spot with their wounds and can try again. A
+Doodle's heart or arrow marks who the goal is about, and dots on the horizon count the rounds; the VS card says it in words.
+
+Sim, with a pilot that does not know the goal: keep 56–84% won, catch 72–90%, hold 100% and played to the end about three times in four. Every figure is first-pass.
+One stands in each of the Forest's, Foundry's and Coast's second and third areas.
+
 ### 7b. Rank III, the postgame (DECIDED and BUILT, 2026-12-22, per user direction)
 
 > **The first three chapters' Rank III opens early** (2026-12-22, per user direction): on Quill's rematch, not the

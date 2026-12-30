@@ -2,6 +2,7 @@
 // presentation layer. Both sides are piloted by run/ai.ts, so what this
 // measures is the CONTENT under a fixed, unskilled pilot, never player skill.
 
+import { goalTriggers, type FightGoal } from '../../src/run/fightGoals';
 import { allCombatants } from '../../src/data/content';
 import { moves } from '../../src/data/moves';
 import { typeChart } from '../../src/data/typechart';
@@ -472,6 +473,8 @@ export interface FightInput {
   aiReader?: boolean;
   /** The field that Reader's team is built on (run/ai.ts AiContext.keepsField). */
   aiKeepsField?: string;
+  /** What wins or loses it besides a wiped side (run/fightGoals.ts). */
+  goal?: FightGoal;
 }
 
 /** Experiment: every combatant's round-end MP Regen, both sides, scaled by this. */
@@ -488,7 +491,7 @@ function chartPilotActions(state: CombatState, playerCtx: AiContext, playerActiv
 export function simulateFight(input: FightInput): FightOutcome {
   const { seed, playerRoster, playerSquad, playerRelicIds, aiRoster, aiSquad, rng } = input;
 
-  const start = buildCombatState(
+  const built = buildCombatState(
     seed,
     allCombatants,
     equipment,
@@ -505,6 +508,7 @@ export function simulateFight(input: FightInput): FightOutcome {
     ],
     passives
   );
+  const start = input.goal ? { ...built, endsWhen: goalTriggers(input.goal) } : built;
 
   const telemetry: Record<string, CombatantTelemetry> = {};
   // The Inkmaster's reinforcements are tracked from the start, though they enter later.
@@ -647,7 +651,7 @@ export function simulateFight(input: FightInput): FightOutcome {
   }
 
   return {
-    won: aiDown && !playerDown,
+    won: input.goal ? fightWinner(state) === PLAYER_SIDE : aiDown && !playerDown,
     stalemate,
     rounds,
     beats,

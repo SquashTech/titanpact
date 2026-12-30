@@ -161,11 +161,12 @@ export interface CombatState {
 
 /**
  * A scripted end: `afterRound` once round `round` has resolved; `hpAtMost` once that combatant's
- * HP is at or under `hp` (an unbreakable foe held at 1).
+ * HP is at or under `hp` (an unbreakable foe held at 1); `fainted` once that combatant falls.
  */
 export type FightEndTrigger =
   | { kind: 'afterRound'; round: number; winner: Side }
-  | { kind: 'hpAtMost'; combatantId: string; hp: number; winner: Side };
+  | { kind: 'hpAtMost'; combatantId: string; hp: number; winner: Side }
+  | { kind: 'fainted'; combatantId: string; winner: Side };
 
 /** A side is beaten when every combatant has fallen. */
 export function sideDefeated(state: CombatState, side: Side): boolean {
@@ -179,6 +180,7 @@ export function fightWinner(state: CombatState): Side | null {
   if (sideDefeated(state, 'B')) return 'A';
   if (state.closedWinner) return state.closedWinner;
   for (const trigger of state.endsWhen ?? []) {
+    if (trigger.kind === 'fainted' && state.combatants[trigger.combatantId]?.fainted) return trigger.winner;
     if (trigger.kind === 'afterRound' && state.round > trigger.round) return trigger.winner;
     if (trigger.kind === 'hpAtMost' && (state.combatants[trigger.combatantId]?.currentHp ?? Infinity) <= trigger.hp) return trigger.winner;
   }

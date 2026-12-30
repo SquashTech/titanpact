@@ -77,6 +77,8 @@ import { isGathering } from '../../run/cycles';
 import { pilotActions, pilotReplacement } from '../../run/pilot';
 import { applyVersusReplacements, otherSide, placeVersusLeads, replacementsOwed, SIDES as VERSUS_SIDES, stateHash, versusActions, VERSUS_CLOCK } from '../../run/versus';
 import { TurnClock, useTurnClock } from '../versus/TurnClock';
+import { fellBack, goalTriggers, type FightGoal } from '../../run/fightGoals';
+import { GoalClock, goalWords } from './GoalMark';
 import { cueAt, cueFor, guidedAction, guidedReplacement, scriptedEnemyActions, withStoryEnds, type StoryCue, type StoryScript } from '../../run/story';
 import { GuideHand } from '../story/GuideHand';
 import { MoveAnatomy } from '../story/MoveAnatomy';
@@ -550,6 +552,8 @@ interface Props {
    * receipt read over a body. A loss still gets its overlay.
    */
   cinematicWin?: boolean;
+  /** What wins or loses this fight besides a wiped side (run/fightGoals.ts). Missing it hands off with no overlay: the caller says what it cost. */
+  goal?: FightGoal;
   /** A gym's Reader (docs/readers.md §3): a skilled pilot flies the team (run/pilot.ts), and they speak at its big moments. */
   reader?: FightReader;
   /** The Trials' enemy (docs/constructed.md §8): run/pilot.ts flies the AI side in place of run/ai.ts. */
@@ -591,6 +595,7 @@ export function FightScreen({
   exitLabel = 'Back to Title Screen',
   tips,
   cinematicWin = false,
+  goal,
   reader,
   aiPilot = false,
   versus,
@@ -625,7 +630,8 @@ export function FightScreen({
    * already changed, with nothing on screen having named the passive that changed them.
    */
   function openBattle(seed: number): { start: CombatState; events: CombatEvent[]; final: CombatState } {
-    const start = story ? withStoryEnds(buildInitialState(seed), story) : buildInitialState(seed);
+    const built = buildInitialState(seed);
+    const start = story ? withStoryEnds(built, story) : goal ? { ...built, endsWhen: goalTriggers(goal) } : built;
     const resolved = resolveBattleStartEntries(start, 1, allCombatants, statuses, passives, fieldEffects);
     return { start, events: resolved.events, final: resolved.state };
   }
@@ -654,6 +660,10 @@ export function FightScreen({
       passives
     );
   }
+
+  /** The combatant the goal is about, and its name. */
+  const goalId = goal?.rosterId ? combatantIdFor(goal.kind === 'keep' ? PLAYER_SIDE : AI_SIDE, goal.rosterId) : null;
+  const goalName = goal?.rosterId ? allCombatants[(goal.kind === 'keep' ? playerRun : aiRun).roster.find((e) => e.rosterId === goal.rosterId)?.heroId ?? '']?.name : undefined;
 
   // A resumed fight has no opening: its board is the snapshot, and the intro already played.
   const [opening] = useState(() => (initialSnapshot ? null : openBattle(versus ? versus.seed : story ? story.seed : Math.floor(Math.random() * 2 ** 31))));
@@ -771,7 +781,7 @@ export function FightScreen({
         : [
             versus
               ? { ...openingBeat(opening.start, allCombatants, AI_SIDE, location), bannerRoster: [{ name: 'Your friend', colors: [] }] }
-              : openingBeat(opening.start, allCombatants, AI_SIDE, location),
+              : openingBeat(opening.start, allCombatants, AI_SIDE, location, goal && goalWords(goal, goalName)),
           ]
     );
   }, []);
@@ -819,19 +829,20 @@ export function FightScreen({
   const inkDue = inkSince !== undefined && (combat.reinforcements?.[AI_SIDE]?.length ?? 0) > 0 ? REINFORCE_EVERY - ((combat.round - 1 - inkSince) % REINFORCE_EVERY) : null;
 
   const winner: Side | null = fightWinner(combat);
+  const missed = winner === AI_SIDE && fellBack(goal, combat);
   // A Guardian beaten falls on its own beat before the result.
   const fallenGuardian = winner === PLAYER_SIDE ? (Object.values(combat.combatants).find((c) => c.side === AI_SIDE && isGuardianId(c.heroId)) ?? null) : null;
   const [bossFallDone, setBossFallDone] = useState(false);
   const bossFalling = fallenGuardian !== null && !resolving && !bossFallDone;
   // A cinematic win skips the result overlay: the hand-off IS the overlay's continue, fired once
   // the last beat has played (`resolving` false) so the KO lands on screen before the cut.
-  const skipResult = cinematicWin && winner === PLAYER_SIDE && !resolving && !bossFalling;
+  const skipResult = ((cinematicWin && winner === PLAYER_SIDE) || missed) && !resolving && !bossFalling;
   const handoff = useRef(onResolved);
   handoff.current = onResolved;
   useEffect(() => {
     if (!skipResult) return;
     const t = window.setTimeout(() => {
-      handoff.current('win', combat, null);
+      handoff.current(missed ? 'loss' : 'win', combat, null);
     }, 650);
     return () => window.clearTimeout(t);
   }, [skipResult]);
@@ -1718,6 +1729,7 @@ export function FightScreen({
           sensesDanger={sensed.has(id)}
           midnight={combat.activeFieldEffect?.roundsRemaining === 1 && heldToMidnight(combat, id)}
           dealIn={dealing && side === AI_SIDE ? slot : undefined}
+          goalMark={goal && goalId === id ? goal.kind : undefined}
         />
       );
     }
@@ -1885,6 +1897,8 @@ export function FightScreen({
             {inkRound >= INK_FROM_ROUND && <span className="ink-blot" aria-hidden="true" />}
           </div>
         )}
+
+        {goal && !winner && <GoalClock goal={goal} round={combat.round} />}
 
         {versus && leadsPending ? (
           // Team preview (docs/versus.md §3.2): the friend's six are in view; only their two leads stay hidden until both are in.

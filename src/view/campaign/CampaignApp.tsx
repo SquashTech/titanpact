@@ -83,7 +83,8 @@ import { shopOpen } from '../../run/campaignShop';
 import { DungeonTrail } from './DungeonTrail';
 import { ExploreScreen } from './explore/ExploreScreen';
 import { FindsLeft } from './explore/FindsLeft';
-import { gateShut, isFirstFight, keeperAhead, mapOf, memoryOf, pathsOf, startWalk, stopAhead } from '../../run/campaignMap';
+import { fellBack } from '../../run/fightGoals';
+import { fallBack, gateShut, isFirstFight, keeperAhead, mapOf, memoryOf, pathsOf, startWalk, stopAhead } from '../../run/campaignMap';
 import type { Dungeon } from '../../data/dungeons';
 import type { LocationMap } from '../../data/maps/types';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
@@ -155,6 +156,7 @@ type View =
   | { kind: 'fight'; fight: FloorEncounter }
   | { kind: 'floorWon'; report: HeroGrowth[]; paint: number; cleared: boolean; essence: Record<string, number>; freed: string | null; saved: string | null; item: string | null; ending?: Ending; keeper?: boolean }
   | { kind: 'keeperSaved' }
+  | { kind: 'missed'; fight: FloorEncounter }
   | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
   | { kind: 'tutorialFight'; fight: FloorEncounter }
@@ -597,6 +599,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           onCommandPhase={recorder.onCommandPhase}
           cinematicWin
           aiPilot={fight.plans}
+          goal={fight.goal}
           tips={lesson ? undefined : (fightTips ?? undefined)}
           story={lesson?.script}
           storyCues={lesson?.cues}
@@ -608,6 +611,9 @@ function Campaign({ onExit }: { onExit: () => void }) {
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
               setView({ kind: 'floorWon', report: won.report, paint: won.paint, cleared: won.cleared, essence: won.essence, freed: won.freed, saved: won.saved, item: won.item, ending, keeper: won.state.shopkeeper && !state.shopkeeper });
+            } else if (fellBack(fight.goal, combat)) {
+              setState(fallBack(state, combat, allCombatants));
+              setView({ kind: 'missed', fight });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -642,6 +648,21 @@ function Campaign({ onExit }: { onExit: () => void }) {
           setView(view.saved ? { kind: 'clean', heroId: view.saved, freed: true, back: next } : next);
         }}
       />
+    );
+  }
+  if (view.kind === 'missed') {
+    const goal = view.fight.goal!;
+    const heroId = (goal.kind === 'keep' ? view.fight.player : view.fight.ai).run.roster.find((e) => e.rosterId === goal.rosterId)!.heroId;
+    const { name } = allCombatants[heroId];
+    return (
+      <div className="cmp-screen cmp-result">
+        <HeroPortrait heroId={heroId} className="cmp-lost-hero" />
+        <h2 className="cmp-title">{goal.kind === 'keep' ? `${name} fell` : `${name} got away`}</h2>
+        <p className="cmp-line">{goal.kind === 'keep' ? 'You carry it clear. It is ready to try again when you are.' : 'It has not gone far. You can try again.'}</p>
+        <div className="cmp-actions">
+          <PlateButton onClick={() => setView({ kind: 'dungeon' })}>Go on</PlateButton>
+        </div>
+      </div>
     );
   }
   if (view.kind === 'keeperSaved' && location) {

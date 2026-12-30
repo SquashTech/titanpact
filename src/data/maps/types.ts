@@ -13,6 +13,8 @@ export interface MapSpot {
   kind: SpotKind;
   /** A fight, a nest or a rescue: its place among the rank's fight levels, from 0. */
   step?: number;
+  /** A fight won or lost by something else than who is left standing (run/fightGoals.ts); it pays as an Elite. */
+  goal?: 'keep' | 'catch' | 'hold';
   /** An Elite stands here. */
   tough?: boolean;
   /** A rescue: the element of the hero the ink holds here. A find: the element of the item, for a place whose own have none. */
@@ -22,7 +24,9 @@ export interface MapSpot {
   /** A rescue for another visit: its roadblock and its fight stand LATER_LEVELS over everything else in the area. */
   later?: boolean;
   /** What lies here: once found it is gone for good. */
-  find?: 'item' | 'box' | 'paint';
+  find?: 'item' | 'box' | 'paint' | 'treasure';
+  /** The Treasure lying here (data/treasures.ts). */
+  treasure?: string;
   /** Drawn as a dark shape before the party has been near it. */
   landmark?: boolean;
   /** Its find shows the party the rest of the area. */

@@ -1,0 +1,57 @@
+/* A fight's goal (run/fightGoals.ts): the rounds left on the horizon, and a mark on the one it is about. */
+.goal-clock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 2.5px solid #2b2340;
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #2b2340;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.goal-clock i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #2b2340;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.goal-clock i.is-left {
+  background: #ffc21f;
+}
+
+.goal-clock.is-catch i.is-left {
+  background: #ff5a4a;
+}
+
+.goal-mark {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: goal-bob 1.4s ease-in-out infinite;
+}
+
+@keyframes goal-bob {
+  50% {
+    transform: translate(-50%, -4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-mark {
+    animation: none;
+  }
+}

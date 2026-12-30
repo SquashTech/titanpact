@@ -62,12 +62,12 @@ export const THIRD_FOE_ID = 'thirdFoe';
 /** The HP each of three Doodles stands at, so the longer fight is about as hard as two at full HP. */
 export const THIRD_FOE_HP = 0.67;
 
-/** A side of two with the first of `more` on its bench, all three lighter for it. */
-export function withThirdFoe(side: Encounter, more: Encounter): Encounter {
+/** A side of two with the first of `more` on its bench, all three at `share` of their HP. */
+export function withThirdFoe(side: Encounter, more: Encounter, share = THIRD_FOE_HP): Encounter {
   const roster = [...side.run.roster, { ...more.run.roster[0], rosterId: THIRD_FOE_ID }].map((entry) => {
     const held = entry.bonusStatGrants.hp ?? 0;
     const hp = (spawnLookup[entry.heroId]?.baseStats.hp ?? 0) + (entry.growthStatGrants.hp ?? 0) + held;
-    return { ...entry, bonusStatGrants: { ...entry.bonusStatGrants, hp: held - Math.round(hp * (1 - THIRD_FOE_HP)) } };
+    return { ...entry, bonusStatGrants: { ...entry.bonusStatGrants, hp: held - Math.round(hp * (1 - share)) } };
   });
   return { run: { ...side.run, roster }, squad: { ...side.squad, benchIds: [...side.squad.benchIds, THIRD_FOE_ID] } };
 }

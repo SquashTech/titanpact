@@ -2,7 +2,7 @@
 // between two spots. What the place remembers outlives a walk; beaten Doodles and a used campfire do not.
 
 import type { HeroDefinition, TypeId } from '../engine/content';
-import type { HeroLookup } from '../engine/state';
+import type { CombatState, HeroLookup } from '../engine/state';
 import type { LocationDefinition } from '../data/locations';
 import type { Dungeon } from '../data/dungeons';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
@@ -33,7 +33,7 @@ import { holdsHero, lostHeroes, rankKey } from './campaignRescue';
 import { levelOf, MAX_LEVEL } from './growth';
 import { rosterEntryTypes } from './progression';
 import { createRunState, type RosterEntry } from './state';
-import { mendRoster } from './wounds';
+import { mendRoster, recordWounds } from './wounds';
 
 export interface Point {
   x: number;
@@ -154,7 +154,7 @@ export function stopAt(state: CampaignState, heroes: Record<string, HeroDefiniti
   const affix = () => ELITE_AFFIXES[Math.floor(seeded((state.expedition?.seed ?? 0) + indexOf(map, spotId) * 19)() * ELITE_AFFIXES.length)].id;
   switch (spot.kind) {
     case 'fight':
-      return spot.tough ? { kind: 'elite', affixId: affix() } : { kind: 'fight', ...(isKeeper(state, dungeon, spot) ? { keeper: true } : {}) };
+      return spot.tough ? { kind: 'elite', affixId: affix() } : { kind: 'fight', ...(isKeeper(state, dungeon, spot) ? { keeper: true } : spot.goal ? { goal: spot.goal } : {}) };
     case 'nest':
       return { kind: 'fight' };
     case 'boss':
@@ -381,6 +381,11 @@ export function leaveWalk(state: CampaignState): CampaignState {
 
 export function openGate(state: CampaignState, map: LocationMap, gateId: string): CampaignState {
   return withMemory(state, map, { open: together(memoryOf(state, map).open, [gateId]) });
+}
+
+/** Back from a goal missed: still in front of it, with whatever the fight cost. */
+export function fallBack(state: CampaignState, combat: CombatState, heroes: HeroLookup): CampaignState {
+  return { ...state, roster: recordWounds({ ...createRunState(), roster: state.roster }, combat, 'A', heroes).roster };
 }
 
 /** A campfire mends everyone, once a walk. */

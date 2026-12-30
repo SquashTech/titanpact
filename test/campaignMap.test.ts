@@ -15,14 +15,16 @@ import { maps } from '../src/data/maps';
 import type { LocationMap } from '../src/data/maps/types';
 import { buildContentIndex } from '../src/run/save';
 import { levelOf, xpForLevel } from '../src/run/growth';
-import { campaignDungeon, createCampaign, floorEncounter, guideEntry, joinHero, loseExpedition, openingHeroes, practiceEncounter, rankOpen, startExpedition, STARTER_IDS, STARTING_LEVEL, tutorialEncounter, winFloor, winPractice, winTutorial, type CampaignState } from '../src/run/campaign';
+import { campaignDungeon, createCampaign, floorEncounter, guideEntry, joinHero, loseExpedition, openingHeroes, practiceEncounter, rankOf, rankOpen, startExpedition, stopEncounter, STARTER_IDS, STARTING_LEVEL, tutorialEncounter, winFloor, winPractice, winTutorial, type CampaignState } from '../src/run/campaign';
 import { guidedFirstFloor, switchLesson } from '../src/run/campaignTutorial';
 import { FIRST_RESCUE_ID, rescueLesson, rescueTally } from '../src/run/campaignRescue';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { readerAtFire } from '../src/run/gyms';
 import { canClean, cleanHero } from '../src/run/campaignCleaning';
 import { CLEAR, holesFor, scraps, type Hole } from '../src/view/campaign/explore/sight';
-import { arrive, facing, gateLevel, gateShut, hiddenSpots, isClear, isFirstFight, keeperAhead, leaveWalk, mapOf, LATER_LEVELS, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, stopAhead, takeFind } from '../src/run/campaignMap';
+import { fightWinner, type CombatState } from '../src/engine/state';
+import { fellBack, goalTriggers, WARD_ROSTER_ID } from '../src/run/fightGoals';
+import { arrive, fallBack, facing, gateLevel, gateShut, hiddenSpots, isClear, isFirstFight, keeperAhead, leaveWalk, mapOf, LATER_LEVELS, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, stopAhead, takeFind } from '../src/run/campaignMap';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
@@ -194,7 +196,7 @@ test('map: a gate asks for the strongest hero owned, party or not, at the level 
   assert.deepStrictEqual(newlyOpenable(tried, grown, rosterHeroes, place(low), forest).map((g) => g.path.gate!.id), ['thorns']);
 });
 
-test('map: past the opening an area has one hero in the open, one behind a roadblock of its own level and one left for later, each of another element', () => {
+test('map: past the opening an area has one hero in the open, others behind roadblocks of its own level and one left for later, each of another element', () => {
   const base = atForest();
   for (const map of drawn.filter((m) => !dungeons[m.dungeonId].opening)) {
     const dungeon = campaignDungeon(base, map.dungeonId);
@@ -206,9 +208,10 @@ test('map: past the opening an area has one hero in the open, one behind a roadb
         assert.strictEqual(ways.length, 1, `${id} has one way in`);
         return ways[0].gate ? (gateLevel(dungeon, map, ways[0]) ?? 0) : -1;
       });
-      const [open, now, later] = asks.sort((a, b) => a - b);
-      assert.ok(open === -1 && now >= 0 && now <= fightLevels[3] && later === fightLevels[3] + LATER_LEVELS, `${map.dungeonId} area ${i + 1}: ${asks}`);
-      assert.strictEqual(new Set(lost.map(([, s]) => s.element)).size, 3);
+      const [open, ...barred] = asks.sort((a, b) => a - b);
+      const later = barred.pop();
+      assert.ok(open === -1 && barred.length > 0 && barred.every((now) => now >= 0 && now <= fightLevels[3]) && later === fightLevels[3] + LATER_LEVELS, `${map.dungeonId} area ${i + 1}: ${asks}`);
+      assert.strictEqual(new Set(lost.map(([, s]) => s.element)).size, lost.length);
     });
   }
 });
@@ -359,6 +362,37 @@ const walkTo = (state: CampaignState, target: { spot: string } | { gate: string 
   assert.ok(plan, `no way to ${JSON.stringify(target)}`);
   return arrive(state, wild(state), edge, plan!);
 };
+test('map: a fight with a goal is won and lost by it, and a miss leaves the party in front of it, hurt', () => {
+  const state = atForest(20, 2, { forbiddenForest: 1 });
+  const at = (goal: 'keep' | 'catch' | 'hold') => {
+    const fight = stopEncounter(state, content, place(state), locations.forbiddenForest, enemies, { stop: { kind: 'fight', goal }, rank: rankOf(place(state), 2), level: 20, seed: 4 });
+    const board: CombatState = { ...createCombatStateFromEncounters(fight, {}), endsWhen: goalTriggers(fight.goal!) };
+    return { fight, board };
+  };
+  const fall = (board: CombatState, id: string): CombatState => ({ ...board, combatants: { ...board.combatants, [id]: { ...board.combatants[id], currentHp: 0, fainted: true } } });
+
+  const keep = at('keep');
+  assert.ok(keep.board.active.A.includes(`A:${WARD_ROSTER_ID}`));
+  assert.strictEqual(fightWinner(keep.board), null);
+  const lost = fall(keep.board, `A:${WARD_ROSTER_ID}`);
+  assert.strictEqual(fightWinner(lost), 'B');
+  assert.ok(fellBack(keep.fight.goal, lost));
+
+  const caught = at('catch');
+  assert.strictEqual(fightWinner(fall(caught.board, `B:${caught.fight.goal!.rosterId}`)), 'A');
+  assert.strictEqual(fightWinner({ ...caught.board, round: caught.fight.goal!.rounds! + 1 }), 'B');
+
+  const held = at('hold');
+  assert.strictEqual(fightWinner({ ...held.board, round: held.fight.goal!.rounds! + 1 }), 'A');
+
+  const lead = state.party[0];
+  const hurt = { ...lost, combatants: { ...lost.combatants, [`A:${lead}`]: { ...lost.combatants[`A:${lead}`], currentHp: 1 } } };
+  const back = fallBack(state, hurt, allCombatants);
+  assert.deepStrictEqual(back.expedition, state.expedition);
+  assert.ok(back.roster.find((e) => e.rosterId === lead)!.wounds! > 0);
+  assert.ok(!back.roster.some((e) => e.rosterId === WARD_ROSTER_ID));
+});
+
 const fightAt = (state: CampaignState, spotId: string) => spotEncounter(state, content, wild(state), locations.wildsEdge, enemies, edge, spotId)!;
 /** Stops in front of `spot`, beats what is there and steps onto it. */
 function past(state: CampaignState, spot: string) {
