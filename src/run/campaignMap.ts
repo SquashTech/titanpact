@@ -30,7 +30,7 @@ import {
   type Walk,
 } from './campaign';
 import { lostHeroes, rankKey } from './campaignRescue';
-import { levelOf } from './growth';
+import { levelOf, MAX_LEVEL } from './growth';
 import { rosterEntryTypes } from './progression';
 import { createRunState, type RosterEntry } from './state';
 import { mendRoster } from './wounds';
@@ -50,6 +50,8 @@ export interface TracedPath extends MapPath {
 
 /** Paint a find pays, in fights' worth of its area. First-pass. */
 export const FIND_PAINT_FIGHTS = 3;
+/** How far over its area's hardest fight a hero left for a later visit stands, and the roadblock before them. First-pass. */
+export const LATER_LEVELS = 6;
 
 const POINT_GAP = 6;
 const GATE_STOP = 58;
@@ -191,10 +193,15 @@ export function gateShut(state: CampaignState, dungeon: Dungeon, map: LocationMa
   return gate.area ? !rankOpen(state, dungeon, gate.area) : !memoryOf(state, map).open.includes(gate.id);
 }
 
+const laterLevel = (fightLevels: readonly number[]) => Math.min(MAX_LEVEL, fightLevels[fightLevels.length - 1] + LATER_LEVELS);
+
 /** The level printed on a gate; null asks for none. */
 export function gateLevel(dungeon: Dungeon, map: LocationMap, path: MapPath): number | null {
+  const { area, later } = map.spots[path.to];
+  const { fightLevels } = rankOf(dungeon, area);
+  if (later) return laterLevel(fightLevels);
   const step = path.gate?.step;
-  return step === undefined ? null : rankOf(dungeon, map.spots[path.to].area).fightLevels[step];
+  return step === undefined ? null : fightLevels[step];
 }
 
 /** The strongest hero owned of an element, in the party or not. */
@@ -203,11 +210,10 @@ export function strongest(state: CampaignState, heroes: Record<string, HeroDefin
   return of.reduce<RosterEntry | null>((best, e) => (best && levelOf(best) >= levelOf(e) ? best : e), null);
 }
 
-/** Who can open a gate now, coming at it from `side`. */
-export function openerFor(state: CampaignState, heroes: Record<string, HeroDefinition>, dungeon: Dungeon, map: LocationMap, path: MapPath, side: string | null): RosterEntry | null {
+/** Who can open a gate now. */
+export function openerFor(state: CampaignState, heroes: Record<string, HeroDefinition>, dungeon: Dungeon, map: LocationMap, path: MapPath): RosterEntry | null {
   const { gate } = path;
   if (!gate || gate.area) return null;
-  if (gate.from) return side === gate.from ? (state.roster.find((e) => e.rosterId === state.party[0]) ?? null) : null;
   const best = gate.needs ? strongest(state, heroes, gate.needs) : null;
   return best && levelOf(best) >= (gateLevel(dungeon, map, path) ?? 0) ? best : null;
 }
@@ -245,7 +251,7 @@ function legsFrom(state: CampaignState, heroes: Record<string, HeroDefinition>, 
       if (path.from !== id && path.to !== id) continue;
       const next = otherEnd(path, id);
       if (!seen.has(next)) continue;
-      const barred = path.gate && gateShut(state, dungeon, map, path.gate) && !openerFor(state, heroes, dungeon, map, path, id);
+      const barred = path.gate && gateShut(state, dungeon, map, path.gate) && !openerFor(state, heroes, dungeon, map, path);
       const total = cost[id] + path.points.length + (barred ? SHUT_COST : 0) + (next !== target && !isClear(state, heroes, map, next) ? FOE_COST : 0);
       if (total < (cost[next] ?? Infinity)) {
         cost[next] = total;
@@ -275,7 +281,7 @@ export function planWalk(state: CampaignState, heroes: Record<string, HeroDefini
     const path = pathsOf(map).find((p) => p.gate?.id === target.gate)!;
     const sides = [path.from, path.to].flatMap((id) => {
       const way = wayTo(id);
-      return way ? [{ id, ...way, able: !!openerFor(state, heroes, dungeon, map, path, id) }] : [];
+      return way ? [{ id, ...way }] : [];
     });
     if (sides.length === 0) return null;
     const near = sides.sort((a, b) => a.cost - b.cost)[0];
@@ -412,7 +418,7 @@ export function spotEncounter(state: CampaignState, content: CampaignContent, du
   if (!stop || !['fight', 'elite', 'rescue', 'boss'].includes(stop.kind)) return null;
   const rank = rankOf(dungeon, spot.area);
   const index = indexOf(map, spotId);
-  const level = rank.fightLevels[Math.min(spot.step ?? 0, rank.fightLevels.length - 1)];
+  const level = spot.later ? laterLevel(rank.fightLevels) : rank.fightLevels[Math.min(spot.step ?? 0, rank.fightLevels.length - 1)];
   const fight = stopEncounter(state, content, dungeon, location, enemies, { stop, rank, level, seed: state.expedition!.seed * 31 + index * 7 });
   return { ...fight, spot: { id: spotId, index, stop, level, returns: spot.kind === 'nest' } };
 }
@@ -450,7 +456,7 @@ export function newlyOpenable(before: CampaignState, after: CampaignState, heroe
   const memory = memoryOf(after, map);
   return pathsOf(map).flatMap((path) => {
     if (!path.gate?.needs || !memory.tried.includes(path.gate.id) || memory.open.includes(path.gate.id)) return [];
-    const hero = openerFor(after, heroes, dungeon, map, path, null);
-    return hero && !openerFor(before, heroes, dungeon, map, path, null) ? [{ path, hero }] : [];
+    const hero = openerFor(after, heroes, dungeon, map, path);
+    return hero && !openerFor(before, heroes, dungeon, map, path) ? [{ path, hero }] : [];
   });
 }

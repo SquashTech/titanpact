@@ -5,6 +5,7 @@ import { locations } from '../src/data/locations';
 import { enemies } from '../src/data/enemies';
 import { DUNGEON_ORDER, dungeons } from '../src/data/dungeons';
 import { equipment } from '../src/data/equipment';
+import { maps } from '../src/data/maps';
 import { relics } from '../src/data/relics';
 import { passives } from '../src/data/passives';
 import { TYPES } from '../src/data/typechart';
@@ -62,13 +63,13 @@ function winAt(state: CampaignState, dungeonId: string, floor: number, stopIndex
   return { fight, won: winFloor(at, content, dungeon, fight, createCombatStateFromEncounters(fight, {}), allCombatants) };
 }
 
-test('rescue: every element has at least as many spots as lost heroes, each in a dungeon of that element', () => {
+test('rescue: every element has at least as many spots as lost heroes, each in a dungeon of that element unless the place is a map', () => {
   const spots: Record<string, number> = {};
   for (const id of DUNGEON_ORDER) {
     for (const [rank, types] of Object.entries(dungeons[id].rescues)) {
       assert.ok(Number(rank) >= 1 && Number(rank) <= 3);
       for (const type of types!) {
-        assert.ok(dungeons[id].drops.includes(type), `${id} has no ${type}`);
+        assert.ok(maps[id] || dungeons[id].drops.includes(type), `${id} has no ${type}`);
         spots[type] = (spots[type] ?? 0) + 1;
       }
     }

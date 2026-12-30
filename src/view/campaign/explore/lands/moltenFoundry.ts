@@ -77,6 +77,7 @@ const drawbridge = (() => {
   return {
     shut: on('drawbridge', `${stretch('drawbridge', channel(YARD), 44)}<g transform="translate(${x} ${y - 34})"><rect x="-21" y="-70" width="42" height="70" rx="4" fill="#a86a48" ${K} stroke-width="3.4"/><path d="M-21 -52 h42 M-21 -35 h42 M-21 -18 h42" stroke="${P.INK}" stroke-width="2" opacity="0.45"/><path d="M-21 -66 v62 M21 -66 v62" stroke="${IRON_HI}" stroke-width="4" stroke-linecap="round"/></g>${posts}`),
     open: on('drawbridge', `${posts}${deck(x, y)}`),
+    badge: 6,
   };
 })();
 const boiler = (lit: boolean) =>
@@ -204,6 +205,7 @@ export const moltenFoundryLand: Land = {
     drawbridge,
     boiler: { shut: boiler(false), open: boilerLit, badge: 104 },
     gear: { shut: `${wall(-14, 134, 66)}${gear(60, 48, 34, IRON, 12)}`, open: `${wall(-14, 24, 66)}${wall(96, 134, 66)}${gear(122, 62, 24, IRON, 30)}`, badge: 112 },
+    crust: { shut: slagWall(CRUST, '#6a5e70', CRUST_HI), open: melted, badge: 40 },
     pool: pools('pool', '', [[652, 898, 22], [648, 872, 20]]),
     hallDoor: gateArt.arch,
     crucible: pools('crucible', '', [[382, -116, 27], [378, -146, 25], [382, -174, 24], [379, -200, 22]]),
@@ -214,6 +216,6 @@ export const moltenFoundryLand: Land = {
     channel: pools('channel', stretch('channel', channel(RUN, 44), 46), [[290, -1392, 27], [272, -1376, 27]]),
     dynamo: { shut: coil(12, false) + coil(108, false) + `<path d="M26 90 V56 H94 V90 Z" fill="#8a5a5a" ${K} stroke-width="3.4"/>${gear(60, 72, 11, IRON_HI)}`, open: `${coil(12, true)}${coil(108, true)}<path d="${SPARK}" fill="none" ${K} stroke-width="9"/><path d="${SPARK}" fill="none" stroke="#ffe066" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>`, badge: 96 },
     vault: { shut: vaultDoor, open: `<g transform="translate(74 10) scale(0.72 1)">${vaultDoor}</g>`, badge: 118 },
-    blackGlass: { shut: slagWall('#3c3150', '#8a76b0', '#c4b2ea'), open: melted, badge: 58 },
+    blackGlass: { shut: slagWall('#3c3150', '#8a76b0', '#c4b2ea'), open: melted, badge: 100 },
   },
 };

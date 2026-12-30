@@ -1772,7 +1772,7 @@ story, and Fang from the first dungeon. That leaves 84 to place, over 27 ranks (
 the Library has no elements and holds none).
 - **Three a rank is 81, three short; four at each of the Ember Savanna's ranks makes 84 exactly.**
 - **Each rescue spot has one element**, and an element has as many spots as heroes. Then any order of rolls
-  reaches everyone. (One pool shared by a dungeon's elements does not: it stranded about four heroes a file.)
+  reaches everyone. (One pool shared by a dungeon's elements does not: it stranded about four heroes a file.) A map also holds visitors of other elements (2026-12-30, `docs/exploration.md` §5b).
 - **A test holds it**: every element has at least as many spots as heroes. A new hero fails it until its
   element has a spot more.
 

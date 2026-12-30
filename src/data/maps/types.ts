@@ -19,6 +19,8 @@ export interface MapSpot {
   element?: TypeId;
   /** A rescue: this hero and nobody else, until the player holds them. */
   hero?: string;
+  /** A rescue for another visit: its roadblock and its fight stand LATER_LEVELS over everything else in the area. */
+  later?: boolean;
   /** What lies here: once found it is gone for good. */
   find?: 'item' | 'box' | 'paint';
   /** Drawn as a dark shape before the party has been near it. */
@@ -35,10 +37,8 @@ export interface MapGate {
   at: number;
   /** The element that opens it. */
   needs?: TypeId;
-  /** With `needs`: the level it asks for, as a place among its area's fight levels. None asks for no level. */
+  /** With `needs`: the level it asks for, as a place among its area's fight levels. None asks for no level, unless what it bars is for `later`. */
   step?: number;
-  /** Opens to anyone, but only from this end. */
-  from?: string;
   /** Opens with this area, never by hand. */
   area?: number;
   /** What it bars can't be seen from in front of it. */

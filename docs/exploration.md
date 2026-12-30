@@ -164,7 +164,7 @@ item has one.
 get there, and a hero who falls short is told by how much. The rules below are proposed.
 
 - **The strongest hero owned of that element counts, in the party or not**, so nobody goes home to swap.
-- **It never stands on the only way forward.** It hides a prize or a shorter road, so the story never
+- **It never stands on the only way forward.** It hides a prize, so the story never
   stops on an element the player neglected.
 - **The number sits at the area's own level or just over it**, so a hero in use passes on the way through
   and only a neglected element needs work.
@@ -202,7 +202,7 @@ invented here to hold Rank III.
 - **A walk** starts at the camp of the area picked on the chapter page. Any open area can be walked to from any other.
 - **Fights stand on the paths** and block them until won. They come back after a trip home while the area's Guardian
   has never been beaten; after that the nest is the place to fight again.
-- **A rescued hero is kept the moment the fight is won**, not on the clear. All three of an area's lost heroes stand on
+- **A rescued hero is kept the moment the fight is won**, not on the clear. All three of an area's lost heroes are on
   the map, where the trail offers a choice of two. Losing later does not take one back.
 - **Finds are taken once, for good**: an item, an Essence Box, or Paint worth three of the area's fights
   (`FIND_PAINT_FIGHTS`), safe at once.
@@ -212,6 +212,32 @@ invented here to hold Rank III.
 - **A roadblock's level** is that of a fight in its own area (`step`), so it moves with the difficulty.
 - **The chapter page** names each area under its seal, with its lost heroes and finds left. §5a's roadblock marks and
   tab marks are not built.
+
+**Who is lost where** (2026-12-30, per user direction, after the first playtest: shortcuts weren't worth opening, and heroes came too
+fast with too many of one element). For every area past Wild's Edge, and held by a test:
+
+- **One hero stands in the open**, the pace the trail had. The other two are behind roadblocks: one at the area's own level or
+  none, one **left for a later visit** (`later` on the spot), `LATER_LEVELS` = 6 over the area's hardest fight. Whoever waits there
+  fights and joins at that level.
+- **Three different elements an area.** A map holds visitors from elsewhere, so a map's rescues need not be its own elements; a
+  trail's still are. The 84 spots for 84 heroes stand, moved between chapters.
+- **Every roadblock has a hero or a find behind it, and is the only way there.** The nine shortcuts are gone, and with them
+  roadblocks opened from their far side.
+- **A hero often opens the next way**: the Tide Flats' Water hero turns the tide, the Nature hero behind it grows the bridge to a box.
+
+| Area | In the open | Now | Later |
+|---|---|---|---|
+| Forbidden Forest | Light | Nature, behind a trunk (Basic) | Steel (Nature) |
+| The Old Wood | Nature | Shadow (Fire) | Fire (Nature) |
+| The Heartwood | Nature | Light (Fire) | Arcane (Arcane) |
+| The Cinder Yard | Fire | Steel (Nature) | Water (Fire) |
+| The Casting Hall | Steel | Spirit (Basic) | Fire (Steel) |
+| The Dragon's Forge | Fire | Steel (Arcane) | Shadow (Water) |
+| The Tide Flats | Water | Nature (Water) | Arcane (Basic) |
+| The Wreck Shore | Water | Fire (Water) | Arcane (Arcane) |
+| The Sea Stacks | Water | Spirit (Arcane) | Arcane (Spirit) |
+
+A changed spot has a new id, so a save from before keeps its heroes and loses nobody.
 
 **Moving the view** (2026-12-29, per user direction, after the first playtest):
 
@@ -225,7 +251,7 @@ invented here to hold Rank III.
 
 1. `src/data/maps/<id>.ts`, listed in `maps/index.ts`: spots, paths and gates (`maps/types.ts` says what each is). One
    area for each of the dungeon's ranks. An area needs a camp, a nest, its fights, a rest, a boss, a few finds and three
-   rescues.
+   rescues, set out as above.
 2. `src/view/campaign/explore/lands/<id>.ts`, listed in `lands/index.ts`: each area's ground, colours, landmarks and
    what is strewn about, and a drawing for every gate id (`gateArt.ts` holds the shared ones).
    Props come from `roadScenery.ts`.
@@ -235,12 +261,12 @@ stands behind its own bubble. And keep the first fight within a screen's width o
 
 **The Molten Foundry is built** (2026-12-29, unplayed). Each area has its own shape:
 
-- **The Cinder Yard** zigzags up between lava channels. A raised bridge comes down from its far side, and from then on the
-  way out skips the two lower fights. Fire lights a boiler for a lift, Steel turns the storeroom's gear, Water cools a pool.
-- **The Casting Hall** is a ring around one crucible with an Essence Box in the middle: one side or the other, a fight on each. Water, Fire
-  and Steel each open something, and a Basic hero shoves an ore cart, so Fang has a way to open too.
-- **The Dragon's Forge** winds in to the Guardian, who is in sight across the lava from the start. Water cools a short way
-  past three fights to the Elite. Arcane starts an engine, Steel forces the hoard door, Fire melts black glass.
+- **The Cinder Yard** zigzags up between lava channels. Nature pulls down a raised bridge to someone
+  stranded, Fire lights a boiler for a lift, Steel turns the storeroom's gear, Water cools a pool.
+- **The Casting Hall** is a ring around one crucible with an Essence Box in the middle: one side or the other, a fight on each. Water and Fire each open
+  something, Steel lifts a press off a rescue, and a Basic hero shoves an ore cart, so Fang has a way to open too.
+- **The Dragon's Forge** winds in to the Guardian, who is in sight across the lava from the start. Someone is stranded across
+  the lava beside the way in (Water). Arcane starts an engine, Steel forces the hoard door, Fire melts black glass.
 
 **Wild's Edge is built** (2026-12-29, unplayed): one area, since it has one rank, and every player's first map.
 
@@ -255,11 +281,11 @@ stands behind its own bubble. And keep the first fight within a screen's width o
 **The Storm Coast is built** (2026-12-29, unplayed). Each area is a different kind of ground:
 
 - **The Tide Flats** are a beach with a creek across it. Water holds the tide off a sandbar, Fire burns through tarred
-  nets, Arcane drains lightning glass, and Nature regrows the short bridge north. A ladder let down from above is the way back.
-- **The Wreck Shore** goes round a wreck that fills the middle, and Steel opens the hatch straight through it. A rescue is
-  stranded behind a waterspout (Arcane), an item behind a whirlpool (Water), an Essence Box in sea fog (Light).
+  nets, Arcane drains lightning glass, Nature regrows a bridge, and a Basic hero climbs a drop to let a ladder down.
+- **The Wreck Shore** goes round a wreck that fills the middle, and Steel opens the hatch to what it carried. Rescues are
+  stranded behind a whirlpool (Water) and a waterspout (Arcane), an Essence Box in sea fog (Light).
 - **The Sea Stacks** are islands joined by rope bridges. Spirit talks the ferryman across to a ghost ship, Nature parts the
-  kelp, Arcane lifts sunken stones back into a short way, and Fire lights the lighthouse.
+  kelp, Arcane lifts sunken stones out to someone cut off, and Fire lights the lighthouse.
 
 A land's colour is sampled from its fight painting; where that comes out wrong, the area names its own `ground`, as this
 beach does.
@@ -269,12 +295,9 @@ unseen land `fog.ts`, the tests `test/campaignMap.test.ts`.
 
 ## 6. Open
 
-- **Shortcuts and how fast heroes come** (raised 2026-12-29 by the user after a playtest: many shortcuts aren't worth opening and a
-  reward behind the gate would be better; and the collection fills too fast, with too many of one element). Counted the same day:
-  9 of the 40 roadblocks on the four maps only shorten a walk, and 24 of the 27 heroes on the three later maps stand in the
-  open. The trail gave one hero a clear; an area gives three. The Forest holds 7 of the 9 Nature heroes there are to rescue.
-  Every rescue spot is needed: 84 spots for 84 heroes.
-
+- **Whether a freed hero costs something to keep** (raised 2026-12-30 by the user: Paint to purify them before they join for good).
+  Suggested back: the hero comes to the Camp still inked and is cleaned there, the first few free, so winning the fight stays the reward.
+  Not decided or built. Paint also buys Palettes, so its income would need another look.
 - **Tomes on the map.** `docs/campaign.md` §15 has them crafted from Essence at the Library. Finding
   some on maps changes that, or adds to it.
 - **Treasure sizes.** They must be felt in the next fight, and later ones must keep up with levels.

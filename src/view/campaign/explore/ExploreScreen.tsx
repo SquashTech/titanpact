@@ -169,7 +169,8 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
 
   const go = (target: { spot: string } | { gate: string }) => {
     const plan = planWalk(state, rosterHeroes, dungeon, map, target);
-    if (!plan) return;
+    // Already in front of it: a map being read closes on the party.
+    if (!plan) return walkers.follow();
     setWalking(true);
     walkers.go(plan, () => {
       setWalking(false);
@@ -245,7 +246,6 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
       setOpening(null);
       setBusy(false);
       onChange(openGate(state, map, gate.id));
-      if (gate.from) note('A shortcut, for good');
     }, 260 + OPEN_MS);
   };
 
@@ -360,7 +360,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
   let bubble: ReactNode = null;
   let key: ReactNode = null;
   if (ahead?.gate) {
-    const able = openerFor(state, rosterHeroes, dungeon, map, ahead.path, walk.at);
+    const able = openerFor(state, rosterHeroes, dungeon, map, ahead.path);
     bubble = <GateBubble state={state} dungeon={dungeon} map={map} path={ahead.path} gate={ahead.gate} able={!!able} />;
     if (able) key = <BigKey className="cmp-trail-key xp-key" onClick={() => open(ahead.path, able)}>{ahead.gate.go ?? 'Go on'}</BigKey>;
   } else if (fight && stop && spotId) {
@@ -408,7 +408,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
               if (!p.gate?.needs || !gateShut(state, dungeon, map, p.gate) || !(been.has(p.from) || been.has(p.to)) || opening === p.gate.id || p.gate.id === ahead?.gate?.id) return null;
               const level = gateLevel(dungeon, map, p);
               return (
-                <span key={p.gate.id} data-gate={p.gate.id} className={`xp-badge${openerFor(state, rosterHeroes, dungeon, map, p, null) ? ' is-ready' : ''}`} style={{ left: p.barAt!.x, top: p.barAt!.y - (land.gates[p.gate.id].badge ?? 66) }}>
+                <span key={p.gate.id} data-gate={p.gate.id} className={`xp-badge${openerFor(state, rosterHeroes, dungeon, map, p) ? ' is-ready' : ''}`} style={{ left: p.barAt!.x, top: p.barAt!.y - (land.gates[p.gate.id].badge ?? 66) }}>
                   <img src={essenceIcon(p.gate.needs)} alt={p.gate.needs} draggable={false} />
                   {level !== null && <b>Lv {level}</b>}
                 </span>

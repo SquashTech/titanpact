@@ -207,7 +207,7 @@ const STACK: RoadLook = { ...LOOK, rock: '#6f7596', rockHi: '#a6aecb', pine: ['#
 const DEEP = '#2b6590';
 const TURF = '#7fb98a';
 /** Each island's half-width, by the spot on it. */
-const ISLES: Record<string, number> = { camp3: 110, den3: 72, skerry: 72, cairn: 50, perch: 76, oysters: 58, arch: 76, blowhole: 66, roost: 66, fire3: 92, gale: 78, reef: 58, grotto: 66 };
+const ISLES: Record<string, number> = { camp3: 110, den3: 72, skerry: 72, cairn: 50, drowned: 50, perch: 76, oysters: 58, arch: 76, blowhole: 66, roost: 66, fire3: 92, gale: 78, reef: 58, grotto: 66 };
 const flatten = (rx: number) => rx * 0.46;
 const inIsle = (p: Point, id: string) => ((p.x - spot(id).x) / ISLES[id]) ** 2 + ((p.y - spot(id).y) / flatten(ISLES[id])) ** 2 < 0.9;
 const BARRED = new Set(['ghostShip', 'sunken', 'lamp']);
@@ -339,13 +339,13 @@ const gates: Record<string, GateArt> = {
   seaStacks: { shut: seaGate(false), open: seaGate(true) },
   ghostShip: { shut: ferry(false), open: steps([1, 0], [-74, -38, -2, 34, 70], (x, y) => wisp(x, y + 6)) + `<g transform="translate(10 60)">${ferry(true)}</g>`, badge: 100 },
   kelp: { shut: kelp, open: `<path d="M2 96 C-10 74 6 62 -4 44 M118 96 C130 74 114 62 124 44" fill="none" ${K} stroke-width="15"/><path d="M2 96 C-10 74 6 62 -4 44 M118 96 C130 74 114 62 124 44" fill="none" stroke="#4f9a5e" stroke-width="9" stroke-linecap="round"/>`, badge: 92 },
-  sunken: { shut: steps(SUNKEN, [-52, -20, 14, 48], sunk) + cairn(14, 116, 52, false) + cairn(112, 116, 52, false), open: cairn(14, 116, 52, true) + cairn(112, 116, 52, true) + steps(SUNKEN, [70, 38, 6, -26, -58, -84], slab), badge: 80 },
+  sunken: { shut: steps(SUNKEN, [-52, -20, 14, 48], sunk) + cairn(14, 116, 52, false) + cairn(112, 116, 52, false), open: cairn(14, 116, 52, true) + cairn(112, 116, 52, true) + steps(SUNKEN, [70, 38, 6, -26, -58, -84], slab), badge: 22 },
   lamp: { shut: lighthouse(false) + '<ellipse cx="66" cy="86" rx="52" ry="24" fill="#12283e" opacity="0.55"/><path d="M34 82 q10 -7 20 0 t20 0 M52 96 q10 -7 20 0 t20 0" fill="none" stroke="#5a9cc0" stroke-width="4" stroke-linecap="round"/>', open: steps(REEF, [-66, -34, 0, 34, 68, 102, 136], reefStone) + lighthouse(true) },
 };
 
 export const stormCoastLand: Land = {
   areas: [tideFlats, wreckShore, seaStacks],
   gates,
-  bare: ['pier', 'bar', 'stack', 'lagoon', 'chest', 'brig', 'ghost', 'maw3', ...Object.keys(ISLES)],
+  bare: ['pier', 'bar', 'stack', 'lagoon', 'chest', 'brig', 'hold', 'ghost', 'maw3', ...Object.keys(ISLES)],
   endsAt: { tide: 0.24, whirl: 0.26, spout: 0.24, ghostShip: 0.2, sunken: 0.13, lamp: 0.2 },
 };
