@@ -49,14 +49,14 @@ export function updateProfile(apply: (profile: Profile) => Profile): Profile {
 
 /**
  * Erases the campaign, the profile and any parked run. Audio settings are left alone: they are preferences,
- * not a record of play, and wiping them makes a reset feel broken rather than clean.
+ * not a record of play, and wiping them makes a reset feel broken rather than clean. Wait for it before reloading.
  */
-export function eraseAllData(): void {
+export async function eraseAllData(): Promise<void> {
   try {
     localStorage.removeItem(PROFILE_KEY);
   } catch {
     /* Nothing readable to erase. */
   }
   clearSave();
-  clearCampaign();
+  await clearCampaign();
 }

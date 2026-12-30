@@ -6,6 +6,7 @@ import { captureInstallPrompt } from './installPrompt';
 import { initSfx } from '../audio/sfx';
 import { installUiSfx } from '../audio/uiSfx';
 import { installSnugText } from './snugText';
+import { openCampaignMirror } from './campaignStorage';
 import './styles.css';
 import './storybook.css';
 
@@ -19,10 +20,12 @@ installSnugText();
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element missing from index.html');
 
-ReactDOM.createRoot(root).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
+void openCampaignMirror().then(() =>
+  ReactDOM.createRoot(root).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  )
 );
 
 registerServiceWorker();

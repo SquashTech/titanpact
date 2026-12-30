@@ -568,7 +568,7 @@ export function App() {
   }, [screen.kind]);
 
   function handleEraseAllData() {
-    eraseAllData();
+    void eraseAllData();
     setProfile(readProfile());
     setSaveSlot({ save: null, staleReason: null });
     fallback.current = null;

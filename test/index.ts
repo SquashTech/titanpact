@@ -91,6 +91,7 @@ import './campaignForms.test';
 import './gyms.test';
 import './campaignTutorial.test';
 import './campaignGrowthSave.test';
+import './campaignStore.test';
 import './resume.test';
 import './wounds.test';
 import './leadPick.test';

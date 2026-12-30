@@ -21,6 +21,7 @@ import { buildContentIndex, decodeSave, encodeSave, type SaveCheckpoint, type Sa
 import { decodeResume, type ResumePayload } from '../run/resume';
 import { pickReadable, unwrapEnvelope, wrapEnvelope, type SaveSource } from '../run/saveEnvelope';
 import type { RunState } from '../run/state';
+import { readMirror, removeMirror, writeMirror } from './saveMirror';
 
 const STORAGE_KEY = 'titanpact.run';
 const NEXT_KEY = `${STORAGE_KEY}.next`;
@@ -189,7 +190,7 @@ export function clearSave(): void {
       /* Nothing to do; the next write overwrites it anyway. */
     }
   }
-  void idb((store) => store.delete(STORAGE_KEY));
+  void removeMirror(STORAGE_KEY);
 }
 
 /** Asks the browser to keep this origin's storage through eviction (iOS clears an unused web app's). Once a run start; a no-op where unsupported. */
@@ -203,41 +204,14 @@ export function persistStorage(): void {
 
 // --- The IndexedDB mirror: written behind every save, read only when localStorage is empty ---
 
-const IDB_NAME = 'titanpact';
-const IDB_STORE = 'saves';
-
-function idb<T>(work: (store: IDBObjectStore) => IDBRequest<T>, mode: IDBTransactionMode = 'readwrite'): Promise<T | null> {
-  return new Promise((resolve) => {
-    try {
-      const open = indexedDB.open(IDB_NAME, 1);
-      open.onupgradeneeded = () => open.result.createObjectStore(IDB_STORE);
-      open.onerror = () => resolve(null);
-      open.onsuccess = () => {
-        const db = open.result;
-        try {
-          const request = work(db.transaction(IDB_STORE, mode).objectStore(IDB_STORE));
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => resolve(null);
-        } catch {
-          resolve(null);
-        } finally {
-          db.close();
-        }
-      };
-    } catch {
-      resolve(null);
-    }
-  });
-}
-
 function mirror(envelope: string): void {
-  void idb((store) => store.put(envelope, STORAGE_KEY));
+  void writeMirror(STORAGE_KEY, envelope);
 }
 
 /** The mirror's copy when localStorage has none, put back into localStorage once it decodes. */
 export async function readSaveFromMirror(): Promise<SaveRead | null> {
-  const envelope = await idb<unknown>((store) => store.get(STORAGE_KEY), 'readonly');
-  if (typeof envelope !== 'string') return null;
+  const envelope = await readMirror(STORAGE_KEY);
+  if (envelope === null) return null;
   const result = decodeStored({ main: envelope });
   if (result?.ok) {
     try {

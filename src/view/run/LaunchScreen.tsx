@@ -37,7 +37,7 @@ const ART_WAIT_MS = 4000;
 export function LaunchScreen({ onReveal, onDone }: Props) {
   const [ready, setReady] = useState(false);
   const [opening, setOpening] = useState(false);
-  const firstLaunch = useRef(loadCampaign() === null);
+  const firstLaunch = useRef(loadCampaign().kind === 'none');
   const reveal = useRef(onReveal);
   reveal.current = onReveal;
   const done = useRef(onDone);

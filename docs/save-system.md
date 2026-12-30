@@ -172,3 +172,70 @@
   fight menus say why; the next write that lands clears both. No early "storage almost full"
   warning — the save is a few KB, and the browser's quota, not the device, is what fills.
 - **Tests** live in one file, `test/resume.test.ts`, rather than the four §7 names.
+
+## 9. The campaign save (BUILT 2026-12-30)
+
+A campaign is many hours, so losing one is far worse than losing a run. Until this date it was one
+plain `setItem` of `twofold.campaign`: a save that would not decode loaded as "no save", the opening
+played, and picking a starter overwrote it.
+
+The rules are in `src/run/campaignStore.ts`, over any key-value storage; `src/app/campaignStorage.ts`
+binds them to the browser, and `src/app/saveMirror.ts` is the IndexedDB half both saves share.
+
+- **The file** is the run save's envelope (`tp1:<checksum>:<json>`) around the same JSON as before,
+  plus `savedAt`. A bare-JSON save from before it loads unchanged. `savedAt` always climbs, even when
+  the device's clock goes back.
+- **The copies.** `.next` is the write in progress, `.bak` the backup, and IndexedDB holds a mirror
+  of every write. A load reads all four and takes the **newest that decodes**.
+- **The backup is a save that decoded**, refreshed at most once a minute (`BACKUP_EVERY_MS`), where
+  the run's is simply the write before. `.next` already covers a torn write; the backup is there for
+  a state the game wrote and cannot read back, which would reach a per-write backup one save later.
+- **An unreadable save is never overwritten without a copy.** The first write of a session moves a
+  copy of anything unreadable to `.unreadable.1`, `.2` and so on. With no room for that copy, the
+  write is refused and only the mirror is written.
+- **When nothing decodes, the player is told** (`UnreadableSave.tsx`): *Try again*, or *Start a new
+  game* on two taps. Nothing is written until a new starter is picked.
+- **Full or unavailable localStorage.** The save is replaced in place without its second copy, then
+  the backup gives up its room, then the mirror carries it alone. Only when both stores refuse does
+  the banner appear, with a dot on the camp's menu key until a write lands. A refused write is tried
+  again on the next change and as the page is hidden.
+- **Erasing** waits for the mirror to empty before the reload, or the mirror would bring the save back.
+- The browser is asked to keep the storage (`persistStorage`) on a session's first write.
+
+Not covered: a copy in `.unreadable` is kept but nothing in the game offers it back yet; two tabs
+open at once still overwrite each other, the last write winning; and clearing the site's data, or
+losing the phone, takes every copy. §10 is the answer to the last.
+
+Tests: `test/campaignStore.test.ts`.
+
+## 10. Moving a save between devices (PROPOSED, nothing built)
+
+**Recommended: a save file, exported and imported from the camp's Options.** Monster Sanctuary and
+most PC games leave the save as a file the player can copy; this is that, for a phone.
+
+1. **Export** hands `twofold-save-<date>.txt`, the envelope exactly as stored, to the share sheet
+   (`navigator.share` with a file), or downloads it where there is none. The player sends it to
+   themselves however they like. A full roster of 97 heroes is about 85 KB, too long for a typed
+   code or a QR code.
+2. **Import** picks the file, checks the envelope and decodes it, then shows both campaigns side by
+   side (chapter, heroes, playtime or date) and asks which to keep. The one replaced goes to an
+   `.unreadable`-style kept copy, so a wrong tap can be undone.
+3. A file from a newer build is refused with "update the game first".
+
+It needs no server, no account and no privacy policy, works offline, and doubles as the player's own
+backup and as the way a playtester sends in a broken save. About a day's work, since the format and
+the checks exist.
+
+**Considered:**
+- **A transfer code** (Pokémon and most mobile games: a short code, good for a day). The nicest to
+  use, but needs a server holding saves. Supabase is already a dependency, so this is the natural
+  second step.
+- **Cloud saves** through iCloud and Google Play, once the game ships in the stores. Automatic, but
+  never crosses between an iPhone and an Android phone.
+
+**Open for the designer:**
+- Does a transfer copy the campaign or move it? A file can only copy. With nothing to buy and no
+  ranking, copying looks harmless.
+- Should the file be readable and so editable? The checksum stops accidents, not cheating.
+- Should *Your save won't open* offer Export too, so a playtester can send the save in? Recommended.
+- Should the kept unreadable copies be offered back once a later build can read them?

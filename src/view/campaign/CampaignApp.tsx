@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
 import { rosterHeroes, allCombatants, campaignProgression } from '../../data/content';
 import { moves } from '../../data/moves';
 import { enemies } from '../../data/enemies';
@@ -64,7 +64,9 @@ import { getTypeColorRgb } from '../combat/typeColors';
 import { WHEEL_ELEMENTS } from '../../data/typechart';
 import { locationBackdrop } from '../shared/locationBackdrops';
 import { hasMusic, setTrack } from '../../audio/music';
-import { loadCampaign, storeCampaign } from '../../app/campaignStorage';
+import { campaignSaveFailing, flushCampaign, loadCampaign, onCampaignSaveHealth, storeCampaign } from '../../app/campaignStorage';
+import { SaveTroubleBanner } from '../run/SaveTroubleBanner';
+import { UnreadableSave } from './UnreadableSave';
 import { campaignIcon, essenceIcon, type CampaignIconId } from './campaignIcons';
 import { playSfx } from '../../audio/sfx';
 import { CampaignHaul } from './CampaignHaul';
@@ -249,12 +251,28 @@ export function CampaignApp({ onExit }: { onExit: () => void }) {
     <ManualModeContext.Provider value="campaign">
       <Campaign onExit={onExit} />
       <WipeLayer />
+      <SaveTrouble />
     </ManualModeContext.Provider>
   );
 }
 
+const useSaveFailing = () => useSyncExternalStore(onCampaignSaveHealth, campaignSaveFailing);
+
+function SaveTrouble() {
+  const failing = useSaveFailing();
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!failing) setSeen(false);
+  }, [failing]);
+  return failing && !seen ? <SaveTroubleBanner line={SAVE_FAILING_LINE} onDismiss={() => setSeen(true)} /> : null;
+}
+
+const SAVE_FAILING_LINE = "Your game isn't saving: this device may be out of storage space. You can play on, but closing the game now loses what you do next.";
+
 function Campaign({ onExit }: { onExit: () => void }) {
-  const [state, setState] = useState<CampaignState | null>(() => loadCampaign());
+  const [loaded] = useState(loadCampaign);
+  const [state, setState] = useState<CampaignState | null>(loaded.kind === 'loaded' ? loaded.state : null);
+  const [startingOver, setStartingOver] = useState(false);
   const [view, setView] = useState<View>(() => (state?.expedition ? { kind: 'dungeon' } : state?.tutorial ? { kind: 'tutorial', again: false } : { kind: 'home', tab: 'base' }));
   const [partyMode, setPartyMode] = useState<PartyMode>('team');
 
@@ -263,6 +281,17 @@ function Campaign({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (state) storeCampaign(state);
   }, [state]);
+  useEffect(() => {
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') flushCampaign();
+    };
+    window.addEventListener('pagehide', flushCampaign);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('pagehide', flushCampaign);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  }, []);
   // The hero in the ink fights in ink: a rescue, or a Reader's own beside the Guardian until the player holds one.
   const inkedId = view.kind === 'fight' && state?.expedition ? (view.fight.boss ? heldInInk(state, state.expedition.dungeonId) : (view.fight.spot?.stop ?? currentStops(state)[view.fight.stopIndex ?? 0])?.heroId) : undefined;
   const wearing = useMemo(() => (inkedId ? { ...state?.wearing, [inkedId]: INKED_LOOK.id } : state?.wearing), [state?.wearing, inkedId]);
@@ -312,6 +341,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
       screen
     );
 
+  if (!state && loaded.kind === 'unreadable' && !startingOver) return <UnreadableSave onStartOver={() => setStartingOver(true)} />;
   if (!state && !openingSeen) return <OpeningCutscene onDone={() => setOpeningSeen(true)} />;
   if (!state)
     return (
@@ -825,6 +855,7 @@ const QUILL_PORTRAIT = apprenticeId('Fire');
 
 function CampTab({ state, onChange, onClean, onExit, onVenture }: { state: CampaignState; onChange: (next: CampaignState) => void; onClean: (heroId: string) => void; onExit: () => void; onVenture: () => void }) {
   const [options, setOptions] = useState(false);
+  const failing = useSaveFailing();
   useEffect(() => {
     if (state.camp.homecoming && !isGuided(state)) onChange(welcomeHome(state));
   }, [state, onChange]);
@@ -832,7 +863,7 @@ function CampTab({ state, onChange, onClean, onExit, onVenture }: { state: Campa
     <div className="cmp-tab-page cmp-camp">
       <CampScene state={state} onChange={onChange} onClean={onClean} />
       <div className="cmp-camp-top">
-        <button className="cmp-menu-button" aria-label="Options" onClick={() => setOptions(true)}>
+        <button className={`cmp-menu-button${failing ? ' has-save-trouble' : ''}`} aria-label={failing ? 'Options, your game is not saving' : 'Options'} onClick={() => setOptions(true)}>
           <HubGlyph name="menu" />
         </button>
         <div className="cmp-purse">
@@ -861,8 +892,7 @@ function CampTab({ state, onChange, onClean, onExit, onVenture }: { state: Campa
 function CampOptions({ onClose, onExit }: { onClose: () => void; onExit: () => void }) {
   const [rules, setRules] = useState(false);
   const erase = useArmedTap(() => {
-    eraseAllData();
-    window.location.reload();
+    void eraseAllData().then(() => window.location.reload());
   }, true);
   if (rules) return <ReferenceOverlay initialTab="howto" onClose={() => setRules(false)} />;
   return (

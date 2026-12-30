@@ -27,8 +27,9 @@ const LEGACY_DROP_WORTH = 5;
 
 export const CAMPAIGN_SAVE_VERSION = 1;
 
-export function encodeCampaign(state: CampaignState): string {
-  return JSON.stringify(state);
+/** `savedAt` tells two copies of one campaign apart (run/campaignStore.ts). */
+export function encodeCampaign(state: CampaignState, savedAt?: number): string {
+  return JSON.stringify(savedAt === undefined ? state : { savedAt, ...state });
 }
 
 export type CampaignRead = { ok: true; state: CampaignState } | { ok: false; reason: string };
