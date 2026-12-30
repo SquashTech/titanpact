@@ -99,6 +99,8 @@ import { JoinScene } from './JoinScene';
 import { hasRoad } from './Road';
 import { RoadRescue } from './RoadRescue';
 import { WipeLayer, wipeTo } from './Wipe';
+import { CleanHero } from './CleanHero';
+import { cleanHero } from '../../run/campaignCleaning';
 import { HeroHome } from './HeroHome';
 import { ChoiceIntro, RescueIntro } from './RescueIntro';
 import { KeeperScene } from './KeeperScene';
@@ -147,7 +149,7 @@ type View =
   | { kind: 'lockIn'; dungeonId: string; rank: number }
   | { kind: 'dungeon' }
   | { kind: 'fight'; fight: FloorEncounter }
-  | { kind: 'floorWon'; report: HeroGrowth[]; paint: number; cleared: boolean; essence: Record<string, number>; freed: string | null; joined: string | null; item: string | null; ending?: Ending; keeper?: boolean }
+  | { kind: 'floorWon'; report: HeroGrowth[]; paint: number; cleared: boolean; essence: Record<string, number>; freed: string | null; saved: string | null; item: string | null; ending?: Ending; keeper?: boolean }
   | { kind: 'keeperSaved' }
   | { kind: 'ending'; truly: boolean }
   | { kind: 'tutorial'; again: boolean }
@@ -164,7 +166,8 @@ type View =
   | { kind: 'gymFight'; gym: Gym; bout: GymBout; fight: FloorEncounter }
   | { kind: 'gymWon'; gym: Gym; bout: GymBout; report: HeroGrowth[]; paint: number; joined: string[] }
   | { kind: 'gymDone'; gym: Gym; bout: GymBout; joined: string[] }
-  | { kind: 'heroHome'; heroIds: string[]; ending?: Ending }
+  | { kind: 'clean'; heroId: string; freed: boolean; back: View }
+  | { kind: 'heroHome'; heroIds: string[]; back?: View }
   | { kind: 'rested'; party: readonly RosterEntry[]; locationId: string }
   | { kind: 'opened'; essence: Record<string, number> }
   | { kind: 'found'; itemId: string }
@@ -531,7 +534,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
               const rank = state.expedition!.rank;
               const ending: Ending = dungeon.finale && won.cleared && !state.clears[`${dungeon.id}:${rank}`] ? (rank === TRUE_ENDING_RANK ? 'true' : 'first') : null;
               setState(won.state);
-              setView({ kind: 'floorWon', report: won.report, paint: won.paint, cleared: won.cleared, essence: won.essence, freed: won.freed, joined: won.joined, item: won.item, ending, keeper: won.state.shopkeeper && !state.shopkeeper });
+              setView({ kind: 'floorWon', report: won.report, paint: won.paint, cleared: won.cleared, essence: won.essence, freed: won.freed, saved: won.saved, item: won.item, ending, keeper: won.state.shopkeeper && !state.shopkeeper });
             } else {
               const lost = loseExpedition(state, dungeon);
               setState(lost.state);
@@ -560,7 +563,10 @@ function Campaign({ onExit }: { onExit: () => void }) {
         item={view.item}
         paint={view.paint}
         continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
-        onContinue={() => setView(view.joined ? { kind: 'heroHome', heroIds: [view.joined], ending: view.ending } : view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: view.keeper ? 'keeperSaved' : 'dungeon' })}
+        onContinue={() => {
+          const next: View = view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: view.keeper ? 'keeperSaved' : 'dungeon' };
+          setView(view.saved ? { kind: 'clean', heroId: view.saved, freed: true, back: next } : next);
+        }}
       />
     );
   }
@@ -570,10 +576,26 @@ function Campaign({ onExit }: { onExit: () => void }) {
   if (view.kind === 'ending') {
     return <BookEnding credits={creditsFor(state)} truly={view.truly} onDone={() => setView({ kind: 'home', tab: 'base' })} />;
   }
+  if (view.kind === 'clean') {
+    const { back } = view;
+    return (
+      <CleanHero
+        state={state}
+        heroIds={view.freed ? [view.heroId] : state.inked.map((h) => h.heroId)}
+        first={view.heroId}
+        freed={view.freed}
+        onClean={(heroId) => {
+          setState(cleanHero(state, content, heroId));
+          setView({ kind: 'heroHome', heroIds: [heroId], back });
+        }}
+        onLeave={() => setView(back)}
+      />
+    );
+  }
   if (view.kind === 'heroHome') {
     const [heroId, ...rest] = view.heroIds;
     const entry = state.roster.find((e) => e.heroId === heroId)!;
-    const after: View = rest.length > 0 ? { ...view, heroIds: rest } : view.ending ? { kind: 'ending', truly: view.ending === 'true' } : state.expedition ? { kind: 'dungeon' } : { kind: 'home', tab: 'base' };
+    const after: View = rest.length > 0 ? { ...view, heroIds: rest } : view.back ?? { kind: 'home', tab: 'base' };
     return <HeroHome key={heroId} heroId={heroId} level={levelOf(entry)} seated={state.party.includes(entry.rosterId)} onDone={() => setView(after)} />;
   }
   if (view.kind === 'rested') {
@@ -767,13 +789,13 @@ function Campaign({ onExit }: { onExit: () => void }) {
   return coached(
     <div className="cmp-screen cmp-home">
       <div className="cmp-page">
-        {tab === 'party' && <PartyTab state={state} focus={view.kind === 'home' ? view.focus : undefined} mode={partyMode} onMode={setPartyMode} onChange={setState} onMoves={(rosterId, picked) => setView({ kind: 'moves', rosterId, picked })} />}
+        {tab === 'party' && <PartyTab state={state} onClean={(heroId) => setView({ kind: 'clean', heroId, freed: false, back: { kind: 'home', tab: 'party' } })} focus={view.kind === 'home' ? view.focus : undefined} mode={partyMode} onMode={setPartyMode} onChange={setState} onMoves={(rosterId, picked) => setView({ kind: 'moves', rosterId, picked })} />}
         {tab === 'essence' && <EssenceTab key={view.kind === 'home' ? view.focus : undefined} state={state} focus={view.kind === 'home' ? view.focus : undefined} onChange={setState} onMoves={(rosterId, picked) => setView({ kind: 'moves', rosterId, picked })} />}
         {tab === 'shop' && (
           <ShopTab state={state} onChange={setState} />
         )}
         {tab === 'sketchbook' && <SketchbookTab state={state} onChange={setState} />}
-        {tab === 'base' && <CampTab state={state} onChange={setState} onExit={onExit} onVenture={() => setView(practiceDue(state) ? practiceIntro(state) : { kind: 'chapters' })} />}
+        {tab === 'base' && <CampTab state={state} onClean={(heroId) => setView({ kind: 'clean', heroId, freed: false, back: { kind: 'home', tab: 'base' } })} onChange={setState} onExit={onExit} onVenture={() => setView(practiceDue(state) ? practiceIntro(state) : { kind: 'chapters' })} />}
       </div>
       <nav className="cmp-tabs">
         {TABS.map((t) => ({ ...t, locked: (t.id === 'shop' && !shopOpen(state)) || (t.id === 'sketchbook' && !sketchbookOpen(state)) })).map((t) => (
@@ -801,14 +823,14 @@ function Campaign({ onExit }: { onExit: () => void }) {
 /** Quill wears one look in every element, so any body draws him before a starter exists. */
 const QUILL_PORTRAIT = apprenticeId('Fire');
 
-function CampTab({ state, onChange, onExit, onVenture }: { state: CampaignState; onChange: (next: CampaignState) => void; onExit: () => void; onVenture: () => void }) {
+function CampTab({ state, onChange, onClean, onExit, onVenture }: { state: CampaignState; onChange: (next: CampaignState) => void; onClean: (heroId: string) => void; onExit: () => void; onVenture: () => void }) {
   const [options, setOptions] = useState(false);
   useEffect(() => {
     if (state.camp.homecoming && !isGuided(state)) onChange(welcomeHome(state));
   }, [state, onChange]);
   return (
     <div className="cmp-tab-page cmp-camp">
-      <CampScene state={state} onChange={onChange} />
+      <CampScene state={state} onChange={onChange} onClean={onClean} />
       <div className="cmp-camp-top">
         <button className="cmp-menu-button" aria-label="Options" onClick={() => setOptions(true)}>
           <HubGlyph name="menu" />

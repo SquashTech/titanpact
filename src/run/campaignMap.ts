@@ -29,7 +29,7 @@ import {
   type Stop,
   type Walk,
 } from './campaign';
-import { lostHeroes, rankKey } from './campaignRescue';
+import { holdsHero, lostHeroes, rankKey } from './campaignRescue';
 import { levelOf, MAX_LEVEL } from './growth';
 import { rosterEntryTypes } from './progression';
 import { createRunState, type RosterEntry } from './state';
@@ -123,7 +123,7 @@ function shuffledFor<T>(state: CampaignState, map: LocationMap, list: readonly T
 /** The hero the ink holds at a spot: the same one on every walk, until they are freed here or anywhere else. */
 export function heroAt(state: CampaignState, heroes: Record<string, HeroDefinition>, map: LocationMap, spotId: string): string | null {
   const { element, hero } = map.spots[spotId];
-  if (hero) return state.roster.some((e) => e.heroId === hero) ? null : hero;
+  if (hero) return holdsHero(state, hero) ? null : hero;
   const freed = memoryOf(state, map).freed;
   if (!element || freed.includes(spotId)) return null;
   const lost = new Set(lostHeroes(state, heroes, element));

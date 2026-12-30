@@ -711,7 +711,7 @@ coins, read Paint. The fiction carries the rule: the Inkmaster drains colour, so
   At least two are for the party, and no hero shows twice while another has not been shown. **It is the only place
   a Palette is bought**; the hero sheet wears the ones owned and tries on the rest.
 - **The Shop is shut until its keeper is saved** (2026-12-23, per user direction): the tab is grey from the start. Nibbit is
-  cornered on **Chapter 3's** Rank I (`KEEPER_PLACE`, the chapter first-pass, flagged), on the floor that never forks,
+  cornered on **Chapter 4's** Rank I (`KEEPER_PLACE`; Chapter 3 until 2026-12-30, §16d), on the floor that never forks,
   so nobody can walk past. An ordinary fight with a scene either side of it; the win saves Nibbit for good, even if the walk
   is lost after. It is no hero rescue and spends no spot (§16b). Paint earned before then is banked. A save whose Shop was
   already open keeps it.
@@ -1766,6 +1766,36 @@ next page is *Where to next?*: the two chapters past the opening, one to be pick
 - **Wild's Edge keeps its own Doodles** whichever is picked: they are read off the starter, not off the second place.
 - **A campaign already past either chapter is never asked**; one that has only cleared Wild's Edge is.
 - **Open:** whether later chapters should be picked in pairs too.
+
+### 16d. Cleaning a freed hero (DECIDED and BUILT 2026-12-30, per user direction)
+
+Heroes filled the collection too fast, and Paint had nothing to do before the Shop but pile up for a run of Palettes. **The win
+stops the ink; Paint washes it off, and only then does the hero join** (`src/run/campaignCleaning.ts`).
+
+- **The price climbs**: 15 for the first, 15 more for each one after, 150 from the tenth on (`CLEAN_STEP`, `CLEAN_CAP`). The cap is a
+  plain Palette's price, so from there it is a new hero or a stronger one. A free first six was turned down: a price that
+  starts from nothing reads as a rule changing.
+- **Asked right after the win**, so a hero who opens the next roadblock can still do it on the same walk. Paint found on the
+  walk is spent before the bank's, since a fall would spill it. On a trail the hero is kept by the clear, and asked for then.
+- **One not paid for waits at camp, still inked, and is never lost.** Two stand by the trees, the first with the price over its
+  head once there is the Paint; tapping either reaches everyone waiting, in any order. The Collection lists them all.
+- **They join at the level they were freed at**, however long they waited, and cannot fight or open a roadblock until then.
+- **Free**: the starter, the second hero, and everyone who joins through the story or a Reader's rematch.
+- **A save from before keeps everyone it has.** Its next price counts every hero already rescued.
+- **Palettes come later**: Nibbit is saved in Chapter 4, at about 19 heroes, where the Shop used to open on 1,600 Paint saved.
+  Essence Boxes at the counter move with it.
+
+Every fight won once, every find taken, everyone cleaned:
+
+| After | Heroes | Paint earned | On cleaning | Left |
+|---|---|---|---|---|
+| Forest, first area | 4 | 480 | 150 | 330 |
+| Forest | 10 | 1,615 | 825 | 790 |
+| Foundry | 19 | 3,145 | 2,175 | 970 |
+| Storm Coast | 28 | 5,300 | 3,525 | 1,775 |
+
+**Both figures are first-pass.** To watch: whether the win still feels like the prize, and whether a run of losses leaves a
+player with heroes they can't afford. Later chapters are still trails, so their income is a guess.
 
 **The count (2026-12-22, off the content).** 89 heroes: the starter, the two others and Quill come from the
 story, and Fang from the first dungeon. That leaves 84 to place, over 27 ranks (nine dungeons, I to III;

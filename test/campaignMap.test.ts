@@ -20,6 +20,7 @@ import { guidedFirstFloor, switchLesson } from '../src/run/campaignTutorial';
 import { FIRST_RESCUE_ID, rescueLesson, rescueTally } from '../src/run/campaignRescue';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { readerAtFire } from '../src/run/gyms';
+import { canClean, cleanHero } from '../src/run/campaignCleaning';
 import { arrive, facing, gateLevel, gateShut, isClear, isFirstFight, keeperAhead, leaveWalk, mapOf, LATER_LEVELS, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, stopAhead, takeFind } from '../src/run/campaignMap';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
@@ -171,10 +172,9 @@ test('map: home keeps every gate, find and path, brings the Doodles back, and ba
   assert.ok(lost.state.maps.forbiddenForest.found.includes('pocket'), 'a defeat takes nothing found');
 });
 
-test('map: a hero freed is home at once, and the spot is spent for good', () => {
+test('map: a hero freed is kept at once, and the spot is spent for good', () => {
   const state = reach(reach(atForest(), 'fire'), 'crag');
-  const freed = state.roster.filter((e) => e.heroId !== 'sprig' && rosterHeroes[e.heroId].types[0] === 'Nature');
-  assert.strictEqual(freed.length, 1);
+  assert.deepStrictEqual(state.inked.map((h) => rosterHeroes[h.heroId].types[0]), ['Nature']);
   assert.deepStrictEqual(state.rescues['forbiddenForest:1'], ['Nature']);
   assert.deepStrictEqual(rescueTally(state, rosterHeroes, 'forbiddenForest', 1), { freed: 1, lost: 2 });
   assert.ok(isClear(startWalk(leaveWalk(state), place(state), forest, 1), rosterHeroes, forest, 'crag'));
@@ -230,8 +230,8 @@ test('map: a hero left for later fights and joins at the level their roadblock a
   assert.ok(openerFor(state, rosterHeroes, place(state), forest, path));
   const { fight, won } = win(state, 'snare');
   assert.strictEqual(fight.spot!.level, 16);
-  const freed = won.state.roster.find((e) => !state.roster.some((held) => held.heroId === e.heroId))!;
-  assert.deepStrictEqual([rosterHeroes[freed.heroId].types[0], levelOf(freed)], ['Steel', 16]);
+  const [freed] = won.state.inked;
+  assert.deepStrictEqual([rosterHeroes[freed.heroId].types[0], freed.level], ['Steel', 16]);
 });
 
 test('map: the Guardian beaten clears its area, wakes the nest and opens the next gate', () => {
@@ -315,11 +315,12 @@ test('map: a campfire mends once a walk, and the Reader is met at the first', ()
   assert.ok(rested.roster.every((e) => !e.wounds) && rested.expedition!.walk!.rested.includes('fire'));
 });
 
-test('map: the keeper is cornered where nobody can miss them, in Chapter 3 alone', () => {
+test('map: the keeper is cornered where nobody can miss them, in Chapter 4 alone', () => {
   const state = atForest();
   assert.ok(!keeperAhead(go(go(state, { spot: 'fork' }), { spot: 'ford' }), place(state)));
-  const third = { ...state, order: ['wildsEdge', 'stormCoast', 'forbiddenForest', ...state.order.filter((id) => !['wildsEdge', 'stormCoast', 'forbiddenForest'].includes(id))] };
-  const met = go(go(third, { spot: 'fork' }), { spot: 'ford' });
+  const others = state.order.filter((id) => !['wildsEdge', 'forbiddenForest'].includes(id));
+  const fourth = { ...state, order: ['wildsEdge', ...others.slice(0, 2), 'forbiddenForest', ...others.slice(2)] };
+  const met = go(go(fourth, { spot: 'fork' }), { spot: 'ford' });
   assert.ok(keeperAhead(met, place(met)));
   assert.ok(win(met, 'ford').won.state.shopkeeper);
 });
@@ -402,8 +403,10 @@ test("map: the guided walk of Wild's Edge plays every lesson and ends at the Gua
     assert.strictEqual(rescueLesson(facingFang, [stopAhead(facingFang, rosterHeroes, wild(facingFang))!]), FIRST_RESCUE_ID);
     step = past(state, 'thicket');
     assert.deepStrictEqual([step.fight.ai.run.roster.map((e) => e.heroId), step.fight.spot!.stop.affixId], [[FIRST_RESCUE_ID], undefined]);
-    assert.ok(step.state.party.includes(FIRST_RESCUE_ID), 'home at once, and in the party');
-    state = past(step.state, 'ridge').state;
+    assert.ok(canClean(step.state), 'the first is always affordable');
+    state = cleanHero(step.state, content, FIRST_RESCUE_ID);
+    assert.ok(state.party.includes(FIRST_RESCUE_ID), 'cleaned on the spot, and in the party');
+    state = past(state, 'ridge').state;
     state = restAt(walkTo(state, { spot: 'fire' }), 'fire');
     const read = decodeCampaign(encodeCampaign(state), index(), dungeonIds);
     assert.deepStrictEqual(read.ok && read.state.expedition, state.expedition);

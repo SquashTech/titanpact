@@ -19,8 +19,8 @@ export const quillRescue = (hero: string, forked: boolean, kept: boolean): reado
   `Wait, I know that one. That's ${hero}, a hero like the others!`,
   `Oh no. The Inkmaster's ink has hold of ${hero}, and it makes a hero far tougher than any Doodle.`,
   ...(kept
-    ? [`Win, and the ink lets go. ${hero} will walk with us from then on!`, `And if we fall, ${hero} will still be here. We can come back and try again.`]
-    : [`Win, and the ink lets go. ${hero} will follow you from there, but won't be fit to fight.`, `Then beat the Guardian, and ${hero} is free for good. Fall before that, and the ink takes ${hero} back.`]),
+    ? [`Win, and the ink lets go. A little Paint washes off the rest, and ${hero} walks with us!`, `And if we fall, ${hero} will still be here. We can come back and try again.`]
+    : [`Win, and the ink lets go. ${hero} will follow you from there, but won't be fit to fight.`, `Then beat the Guardian, and a little Paint washes off the rest. Fall before that, and the ink takes ${hero} back.`]),
   ...(forked ? ["It's a hard fight. If the party is hurting, take the other path."] : []),
 ];
 

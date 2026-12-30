@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, GROWTH_RULE, OPENING_DUNGEON_ID, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type PaletteOffer, type PlaceMemory, type ShopShelf, type Stop, type StopKind, type Walk } from './campaign';
+import { EMPTY_CAMP, GROWTH_RULE, OPENING_DUNGEON_ID, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type FreedHero, type PaletteOffer, type PlaceMemory, type ShopShelf, type Stop, type StopKind, type Walk } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { maps } from '../data/maps';
@@ -87,6 +87,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     essence: pooled ? decodeCounts(value.essence, 'essence') : poolBack(refundPours(decodeCounts(value.essence, 'essence'), value.roster), roster),
     // Absent on a file written before rescues: the heroes it hired.
     rescued: isInt(value.rescued, 0) ? (value.rescued as number) : isInt(value.hires, 0) ? (value.hires as number) : 0,
+    // Absent on a file written before freed heroes were cleaned: everyone freed has joined.
+    inked: decodeInked(value.inked, roster, index),
     rescues: decodeRescues(value.rescues, index),
     // Absent on a file written before the maps: every map unseen.
     maps: decodeMaps(value.maps),
@@ -365,6 +367,18 @@ function decodeStops(value: unknown, index: SaveContentIndex): Stop[][] {
       }
       return out;
     });
+  });
+}
+
+function decodeInked(value: unknown, roster: readonly RosterEntry[], index: SaveContentIndex): FreedHero[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) reject('inked is not a list');
+  const seen = new Set(roster.map((e) => e.heroId));
+  return value.flatMap((hero): FreedHero[] => {
+    if (!isObject(hero) || typeof hero.heroId !== 'string' || !index.heroIds.has(hero.heroId) || !isInt(hero.level, 1)) reject('inked holds something other than a hero at a level');
+    if (seen.has(hero.heroId as string)) return [];
+    seen.add(hero.heroId as string);
+    return [{ heroId: hero.heroId as string, level: hero.level as number }];
   });
 }
 

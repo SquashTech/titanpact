@@ -12,6 +12,7 @@ import { arrive, isFirstFight, mapOf, planWalk, restAt, spotEncounter, startWalk
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
 import { simulateFight } from './fight';
 import { makeRng, withRandom } from './rng';
+import { cleanAll } from './clean';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const at = process.argv.indexOf('--runs');
@@ -55,7 +56,7 @@ for (const starter of STARTER_IDS) {
         tally.fought++;
         if (!out.won) break;
         tally.won++;
-        state = winFloor(state, content, dungeon, fight, out.final, allCombatants).state;
+        state = cleanAll(winFloor(state, content, dungeon, fight, out.final, allCombatants).state, content);
         if (fight.boss) cleared++;
         else {
           if (state.roster[0].down) tally.starterDown++;

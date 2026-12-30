@@ -13,6 +13,8 @@ export const ROAD_END: Spot = { x: 102, y: -20 };
 export const VISITOR_SPOT: Spot = { x: 152, y: 266 };
 /** Where the party stands, in seat order. */
 export const PARTY_SPOTS: readonly Spot[] = [{ x: 64, y: 214 }, { x: 104, y: 256 }, { x: 66, y: 286 }, { x: 100, y: 304 }, { x: 32, y: 248 }, { x: 142, y: 300 }];
+/** Where the freed wait to be cleaned, back by the trees; any more of them are met through these two. */
+export const INKED_SPOTS: readonly Spot[] = [{ x: 160, y: 180 }, { x: 132, y: 170 }];
 const BY_FIRE: readonly Spot[] = [{ x: 68, y: 222 }, { x: 84, y: 254 }, { x: 118, y: 254 }];
 
 const CELL = 8;

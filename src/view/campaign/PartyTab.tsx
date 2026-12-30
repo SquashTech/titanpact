@@ -11,6 +11,7 @@ import { playSfx } from '../../audio/sfx';
 import campArt from '../../../art/campaign/camp.png';
 import { HeroPortrait } from '../shared/HeroPortrait';
 import { TypeBadge } from '../shared/TypeBadge';
+import { INKED_LOOK } from '../../data/looks';
 import { getTypeColor } from '../combat/typeColors';
 import { CampaignHeroSheet } from './CampaignHeroSheet';
 import { essenceIcon } from './campaignIcons';
@@ -41,13 +42,15 @@ interface TabProps {
   state: CampaignState;
   onChange: (next: CampaignState) => void;
   onMoves: (rosterId: string, picked?: string) => void;
+  /** A freed hero still inked, tapped. */
+  onClean: (heroId: string) => void;
 }
 
 /** The party two ways: the six standing at camp with one's moves in hand, or the whole collection to trade them with. */
-export function PartyTab({ state, focus, mode, onMode, onChange, onMoves }: TabProps & { focus?: string; mode: PartyMode; onMode: (mode: PartyMode) => void }) {
+export function PartyTab({ state, focus, mode, onMode, onChange, onMoves, onClean }: TabProps & { focus?: string; mode: PartyMode; onMode: (mode: PartyMode) => void }) {
   const [picked, setPicked] = useState<string | null>(focus ?? null);
   const [info, setInfo] = useState<string | null>(null);
-  const shared = { state, picked, onPick: setPicked, onChange, onMoves, onInfo: setInfo };
+  const shared = { state, picked, onPick: setPicked, onChange, onMoves, onClean, onInfo: setInfo };
   const turn = (next: PartyMode, pick: string | null) => {
     playSfx('ui.tab');
     setPicked(pick);
@@ -163,7 +166,7 @@ function Team({ state, picked, onPick, onChange, onMoves, onInfo, onFill }: Mode
   );
 }
 
-function Collection({ state, picked, onPick, onChange, onMoves, onInfo }: ModeProps) {
+function Collection({ state, picked, onPick, onChange, onMoves, onInfo, onClean }: ModeProps) {
   const [sort, setSort] = useState<CollectionSort>('level');
   const [filter, setFilter] = useState<string | null>(null);
   const byId = (id: string) => state.roster.find((e) => e.rosterId === id);
@@ -174,7 +177,7 @@ function Collection({ state, picked, onPick, onChange, onMoves, onInfo }: ModePr
   const shown = reserve
     .filter((e) => !element || elementOf(e.heroId) === element)
     .sort((a, b) => (sort === 'element' ? byElement(a.heroId, b.heroId) : 0) || b.xp - a.xp || byName(a.heroId, b.heroId));
-  const held = new Set(state.roster.map((e) => e.heroId));
+  const held = new Set([...state.roster, ...state.inked].map((e) => e.heroId));
   const notFound = Object.keys(rosterHeroes)
     .filter((id) => !held.has(id) && id !== QUILL_HERO_ID && !isReaderHero(id))
     .sort((a, b) => byElement(a, b) || byName(a, b));
@@ -243,6 +246,18 @@ function Collection({ state, picked, onPick, onChange, onMoves, onInfo }: ModePr
           </div>
         )}
         {shown.length > 0 && <div className="cmp-collection">{shown.map(card)}</div>}
+        {state.inked.length > 0 && (
+          <>
+            <h3 className="cmp-subtitle">Still inked</h3>
+            <div className="cmp-not-found is-inked">
+              {state.inked.map(({ heroId }) => (
+                <button key={heroId} aria-label={rosterHeroes[heroId].name} onClick={() => onClean(heroId)}>
+                  <HeroPortrait heroId={heroId} className="cmp-still-inked" look={INKED_LOOK.id} />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {notFound.length > 0 && (
           <>
             <h3 className="cmp-subtitle">Not found</h3>

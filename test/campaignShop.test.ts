@@ -34,7 +34,7 @@ test('shop: closed until its keeper is saved, whatever is cleared, then a shelf 
   assert.strictEqual(new Set(open.shop.stock.map((o) => o.lookId)).size, SHOP_STOCK_SIZE, 'no Palette twice');
 });
 
-test('shop: the keeper is cornered once on Chapter 3, on a floor every walk must pass, and stays saved after a loss', () => {
+test('shop: the keeper is cornered once on Chapter 4, on a floor every walk must pass, and stays saved after a loss', () => {
   for (const starterId of STARTER_IDS) {
     const start = createCampaign(content, starterId, 5);
     const ready = { ...start, tutorial: false, cleared: { [start.order[0]]: 1, [start.order[1]]: 1 }, party: [starterId] };

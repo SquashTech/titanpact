@@ -42,6 +42,7 @@ import { guidedFirstFloor } from '../../src/run/campaignTutorial';
 import { levelOf } from '../../src/run/growth';
 import { PLAYER_SIDE, simulateFight, type FightOutcome } from './fight';
 import { makeRng, withRandom } from './rng';
+import { cleanAll } from './clean';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 const MAX_TUTORIAL_TRIES = 5;
@@ -184,7 +185,7 @@ function walkUntilClear(from: CampaignState, starterId: string, seed: number, pl
         break;
       }
       f.won += 1;
-      state = winFloor(state, content, dungeon, encounter, outcome.final, allCombatants).state;
+      state = cleanAll(winFloor(state, content, dungeon, encounter, outcome.final, allCombatants).state, content);
     }
   }
   tally.expeditions[place].push(expeditions);

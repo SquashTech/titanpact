@@ -552,6 +552,22 @@
   border-radius: 9px;
   background: rgba(35, 48, 65, 0.13);
 }
+.cmp-not-found.is-inked {
+  margin-bottom: 10px;
+}
+.cmp-not-found > button {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border: 3px solid #233041;
+  border-radius: 9px;
+  background: #8d7cba;
+}
+.cmp-still-inked {
+  width: 48px;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
 .cmp-not-found-art {
   width: 48px;
   max-width: 100%;

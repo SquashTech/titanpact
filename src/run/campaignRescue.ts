@@ -25,15 +25,19 @@ type Heroes = Record<string, HeroDefinition>;
 
 export const rankKey = (dungeonId: string, rank: number) => `${dungeonId}:${rank}`;
 
+/** In the roster, or freed and waiting to be cleaned. */
+export function holdsHero(state: CampaignState, heroId: string): boolean {
+  return state.roster.some((e) => e.heroId === heroId) || state.inked.some((h) => h.heroId === heroId);
+}
+
 /** Heroes of an element still lost to the ink. */
 export function lostHeroes(state: CampaignState, heroes: Heroes, type: TypeId): string[] {
-  const held = new Set(state.roster.map((e) => e.heroId));
   return Object.values(heroes)
-    .filter((h) => h.types[0] === type && !held.has(h.id) && !STARTER_IDS.includes(h.id) && h.id !== FIRST_RESCUE_ID && h.id !== QUILL_HERO_ID && !isReaderHero(h.id))
+    .filter((h) => h.types[0] === type && !holdsHero(state, h.id) && !STARTER_IDS.includes(h.id) && h.id !== FIRST_RESCUE_ID && h.id !== QUILL_HERO_ID && !isReaderHero(h.id))
     .map((h) => h.id);
 }
 
-const fangHeld = (state: CampaignState) => state.roster.some((e) => e.heroId === FIRST_RESCUE_ID);
+const fangHeld = (state: CampaignState) => holdsHero(state, FIRST_RESCUE_ID);
 
 function firstRescueAt(state: CampaignState, dungeonId: string): boolean {
   return !!dungeons[dungeonId].opening && !fangHeld(state);

@@ -65,7 +65,7 @@ a second.
 ### 3b. Crafting is at the Camp, not the Shop (the place decided 2026-12-29, per user direction; the details proposed)
 
 The Shop is Paint, spent on one hero. Crafting is materials, spent on everyone. On one screen each would
-hide the other, and the Shop is shut until Chapter 3.
+hide the other, and the Shop is shut until Chapter 4.
 
 - **A maker with a workbench lives at the camp**, a Doodle met on a map. Tapping either opens the Treasures shelf.
 - **When something can be made, its picture is in a bubble over the maker's head**, as a visitor's gift is.
@@ -218,7 +218,7 @@ fast with too many of one element). For every area past Wild's Edge, and held by
 
 - **One hero stands in the open**, the pace the trail had. The other two are behind roadblocks: one at the area's own level or
   none, one **left for a later visit** (`later` on the spot), `LATER_LEVELS` = 6 over the area's hardest fight. Whoever waits there
-  fights and joins at that level.
+  fights and joins at that level. A freed hero is cleaned with Paint before joining (`docs/campaign.md` §16d).
 - **Three different elements an area.** A map holds visitors from elsewhere, so a map's rescues need not be its own elements; a
   trail's still are. The 84 spots for 84 heroes stand, moved between chapters.
 - **Every roadblock has a hero or a find behind it, and is the only way there.** The nine shortcuts are gone, and with them
@@ -295,9 +295,6 @@ unseen land `fog.ts`, the tests `test/campaignMap.test.ts`.
 
 ## 6. Open
 
-- **Whether a freed hero costs something to keep** (raised 2026-12-30 by the user: Paint to purify them before they join for good).
-  Suggested back: the hero comes to the Camp still inked and is cleaned there, the first few free, so winning the fight stays the reward.
-  Not decided or built. Paint also buys Palettes, so its income would need another look.
 - **Tomes on the map.** `docs/campaign.md` §15 has them crafted from Essence at the Library. Finding
   some on maps changes that, or adds to it.
 - **Treasure sizes.** They must be felt in the next fight, and later ones must keep up with levels.

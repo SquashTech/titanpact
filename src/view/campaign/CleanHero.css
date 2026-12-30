@@ -1,0 +1,82 @@
+/* Outranks .hho's own, which hides these until the ink bursts. */
+.cmp-screen.hho.cln {
+  background: radial-gradient(circle at 50% 40%, #6d5a99 0, #3b2f5c 48%, #2b2340 100%);
+}
+.cln-purse {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.cln-stage {
+  position: relative;
+  margin-top: auto;
+}
+.cln-pool {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 210px;
+  height: 42px;
+  margin-left: -105px;
+  border-radius: 50%;
+  background: #16102a;
+}
+.cln-stage .hho-hero {
+  position: relative;
+}
+.cln-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.cln-waiting {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-height: 148px;
+  padding: 6px;
+  overflow-y: auto;
+}
+.cln-waiting button {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 3px solid #16102a;
+  border-radius: 12px;
+  background: #8d7cba;
+}
+.cln-waiting button.is-on {
+  border-color: #fff;
+  background: rgb(var(--hho-rgb));
+}
+.cln-waiting button > :last-child {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+}
+.cln-waiting-art {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+.cmp-screen.hho.cln .cmp-actions {
+  opacity: 1;
+}
+.cln-pay img {
+  width: 26px;
+  height: 26px;
+  margin: 0 2px 0 8px;
+  vertical-align: -6px;
+}
+.cln-leave {
+  min-height: 44px;
+  padding: 8px 22px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}

@@ -34,6 +34,7 @@ import {
   type CampaignState,
 } from '../src/run/campaign';
 import { CHOICE_LESSON, choiceLesson, drawRescues, FIRST_RESCUE_ID, RESCUE_LESSON, rescueLesson, lostHeroes, openSpots, OPENING_HERO_IDS, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, rescueTally, spendSpot } from '../src/run/campaignRescue';
+import { CLEAN_CAP, CLEAN_STEP, canClean, cleanHero, cleanPrice } from '../src/run/campaignCleaning';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
@@ -186,7 +187,7 @@ test('rescue: Quill explains the first fork with two, once', () => {
   assert.strictEqual(choiceLesson({ ...standAt(walk, at), lessons: [CHOICE_LESSON] }), null);
 });
 
-test('rescue: a taken hero is a mini-boss, walks along once freed without fighting, and joins on the clear', () => {
+test('rescue: a taken hero is a mini-boss, walks along once freed without fighting, and is kept, still inked, on the clear', () => {
   const base = pastFirst();
   const id = base.order[1];
   const dungeon = campaignDungeon(base, id);
@@ -206,9 +207,12 @@ test('rescue: a taken hero is a mini-boss, walks along once freed without fighti
 
   const { fight: boss, won: clear } = winAt(won.state, id, dungeon.floors.length - 1);
   assert.ok(!boss.player.run.roster.some((e) => e.heroId === rescue.heroId), 'it never fights beside the party');
-  assert.strictEqual(clear.joined, rescue.heroId);
-  assert.strictEqual(levelOf(clear.state.roster.find((e) => e.heroId === rescue.heroId)!), level);
-  assert.ok(clear.state.party.includes(rescue.heroId), 'into an open seat');
+  assert.strictEqual(clear.saved, rescue.heroId);
+  assert.deepStrictEqual(clear.state.inked, [{ heroId: rescue.heroId, level }]);
+  assert.ok(!lostHeroes(clear.state, rosterHeroes, rosterHeroes[rescue.heroId].types[0]).includes(rescue.heroId), 'and is never met in the ink again');
+  const clean = cleanHero(clear.state, content, rescue.heroId);
+  assert.strictEqual(levelOf(clean.roster.find((e) => e.heroId === rescue.heroId)!), level);
+  assert.ok(clean.party.includes(rescue.heroId), 'into an open seat');
   assert.strictEqual(clear.state.rescued, 1);
   assert.strictEqual(openSpots(clear.state, rosterHeroes, id, 1).length, dungeon.rescues[1]!.length - 1);
   assert.deepStrictEqual(rescueTally(clear.state, rosterHeroes, id, 1), { freed: 1, lost: dungeon.rescues[1]!.length - 1 });
@@ -272,4 +276,44 @@ test('rescue: Quill explains the first one as it is reached, once, and never whi
     const finale = DUNGEON_ORDER.find((id) => dungeons[id].finale)!;
     assert.equal(rescueLesson({ ...there, clears: { [`${finale}:1`]: 1 } }), null);
   }
+});
+
+test('cleaning: each hero costs a step more than the last, up to a cap, and one waiting raises no price', () => {
+  const lost = Object.keys(rosterHeroes).filter((id) => id !== QUILL_HERO_ID && !isReaderHero(id) && !STARTER_IDS.includes(id)).slice(0, 14);
+  const inked = lost.map((heroId) => ({ heroId, level: 9 }));
+  let state: CampaignState = { ...createCampaign(content, 'sprig', 4), inked, rescued: inked.length, paint: 5000 };
+  const paid: number[] = [];
+  for (const heroId of [...lost].reverse()) {
+    const before = state.paint;
+    state = cleanHero(state, content, heroId);
+    paid.push(before - state.paint);
+    assert.strictEqual(levelOf(state.roster.find((e) => e.heroId === heroId)!), 9);
+  }
+  assert.deepStrictEqual(paid, lost.map((_, i) => Math.min(CLEAN_CAP, CLEAN_STEP * (i + 1))));
+  assert.deepStrictEqual(state.inked, []);
+});
+
+test('cleaning: too little Paint cleans nobody, and on a walk what was found is spent before the bank', () => {
+  const base: CampaignState = { ...pastFirst(), inked: [{ heroId: 'dread', level: 9 }], rescued: 2 };
+  const price = cleanPrice(base);
+  const poor = { ...base, paint: price - 1 };
+  assert.ok(!canClean(poor));
+  assert.strictEqual(cleanHero(poor, content, 'dread'), poor);
+  assert.strictEqual(cleanHero({ ...base, paint: 500 }, content, 'crimson').paint, 500, 'nor anyone who is not waiting');
+  const walk = startExpedition({ ...base, paint: 100 }, content, campaignDungeon(base, base.order[1]), 1);
+  const found = { ...walk, expedition: { ...walk.expedition!, unsecuredPaint: price - 5 } };
+  const clean = cleanHero(found, content, 'dread');
+  assert.deepStrictEqual([clean.paint, clean.expedition!.unsecuredPaint], [95, 0]);
+  assert.ok(roster(clean).includes('dread'));
+});
+
+test('cleaning: the save keeps who is waiting, a fall takes nobody, and a file from before it owes nothing', () => {
+  const state: CampaignState = { ...pastFirst(), inked: [{ heroId: 'dread', level: 9 }], rescued: 2 };
+  const read = decodeCampaign(encodeCampaign(state), index(), dungeonIds);
+  assert.deepStrictEqual(read.ok && read.state, state);
+  const dungeon = campaignDungeon(state, state.order[1]);
+  assert.deepStrictEqual(loseExpedition(startExpedition(state, content, dungeon, 1), dungeon).state.inked, state.inked);
+  const { inked: _i, ...rest } = state;
+  const old = decodeCampaign(JSON.stringify(rest), index(), dungeonIds);
+  assert.deepStrictEqual(old.ok && old.state.inked, []);
 });

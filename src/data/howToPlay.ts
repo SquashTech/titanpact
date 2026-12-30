@@ -395,7 +395,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     'Recruiting',
     RECRUITS,
     ['node:recruitReward'],
-    '- The Inkmaster holds lost heroes in the chapters, one on a path, past the *Rest*. Beat one to free it.\n- Clear the chapter and it joins you *for good*. Fall first, and the ink takes it back.\n- Each rank holds only so many. A blot on its page is a hero still *lost*.',
+    '- The Inkmaster holds lost heroes in the chapters, one on a path, past the *Rest*. Beat one to free it.\n- Clear the chapter to *keep* it. Fall first, and the ink takes it back. On a map, the win alone keeps it.\n- Wash off the ink with *Paint* and it joins you. Each hero costs more than the last, up to a limit. One you can\'t pay for yet waits at camp.\n- Each rank holds only so many. A blot on its page is a hero still *lost*.',
     '- *Six* go out together. Everyone else stays at camp, and you can change the six there.'
   ),
   campPage(

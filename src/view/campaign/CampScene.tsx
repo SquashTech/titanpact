@@ -4,7 +4,10 @@ import { rosterHeroes } from '../../data/content';
 import { campVisitors } from '../../data/campVisitors';
 import { partyEntries, type CampaignState, type CampGift } from '../../run/campaign';
 import { essenceGiftWaiting, takeGift } from '../../run/campaignCamp';
+import { canClean, cleanPrice } from '../../run/campaignCleaning';
 import { boxPerFoe } from '../../run/campaignShop';
+import { INKED_LOOK } from '../../data/looks';
+import { lookFilter } from '../shared/looks';
 import { formIdFor } from '../../run/progression';
 import { playSfx } from '../../audio/sfx';
 import { HeroPortrait } from '../shared/HeroPortrait';
@@ -13,14 +16,14 @@ import { prefersReducedMotion } from '../shared/reducedMotion';
 import { walkerArt } from '../shared/walkerArt';
 import { campaignIcon, essenceIcon } from './campaignIcons';
 import { CampGround } from './CampGround';
-import { PARTY_SPOTS } from './campYard';
+import { INKED_SPOTS, PARTY_SPOTS } from './campYard';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { ARRIVE_MS, useYard, VISITOR } from './useYard';
 import './campGift.css';
 
-function CampSprite({ heroId, pathId }: { heroId: string; pathId: string | null }) {
+function CampSprite({ heroId, pathId, inked = false }: { heroId: string; pathId: string | null; inked?: boolean }) {
   const sheet = (pathId && walkerArt[pathId]) || walkerArt[heroId];
-  return sheet ? <span className="road-walker" style={{ backgroundImage: `url(${sheet})` }} /> : <HeroPortrait heroId={heroId} pathId={pathId} className="road-big" />;
+  return sheet ? <span className="road-walker" style={{ backgroundImage: `url(${sheet})`, ...(inked ? { filter: lookFilter(INKED_LOOK.id) } : {}) }} /> : <HeroPortrait heroId={heroId} pathId={pathId} className="road-big" look={inked ? INKED_LOOK.id : undefined} />;
 }
 
 function Heart() {
@@ -45,7 +48,7 @@ const SPOKEN_MS = 4200;
 let walkedVisit = -1;
 
 /** The camp: the party home round the fire and strolling, and a visitor with a gift to tap whenever the player likes. */
-export function CampScene({ state, onChange }: { state: CampaignState; onChange: (next: CampaignState) => void }) {
+export function CampScene({ state, onChange, onClean }: { state: CampaignState; onChange: (next: CampaignState) => void; onClean: (heroId: string) => void }) {
   const camp = state.camp;
   const visitor = camp.visitor ? campVisitors[camp.visitor] : null;
   // Quill never stands at the fire twice.
@@ -126,6 +129,31 @@ export function CampScene({ state, onChange }: { state: CampaignState; onChange:
               <CampSprite heroId={entry.heroId} pathId={formIdFor(entry)} />
               <Heart />
             </span>
+          </button>
+        ))}
+        {state.inked.slice(0, INKED_SPOTS.length).map(({ heroId }, i) => (
+          <button
+            key={`inked${heroId}`}
+            className="yard-fig is-inked"
+            style={{ left: `${INKED_SPOTS[i].x / 2}%`, top: `${INKED_SPOTS[i].y / 4}%`, zIndex: INKED_SPOTS[i].y + 100 }}
+            aria-label={`${rosterHeroes[heroId].name}, still inked`}
+            onClick={(e) => {
+              e.stopPropagation();
+              playSfx('ui.tap');
+              onClean(heroId);
+            }}
+          >
+            <span className="yard-body">
+              <CampSprite heroId={heroId} pathId={null} inked />
+            </span>
+            {i === 0 && canClean(state) && (
+              <span className="yard-over">
+                <span className="yard-price">
+                  <img src={campaignIcon('paint')} alt="Paint" draggable={false} />
+                  {cleanPrice(state)}
+                </span>
+              </span>
+            )}
           </button>
         ))}
         {visitor && (

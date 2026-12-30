@@ -68,8 +68,8 @@ export interface Stop {
   keeper?: boolean;
 }
 
-/** The chapter, by its place in the order, whose walk finds the Shop's keeper: Chapter 3. */
-export const KEEPER_PLACE = 2;
+/** The chapter, by its place in the order, whose walk finds the Shop's keeper: Chapter 4, once there is a collection to spend on. */
+export const KEEPER_PLACE = 3;
 /** Quill's word on the keeper, kept with the lessons once he has said it. */
 export const KEEPER_LESSON = 'keeper';
 
@@ -109,6 +109,11 @@ export function boxJackpotAt(perFoe: number): number {
   return perFoe * Math.max(...BOX_PILE_FOES) + 1;
 }
 
+export interface FreedHero {
+  heroId: string;
+  level: number;
+}
+
 export interface Expedition {
   dungeonId: string;
   rank: number;
@@ -121,7 +126,7 @@ export interface Expedition {
   /** The stop taken on each floor passed. */
   taken: number[];
   /** The hero freed on this walk and the level it joins at: kept on the clear, lost with the walk. */
-  freed?: { heroId: string; level: number };
+  freed?: FreedHero;
   /** Set on a chapter walked as a map (campaignMap.ts), which has no floors. */
   walk?: Walk;
 }
@@ -171,6 +176,8 @@ export interface CampaignState {
   essence: Record<string, number>;
   /** Heroes rescued so far. */
   rescued: number;
+  /** Freed for good and still inked, waiting to be cleaned (campaignCleaning.ts). */
+  inked: FreedHero[];
   /** Rescue spots spent, by `dungeonId:rank`: the element each gave (campaignRescue.ts). */
   rescues: Record<string, TypeId[]>;
   /** What each chapter walked as a map remembers, by dungeon id. */
@@ -276,7 +283,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [settleOnTree(campaignHero(content, starterId, starterId, STARTING_LEVEL, random))];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, rescues: {}, maps: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shopkeeper: false, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
+  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, inked: [], rescues: {}, maps: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shopkeeper: false, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], growthRule: GROWTH_RULE };
 }
 
 /** The opening, then the dungeon whose element the starter beats, then the one that pays its own; the rest keep their order. */
@@ -842,8 +849,8 @@ export interface FloorWon {
   essence: Record<string, number>;
   /** The hero freed on this floor, walking with the party from here. */
   freed: string | null;
-  /** The hero this clear brought home for good. */
-  joined: string | null;
+  /** The hero freed for good by this win, still to be cleaned. */
+  saved: string | null;
   /** This clear sent the guide on its way. */
   guideLeft: boolean;
   /** An item found, now in the stash. */
@@ -902,20 +909,20 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     const bounty = clearsBefore === 0 && !firstEver ? FIRST_CLEAR_ESSENCE : 0;
     const written = dungeon.finale && rank.rank === TRUE_ENDING_RANK && clearsBefore === 0 ? writeQuillIn(grown, content, expedition.seed) : grown;
     const saved = expedition.freed;
-    const kept = saved ? spendSpot(joinHero(written, content, saved.heroId, saved.level, expedition.seed + 41), content.heroes, dungeon.id, rank.rank, saved.heroId) : written;
+    const kept = saved ? spendSpot({ ...written, inked: [...written.inked, saved] }, content.heroes, dungeon.id, rank.rank, saved.heroId) : written;
     const home = goHome({ ...kept, bounty: grown.bounty + bounty, paint: grown.paint + expedition.unsecuredPaint + paint, cleared, clears: { ...grown.clears, [key]: clearsBefore + 1 }, items: item ? [...grown.items, item] : grown.items });
-    return { state: home, report, paint, cleared: true, essence, freed: null, joined: saved?.heroId ?? null, guideLeft: isGuided(state) && !isGuided(home), item };
+    return { state: home, report, paint, cleared: true, essence, freed: null, saved: saved?.heroId ?? null, guideLeft: isGuided(state) && !isGuided(home), item };
   }
   if (spot && expedition.walk) {
     const beaten = spot.returns || freed ? expedition.walk.beaten : [...expedition.walk.beaten, spot.id];
     const walking = { ...grown, shopkeeper: grown.shopkeeper || !!stop?.keeper, expedition: { ...expedition, unsecuredPaint: expedition.unsecuredPaint + pay, walk: { ...expedition.walk, beaten } } };
     // Freed on a map is freed for good: nobody waits on the Guardian to come home.
-    const next = freed ? freeAt(spendSpot(joinHero(walking, content, freed, spot.level, expedition.seed + 41 + spot.index), content.heroes, dungeon.id, rank.rank, freed), dungeon.id, spot.id) : walking;
-    return { state: next, report, paint: pay, cleared: false, essence, freed: null, joined: freed, guideLeft: false, item: null };
+    const next = freed ? freeAt(spendSpot({ ...walking, inked: [...walking.inked, { heroId: freed, level: spot.level }] }, content.heroes, dungeon.id, rank.rank, freed), dungeon.id, spot.id) : walking;
+    return { state: next, report, paint: pay, cleared: false, essence, freed: null, saved: freed, guideLeft: false, item: null };
   }
   const moved = advance(expedition, stopIndex, pay);
   const next = freed ? { ...moved, freed: { heroId: freed, level: floorLevel(dungeon, rank, expedition.floor) } } : moved;
-  return { state: { ...grown, shopkeeper: grown.shopkeeper || !!stop?.keeper, expedition: stockGauntlet(grown, next) }, report, paint: pay, cleared: false, essence, freed, joined: null, guideLeft: false, item: null };
+  return { state: { ...grown, shopkeeper: grown.shopkeeper || !!stop?.keeper, expedition: stockGauntlet(grown, next) }, report, paint: pay, cleared: false, essence, freed, saved: null, guideLeft: false, item: null };
 }
 
 function freeAt(state: CampaignState, dungeonId: string, spotId: string): CampaignState {

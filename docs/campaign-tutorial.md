@@ -160,7 +160,7 @@ Quill walks last in the party, has a card, and heals at the campfire with everyo
 | Lesson | When | Taps |
 |---|---|---|
 | Items (*waits*) | the first item in the stash | four: Party, the ring, the item, Give |
-| Shop (*waits*) | Nibbit is saved, on Chapter 3 (`docs/campaign.md` §8d) | two, free: Nibbit's stall is up, then a Palette's boost lasts worn or not (since 2026-12-23) |
+| Shop (*waits*) | Nibbit is saved, on Chapter 4 (`docs/campaign.md` §8d) | two, free: Nibbit's stall is up, then a Palette's boost lasts worn or not (since 2026-12-23) |
 | Tree | the first visit home, with Quill's gift waiting | the gift's bubble, Essence, then held: the hero's third move, its Learn (2026-12-23, per user direction). A hero already at the fork gets the Fork line instead, free |
 | Fork (*waits*) | Tree is taught and that hero stands at the fork, neither road begun | Free: the first step of a road, with the line that each road ends in a new form |
 | ~~Palettes~~ | folded into the Shop's, 2026-12-23 | |
@@ -172,7 +172,7 @@ he gives an Essence Box of **100** of the starter's element (`GIFT_ESSENCE`, fir
 Tree lesson follows on the same visit.
 
 **One lesson a trip home** (2026-12-23, per user direction, replacing the gift on the second visit): the first teaches the
-tree, the second items, as Gnubble moves in, and the Shop waits for Chapter 3. Riptide's third move, the one this lesson
+tree, the second items, as Gnubble moves in, and the Shop waits for Chapter 4. Riptide's third move, the one this lesson
 buys, is **Siphon** rather than Refresh (same day): on 200 simulated walks a figure of the Foundry it cleared 33% against
 23% at level 7 and 41% against 35% at level 9 (directional). Refresh opens its first road instead.
 

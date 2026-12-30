@@ -46,6 +46,7 @@ import type { RosterEntry } from '../../src/run/state';
 import { levelOf } from '../../src/run/growth';
 import { simulateFight } from './fight';
 import { makeRng, withRandom } from './rng';
+import { cleanAll } from './clean';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const MAX_EXPEDITIONS = 160;
@@ -159,7 +160,7 @@ function runOne(starterId: string, seed: number): Run {
           losses++;
           break;
         }
-        state = winFloor(state, content, dungeon, encounter, outcome.final, allCombatants).state;
+        state = cleanAll(winFloor(state, content, dungeon, encounter, outcome.final, allCombatants).state, content);
       }
     }
     state = takeBounty(state, element);
