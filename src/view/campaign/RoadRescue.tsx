@@ -17,12 +17,12 @@ const up = (x: number, y: number) => [{ x, y: y + 160 }, { x, y }];
 const QUILL_PATH = up(74, 266);
 const PARTY_PATHS = [up(102, 270), up(130, 266)];
 
-export function RoadRescue({ heroId, party, locationId, forked, onDone }: { heroId: string; party: readonly RosterEntry[]; locationId: string; forked: boolean; onDone: () => void }) {
+export function RoadRescue({ heroId, party, locationId, forked, kept, onDone }: { heroId: string; party: readonly RosterEntry[]; locationId: string; forked: boolean; kept: boolean; onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
   const [index, setIndex] = useState(0);
   const { done, skip } = useBeats([['walk', walkMs(QUILL_PATH) + 250], ['talk', 0]] as const, 'walk');
-  const lines = quillRescue(rosterHeroes[heroId].name, forked);
+  const lines = quillRescue(rosterHeroes[heroId].name, forked, kept);
   const speech = useSpoken(lines[index], done);
   const last = index === lines.length - 1;
 

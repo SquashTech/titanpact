@@ -12,6 +12,7 @@ import type { LocationMap, MapGate, MapPath, MapSpot } from '../data/maps/types'
 import {
   FIRST_ITEM_ID,
   goHome,
+  isGuided,
   itemsOwned,
   KEEPER_PLACE,
   MID_ITEM_ACT,
@@ -98,7 +99,7 @@ export function memoryOf(state: CampaignState, map: LocationMap): PlaceMemory {
   const freed: string[] = [];
   map.areas.forEach((_, i) => {
     for (const type of state.rescues[rankKey(map.dungeonId, i + 1)] ?? []) {
-      const spot = Object.entries(map.spots).find(([id, s]) => s.area === i + 1 && s.element === type && !freed.includes(id));
+      const spot = Object.entries(map.spots).find(([id, s]) => s.kind === 'rescue' && s.area === i + 1 && s.element === type && !freed.includes(id));
       if (spot) freed.push(spot[0]);
     }
   });
@@ -119,24 +120,27 @@ function shuffledFor<T>(state: CampaignState, map: LocationMap, list: readonly T
 
 /** The hero the ink holds at a spot: the same one on every walk, until they are freed here or anywhere else. */
 export function heroAt(state: CampaignState, heroes: Record<string, HeroDefinition>, map: LocationMap, spotId: string): string | null {
-  const { element } = map.spots[spotId];
+  const { element, hero } = map.spots[spotId];
+  if (hero) return state.roster.some((e) => e.heroId === hero) ? null : hero;
   const freed = memoryOf(state, map).freed;
   if (!element || freed.includes(spotId)) return null;
   const lost = new Set(lostHeroes(state, heroes, element));
   const order = shuffledFor(state, map, Object.keys(heroes).filter((id) => heroes[id].types[0] === element).sort(), 0).filter((id) => lost.has(id));
-  const waiting = Object.keys(map.spots).filter((id) => map.spots[id].element === element && !freed.includes(id));
+  const waiting = Object.keys(map.spots).filter((id) => map.spots[id].kind === 'rescue' && map.spots[id].element === element && !freed.includes(id));
   return order[waiting.indexOf(spotId)] ?? null;
 }
 
-/** The item lying at a spot, of the place's own elements; null once the player holds every one, and a box lies there instead. */
+/** The item lying at a spot, of its own element or the place's. Null until a first Guardian falls and once the player holds every one: a box lies there instead. */
 export function itemAt(state: CampaignState, dungeon: Dungeon, map: LocationMap, spotId: string): string | null {
+  if (Object.keys(state.cleared).length === 0) return null;
   const owned = new Set([...itemsOwned(state), FIRST_ITEM_ID]);
+  const { element } = map.spots[spotId];
   const { found } = memoryOf(state, map);
   const deep = (area: number) => rankOf(dungeon, area).act >= MID_ITEM_ACT;
   const mine = deep(map.spots[spotId].area);
-  const local = shuffledFor(state, map, ITEM_CATALOG, 1).filter((item) => !!item.requiresType && dungeon.drops.includes(item.requiresType) && !owned.has(item.id));
+  const local = shuffledFor(state, map, ITEM_CATALOG, 1).filter((item) => !!item.requiresType && (element ? [element] : dungeon.drops).includes(item.requiresType) && !owned.has(item.id));
   const tier = local.filter((item) => item.tier === (mine ? 'mid' : 'early'));
-  const waiting = Object.keys(map.spots).filter((id) => map.spots[id].find === 'item' && !found.includes(id) && deep(map.spots[id].area) === mine);
+  const waiting = Object.keys(map.spots).filter((id) => map.spots[id].find === 'item' && map.spots[id].element === element && !found.includes(id) && deep(map.spots[id].area) === mine);
   return tier[waiting.indexOf(spotId)]?.id ?? null;
 }
 
@@ -157,7 +161,7 @@ export function stopAt(state: CampaignState, heroes: Record<string, HeroDefiniti
       return { kind: 'rest' };
     case 'rescue': {
       const heroId = heroAt(state, heroes, map, spotId);
-      return heroId ? { kind: 'rescue', heroId, affixId: affix() } : null;
+      return heroId ? { kind: 'rescue', heroId, ...(isGuided(state) ? {} : { affixId: affix() }) } : null;
     }
     case 'find': {
       const itemId = spot.find === 'item' ? itemAt(state, dungeon, map, spotId) : null;
@@ -406,6 +410,20 @@ export function spotEncounter(state: CampaignState, content: CampaignContent, du
   const level = rank.fightLevels[Math.min(spot.step ?? 0, rank.fightLevels.length - 1)];
   const fight = stopEncounter(state, content, dungeon, location, enemies, { stop, rank, level, seed: state.expedition!.seed * 31 + index * 7 });
   return { ...fight, spot: { id: spotId, index, stop, level, returns: spot.kind === 'nest' } };
+}
+
+/** The stop the party stands in front of; null at a gate, or with nothing ahead. */
+export function stopAhead(state: CampaignState, heroes: Record<string, HeroDefinition>, dungeon: Dungeon): Stop | null {
+  const map = mapOf(dungeon.id);
+  const ahead = map && facing(state, dungeon, map);
+  return ahead && !ahead.gate && !isClear(state, heroes, map, ahead.spotId) ? stopAt(state, heroes, dungeon, map, ahead.spotId) : null;
+}
+
+/** The guided walk's first fight: on the only path out of camp, until the party has once got past it. */
+export function isFirstFight(state: CampaignState, map: LocationMap, spotId: string): boolean {
+  if (!isGuided(state) || map.spots[spotId].kind !== 'fight') return false;
+  const way = pathsOf(map).find((p) => map.spots[p.from].kind === 'camp' && p.to === spotId);
+  return !!way && !memoryOf(state, map).walked.includes(way.key);
 }
 
 /** The keeper's spot, while the party stands in front of it. */

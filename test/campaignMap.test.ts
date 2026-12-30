@@ -15,11 +15,12 @@ import { maps } from '../src/data/maps';
 import type { LocationMap } from '../src/data/maps/types';
 import { buildContentIndex } from '../src/run/save';
 import { levelOf, xpForLevel } from '../src/run/growth';
-import { campaignDungeon, createCampaign, joinHero, loseExpedition, rankOpen, winFloor, type CampaignState } from '../src/run/campaign';
-import { FIRST_RESCUE_ID, rescueTally } from '../src/run/campaignRescue';
+import { campaignDungeon, createCampaign, floorEncounter, guideEntry, joinHero, loseExpedition, openingHeroes, practiceEncounter, rankOpen, startExpedition, STARTER_IDS, STARTING_LEVEL, tutorialEncounter, winFloor, winPractice, winTutorial, type CampaignState } from '../src/run/campaign';
+import { guidedFirstFloor, switchLesson } from '../src/run/campaignTutorial';
+import { FIRST_RESCUE_ID, rescueLesson, rescueTally } from '../src/run/campaignRescue';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { readerAtFire } from '../src/run/gyms';
-import { arrive, facing, gateLevel, gateShut, isClear, keeperAhead, leaveWalk, mapOf, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, takeFind } from '../src/run/campaignMap';
+import { arrive, facing, gateLevel, gateShut, isClear, isFirstFight, keeperAhead, leaveWalk, mapOf, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, stopAhead, takeFind } from '../src/run/campaignMap';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
@@ -69,11 +70,11 @@ function reach(state: CampaignState, spot: string): CampaignState {
 
 test('map: every area has a camp, a Rest, a nest and a Guardian, and holds exactly the heroes its rank could free', () => {
   for (const map of drawn) {
-    assert.strictEqual(map.areas.length, DUNGEON_SLOTS[1].length);
+    assert.strictEqual(map.areas.length, DUNGEON_SLOTS[dungeons[map.dungeonId].opening ? 0 : 1].length);
     map.areas.forEach((_, i) => {
       const here = Object.values(map.spots).filter((s) => s.area === i + 1);
       for (const kind of ['camp', 'rest', 'nest', 'boss']) assert.strictEqual(here.filter((s) => s.kind === kind).length, 1, `${map.dungeonId} area ${i + 1}: ${kind}`);
-      assert.deepStrictEqual(here.flatMap((s) => (s.kind === 'rescue' ? [s.element] : [])).sort(), [...(dungeons[map.dungeonId].rescues[i + 1] ?? [])].sort());
+      assert.deepStrictEqual(here.flatMap((s) => (s.kind === 'rescue' && !s.hero ? [s.element] : [])).sort(), [...(dungeons[map.dungeonId].rescues[i + 1] ?? [])].sort());
       for (const s of here) if (s.step !== undefined) assert.ok(s.step >= 0 && s.step < 4);
     });
   }
@@ -106,6 +107,7 @@ test('map: no gate ever stands on the only way to a Guardian, and the keeper can
       return [...seen].some((id) => map.spots[id].kind === 'boss' && map.spots[id].area === area);
     };
     map.areas.forEach((_, i) => assert.ok(reaches(i + 1), `${map.dungeonId} area ${i + 1}`));
+    if (dungeons[map.dungeonId].opening) continue;
     const keepers = Object.keys(map.spots).filter((id) => map.spots[id].keeper);
     assert.strictEqual(keepers.length, 1);
     assert.ok(map.spots[keepers[0]].area === 1 && !reaches(1, keepers[0]));
@@ -282,6 +284,100 @@ test('map: a save keeps the walk and the place, and one from before the maps kee
   assert.deepStrictEqual(before.ok && memoryOf(before.state, forest).freed, ['crag']);
   const redrawn = decodeCampaign(JSON.stringify({ ...state, expedition: { ...state.expedition, walk: { ...state.expedition!.walk, at: 'gone', toward: null } } }), index(), dungeonIds);
   assert.strictEqual(redrawn.ok && redrawn.state.expedition!.walk!.at, 'camp');
+});
+
+// --- Wild's Edge: the guided first walk, on a map.
+
+const edge = mapOf('wildsEdge')!;
+const EDGE_GATES: Record<string, string> = { Fire: 'brambles', Water: 'pond', Nature: 'vine' };
+const wild = (state: CampaignState) => campaignDungeon(state, 'wildsEdge');
+
+/** Out of camp with the starter and the second hero, the practice behind them. */
+function firstWalk(starter: string, second: string): CampaignState {
+  let state = createCampaign(content, starter, 5);
+  state = winTutorial(state, content, tutorialEncounter(state, content)).state;
+  state = joinHero(state, content, second, STARTING_LEVEL, 3);
+  state = winPractice(state, content, practiceEncounter(state, content)).state;
+  return startWalk(state, wild(state), edge, 1);
+}
+const walkTo = (state: CampaignState, target: { spot: string } | { gate: string }) => {
+  const plan = planWalk(state, rosterHeroes, wild(state), edge, target);
+  assert.ok(plan, `no way to ${JSON.stringify(target)}`);
+  return arrive(state, wild(state), edge, plan!);
+};
+const fightAt = (state: CampaignState, spotId: string) => spotEncounter(state, content, wild(state), locations.wildsEdge, enemies, edge, spotId)!;
+/** Stops in front of `spot`, beats what is there and steps onto it. */
+function past(state: CampaignState, spot: string) {
+  state = walkTo(state, { spot });
+  assert.strictEqual(facing(state, wild(state), edge)?.spotId, spot);
+  const fight = fightAt(state, spot);
+  const won = winFloor(state, content, wild(state), fight, createCombatStateFromEncounters(fight, {}), allCombatants);
+  return { fight, won, state: won.cleared ? won.state : walkTo(won.state, { spot }) };
+}
+
+test("map: at Wild's Edge every starter opens exactly one way, whoever joined second, and one always waits", () => {
+  for (const starter of STARTER_IDS)
+    for (const second of openingHeroes(createCampaign(content, starter, 1), content)) {
+      const state = walkTo(past(firstWalk(starter, second), 'meadow').state, { spot: 'crossing' });
+      const able = pathsOf(edge).filter((p) => p.gate && openerFor(state, rosterHeroes, wild(state), edge, p, 'crossing'));
+      assert.ok(able.length < 3, `${starter} and ${second} open everything`);
+      assert.deepStrictEqual(able.filter((p) => openerFor(state, rosterHeroes, wild(state), edge, p, 'crossing')!.heroId === starter).map((p) => p.gate!.id), [EDGE_GATES[rosterHeroes[starter].types[0]]]);
+      for (const p of pathsOf(edge)) if (p.gate) assert.ok(memoryOf(state, edge).seen.includes('crossing') && gateShut(state, wild(state), edge, p.gate));
+    }
+});
+
+test("map: the guided walk of Wild's Edge plays every lesson and ends at the Guardian", () => {
+  for (const starter of STARTER_IDS) {
+    let state = firstWalk(starter, openingHeroes(createCampaign(content, starter, 1), content)[0]);
+    assert.ok(isFirstFight(state, edge, 'meadow') && !isFirstFight(state, edge, 'bridge'));
+    const plain = fightAt(state, 'meadow');
+    const guided = guidedFirstFloor(state, wild(state), plain);
+    assert.ok(guided.ai.run.roster.every((e) => levelOf(e) === plain.spot!.level));
+    assert.ok(switchLesson(guided, state.party[0], allCombatants, moves, state.expedition!.seed + 17), `${starter}: no switch lesson`);
+    let step = past(state, 'meadow');
+    assert.ok(step.fight.player.run.roster.some((e) => e.rosterId === guideEntry(state, content, 0).rosterId), 'Quill fights beside them');
+    assert.ok(!isFirstFight(step.state, edge, 'meadow'));
+
+    state = walkTo(walkTo(step.state, { spot: 'crossing' }), { gate: EDGE_GATES[rosterHeroes[starter].types[0]] });
+    state = openGate(state, edge, facing(state, wild(state), edge)!.gate!.id);
+    const find = facing(state, wild(state), edge)!.spotId;
+    const got = takeFind(state, rosterHeroes, wild(state), edge, find);
+    assert.ok(got.essence && !got.itemId, 'no item before a Guardian falls');
+    state = past(walkTo(got.state, { spot: 'crossing' }), 'bridge').state;
+
+    assert.strictEqual(rescueLesson(state, []), null);
+    const facingFang = walkTo(state, { spot: 'thicket' });
+    assert.strictEqual(rescueLesson(facingFang, [stopAhead(facingFang, rosterHeroes, wild(facingFang))!]), FIRST_RESCUE_ID);
+    step = past(state, 'thicket');
+    assert.deepStrictEqual([step.fight.ai.run.roster.map((e) => e.heroId), step.fight.spot!.stop.affixId], [[FIRST_RESCUE_ID], undefined]);
+    assert.ok(step.state.party.includes(FIRST_RESCUE_ID), 'home at once, and in the party');
+    state = past(step.state, 'ridge').state;
+    state = restAt(walkTo(state, { spot: 'fire' }), 'fire');
+    const read = decodeCampaign(encodeCampaign(state), index(), dungeonIds);
+    assert.deepStrictEqual(read.ok && read.state.expedition, state.expedition);
+    step = past(state, 'lair');
+    assert.ok(step.won.cleared && step.state.cleared.wildsEdge === 1 && !step.state.expedition);
+
+    const again = startWalk(step.state, wild(step.state), edge, 1);
+    assert.ok(isClear(again, rosterHeroes, edge, 'thicket') && isClear(again, rosterHeroes, edge, find));
+    for (const [id, spot] of Object.entries(edge.spots)) {
+      if (spot.find !== 'item' || id === find) continue;
+      assert.strictEqual(equipment[takeFind(again, rosterHeroes, wild(again), edge, id).itemId!].requiresType, spot.element, 'what waited is an item of the element that opens it');
+    }
+  }
+});
+
+test("map: a save halfway along the old trail of Wild's Edge plays on as a trail", () => {
+  const { expedition: _, ...home } = firstWalk('cinderKnight', openingHeroes(createCampaign(content, 'cinderKnight', 1), content)[0]);
+  const old = startExpedition({ ...home, expedition: null } as CampaignState, content, wild(home as CampaignState), 1);
+  const fight = floorEncounter(old, content, wild(old), locations.wildsEdge, enemies);
+  const mid = winFloor(old, content, wild(old), fight, createCombatStateFromEncounters(fight, {}), allCombatants).state;
+  const { maps: __, ...saved } = JSON.parse(encodeCampaign(mid));
+  const read = decodeCampaign(JSON.stringify(saved), index(), dungeonIds);
+  assert.ok(read.ok);
+  if (!read.ok) return;
+  assert.ok(!read.state.expedition!.walk && read.state.expedition!.floor === 1);
+  assert.ok(floorEncounter(read.state, content, wild(read.state), locations.wildsEdge, enemies).ai.run.roster.length > 0);
 });
 
 // --- The Molten Foundry.

@@ -15,8 +15,10 @@ export interface MapSpot {
   step?: number;
   /** An Elite stands here. */
   tough?: boolean;
-  /** The element of the hero the ink holds here. */
+  /** A rescue: the element of the hero the ink holds here. A find: the element of the item, for a place whose own have none. */
   element?: TypeId;
+  /** A rescue: this hero and nobody else, until the player holds them. */
+  hero?: string;
   /** What lies here: once found it is gone for good. */
   find?: 'item' | 'box' | 'paint';
   /** Drawn as a dark shape before the party has been near it. */

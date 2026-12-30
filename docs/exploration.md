@@ -1,7 +1,7 @@
 # Exploration and Treasures
 
 > **PARTLY DECIDED; BUILT: the Camp and the story scenes from above** (§3c, §3d) **and the first map, the Forbidden
-> Forest** (§5b, unplayed). Treasures, crafting and the other chapters' maps are not (2026-12-29, per user direction).
+> Forest** (§5b, unplayed), then the Molten Foundry, the Storm Coast and Wild's Edge. Treasures, crafting and the other chapters' maps are not (2026-12-29, per user direction).
 > The mock-up is `art/concepts/explore-forest/`. A chapter with no map keeps the trail and the ranks of
 > `docs/campaign.md` §7. Every number here is a first-pass figure.
 
@@ -233,6 +233,16 @@ stands behind its own bubble. And keep the first fight within a screen's width o
   and Steel each open something, and a Basic hero shoves an ore cart, so Fang has a way to open too.
 - **The Dragon's Forge** winds in to the Guardian, who is in sight across the lava from the start. Water cools a short way
   past three fights to the Elite. Arcane starts an engine, Steel forces the hoard door, Fire melts black glass.
+
+**Wild's Edge is built** (2026-12-29, unplayed): one area, since it has one rank, and every player's first map.
+
+- **The way up** is a meadow, a crossing, a bridge, Fang's thicket, a ridge, a campfire and the Manticore. Nothing on it is shut.
+- **The crossing** has a way for each starter's element: brambles to burn, a pond to swim, a vine to climb. The starter
+  always opens one, the second hero may open another, and at least one waits. Each has a chest behind it.
+- **What waits changes after the first clear**: a chest not yet taken becomes an item of its way's own element. The place's own
+  essence is Basic, which has no items, so each find names its element (`element` on a find).
+- **Fang is named on his spot** (`hero`), because the opening's lessons are about him. He joins at once, so he fights the Guardian too.
+- **The lessons** are in `docs/campaign-tutorial.md` §3b. A save partway through the old trail finishes it as a trail.
 
 **The Storm Coast is built** (2026-12-29, unplayed). Each area is a different kind of ground:
 

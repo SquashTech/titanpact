@@ -129,7 +129,7 @@ export function guidedFirstFloor(state: CampaignState, dungeon: Dungeon, fight: 
   const rank = rankOf(dungeon, expedition.rank);
   const lines = dungeon.tutorialArrival ? [...dungeon.tutorialDoodles, dungeon.tutorialArrival] : dungeon.tutorialDoodles;
   const ids = lines.map((id) => doodleAtTier(id, spawnTierFor(rank.act)));
-  const level = floorLevel(dungeon, rank, expedition.floor);
+  const level = fight.spot?.level ?? floorLevel(dungeon, rank, expedition.floor);
   const ai = withSpawnBodies(generateFixedEncounter(expedition.seed * 31 + 7, ids, { ...titanspawn, ...doodles }, { level, mastery: 0 }), rank.act);
   return { ...fight, ai };
 }

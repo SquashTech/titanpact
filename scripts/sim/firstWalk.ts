@@ -1,4 +1,4 @@
-// The guided first walk of Wild's Edge (docs/campaign-tutorial.md): how often each floor is won, and whether
+// The guided first walk of Wild's Edge (docs/campaign-tutorial.md), up its main road: how often each fight is won, and whether
 // the starter is standing at the end of it and at the Guardian's door. Both sides on the plain AI.
 //
 //   node dist/scripts/sim/firstWalk.js --runs 40
@@ -7,7 +7,8 @@ import { moves } from '../../src/data/moves';
 import { allCombatants, campaignProgression, rosterHeroes } from '../../src/data/content';
 import { enemies } from '../../src/data/enemies';
 import { locations } from '../../src/data/locations';
-import { campaignDungeon, createCampaign, floorEncounter, joinHero, openingHeroes, restFloor, startExpedition, STARTER_IDS, STARTING_LEVEL, winFloor, winPractice, winTutorial, practiceEncounter, tutorialEncounter } from '../../src/run/campaign';
+import { campaignDungeon, createCampaign, joinHero, openingHeroes, STARTER_IDS, STARTING_LEVEL, winFloor, winPractice, winTutorial, practiceEncounter, tutorialEncounter } from '../../src/run/campaign';
+import { arrive, isFirstFight, mapOf, planWalk, restAt, spotEncounter, startWalk } from '../../src/run/campaignMap';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
 import { simulateFight } from './fight';
 import { makeRng, withRandom } from './rng';
@@ -15,6 +16,8 @@ import { makeRng, withRandom } from './rng';
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const at = process.argv.indexOf('--runs');
 const RUNS = at > 0 ? Number(process.argv[at + 1]) : 40;
+const map = mapOf('wildsEdge')!;
+const ROAD = ['meadow', 'crossing', 'bridge', 'thicket', 'ridge', 'fire', 'lair'];
 
 for (const starter of STARTER_IDS) {
   const floors: { kind: string; fought: number; won: number; starterDown: number }[] = [];
@@ -27,17 +30,24 @@ for (const starter of STARTER_IDS) {
       state = joinHero(state, content, second, STARTING_LEVEL, seed);
       state = winPractice(state, content, practiceEncounter(state, content)).state;
       const dungeon = campaignDungeon(state, state.order[0]);
-      state = startExpedition(state, content, dungeon, 1);
-      const line = state.expedition!.stops.map((s) => s[0].kind);
+      state = startWalk(state, dungeon, map, 1);
+      const walkTo = (spot: string) => arrive(state, dungeon, map, planWalk(state, rosterHeroes, dungeon, map, { spot })!);
+      const line = ROAD.map((id) => map.spots[id].kind);
       for (let floor = 0; floor < line.length; floor++) {
+        if (line[floor] === 'turn') {
+          state = walkTo(ROAD[floor]);
+          continue;
+        }
         const tally = (floors[floor] ??= { kind: line[floor], fought: 0, won: 0, starterDown: 0 });
         if (line[floor] === 'rest') {
-          state = restFloor(state);
+          state = restAt(walkTo(ROAD[floor]), ROAD[floor]);
           continue;
         }
         if (line[floor] === 'boss' && !state.roster[0].down) atDoor++;
-        const plain = floorEncounter(state, content, dungeon, locations[dungeon.locationId], enemies);
-        const fight = floor === 0 ? guidedFirstFloor(state, dungeon, plain) : plain;
+        const spot = ROAD[floor];
+        state = walkTo(spot);
+        const plain = spotEncounter(state, content, dungeon, locations[dungeon.locationId], enemies, map, spot)!;
+        const fight = isFirstFight(state, map, spot) ? guidedFirstFloor(state, dungeon, plain) : plain;
         const rng = makeRng(seed * 13 + floor);
         const out = withRandom(rng, () =>
           simulateFight({ seed: seed + floor, playerRoster: fight.player.run.roster, playerSquad: fight.player.squad, playerRelicIds: [], aiRoster: fight.ai.run.roster, aiSquad: fight.ai.squad, rng })
@@ -47,11 +57,14 @@ for (const starter of STARTER_IDS) {
         tally.won++;
         state = winFloor(state, content, dungeon, fight, out.final, allCombatants).state;
         if (fight.boss) cleared++;
-        else if (state.roster[0].down) tally.starterDown++;
+        else {
+          if (state.roster[0].down) tally.starterDown++;
+          state = walkTo(spot);
+        }
       }
     }
   }
   const pct = (n: number, d: number) => `${Math.round((100 * n) / Math.max(1, d))}%`;
   console.log(`${starter}: cleared ${pct(cleared, walks)}, starter at the Guardian ${pct(atDoor, walks)}`);
-  for (const f of floors) if (f.fought) console.log(`  ${f.kind.padEnd(7)} won ${pct(f.won, f.fought)}  starter down after ${f.kind === 'boss' ? '-' : pct(f.starterDown, f.won)}`);
+  for (const f of floors) if (f?.fought) console.log(`  ${f.kind.padEnd(7)} won ${pct(f.won, f.fought)}  starter down after ${f.kind === 'boss' ? '-' : pct(f.starterDown, f.won)}`);
 }

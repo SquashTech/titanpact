@@ -31,14 +31,14 @@ export function ChoiceIntro({ heroIds, lead, locationId, onDone }: { heroIds: re
   );
 }
 
-export function RescueIntro({ heroId, lead, locationId, forked, onDone }: { heroId: string; lead: RosterEntry; locationId: string; forked: boolean; onDone: () => void }) {
+export function RescueIntro({ heroId, lead, locationId, forked, kept, onDone }: { heroId: string; lead: RosterEntry; locationId: string; forked: boolean; kept: boolean; onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
 
   return (
     <QuillTalk
       stage={root}
-      lines={quillRescue(rosterHeroes[heroId].name, forked)}
+      lines={quillRescue(rosterHeroes[heroId].name, forked, kept)}
       lead={lead}
       locationId={locationId}
       onDone={onDone}

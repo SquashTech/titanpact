@@ -171,7 +171,8 @@
   height: 60px;
   animation: xp-bob 1.6s ease-in-out infinite;
 }
-.xp-treat > * {
+.xp-treat > *,
+.xp-treat > .equip-glyph.is-pixel {
   display: block;
   width: 100%;
   height: 100%;

@@ -79,7 +79,9 @@ import { shopOpen } from '../../run/campaignShop';
 import { DungeonTrail } from './DungeonTrail';
 import { ExploreScreen } from './explore/ExploreScreen';
 import { FindsLeft } from './explore/FindsLeft';
-import { keeperAhead, mapOf, startWalk } from '../../run/campaignMap';
+import { gateShut, isFirstFight, keeperAhead, mapOf, memoryOf, pathsOf, startWalk, stopAhead } from '../../run/campaignMap';
+import type { Dungeon } from '../../data/dungeons';
+import type { LocationMap } from '../../data/maps/types';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
 import { CampScene } from './CampScene';
 import { OpeningCutscene } from './OpeningCutscene';
@@ -176,6 +178,34 @@ function practiceIntro(state: CampaignState, again = false): View {
   return { kind: 'practiceIntro', heroId: partyEntries(state)[1].heroId, again };
 }
 
+/** The Guardian, and which of the party it fears. */
+function guardianLine(state: CampaignState, dungeon: Dungeon): string {
+  const hits = (t: string) => (typeChart[t]?.[dungeon.drops[0]] ?? 1) > 1;
+  const entry = partyEntries(state).find((e) => rosterEntryTypes(rosterHeroes[e.heroId], e).some(hits));
+  const striker = entry && rosterHeroes[entry.heroId].name;
+  const element = entry && rosterEntryTypes(rosterHeroes[entry.heroId], entry).find(hits);
+  return striker ? `The Guardian. ${striker}'s ${element} attacks hit it hard: keep ${striker} in the fight.` : 'The Guardian! Nothing is strong against it, so bring everyone and wear it down.';
+}
+
+/** The guided walk of a map: it points and never holds, since where to go is the player's. */
+function walkStep(state: CampaignState, dungeon: Dungeon, map: LocationMap): CoachStep | null {
+  const walk = state.expedition!.walk!;
+  const key = '.xp-dock .big-key';
+  if (walk.toward) return { point: key, free: true, line: stopAhead(state, rosterHeroes, dungeon)?.kind === 'boss' ? guardianLine(state, dungeon) : undefined };
+  const { kind } = map.spots[walk.at];
+  if (kind === 'rest') return { point: key, free: true };
+  const { walked } = memoryOf(state, map);
+  const ways = pathsOf(map).filter((p) => p.from === walk.at);
+  if (!ways.some((p) => !p.gate && !walked.includes(p.key))) return null;
+  if (kind === 'camp') return { point: '.xp-next', free: true, line: "Tap the path ahead and we'll walk there. The Guardian waits at the far end." };
+  const starter = rosterHeroes[state.roster[0].heroId];
+  const own = ways.find((p) => p.gate?.needs === starter.types[0]);
+  if (!own) return null;
+  return gateShut(state, dungeon, map, own.gate!)
+    ? { point: `.xp-badge[data-gate="${own.gate!.id}"]`, free: true, line: `Each of these ways wants an element to open it. ${starter.name} is ${starter.types[0]}, so that one's ours!` }
+    : { point: key, free: true, quiet: true, line: "Anything we can't open can wait. Every path stays here for when we come back." };
+}
+
 /** The guided opening, until the first dungeon's Rank I falls: the one tap each screen asks for (docs/campaign-tutorial.md). */
 function coachStep(state: CampaignState, view: View): CoachStep | null {
   if (!isGuided(state) || (view.kind === 'home' && openingDue(state))) return null;
@@ -191,23 +221,19 @@ function coachStep(state: CampaignState, view: View): CoachStep | null {
       return { point: GO };
     case 'home': {
       if (practiceDue(state)) return view.tab === 'base' ? { point: '.cmp-venture', line: "Before we go anywhere, let's see what your new hero can do." } : { point: '.cmp-tab[data-tab="base"]' };
-      return view.tab === 'base' ? { point: '.cmp-venture', line: "A party of two. Wild's Edge is the first chapter of his book, and it starts right behind this camp." } : { point: '.cmp-tab[data-tab="base"]' };
+      return view.tab === 'base' ? { point: '.cmp-venture', line: state.expeditions === 0 ? "A party of two. Wild's Edge is the first chapter of his book, and it starts right behind this camp." : "Everyone's rested. Shall we go back to Wild's Edge?" } : { point: '.cmp-tab[data-tab="base"]' };
     }
     case 'chapters':
-      return { point: `.xb-seal[data-rank="${state.order[0]}:1"]`, line: 'Rank I. Later chapters have harder ranks too, and those pay more.' };
+      return { point: `.xb-seal[data-rank="${state.order[0]}:1"]`, line: "Wild's Edge. Beat the Guardian at its far end, and the next chapter opens." };
     case 'dungeon': {
       const expedition = state.expedition;
+      const map = expedition?.walk && mapOf(expedition.dungeonId);
+      if (map) return walkStep(state, campaignDungeon(state, expedition.dungeonId), map);
       // A fork is the player's to choose: the coach lets go of the screen.
       if (!expedition || currentStops(state).length > 1) return null;
       const dungeon = campaignDungeon(state, expedition.dungeonId);
       const floor = currentFloor(state, dungeon);
-      if (floor === 'boss') {
-        const hits = (t: string) => (typeChart[t]?.[dungeon.drops[0]] ?? 1) > 1;
-        const entry = partyEntries(state).find((e) => rosterEntryTypes(rosterHeroes[e.heroId], e).some(hits));
-        const striker = entry && rosterHeroes[entry.heroId].name;
-        const element = entry && rosterEntryTypes(rosterHeroes[entry.heroId], entry).find(hits);
-        return { point: GO, line: striker ? `The Guardian. ${striker}'s ${element} attacks hit it hard: keep ${striker} in the fight.` : 'The Guardian! Nothing is strong against it, so bring everyone and wear it down.' };
-      }
+      if (floor === 'boss') return { point: GO, line: guardianLine(state, dungeon) };
       return { point: GO, line: expedition.floor === 0 ? 'One fight at a time. The Guardian waits at the end of the path.' : undefined };
     }
     default:
@@ -483,7 +509,8 @@ function Campaign({ onExit }: { onExit: () => void }) {
 
   if (view.kind === 'fight' && dungeon && location) {
     const fight = view.fight;
-    const lesson = isGuided(state) && state.expedition?.floor === 0 && !fight.boss ? switchLesson(fight, state.party[0], allCombatants, moves, state.expedition.seed + 17) : null;
+    const first = fight.spot ? isFirstFight(state, mapOf(dungeon.id)!, fight.spot.id) : isGuided(state) && state.expedition?.floor === 0 && !fight.boss;
+    const lesson = first ? switchLesson(fight, state.party[0], allCombatants, moves, state.expedition!.seed + 17) : null;
     return (
       <LocationProvider location={location}>
         <FightScreen
@@ -616,15 +643,17 @@ function Campaign({ onExit }: { onExit: () => void }) {
     const host = readerAtFire(state);
     if (host)
       return <ReaderAtFire gym={host} first={!state.lessons.includes(READER_LESSON)} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && meetReader(s, host))} />;
-    const taken = rescueLesson(state);
+    const kept = !!state.expedition.walk;
+    const met = kept ? stopAhead(state, rosterHeroes, dungeon) : null;
+    const taken = rescueLesson(state, kept ? (met ? [met] : []) : undefined);
     const pair = choiceLesson(state);
     if (taken) {
       const forked = currentStops(state).length > 1 && !pair;
       const told = () => setState((s) => s && { ...s, lessons: [...s.lessons, RESCUE_LESSON] });
       return hasRoad(location.id) ? (
-        <RoadRescue heroId={taken} party={partyEntries(state)} locationId={location.id} forked={forked} onDone={told} />
+        <RoadRescue heroId={taken} party={partyEntries(state)} locationId={location.id} forked={forked} kept={kept} onDone={told} />
       ) : (
-        <RescueIntro heroId={taken} lead={partyEntries(state)[0]} locationId={location.id} forked={forked} onDone={told} />
+        <RescueIntro heroId={taken} lead={partyEntries(state)[0]} locationId={location.id} forked={forked} kept={kept} onDone={told} />
       );
     }
     if (pair) return <ChoiceIntro heroIds={pair} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, CHOICE_LESSON] })} />;
@@ -637,6 +666,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           state={state}
           dungeon={dungeon}
           map={map}
+          coach={coach && <Coach step={coach} guideHeroId={guideEntry(state, content, 0).heroId} />}
           onChange={setState}
           onFight={(fight) => wipeTo(() => setView({ kind: 'fight', fight }))}
           onRested={(next, party) => {

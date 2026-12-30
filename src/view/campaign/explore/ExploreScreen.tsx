@@ -4,6 +4,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSPr
 import campArt from '../../../../art/map-nodes/landmarks/camp.svg';
 import { playSfx } from '../../../audio/sfx';
 import { allCombatants, campaignProgression, rosterHeroes } from '../../../data/content';
+import { QUILL_HERO_ID } from '../../../data/apprentice';
 import type { Dungeon } from '../../../data/dungeons';
 import { enemies } from '../../../data/enemies';
 import { heroRoles } from '../../../data/heroRoles';
@@ -13,7 +14,7 @@ import type { LocationMap, MapGate } from '../../../data/maps/types';
 import { equipment } from '../../../data/equipment';
 import { moves } from '../../../data/moves';
 import { KEEPER } from '../../../data/quillLines';
-import { ELITE_REWARD, foeEssence, partyEntries, rankOf, rankOpen, type CampaignState, type FloorEncounter, type Stop } from '../../../run/campaign';
+import { ELITE_REWARD, foeEssence, guideEntry, isGuided, partyEntries, rankOf, rankOpen, type CampaignState, type FloorEncounter, type Stop } from '../../../run/campaign';
 import {
   areaBeaten,
   arrive,
@@ -21,6 +22,7 @@ import {
   gateLevel,
   gateShut,
   isClear,
+  isFirstFight,
   leaveWalk,
   memoryOf,
   nestAwake,
@@ -37,6 +39,7 @@ import {
   takeFind,
   type TracedPath,
 } from '../../../run/campaignMap';
+import { guidedFirstFloor } from '../../../run/campaignTutorial';
 import { eliteAffix } from '../../../run/eliteAffixes';
 import { levelOf } from '../../../run/growth';
 import { heldInInk } from '../../../run/gyms';
@@ -81,6 +84,8 @@ interface Props {
   state: CampaignState;
   dungeon: Dungeon;
   map: LocationMap;
+  /** Quill's word on the walk; nothing opened over the land wears it. */
+  coach: ReactNode;
   onChange: (next: CampaignState) => void;
   onFight: (fight: FloorEncounter) => void;
   onRested: (next: CampaignState, party: readonly RosterEntry[]) => void;
@@ -92,13 +97,14 @@ interface Props {
 /** The campaign as this screen last saw it: a level gained since may open a way the party has stood at. */
 let lastSeen: CampaignState | null = null;
 
-export function ExploreScreen({ state, dungeon, map, onChange, onFight, onRested, onItem, onBox, onHome }: Props) {
+export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, onRested, onItem, onBox, onHome }: Props) {
   const location = locations[dungeon.locationId];
   const land = lands[dungeon.id]!;
   const walk = state.expedition!.walk!;
   const memory = memoryOf(state, map);
   const party = partyEntries(state);
-  const order = [...party].sort((a, b) => Number(!!a.down) - Number(!!b.down));
+  const quill = isGuided(state) ? guideEntry(state, content, 0) : null;
+  const order = [...[...party].sort((a, b) => Number(!!a.down) - Number(!!b.down)), ...(quill ? [quill] : [])];
   const openArea = map.areas.reduce((far, _, i) => (rankOpen(state, dungeon, i + 1) && far === i ? i + 1 : far), 0);
   const area = map.spots[walk.at].area;
   const been = visited(state, map);
@@ -152,7 +158,7 @@ export function ExploreScreen({ state, dungeon, map, onChange, onFight, onRested
     for (const id of here) {
       if (isClear(state, rosterHeroes, map, id) && !nestAwake(state, map, id)) continue;
       const fight = spotEncounter(state, content, dungeon, location, enemies, map, id);
-      if (fight) out[id] = fight;
+      if (fight) out[id] = isFirstFight(state, map, id) ? { ...guidedFirstFloor(state, dungeon, fight), spot: fight.spot } : fight;
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -321,7 +327,7 @@ export function ExploreScreen({ state, dungeon, map, onChange, onFight, onRested
   } else if (!ahead && spotId && map.spots[spotId].kind === 'rest') {
     const used = walk.rested.includes(spotId);
     bubble = <Bubble title={used ? 'Embers' : 'A campfire'} line={used ? "It won't catch again until you come back from camp." : 'Everyone heals, and anyone knocked out gets back up.'} />;
-    if (!used) key = <BigKey className="cmp-trail-key xp-key is-warm" onClick={() => onRested(restAt(state, spotId), party)}>Rest</BigKey>;
+    if (!used) key = <BigKey className="cmp-trail-key xp-key is-warm" onClick={() => onRested(restAt(state, spotId), quill ? [...party, quill] : party)}>Rest</BigKey>;
   } else if (!ahead && spotId && map.spots[spotId].kind === 'nest') bubble = <Bubble title="A Doodle nest" line="Nobody home. They're all out on the paths." />;
 
   const nexts = still ? pathsOf(map).flatMap((p) => (p.from === walk.at || p.to === walk.at ? [p.from === walk.at ? p.to : p.from] : [])).filter((id) => id !== ahead?.spotId && memory.seen.includes(id) && map.spots[id].area <= openArea) : [];
@@ -356,14 +362,14 @@ export function ExploreScreen({ state, dungeon, map, onChange, onFight, onRested
               if (!p.gate?.needs || !gateShut(state, dungeon, map, p.gate) || !(been.has(p.from) || been.has(p.to)) || opening === p.gate.id || p.gate.id === ahead?.gate?.id) return null;
               const level = gateLevel(dungeon, map, p);
               return (
-                <span key={p.gate.id} className={`xp-badge${openerFor(state, rosterHeroes, dungeon, map, p, null) ? ' is-ready' : ''}`} style={{ left: p.barAt!.x, top: p.barAt!.y - (land.gates[p.gate.id].badge ?? 66) }}>
+                <span key={p.gate.id} data-gate={p.gate.id} className={`xp-badge${openerFor(state, rosterHeroes, dungeon, map, p, null) ? ' is-ready' : ''}`} style={{ left: p.barAt!.x, top: p.barAt!.y - (land.gates[p.gate.id].badge ?? 66) }}>
                   <img src={essenceIcon(p.gate.needs)} alt={p.gate.needs} draggable={false} />
                   {level !== null && <b>Lv {level}</b>}
                 </span>
               );
             })}
             {nexts.map((id) => (
-              <i key={id} className="xp-next" style={{ left: map.spots[id].x, top: map.spots[id].y + 4 }} />
+              <i key={id} data-next={id} className="xp-next" style={{ left: map.spots[id].x, top: map.spots[id].y + 4 }} />
             ))}
             {ring && <i key={ring.n} className="xp-ring" style={{ left: map.spots[ring.id].x, top: map.spots[ring.id].y }} />}
           </div>
@@ -387,7 +393,7 @@ export function ExploreScreen({ state, dungeon, map, onChange, onFight, onRested
               );
             })}
             {order.map((e) => (
-              <Figure key={e.rosterId} entry={e} place={walkers.figure(e.rosterId)} />
+              <Figure key={e.rosterId} entry={e} sheet={e === quill ? walkerArt[QUILL_HERO_ID] : undefined} place={walkers.figure(e.rosterId)} />
             ))}
           </div>
         </div>
@@ -416,16 +422,19 @@ export function ExploreScreen({ state, dungeon, map, onChange, onFight, onRested
         ))}
       </div>
       <div className="cmp-road-dock xp-dock">
+        <div className="cmp-coach-dock" />
         {still && !mapped && bubble}
         <div className="cmp-trail-party" ref={cards}>
           {party.map((entry) => {
             const { hp, maxHp } = entryHp(rosterHeroes[entry.heroId], entry, []);
             return <PartyCard key={entry.rosterId} entry={entry} hp={entry.down ? 0 : hp / maxHp} />;
           })}
+          {quill && <PartyCard entry={quill} hp={1} />}
         </div>
         {still && !mapped && key}
       </div>
 
+      {!leaving && !viewing && coach}
       {leaving && (
         <div className="log-overlay" onClick={closeOnTap(() => setLeaving(false))}>
           <div className="xp-sheet">
@@ -469,7 +478,7 @@ function FightBubble({ state, dungeon, area, stop, fight, nest, onView }: { stat
   const paint = stop.kind === 'boss' ? rank.bossPaint : rank.paintPerFight * reward;
   const affix = stop.affixId ? eliteAffix(stop.affixId) : undefined;
   const lost = stop.kind === 'rescue' && stop.heroId ? rosterHeroes[stop.heroId] : undefined;
-  const names = [...new Set(ids)].map((id) => allCombatants[id]?.name).join(' and ');
+  const names = [...new Set(ids)].map((id) => allCombatants[id]?.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const who = nest ? 'A Doodle nest' : lost ? `Inked ${lost.name}` : stop.kind === 'elite' ? `Elite · ${affix?.name ?? ''}` : stop.kind === 'boss' ? allCombatants[ids[0]]?.name : stop.keeper ? `${KEEPER.name}, cornered` : names;
   const line = nest ? 'There are always more of them.' : lost ? `Win, and ${lost.name} is free.` : stop.kind === 'elite' ? affix?.words : stop.keeper ? `Win, and ${KEEPER.name} opens a Shop at your camp.` : undefined;
   return (
@@ -510,9 +519,9 @@ function Foes({ fight, stop, inked }: { fight: FloorEncounter; stop: Stop | null
   );
 }
 
-function Figure({ entry, place }: { entry: RosterEntry; place: (el: HTMLElement | null) => void }) {
+function Figure({ entry, sheet: own, place }: { entry: RosterEntry; sheet?: string; place: (el: HTMLElement | null) => void }) {
   const form = formIdFor(entry);
-  const sheet = (form && walkerArt[form]) || walkerArt[entry.heroId];
+  const sheet = own ?? ((form && walkerArt[form]) || walkerArt[entry.heroId]);
   return (
     <span ref={place} data-hero={entry.rosterId} className={`xp-fig${entry.down ? ' is-down' : ''}`}>
       <span className="xp-body">{sheet ? <span className="road-walker is-north" style={{ backgroundImage: `url(${sheet})` }} /> : <HeroPortrait heroId={entry.heroId} pathId={form} className="xp-big" />}</span>

@@ -6,7 +6,7 @@ import { dungeons } from '../data/dungeons';
 import { QUILL_HERO_ID } from '../data/apprentice';
 import { isReaderHero } from '../data/readerHeroes';
 import type { Encounter } from './enemyGen';
-import { currentStops, quillGone, STARTER_IDS, type CampaignState } from './campaign';
+import { currentStops, quillGone, STARTER_IDS, type CampaignState, type Stop } from './campaign';
 
 /** Who can join after the opening fight: the player picks one, never of the starter's own element. */
 export const OPENING_HERO_IDS: readonly string[] = ['crimson', 'kappa', 'mordax'];
@@ -81,9 +81,9 @@ export function drawRescues(state: CampaignState, heroes: Heroes, dungeonId: str
 export const RESCUE_LESSON = 'rescue';
 
 /** The first hero met in the ink, while Quill has yet to explain it. */
-export function rescueLesson(state: CampaignState): string | null {
+export function rescueLesson(state: CampaignState, stops: readonly Stop[] = currentStops(state)): string | null {
   if (!state.expedition || state.lessons.includes(RESCUE_LESSON) || quillGone(state)) return null;
-  return currentStops(state).find((s) => s.kind === 'rescue')?.heroId ?? null;
+  return stops.find((s) => s.kind === 'rescue')?.heroId ?? null;
 }
 
 /** Quill's word on the first fork with a hero either side. */

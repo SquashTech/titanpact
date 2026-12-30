@@ -132,6 +132,26 @@ seat for it (`.cmp-coach-dock`: the trail, above the stop card; the hero sheet, 
 line in its flow; anywhere else the bubble is set down where it covers the least that is tappable, worded
 or pictured, nearest the glove. A line that repeats the screen is cut: the Rest's was.
 
+## 3b. The lessons on the map (2026-12-29)
+
+Wild's Edge is a walkable map (`docs/exploration.md` §5b), so the walk's lessons play there. Where the table above says
+floor or stop, read this. A save partway through the old trail still gets the trail's own steps.
+
+**On the map the glove points and never holds.** Every tap works, so a player who wanders off is not stuck.
+
+| Lesson | On the map |
+|---|---|
+| Setting out | the glove on the first path: tap the path ahead and we'll walk there |
+| The first fight (three Doodles, the lead pick, the switch to Quill) | the meadow, the same script; it stays the lesson until that fight is won |
+| New: a way that wants an element | at the crossing, the glove on the way the starter opens; then a word that the others can wait |
+| Fang, reached | the same scene, as the party walks up to the thicket. He joins on the win, so its words change |
+| The Rest | the glove on Rest |
+| The Guardian | the same line, at its door |
+| Going home and coming back | the camp says everyone's rested, and shall we go back |
+| Two lost heroes to choose from | cannot come up here: there is one |
+
+Quill walks last in the party, has a card, and heals at the campfire with everyone else, until the Guardian falls.
+
 ## 3a. The lessons after the guide leaves (reviewed 2026-12-22)
 
 `src/view/campaign/lessons.tsx`. Each is taught once, the first time it has something to do. One marked

@@ -1,0 +1,37 @@
+import type { LocationMap } from './types';
+
+export const wildsEdgeMap: LocationMap = {
+  dungeonId: 'wildsEdge',
+  width: 620,
+  bottom: 1500,
+  areas: [{ name: "Wild's Edge", top: -210 }],
+  spots: {
+    camp: { area: 1, x: 310, y: 1230, kind: 'camp' },
+    meadow: { area: 1, x: 310, y: 1070, kind: 'fight', step: 0 },
+    den: { area: 1, x: 500, y: 1130, kind: 'nest', step: 1 },
+    crossing: { area: 1, x: 310, y: 920, kind: 'turn' },
+    burrow: { area: 1, x: 92, y: 950, kind: 'find', find: 'item', element: 'Fire' },
+    island: { area: 1, x: 525, y: 850, kind: 'find', find: 'item', element: 'Water', landmark: true },
+    ledge: { area: 1, x: 120, y: 690, kind: 'find', find: 'item', element: 'Nature', landmark: true },
+    bridge: { area: 1, x: 345, y: 735, kind: 'fight', step: 1 },
+    thicket: { area: 1, x: 300, y: 490, kind: 'rescue', step: 2, hero: 'packAlpha', landmark: true },
+    knoll: { area: 1, x: 515, y: 420, kind: 'find', find: 'paint', lookout: true },
+    ridge: { area: 1, x: 250, y: 340, kind: 'fight', step: 3 },
+    fire: { area: 1, x: 330, y: 215, kind: 'rest' },
+    lair: { area: 1, x: 310, y: 45, kind: 'boss', landmark: true },
+  },
+  paths: [
+    { from: 'camp', to: 'meadow', bend: 0 },
+    { from: 'meadow', to: 'den', bend: 14 },
+    { from: 'meadow', to: 'crossing', bend: 0 },
+    { from: 'crossing', to: 'burrow', bend: -12, gate: { id: 'brambles', at: 0.5, needs: 'Fire', name: 'Brambles', shut: 'Something glints in there. A Fire hero could burn a way in.', go: 'Burn them!' } },
+    { from: 'crossing', to: 'island', bend: 0, gate: { id: 'pond', at: 0.5, needs: 'Water', stop: 34, name: 'The duck pond', shut: 'Something glints on the island. A Water hero could swim out.', go: 'Swim out!' } },
+    { from: 'crossing', to: 'ledge', bend: 14, gate: { id: 'vine', at: 0.62, needs: 'Nature', stop: 34, name: 'A withered vine', shut: 'It once reached the ledge. A Nature hero could wake it.', go: 'Wake it!' } },
+    { from: 'crossing', to: 'bridge', bend: -10 },
+    { from: 'bridge', to: 'thicket', bend: 0 },
+    { from: 'thicket', to: 'knoll', bend: 16 },
+    { from: 'thicket', to: 'ridge', bend: 14 },
+    { from: 'ridge', to: 'fire', bend: -10 },
+    { from: 'fire', to: 'lair', bend: 0 },
+  ],
+};
