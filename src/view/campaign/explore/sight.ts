@@ -20,6 +20,8 @@ const LEAST_ISLAND = 400;
 const CELL = 20;
 const FILL = 66;
 
+export const isBare = (holes: readonly Hole[], { x, y }: { x: number; y: number }) => holes.some((h) => Math.hypot(h.x - x, h.y - y) <= h.r * CLEAR);
+
 /** Spots the party has stood on: the ends of every path it has walked, and where it is. */
 export function visited(state: CampaignState, map: LocationMap): Set<string> {
   const { walked } = memoryOf(state, map);

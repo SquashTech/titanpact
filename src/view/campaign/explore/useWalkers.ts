@@ -7,7 +7,7 @@ import { standing, type Point, type WalkPlan } from '../../../run/campaignMap';
 import { playSfx } from '../../../audio/sfx';
 import { prefersReducedMotion } from '../../shared/reducedMotion';
 import { Fog } from './fog';
-import { holesFor, WALKED } from './sight';
+import { WALKED, type Hole } from './sight';
 
 type Way = 'south' | 'east' | 'west' | 'north';
 
@@ -75,6 +75,8 @@ const between = (low: number, n: number, high: number) => (low > high ? (low + h
 export interface WalkersInput {
   state: CampaignState;
   map: LocationMap;
+  /** Everything clear of paper. */
+  holes: readonly Hole[];
   /** The party in walking order. */
   order: readonly string[];
   /** The furthest north the view may go. */
@@ -148,14 +150,14 @@ export function useWalkers(input: WalkersInput) {
   }, [glimpsing]);
 
   // Everything already seen is cut at once; what a step brings into sight spreads.
-  const { state, map } = input;
+  const { map, holes } = input;
   useEffect(() => {
     if (!paperOf(input)) return;
     const fresh = !fog.current;
     fog.current ??= new Fog(input.paper.current!, map.areas[map.areas.length - 1].top, map.width, map.bottom - map.areas[map.areas.length - 1].top);
-    for (const hole of holesFor(state, map)) fog.current.open(hole, fresh);
+    for (const hole of holes) fog.current.open(hole, fresh);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.maps, state.expedition?.walk]);
+  }, [holes]);
 
   useEffect(() => {
     let frame = 0;

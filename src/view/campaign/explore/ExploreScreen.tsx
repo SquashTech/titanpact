@@ -21,6 +21,7 @@ import {
   facing,
   gateLevel,
   gateShut,
+  hiddenSpots,
   isClear,
   isFirstFight,
   leaveWalk,
@@ -64,7 +65,7 @@ import { campaignIcon, essenceIcon } from '../campaignIcons';
 import { Chip, EliteBanners, PartyCard } from '../DungeonTrail';
 import { StarterCard } from '../StarterCard';
 import { closeOnTap, TapToClose } from '../TapToClose';
-import { visited } from './sight';
+import { holesFor, isBare, visited } from './sight';
 import { drawArea } from './land';
 import { lands } from './lands';
 import { depth, useWalkers } from './useWalkers';
@@ -137,8 +138,10 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
   /** Shown the first time an area is walked: the Guardian at its far end. */
   const glimpse = useRef(pathsOf(map).some((p) => map.spots[p.from].area === area && map.spots[p.to].area === area && memory.walked.includes(p.key)) || walk.toward ? null : Object.values(map.spots).find((s) => s.kind === 'boss' && s.area === area)!).current;
   const roof = map.areas[openArea - 1].top - (openArea < map.areas.length ? 90 : 0);
+  const holes = useMemo(() => holesFor(state, map), [state.maps, state.expedition?.walk, map]);
   const walkers = useWalkers({
     state,
+    holes,
     map,
     order: order.map((e) => e.rosterId),
     roof,
@@ -153,6 +156,12 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
 
   const here = Object.keys(map.spots).filter((id) => map.spots[id].area <= openArea);
   const near = walkers.near.split(',').map(Number);
+  /** Seen, or on ground already clear, where an empty spot would fill in later. */
+  const plain = useMemo(() => {
+    const hidden = hiddenSpots(state, dungeon, map);
+    return new Set(Object.keys(map.spots).filter((id) => memory.seen.includes(id) || (!hidden.has(id) && isBare(holes, map.spots[id]))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [holes]);
   const drawn = useMemo(() => map.areas.map((_, i) => drawArea(map, land, i + 1)), [map, land]);
 
   /** Who stands at each spot still held, as their fight will be. */
@@ -330,7 +339,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
     for (const id of here) {
       const s = map.spots[id];
       const away = Math.hypot(s.x - at.x, (s.kind === 'turn' ? s.y : s.y - 24) - at.y);
-      if (away < reach && (memory.seen.includes(id) || s.landmark)) {
+      if (away < reach && (plain.has(id) || s.landmark)) {
         best = { spot: id };
         reach = away;
       }
@@ -422,7 +431,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
           <div className="xp-things">
             {here.map((id) => {
               const s = map.spots[id];
-              const known = memory.seen.includes(id);
+              const known = plain.has(id);
               if ((!known && !s.landmark) || !near.includes(s.area)) return <span key={id} data-at={id} className="xp-spot" style={{ left: s.x, top: s.y }} />;
               const held = stopAt(state, rosterHeroes, dungeon, map, id);
               const gone = isClear(state, rosterHeroes, map, id);

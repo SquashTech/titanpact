@@ -316,6 +316,11 @@ export function planWalk(state: CampaignState, heroes: Record<string, HeroDefini
 
 const together = (held: readonly string[], more: readonly string[]) => [...new Set([...held, ...more])];
 
+/** Spots nothing can be made out of until what hides them is open. */
+export function hiddenSpots(state: CampaignState, dungeon: Dungeon, map: LocationMap): Set<string> {
+  return new Set(pathsOf(map).filter((p) => p.gate?.hides && gateShut(state, dungeon, map, p.gate)).map((p) => p.to));
+}
+
 /** What can be made out from a spot: everywhere a path leads, but not past what hides it. */
 function inSight(state: CampaignState, dungeon: Dungeon, map: LocationMap, spotId: string): string[] {
   return pathsOf(map)
@@ -396,7 +401,7 @@ export function takeFind(state: CampaignState, heroes: Record<string, HeroDefini
   const spot = map.spots[spotId];
   const memory = memoryOf(state, map);
   const rank = rankOf(dungeon, spot.area);
-  const hidden = new Set(pathsOf(map).filter((p) => p.gate?.hides && gateShut(state, dungeon, map, p.gate)).map((p) => p.to));
+  const hidden = hiddenSpots(state, dungeon, map);
   const view = spot.lookout ? Object.keys(map.spots).filter((id) => map.spots[id].area === spot.area && !hidden.has(id)) : [];
   const next = withMemory(state, map, { found: together(memory.found, [spotId]), seen: together(memory.seen, view) });
   if (spot.find === 'paint') {

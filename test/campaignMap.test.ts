@@ -22,7 +22,7 @@ import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { readerAtFire } from '../src/run/gyms';
 import { canClean, cleanHero } from '../src/run/campaignCleaning';
 import { CLEAR, holesFor, scraps, type Hole } from '../src/view/campaign/explore/sight';
-import { arrive, facing, gateLevel, gateShut, isClear, isFirstFight, keeperAhead, leaveWalk, mapOf, LATER_LEVELS, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, stopAhead, takeFind } from '../src/run/campaignMap';
+import { arrive, facing, gateLevel, gateShut, hiddenSpots, isClear, isFirstFight, keeperAhead, leaveWalk, mapOf, LATER_LEVELS, memoryOf, nestAwake, newlyOpenable, openerFor, openGate, pathsOf, planWalk, restAt, spotEncounter, standing, startWalk, stopAhead, takeFind } from '../src/run/campaignMap';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
@@ -520,4 +520,11 @@ test('map: the paper leaves no scraps behind the party, and stays over land it h
     }
     for (const [x, y] of [[380, 400], [10, top + 10], [forest.width - 10, top + 10]]) assert.ok(!bare(holes, x, y), `${x}, ${y} is not seen yet`);
   }
+});
+
+test('map: what hides a spot keeps it out of sight until it is open', () => {
+  const state = atForest();
+  assert.ok(hiddenSpots(state, place(state), forest).has('hollow'));
+  const lit = { ...state, maps: { ...state.maps, forbiddenForest: { ...memoryOf(state, forest), open: ['dark'] } } };
+  assert.ok(!hiddenSpots(lit, place(lit), forest).has('hollow'));
 });
