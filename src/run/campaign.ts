@@ -20,7 +20,7 @@ import { learnMoves, movePool, movesOnJoining, settleOnTree } from './moveBoard'
 import { createRng, nextFloat } from '../engine/rng/seededRng';
 import { openingSquad } from './squad';
 import { mendRoster, recordWounds } from './wounds';
-import { hallwayEncounter, withSpawnBodies } from './spawn';
+import { THIRD_FOE_ID, hallwayEncounter, withSpawnBodies, withThirdFoe } from './spawn';
 import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
 import { championLevel, spawnTierFor } from './difficulty';
@@ -50,6 +50,16 @@ export const TUTORIAL_PAINT = 50;
 /** XP an enemy pays each hero who fought it, a point a level, before the gap scales it; a boss twice. */
 export const XP_PER_ENEMY_LEVEL = 4;
 export const BOSS_XP_MULTIPLIER = 2;
+/** Past this level the pay grows with the square of the level, as a level's cost does (docs/campaign.md §6a). */
+export const XP_SQUARE_FROM = 10;
+
+/** What one foe pays a hero of its own level. */
+export function foeXp(level: number, boss: boolean): number {
+  return XP_PER_ENEMY_LEVEL * level * Math.max(1, level / XP_SQUARE_FROM) * (boss ? BOSS_XP_MULTIPLIER : 1);
+}
+
+/** From this act an ordinary fight has a third Doodle on the bench. */
+export const THIRD_FOE_ACT = 3;
 
 /** What stands at one place on a floor (docs/campaign.md §7a). */
 export type StopKind = 'fight' | 'elite' | 'rescue' | 'box' | 'item' | 'rest' | 'boss' | 'pair';
@@ -693,12 +703,20 @@ export function stopEncounter(
   const ground = dungeon.opening ? { ...location, spawnTypes: [preyDungeon(state).drops[0]] } : location;
   const ai = hallwayEncounter(ground, rank.act, seed, 1, { level, mastery: 0 });
   if (stop.kind === 'elite') return { player, ai: dressElite(ai, { affixIds: stop.affixId ? [stop.affixId] : [], fieldEffectId: '' }, enemies), boss: false, stopIndex };
-  if (stop.kind !== 'rescue' || !stop.heroId) return { player, ai, boss: false, stopIndex };
+  if (stop.kind !== 'rescue' || !stop.heroId) {
+    const third = rank.act >= THIRD_FOE_ACT && !guided;
+    return { player, ai: third ? withThirdFoe(ai, hallwayEncounter(ground, rank.act, seed + 900, 1, { level, mastery: 0 })) : ai, boss: false, stopIndex };
+  }
   const taken = campaignHero(content, stop.heroId, RESCUE_ROSTER_ID, level + (guided ? 0 : RESCUE_LEVEL_BONUS), seeded(seed + 5));
   const roster = guided ? [taken] : [taken, ...ai.run.roster.slice(0, 1)];
   const side: Encounter = { run: { ...ai.run, roster }, squad: { activeIds: [roster[0].rosterId, roster[1]?.rosterId ?? null], benchIds: [] } };
   const dressed = stop.affixId ? dressElite(side, { affixIds: [stop.affixId], fieldEffectId: '' }, { ...enemies, ...content.heroes }) : side;
   return { player, ai: inked(dressed, content.heroes, guided ? GUIDED_RESCUE_HP : RESCUE_HP), boss: false, stopIndex };
+}
+
+/** The foes that leave essence: all but a third Doodle, so a longer fight fills no tree faster. */
+export function essenceFoes(side: readonly RosterEntry[]): string[] {
+  return side.filter((e) => e.rosterId !== THIRD_FOE_ID).map((e) => e.heroId);
 }
 
 /** Two Guardians from the chapters behind, at the Library's floor level, both on the field. */
@@ -811,7 +829,7 @@ export function awardXp(state: CampaignState, content: CampaignContent, enemyLev
     const hero = content.heroes[entry.heroId];
     const fromLevel = levelOf(entry);
     const xp = enemyLevels.reduce(
-      (sum, level) => sum + gapScaledXp(XP_PER_ENEMY_LEVEL * level * (boss ? BOSS_XP_MULTIPLIER : 1), level, fromLevel),
+      (sum, level) => sum + gapScaledXp(foeXp(level, boss), level, fromLevel),
       0
     );
     const { entry: next, gained } = grantXp(entry, hero, xp, random);
@@ -896,7 +914,7 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
   const pair = stop?.kind === 'pair';
   const reward = stop?.kind === 'elite' ? ELITE_REWARD : 1;
   const firstEver = fight.boss && Object.keys(state.cleared).length === 0;
-  const left = foeEssence(dungeon, foeIds(fight), heroes, fight.boss || pair ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
+  const left = foeEssence(dungeon, essenceFoes(fight.ai.run.roster), heroes, fight.boss || pair ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
   const essence = firstEver && dungeon.opening ? addCounts(left, { [dungeon.drops[0]]: FIRST_CLEAR_ESSENCE }) : left;
   const { state: grown, report } = awardXp({ ...state, roster: wounded, essence: addCounts(state.essence, essence) }, content, levels, fight.boss || pair, spot ? expedition.seed + spot.index * 101 + state.roster[0].xp : expedition.seed + expedition.floor * 101);
   const pay = fight.boss ? rank.bossPaint : rank.paintPerFight * (pair ? PAIR_PAINT_REWARD : reward);

@@ -8,7 +8,7 @@ import { enemies } from '../../src/data/enemies';
 import { locations } from '../../src/data/locations';
 import { moves } from '../../src/data/moves';
 import { WHEEL_ELEMENTS } from '../../src/data/typechart';
-import { ELITE_REWARD, FINALE_DUNGEON_ID, FIRST_CLEAR_ESSENCE, INTERLUDES, STARTER_IDS, campaignDungeon, createCampaign, floorEncounter, foeEssence, startExpedition } from '../../src/run/campaign';
+import { ELITE_REWARD, FINALE_DUNGEON_ID, FIRST_CLEAR_ESSENCE, INTERLUDES, STARTER_IDS, campaignDungeon, createCampaign, essenceFoes, floorEncounter, foeEssence, startExpedition } from '../../src/run/campaign';
 import { rescueTally } from '../../src/run/campaignRescue';
 import { treeFor } from '../../src/run/moveBoard';
 
@@ -33,7 +33,7 @@ for (const id of base.order.filter((d) => d !== FINALE_DUNGEON_ID)) {
         if (kind !== 'rest') {
           const fight = floorEncounter(state, content, dungeon, locations[dungeon.locationId], enemies, at);
           const perFoe = fight.boss ? rank.bossEssencePerFoe : rank.essencePerFoe * (kind === 'elite' ? ELITE_REWARD : 1);
-          for (const [type, n] of Object.entries(foeEssence(dungeon, fight.ai.run.roster.map((e) => e.heroId), allCombatants, perFoe)))
+          for (const [type, n] of Object.entries(foeEssence(dungeon, essenceFoes(fight.ai.run.roster), allCombatants, perFoe)))
             byRank[rank.rank][type] = (byRank[rank.rank][type] ?? 0) + (n * walks) / SAMPLES;
         }
         state = { ...state, expedition: { ...state.expedition!, floor: floor + 1, taken: [...state.expedition!.taken, at] } };

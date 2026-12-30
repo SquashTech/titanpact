@@ -14,7 +14,7 @@ import type { LocationMap, MapGate } from '../../../data/maps/types';
 import { equipment } from '../../../data/equipment';
 import { moves } from '../../../data/moves';
 import { KEEPER } from '../../../data/quillLines';
-import { ELITE_REWARD, foeEssence, guideEntry, isGuided, partyEntries, rankOf, rankOpen, type CampaignState, type FloorEncounter, type Stop } from '../../../run/campaign';
+import { ELITE_REWARD, essenceFoes, foeEssence, guideEntry, isGuided, partyEntries, rankOf, rankOpen, type CampaignState, type FloorEncounter, type Stop } from '../../../run/campaign';
 import {
   areaBeaten,
   arrive,
@@ -534,7 +534,7 @@ function FightBubble({ state, dungeon, area, stop, fight, nest, onView }: { stat
   const ids = side.map((e) => e.heroId);
   const rank = rankOf(dungeon, area);
   const reward = stop.kind === 'elite' ? ELITE_REWARD : 1;
-  const essence = foeEssence(dungeon, ids, allCombatants, stop.kind === 'boss' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
+  const essence = foeEssence(dungeon, essenceFoes(side), allCombatants, stop.kind === 'boss' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward);
   const paint = stop.kind === 'boss' ? rank.bossPaint : rank.paintPerFight * reward;
   const affix = stop.affixId ? eliteAffix(stop.affixId) : undefined;
   const lost = stop.kind === 'rescue' && stop.heroId ? rosterHeroes[stop.heroId] : undefined;

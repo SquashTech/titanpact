@@ -314,6 +314,29 @@ Nothing calls the learnset or the gap-scaled XP yet. The first caller is phase 4
 shelved roguelike keeps teaching moves through copies and ranks. Its levels now grow on the
 smaller roll and stop far short of the cap, so its balance is off until it returns.
 
+### 6a. Pay that keeps up with the level (DECIDED and BUILT 2026-12-30, per user direction)
+
+A level costs about three times the square of the level, and a foe paid only in line with it, so a level took 7 even
+fights at 20 and 22 at 60. A player doing the story once reached Runepeak (40) at 27 and the Library (63) at 34.
+
+- **Past level 10 a foe pays with the square of its level** (`foeXp`, `XP_SQUARE_FROM` = 10, first-pass): a level now
+  takes about four even fights against two foes, or under three against three, at any level. Nothing before 10 changed.
+- **An ordinary fight has a third Doodle on the bench from act 3** (`THIRD_FOE_ACT`): Rank I from the book's fifth place,
+  and every Rank II and III. All three stand at two thirds of their HP (`THIRD_FOE_HP`), which measured about as hard as two at full.
+  Elites, rescues, Guardians and the opening are as they were. The third pays XP and no essence, so trees fill no faster.
+
+Level held on arrival, by the road alone (no candy, no nests), against the level recommended there:
+
+| | Quill's rematch (30) | Runepeak (40) | Library (63) |
+|---|---|---|---|
+| Story fights only | 23 → 30 | 27 → 36 | 34 → 52 |
+| Every rank to there, once | 26–28 → 35 | 30–32 → 42 | 40–42 → 62 |
+| Every rank, three times | 33 → 43 | 37 → 50 | 50 → 76 |
+
+**Levels already mattered over a whole walk.** A fresh party beats a Guardian ten levels up, but one that has walked
+there wounded does not: four levels under costs a walk 5 to 50 points of its clears, and eight under more. Guardians were therefore left alone.
+**To watch:** a player who repeats every rank three times is now about 10 over, and the Ember Savanna's Rank I clears least of all (a third of walks at its level, no items or bought moves).
+
 ## 7. Dungeons and ranks
 
 **Decided (2026-12-15):** the existing **Locations are dungeons**.

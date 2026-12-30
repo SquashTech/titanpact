@@ -18,6 +18,7 @@ import {
   PAIR_PAINT_REWARD,
   floorEncounter,
   guideEntry,
+  essenceFoes,
   foeEssence,
   isGuided,
   partyEntries,
@@ -474,7 +475,7 @@ function StopBubble({ state, dungeon, spot, bubbleRef, onView }: { state: Campai
   const inked = stop.kind === 'boss' ? heldInInk(state, dungeon.id) : stop.heroId;
   const reward = stop.kind === 'elite' ? ELITE_REWARD : 1;
   const perFoe = stop.kind === 'boss' || stop.kind === 'pair' ? rank.bossEssencePerFoe : rank.essencePerFoe * reward;
-  const essence = foeEssence(dungeon, foes, allCombatants, perFoe);
+  const essence = foeEssence(dungeon, essenceFoes(side), allCombatants, perFoe);
   const paint = stop.kind === 'boss' ? rank.bossPaint : fights ? rank.paintPerFight * (stop.kind === 'pair' ? PAIR_PAINT_REWARD : reward) : 0;
   const item = stop.itemId ? equipment[stop.itemId] : undefined;
   const affix = stop.affixId ? eliteAffix(stop.affixId) : undefined;

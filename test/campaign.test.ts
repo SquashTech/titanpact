@@ -14,7 +14,7 @@ import { TYPES, typeChart } from '../src/data/typechart';
 import { CHAMPION_IDS, LIBRARY_HAND_IDS } from '../src/data/enemies';
 import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
 import { buildContentIndex } from '../src/run/save';
-import { levelOf } from '../src/run/growth';
+import { levelOf, xpForLevel } from '../src/run/growth';
 import { MOVE_CAP } from '../src/run/progression';
 import { apprenticeId, PVP_BANNED_HERO_IDS, QUILL_HERO_ID, QUILL_POOL } from '../src/data/apprentice';
 import { counterTypeOf } from '../src/run/rival';
@@ -32,6 +32,10 @@ import {
   gauntletPool,
   finaleLast,
   floorLevel,
+  foeXp,
+  essenceFoes,
+  stopEncounter,
+  rankOf,
   joinHero,
   isGuided,
   type CampaignState,
@@ -485,6 +489,23 @@ test('campaign: XP is scaled by the gap', () => {
   const { report } = awardXp(state, content, [40, 40, 40], true, 1);
   const line = report.find((r) => r.heroId === 'rime')!;
   assert.ok(line.toLevel > line.fromLevel);
+});
+
+test('campaign: a level costs about as many fights at 60 as at 20, and a third Doodle adds XP but no essence', () => {
+  const fights = (level: number) => (xpForLevel(level + 1) - xpForLevel(level)) / foeXp(level, false);
+  assert.ok(fights(60) < fights(20) * 1.1);
+  assert.strictEqual(foeXp(8, false), 32);
+  let state = pastOpening(createCampaign(content, 'cinderKnight', 5));
+  state = { ...state, cleared: { ...state.cleared, [forest.id]: 1 } };
+  const late = campaignDungeon(state, forest.id);
+  state = startExpedition(state, content, late, 2);
+  assert.ok(state.expedition);
+  const stop: Stop = { kind: 'fight' };
+  const side = (rank: number) => stopEncounter(state, content, late, locations.forbiddenForest, enemies, { stop, rank: rankOf(late, rank), level: 20, seed: 3 }).ai;
+  assert.strictEqual(side(1).run.roster.length, 2);
+  assert.strictEqual(side(2).run.roster.length, 3);
+  assert.strictEqual(side(2).squad.benchIds.length, 1);
+  assert.strictEqual(essenceFoes(side(2).run.roster).length, 2);
 });
 
 test('campaign: a win carries wounds and Paint forward, a Rest heals and leaves the Paint carried, the boss clears and banks all', () => {

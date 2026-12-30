@@ -11,7 +11,9 @@ export function test(name: string, fn: TestFn): void {
 export async function run(): Promise<void> {
   let pass = 0;
   let fail = 0;
-  for (const t of tests) {
+  // TEST_SHARD=1/2 runs every second test, so two processes can share the suite.
+  const [shard, of] = (process.env.TEST_SHARD ?? '1/1').split('/').map(Number);
+  for (const t of tests.filter((_, i) => i % of === shard - 1)) {
     try {
       await t.fn();
       pass++;
