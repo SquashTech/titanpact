@@ -68,6 +68,28 @@ function reach(state: CampaignState, spot: string): CampaignState {
   throw new Error(`never reached ${spot}`);
 }
 
+test('map: a tap never sends the party to a gate it cannot open while there is another way, however many fights are on it', () => {
+  for (const [map, area] of drawn.flatMap((m) => m.areas.map((_, i) => [m, i + 1] as const))) {
+    const base = atForest();
+    const dungeon = campaignDungeon(base, map.dungeonId);
+    const all = Object.keys(map.spots);
+    const opened = { ...base, cleared: { ...base.cleared, [map.dungeonId]: area - 1 }, maps: { [map.dungeonId]: { seen: all, walked: [], open: [], found: [], freed: [], tried: [] } } };
+    const start = startWalk(opened, dungeon, map, area);
+    const shut = (state: CampaignState, path: (typeof ways)[number], side: string) => !!path.gate && gateShut(state, dungeon, map, path.gate) && !openerFor(state, rosterHeroes, dungeon, map, path, side);
+    const ways = pathsOf(map);
+    for (const at of all.filter((id) => map.spots[id].area === area)) {
+      const state = { ...start, expedition: { ...start.expedition!, walk: { ...start.expedition!.walk!, at, toward: null } } };
+      const free = new Set([at]);
+      for (const id of free) for (const p of ways) if ((p.from === id || p.to === id) && !shut(state, p, id)) free.add(p.from === id ? p.to : p.from);
+      for (const spot of all.filter((id) => free.has(id) && id !== at && map.spots[id].area === area)) {
+        const plan = planWalk(state, rosterHeroes, dungeon, map, { spot });
+        const facingPath = plan?.toward && ways.find((p) => p.key === plan.toward!.path);
+        assert.ok(!facingPath || !shut(state, facingPath, plan!.at), `${map.dungeonId}: ${at} to ${spot} stops at ${facingPath && facingPath.gate?.id}`);
+      }
+    }
+  }
+});
+
 test('map: every area has a camp, a Rest, a nest and a Guardian, and holds exactly the heroes its rank could free', () => {
   for (const map of drawn) {
     assert.strictEqual(map.areas.length, DUNGEON_SLOTS[dungeons[map.dungeonId].opening ? 0 : 1].length);

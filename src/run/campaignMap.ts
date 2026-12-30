@@ -226,6 +226,11 @@ interface Leg {
   from: string;
 }
 
+/** What going past a foe adds to a way, in points. */
+const FOE_COST = 5000;
+/** More than every fight on a map together: a gate nobody can open is only walked to when there is no other way. */
+const SHUT_COST = FOE_COST * 1000;
+
 /** The cheapest legs from the party to every seen spot, past what bars the way only when there is no other. */
 function legsFrom(state: CampaignState, heroes: Record<string, HeroDefinition>, dungeon: Dungeon, map: LocationMap, start: string, target: string | null): (to: string) => { legs: Leg[]; cost: number } | null {
   const seen = new Set(memoryOf(state, map).seen);
@@ -241,7 +246,7 @@ function legsFrom(state: CampaignState, heroes: Record<string, HeroDefinition>, 
       const next = otherEnd(path, id);
       if (!seen.has(next)) continue;
       const barred = path.gate && gateShut(state, dungeon, map, path.gate) && !openerFor(state, heroes, dungeon, map, path, id);
-      const total = cost[id] + path.points.length + (barred ? 9000 : 0) + (next !== target && !isClear(state, heroes, map, next) ? 5000 : 0);
+      const total = cost[id] + path.points.length + (barred ? SHUT_COST : 0) + (next !== target && !isClear(state, heroes, map, next) ? FOE_COST : 0);
       if (total < (cost[next] ?? Infinity)) {
         cost[next] = total;
         prev[next] = { path, from: id };
