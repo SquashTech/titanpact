@@ -21,10 +21,12 @@ interface HomeProps {
   seated: boolean;
   /** The Paint that cleans them, for one who was waiting on it. */
   wash?: Wash;
+  /** The button's word, away from camp. */
+  go?: string;
   onDone: () => void;
 }
 
-export function HeroHome({ heroId, level, seated, wash, onDone }: HomeProps) {
+export function HeroHome({ heroId, level, seated, wash, go = 'Welcome home', onDone }: HomeProps) {
   const hero = rosterHeroes[heroId];
   const [out, setOut] = useState(prefersReducedMotion);
   const [landed, setLanded] = useState(0);
@@ -78,7 +80,7 @@ export function HeroHome({ heroId, level, seated, wash, onDone }: HomeProps) {
             onDone();
           }}
         >
-          Welcome home
+          {go}
         </PlateButton>
       </div>
     </div>

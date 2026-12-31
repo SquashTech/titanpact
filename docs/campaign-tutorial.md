@@ -14,6 +14,15 @@
 > `tutorialDoodles` and `tutorialArrival` from the chapter after it, so the lessons still answer the starter. Its Guardian is Basic, with no
 > weakness, so Quill says to bring everyone and wear it down.
 
+> **Fang is the first hero to join, for everyone, since 2026-12-31** (per user direction): being handed a second starter-like hero right after
+> choosing a starter felt odd. He comes out of the trees in the ink after the opening fight (`FreeFang`), and the Paint that fight paid
+> washes him clean (`meetFang`, 15 of the 50), which teaches cleaning before any rescue. There is no pick, and Crimson, Kappa and
+> Mordrax are ordinary rescues. Wild's Edge holds nobody now: his thicket is a plain fight. Quill's scene on the first rescue
+> plays in the chapter after, where he says this one has to be fought. An older save past the opening gets Fang when it loads.
+> Measured (directional, plain AI both sides): Wild's Edge is still cleared 96 to 99%, but the next chapter takes about twice the tries
+> with one hero fewer (`campaign.js --bare`: 1.7 to 3.6 for Cinder, 4.6 to 11 for Riptide, 1.4 to 2.1 for Sprig). If play agrees, the answer
+> is one more guaranteed hero from the other triangle: Arcane, Spirit or Steel.
+
 ## 1. Why
 
 The campaign opens on a starter, one fight, a hire and a first dungeon, and nothing said where to
@@ -108,7 +117,7 @@ player has done each thing once.
 | Intro | Fight | the existing line |
 | Opening fight, round 1 | the move, then its target, for each hero | the type and the plan |
 | Report | Go on | — |
-| The pick (`OpeningPick`) | the element chart once, then no glove | two were hiding in there; two elements answer more foes |
+| Fang freed (`FreeFang`) | no glove; Wash clean | who that is; the ink has only just caught him; Paint takes it off |
 | The hire joins, the Doodles drop in | — | good timing, let's see what the new hero can do |
 | Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card read, then the tap | press and hold it; then hold any move or hero, and tap |
 | Report | To the camp | — |
@@ -144,7 +153,6 @@ floor or stop, read this. A save partway through the old trail still gets the tr
 | Setting out | the glove on the first path: tap the path ahead and we'll walk there |
 | The first fight (three Doodles, the lead pick, the switch to Quill) | the meadow, the same script; it stays the lesson until that fight is won |
 | New: a way that wants an element | at the crossing, the glove on the way the starter opens; then a word that the others can wait |
-| Fang, reached | the same scene, as the party walks up to the thicket. He joins on the win, so its words change |
 | The Rest | the glove on Rest |
 | The Guardian | the same line, at its door |
 | Going home and coming back | the camp says everyone's rested, and shall we go back |

@@ -19,8 +19,6 @@ export interface MapSpot {
   tough?: boolean;
   /** A rescue: the element of the hero the ink holds here. A find: the element of the item, for a place whose own have none. */
   element?: TypeId;
-  /** A rescue: this hero and nobody else, until the player holds them. */
-  hero?: string;
   /** A rescue for another visit: its roadblock and its fight stand LATER_LEVELS over everything else in the area. */
   later?: boolean;
   /** What lies here: once found it is gone for good. */

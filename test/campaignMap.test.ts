@@ -16,12 +16,12 @@ import { maps } from '../src/data/maps';
 import type { LocationMap } from '../src/data/maps/types';
 import { buildContentIndex } from '../src/run/save';
 import { MAX_LEVEL, levelOf, xpForLevel } from '../src/run/growth';
-import { campaignDungeon, createCampaign, floorEncounter, guideEntry, joinHero, loseExpedition, openingHeroes, practiceEncounter, rankOf, rankOpen, startExpedition, stopEncounter, STARTER_IDS, STARTING_LEVEL, tutorialEncounter, winFloor, winPractice, winTutorial, type CampaignState } from '../src/run/campaign';
+import { campaignDungeon, createCampaign, floorEncounter, guideEntry, joinHero, loseExpedition, practiceEncounter, rankOf, rankOpen, startExpedition, stopEncounter, STARTER_IDS, STARTING_LEVEL, tutorialEncounter, winFloor, winPractice, winTutorial, type CampaignState } from '../src/run/campaign';
 import { guidedFirstFloor, switchLesson } from '../src/run/campaignTutorial';
 import { FIRST_RESCUE_ID, rescueLesson, rescueTally } from '../src/run/campaignRescue';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { readerAtFire } from '../src/run/gyms';
-import { canClean, cleanHero } from '../src/run/campaignCleaning';
+import { canClean, cleanHero, meetFang } from '../src/run/campaignCleaning';
 import { CLEAR, holesFor, scraps, type Hole } from '../src/view/campaign/explore/sight';
 import { fightWinner, type CombatState } from '../src/engine/state';
 import { FOUND_TREASURES } from '../src/data/treasures';
@@ -102,7 +102,7 @@ test('map: every area has a camp, a Rest, a nest and a Guardian, and holds exact
     map.areas.forEach((_, i) => {
       const here = Object.values(map.spots).filter((s) => s.area === i + 1);
       for (const kind of ['camp', 'rest', 'nest', 'boss']) assert.strictEqual(here.filter((s) => s.kind === kind).length, 1, `${map.dungeonId} area ${i + 1}: ${kind}`);
-      assert.deepStrictEqual(here.flatMap((s) => (s.kind === 'rescue' && !s.hero ? [s.element] : [])).sort(), [...(dungeons[map.dungeonId].rescues[i + 1] ?? [])].sort());
+      assert.deepStrictEqual(here.flatMap((s) => (s.kind === 'rescue' ? [s.element] : [])).sort(), [...(dungeons[map.dungeonId].rescues[i + 1] ?? [])].sort());
       for (const s of here) if (s.step !== undefined) assert.ok(s.step >= 0 && s.step < 4);
     });
   }
@@ -403,11 +403,11 @@ const edge = mapOf('wildsEdge')!;
 const EDGE_GATES: Record<string, string> = { Fire: 'brambles', Water: 'pond', Nature: 'vine' };
 const wild = (state: CampaignState) => campaignDungeon(state, 'wildsEdge');
 
-/** Out of camp with the starter and the second hero, the practice behind them. */
-function firstWalk(starter: string, second: string): CampaignState {
+/** Out of camp with the starter and Fang, the practice behind them. */
+function firstWalk(starter: string): CampaignState {
   let state = createCampaign(content, starter, 5);
   state = winTutorial(state, content, tutorialEncounter(state, content)).state;
-  state = joinHero(state, content, second, STARTING_LEVEL, 3);
+  state = cleanHero(meetFang(state), content, FIRST_RESCUE_ID);
   state = winPractice(state, content, practiceEncounter(state, content)).state;
   return startWalk(state, wild(state), edge, 1);
 }
@@ -457,20 +457,18 @@ function past(state: CampaignState, spot: string) {
   return { fight, won, state: won.cleared ? won.state : walkTo(won.state, { spot }) };
 }
 
-test("map: at Wild's Edge every starter opens exactly one way, whoever joined second, and one always waits", () => {
-  for (const starter of STARTER_IDS)
-    for (const second of openingHeroes(createCampaign(content, starter, 1), content)) {
-      const state = walkTo(past(firstWalk(starter, second), 'meadow').state, { spot: 'crossing' });
-      const able = pathsOf(edge).filter((p) => p.gate && openerFor(state, rosterHeroes, wild(state), edge, p));
-      assert.ok(able.length < 3, `${starter} and ${second} open everything`);
-      assert.deepStrictEqual(able.filter((p) => openerFor(state, rosterHeroes, wild(state), edge, p)!.heroId === starter).map((p) => p.gate!.id), [EDGE_GATES[rosterHeroes[starter].types[0]]]);
-      for (const p of pathsOf(edge)) if (p.gate) assert.ok(memoryOf(state, edge).seen.includes('crossing') && gateShut(state, wild(state), edge, p.gate));
-    }
+test("map: at Wild's Edge every starter opens its own way and the other two wait", () => {
+  for (const starter of STARTER_IDS) {
+    const state = walkTo(past(firstWalk(starter), 'meadow').state, { spot: 'crossing' });
+    const able = pathsOf(edge).filter((p) => p.gate && openerFor(state, rosterHeroes, wild(state), edge, p));
+    assert.deepStrictEqual(able.map((p) => p.gate!.id), [EDGE_GATES[rosterHeroes[starter].types[0]]]);
+    for (const p of pathsOf(edge)) if (p.gate) assert.ok(memoryOf(state, edge).seen.includes('crossing') && gateShut(state, wild(state), edge, p.gate));
+  }
 });
 
 test("map: the guided walk of Wild's Edge plays every lesson and ends at the Guardian", () => {
   for (const starter of STARTER_IDS) {
-    let state = firstWalk(starter, openingHeroes(createCampaign(content, starter, 1), content)[0]);
+    let state = firstWalk(starter);
     assert.ok(isFirstFight(state, edge, 'meadow') && !isFirstFight(state, edge, 'bridge'));
     const plain = fightAt(state, 'meadow');
     const guided = guidedFirstFloor(state, wild(state), plain);
@@ -487,14 +485,7 @@ test("map: the guided walk of Wild's Edge plays every lesson and ends at the Gua
     assert.ok(got.essence && !got.itemId, 'no item before a Guardian falls');
     state = past(walkTo(got.state, { spot: 'crossing' }), 'bridge').state;
 
-    assert.strictEqual(rescueLesson(state, []), null);
-    const facingFang = walkTo(state, { spot: 'thicket' });
-    assert.strictEqual(rescueLesson(facingFang, [stopAhead(facingFang, rosterHeroes, wild(facingFang))!]), FIRST_RESCUE_ID);
-    step = past(state, 'thicket');
-    assert.deepStrictEqual([step.fight.ai.run.roster.map((e) => e.heroId), step.fight.spot!.stop.affixId], [[FIRST_RESCUE_ID], undefined]);
-    assert.ok(canClean(step.state), 'the first is always affordable');
-    state = cleanHero(step.state, content, FIRST_RESCUE_ID);
-    assert.ok(state.party.includes(FIRST_RESCUE_ID), 'cleaned on the spot, and in the party');
+    state = past(state, 'clearing').state;
     state = past(state, 'ridge').state;
     state = restAt(walkTo(state, { spot: 'fire' }), 'fire');
     const read = decodeCampaign(encodeCampaign(state), index(), dungeonIds);
@@ -503,7 +494,7 @@ test("map: the guided walk of Wild's Edge plays every lesson and ends at the Gua
     assert.ok(step.won.cleared && step.state.cleared.wildsEdge === 1 && !step.state.expedition);
 
     const again = startWalk(step.state, wild(step.state), edge, 1);
-    assert.ok(isClear(again, rosterHeroes, edge, 'thicket') && isClear(again, rosterHeroes, edge, find));
+    assert.ok(isClear(again, rosterHeroes, edge, find));
     for (const [id, spot] of Object.entries(edge.spots)) {
       if (spot.find !== 'item' || id === find) continue;
       assert.strictEqual(equipment[takeFind(again, rosterHeroes, wild(again), edge, id).itemId!].requiresType, spot.element, 'what waited is an item of the element that opens it');
@@ -512,7 +503,7 @@ test("map: the guided walk of Wild's Edge plays every lesson and ends at the Gua
 });
 
 test("map: a save halfway along the old trail of Wild's Edge plays on as a trail", () => {
-  const { expedition: _, ...home } = firstWalk('cinderKnight', openingHeroes(createCampaign(content, 'cinderKnight', 1), content)[0]);
+  const { expedition: _, ...home } = firstWalk('cinderKnight');
   const old = startExpedition({ ...home, expedition: null } as CampaignState, content, wild(home as CampaignState), 1);
   const fight = floorEncounter(old, content, wild(old), locations.wildsEdge, enemies);
   const mid = winFloor(old, content, wild(old), fight, createCombatStateFromEncounters(fight, {}), allCombatants).state;

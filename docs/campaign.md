@@ -619,6 +619,7 @@ something new wears a wordless glyph over its roof → spend → Party → Exped
 - **Lessons stop forcing decisions past the opening.** A step marked `free` points without holding the
   screen, and a tap elsewhere ends the lesson. The pour, Evolve, the eraser, the Shop and Looks are free;
   the tutorial, the first hire and the first walk still hold every tap.
+- **Fang joins after the opening fight since 2026-12-31** (per user direction, `docs/campaign-tutorial.md`), and the lines below about Wild's Edge holding him are history.
 - **Fang is every account's first rescue**: the first dungeon's Rank I holds Fang on every walk until
   Fang comes home, whichever starter was picked (`FIRST_RESCUE_ID`).
 - **The Expeditions tab is gone; the Camp has *Venture forth!*** front and centre, opening **the

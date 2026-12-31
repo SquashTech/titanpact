@@ -1,9 +1,10 @@
 // The campaign's opening as a fault check (docs/element-verbs.md §7, phase 4): for every starter,
-// the tutorial fight, one more hero, then Wild's Edge and the two chapters after it, Rank I, each walked until it falls. Both sides
+// the tutorial fight, Fang and one more hero, then Wild's Edge and the two chapters after it, Rank I, each walked until it falls. Both sides
 // fly run/ai.ts, so a win rate here is directional only; what it looks for is a crash, a fight
 // that never ends, a NaN, and a mark or field that never shows up.
 //
-//   node dist/scripts/sim/campaign.js --runs 100 [--other]
+//   node dist/scripts/sim/campaign.js --runs 100 [--other] [--bare]
+// --bare leaves the third hero out, as a real campaign has it.
 // --other picks the second of the two chapters past the opening.
 
 import { moves } from '../../src/data/moves';
@@ -38,6 +39,7 @@ import {
   openBox,
   takeItem,
 } from '../../src/run/campaign';
+import { FIRST_RESCUE_ID } from '../../src/run/campaignRescue';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
 import { levelOf } from '../../src/run/growth';
 import { PLAYER_SIDE, simulateFight, type FightOutcome } from './fight';
@@ -49,6 +51,7 @@ const MAX_TUTORIAL_TRIES = 5;
 const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes(h.id) && h.types[0] !== 'Ink' && !isReaderHero(h.id)).map((h) => h.id).sort();
 const MAX_EXPEDITIONS = 12;
 const OTHER = process.argv.includes('--other');
+const BARE = process.argv.includes('--bare');
 
 interface Tally {
   runs: number;
@@ -129,9 +132,9 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
     return;
   }
 
-  // The second hero cycles through every hero, so each element's mark and field meets a fight.
-  const recruit = RECRUITS[seed % RECRUITS.length];
-  state = joinHero(state, content, recruit, STARTING_LEVEL, seed);
+  state = joinHero(state, content, FIRST_RESCUE_ID, STARTING_LEVEL, seed);
+  // The third cycles through every hero, so each element's mark and field meets a fight.
+  if (!BARE) state = joinHero(state, content, RECRUITS[seed % RECRUITS.length], STARTING_LEVEL, seed);
   state = walkUntilClear(state, starterId, seed, 0, tally);
   const pair = chapterChoice(state);
   if (pair) state = pickChapter(state, pair[OTHER ? 1 : 0]);

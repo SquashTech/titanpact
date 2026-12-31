@@ -1,6 +1,6 @@
 // The campaign's save: one JSON object, its heroes checked by the run save's roster decoder.
 
-import { EMPTY_CAMP, GROWTH_RULE, OPENING_DUNGEON_ID, seeded, joinHero, STARTER_IDS, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type FreedHero, type PaletteOffer, type PlaceMemory, type ShopShelf, type Stop, type StopKind, type Walk } from './campaign';
+import { EMPTY_CAMP, GROWTH_RULE, OPENING_DUNGEON_ID, seeded, joinHero, STARTER_IDS, STARTING_LEVEL, STARTERS_FREED_BY, finaleLast, FIRST_ITEM_ID, INTERLUDES, restock, spineStops, type CampaignState, type CampGift, type CampVisit, type Expedition, type FreedHero, type PaletteOffer, type PlaceMemory, type ShopShelf, type Stop, type StopKind, type Walk } from './campaign';
 import type { RosterEntry } from './state';
 import { DUNGEON_ORDER, dungeons } from '../data/dungeons';
 import { maps } from '../data/maps';
@@ -11,7 +11,7 @@ import { campVisitors } from '../data/campVisitors';
 import { decodeRosterEntry, isInt, isObject, isStringArray, reject, type SaveContentIndex } from './save';
 import { campaignProgression, rosterHeroes } from '../data/content';
 import { moves } from '../data/moves';
-import { OPENING_HERO_IDS, rankKey } from './campaignRescue';
+import { FIRST_RESCUE_ID, holdsHero, rankKey } from './campaignRescue';
 import type { TypeId } from '../engine/content';
 import { essenceTypeOf, learnMoves, legacyPourRefund, legacySpent, startingMoves, treeFor } from './moveBoard';
 import { SPHERE_PRICE } from './moveTree';
@@ -115,7 +115,7 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     hoard: decodeHoard(value.hoard, decodeMaps(value.maps)),
     growthRule: GROWTH_RULE,
   };
-  const board = withTreasures(withPaletteBuffs(welcomeMet(state, decodeMet(value.met, index))), rosterHeroes);
+  const board = withTreasures(withPaletteBuffs(welcomeFang(welcomeMet(state, decodeMet(value.met, index)))), rosterHeroes);
   // A file written before the shelf sold Palettes: its first shelf is rolled now.
   return !isObject(value.shop) || 'coins' in value ? restock(board) : board;
 }
@@ -170,10 +170,21 @@ function refundPours(essence: Record<string, number>, roster: unknown[]): Record
   return out;
 }
 
+/** The second heroes a file written before rescues could hire without beating them. */
+const HIRED_FIRST: readonly string[] = ['crimson', 'kappa', 'mordax'];
+
+/** A file from when Fang waited in Wild's Edge: past the opening without him, he joins now. One still on its old trail meets him there. */
+function welcomeFang(state: CampaignState): CampaignState {
+  const ahead = state.expedition?.stops.some((stops) => stops.some((s) => s.heroId === FIRST_RESCUE_ID));
+  if (state.roster.length < 2 || holdsHero(state, FIRST_RESCUE_ID) || ahead) return state;
+  const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
+  return { ...joinHero(state, content, FIRST_RESCUE_ID, STARTING_LEVEL, state.seed + 43), rescued: state.rescued + 1 };
+}
+
 /** A file written before rescues: everyone beaten and waiting on a hire joins. The board's own regulars were never beaten, and the starters wait on Quill. */
 function welcomeMet(state: CampaignState, met: Record<string, number>): CampaignState {
   const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
-  const freed = Object.entries(met).filter(([id]) => rosterHeroes[id] && !OPENING_HERO_IDS.includes(id) && (!STARTER_IDS.includes(id) || state.interludes.includes(STARTERS_FREED_BY)));
+  const freed = Object.entries(met).filter(([id]) => rosterHeroes[id] && !HIRED_FIRST.includes(id) && (!STARTER_IDS.includes(id) || state.interludes.includes(STARTERS_FREED_BY)));
   const home = freed.reduce((s, [id, level], i) => joinHero(s, content, id, level, state.seed + 47 + i), state);
   // A party already on a walk stays as it set out.
   return state.expedition ? { ...home, party: state.party } : home;

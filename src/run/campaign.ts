@@ -37,7 +37,7 @@ import { LOOKS } from '../data/looks';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
 import { dressElite } from './eliteAffixes';
-import { drawRescues, GUIDED_RESCUE_HP, inked, OPENING_HERO_IDS, rankKey, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, spendSpot } from './campaignRescue';
+import { drawRescues, inked, rankKey, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, spendSpot } from './campaignRescue';
 
 export const PARTY_SIZE = 6;
 export const STARTING_LEVEL = 5;
@@ -398,15 +398,9 @@ export function practiceDue(state: CampaignState): boolean {
   return isGuided(state) && state.party.length > 1 && !state.lessons.includes(PRACTICE_LESSON);
 }
 
-/** Won the opening fight and still alone with the guide: who comes along is the player's to pick. */
+/** Won the opening fight and still alone with the guide: Fang is there to be freed. */
 export function openingDue(state: CampaignState): boolean {
   return isGuided(state) && !state.tutorial && state.roster.length === 1;
-}
-
-/** The heroes waiting after the opening fight: never the starter's own element. */
-export function openingHeroes(state: CampaignState, content: CampaignContent): string[] {
-  const own = content.heroes[state.roster[0].heroId].types[0];
-  return OPENING_HERO_IDS.filter((id) => content.heroes[id].types[0] !== own);
 }
 
 /** The new hero and the guide lead against the first chapter's two Doodles; the starter waits on the bench. */
@@ -720,7 +714,7 @@ export function stopEncounter(
   const roster = guided ? [taken] : [taken, ...ai.run.roster.slice(0, 1)];
   const side: Encounter = { run: { ...ai.run, roster }, squad: { activeIds: [roster[0].rosterId, roster[1]?.rosterId ?? null], benchIds: [] } };
   const dressed = stop.affixId ? dressElite(side, { affixIds: [stop.affixId], fieldEffectId: '' }, { ...enemies, ...content.heroes }) : side;
-  return { player, ai: inked(dressed, content.heroes, guided ? GUIDED_RESCUE_HP : RESCUE_HP), boss: false, stopIndex };
+  return { player, ai: inked(dressed, content.heroes, RESCUE_HP), boss: false, stopIndex };
 }
 
 /** Fights' worth of Paint and essence a stop pays. */

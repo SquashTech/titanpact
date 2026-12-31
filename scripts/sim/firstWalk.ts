@@ -7,28 +7,30 @@ import { moves } from '../../src/data/moves';
 import { allCombatants, campaignProgression, rosterHeroes } from '../../src/data/content';
 import { enemies } from '../../src/data/enemies';
 import { locations } from '../../src/data/locations';
-import { campaignDungeon, createCampaign, joinHero, openingHeroes, STARTER_IDS, STARTING_LEVEL, winFloor, winPractice, winTutorial, practiceEncounter, tutorialEncounter } from '../../src/run/campaign';
+import { campaignDungeon, createCampaign, STARTER_IDS, winFloor, winPractice, winTutorial, practiceEncounter, tutorialEncounter } from '../../src/run/campaign';
 import { arrive, isFirstFight, mapOf, planWalk, restAt, spotEncounter, startWalk } from '../../src/run/campaignMap';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
 import { simulateFight } from './fight';
 import { makeRng, withRandom } from './rng';
+import { cleanHero, meetFang } from '../../src/run/campaignCleaning';
+import { FIRST_RESCUE_ID } from '../../src/run/campaignRescue';
 import { cleanAll } from './clean';
 
 const content = { heroes: rosterHeroes, moves, progression: campaignProgression };
 const at = process.argv.indexOf('--runs');
 const RUNS = at > 0 ? Number(process.argv[at + 1]) : 40;
 const map = mapOf('wildsEdge')!;
-const ROAD = ['meadow', 'crossing', 'bridge', 'thicket', 'ridge', 'fire', 'lair'];
+const ROAD = ['meadow', 'crossing', 'bridge', 'clearing', 'ridge', 'fire', 'lair'];
 
 for (const starter of STARTER_IDS) {
   const floors: { kind: string; fought: number; won: number; starterDown: number }[] = [];
   let walks = 0, atDoor = 0, cleared = 0;
-  for (const second of openingHeroes(createCampaign(content, starter, 1), content)) {
+  {
     for (let seed = 1; seed <= RUNS; seed++) {
       walks++;
       let state = createCampaign(content, starter, seed);
       state = winTutorial(state, content, tutorialEncounter(state, content)).state;
-      state = joinHero(state, content, second, STARTING_LEVEL, seed);
+      state = cleanHero(meetFang(state), content, FIRST_RESCUE_ID);
       state = winPractice(state, content, practiceEncounter(state, content)).state;
       const dungeon = campaignDungeon(state, state.order[0]);
       state = startWalk(state, dungeon, map, 1);

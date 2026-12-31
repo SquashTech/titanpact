@@ -20,7 +20,7 @@ import { resolveTypeMult } from '../src/engine/damage/typeMult';
 import { locations } from '../src/data/locations';
 import { enemies } from '../src/data/enemies';
 import { STARTER_IDS, STARTING_LEVEL, campaignDungeon, createCampaign, floorEncounter, joinHero, practiceDue, practiceEncounter, startExpedition, tutorialEncounter, winPractice, type FloorEncounter } from '../src/run/campaign';
-import { OPENING_HERO_IDS } from '../src/run/campaignRescue';
+import { FIRST_RESCUE_ID } from '../src/run/campaignRescue';
 import { guidedFirstFloor, practiceGuide, switchLesson, tutorialGuide } from '../src/run/campaignTutorial';
 import { WHEEL_ELEMENTS } from '../src/data/typechart';
 
@@ -91,7 +91,7 @@ const knockedOut = (events: CombatEvent[]) => events.filter((e) => e.type === 'F
 test('campaignTutorial: the first floor drops a Doodle, and the one that walks in is swapped away from', () => {
   const skipped: string[] = [];
   for (const starterId of STARTER_IDS) {
-    for (const recruitId of OPENING_HERO_IDS) {
+    for (const recruitId of [FIRST_RESCUE_ID]) {
       for (const seed of [3, 11, 29]) {
         let state = createCampaign(content, starterId, seed);
         state = joinHero(state, content, recruitId, STARTING_LEVEL, seed);
@@ -117,7 +117,7 @@ test('campaignTutorial: the first floor drops a Doodle, and the one that walks i
 
 test('campaignTutorial: the practice fight leads the hire and the guide, holds the spread, and it hits both', () => {
   for (const starterId of STARTER_IDS) {
-    for (const recruitId of OPENING_HERO_IDS) {
+    for (const recruitId of [FIRST_RESCUE_ID]) {
       let state = createCampaign(content, starterId, 5);
       state = { ...state, tutorial: false };
       state = joinHero(state, content, recruitId, STARTING_LEVEL, 5);

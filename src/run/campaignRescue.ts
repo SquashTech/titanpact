@@ -8,16 +8,12 @@ import { isReaderHero } from '../data/readerHeroes';
 import type { Encounter } from './enemyGen';
 import { currentStops, quillGone, STARTER_IDS, type CampaignState, type Stop } from './campaign';
 
-/** Who can join after the opening fight: the player picks one, never of the starter's own element. */
-export const OPENING_HERO_IDS: readonly string[] = ['crimson', 'kappa', 'mordax'];
-
-/** The opening holds Fang until he is freed: its one spot, for him alone. */
+/** Every campaign's second hero, washed clean after the opening fight; no dungeon holds him. */
 export const FIRST_RESCUE_ID = 'packAlpha';
 
-/** A taken hero stands this many levels over the floor, with this many times its HP; on the guided walk it stands alone, at the floor's level. First-pass. */
+/** A taken hero stands this many levels over the floor, with this many times its HP. First-pass. */
 export const RESCUE_LEVEL_BONUS = 2;
 export const RESCUE_HP = 1.75;
-export const GUIDED_RESCUE_HP = 1.5;
 
 export const RESCUE_ROSTER_ID = 'rescue';
 
@@ -37,12 +33,6 @@ export function lostHeroes(state: CampaignState, heroes: Heroes, type: TypeId): 
     .map((h) => h.id);
 }
 
-const fangHeld = (state: CampaignState) => holdsHero(state, FIRST_RESCUE_ID);
-
-function firstRescueAt(state: CampaignState, dungeonId: string): boolean {
-  return !!dungeons[dungeonId].opening && !fangHeld(state);
-}
-
 /** The elements a rank can still give, an element with nobody left to free dropped. */
 export function openSpots(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number): TypeId[] {
   const spots = [...(dungeons[dungeonId].rescues[rank] ?? [])];
@@ -56,7 +46,6 @@ export function openSpots(state: CampaignState, heroes: Heroes, dungeonId: strin
 
 /** How many a rank has given and still holds. */
 export function rescueTally(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number): { freed: number; lost: number } {
-  if (dungeons[dungeonId].opening) return fangHeld(state) ? { freed: 1, lost: 0 } : { freed: 0, lost: 1 };
   return {
     freed: (state.rescues[rankKey(dungeonId, rank)] ?? []).length,
     lost: openSpots(state, heroes, dungeonId, rank).length,
@@ -65,7 +54,6 @@ export function rescueTally(state: CampaignState, heroes: Heroes, dungeonId: str
 
 /** The two the ink holds on this walk, one to be freed: of two elements while the rank has them, fewer once hardly anyone is left. */
 export function drawRescues(state: CampaignState, heroes: Heroes, dungeonId: string, rank: number, random: () => number): string[] {
-  if (firstRescueAt(state, dungeonId)) return [FIRST_RESCUE_ID];
   const spots = openSpots(state, heroes, dungeonId, rank);
   const drawn: string[] = [];
   const elements: TypeId[] = [];

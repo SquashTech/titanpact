@@ -11,13 +11,20 @@ export const QUILL_CHOOSE = "Choose which one you'd like to take with you.";
 export const quillSetOff = (hero: string) => `${hero} it is! Stay close.`;
 /** With his gift of the starter's own essence, ahead of the tree's lesson. */
 export const quillEssence = (hero: string, element: string) => `I've been saving this ${element} essence for ${hero}. Any other ${element} Hero you meet can use all of it too! Take it, and I'll show you what it does.`;
-/** Over the element chart, ahead of the first recruit. */
+/** Over the element chart, back at camp with two heroes. */
 export const QUILL_ELEMENTS = "Every hero has an element. Hit one with what it's weak to, and it hurts twice as much.";
+
+/** Fang, out of the trees after the opening fight. */
+export const QUILL_FANG: readonly string[] = [
+  "Somebody's hiding in there! Wait, I know that one. That's Fang, a hero like the others.",
+  "Oh no, that's the Inkmaster's ink. It makes a hero fight for him! But it's only just caught Fang, so it hasn't got a proper hold.",
+  "Paint takes ink off, and you've just won some. Go on, wash Fang clean!",
+];
 
 /** The first hero met in the ink, one tap a line: the ink takes hold after the first. `forked`: another path stands beside it. `kept`: on a map, where the win alone brings the hero along for good. */
 export const quillRescue = (hero: string, forked: boolean, kept: boolean): readonly string[] => [
   `Wait, I know that one. That's ${hero}, a hero like the others!`,
-  `Oh no. The Inkmaster's ink has hold of ${hero}, and it makes a hero far tougher than any Doodle.`,
+  `Oh no. The ink has a far deeper hold on ${hero} than it had on Fang. We'll have to fight, and an inked hero is tougher than any Doodle.`,
   ...(kept
     ? [`Win, and the ink lets go. A little Paint washes off the rest, and ${hero} walks with us!`, `And if we fall, ${hero} will still be here. We can come back and try again.`]
     : [`Win, and the ink lets go. ${hero} will follow you from there, but won't be fit to fight.`, `Then beat the Guardian, and a little Paint washes off the rest. Fall before that, and the ink takes ${hero} back.`]),
