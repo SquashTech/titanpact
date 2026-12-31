@@ -16,59 +16,6 @@
   will-change: transform, opacity;
 }
 
-.mfx-glow {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(var(--rgb), 0.8) 34%, rgba(var(--rgb), 0) 70%);
-}
-
-.mfx-mote {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 8px 3px rgba(var(--rgb), 0.9);
-}
-
-.mfx-mote.is-ember {
-  width: 6px;
-  height: 9px;
-  border-radius: 50% 50% 40% 40%;
-}
-
-.mfx-mote.is-drop {
-  width: 6px;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.9);
-}
-
-.mfx-orb {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #fff, rgba(var(--rgb), 1) 55%, rgba(var(--rgb), 0) 76%);
-  box-shadow: 0 0 18px 8px rgba(var(--rgb), 0.65);
-}
-
-.mfx-orb.is-trail {
-  width: 20px;
-  height: 20px;
-  box-shadow: none;
-}
-
-.mfx-shot {
-  width: 38px;
-  height: 5px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, rgba(var(--rgb), 0), rgba(var(--rgb), 1) 60%, #fff);
-  box-shadow: 0 0 8px rgba(var(--rgb), 0.9);
-}
-
-.mfx-shot.is-trail {
-  box-shadow: none;
-}
-
 .mfx-flash {
   width: 120px;
   height: 120px;
@@ -181,49 +128,6 @@
   height: 9px;
 }
 
-.mfx-rock {
-  width: 28px;
-  height: 28px;
-  border-radius: 32% 46% 36% 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6), rgba(var(--rgb), 1) 50%, rgba(0, 0, 0, 0.55));
-  box-shadow: 0 0 8px rgba(var(--rgb), 0.6);
-}
-
-.mfx-rock.is-big {
-  width: 46px;
-  height: 46px;
-}
-
-.mfx-dust {
-  width: 90px;
-  height: 30px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(240, 230, 210, 0.85), rgba(var(--rgb), 0.35) 55%, transparent 72%);
-}
-
-.mfx-dust.is-small {
-  width: 40px;
-  height: 14px;
-}
-
-.mfx-wall {
-  width: 150px;
-  translate: -50% -100%;
-  transform-origin: 50% 100%;
-  border-radius: 50% 50% 14% 14% / 75% 75% 14% 14%;
-  background: linear-gradient(0deg, #fff, rgba(var(--rgb), 1) 22%, rgba(var(--rgb), 0.8) 55%, rgba(var(--rgb), 0));
-  filter: blur(1.5px);
-}
-
-.mfx-wave {
-  width: 120px;
-  translate: -50% -100%;
-  transform-origin: 50% 100%;
-  border-radius: 70% 30% 0 0 / 100% 100% 0 0;
-  background: linear-gradient(180deg, #fff, rgba(var(--rgb), 0.92) 28%, rgba(var(--rgb), 0.45));
-  box-shadow: 0 -4px 12px rgba(255, 255, 255, 0.5);
-}
-
 .mfx-crescent {
   height: 90px;
   border-radius: 50%;
@@ -269,48 +173,6 @@
   stroke-width: 3;
 }
 
-/* What falls depends on the element. */
-.t-frost .mfx-rock {
-  border-radius: 2px;
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  background: linear-gradient(160deg, #fff, rgba(var(--rgb), 1));
-}
-
-.t-light .mfx-rock,
-.t-spirit .mfx-rock {
-  width: 10px;
-  height: 34px;
-  border-radius: 5px;
-  background: linear-gradient(0deg, #fff, rgba(var(--rgb), 0.2));
-  box-shadow: 0 0 12px rgba(var(--rgb), 0.9);
-}
-
-.t-fire .mfx-rock,
-.t-arcane .mfx-rock {
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 60%, #fff, rgba(var(--rgb), 1) 45%, rgba(var(--rgb), 0) 75%);
-  box-shadow: 0 0 14px 4px rgba(var(--rgb), 0.8);
-}
-
-.t-nature .mfx-rock,
-.t-iron .mfx-rock,
-.t-mech .mfx-rock,
-.t-storm .mfx-rock,
-.t-shadow .mfx-rock {
-  width: 6px;
-  height: 30px;
-  border-radius: 3px;
-  rotate: 9deg;
-  background: linear-gradient(0deg, #fff, rgba(var(--rgb), 1) 40%, rgba(var(--rgb), 0));
-}
-
-.t-water .mfx-rock {
-  width: 12px;
-  height: 18px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(circle at 40% 35%, #fff, rgba(var(--rgb), 1) 60%);
-}
-
 /* An ink rim under the solid pieces, so they hold against a bright arena. */
 .mfx-beam,
 .mfx-column,
@@ -351,11 +213,6 @@
   filter: brightness(1.6) drop-shadow(0 0 6px rgba(var(--rgb), 0.9));
 }
 
-.mfx-glow.is-small {
-  width: 56px;
-  height: 56px;
-}
-
 .mfx-flash.is-small {
   width: 46px;
   height: 46px;
@@ -371,42 +228,9 @@
   height: 240px;
 }
 
-.mfx-orb.is-core {
-  width: 44px;
-  height: 44px;
-  background: radial-gradient(circle, #fff 0 22%, rgba(var(--rgb), 1) 45%, rgba(var(--rgb), 0.2) 70%, transparent 74%);
-  box-shadow: 0 0 26px 10px rgba(var(--rgb), 0.75);
-}
-
 .mfx-slash.is-big {
   width: 170px;
   height: 12px;
-}
-
-.mfx-meteor {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #fff 0 14%, rgba(var(--rgb), 1) 42%, rgba(var(--rgb), 0.5) 68%, transparent 72%);
-  box-shadow: 0 0 24px 10px rgba(var(--rgb), 0.7);
-  filter: drop-shadow(0 1px 1px rgba(40, 20, 10, 0.55));
-}
-
-.mfx-meteor.is-trail {
-  width: 38px;
-  height: 38px;
-  box-shadow: none;
-  filter: blur(2px);
-}
-
-.mfx-pillar {
-  width: 78px;
-  translate: -50% -100%;
-  transform-origin: 50% 100%;
-  border-radius: 40px 40px 10px 10px;
-  background: linear-gradient(90deg, rgba(var(--rgb), 1), #fff 38% 62%, rgba(var(--rgb), 1));
-  box-shadow: 0 0 28px 8px rgba(var(--rgb), 0.7);
-  filter: drop-shadow(0 1px 1px rgba(40, 20, 10, 0.55));
 }
 
 .mfx-spiral {
@@ -477,12 +301,6 @@
   filter: drop-shadow(0 1px 1px rgba(40, 20, 10, 0.45));
 }
 
-.mfx-shot.is-heavy {
-  width: 50px;
-  height: 9px;
-  border-radius: 5px;
-}
-
 .move-fx > .mfx-veil.is-spot {
   background: radial-gradient(circle at var(--hx) var(--hy), transparent 48px, rgb(14, 8, 28) 96px);
 }
@@ -499,4 +317,31 @@
 
 .mfx-ring.is-ground {
   border-width: 4px;
+}
+
+/* Drawn at half size and blown up, so particles sit in the sprites' pixel grid. */
+.particle-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Over the particles: a number is never behind its own explosion. */
+.figure-popups {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.battlefield .figure-popups .dmg-popup {
+  font-size: 23px;
+  font-weight: 900;
+  -webkit-text-stroke: 5px #2b2230;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #2b2230;
+  filter: brightness(1.3);
 }

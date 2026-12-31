@@ -84,17 +84,18 @@ function noiseHit(c: BaseAudioContext, out: AudioNode, at: number, length: numbe
   src.onended = () => g.disconnect();
 }
 
-function kick(c: BaseAudioContext, out: AudioNode, at: number, peak: number): void {
+/** A drum's skin: a pitch dropping fast. */
+function thump(c: BaseAudioContext, out: AudioNode, at: number, peak: number, from: number, to: number, length: number): void {
   const o = c.createOscillator();
   o.type = 'triangle';
-  o.frequency.setValueAtTime(170, at);
-  o.frequency.exponentialRampToValueAtTime(45, at + 0.11);
+  o.frequency.setValueAtTime(from, at);
+  o.frequency.exponentialRampToValueAtTime(to, at + length * 0.85);
   const g = c.createGain();
   g.gain.setValueAtTime(peak, at);
-  g.gain.exponentialRampToValueAtTime(SILENCE, at + 0.13);
+  g.gain.exponentialRampToValueAtTime(SILENCE, at + length);
   o.connect(g).connect(out);
   o.start(at);
-  o.stop(at + 0.15);
+  o.stop(at + length + 0.02);
   o.onended = () => g.disconnect();
 }
 
@@ -181,7 +182,9 @@ export function startSong(c: AudioContext, destination: AudioNode, song: ChipSon
   for (const e of compiled.bass) add(e.step, (at, p) => voice(c, 'triangle', hz(e.midi) * p, at, at + length(e), envelope(c, mix, at, 0.28 * bassLevel, 0.003, 0.05, 0.85, at + length(e)), false));
   for (const e of compiled.pad) add(e.step, (at, p) => padTone(c, mix, hz(e.midi) * p, at, at + e.steps * stepDur, 0.028));
   for (const d of compiled.drums) add(d.step, (at) => {
-    if (d.kind === 'kick') kick(c, mix, at, 0.5 * drumLevel);
+    if (d.kind === 'kick') thump(c, mix, at, 0.5 * drumLevel, 170, 45, 0.13);
+    else if (d.kind === 'tom') thump(c, mix, at, 0.42 * drumLevel, 240, 85, 0.22);
+    else if (d.kind === 'crash') noiseHit(c, mix, at, 1.1, 0.13 * drumLevel, 'highpass', 4200);
     else if (d.kind === 'snare') noiseHit(c, mix, at, 0.1, 0.2 * drumLevel, 'bandpass', 2400);
     else noiseHit(c, mix, at, 0.03, 0.08 * drumLevel, 'highpass', 7000);
   });

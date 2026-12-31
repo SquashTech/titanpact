@@ -100,6 +100,8 @@ import { applyEventToState } from './applyEventToState';
 import { buildBeats, beatDwellMs, KO_HOLD_MS, runsInto, type Beat } from './buildBeats';
 import { ClashPanel } from './ClashPanel';
 import { MoveFxLayer } from './MoveFxLayer';
+import { ParticleLayer } from './particles/ParticleLayer';
+import type { ParticleField } from './particles/field';
 import { openingBeat } from './openingBeats';
 import { ReaderVoice, type FightReader } from './ReaderVoice';
 import { AUTO_PLAY_CAST_MS, AUTO_PLAY_STEP_MS, FAST_WIND_UP_MS, ITEM_POP_MS, LANDED_GRACE_MS, SIGNATURE_WIND_UP_MS, WIND_UP_MS, readAutoPlayMode, writeAutoPlayMode, type AutoPlayMode } from './autoPlay';
@@ -717,6 +719,7 @@ export function FightScreen({
   const [playbackOrder, setPlaybackOrder] = useState<{ order: RoundOrderEntry[]; reversedSpeed: boolean; begun: string[]; ended: boolean } | null>(null);
   /** Only a React key: consecutive beats can carry identical text, and the headline must remount to replay its arrival. */
   const [beatSeq, setBeatSeq] = useState(0);
+  const particles = useRef<ParticleField | null>(null);
   /** Per figure, every popup the beat on screen plays there, in order (CombatantCard staggers them). */
   const [popups, setPopups] = useState<Record<string, Popup[]>>({});
   /** Per figure, the element last declared against it. Not cleared per beat: the effect times itself out, so a quick tap never cuts it short. */
@@ -1931,7 +1934,8 @@ export function FightScreen({
           {renderActiveSlot(PLAYER_SIDE, 0)}
           {renderActiveSlot(PLAYER_SIDE, 1)}
         </div>
-        {resolving && beat && <MoveFxLayer key={`move-fx-${beatSeq}`} beat={beat} />}
+        <ParticleLayer beat={resolving ? beat : null} beatSeq={beatSeq} fieldRef={particles} />
+        {resolving && beat && <MoveFxLayer key={`move-fx-${beatSeq}`} beat={beat} particles={particles} />}
         {pickingLeads && (
           <LeadFormation
             candidates={playerBench.map(leadPickHero)}

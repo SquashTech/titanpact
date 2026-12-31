@@ -40,13 +40,25 @@ export const POPUP_STAGGER_MS = 240;
 /** The most popups one figure plays in a beat; the rest are in the console's riders and the log. */
 export const MAX_POPUPS_PER_FIGURE = 4;
 
-/** What a beat needs past the auto pace to finish playing: its popup stagger, a held KO, its riders read. */
+/** Statuses that hurt or heal at the round's end, in the order they take their turn at it. */
+const TICKING: readonly string[] = ['Burn', 'Poison', 'Bleed', 'Renew'];
+/** Between one status's turn and the next, when a round's end holds several. */
+const TICK_STAGGER_MS = 340;
+
+/** When each ticking status in a beat takes its turn, in ms: one after another, every figure holding it together. */
+export function tickTurns(beat: Pick<Beat, 'events'>): Map<string, number> {
+  const here = new Set(beat.events.flatMap((e) => (e.type === 'StatusTicked' && e.kind !== 'duration' && !e.blocked ? [e.statusId as string] : [])));
+  return new Map(TICKING.filter((s) => here.has(s)).map((s, i) => [s, i * TICK_STAGGER_MS]));
+}
+
+/** What a beat needs past the auto pace to finish playing: its popup stagger, a held KO, its riders read, each status its turn. */
 export function beatDwellMs(beat: Beat, scale = 1): number {
   const perFigure = new Map<string, number>();
   for (const p of beat.popups) perFigure.set(p.combatantId, (perFigure.get(p.combatantId) ?? 0) + 1);
   const most = Math.min(MAX_POPUPS_PER_FIGURE, Math.max(0, ...perFigure.values()));
   const riders = Math.min(4, beat.bannerRiders?.length ?? 0);
-  return Math.round(scale * (Math.max(0, most - 1) * POPUP_STAGGER_MS + (beat.holdsKo ? KO_HOLD_MS : 0) + riders * 120));
+  const ticks = tickTurns(beat).size * TICK_STAGGER_MS;
+  return Math.round(scale * (Math.max(0, most - 1) * POPUP_STAGGER_MS + (beat.holdsKo ? KO_HOLD_MS : 0) + riders * 120 + ticks));
 }
 
 export interface BeatPopup {

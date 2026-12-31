@@ -21,9 +21,10 @@ import { StatusGlyph, statusColor, statusTint, StatusPips } from '../shared/stat
 import { useLongPress } from '../shared/MoveTile';
 import { StatusDetailOverlay } from './StatusDetailOverlay';
 import { getTypeColor, getTypeColorRgb } from './typeColors';
+import { FigurePopups } from './FigurePopups';
 import { TypeFx } from './TypeFx';
 import { statusHeldText } from '../shared/statusFacts';
-import { MAX_POPUPS_PER_FIGURE, POPUP_STAGGER_MS } from './buildBeats';
+import { MAX_POPUPS_PER_FIGURE } from './buildBeats';
 import { koLabel, type MoveForecast, type SetOffForecast } from './forecast';
 import { SetOffReadout } from './SetOffReadout';
 import { ForecastBite } from './ForecastBite';
@@ -490,17 +491,7 @@ export function CombatantCard({
       data-sfx={canTarget ? 'ui.target' : undefined}
     >
       {combatant.fainted && <span className="fainted-tag">KO</span>}
-      {shown.map((popup, i) => (
-        <div
-          key={popup.key}
-          className={`dmg-popup ${popup.className}`}
-          // Each later one starts a line lower and a step later, so a stack reads top to bottom in order.
-          style={i > 0 ? ({ marginTop: `${i * 1.1}em`, animationDelay: `${i * POPUP_STAGGER_MS}ms`, animationFillMode: 'both' } as CSSProperties) : undefined}
-        >
-          {popup.glyph && <StatusGlyph statusId={popup.glyph} className="dmg-popup-glyph" />}
-          {popup.text}
-        </div>
-      ))}
+      <FigurePopups combatantId={combatant.combatantId} popups={shown} />
       {/* Off the name row, which positions the bar inside it: the chips hang at the figure's shoulder. */}
       {!compact && typeChips}
       <div className="combatant-stage">

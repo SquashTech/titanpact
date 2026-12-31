@@ -1,48 +1,9 @@
 // Declarative Web Audio voice renderer. Every sound is generated at runtime from a
 // SoundSpec (sounds.ts) — no audio assets. Presentation-only: the engine never calls in.
 
-export type Wave = 'sine' | 'triangle' | 'sawtooth' | 'square' | 'noise';
+import type { FilterSpec, NoiseWave, SoundSpec, VoiceSpec, Wave } from './soundSpec';
 
-export interface FilterSpec {
-  type: BiquadFilterType;
-  /** Cutoff/centre in Hz at the voice's start. */
-  freq: number;
-  /** Cutoff sweep target over the voice's length. */
-  freqEnd?: number;
-  q?: number;
-}
-
-/** One layer of a sound; layers stack in time via `delay`. */
-export interface VoiceSpec {
-  wave: Wave;
-  /** Hz. Ignored by `noise`. */
-  freq?: number;
-  /** Pitch glide target over the voice's full length. */
-  freqEnd?: number;
-  /** Glide shape; default exponential. */
-  sweep?: 'exp' | 'lin';
-  /** Cents. Non-zero runs a second oscillator this far off the first so the pair beats. */
-  detune?: number;
-  /** Peak level before the sound's own gain and the bus gains. */
-  gain: number;
-  /** Seconds to peak. Near-0 = click transient. */
-  attack: number;
-  /** Seconds held at peak before decaying. */
-  hold?: number;
-  /** Seconds to fall back to silence. */
-  decay: number;
-  /** Seconds before this voice starts. */
-  delay?: number;
-  filter?: FilterSpec;
-}
-
-export interface SoundSpec {
-  voices: VoiceSpec[];
-  /** Overall level, on top of each voice's own gain. */
-  gain?: number;
-  /** Random pitch spread per play, as a fraction (0.06 = ±6%). */
-  jitter?: number;
-}
+export type { FilterSpec, SoundSpec, VoiceSpec, Wave };
 
 export interface PlayOptions {
   /** Multiplies every voice's frequency. */
@@ -60,7 +21,7 @@ let ctx: AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let sfxGain: GainNode | null = null;
 let musicGain: GainNode | null = null;
-let noiseBuffer: AudioBuffer | null = null;
+const noiseBuffers = new Map<NoiseWave, AudioBuffer>();
 
 // Safety valve: a held auto-advance can queue beats faster than they decay.
 let liveVoices = 0;
@@ -123,34 +84,56 @@ function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
 }
 
-function fillNoise(buffer: AudioBuffer): AudioBuffer {
+/** Pops a second in `crackle`. */
+const POPS = 34;
+
+function fillNoise(buffer: AudioBuffer, wave: NoiseWave): AudioBuffer {
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const white = () => Math.random() * 2 - 1;
+  if (wave === 'noise') for (let i = 0; i < data.length; i++) data[i] = white();
+  else if (wave === 'roar') {
+    let low = 0;
+    for (let i = 0; i < data.length; i++) {
+      low = (low + 0.02 * white()) / 1.02;
+      data[i] = low * 3.5;
+    }
+  } else {
+    for (let n = 0; n < (data.length / buffer.sampleRate) * POPS; n++) {
+      const at = Math.floor(Math.random() * data.length);
+      // Mostly ticks, now and then a knot going off.
+      const size = Math.random() ** 3;
+      const length = buffer.sampleRate * (0.0015 + size * 0.009);
+      for (let i = 0; i < length * 4 && at + i < data.length; i++) data[at + i] += white() * (0.2 + size * 0.4) * Math.exp(-i / length);
+    }
+  }
   return buffer;
 }
 
-/** Two seconds of white noise, generated once and re-triggered as a looping source. */
-function getNoiseBuffer(c: BaseAudioContext): AudioBuffer {
-  if (noiseBuffer) return noiseBuffer;
-  noiseBuffer = fillNoise(c.createBuffer(1, Math.floor(c.sampleRate * 2), c.sampleRate));
-  return noiseBuffer;
+/** Two seconds of each noise, generated once and re-triggered as a looping source. */
+function getNoiseBuffer(c: BaseAudioContext, wave: NoiseWave): AudioBuffer {
+  let buffer = noiseBuffers.get(wave);
+  if (!buffer) {
+    buffer = fillNoise(c.createBuffer(1, Math.floor(c.sampleRate * 2), c.sampleRate), wave);
+    noiseBuffers.set(wave, buffer);
+  }
+  return buffer;
 }
 
-type NoiseSource = (c: BaseAudioContext, t0: number, endAt: number) => AudioBufferSourceNode;
+type NoiseSource = (c: BaseAudioContext, wave: NoiseWave, t0: number, endAt: number) => AudioBufferSourceNode;
 
-const liveNoise: NoiseSource = (c, t0) => {
+const liveNoise: NoiseSource = (c, wave, t0) => {
   const src = c.createBufferSource();
-  src.buffer = getNoiseBuffer(c);
+  src.buffer = getNoiseBuffer(c, wave);
   src.loop = true;
   // Random offset so impacts don't all start on the same samples (audible as a "tick").
   src.start(t0, Math.random() * 1.5);
   return src;
 };
 
-const offlineNoise: NoiseSource = (c, t0, endAt) => {
+const offlineNoise: NoiseSource = (c, wave, t0, endAt) => {
   const frames = Math.max(1, Math.ceil(c.sampleRate * (endAt - t0 + 0.05)));
   const src = c.createBufferSource();
-  src.buffer = fillNoise(c.createBuffer(1, frames, c.sampleRate));
+  src.buffer = fillNoise(c.createBuffer(1, frames, c.sampleRate), wave);
   src.start(t0);
   return src;
 };
@@ -194,8 +177,8 @@ function scheduleVoiceOn(
 
   const sources: AudioScheduledSourceNode[] = [];
 
-  if (voice.wave === 'noise') {
-    const src = noise(c, t0, endAt);
+  if (voice.wave === 'noise' || voice.wave === 'roar' || voice.wave === 'crackle') {
+    const src = noise(c, voice.wave, t0, endAt);
     src.connect(env);
     src.stop(endAt);
     sources.push(src);

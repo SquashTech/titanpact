@@ -2,8 +2,8 @@
 // Timing lives in the view layer (beatSfx.ts), never here. The instruments are a toybox (instruments.ts): wood, felt, paper,
 // marimba and xylophone bars, a slide whistle. UI sounds stay short and quiet: they fire hundreds of times a run.
 
-import type { SoundSpec } from './synth';
-import { bar, felt, marimba, paper, shaker, slide, swish, woodBlock, xylo } from './instruments';
+import type { SoundSpec } from './soundSpec';
+import { bar, bubble, felt, flame, marimba, paper, shaker, slide, squelch, swish, woodBlock, xylo } from './instruments';
 
 export type SfxId =
   // UI
@@ -96,7 +96,29 @@ export type SfxId =
   | 'cast.Arcane'
   | 'cast.Spirit'
   | 'cast.Steel'
+  | 'cast.Basic'
   | 'cast.Ink'
+  | 'wind.Fire'
+  | 'wind.Water'
+  | 'wind.Nature'
+  | 'wind.Light'
+  | 'wind.Shadow'
+  | 'wind.Arcane'
+  | 'wind.Spirit'
+  | 'wind.Steel'
+  | 'wind.Basic'
+  | 'wind.Ink'
+  | 'tick.Burn'
+  | 'tick.Poison'
+  | 'tick.Bleed'
+  | 'tick.Renew'
+  | 'land.Freeze'
+  | 'land.Daze'
+  | 'land.Haunt'
+  | 'land.Rune'
+  | 'land.Sunder'
+  | 'land.Shield'
+  | 'douse'
   | 'hit.physical'
   | 'hit.magical'
   | 'hit.crit'
@@ -796,17 +818,8 @@ export const sounds: Record<SfxId, SoundSpec> = {
   /* The element itself, layered under the beat its payload lands on. Under 0.5s, and the low end left to the hit
      except where the element is itself a weight (Stone, Ink, Storm's thunder). */
 
-  /** Fire: a whoosh, and pops crackling on it. */
-  'cast.Fire': {
-    gain: 0.95,
-    jitter: 0.05,
-    voices: [
-      ...swish(380, 1900, 0, 0.4, 0.3, 0.04),
-      { wave: 'sine', freq: 600, freqEnd: 1400, gain: 0.16, attack: 0.001, decay: 0.03, delay: 0.09 },
-      { wave: 'sine', freq: 700, freqEnd: 1600, gain: 0.14, attack: 0.001, decay: 0.03, delay: 0.17 },
-      { wave: 'sine', freq: 520, freqEnd: 1300, gain: 0.15, attack: 0.001, decay: 0.03, delay: 0.26 },
-    ],
-  },
+  /** Fire: a fwoomp, a roar opening behind it and wood cracking as it burns down. */
+  'cast.Fire': { gain: 0.5, jitter: 0.06, voices: flame(1.3, 0, 0.5, 0.62) },
 
   /** Water: a splash settling, two bubbles blooping up. */
   'cast.Water': {
@@ -865,6 +878,13 @@ export const sounds: Record<SfxId, SoundSpec> = {
     gain: 0.71,
     jitter: 0.04,
     voices: [...swish(700, 3600, 0, 0.22, 0.12, 0.03), ...woodBlock(2200, 0.06, 0.2), ...xylo(2349, 0.06, 0.16, 0.3), ...xylo(3520, 0.06, 0.08, 0.24)],
+  },
+
+  /** Basic: a cartoon thwack, dust after it. */
+  'cast.Basic': {
+    gain: 0.6,
+    jitter: 0.06,
+    voices: [...swish(500, 1700, 0, 0.3, 0.09, 0.01), ...woodBlock(520, 0.03, 0.34), ...felt(140, 0.03, 0.4, 0.14), ...shaker(0.08, 0.1, 0.16, 0.02)],
   },
 
   /** Ink: a low marimba bar under a temple block, the one cast allowed to outlast its beat. */
@@ -956,7 +976,91 @@ export const sounds: Record<SfxId, SoundSpec> = {
     voices: [...marimba(494, 0, 0.3, 0.14), ...slide(494, 330, 0.03, 0.1, 0.1, 0.01), ...marimba(330, 0.08, 0.3, 0.24)],
   },
 
-  /** A condition landing, and DoT ticks: a low cartoon bwomp and a rattle. */
+  /* An element being drawn in, under the declaration: over by the time it is thrown. */
+
+  'wind.Fire': {
+    gain: 0.6,
+    jitter: 0.05,
+    voices: [
+      { wave: 'roar', gain: 1, attack: 0.34, decay: 0.12, filter: { type: 'lowpass', freq: 300, freqEnd: 2200, q: 0.8 } },
+      { wave: 'crackle', gain: 0.7, attack: 0.1, hold: 0.25, decay: 0.12, filter: { type: 'highpass', freq: 1200, q: 0.6 } },
+    ],
+  },
+  'wind.Water': { gain: 0.75, jitter: 0.05, voices: [...bubble(240, 0, 0.24), ...bubble(300, 0.1, 0.24), ...bubble(370, 0.19, 0.24), ...bubble(460, 0.27, 0.26), ...swish(300, 1500, 0, 0.2, 0.16, 0.28)] },
+  'wind.Nature': { gain: 0.85, jitter: 0.05, voices: [...shaker(0, 0.14, 0.12, 0.26), ...swish(900, 3000, 0, 0.26, 0.14, 0.3)] },
+  'wind.Light': { gain: 0.7, jitter: 0.02, voices: [...bar(784, 0, 0.14, 0.2, 0.05), ...bar(988, 0.1, 0.15, 0.2, 0.05), ...bar(1175, 0.2, 0.16, 0.2, 0.05), ...bar(1568, 0.3, 0.17, 0.2, 0.03)] },
+  'wind.Shadow': { gain: 0.6, jitter: 0.04, voices: [{ wave: 'roar', gain: 1, attack: 0.36, decay: 0.08, filter: { type: 'lowpass', freq: 900, freqEnd: 180, q: 1.4 } }, ...slide(392, 185, 0, 0.12, 0.36, 0.12)] },
+  'wind.Arcane': { gain: 0.65, jitter: 0.03, voices: [...slide(300, 1250, 0, 0.16, 0.38, 0.16), ...xylo(1568, 0.12, 0.08, 0.1), ...xylo(1760, 0.2, 0.09, 0.1), ...xylo(2093, 0.28, 0.1, 0.12)] },
+  'wind.Spirit': { gain: 0.5, jitter: 0.02, voices: [...bar(494, 0, 0.18, 0.2, 0.2), ...bar(740, 0.08, 0.14, 0.2, 0.2), ...swish(600, 1600, 0, 0.14, 0.14, 0.28)] },
+  'wind.Steel': { gain: 0.85, jitter: 0.04, voices: [...swish(1600, 5200, 0, 0.24, 0.1, 0.28), ...xylo(2637, 0.3, 0.12, 0.16)] },
+  'wind.Basic': { gain: 0.8, jitter: 0.05, voices: [...swish(260, 900, 0, 0.3, 0.12, 0.26), ...felt(110, 0.02, 0.24, 0.12)] },
+  'wind.Ink': { gain: 0.55, jitter: 0.03, voices: [...squelch(0, 0.2, 0.2), ...squelch(0.14, 0.26, 0.2), { wave: 'roar', gain: 0.8, attack: 0.34, decay: 0.1, filter: { type: 'lowpass', freq: 220, freqEnd: 700, q: 1.2 } }] },
+
+  /* What each condition sounds like at work. The round's end gives each its own turn (beatSfx.ts). */
+
+  /** Burn: the fire catching again, crackling longer than it roars. */
+  'tick.Burn': {
+    gain: 0.7,
+    jitter: 0.07,
+    voices: [...flame(0.9, 0, 0.36, 0.42), { wave: 'crackle', gain: 0.9, attack: 0.05, hold: 0.45, decay: 0.35, delay: 0.1, filter: { type: 'highpass', freq: 1600, q: 0.7 } }],
+  },
+  /** Poison: bubbles coming up through something thick, and a wet burst. */
+  'tick.Poison': {
+    gain: 0.7,
+    jitter: 0.07,
+    voices: [...squelch(0, 0.2, 0.2), ...bubble(190, 0.02, 0.26, 0.09), ...bubble(260, 0.13, 0.24, 0.08), ...bubble(215, 0.21, 0.26, 0.08), ...bubble(330, 0.28, 0.24, 0.06), ...squelch(0.35, 0.5, 0.2), ...slide(330, 175, 0.38, 0.14, 0.34, 0.03)],
+  },
+  /** Bleed: two quick cuts, then drops falling. */
+  'tick.Bleed': {
+    gain: 1.05,
+    jitter: 0.05,
+    voices: [...swish(3600, 900, 0, 0.4, 0.07, 0.006), ...squelch(0.03, 0.26, 0.09), ...swish(4200, 1000, 0.11, 0.4, 0.07, 0.006), ...squelch(0.14, 0.3, 0.12), ...bubble(620, 0.34, 0.14, 0.04), ...bubble(520, 0.47, 0.12, 0.04)],
+  },
+  /** Renew: a soft bar roll up over leaves. */
+  'tick.Renew': {
+    gain: 0.65,
+    jitter: 0.02,
+    voices: [...shaker(0, 0.1, 0.4, 0.16), ...bar(587, 0, 0.2, 0.3, 0.03), ...bar(740, 0.09, 0.2, 0.3, 0.03), ...bar(880, 0.18, 0.2, 0.34, 0.03), ...bar(1175, 0.27, 0.18, 0.5, 0.03)],
+  },
+  /** Freeze: ice racing up it and cracking tight. */
+  'land.Freeze': {
+    gain: 0.6,
+    jitter: 0.04,
+    voices: [
+      { wave: 'crackle', gain: 1, attack: 0.01, hold: 0.16, decay: 0.2, filter: { type: 'highpass', freq: 2800, q: 1 } },
+      ...swish(2200, 6500, 0, 0.2, 0.2, 0.05),
+      ...xylo(2093, 0.05, 0.14, 0.2),
+      ...xylo(2489, 0.11, 0.14, 0.2),
+      ...xylo(3136, 0.17, 0.16, 0.4),
+      ...woodBlock(1900, 0.24, 0.24),
+    ],
+  },
+  /** Daze: a bonk, and birds going round. */
+  'land.Daze': {
+    gain: 0.6,
+    jitter: 0.03,
+    voices: [...woodBlock(480, 0, 0.4), ...slide(880, 1175, 0.1, 0.12, 0.1, 0.02), ...slide(1047, 880, 0.24, 0.12, 0.1, 0.02), ...slide(880, 1175, 0.38, 0.1, 0.12, 0.02)],
+  },
+  /** Haunt: a ghost's ooh, up and back down. */
+  'land.Haunt': {
+    gain: 0.6,
+    jitter: 0.03,
+    voices: [...slide(262, 523, 0, 0.22, 0.34, 0.1), ...slide(523, 247, 0.28, 0.2, 0.5, 0.06), ...bar(311, 0.02, 0.1, 0.6, 0.14), ...swish(500, 1100, 0, 0.16, 0.4, 0.2)],
+  },
+  /** Rune: a mark struck on, ringing. */
+  'land.Rune': { gain: 0.55, jitter: 0.03, voices: [...felt(190, 0, 0.3, 0.12), ...xylo(1175, 0.02, 0.16, 0.3), ...xylo(1661, 0.07, 0.14, 0.4)] },
+  /** Sunder: armour cracking off it. */
+  'land.Sunder': {
+    gain: 0.6,
+    jitter: 0.05,
+    voices: [{ wave: 'noise', gain: 0.6, attack: 0.001, decay: 0.06, filter: { type: 'bandpass', freq: 1700, q: 3 } }, ...felt(120, 0, 0.4, 0.16), ...woodBlock(1300, 0.07, 0.24), ...woodBlock(980, 0.14, 0.2), ...woodBlock(1160, 0.2, 0.15)],
+  },
+  /** Shield: a shell closing round it. */
+  'land.Shield': { gain: 0.6, jitter: 0.02, voices: [...swish(400, 1400, 0, 0.26, 0.14, 0.12), ...bar(392, 0.14, 0.24, 0.3), ...bar(587, 0.16, 0.2, 0.4), ...woodBlock(700, 0.14, 0.2)] },
+  /** A Burn put out: steam. */
+  douse: { gain: 0.26, jitter: 0.05, voices: [{ wave: 'noise', gain: 0.6, attack: 0.01, hold: 0.06, decay: 0.5, filter: { type: 'highpass', freq: 2400, freqEnd: 5200, q: 0.7 } }, ...bubble(300, 0.02, 0.2)] },
+
+  /** Any other condition landing: a low cartoon bwomp and a rattle. */
   status: {
     gain: 0.27,
     jitter: 0.06,

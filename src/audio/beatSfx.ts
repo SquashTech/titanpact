@@ -1,8 +1,8 @@
 // Combat audio: one sound per revealed beat (buildBeats.ts), chosen from the beat's most
 // salient event. View-layer subscriber — nothing here reaches back into the engine.
 
-import { KO_HOLD_MS, MAX_POPUPS_PER_FIGURE, POPUP_STAGGER_MS, type Beat } from '../view/combat/buildBeats';
-import type { CombatEvent, DamageDealtEvent, StatChangedEvent, StatusTickedEvent } from '../engine/events';
+import { KO_HOLD_MS, MAX_POPUPS_PER_FIGURE, POPUP_STAGGER_MS, tickTurns, type Beat } from '../view/combat/buildBeats';
+import type { CombatEvent, DamageDealtEvent, StatChangedEvent } from '../engine/events';
 import { playSfx } from './sfx';
 import { sounds, type SfxId } from './sounds';
 
@@ -62,12 +62,16 @@ export function damageVoicing(amount: number, typeMult: number): { pitch: number
   return { pitch, gain };
 }
 
-function statusTickVoicing(e: StatusTickedEvent): { id: SfxId; pitch: number; gain: number } | null {
-  if (e.kind === 'duration') return null;
-  if (e.kind === 'heal') return { id: 'heal', pitch: 1.08, gain: 0.6 };
-  // DoT ticks: the status sizzle pitched up, so it reads as the condition working, not a new hit.
-  return { id: 'status', pitch: 1.25, gain: 0.7 };
+/** A condition's own sound as it lands; the four that tick land on the sound they tick with. */
+function statusLandId(statusId: string): SfxId {
+  if (statusId === 'IceShell') return 'land.Freeze';
+  if (statusId === 'Barrier') return 'land.Shield';
+  return [`land.${statusId}`, `tick.${statusId}`].find((id): id is SfxId => id in sounds) ?? 'status';
 }
+
+/** A condition left behind by a blow is heard just after it. */
+const RIDER_DELAY = 0.16;
+const MAX_RIDERS = 2;
 
 function statVoicing(e: StatChangedEvent): { id: SfxId; pitch: number; gain: number } {
   return { id: e.delta > 0 ? 'buff' : 'debuff', pitch: 1, gain: 1 };
@@ -97,6 +101,19 @@ export function playBeatSfx(beat: Beat): void {
     const typed = `cast.${landing.type}` as SfxId;
     if (typed in sounds) playSfx(typed, { gain: landing.kind === 'buff' ? 0.6 : 0.8 });
   }
+
+  // The caster drawing its element in, under the declaration.
+  const drawn = beat.bannerMove?.fx && beat.events.some((e) => e.type === 'MoveDeclared') ? (`wind.${beat.bannerMove.fx.type}` as SfxId) : null;
+  if (drawn && drawn in sounds) playSfx(drawn);
+
+  // A round's end: each condition takes its turn, in step with its picture (particles/cues.ts).
+  for (const [statusId, at] of tickTurns(beat)) playSfx(`tick.${statusId}` as SfxId, { delay: at / 1000 });
+
+  if (lead.type !== 'StatusApplied') {
+    const riders = new Set(beat.events.flatMap((e) => (e.type === 'StatusApplied' ? [statusLandId(e.statusId)] : [])));
+    for (const id of [...riders].slice(0, MAX_RIDERS)) playSfx(id, { gain: 0.65, delay: RIDER_DELAY });
+  }
+  if (beat.events.some((e) => e.type === 'StatusRemoved' && e.reason === 'rest' && e.statusId === 'Burn')) playSfx('douse');
 
   // The knockout a folded beat holds back lands with the card, not with the blow.
   if (beat.holdsKo) playSfx('faint', { delay: KO_HOLD_MS / 1000 });
@@ -147,13 +164,8 @@ export function playBeatSfx(beat: Beat): void {
       playSfx('switchIn');
       break;
     case 'StatusApplied':
-      playSfx('status');
+      playSfx(statusLandId(lead.statusId));
       break;
-    case 'StatusTicked': {
-      const voicing = statusTickVoicing(lead);
-      if (voicing) playSfx(voicing.id, { pitch: voicing.pitch, gain: voicing.gain });
-      break;
-    }
     case 'StatChanged': {
       const { id, pitch, gain } = statVoicing(lead);
       playSfx(id, { pitch, gain });

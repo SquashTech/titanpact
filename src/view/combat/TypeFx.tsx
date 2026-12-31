@@ -3,33 +3,14 @@ import { getTypeColorRgb } from './typeColors';
 import { ElementGlyph } from '../shared/elementIcons';
 
 /**
- * A move's payload landing on a figure (buildBeats' BeatFx), played over the
- * target's stage on the beat it takes the payload. Two shapes:
- *   `element`    — the move's type manifesting on a foe, one effect per type;
- *   `buff`       — the one universal grant animation for a target on the caster's
- *                  own side, tinted by the type and lifting its glyph, so what is
- *                  said is "something was granted" and the colour says of what.
- *   `cannonball` — Broadside's volley (buildBeats' PASSIVE_FX): iron shot arcing in
- *                  from off the near edge and bursting, one <i> per ball ACTUALLY fired
- *                  (`count`, the magazine the beat spent), so the picture is the number.
- * Pure CSS: the container carries the type's colour and its class picks the
- * keyframes (styles.css "Type FX"); the particles are bare <i>s numbered by
- * `--i` so one rule fans them out.
+ * A grant or a broadside landing on a figure (buildBeats' BeatFx). A foe struck by an element gets
+ * particles instead (MoveFxLayer).
+ *   `buff`       — the one universal grant animation for a target on the caster's own side, tinted by
+ *                  the type and lifting its glyph, so the colour says what was granted.
+ *   `cannonball` — Broadside's volley (buildBeats' PASSIVE_FX): iron shot arcing in from off the near
+ *                  edge, one <i> per ball ACTUALLY fired (`count`), so the picture is the number.
+ * Pure CSS (styles.css "Type FX"); the particles are bare <i>s numbered by `--i`.
  */
-
-/** How many particles each type's effect is built from. Unlisted types get the fallback burst. */
-const PARTICLES: Record<string, number> = {
-  Fire: 6,
-  Water: 6,
-  Nature: 6,
-  Light: 6,
-  Shadow: 5,
-  Arcane: 6,
-  Spirit: 4,
-  Steel: 2,
-  Basic: 3,
-  Ink: 4,
-};
 
 const BUFF_PARTICLES = 6;
 
@@ -38,8 +19,8 @@ const CANNONBALL_FALLBACK = 1;
 /** However full the magazine gets, the fan has to stay inside the figure's stage. */
 const CANNONBALL_MAX = 6;
 
-/** Past the longest animation including its stagger (Spirit's last wisp, 1300ms), so nothing is unmounted mid-fade. */
-export const TYPE_FX_MS = 1400;
+/** Past the longest animation and its stagger, so nothing is unmounted mid-fade. */
+const TYPE_FX_MS = 1400;
 
 export function TypeFx({ type, kind, count }: { type: string; kind: 'element' | 'buff' | 'cannonball'; count?: number }) {
   const [live, setLive] = useState(true);
@@ -47,14 +28,13 @@ export function TypeFx({ type, kind, count }: { type: string; kind: 'element' | 
     const timer = window.setTimeout(() => setLive(false), TYPE_FX_MS);
     return () => window.clearTimeout(timer);
   }, []);
-  if (!live) return null;
+  if (!live || kind === 'element') return null;
   const buff = kind === 'buff';
   const shots = Math.max(1, Math.min(CANNONBALL_MAX, count ?? CANNONBALL_FALLBACK));
-  const particles = kind === 'cannonball' ? shots : buff ? BUFF_PARTICLES : (PARTICLES[type] ?? 5);
-  const shape = kind === 'cannonball' ? 'cannonball' : buff ? 'buff' : PARTICLES[type] ? type.toLowerCase() : 'burst';
+  const particles = buff ? BUFF_PARTICLES : shots;
   return (
     <div
-      className={`type-fx type-fx-${shape}`}
+      className={`type-fx type-fx-${kind}`}
       /* --n on the container too: the impact ring waits for the LAST ball, whatever the count. */
       style={{ '--fx-rgb': getTypeColorRgb(type), '--n': particles } as CSSProperties}
       aria-hidden="true"

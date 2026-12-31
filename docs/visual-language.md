@@ -3641,3 +3641,30 @@ enemy's move mirrors it.
   panel a figure): your side against theirs across the slant, a row a hero, the numbers toward the middle. One side
   alone takes the whole box. The bench's own regen shows on the field only.
 - A line with no figure and no number (a field turning, a Rest) keeps its plate.
+
+## Elements are matter (2026-12-30)
+
+Per user direction ("animations should be as flashy as we can realistically do", "Poison ticking should
+have their own animation and effect", "Fire should sound more Fiery"), combat's tinted gradients gave way
+to particles.
+
+- **One canvas over the arena**, drawn at half size and blown up so it sits in the sprites' pixel grid
+  (`src/view/combat/particles/`). `art.ts` holds the materials (rim to core colours) and small stamps,
+  `field.ts` moves and draws them, `recipes.ts` is what each element and status does, `cues.ts` reads
+  a beat's events. Neighbouring pieces share one rim, so flame and water read as one body.
+- **Every element is made of something**: flame that climbs, water that falls, leaves, sparks, shade that
+  draws in before it bursts. `MoveFxLayer` still owns blades, bolts, beams and the heroes' movement, and
+  tells the field when the element reaches each target.
+- **Statuses have pictures of their own**, as they land and as they tick. At a round's end they take turns,
+  340ms apart in the order Burn, Poison, Bleed, Renew (`tickTurns`, `buildBeats.ts`), each on everyone
+  holding it at once, with its own sound in step.
+- **Numbers sit over all of it** (`FigurePopups`), inked and larger.
+- **Reduced motion** gets no canvas and no move effects, only the numbers and the bars.
+- **Sounds**: fire is a thump, a roar and wood cracking (`flame` in `instruments.ts`, on two new noises,
+  `roar` and `crackle`), an exception to the toybox's softness. `wind.<Type>` is an element drawn in as a
+  move is declared; `tick.<Status>` and `land.<Status>` are the conditions.
+- **The Guardian's theme was rewritten**: G minor at 160, a stomp, a charge, an open middle, then the charge
+  again with harmony. The player gained a tom and a crash for it.
+
+To look at any of it: `art/concepts/combat-fx/fight.html` in dev, with `fxLab.show` for a delivery and
+`fxLab.events` for a status; `/audition.html` plays the sounds, `art/concepts/music/` the songs.

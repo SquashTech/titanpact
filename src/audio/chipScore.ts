@@ -64,7 +64,7 @@ export function chordTone(chord: string, i: number, octave: number): number {
   return m + 12 * up;
 }
 
-export type DrumKind = 'kick' | 'snare' | 'hat';
+export type DrumKind = 'kick' | 'snare' | 'hat' | 'tom' | 'crash';
 
 export interface NoteEvent {
   step: number;
@@ -131,8 +131,10 @@ export function compileSong(song: ChipSong): CompiledSong {
   if (kit) {
     for (let b = 0; b < count; b++) {
       const fill = kit.fill && (b + 1) % (kit.fillEvery ?? count) === 0 ? kit.fill : null;
-      for (const kind of ['kick', 'snare', 'hat'] as const) {
-        const pattern = fill?.[kind] ?? cycled(kit[kind], count)[b];
+      for (const kind of ['kick', 'snare', 'hat', 'tom', 'crash'] as const) {
+        const line = kit[kind];
+        const pattern = fill?.[kind] ?? (line && cycled(line, count)[b]);
+        if (!pattern) continue;
         for (let s = 0; s < 16; s++) if (pattern[s] === 'x') drums.push({ step: b * 16 + s, kind });
       }
     }

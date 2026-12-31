@@ -116,6 +116,7 @@ import './gauntlet.test';
 import './versus.test';
 import './story.test';
 import './chipSongs.test';
+import './combatSounds.test';
 import { run } from './harness';
 
 run();

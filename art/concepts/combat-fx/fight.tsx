@@ -64,9 +64,11 @@ const anims = (run: boolean) => document.getAnimations().forEach((a) => (run ? a
 };
 
 // Stand-in beats straight into the layer: await fxLab.at('land', 'meteor', 'Fire', 300, 'signature')
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MoveFxLayer } from '../../../src/view/combat/MoveFxLayer';
+import { ParticleLayer } from '../../../src/view/combat/particles/ParticleLayer';
+const particles = { current: null };
 const lab = { root: null as ReturnType<typeof createRoot> | null, n: 0 };
 const sides = () => {
   const all = [...document.querySelectorAll<HTMLElement>('[data-combatant]')];
@@ -75,13 +77,7 @@ const sides = () => {
 };
 (window as unknown as { fxLab: unknown }).fxLab = {
   show(phase: 'cast' | 'land', delivery: string, type: string, grand?: string, o: { caster?: string; targets?: string[] } = {}) {
-    if (!lab.root) {
-      const host = document.createElement('div');
-      host.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5';
-      document.querySelector('.battlefield')!.appendChild(host);
-      lab.root = createRoot(host);
-    }
-    document.querySelectorAll<HTMLElement>('.battlefield > .move-fx').forEach((e) => (e.style.display = 'none'));
+    this.host();
     const { enemy, ally } = sides();
     const own = ['ring', 'rise', 'halo'].includes(delivery);
     const row = ['wall', 'wave', 'chain', 'rain', 'quake', 'pulse', 'sweep', 'ring', 'halo', 'bloom', 'shockwave', 'nova'].includes(delivery);
@@ -90,7 +86,25 @@ const sides = () => {
     const beat = phase === 'cast'
       ? { events: [{ type: 'MoveDeclared' }], banner: '', popups: [], bannerMove: move, actionMove: move }
       : { events: [], banner: '', popups: [], actionMove: move, strikeCombatantId: move.casterId, fx: targets.map((id) => ({ combatantId: id, type, kind: 'element' })) };
-    lab.root.render(createElement(MoveFxLayer, { key: ++lab.n, beat } as never));
+    this.play(beat);
+  },
+  host() {
+    if (lab.root) return;
+    const host = document.createElement('div');
+    host.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5';
+    document.querySelector('.battlefield')!.appendChild(host);
+    lab.root = createRoot(host);
+  },
+  play(beat: unknown) {
+    this.host();
+    const n = ++lab.n;
+    lab.root!.render(
+      createElement(Fragment, null, createElement(ParticleLayer, { key: 'p', beat, beatSeq: n, fieldRef: particles } as never), createElement(MoveFxLayer, { key: n, beat, particles } as never))
+    );
+  },
+  // Any events at all, as one beat: fxLab.events([{ type: 'StatusTicked', statusId: 'Poison', kind: 'damage', amount: 9, combatantId: 'x' }])
+  events(events: unknown[]) {
+    this.play({ events, banner: '', popups: [] });
   },
   async at(phase: 'cast' | 'land', delivery: string, type: string, t: number, grand?: string, o?: { caster?: string; targets?: string[] }) {
     anims(true);
