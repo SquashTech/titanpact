@@ -1922,6 +1922,9 @@ first walk Fang is won 92–96% of the time.
 
 ## 17. Interludes
 
+> **A second, villainous rival is DECIDED, not built** (2026-12-31, per user direction, `docs/second-rival.md`): Arcane, Steel and Spirit with some Shadow,
+> while Quill keeps Fire, Water and Nature with some Light and Basic. The doc proposes that it takes over Quill's level 30 rematch.
+
 **Decided (2026-12-19, per user direction): an interlude boss stands between the early game and the
 midgame.** Pokémon's gym badges and Monster Sanctuary's keepers both put a real boss in front of new
 ground. The first one is **Quill's challenge**: the Rival with a team of its own, in front of the

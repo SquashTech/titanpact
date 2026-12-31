@@ -16,6 +16,8 @@ fight that uses what the player can use, built on purpose around an element or a
 
 ## 2. Who the Readers are
 
+> **One more Reader, on the Inkmaster's side, is proposed** as the campaign's second rival: `docs/second-rival.md`.
+
 **Decided (2026-12-23, per user direction):**
 
 - **The gym leaders are Readers**, like the player. Each specialises in one element.
