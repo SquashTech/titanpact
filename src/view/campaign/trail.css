@@ -460,6 +460,11 @@
   border-radius: 11px;
   background: rgb(var(--type-rgb));
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #233041;
+  cursor: pointer;
+}
+.cmp-trail-card:active {
+  translate: 0 3px;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 1px 0 #233041;
 }
 .cmp-trail-card-art {
   width: 100%;

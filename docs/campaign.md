@@ -228,6 +228,20 @@ cards are deleted. Sprig, whose only early Nature attack was Seed Shot, learns *
 (2026-12-20, per user direction): Vine Lash's magical twin, Nature, 35 power, 20 Mana, 50% to
 Poison (certain until 2026-12-23, `docs/playtest-audit.md` §6).
 
+**Riptide's Tide Guard is the buff that carries it** (2026-12-31, per user direction). Riptide measured the weakest
+starter at every level: a hit uses one hand, so a mixed attacker always carries idle points, and its growth
+splits the same way. It stays the mixed one of the three. **Tide Guard is Shield 30 and ATK ▲ on both active
+heroes, 20 Mana, 4 Charges** (it was Shield 20 for 15), **Ice Shard is its first buy** so the Attack it raises has a
+physical attack to feed, and Siphon waits past the forms. Tested and passed over: more bulk (no effect), Either Hand on
+the innate, a first attack that also shields, DEF ▲ or INT ▲ beside the Shield (both near 70% at level 5). In the
+sim its team wins 57% at level 5 (was 50), 45 to 54% from level 20 (was 34 to 42), and its first chapter takes
+3.2 tries (was 4.4); directional. **Pincer opens on Frost Armor** and finds Tide Guard on its first road in Refresh's place, since
+it was already strong. **Refresh is still weak** and waits for a pass of its own.
+
+**Fang's third move is Pounce, not Prowl** (same day, per user direction that Prowl was overcomplicated and never
+clicked). Howl already raises ATK and SPD for both heroes; Pounce strikes first for 15 Mana. Prowl is off Fang's tree
+and still Ursa's.
+
 How the rest of the roster joins is §16.
 
 ## 6. Levels and XP

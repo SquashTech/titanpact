@@ -59,10 +59,10 @@ import { PlateButton } from '../../shared/PlateButton';
 import { prefersReducedMotion } from '../../shared/reducedMotion';
 import { TypeBadge } from '../../shared/TypeBadge';
 import { walkerArt } from '../../shared/walkerArt';
-import { entryHp } from '../../shared/WoundBar';
 import { CampFire } from '../CampFire';
 import { campaignIcon, essenceIcon, treasureIcon } from '../campaignIcons';
-import { Chip, EliteBanners, PartyCard } from '../DungeonTrail';
+import { Chip, EliteBanners } from '../DungeonTrail';
+import { TrailParty } from '../TrailParty';
 import { StarterCard } from '../StarterCard';
 import { closeOnTap, TapToClose } from '../TapToClose';
 import { MARGIN, holesFor, isBare, visited } from './sight';
@@ -487,13 +487,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
       <div className="cmp-road-dock xp-dock">
         <div className="cmp-coach-dock" />
         {still && !mapped && bubble}
-        <div className="cmp-trail-party" ref={cards}>
-          {party.map((entry) => {
-            const { hp, maxHp } = entryHp(rosterHeroes[entry.heroId], entry, []);
-            return <PartyCard key={entry.rosterId} entry={entry} hp={entry.down ? 0 : hp / maxHp} />;
-          })}
-          {quill && <PartyCard entry={quill} hp={1} />}
-        </div>
+        <TrailParty party={party} guide={quill} ref={cards} />
         {still && !mapped && key}
       </div>
 

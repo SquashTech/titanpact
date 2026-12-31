@@ -116,7 +116,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'washAway',
       'shockBubble',
       'rendArmor',
-      'refresh',
+      'tideGuard',
       'ironFist',
       'heavyBlow',
       'serratedSlice',

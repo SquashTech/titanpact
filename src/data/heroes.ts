@@ -139,7 +139,7 @@ export const heroes: Record<string, HeroDefinition> = {
     name: 'Pincer',
     types: ['Water'],
     baseStats: { hp: 230, attack: 80, defense: 90, intelligence: 20, wisdom: 45, speed: 35, manaPool: 50, mpRegen: 10 },
-    moveIds: ['undertow', 'tideGuard'],
+    moveIds: ['undertow', 'frostArmor'],
     growthGrades: { hp: 'A', attack: 'S', defense: 'A', intelligence: 'F', wisdom: 'B', speed: 'B', manaPool: 'B' },
     schedule: { offerLevels: [5, 8, 11, 17, 21], midLevel: 10, lateLevel: 19, signatureLevel: 16 },
     signatureMoveId: 'vise',

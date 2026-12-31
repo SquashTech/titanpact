@@ -27,8 +27,8 @@ import {
   type Stop,
 } from '../../run/campaign';
 import { HeroPortrait } from '../shared/HeroPortrait';
+import { TrailParty } from './TrailParty';
 import { BigKey, LaunchKey } from '../shared/BigKey';
-import { entryHp } from '../shared/WoundBar';
 import { hpTier } from '../shared/StatBars';
 import { prefersReducedMotion } from '../shared/reducedMotion';
 import { getTypeColorRgb } from '../combat/typeColors';
@@ -321,13 +321,7 @@ export function DungeonTrail({ state, dungeon, onTake }: { state: CampaignState;
       </div>
       <div className="cmp-road-dock" ref={dock}>
         <div className="cmp-coach-dock" />
-        <div className="cmp-trail-party">
-          {party.map((entry) => {
-            const { hp, maxHp } = entryHp(rosterHeroes[entry.heroId], entry, []);
-            return <PartyCard key={entry.rosterId} entry={entry} hp={entry.down ? 0 : hp / maxHp} />;
-          })}
-          {isGuided(state) && <PartyCard entry={guideEntry(state, content, 0)} hp={1} />}
-        </div>
+        <TrailParty party={party} guide={isGuided(state) ? guideEntry(state, content, 0) : null} />
         {reading ? (
           <span className="big-key-holder cmp-trail-key">
             <BigKey className="cmp-trail-back" onClick={() => pick(expedition.floor, 0)}>
@@ -362,15 +356,15 @@ function goWord(stop: Stop, dungeon: Dungeon): string {
   return 'Fight!';
 }
 
-export function PartyCard({ entry, hp }: { entry: RosterEntry; hp: number }) {
+export function PartyCard({ entry, hp, onTap }: { entry: RosterEntry; hp: number; onTap: () => void }) {
   return (
-    <span className={`cmp-trail-card${entry.down ? ' is-down' : ''}`} style={{ '--type-rgb': getTypeColorRgb(rosterEntryTypes(allCombatants[entry.heroId], entry)[0]) } as CSSProperties}>
+    <button type="button" aria-label={allCombatants[entry.heroId].name} onClick={onTap} className={`cmp-trail-card${entry.down ? ' is-down' : ''}`} style={{ '--type-rgb': getTypeColorRgb(rosterEntryTypes(allCombatants[entry.heroId], entry)[0]) } as CSSProperties}>
       <HeroPortrait heroId={entry.heroId} pathId={formIdFor(entry)} className="cmp-trail-card-art" />
       <span className={`cmp-trail-card-hp ${hpTier(hp)}`}>
         <span style={{ width: `${hp * 100}%` }} />
       </span>
       {entry.down && <span className="hero-card-downmark" />}
-    </span>
+    </button>
   );
 }
 

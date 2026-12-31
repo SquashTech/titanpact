@@ -243,7 +243,7 @@ middling 4, small or self-only 5.
 | Charges | Moves |
 |---|---|
 | 3 | Bastion (45 both), Rampart (65 both), Seawall (70 one), All Aboard (Mellow's signature, 35 both) |
-| 4 | Tide Guard (20 both), Benediction (25 both), Ice Shell (50 one), Living Wall (40 self, pivots) |
+| 4 | Tide Guard (30 both and ATK ▲, 2026-12-31), Benediction (25 both), Ice Shell (50 one), Living Wall (40 self, pivots) |
 | 5 | Rime Coat, Vigil, Iron Skin, Parry, Dig In (25–30) |
 
 Left uncharged: an ATTACK that shields its caster as a rider (Crest, Wardblade, Whiteout, Raise the

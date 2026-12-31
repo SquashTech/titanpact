@@ -9,7 +9,7 @@ import { locations } from '../src/data/locations';
 import { relics } from '../src/data/relics';
 import { TYPES } from '../src/data/typechart';
 import { CHAMPION_IDS } from '../src/data/enemies';
-import { allCombatants, rosterHeroes } from '../src/data/content';
+import { campaignProgression, allCombatants, rosterHeroes } from '../src/data/content';
 import { dungeons } from '../src/data/dungeons';
 import { STARTING_LEVEL, awardXp, campaignHero, createCampaign, joinHero, type CampaignState } from '../src/run/campaign';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
@@ -213,7 +213,7 @@ test('move board: one hero\'s buys leave the whole pool to the next of its eleme
 
 test('move board: a save from before the pool gets every hero\'s buys back in it, and keeps what each could spend', () => {
   let state: CampaignState = { ...createCampaign(content, 'cinderKnight', 0), essence: { Fire: 500 } };
-  state = joinHero(climb(state, state.roster[0].rosterId, (n) => n.zone === 'trunk' || n.zone === 'road0'), { ...content, heroes: rosterHeroes }, 'packAlpha', 20, 3);
+  state = joinHero(climb(state, state.roster[0].rosterId, (n) => n.zone === 'trunk' || n.zone === 'road0'), { ...content, heroes: rosterHeroes, progression: campaignProgression }, 'packAlpha', 20, 3);
   const spent = state.roster[0].essenceSpent!;
   assert.ok(spent > 0);
   const raw = JSON.parse(encodeCampaign(state));

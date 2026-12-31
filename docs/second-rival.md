@@ -102,7 +102,8 @@ Rules in `src/run/sable.ts`, words in `src/data/sableLines.ts`, the scene in `sr
 | Riptide | 11.2 | 4.6 | 6.5 | 4.2 |
 | Sprig | 2.2 | 1.6 | 1.5 | 1.4 |
 
-"Nobody" also goes without the fight's XP. No choice is a trap, and **Riptide's road is still the hard one**.
+"Nobody" also goes without the fight's XP. No choice is a trap, and **Riptide's road is still the hard one**. The table was
+measured before Tide Guard was buffed the same day (`docs/campaign.md`, the starters).
 
 ## 5. The later fights
 

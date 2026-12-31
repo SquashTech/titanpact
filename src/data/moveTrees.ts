@@ -32,14 +32,24 @@ export const moveTrees: Record<string, MoveTreeRow> = {
     crown: [['forceOfNature', 'inferno'], ['seance', 'lastRites']],
   },
   tidecaller: {
-    trunk: ['splash', 'tideGuard', 'siphon'],
+    trunk: ['splash', 'tideGuard', 'iceShard'],
     spurs: ['psiBolt'],
     roads: [
       ['refresh', 'torrent', 'oasis', 'engulf', 'crest'],
       ['undertow', 'singe', 'aquaSlice', 'blazingRetreat', 'moltenLash'],
     ],
-    meet: ['iceShard'],
+    meet: ['siphon'],
     crown: [['tsunami', 'highTide'], ['waveShred', 'volcanicSurge']],
+  },
+  packAlpha: {
+    trunk: ['claw', 'howl', 'pounce'],
+    spurs: ['fadeStrike', 'singe'],
+    roads: [
+      ['maul', 'lacerate', 'packHunt', 'thrash'],
+      ['provoke', 'rocketPod', 'kickstart', 'gore'],
+    ],
+    meet: ['bloodTrail'],
+    crown: [['eviscerate'], ['apexPredator', 'packLeader', 'salvo']],
   },
   valor: {
     trunk: ['ironFist', 'sharpen', 'provoke'],

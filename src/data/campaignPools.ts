@@ -27,7 +27,7 @@ export const campaignPoolChanges: Record<string, PoolChange> = {
   mordax: { add: ['coldSteel', 'salvo', 'moltenLash', 'spreadingBlaze', 'volcanicSurge'], drop: ['thrash', 'lacerate', 'verdantLash', 'bodyBlow', 'apexPredator', 'bodyCrush'] },
   hollowbark: { add: ['pinch', 'waveShred'], drop: ['phantomStrike', 'spookySlice', 'wailingFlight'] },
   tixwick: { add: ['swingingChain', 'spookySlice', 'torment', 'psychokinesis'], drop: ['backstab', 'fadeStrike', 'cutthroat', 'rendingLeap', 'thousandCuts', 'hamstring', 'sharpen'] },
-  packAlpha: { add: ['rocketPod', 'kickstart', 'salvo'], drop: ['gash', 'bloodFrenzy', 'toxicFangs', 'duskBlade', 'rendingLeap', 'vineLash', 'venomBite'] },
+  packAlpha: { add: ['rocketPod', 'kickstart', 'salvo'], drop: ['prowl', 'gash', 'bloodFrenzy', 'toxicFangs', 'duskBlade', 'rendingLeap', 'vineLash', 'venomBite'] },
   ursa: { add: ['aquaSlice', 'iceShell', 'iceShatter'], drop: ['bloodFrenzy', 'spireClaw', 'bloodTrail', 'stoneheart', 'rendingLeap'] },
   kong: { add: ['holySlice', 'blind', 'deityBlade'], drop: ['gash', 'bloodFrenzy', 'bloodTrail', 'boulderSlam', 'titanicCrush', 'toughenUp', 'heavyBlow'] },
   morel: { add: ['grimHarvest'], drop: ['brainFlay', 'breakWill'] },

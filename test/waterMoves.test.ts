@@ -335,18 +335,17 @@ test('water: an unchanced bothAllies rider draws no RNG — same rngState as the
 
 // --- Tide Guard: a Shield, not Defense (docs/shield.md §3.5) ---
 
-test('water: Tide Guard shields both allies off the CASTER\'s Defense with Water STAB, and grants no Defense', () => {
+test('water: Tide Guard shields both allies off the CASTER\'s Defense with Water STAB, and gives both ATK ▲', () => {
   const state = withDeepPools(waterFixture(760));
-  const app = { statusId: 'Shield', magnitude: 20, target: 'moveTarget' as const };
-  const expected = scaleStatusMagnitude(20, statuses.Shield, app, moves.tideGuard, heroes.tidecaller, state.combatants.a1);
+  const app = { statusId: 'Shield', magnitude: 30, target: 'moveTarget' as const };
+  const expected = scaleStatusMagnitude(30, statuses.Shield, app, moves.tideGuard, heroes.tidecaller, state.combatants.a1);
   const { state: next } = resolveRound(state, [{ kind: 'move', combatantId: 'a1', moveId: 'tideGuard' }], config);
 
-  assert.strictEqual(moves.tideGuard.statDeltas, undefined, 'the Defense grant is gone');
   assert.strictEqual(statusMagnitude(next.combatants.a1, 'Shield'), expected);
   assert.strictEqual(statusMagnitude(next.combatants.a2, 'Shield'), expected, 'the partner holds the same pool — snapshotted off the caster, not the holder');
-  assert.strictEqual(next.combatants.a1.statModifiers.defense ?? 0, 0);
-  // tidecaller: 55 Defense is ×1.05, Water STAB ×1.25: 20 × 1.05 × 1.25 = 26.25 → 26.
-  assert.strictEqual(expected, 26);
+  assert.deepStrictEqual([next.combatants.a1.statStages, next.combatants.a2.statStages], [{ attack: 1 }, { attack: 1 }]);
+  // tidecaller: 55 Defense is ×1.05, Water STAB ×1.25: 30 × 1.05 × 1.25 = 39.375 → 39.
+  assert.strictEqual(expected, 39);
 });
 
 test('water: a Tide Guard takes the first hit — the swell absorbs before HP does', () => {

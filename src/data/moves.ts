@@ -328,8 +328,9 @@ export const moves: Record<string, MoveDefinition> = {
     category: 'physical',
     kind: 'buff',
     // A Shield, not Defense (docs/shield.md §3.5): bonus health off the caster's Defense.
-    statusApplication: { statusId: 'Shield', magnitude: 20, target: 'moveTarget' },
-    manaCost: 15,
+    statusApplication: { statusId: 'Shield', magnitude: 30, target: 'moveTarget' },
+    statDeltas: [{ stat: 'attack', stages: 1 }],
+    manaCost: 20,
     chargesPerFight: 4,
     priority: 0,
     target: 'bothAllies',

@@ -434,7 +434,8 @@
 .xp-dock {
   pointer-events: none;
 }
-.xp-dock > :is(.big-key, .big-key-holder, .xp-bubble) {
+.xp-dock > :is(.big-key, .big-key-holder, .xp-bubble),
+.xp-dock .cmp-trail-card {
   pointer-events: auto;
 }
 .big-key.xp-key {
