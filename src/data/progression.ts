@@ -755,7 +755,6 @@ const moveTiers: ProgressionTable['moveTiers'] = {
     // Ursa: the heavy half of the slate — Gore, Rampage, Thrash, Eviscerate — with Stone's guard
     // column as the off-type (Provoke in the kit telegraphs it; Stoneheart is the payoff).
     ursa: [
-      'provoke',
       'howl',
       'pounce',
       'venomBite',

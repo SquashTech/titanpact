@@ -51,6 +51,16 @@ export const moveTrees: Record<string, MoveTreeRow> = {
     meet: ['bloodTrail'],
     crown: [['eviscerate'], ['apexPredator', 'packLeader', 'salvo']],
   },
+  ursa: {
+    trunk: ['claw', 'provoke', 'pounce'],
+    spurs: ['venomBite', 'rockToss'],
+    roads: [
+      ['howl', 'heavyBlow', 'gash', 'rampage'],
+      ['maul', 'lacerate', 'aquaSlice', 'iceShell'],
+    ],
+    meet: ['gore', 'thrash'],
+    crown: [['eviscerate'], ['apexPredator', 'packLeader', 'iceShatter']],
+  },
   valor: {
     trunk: ['ironFist', 'sharpen', 'provoke'],
     spurs: [],

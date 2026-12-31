@@ -239,8 +239,10 @@ sim its team wins 57% at level 5 (was 50), 45 to 54% from level 20 (was 34 to 42
 it was already strong. **Refresh is still weak** and waits for a pass of its own.
 
 **Fang's third move is Pounce, not Prowl** (same day, per user direction that Prowl was overcomplicated and never
-clicked). Howl already raises ATK and SPD for both heroes; Pounce strikes first for 15 Mana. Prowl is off Fang's tree
-and still Ursa's.
+clicked). Howl already raises ATK and SPD for both heroes; Pounce strikes first for 15 Mana. Prowl is off Fang's tree.
+**Ursa drops it too** (same day, per user direction): it opens on Claw and Provoke, its old first buy, and buys Pounce
+first, since a slow bear that heals on a knockout (Feast) wants a hit that lands before the target falls to someone
+else. No hero starts with Prowl now; Kong, Presto and Flicker can still learn it.
 
 How the rest of the roster joins is §16.
 

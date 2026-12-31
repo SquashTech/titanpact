@@ -697,7 +697,7 @@ export const heroes: Record<string, HeroDefinition> = {
     // The roster's top Attack on its second-slowest body: a bear. Provoke is the Stone off-type
     // the kit telegraphs — it draws the hit Thick Hide and Stoneheart both want.
     baseStats: { hp: 235, attack: 115, defense: 70, intelligence: 15, wisdom: 45, speed: 20, manaPool: 50, mpRegen: 10 },
-    moveIds: ['claw', 'prowl'],
+    moveIds: ['claw', 'provoke'],
     growthGrades: { hp: 'S', attack: 'S', defense: 'A', intelligence: 'F', wisdom: 'A', speed: 'E', manaPool: 'A' },
     schedule: { offerLevels: [6, 8, 11, 19, 25], midLevel: 11, lateLevel: 21, signatureLevel: 24 },
     signatureMoveId: 'overbear',
