@@ -16,12 +16,12 @@ import { maps } from '../src/data/maps';
 import type { LocationMap } from '../src/data/maps/types';
 import { buildContentIndex } from '../src/run/save';
 import { MAX_LEVEL, levelOf, xpForLevel } from '../src/run/growth';
-import { campaignDungeon, createCampaign, floorEncounter, guideEntry, joinHero, loseExpedition, practiceEncounter, rankOf, rankOpen, startExpedition, stopEncounter, STARTER_IDS, STARTING_LEVEL, tutorialEncounter, winFloor, winPractice, winTutorial, type CampaignState } from '../src/run/campaign';
+import { campaignDungeon, createCampaign, floorEncounter, guideEntry, joinHero, loseExpedition, fangEncounter, rankOf, rankOpen, startExpedition, stopEncounter, STARTER_IDS, STARTING_LEVEL, tutorialEncounter, winFloor, winFang, winTutorial, type CampaignState } from '../src/run/campaign';
 import { guidedFirstFloor, switchLesson } from '../src/run/campaignTutorial';
 import { FIRST_RESCUE_ID, rescueLesson, rescueTally } from '../src/run/campaignRescue';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { readerAtFire } from '../src/run/gyms';
-import { canClean, cleanHero, meetFang } from '../src/run/campaignCleaning';
+import { canClean, cleanHero } from '../src/run/campaignCleaning';
 import { CLEAR, holesFor, scraps, type Hole } from '../src/view/campaign/explore/sight';
 import { fightWinner, type CombatState } from '../src/engine/state';
 import { FOUND_TREASURES } from '../src/data/treasures';
@@ -403,12 +403,11 @@ const edge = mapOf('wildsEdge')!;
 const EDGE_GATES: Record<string, string> = { Fire: 'brambles', Water: 'pond', Nature: 'vine' };
 const wild = (state: CampaignState) => campaignDungeon(state, 'wildsEdge');
 
-/** Out of camp with the starter and Fang, the practice behind them. */
+/** Out of camp with the starter and Fang, his fight behind them. */
 function firstWalk(starter: string): CampaignState {
   let state = createCampaign(content, starter, 5);
   state = winTutorial(state, content, tutorialEncounter(state, content)).state;
-  state = cleanHero(meetFang(state), content, FIRST_RESCUE_ID);
-  state = winPractice(state, content, practiceEncounter(state, content)).state;
+  state = cleanHero(winFang(state, content, fangEncounter(state, content)).state, content, FIRST_RESCUE_ID);
   return startWalk(state, wild(state), edge, 1);
 }
 const walkTo = (state: CampaignState, target: { spot: string } | { gate: string }) => {

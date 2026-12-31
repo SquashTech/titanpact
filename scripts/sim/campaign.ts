@@ -4,7 +4,7 @@
 // that never ends, a NaN, and a mark or field that never shows up.
 //
 //   node dist/scripts/sim/campaign.js --runs 100 [--other] [--bare] [--save 0|1|2|none] [--starter id]
-// --save picks which of Sable's three is saved after the opening: Steel, Arcane or Spirit. none walks past Sable.
+// --save picks which of Sable's three is taken after the opening: Steel, Arcane or Spirit. none walks past Sable.
 // --bare leaves the third hero out, as a real campaign has it.
 // --other picks the second of the two chapters past the opening.
 
@@ -46,7 +46,7 @@ import { levelOf } from '../../src/run/growth';
 import { PLAYER_SIDE, simulateFight, type FightOutcome } from './fight';
 import { makeRng, withRandom } from './rng';
 import { cleanAll } from './clean';
-import { sableEncounter, sableStep, saveFromSable, winSable } from '../../src/run/sable';
+import { sableEncounter, sableStep, takeFromSable, winSable } from '../../src/run/sable';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 const MAX_TUTORIAL_TRIES = 5;
@@ -151,7 +151,7 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
       if (!outcome.won) continue;
       f.won += 1;
       state = winSable(state, content, encounter).state;
-      state = cleanAll(saveFromSable(state, state.sable[Number(SAVE)]), content);
+      state = takeFromSable(state, content, state.sable[Number(SAVE)]);
     }
   }
   const pair = chapterChoice(state);

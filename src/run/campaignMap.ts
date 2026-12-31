@@ -33,6 +33,7 @@ import {
 import { lostHeroes, rankKey } from './campaignRescue';
 import { levelOf, MAX_LEVEL } from './growth';
 import { rosterEntryTypes } from './progression';
+import { sableStep } from './sable';
 import { createRunState, type RosterEntry } from './state';
 import { mendRoster, recordWounds } from './wounds';
 
@@ -146,12 +147,33 @@ export function itemAt(state: CampaignState, dungeon: Dungeon, map: LocationMap,
   return tier[waiting.indexOf(spotId)]?.id ?? null;
 }
 
+/** How often a walk meets a hero who ran from Sable. First-pass. */
+export const RUNAWAY_CHANCE = 0.15;
+
+/** Where one of them stands this walk, in place of an area's plain Doodles or, once it is beaten, of a nest's. */
+export function runawayAt(state: CampaignState, dungeon: Dungeon, map: LocationMap): { spotId: string; heroId: string } | null {
+  const walk = state.expedition;
+  if (!walk?.walk || state.sable.length === 0 || sableStep(state) === 'take') return null;
+  const random = seeded(walk.seed + 97);
+  if (random() >= RUNAWAY_CHANCE) return null;
+  const kind = areaBeaten(state, map, walk.rank) ? 'nest' : 'fight';
+  const spots = Object.keys(map.spots).filter((id) => {
+    const s = map.spots[id];
+    return s.area === walk.rank && s.kind === kind && !s.tough && !s.goal && !isKeeper(state, dungeon, s);
+  });
+  const spotId = spots[Math.floor(random() * spots.length)];
+  const heroId = state.sable[Math.floor(random() * state.sable.length)];
+  return spotId && !walk.walk.beaten.includes(spotId) ? { spotId, heroId } : null;
+}
+
 const isKeeper = (state: CampaignState, dungeon: Dungeon, spot: MapSpot) => !!spot.keeper && !state.shopkeeper && dungeon.id === state.order[KEEPER_PLACE];
 
 /** What a spot holds, as a stop on the trail would. Null where nothing can be taken. */
 export function stopAt(state: CampaignState, heroes: Record<string, HeroDefinition>, dungeon: Dungeon, map: LocationMap, spotId: string): Stop | null {
   const spot = map.spots[spotId];
   const affix = () => ELITE_AFFIXES[Math.floor(seeded((state.expedition?.seed ?? 0) + indexOf(map, spotId) * 19)() * ELITE_AFFIXES.length)].id;
+  const runaway = runawayAt(state, dungeon, map);
+  if (runaway?.spotId === spotId) return { kind: 'rescue', heroId: runaway.heroId, affixId: affix(), runaway: true };
   switch (spot.kind) {
     case 'fight':
       return spot.tough ? { kind: 'elite', affixId: affix() } : { kind: 'fight', ...(isKeeper(state, dungeon, spot) ? { keeper: true } : spot.goal ? { goal: spot.goal } : {}) };

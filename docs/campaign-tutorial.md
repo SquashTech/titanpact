@@ -33,6 +33,17 @@
 >   scripted at the starter, so Quill coming in takes it.
 > - **The element chart is shown there, mid-fight**, the arrow from the arrival's element to the starter's in red. It left the camp.
 
+> **Fang is fought before he joins, 2026-12-31** (per user direction; where a line above or below disagrees, read this). Joining for free
+> skipped the loop the whole campaign runs on: beat an inked hero, then wash them with Paint.
+> - **After the opening fight he comes out of the trees in the ink, a Doodle beside him** (`FreeFang`, `fangEncounter`). Quill says the one
+>   way to save a hero from the ink is to beat them. The starter and Quill fight the pair, and the wash follows the win.
+> - **It replaces the practice fight**, so there are still three guided fights. Its lesson moved here: `FANG_DOODLE_HP`, by starter (235 / 185 /
+>   175), sits past the starter's hit alone and inside that hit with Ink Splash.
+> - **It explains Basic**: the element chart with only Basic lit, and Quill saying nothing is strong or weak against it.
+> - **He has his own HP**, where a later rescue has 1.75 times. At 1.75 the sim beat him 62 to 80% of the time; at his own it is 87 to 93% in
+>   about 4.5 rounds, before the guided first round is counted (directional). A loss costs nothing and is played again.
+> - **Quill's scene at the next inked hero** says it is just like Fang, but the ink has had longer to work.
+
 ## 1. Why
 
 The campaign opens on a starter, one fight, a hire and a first dungeon, and nothing said where to

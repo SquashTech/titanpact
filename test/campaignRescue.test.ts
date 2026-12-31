@@ -23,20 +23,21 @@ import {
   TUTORIAL_PAINT,
   campaignDungeon,
   createCampaign,
+  fangEncounter,
   floorEncounter,
   floorLevel,
   joinHero,
   loseExpedition,
   openingDue,
-  practiceDue,
   seeded,
   startExpedition,
+  winFang,
   winFloor,
   type CampaignState,
 } from '../src/run/campaign';
 import { CHOICE_LESSON, choiceLesson, drawRescues, FIRST_RESCUE_ID, RESCUE_LESSON, rescueLesson, lostHeroes, openSpots, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, rescueTally, spendSpot } from '../src/run/campaignRescue';
 import { sablesHeroes } from '../src/run/sable';
-import { CLEAN_CAP, CLEAN_STEP, canClean, cleanHero, cleanPrice, meetFang } from '../src/run/campaignCleaning';
+import { CLEAN_CAP, CLEAN_STEP, canClean, cleanHero, cleanPrice } from '../src/run/campaignCleaning';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
 
@@ -84,7 +85,7 @@ test('rescue: every element has at least as many spots as lost heroes, each in a
   }
 });
 
-test('rescue: any file, walked in any order, ends holding every hero but the three with Sable, who come home on their own', () => {
+test('rescue: any file, walked in any order, ends holding every hero but the three with Sable, one taken and two met by chance', () => {
   const withSable = sablesHeroes(createCampaign(content, STARTER_IDS[0], 0));
   const everyone = Object.keys(rosterHeroes).filter((id) => !withSable.includes(id) && id !== QUILL_HERO_ID && !isReaderHero(id) && !STARTER_IDS.includes(id)).sort();
   const firsts = new Set<string>();
@@ -117,12 +118,15 @@ test('rescue: any file, walked in any order, ends holding every hero but the thr
   assert.ok(firsts.size > 50, 'files meet heroes in their own order');
 });
 
-test("rescue: the opening fight's Paint washes Fang clean, and he joins beside the starter", () => {
+test("rescue: Fang is beaten first, then the opening fight's Paint washes him clean and he joins beside the starter", () => {
   for (const starter of STARTER_IDS) {
     const state = { ...createCampaign(content, starter, 2), tutorial: false, paint: TUTORIAL_PAINT };
     assert.ok(openingDue(state));
-    const next = cleanHero(meetFang(state), content, FIRST_RESCUE_ID);
-    assert.ok(!openingDue(next) && practiceDue(next));
+    assert.strictEqual(cleanHero(state, content, FIRST_RESCUE_ID), state, 'not before he is beaten');
+    const beaten = winFang(state, content, fangEncounter(state, content)).state;
+    assert.ok(openingDue(beaten) && beaten.party.length === 1, 'he waits on the wash');
+    const next = cleanHero(beaten, content, FIRST_RESCUE_ID);
+    assert.ok(!openingDue(next));
     assert.deepStrictEqual([next.party, next.inked, next.rescued, next.paint], [[starter, FIRST_RESCUE_ID], [], 1, TUTORIAL_PAINT - CLEAN_STEP]);
   }
 });

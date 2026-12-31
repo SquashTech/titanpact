@@ -67,27 +67,35 @@ export function tutorialGuide(fight: FloorEncounter, heroes: Record<string, Hero
   return { script: { seed, enemyScript: [], guide: [round1] }, cues };
 }
 
-/** The practice fight's round 1: the new hero's best hit on the first Doodle, and the guide's spread, held first to show how a move reads. */
-export function practiceGuide(fight: FloorEncounter, heroes: Record<string, HeroDefinition>, moves: Record<string, MoveDefinition>, seed: number): TutorialGuide {
-  const [recruitId, guideId] = fight.player.squad.activeIds;
-  const recruit = fight.player.run.roster.find((e) => e.rosterId === recruitId)!;
-  const first = fight.ai.squad.activeIds[0];
-  const firstTypes = first ? heroes[fight.ai.run.roster.find((e) => e.rosterId === first)!.heroId]?.types ?? [] : [];
-  const hit = first ? leadMoveOf(recruit, heroes[recruit.heroId], firstTypes, moves) : null;
-  const round1: StoryCommand[] = [];
-  if (first && hit) round1.push({ actor: recruit.rosterId, moveId: hit.id, target: { side: STORY_ENEMY_SIDE, rosterId: first } });
-  if (guideId) round1.push({ actor: guideId, moveId: GUIDE_SPREAD_ID });
-  const name = heroes[recruit.heroId].name;
-  const speaker = guideId ?? recruit.rosterId;
+/** Fang's fight: Quill on Basic, then round 1 drops the Doodle beside him with the starter's best hit and the guide's spread, held first to show how a move reads. */
+export function fangGuide(fight: FloorEncounter, heroes: Record<string, HeroDefinition>, moves: Record<string, MoveDefinition>, seed: number): TutorialGuide {
+  const [starterId, guideId] = fight.player.squad.activeIds;
+  const starter = fight.player.run.roster.find((e) => e.rosterId === starterId)!;
+  const doodle = fight.ai.run.roster[0];
+  const hit = leadMoveOf(starter, heroes[starter.heroId], heroes[doodle.heroId].types, moves)!;
+  const by = guideId ?? starter.rosterId;
   const spread = moves[GUIDE_SPREAD_ID].name;
+  const name = heroes[starter.heroId].name;
   return {
-    // No crit or high roll: the new hero's hit has to fall short of the knockout without the spread.
-    script: { seed, enemyScript: [], fixedRolls: true, guide: [round1] },
+    // No crit or high roll: the starter's hit has to fall short of the knockout without the spread.
+    script: {
+      seed,
+      enemyScript: [],
+      fixedRolls: true,
+      guide: [[{ actor: starter.rosterId, moveId: hit.id, target: { side: STORY_ENEMY_SIDE, rosterId: doodle.rosterId } }, ...(guideId ? [{ actor: guideId, moveId: GUIDE_SPREAD_ID }] : [])]],
+    },
     cues: [
-      { round: 1, point: true, anatomy: GUIDE_SPREAD_ID, actor: guideId ?? undefined, lines: [{ by: speaker, text: hit ? `${hit.name} on that one, ${name}. It won't be enough alone, but I've got an idea.` : `Hit that one, ${name}.` }],
-        holdLine: { by: speaker, text: `My turn. Press and hold ${spread} to see what it does.` },
-        heldLine: { by: speaker, text: hit ? `It's quick, so it lands first and hurts them both. Then ${hit.name} can finish the job. Tap ${spread}!` : `Now tap ${spread}, and I'll hit them both.` } },
-      { round: 2, lines: [{ by: speaker, text: 'Your call now. Try what they can do.' }] },
+      {
+        round: 1,
+        point: true,
+        anatomy: GUIDE_SPREAD_ID,
+        actor: guideId ?? undefined,
+        talk: [{ text: "Fang's Basic, and Basic stands apart from the other elements. Nothing is strong or weak against it, so we'll just have to wear Fang down.", show: 'basic' }],
+        lines: [{ by, text: `The Doodle first. ${hit.name} won't be enough alone, ${name}, but I've got an idea.` }],
+        holdLine: { by, text: `My turn. Press and hold ${spread} to see what it does.` },
+        heldLine: { by, text: `It's quick, so it lands first and hurts them both. Then ${hit.name} can finish the Doodle. Tap ${spread}!` },
+      },
+      { round: 2, lines: [{ by, text: "Now it's only Fang. Knock the ink's hold loose!" }] },
     ],
   };
 }

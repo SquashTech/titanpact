@@ -538,8 +538,8 @@ function FightBubble({ state, dungeon, area, stop, fight, nest, onView }: { stat
   const names = [...new Set(ids)].map((id) => allCombatants[id]?.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const about = fight.goal?.rosterId ? allCombatants[(fight.goal.kind === 'keep' ? fight.player : fight.ai).run.roster.find((e) => e.rosterId === fight.goal!.rosterId)!.heroId].name : '';
   const goalLine = fight.goal && { keep: `${about} is cornered. Win with it still standing.`, catch: `${about} is about to run. Knock it out within ${fight.goal.rounds} rounds.`, hold: `Too strong to beat quickly. Last ${fight.goal.rounds} rounds and they give up.` }[fight.goal.kind];
-  const who = nest ? 'A Doodle nest' : lost ? `Inked ${lost.name}` : stop.kind === 'elite' ? `Elite · ${affix?.name ?? ''}` : stop.kind === 'boss' ? allCombatants[ids[0]]?.name : stop.keeper ? `${KEEPER.name}, cornered` : names;
-  const line = goalLine ? goalLine : nest ? 'There are always more of them.' : lost ? `Win, and the ink lets go of ${lost.name}.` : stop.kind === 'elite' ? affix?.words : stop.keeper ? `Win, and ${KEEPER.name} opens a Shop at your camp.` : undefined;
+  const who = lost ? `Inked ${lost.name}` : nest ? 'A Doodle nest' : stop.kind === 'elite' ? `Elite · ${affix?.name ?? ''}` : stop.kind === 'boss' ? allCombatants[ids[0]]?.name : stop.keeper ? `${KEEPER.name}, cornered` : names;
+  const line = goalLine ? goalLine : stop.runaway ? `Ran from Sable, and straight into the ink. Win, and ${lost!.name} is free.` : lost ? `Win, and the ink lets go of ${lost.name}.` : nest ? 'There are always more of them.' : stop.kind === 'elite' ? affix?.words : stop.keeper ? `Win, and ${KEEPER.name} opens a Shop at your camp.` : undefined;
   return (
     <Bubble title={<>{who} <small>Lv {levelOf(side[0])}</small></>} line={line} className={`is-${stop.kind}`}>
       {lost && (

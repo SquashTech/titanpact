@@ -38,7 +38,7 @@ import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
 import { dressElite } from './eliteAffixes';
 import { sablesHeroes } from './sable';
-import { drawRescues, inked, rankKey, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, spendSpot } from './campaignRescue';
+import { drawRescues, FIRST_RESCUE_ID, inked, rankKey, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, spendSpot } from './campaignRescue';
 
 export const PARTY_SIZE = 6;
 export const STARTING_LEVEL = 5;
@@ -81,6 +81,8 @@ export interface Stop {
   keeper?: boolean;
   /** Won or lost by something else than who is left standing. */
   goal?: GoalKind;
+  /** The hero here ran from Sable: met by chance, and on no rank's tally. */
+  runaway?: true;
 }
 
 /** The chapter, by its place in the order, whose walk finds the Shop's keeper: Chapter 4, once there is a collection to spend on. */
@@ -205,7 +207,7 @@ export interface CampaignState {
   lessons: string[];
   /** Interlude bosses beaten, by id (docs/campaign.md §17). */
   interludes: string[];
-  /** Heroes who stood with Sable in the road: three while one is still to be saved, then the two taken back (sable.ts). */
+  /** Heroes who stood with Sable in the road: three while one is still to be taken, then those who ran and are not yet caught (sable.ts). */
   sable: string[];
   /** Items owned and held by nobody (docs/campaign.md §14); a held one is on its hero's `equipment`. */
   items: string[];
@@ -394,37 +396,31 @@ export function winTutorial(state: CampaignState, content: CampaignContent, figh
   return { state: { ...grown, paint: grown.paint + TUTORIAL_PAINT, tutorial: false }, report, paint: TUTORIAL_PAINT };
 }
 
-/** The practice fight after the second hero joins is owed once (docs/campaign-tutorial.md): its lesson id, kept with the rest. */
-export const PRACTICE_LESSON = 'practice';
-
-export function practiceDue(state: CampaignState): boolean {
-  return isGuided(state) && state.party.length > 1 && !state.lessons.includes(PRACTICE_LESSON);
-}
-
-/** Won the opening fight and still alone with the guide: Fang is there to be freed. */
+/** Won the opening fight and still alone with the guide: Fang is there, to be beaten and then washed clean. */
 export function openingDue(state: CampaignState): boolean {
   return isGuided(state) && !state.tutorial && state.roster.length === 1;
 }
 
-/** Past the new hero's best hit, and inside that hit with the guide's splash under it: the spread is what drops one. */
-export const PRACTICE_DOODLE_HP = 140;
+/** The Doodle beside him, by starter: past its best hit, and inside that hit with the guide's splash under it. */
+export const FANG_DOODLE_HP: Record<string, number> = { cinderKnight: 235, tidecaller: 185, sprig: 175 };
 
-/** The new hero and the guide lead against the first chapter's two Doodles; the starter waits on the bench. */
-export function practiceEncounter(state: CampaignState, content: CampaignContent): FloorEncounter {
-  const [starter, recruit, ...rest] = partyEntries(state);
-  const guide = guideEntry(state, content, state.seed + 23);
-  const roster = [recruit, guide, starter, ...rest];
-  const player: Encounter = { run: { ...createRunState(), roster }, squad: { activeIds: [recruit.rosterId, guide.rosterId], benchIds: [starter.rosterId, ...rest.map((e) => e.rosterId)] } };
-  const ids = campaignDungeon(state, state.order[0]).tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(1)));
-  const ai = withSpawnBodies(generateFixedEncounter(state.seed + 29, ids, { ...titanspawn, ...doodles }, { level: TUTORIAL_LEVEL, mastery: 0 }), 1);
-  return { player, ai: withSpawnHp(ai, ai.run.roster.map((e) => e.rosterId), PRACTICE_DOODLE_HP), boss: false };
+/** Fang in the ink and a Doodle, at his own HP where a later rescue stands at more, against the starter and the guide. */
+export function fangEncounter(state: CampaignState, content: CampaignContent): FloorEncounter {
+  const party = [...partyEntries(state), guideEntry(state, content, state.seed + 23)];
+  const player: Encounter = { run: { ...createRunState(), roster: party }, squad: openingSquad(party) };
+  const ids = campaignDungeon(state, state.order[0]).tutorialDoodles.slice(0, 1).map((id) => doodleAtTier(id, spawnTierFor(1)));
+  const drawn = withSpawnBodies(generateFixedEncounter(state.seed + 29, ids, { ...titanspawn, ...doodles }, { level: TUTORIAL_LEVEL, mastery: 0 }), 1);
+  const [doodle] = withSpawnHp(drawn, drawn.run.roster.map((e) => e.rosterId), FANG_DOODLE_HP[state.roster[0].heroId]).run.roster;
+  const fang = campaignHero(content, FIRST_RESCUE_ID, RESCUE_ROSTER_ID, STARTING_LEVEL, seeded(state.seed + 37));
+  const ai: Encounter = { run: { ...drawn.run, roster: [doodle, fang] }, squad: { activeIds: [doodle.rosterId, fang.rosterId], benchIds: [] } };
+  return { player, ai, boss: false };
 }
 
-/** The practice fight won: its XP and nothing else. A loss costs nothing and is played again. */
-export function winPractice(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[] } {
+/** Fang beaten: XP, and he waits on the Paint. A loss costs nothing and is played again. */
+export function winFang(state: CampaignState, content: CampaignContent, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[] } {
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, false, state.seed + 31);
-  return { state: { ...grown, lessons: [...grown.lessons, PRACTICE_LESSON] }, report };
+  return { state: { ...grown, rescued: grown.rescued + 1, inked: [...grown.inked, { heroId: FIRST_RESCUE_ID, level: STARTING_LEVEL }] }, report };
 }
 
 /** A hero joins at `level`, into the party if a seat is free. */
@@ -954,10 +950,11 @@ export function winFloor(state: CampaignState, content: CampaignContent, dungeon
     return { state: home, report, paint, cleared: true, essence, freed: null, saved: saved?.heroId ?? null, guideLeft: isGuided(state) && !isGuided(home), item, materials };
   }
   if (spot && expedition.walk) {
-    const beaten = spot.returns || freed ? expedition.walk.beaten : [...expedition.walk.beaten, spot.id];
+    const beaten = !stop?.runaway && (spot.returns || freed) ? expedition.walk.beaten : [...expedition.walk.beaten, spot.id];
     const walking = { ...grown, shopkeeper: grown.shopkeeper || !!stop?.keeper, expedition: { ...expedition, unsecuredPaint: expedition.unsecuredPaint + pay, walk: { ...expedition.walk, beaten } } };
     // Freed on a map is freed for good: nobody waits on the Guardian to come home.
-    const next = freed ? freeAt(spendSpot({ ...walking, inked: [...walking.inked, { heroId: freed, level: spot.level }] }, content.heroes, dungeon.id, rank.rank, freed), dungeon.id, spot.id) : walking;
+    const held = freed ? { ...walking, inked: [...walking.inked, { heroId: freed, level: spot.level }] } : walking;
+    const next = !freed ? held : stop?.runaway ? { ...held, rescued: held.rescued + 1, sable: held.sable.filter((id) => id !== freed) } : freeAt(spendSpot(held, content.heroes, dungeon.id, rank.rank, freed), dungeon.id, spot.id);
     return { state: next, report, paint: pay, cleared: false, essence, freed: null, saved: freed, guideLeft: false, item: null, materials };
   }
   const moved = advance(expedition, stopIndex, pay);
@@ -1194,8 +1191,7 @@ function finest(entry: RosterEntry, element: TypeId, random: () => number): Rost
 export function winInterlude(state: CampaignState, content: CampaignContent, interlude: Interlude, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; joined: string[] } {
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, true, state.seed + 29);
-  // Until Sable's own last fight is built (docs/second-rival.md §5), whoever they took back comes home here too.
-  const joined = interlude.finest ? [...unpickedStarters(state), ...state.sable] : [];
+  const joined = interlude.finest ? unpickedStarters(state) : [];
   const home = joined.reduce((s, id, i) => joinHero(s, content, id, interlude.level, state.seed + 43 + i), grown);
-  return { state: goHome({ ...home, sable: interlude.finest ? [] : home.sable, interludes: [...grown.interludes, interlude.id] }), report, joined };
+  return { state: goHome({ ...home, interludes: [...grown.interludes, interlude.id] }), report, joined };
 }

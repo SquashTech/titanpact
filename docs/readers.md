@@ -136,7 +136,7 @@ Holy Sanctum, Spirit, under the Witching Hour (Stasis Field until 2026-12-23, `d
   this round (60% mastered), so the field that sends the slow first is what turns it on. Signature **Lantern Hour**
   hits and sets the Witching Hour. Forms: Lighthouse (Spirit/Light) and Mausoleum (Spirit).
 - **The AI keeps the field up** (`AiContext.keepsField`, read in `src/run/pilot.ts`): it sets it again whenever it is down (§3e).
-- **The Reader speaks twice in a fight**: as the field first goes up, and in a cut-in at their last hero.
+- **The Reader speaks twice in a fight**: as the field first goes up, and in a cut-in as their last hero comes out, whoever else still stands (2026-12-31, per user direction; it waited for one left standing).
 - **The splash** is the book falling open, portrait on the top leaf, line and team on the bottom; the same page closes
   the fight. One song, `reader`, for every Reader so far; no instrument an element, no lift at the last hero.
 

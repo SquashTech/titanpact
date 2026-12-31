@@ -12,19 +12,21 @@ export const quillSetOff = (hero: string) => `${hero} it is! Stay close.`;
 /** With his gift of the starter's own essence, ahead of the tree's lesson. */
 export const quillEssence = (hero: string, element: string) => `I've been saving this ${element} essence for ${hero}. Any other ${element} Hero you meet can use all of it too! Take it, and I'll show you what it does.`;
 
-/** Fang, out of the trees after the opening fight. */
+/** Fang, out of the trees after the opening fight: what a rescue is, told once for the whole book. */
 export const QUILL_FANG: readonly string[] = [
-  "Somebody's hiding in there! Wait, I know that one. That's Fang, a hero like the others.",
-  "Oh no, that's the Inkmaster's ink. It makes a hero fight for him! But it's only just caught Fang, so it hasn't got a proper hold.",
-  "Paint takes ink off, and you've just won some. Go on, wash Fang clean!",
+  "Somebody's coming! Wait, I know that one. That's Fang, a hero like the others.",
+  "Oh no, that's the Inkmaster's ink. It makes a hero fight for him!",
+  "There's only one way to save a hero from the ink, and that's to beat them. Come on, we'll do it together!",
 ];
+export const QUILL_FANG_AGAIN: readonly string[] = ["Fang's still in there somewhere. Come on, one more go!"];
+export const QUILL_FANG_BEATEN: readonly string[] = ["We did it! The ink's lost its hold on Fang.", "Paint washes off the rest, and you won some earlier. Go on, get Fang clean!"];
 
-/** The first hero met in the ink, one tap a line: the ink takes hold after the first. `forked`: another path stands beside it. `kept`: on a map, where the win alone brings the hero along for good. */
+/** The first hero met in the ink after Fang, one tap a line: the ink takes hold after the first. `forked`: another path stands beside it. `kept`: on a map, where the win alone brings the hero along for good. */
 export const quillRescue = (hero: string, forked: boolean, kept: boolean): readonly string[] => [
-  `Wait, I know that one. That's ${hero}, a hero like the others!`,
-  `Oh no. The ink has a far deeper hold on ${hero} than it had on Fang. We'll have to fight, and an inked hero is tougher than any Doodle.`,
+  `Wait, I know that one. That's ${hero}!`,
+  `The ink's got ${hero}, just like it got Fang. We know what to do. Careful, though: the ink has had longer to work on this one.`,
   ...(kept
-    ? [`Win, and the ink lets go. A little Paint washes off the rest, and ${hero} walks with us!`, `And if we fall, ${hero} will still be here. We can come back and try again.`]
+    ? [`If we fall, ${hero} will still be here. We can come back and try again.`]
     : [`Win, and the ink lets go. ${hero} will follow you from there, but won't be fit to fight.`, `Then beat the Guardian, and a little Paint washes off the rest. Fall before that, and the ink takes ${hero} back.`]),
   ...(forked ? ["It's a hard fight. If the party is hurting, take the other path."] : []),
 ];

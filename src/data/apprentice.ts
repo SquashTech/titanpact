@@ -10,7 +10,7 @@ export const APPRENTICE_NAME = 'Quill';
 export const APPRENTICE_ROSTER_ID = 'apprentice';
 export const APPRENTICE_SIGNATURE_ID = 'quillstroke';
 export const APPRENTICE_JAB_ID = 'nibThrust';
-/** The guide's spread: the move the practice fight holds to show how a move reads. */
+/** The guide's spread: the move Fang's fight holds to show how a move reads. */
 export const GUIDE_SPREAD_ID = 'inkSplash';
 /** Quill's own two attacks, ahead of whatever a chapter teaches it. */
 export const APPRENTICE_KIT: readonly string[] = [APPRENTICE_SIGNATURE_ID, APPRENTICE_JAB_ID];
@@ -46,7 +46,7 @@ export const apprenticeMoves: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'singleEnemy',
   },
-  // Quick, so the practice's hire never drops a Doodle before the splash promised to reach both.
+  // Quick, so the starter never drops a Doodle before the splash promised to reach both.
   [GUIDE_SPREAD_ID]: {
     id: GUIDE_SPREAD_ID,
     name: 'Ink Splash',

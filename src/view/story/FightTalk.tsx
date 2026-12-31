@@ -38,6 +38,7 @@ export function FightTalk({ talk, onDone }: { talk: readonly CueTalk[]; onDone: 
   return createPortal(
     <div className={`fight-talk${ring ? ' has-ring' : ''}`} onClick={next}>
       {ring && <span className="fight-talk-ring" style={ring} aria-hidden="true" />}
+      {show === 'basic' && <ElementChart beats={[]} basic />}
       {typeof show === 'object' && <ElementChart beats={show.beats} />}
       <RoadSpeech line={text} speech={speech} on more={speech.done} />
     </div>,

@@ -3,6 +3,16 @@
 Started 2026-12-31. **The first meeting (§4) is BUILT the same day, per user direction, unplayed**; the later fights are not.
 Each part says whether it is decided or proposed. The name **Sable** is a placeholder.
 
+> **The choice is a gift now, 2026-12-31** (per user direction; where §4, §4a, §5, §7 or §8 disagree, read this).
+> - **Beaten, Sable calls all three useless and tells the player to take one.** Nobody is in the ink, so the pick joins at once and costs no Paint.
+> - **The other two run off, and become rare spawns** (`runawayAt`, `src/run/campaignMap.ts`). Each walk on a map has a 15% chance
+>   (`RUNAWAY_CHANCE`, first pass) that one stands, inked, in place of an area's plain Doodles, or of a nest's once its Guardian has
+>   fallen. Beating them is an ordinary rescue, but spends no rescue spot. Miss them and they can turn up again on any later walk.
+> - **They no longer come home at Quill's last challenge**, and aren't on Sable's team in later fights. So §5's team of five needs two other
+>   heroes: **open**.
+> - **PROPOSED: the three become amphibians**, facing the lizard starters, with Scrawl the axolotl as the model. Steel and Spirit options are in
+>   `art/concepts/amphibians/`, waiting on a pick, and on whether they redraw Warden and Totem or are new heroes.
+
 ## 1. What is decided
 
 **Per user direction, 2026-12-31:**

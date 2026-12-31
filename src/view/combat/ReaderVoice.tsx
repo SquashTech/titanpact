@@ -1,4 +1,4 @@
-// A Reader commanding from outside the board (docs/readers.md §4): they strike their pose as their field first goes up, and again at their last hero.
+// A Reader commanding from outside the board (docs/readers.md §4): they strike their pose as their field first goes up, and again as their last hero comes out.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { CombatState, Side } from '../../engine/state';
 import type { FieldEffectId, TypeId } from '../../engine/content';
@@ -27,12 +27,12 @@ const LAND_MS = 720;
 export function ReaderVoice({ reader, beat, beatSeq, combat, side }: { reader: FightReader; beat: Beat | null; beatSeq: number; combat: CombatState; side: Side }) {
   const said = useRef(new Set<Moment>());
   const [moment, setMoment] = useState<Moment | null>(null);
-  const standing = Object.values(combat.combatants).filter((c) => c.side === side && !c.fainted).length;
+  const waiting = combat.bench[side].filter((id) => !combat.combatants[id].fainted).length;
 
   useEffect(() => {
     if (!beat) return;
     const next: Moment | null =
-      standing === 1 && !said.current.has('last') ? 'last' : beat.events.some((e) => e.type === 'FieldEffectSet' && e.fieldEffectId === reader.fieldEffectId) && !said.current.has('field') ? 'field' : null;
+      waiting === 0 && !said.current.has('last') && beat.events.some((e) => e.type === 'SwitchedIn' && e.side === side) ? 'last' : beat.events.some((e) => e.type === 'FieldEffectSet' && e.fieldEffectId === reader.fieldEffectId) && !said.current.has('field') ? 'field' : null;
     if (!next) {
       // Another field over theirs: the line is no longer true.
       if (beat.events.some((e) => e.type === 'FieldEffectSet' && e.fieldEffectId !== reader.fieldEffectId)) setMoment((m) => (m === 'field' ? null : m));
@@ -41,7 +41,7 @@ export function ReaderVoice({ reader, beat, beatSeq, combat, side }: { reader: F
     said.current.add(next);
     setMoment(next);
     playSfx(next === 'last' ? 'fight.whoosh' : 'card.flip');
-  }, [beatSeq, standing]);
+  }, [beatSeq, waiting]);
 
   useEffect(() => {
     if (!moment) return;

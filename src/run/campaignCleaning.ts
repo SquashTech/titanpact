@@ -1,8 +1,7 @@
 // Cleaning a freed hero (docs/campaign.md §16d): the win stops the ink, and Paint takes it off. Until then
 // they wait, held but no use to anyone.
 
-import { joinHero, STARTING_LEVEL, type CampaignContent, type CampaignState } from './campaign';
-import { FIRST_RESCUE_ID } from './campaignRescue';
+import { joinHero, type CampaignContent, type CampaignState } from './campaign';
 
 /** The first hero costs a step and each one after a step more, up to the cap: a plain Palette's price. */
 export const CLEAN_STEP = 15;
@@ -35,9 +34,4 @@ export function cleanHero(state: CampaignState, content: CampaignContent, heroId
     inked: state.inked.filter((h) => h !== hero),
   };
   return joinHero(paid, content, heroId, hero.level, state.seed * 3 + state.rescued * 101 + hero.level);
-}
-
-/** Fang, caught by the ink but not yet its fighter: he takes no beating, only the Paint. */
-export function meetFang(state: CampaignState): CampaignState {
-  return { ...state, rescued: state.rescued + 1, inked: [...state.inked, { heroId: FIRST_RESCUE_ID, level: STARTING_LEVEL }] };
 }

@@ -23,12 +23,14 @@ interface HomeProps {
   wash?: Wash;
   /** The button's word, away from camp. */
   go?: string;
+  /** Never in the ink. */
+  free?: boolean;
   onDone: () => void;
 }
 
-export function HeroHome({ heroId, level, seated, wash, go = 'Welcome home', onDone }: HomeProps) {
+export function HeroHome({ heroId, level, seated, wash, go = 'Welcome home', free = false, onDone }: HomeProps) {
   const hero = rosterHeroes[heroId];
-  const [out, setOut] = useState(prefersReducedMotion);
+  const [out, setOut] = useState(() => free || prefersReducedMotion());
   const [landed, setLanded] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -47,7 +49,7 @@ export function HeroHome({ heroId, level, seated, wash, go = 'Welcome home', onD
     playSfx('levelUp', { delay: 0.12 });
     if (prefersReducedMotion()) return;
     const at = pointIn(stage.current, root.current);
-    burst(root.current, at, '#2b2340', 14);
+    if (!free) burst(root.current, at, '#2b2340', 14);
     burst(root.current, at, getTypeColor(hero.types[0]), 10);
   }, [out, hero]);
 

@@ -9,7 +9,7 @@ import type { Encounter } from './enemyGen';
 import { sablesHeroes } from './sable';
 import { currentStops, quillGone, STARTER_IDS, type CampaignState, type Stop } from './campaign';
 
-/** Every campaign's second hero, washed clean after the opening fight; no dungeon holds him. */
+/** Every campaign's second hero, beaten and washed clean after the opening fight; no dungeon holds him. */
 export const FIRST_RESCUE_ID = 'packAlpha';
 
 /** A taken hero stands this many levels over the floor, with this many times its HP. First-pass. */
@@ -77,7 +77,7 @@ export const RESCUE_LESSON = 'rescue';
 /** The first hero met in the ink, while Quill has yet to explain it. */
 export function rescueLesson(state: CampaignState, stops: readonly Stop[] = currentStops(state)): string | null {
   if (!state.expedition || state.lessons.includes(RESCUE_LESSON) || quillGone(state)) return null;
-  return stops.find((s) => s.kind === 'rescue')?.heroId ?? null;
+  return stops.find((s) => s.kind === 'rescue' && !s.runaway)?.heroId ?? null;
 }
 
 /** Quill's word on the first fork with a hero either side. */

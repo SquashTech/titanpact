@@ -21,15 +21,16 @@ export const SABLE_AGAIN: RoadLine = { by: 'sable', line: 'Back for more? Nobody
 
 export const SABLE_LAST = "Is that all I've got left? Pathetic!";
 
-/** Beaten: Sable walks off after the first of these, and the ink comes up over the three. */
-export const SABLE_LEAVES: readonly RoadLine[] = [
-  { by: 'sable', line: "Useless, all three of you! Stay there, then. The ink can have you." },
-  { by: 'quill', line: "They just left them! The ink's got all three, and we can only reach one in time." },
-  { by: 'quill', line: "Sable will take back whoever we leave, so we'll meet them again. We'll get them all in the end. Who do we save first?" },
+/** Beaten: Sable offers one of the three. */
+export const SABLE_OFFERS: readonly RoadLine[] = [
+  { by: 'sable', line: 'Useless, all three of you! Beaten by a beginner!' },
+  { by: 'quill', line: "They did their best! You can't talk to them like that." },
+  { by: 'sable', line: "Like them, do you? Then take one. Go on, any you like. I can always get better." },
 ];
 
 /** `leaving`: the first chapter is just done, and Quill stops fighting beside the player here. */
-export const sableSaved = (hero: string, leaving: boolean): readonly RoadLine[] => [
-  { by: 'quill', line: `Got you, ${hero}! Now let's wash that ink off.` },
-  ...(leaving ? [{ by: 'quill', line: "And you don't need me in your fights any more. I'll keep the fire going at camp." } as const] : []),
+export const sableTaken = (hero: string, leaving: boolean): readonly RoadLine[] => [
+  { by: 'sable', line: `${hero}? Ha! You're welcome to it.` },
+  { by: 'quill', line: "And the other two have run for it! They could be hiding anywhere in the book. Keep an eye out for them, before the ink finds them." },
+  ...(leaving ? [{ by: 'quill', line: `You've got ${hero} now, so you don't need me in your fights any more. I'll keep the fire going at camp.` } as const] : []),
 ];

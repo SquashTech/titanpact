@@ -64,7 +64,7 @@ function Arrow({ from, to, both, gap = R + 7, color = INK }: { from: Pt; to: Pt;
   );
 }
 
-function Triangle({ types, cx, cy, beats }: { types: readonly string[]; cx: number; cy: number; beats: readonly [string, string] }) {
+function Triangle({ types, cx, cy, beats }: { types: readonly string[]; cx: number; cy: number; beats: readonly string[] }) {
   const side = 62;
   const pts: Pt[] = [
     [cx, cy - side],
@@ -83,8 +83,8 @@ function Triangle({ types, cx, cy, beats }: { types: readonly string[]; cx: numb
   );
 }
 
-/** The wheel at a glance: two triangles of three, and Light and Shadow, each beating the other. `beats` picks out one arrow and its two. */
-export function ElementChart({ beats }: { beats: readonly [string, string] }) {
+/** The wheel at a glance: two triangles of three, and Light and Shadow, each beating the other. `beats` picks out one arrow and its two; `basic` sets Basic beside them, on its own. */
+export function ElementChart({ beats, basic = false }: { beats: readonly string[]; basic?: boolean }) {
   const left: Pt = [113, 244];
   const right: Pt = [233, 244];
   return (
@@ -98,6 +98,7 @@ export function ElementChart({ beats }: { beats: readonly [string, string] }) {
           <Node type={PAIR[0]} at={left} />
           <Node type={PAIR[1]} at={right} />
         </g>
+        {basic && <Node type="Basic" at={[308, 244]} />}
         <Arrow from={[130, 298]} to={[170, 298]} gap={0} />
         <text className="elc-key" x={178} y={302}>
           beats

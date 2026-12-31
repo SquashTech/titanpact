@@ -7,12 +7,12 @@ import { moves } from '../../src/data/moves';
 import { allCombatants, campaignProgression, rosterHeroes } from '../../src/data/content';
 import { enemies } from '../../src/data/enemies';
 import { locations } from '../../src/data/locations';
-import { campaignDungeon, createCampaign, STARTER_IDS, winFloor, winPractice, winTutorial, practiceEncounter, tutorialEncounter } from '../../src/run/campaign';
+import { campaignDungeon, createCampaign, STARTER_IDS, winFloor, winFang, winTutorial, fangEncounter, tutorialEncounter } from '../../src/run/campaign';
 import { arrive, isFirstFight, mapOf, planWalk, restAt, spotEncounter, startWalk } from '../../src/run/campaignMap';
 import { guidedFirstFloor } from '../../src/run/campaignTutorial';
 import { simulateFight } from './fight';
 import { makeRng, withRandom } from './rng';
-import { cleanHero, meetFang } from '../../src/run/campaignCleaning';
+import { cleanHero } from '../../src/run/campaignCleaning';
 import { FIRST_RESCUE_ID } from '../../src/run/campaignRescue';
 import { cleanAll } from './clean';
 
@@ -24,14 +24,20 @@ const ROAD = ['meadow', 'crossing', 'bridge', 'clearing', 'ridge', 'fire', 'lair
 
 for (const starter of STARTER_IDS) {
   const floors: { kind: string; fought: number; won: number; starterDown: number }[] = [];
-  let walks = 0, atDoor = 0, cleared = 0;
+  let fangWon = 0, fangRounds = 0, walks = 0, atDoor = 0, cleared = 0;
   {
     for (let seed = 1; seed <= RUNS; seed++) {
       walks++;
       let state = createCampaign(content, starter, seed);
       state = winTutorial(state, content, tutorialEncounter(state, content)).state;
-      state = cleanHero(meetFang(state), content, FIRST_RESCUE_ID);
-      state = winPractice(state, content, practiceEncounter(state, content)).state;
+      const fang = fangEncounter(state, content);
+      const fangRng = makeRng(seed * 17);
+      const met = withRandom(fangRng, () =>
+        simulateFight({ seed: seed + 900, playerRoster: fang.player.run.roster, playerSquad: fang.player.squad, playerRelicIds: [], aiRoster: fang.ai.run.roster, aiSquad: fang.ai.squad, rng: fangRng })
+      );
+      fangWon += met.won ? 1 : 0;
+      fangRounds += met.final.round;
+      state = cleanHero(winFang(state, content, fang).state, content, FIRST_RESCUE_ID);
       const dungeon = campaignDungeon(state, state.order[0]);
       state = startWalk(state, dungeon, map, 1);
       const walkTo = (spot: string) => arrive(state, dungeon, map, planWalk(state, rosterHeroes, dungeon, map, { spot })!);
@@ -68,6 +74,6 @@ for (const starter of STARTER_IDS) {
     }
   }
   const pct = (n: number, d: number) => `${Math.round((100 * n) / Math.max(1, d))}%`;
-  console.log(`${starter}: cleared ${pct(cleared, walks)}, starter at the Guardian ${pct(atDoor, walks)}`);
+  console.log(`${starter}: Fang beaten ${pct(fangWon, walks)} in ${(fangRounds / walks).toFixed(1)} rounds, cleared ${pct(cleared, walks)}, starter at the Guardian ${pct(atDoor, walks)}`);
   for (const f of floors) if (f?.fought) console.log(`  ${f.kind.padEnd(7)} won ${pct(f.won, f.fought)}  starter down after ${f.kind === 'boss' ? '-' : pct(f.starterDown, f.won)}`);
 }

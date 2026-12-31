@@ -19,9 +19,9 @@ import type { CombatEvent } from '../src/engine/events';
 import { resolveTypeMult } from '../src/engine/damage/typeMult';
 import { locations } from '../src/data/locations';
 import { enemies } from '../src/data/enemies';
-import { STARTER_IDS, STARTING_LEVEL, campaignDungeon, createCampaign, floorEncounter, joinHero, practiceDue, practiceEncounter, startExpedition, tutorialEncounter, winPractice, type FloorEncounter } from '../src/run/campaign';
+import { STARTER_IDS, STARTING_LEVEL, campaignDungeon, createCampaign, floorEncounter, joinHero, fangEncounter, startExpedition, tutorialEncounter, winFang, type FloorEncounter } from '../src/run/campaign';
 import { FIRST_RESCUE_ID } from '../src/run/campaignRescue';
-import { guidedFirstFloor, leadMoveOf, practiceGuide, switchLesson, tutorialGuide } from '../src/run/campaignTutorial';
+import { guidedFirstFloor, leadMoveOf, fangGuide, switchLesson, tutorialGuide } from '../src/run/campaignTutorial';
 import { WHEEL_ELEMENTS } from '../src/data/typechart';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
@@ -127,29 +127,26 @@ test('campaignTutorial: the first floor drops a Doodle, and the one that walks i
   assert.ok(skipped.length === 0, `no lesson for ${skipped.join(', ')}`);
 });
 
-test('campaignTutorial: the practice fight leads the hire and the guide, holds the spread, and it hits both', () => {
+test("campaignTutorial: Fang's fight tells of Basic, holds the spread, and needs it to drop the Doodle beside him", () => {
   for (const starterId of STARTER_IDS) {
-    for (const recruitId of [FIRST_RESCUE_ID]) {
-      let state = createCampaign(content, starterId, 5);
-      state = { ...state, tutorial: false };
-      state = joinHero(state, content, recruitId, STARTING_LEVEL, 5);
-      assert.ok(practiceDue(state), `${starterId}+${recruitId}: the practice is owed after the hire`);
-      const fight = practiceEncounter(state, content);
-      assert.deepStrictEqual(fight.player.squad.activeIds, [state.party[1], APPRENTICE_ROSTER_ID]);
-      const { script, cues } = practiceGuide(fight, allCombatants, moves, 1);
+    for (const seed of [2, 5, 9]) {
+      const state = { ...createCampaign(content, starterId, seed), tutorial: false };
+      const fight = fangEncounter(state, content);
+      assert.deepStrictEqual(fight.player.squad.activeIds, [state.party[0], APPRENTICE_ROSTER_ID]);
+      assert.deepStrictEqual(rosterHeroes[FIRST_RESCUE_ID].types, ['Basic']);
+      const { script, cues } = fangGuide(fight, allCombatants, moves, 1);
       const cue = cues.find((c) => c.round === 1)!;
+      assert.ok(cue.talk!.some((t) => t.show === 'basic' && /Basic/.test(t.text)));
       assert.strictEqual(cue.anatomy, GUIDE_SPREAD_ID);
       assert.ok(/hold/i.test(cue.holdLine!.text), 'the hold is asked for in words');
       const { rounds } = playGuided(fight, script);
       const splashed = rounds[0].filter((e) => e.type === 'DamageDealt' && e.moveId === GUIDE_SPREAD_ID).map((e) => (e as { targetCombatantId: string }).targetCombatantId);
-      assert.strictEqual(new Set(splashed).size, 2, `${starterId}+${recruitId}: Ink Splash reaches both`);
-      const first = `B:${fight.ai.squad.activeIds[0]}`;
-      assert.deepStrictEqual(knockedOut(rounds[0]), [first], `${starterId}: the two together drop the first Doodle`);
+      assert.strictEqual(new Set(splashed).size, 2, `${starterId}: Ink Splash reaches both`);
+      const doodle = `B:${fight.ai.squad.activeIds[0]}`;
+      assert.deepStrictEqual(knockedOut(rounds[0]), [doodle], `${starterId}: the two together drop the Doodle`);
       const alone = playGuided(fight, { ...script, guide: [script.guide[0].slice(0, 1)] }).rounds[0];
-      assert.ok(damageTo(alone, first) > 0 && knockedOut(alone).length === 0, `${starterId}: the hit alone falls short`);
-      const won = winPractice(state, content, fight).state;
-      assert.ok(!practiceDue(won), 'won once, it is not owed again');
-      assert.strictEqual(won.paint, state.paint, 'it pays no Paint');
+      assert.ok(damageTo(alone, doodle) > 0 && knockedOut(alone).length === 0, `${starterId}: the hit alone falls short`);
+      assert.strictEqual(winFang(state, content, fight).state.paint, state.paint, 'it pays no Paint');
     }
   }
 });

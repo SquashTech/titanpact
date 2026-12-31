@@ -115,7 +115,7 @@ export const gyms: readonly Gym[] = [
           intro: "No tricks here. You hit me, I hit you. We'll see who's still up.",
           again: "Same as last time, then. Good. I like things the same.",
           won: "Hm. Solid work. No complaints.",
-          last: "One left. One's plenty.",
+          last: "Here's my last. One's plenty.",
         },
       },
       {
@@ -215,7 +215,7 @@ export const gyms: readonly Gym[] = [
           again: "Back for more? Ha! I kept it warm for you!",
           won: "Whoa! You put me out! Nobody puts me out! Do it again sometime!",
           field: "Up it goes! Good luck putting that out!",
-          last: "One spark! One's all I've ever needed!",
+          last: "My last spark! One's all I've ever needed!",
         },
       },
       {
@@ -266,7 +266,7 @@ export const gyms: readonly Gym[] = [
           again: "Washed up here again, have you? Good. The kettle's on.",
           won: "Well sailed! I haven't been sunk like that since I had a ship.",
           field: "Here she comes. Hats on, everybody!",
-          last: "One hand left on deck. Hold fast!",
+          last: "Last hand on deck! Hold fast!",
         },
       },
       {
@@ -318,7 +318,7 @@ export const gyms: readonly Gym[] = [
           again: "I left the window open for you. You used the door. Disappointing.",
           won: "You counted the exits before you came in. I like that. Off you go, then.",
           field: "Look up. Pretty, isn't it?",
-          last: "One shadow is plenty to hide in.",
+          last: "My last shadow. One is plenty to hide in.",
         },
       },
       {
@@ -423,7 +423,7 @@ export const gyms: readonly Gym[] = [
           again: "You came back! So did everything you flattened. Look!",
           won: "Oh, you got right down to the roots! That's all right. It's good for them.",
           field: "There! Now everything's coming up!",
-          last: "One seed! That's how it always starts!",
+          last: "My last seed! That's how it always starts!",
         },
       },
       {

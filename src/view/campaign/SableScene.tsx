@@ -1,8 +1,8 @@
-// Sable in the road home (docs/second-rival.md §4): the words before the fight, then the three left in the ink and the one the player reaches.
+// Sable in the road home (docs/second-rival.md §4): the words before the fight, then the one of the three Sable gives away and the two who run.
 import { useState } from 'react';
 import { playSfx } from '../../audio/sfx';
 import { rosterHeroes } from '../../data/content';
-import { SABLE, SABLE_AGAIN, SABLE_LEAVES, sableMeets, sableSaved } from '../../data/sableLines';
+import { SABLE, SABLE_AGAIN, SABLE_OFFERS, sableMeets, sableTaken } from '../../data/sableLines';
 import { campaignDungeon, partyEntries, quillGone, type CampaignState } from '../../run/campaign';
 import { formIdFor } from '../../run/progression';
 import { SABLE_LESSON, sableIsLate, sablesHeroes } from '../../run/sable';
@@ -18,48 +18,48 @@ import './SableScene.css';
 
 const STANDS: Spot = { x: 102, y: 132 };
 const THREE: readonly Spot[] = [{ x: 50, y: 176 }, { x: 102, y: 190 }, { x: 154, y: 176 }];
-const UP_THE_ROAD: readonly Spot[] = [{ x: 102, y: 110 }, { x: 102, y: -40 }];
+const UP_THE_ROAD: Spot = { x: 102, y: -40 };
 const SAFE: Spot = { x: 46, y: 268 };
-/** The ink drags its catch. */
-const DRAG = 60;
+/** Off the road, a side each. */
+const BOLT = 150;
+const away = (from: Spot): Spot[] => [from, { x: from.x < 102 ? -40 : 240, y: from.y - 24 }];
 const FACE = { name: SABLE.name, face: readerPortrait(SABLE.art) };
 
 interface Props {
   state: CampaignState;
-  step: 'fight' | 'save';
+  step: 'fight' | 'take';
   onFight: () => void;
   onLater: () => void;
   /** The one picked, the moment they are. */
-  onSave: (heroId: string) => void;
+  onTake: (heroId: string) => void;
   onDone: (heroId: string) => void;
 }
 
-export function SableScene({ state, step, onFight, onLater, onSave, onDone }: Props) {
-  // Saving one changes who is with Sable; the road keeps the three it began with.
+export function SableScene({ state, step, onFight, onLater, onTake, onDone }: Props) {
+  // Taking one changes who is with Sable; the road keeps the three it began with.
   const [{ team, late, again }] = useState(() => ({ team: sablesHeroes(state), late: sableIsLate(state), again: state.lessons.includes(SABLE_LESSON) }));
-  const [saved, setSaved] = useState<string | null>(null);
+  const [taken, setTaken] = useState<string | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
-  const lines = step === 'fight' ? (again ? [SABLE_AGAIN] : sableMeets(late)) : saved ? sableSaved(rosterHeroes[saved].name, !late) : SABLE_LEAVES;
+  const lines = step === 'fight' ? (again ? [SABLE_AGAIN] : sableMeets(late)) : taken ? sableTaken(rosterHeroes[taken].name, !late) : SABLE_OFFERS;
   const { by, line } = lines[index];
   const speech = useSpoken(line, !viewing);
   const last = index === lines.length - 1;
   const ready = last && speech.done;
-  const left = step === 'save' && (saved !== null || index > 0);
-  const choosing = step === 'save' && !saved && ready;
+  const left = taken !== null && index > 0;
+  const choosing = step === 'take' && !taken && ready;
 
   const next = () => {
     if (!speech.done) return speech.finish();
     if (last) return;
-    if (step === 'save' && !saved && index === 0) playSfx('cast.Ink', { gain: 0.6 });
     setIndex(index + 1);
   };
-  const save = (heroId: string) => {
+  const take = (heroId: string) => {
     playSfx('switchIn');
     setViewing(null);
-    setSaved(heroId);
+    setTaken(heroId);
     setIndex(0);
-    onSave(heroId);
+    onTake(heroId);
   };
 
   const [starter, second] = partyEntries(state);
@@ -67,17 +67,17 @@ export function SableScene({ state, step, onFight, onLater, onSave, onDone }: Pr
   return (
     <div className="cmp-screen road" onClick={next}>
       <Road locationId={locations[locationId].id}>
-        <Walker key={left ? 'leaves' : 'stands'} heroId={SABLE.art} reader={FACE.face} path={left ? [STANDS, UP_THE_ROAD[1]] : [STANDS]} />
+        <Walker key={left ? 'leaves' : 'stands'} heroId={SABLE.art} reader={FACE.face} path={left ? [STANDS, UP_THE_ROAD] : [STANDS]} />
         {team.map((id, i) =>
-          saved === null ? (
-            <Walker key={id} heroId={id} path={[THREE[i]]} facing="south" inked={left} className={step === 'save' && !left ? 'is-down' : ''} />
-          ) : saved === id ? (
-            <Walker key={`${id}-safe`} heroId={id} path={[THREE[i], SAFE]} inked />
+          taken === null ? (
+            <Walker key={id} heroId={id} path={[THREE[i]]} facing="south" className={step === 'take' && !choosing ? 'is-down' : ''} />
+          ) : taken === id ? (
+            <Walker key={`${id}-safe`} heroId={id} path={[THREE[i], SAFE]} />
           ) : (
-            <Walker key={`${id}-taken`} heroId={id} path={[THREE[i], ...UP_THE_ROAD]} pace={DRAG} inked />
+            <Walker key={`${id}-away`} heroId={id} path={away(team.indexOf(taken) === 1 || i !== 1 ? THREE[i] : { ...THREE[i], x: team.indexOf(taken) === 0 ? 101 : 103 })} pace={BOLT} />
           ),
         )}
-        {!quillGone(state) && <Walker heroId={QUILL} path={[PARTY_SPOTS.quill]} alarmed={left && !saved && index === 1} />}
+        {!quillGone(state) && <Walker heroId={QUILL} path={[PARTY_SPOTS.quill]} />}
         <Walker heroId={starter.heroId} pathId={formIdFor(starter)} path={[PARTY_SPOTS.starter]} />
         {second && <Walker heroId={second.heroId} pathId={formIdFor(second)} path={[PARTY_SPOTS.joined]} />}
         {choosing &&
@@ -96,7 +96,7 @@ export function SableScene({ state, step, onFight, onLater, onSave, onDone }: Pr
             </RoadChoice>
           ))}
       </Road>
-      {choosing && !viewing && <h2 className="road-title">Choose who to save</h2>}
+      {choosing && !viewing && <h2 className="road-title">Choose who to take</h2>}
       <RoadSpeech by={by === 'sable' ? FACE : undefined} line={line} speech={speech} on={!viewing} more={speech.done && !last}>
         <div className={`qar-go sbl-go${ready && !choosing ? ' is-on' : ''}`} inert={!ready || choosing}>
           {step === 'fight' ? (
@@ -111,15 +111,15 @@ export function SableScene({ state, step, onFight, onLater, onSave, onDone }: Pr
               )}
             </>
           ) : (
-            saved && (
-              <PlateButton className="cmp-coach-go" onClick={() => onDone(saved)}>
+            taken && (
+              <PlateButton className="cmp-coach-go" onClick={() => onDone(taken)}>
                 Go on
               </PlateButton>
             )
           )}
         </div>
       </RoadSpeech>
-      {viewing && <StarterCard heroId={viewing} go={`Save ${rosterHeroes[viewing].name}`} onBack={() => setViewing(null)} onChoose={() => save(viewing)} />}
+      {viewing && <StarterCard heroId={viewing} go={`Take ${rosterHeroes[viewing].name}`} onBack={() => setViewing(null)} onChoose={() => take(viewing)} />}
     </div>
   );
 }

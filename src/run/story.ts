@@ -173,7 +173,7 @@ export interface StoryCue {
 /** One line of Quill's, with what it is about lit: the turn order, or the element chart with one arrow picked out. */
 export interface CueTalk {
   text: string;
-  show?: 'order' | { beats: readonly [TypeId, TypeId] };
+  show?: 'order' | 'basic' | { beats: readonly [TypeId, TypeId] };
 }
 
 /** One line of a hero's call, by the roster id of a hero standing on the player's side. */

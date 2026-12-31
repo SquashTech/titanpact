@@ -1,10 +1,10 @@
-// Sable's first meeting (docs/second-rival.md §4): three heroes in the road home from the opening, one of them the player's to save.
+// Sable's first meeting (docs/second-rival.md §4): three heroes in the road home from the opening, one of them the player's to take.
 
 import type { TypeId } from '../engine/content';
 import { rosterHeroes } from '../data/content';
 import { QUILL_HERO_ID } from '../data/apprentice';
 import { isReaderHero } from '../data/readerHeroes';
-import { awardXp, bookEnded, campaignHero, guideEntry, OPENING_DUNGEON_ID, partyEntries, PARTY_SIZE, quillGone, seeded, STARTER_IDS, STARTERS_FREED_BY, type CampaignContent, type CampaignState, type FloorEncounter, type HeroGrowth } from './campaign';
+import { awardXp, bookEnded, campaignHero, guideEntry, joinHero, OPENING_DUNGEON_ID, partyEntries, PARTY_SIZE, quillGone, seeded, STARTER_IDS, STARTERS_FREED_BY, type CampaignContent, type CampaignState, type FloorEncounter, type HeroGrowth } from './campaign';
 import { FIRST_RESCUE_ID, holdsHero } from './campaignRescue';
 import type { Encounter } from './enemyGen';
 import { levelOf } from './growth';
@@ -43,15 +43,15 @@ function roadTeam(state: CampaignState): string[] | null {
 /** The meeting can still happen: not yet won, and Quill's last challenge, which frees everyone, still ahead. */
 const roadAhead = (state: CampaignState) => !roadWon(state) && !state.interludes.includes(STARTERS_FREED_BY) && !bookEnded(state);
 
-/** Everyone standing with Sable, now or when they are first met: nobody else may field, hold or rescue them. */
+/** Everyone standing with Sable, or run from them: nobody else may field them, and no rescue spot holds them. */
 export function sablesHeroes(state: CampaignState): string[] {
   return roadAhead(state) ? roadTeam(state) ?? [] : state.sable;
 }
 
-/** What waits in the road: the fight, then who to save from it. */
-export function sableStep(state: CampaignState): 'fight' | 'save' | null {
+/** What waits in the road: the fight, then who to take from it. */
+export function sableStep(state: CampaignState): 'fight' | 'take' | null {
   if (state.expedition || state.tutorial || (state.cleared[OPENING_DUNGEON_ID] ?? 0) < 1) return null;
-  if (state.sable.length === PICKS.length) return 'save';
+  if (state.sable.length === PICKS.length) return 'take';
   return roadAhead(state) && roadTeam(state) ? 'fight' : null;
 }
 
@@ -87,8 +87,9 @@ export function winSable(state: CampaignState, content: CampaignContent, fight: 
   return { state: { ...grown, interludes: [...grown.interludes, SABLE_ROAD_ID], sable: team.map((e) => e.heroId) }, report };
 }
 
-/** One reached in time, still in ink; the other two are Sable's again. */
-export function saveFromSable(state: CampaignState, heroId: string): CampaignState {
-  if (sableStep(state) !== 'save' || !state.sable.includes(heroId)) return state;
-  return { ...state, rescued: state.rescued + 1, inked: [...state.inked, { heroId, level: sableLevel(state) }], sable: state.sable.filter((id) => id !== heroId) };
+/** The one the player takes joins as they are; the other two run, to be met by chance (campaignMap.ts runawayAt). */
+export function takeFromSable(state: CampaignState, content: CampaignContent, heroId: string): CampaignState {
+  if (sableStep(state) !== 'take' || !state.sable.includes(heroId)) return state;
+  const joined = joinHero(state, content, heroId, sableLevel(state), state.seed + 59);
+  return { ...joined, sable: state.sable.filter((id) => id !== heroId) };
 }
