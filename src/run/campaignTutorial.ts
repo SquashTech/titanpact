@@ -11,9 +11,9 @@ import { titanspawn } from '../data/titanspawn';
 import { floorLevel, rankOf, type CampaignState, type FloorEncounter } from './campaign';
 import { spawnTierFor } from './difficulty';
 import { generateFixedEncounter } from './enemyGen';
-import { withSpawnBodies } from './spawn';
+import { withSpawnBodies, withSpawnHp } from './spawn';
 import type { RosterEntry } from './state';
-import { STORY_ENEMY_SIDE, type StoryCommand, type StoryCue, type StoryScript } from './story';
+import { STORY_ENEMY_SIDE, STORY_PLAYER_SIDE, type StoryCommand, type StoryCue, type StoryScript } from './story';
 
 /** The hero's best single-target hit on a foe of `targetTypes`: power by matchup and STAB. */
 export function leadMoveOf(entry: RosterEntry, hero: HeroDefinition, targetTypes: readonly TypeId[], moves: Record<string, MoveDefinition>): MoveDefinition | null {
@@ -23,6 +23,9 @@ export function leadMoveOf(entry: RosterEntry, hero: HeroDefinition, targetTypes
     .filter((m): m is MoveDefinition => !!m && m.kind === 'damage' && m.target === 'singleEnemy');
   return hits.sort((a, b) => score(b) - score(a))[0] ?? null;
 }
+
+/** Past what the two on the field can do to it in a round, Fang's Pack Hunter counted, so the switch is the answer and not a knockout. */
+export const ARRIVAL_HP = 240;
 
 export interface TutorialGuide {
   script: StoryScript;
@@ -53,6 +56,10 @@ export function tutorialGuide(fight: FloorEncounter, heroes: Record<string, Hero
     {
       round: 1,
       point: true,
+      talk: [
+        { text: "This is the Inkmaster's book, so we battle the way he wrote it: in turns. Everyone picks a move, then everyone acts." },
+        { text: "And it's fastest first! This is the order we'll all go in. The more Speed you have, the sooner you act.", show: 'order' },
+      ],
       lines: [{ by: speaker, text: starterMove ? `${starterMove.type} hits these Doodles hard. ${starterMove.name} on that one, and I'll take the other.` : 'Hit that one, and I will take the other.' }],
     },
     { round: 2, lines: [{ by: speaker, text: 'Your call now. Finish them.' }] },
@@ -74,12 +81,12 @@ export function practiceGuide(fight: FloorEncounter, heroes: Record<string, Hero
   const speaker = guideId ?? recruit.rosterId;
   const spread = moves[GUIDE_SPREAD_ID].name;
   return {
-    // No crit or high roll: a lucky first hit would drop a Doodle before the spread the guide promised.
+    // No crit or high roll: the new hero's hit has to fall short of the knockout without the spread.
     script: { seed, enemyScript: [], fixedRolls: true, guide: [round1] },
     cues: [
-      { round: 1, point: true, anatomy: GUIDE_SPREAD_ID, actor: guideId ?? undefined, lines: [{ by: speaker, text: hit ? `${hit.name} on that one, ${name}.` : `Hit that one, ${name}.` }],
+      { round: 1, point: true, anatomy: GUIDE_SPREAD_ID, actor: guideId ?? undefined, lines: [{ by: speaker, text: hit ? `${hit.name} on that one, ${name}. It won't be enough alone, but I've got an idea.` : `Hit that one, ${name}.` }],
         holdLine: { by: speaker, text: `My turn. Press and hold ${spread} to see what it does.` },
-        heldLine: { by: speaker, text: `Hold any move or hero to read it like that. Now tap ${spread}, and I'll hit them both.` } },
+        heldLine: { by: speaker, text: hit ? `It's quick, so it lands first and hurts them both. Then ${hit.name} can finish the job. Tap ${spread}!` : `Now tap ${spread}, and I'll hit them both.` } },
       { round: 2, lines: [{ by: speaker, text: 'Your call now. Try what they can do.' }] },
     ],
   };
@@ -107,10 +114,18 @@ export function switchLesson(fight: FloorEncounter, leadId: string, heroes: Reco
   if (!hit) return null;
 
   const leadName = heroes[lead.heroId].name;
+  const second = fight.ai.squad.activeIds[1];
+  const swing = (rosterId: string, target: RosterEntry): StoryCommand[] => {
+    const entry = fight.ai.run.roster.find((e) => e.rosterId === rosterId)!;
+    const move = leadMoveOf(entry, heroes[entry.heroId], heroes[target.heroId].types, moves);
+    return move ? [{ actor: rosterId, moveId: move.id, target: { side: STORY_PLAYER_SIDE, rosterId: target.rosterId } }] : [];
+  };
+  const secondSwings = second ? swing(second, partner) : [];
   return {
     script: {
       seed,
-      enemyScript: [],
+      // The arrival goes for the starter, so the guide is there to take it.
+      enemyScript: [[...swing(first, partner), ...secondSwings], [...swing(arrival, lead), ...secondSwings]],
       fixedRolls: true,
       guide: [[{ actor: lead.rosterId, moveId: hit.id, target: { side: STORY_ENEMY_SIDE, rosterId: first } }], [{ actor: lead.rosterId, switchTo: guide.rosterId }]],
       guidedLeads: [lead.rosterId, partner.rosterId],
@@ -118,7 +133,16 @@ export function switchLesson(fight: FloorEncounter, leadId: string, heroes: Reco
     cues: [
       { round: 0, at: 'leads', point: true },
       { round: 1, point: true },
-      { round: 2, point: true, danger: lead.rosterId, lines: [{ by: partner.rosterId, text: `That one hits ${leadName} hard. Swap ${leadName} for ${heroes[guide.heroId].name}.` }] },
+      {
+        round: 2,
+        point: true,
+        danger: lead.rosterId,
+        talk: [
+          { text: `Careful! That one's ${threat}, and ${threat} beats ${heroes[lead.heroId].types[0]}. A hit with what you're weak to hurts twice as much.`, show: { beats: [threat, heroes[lead.heroId].types[0]] } },
+          { text: `It's too sturdy to knock out before it hits ${leadName}. Send me in instead. I can take it!` },
+        ],
+        lines: [{ by: partner.rosterId, text: `Swap ${leadName} for ${heroes[guide.heroId].name}.` }],
+      },
     ],
   };
 }
@@ -131,5 +155,6 @@ export function guidedFirstFloor(state: CampaignState, dungeon: Dungeon, fight: 
   const ids = lines.map((id) => doodleAtTier(id, spawnTierFor(rank.act)));
   const level = fight.spot?.level ?? floorLevel(dungeon, rank, expedition.floor);
   const ai = withSpawnBodies(generateFixedEncounter(expedition.seed * 31 + 7, ids, { ...titanspawn, ...doodles }, { level, mastery: 0 }), rank.act);
-  return { ...fight, ai };
+  const arrival = dungeon.tutorialArrival ? ai.squad.benchIds.slice(0, 1) : [];
+  return { ...fight, ai: withSpawnHp(ai, arrival, ARRIVAL_HP) };
 }

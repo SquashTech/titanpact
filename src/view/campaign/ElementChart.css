@@ -1,16 +1,4 @@
-/* The element chart over the first recruit. */
-.elc-veil {
-  position: absolute;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 16px;
-  background: rgba(20, 26, 34, 0.55);
-}
+/* The element chart, drawn over a lesson fight. */
 .elc-card {
   width: 100%;
   max-width: 362px;
@@ -48,11 +36,6 @@
   font-weight: 800;
   fill: #22303a;
 }
-/* Its own height: the arrival's stretch would fill the veil's column. */
-.elc-said {
-  flex: none;
-  min-height: 0;
-}
-.elc-go {
-  width: 260px;
+.elc-dim {
+  opacity: 0.3;
 }

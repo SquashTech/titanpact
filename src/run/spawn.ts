@@ -38,6 +38,16 @@ export function withSpawnBodies(encounter: Encounter, actNumber: number): Encoun
   return { ...encounter, run: { ...encounter.run, roster } };
 }
 
+/** The named spawn stand at exactly `hp`: a lesson fight's Doodle that has to outlast a hit. */
+export function withSpawnHp(encounter: Encounter, rosterIds: readonly string[], hp: number): Encounter {
+  const roster = encounter.run.roster.map((entry) =>
+    rosterIds.includes(entry.rosterId)
+      ? { ...entry, bonusStatGrants: { ...entry.bonusStatGrants, hp: hp - (spawnLookup[entry.heroId]?.baseStats.hp ?? 0) - (entry.growthStatGrants.hp ?? 0) } }
+      : entry
+  );
+  return { ...encounter, run: { ...encounter.run, roster } };
+}
+
 /**
  * The authored encounter a hallway node at `seed` fields (docs/doodles.md §2), or null where its
  * Location has none for the act. `fightIndex` counts the act's fights before this one: Act 1's first

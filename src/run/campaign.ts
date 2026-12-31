@@ -22,7 +22,7 @@ import { openingSquad } from './squad';
 import { mendRoster, recordWounds } from './wounds';
 import { EMPTY_HOARD, materialsWon, treasureBonus, withTreasure, type Hoard } from './treasures';
 import { goalEncounter, HOLD_LEVELS, type FightGoal, type GoalKind } from './fightGoals';
-import { THIRD_FOE_ID, hallwayEncounter, withSpawnBodies, withThirdFoe } from './spawn';
+import { THIRD_FOE_ID, hallwayEncounter, withSpawnBodies, withSpawnHp, withThirdFoe } from './spawn';
 import { doodleAtTier, doodles } from '../data/doodles';
 import { titanspawn } from '../data/titanspawn';
 import { championLevel, spawnTierFor } from './difficulty';
@@ -403,6 +403,9 @@ export function openingDue(state: CampaignState): boolean {
   return isGuided(state) && !state.tutorial && state.roster.length === 1;
 }
 
+/** Past the new hero's best hit, and inside that hit with the guide's splash under it: the spread is what drops one. */
+export const PRACTICE_DOODLE_HP = 140;
+
 /** The new hero and the guide lead against the first chapter's two Doodles; the starter waits on the bench. */
 export function practiceEncounter(state: CampaignState, content: CampaignContent): FloorEncounter {
   const [starter, recruit, ...rest] = partyEntries(state);
@@ -411,7 +414,7 @@ export function practiceEncounter(state: CampaignState, content: CampaignContent
   const player: Encounter = { run: { ...createRunState(), roster }, squad: { activeIds: [recruit.rosterId, guide.rosterId], benchIds: [starter.rosterId, ...rest.map((e) => e.rosterId)] } };
   const ids = campaignDungeon(state, state.order[0]).tutorialDoodles.map((id) => doodleAtTier(id, spawnTierFor(1)));
   const ai = withSpawnBodies(generateFixedEncounter(state.seed + 29, ids, { ...titanspawn, ...doodles }, { level: TUTORIAL_LEVEL, mastery: 0 }), 1);
-  return { player, ai, boss: false };
+  return { player, ai: withSpawnHp(ai, ai.run.roster.map((e) => e.rosterId), PRACTICE_DOODLE_HP), boss: false };
 }
 
 /** The practice fight won: its XP and nothing else. A loss costs nothing and is played again. */

@@ -10,7 +10,7 @@ import { passives } from '../src/data/passives';
 import { fieldEffects } from '../src/data/fieldEffects';
 import { equipment } from '../src/data/equipment';
 import { buildCombatState } from '../src/run/buildCombatState';
-import { guidedAction, withStoryEnds, STORY_ENEMY_SIDE, STORY_PLAYER_SIDE, type StoryScript } from '../src/run/story';
+import { guidedAction, scriptedEnemyActions, withStoryEnds, STORY_ENEMY_SIDE, STORY_PLAYER_SIDE, type StoryScript } from '../src/run/story';
 import { resolveRound } from '../src/engine/combat/resolveRound';
 import { resolveBattleStartEntries, resolvePassiveReactions } from '../src/engine/combat/passiveEngine';
 import { applyForcedReplacement, replacementCandidates } from '../src/engine/combat/switching';
@@ -21,7 +21,7 @@ import { locations } from '../src/data/locations';
 import { enemies } from '../src/data/enemies';
 import { STARTER_IDS, STARTING_LEVEL, campaignDungeon, createCampaign, floorEncounter, joinHero, practiceDue, practiceEncounter, startExpedition, tutorialEncounter, winPractice, type FloorEncounter } from '../src/run/campaign';
 import { FIRST_RESCUE_ID } from '../src/run/campaignRescue';
-import { guidedFirstFloor, practiceGuide, switchLesson, tutorialGuide } from '../src/run/campaignTutorial';
+import { guidedFirstFloor, leadMoveOf, practiceGuide, switchLesson, tutorialGuide } from '../src/run/campaignTutorial';
 import { WHEEL_ELEMENTS } from '../src/data/typechart';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
@@ -73,7 +73,7 @@ function playGuided(fight: FloorEncounter, script: StoryScript) {
   const rounds: CombatEvent[][] = [];
   while (state.round <= script.guide.length && fightWinner(state) === null) {
     const player = state.active.A.filter((c): c is string => !!c && !state.combatants[c].fainted).flatMap((c) => guidedAction(script, state, c) ?? []);
-    const result = resolveRound(state, player, config);
+    const result = resolveRound(state, [...player, ...(scriptedEnemyActions(script, state) ?? [])], config);
     state = result.state;
     for (const slot of [0, 1] as const) {
       const bench = replacementCandidates(state, 'B');
@@ -85,6 +85,12 @@ function playGuided(fight: FloorEncounter, script: StoryScript) {
   }
   return { rounds, state };
 }
+
+const maxHpOf = (fight: FloorEncounter, rosterId: string) => {
+  const entry = fight.ai.run.roster.find((e) => e.rosterId === rosterId)!;
+  return allCombatants[entry.heroId].baseStats.hp + (entry.growthStatGrants.hp ?? 0) + (entry.bonusStatGrants?.hp ?? 0);
+};
+const damageTo = (events: CombatEvent[], targetId: string) => events.reduce((sum, e) => sum + (e.type === 'DamageDealt' && e.targetCombatantId === targetId ? e.amount : 0), 0);
 
 const knockedOut = (events: CombatEvent[]) => events.filter((e) => e.type === 'Fainted').map((e) => (e as { combatantId: string }).combatantId);
 
@@ -109,6 +115,12 @@ test('campaignTutorial: the first floor drops a Doodle, and the one that walks i
         assert.ok(knockedOut(rounds[0]).includes(`B:${fight.ai.squad.activeIds[0]}`), `${at}: round 1 drops the first Doodle`);
         assert.ok(board.active.B.includes(`B:${fight.ai.squad.benchIds[0]}`), `${at}: the arrival walks in`);
         assert.ok(rounds[1]?.some((e) => e.type === 'SwitchedIn' && e.inCombatantId === `A:${APPRENTICE_ROSTER_ID}`), `${at}: round 2 swaps the guide in`);
+        const arrival = fight.ai.squad.benchIds[0]!;
+        assert.ok(rounds[1].some((e) => e.type === 'DamageDealt' && e.sourceCombatantId === `B:${arrival}` && e.targetCombatantId === `A:${APPRENTICE_ROSTER_ID}`), `${at}: the guide takes the hit meant for the starter`);
+        const best = (rosterId: string) => leadMoveOf(fight.player.run.roster.find((e) => e.rosterId === rosterId)!, rosterHeroes[rosterId], allCombatants[fight.ai.run.roster.find((e) => e.rosterId === arrival)!.heroId].types, moves)!;
+        const stay: StoryScript = { ...lesson.script, guide: [lesson.script.guide[0], [state.party[0], state.party[1]].map((id) => ({ actor: id, moveId: best(id).id, target: { side: STORY_ENEMY_SIDE, rosterId: arrival } }))] };
+        const stayed = playGuided(fight, stay).rounds[1];
+        assert.ok(damageTo(stayed, `B:${arrival}`) < maxHpOf(fight, arrival), `${at}: staying in does not knock it out`);
       }
     }
   }
@@ -131,6 +143,10 @@ test('campaignTutorial: the practice fight leads the hire and the guide, holds t
       const { rounds } = playGuided(fight, script);
       const splashed = rounds[0].filter((e) => e.type === 'DamageDealt' && e.moveId === GUIDE_SPREAD_ID).map((e) => (e as { targetCombatantId: string }).targetCombatantId);
       assert.strictEqual(new Set(splashed).size, 2, `${starterId}+${recruitId}: Ink Splash reaches both`);
+      const first = `B:${fight.ai.squad.activeIds[0]}`;
+      assert.deepStrictEqual(knockedOut(rounds[0]), [first], `${starterId}: the two together drop the first Doodle`);
+      const alone = playGuided(fight, { ...script, guide: [script.guide[0].slice(0, 1)] }).rounds[0];
+      assert.ok(damageTo(alone, first) > 0 && knockedOut(alone).length === 0, `${starterId}: the hit alone falls short`);
       const won = winPractice(state, content, fight).state;
       assert.ok(!practiceDue(won), 'won once, it is not owed again');
       assert.strictEqual(won.paint, state.paint, 'it pays no Paint');

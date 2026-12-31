@@ -83,6 +83,7 @@ import { cueAt, cueFor, guidedAction, guidedReplacement, scriptedEnemyActions, w
 import { GuideHand } from '../story/GuideHand';
 import { MoveAnatomy } from '../story/MoveAnatomy';
 import { HeroCallout } from '../story/HeroCallout';
+import { FightTalk } from '../story/FightTalk';
 import type { VersusChannel } from '../versus/versusChannel';
 import { relicTeamStatModifiers } from '../../run/relics';
 import { relicTeamPassiveGrants } from '../../run/passives';
@@ -727,6 +728,8 @@ export function FightScreen({
   /** The move dossier, opened by holding a move row. Carries the holder: every number on the card is relative to the commanding hero. */
   const [movePopup, setMovePopup] = useState<{ combatantId: string; move: MoveDefinition; } | null>(null);
   const [anatomySeenRound, setAnatomySeenRound] = useState(0);
+  /** The round whose `talk` has been heard out. */
+  const [talkedRound, setTalkedRound] = useState(0);
   /** Quick taps on the move a lesson asks to be held: each one is answered, and the third opens the card anyway. */
   const [shortTaps, setShortTaps] = useState(0);
   const popupSeq = useRef(0);
@@ -774,18 +777,15 @@ export function FightScreen({
   // auto-play — so the fight's first input teaches the input every round after it wants.
   useEffect(() => {
     if (!opening) return;
-    // A lesson skips the VS card: its fight is the lesson, and it is one of ten in a row.
     startBeatPlayback(
       opening.start,
       opening.events,
       opening.final,
-      story
-        ? []
-        : [
-            versus
-              ? { ...openingBeat(opening.start, allCombatants, AI_SIDE, location), bannerRoster: [{ name: 'Your friend', colors: [] }] }
-              : openingBeat(opening.start, allCombatants, AI_SIDE, location, goal && goalWords(goal, goalName)),
-          ]
+      [
+        versus
+          ? { ...openingBeat(opening.start, allCombatants, AI_SIDE, location), bannerRoster: [{ name: 'Your friend', colors: [] }] }
+          : openingBeat(opening.start, allCombatants, AI_SIDE, location, goal && goalWords(goal, goalName)),
+      ]
     );
   }, []);
 
@@ -951,8 +951,9 @@ export function FightScreen({
       && (!storyCue?.actor || (actingId === combatantIdFor(PLAYER_SIDE, storyCue.actor) && !pending[actingId]))
       ? (storyCue?.tips ?? []).find((tip) => !storyTips.seenIds.includes(tip.id)) ?? null
       : null;
-  // The guide's hand waits for the round's tips.
-  const cueShown = storyCue !== null && !resolving && !winner && storyTip === null;
+  const talk = storyCue?.talk && canAct && winner === null && talkedRound !== combat.round ? storyCue.talk : null;
+  // The guide's hand waits for the round's tips and its talk.
+  const cueShown = storyCue !== null && !resolving && !winner && storyTip === null && !talk;
   /** A guided move's one target: every other card steps back while the move is aimed. */
   const guidedTargetId = guide?.kind === 'move' ? guide.declaredTarget : null;
   const targetGuide = (tid: string): 'lit' | 'dim' | undefined => (selecting && guidedTargetId ? (tid === guidedTargetId ? 'lit' : 'dim') : undefined);
@@ -2595,6 +2596,7 @@ export function FightScreen({
 
       {fightTip && tips && <TipOverlay key={fightTip.id} tip={fightTip} onDone={() => tips.onSeen(fightTip.id)} />}
       {storyTip && storyTips && <TipOverlay key={storyTip.id} tip={storyTip} onDone={() => storyTips.onSeen(storyTip.id)} />}
+      {talk && !storyTip && <FightTalk key={combat.round} talk={talk} onDone={() => setTalkedRound(combat.round)} />}
       {pickTip && storyTips && <TipOverlay key={pickTip.id} tip={pickTip} onDone={() => storyTips.onSeen(pickTip.id)} />}
       {!pickTip && pickCue?.point && (pickingLeads ? guidedLeadIds : guidedReplacementId) && (
         <GuideHand

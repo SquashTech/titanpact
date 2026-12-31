@@ -11,8 +11,6 @@ export const QUILL_CHOOSE = "Choose which one you'd like to take with you.";
 export const quillSetOff = (hero: string) => `${hero} it is! Stay close.`;
 /** With his gift of the starter's own essence, ahead of the tree's lesson. */
 export const quillEssence = (hero: string, element: string) => `I've been saving this ${element} essence for ${hero}. Any other ${element} Hero you meet can use all of it too! Take it, and I'll show you what it does.`;
-/** Over the element chart, back at camp with two heroes. */
-export const QUILL_ELEMENTS = "Every hero has an element. Hit one with what it's weak to, and it hurts twice as much.";
 
 /** Fang, out of the trees after the opening fight. */
 export const QUILL_FANG: readonly string[] = [

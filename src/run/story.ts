@@ -2,7 +2,7 @@
 // what both sides do, so a lesson plays out the same way every time; and a run's screens played
 // with no fight, the hand on each tap.
 
-import type { HeroDefinition } from '../engine/content';
+import type { HeroDefinition, TypeId } from '../engine/content';
 import type { Action } from '../engine/combat/actions';
 import type { CombatState, FightEndTrigger, Side } from '../engine/state';
 import { combatantIdFor } from './combatantIds';
@@ -155,6 +155,8 @@ export interface StoryCue {
    * data/tipScenes.ts, by the tip's id).
    */
   tips?: readonly Tip[];
+  /** Quill stops the fight at the top of this round to explain it, a tap a line, ahead of the hand and `lines`. */
+  talk?: readonly CueTalk[];
   /** A hand points at each guided tap this round: the move, then its target. */
   point?: true;
   /** A guided move (by id) held before it is tapped: the glove holds it, and its card opens with its parts named. */
@@ -166,6 +168,12 @@ export interface StoryCue {
   danger?: string;
   /** Said once the tips are done, by the heroes on the field: the round's plan, and why its guided taps are the ones (docs/the-sky.md §1). */
   lines?: readonly CueLine[];
+}
+
+/** One line of Quill's, with what it is about lit: the turn order, or the element chart with one arrow picked out. */
+export interface CueTalk {
+  text: string;
+  show?: 'order' | { beats: readonly [TypeId, TypeId] };
 }
 
 /** One line of a hero's call, by the roster id of a hero standing on the player's side. */

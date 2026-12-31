@@ -23,6 +23,16 @@
 > with one hero fewer (`campaign.js --bare`: 1.7 to 3.6 for Cinder, 4.6 to 11 for Riptide, 1.4 to 2.1 for Sprig). If play agrees, the answer
 > is one more guaranteed hero from the other triangle: Arcane, Spirit or Steel.
 
+> **Each guided fight's lesson is needed now, 2026-12-31** (per user direction; where a line below disagrees, read this):
+> - **Every guided fight opens on the VS card**, tapped through like any other. Lessons used to skip it.
+> - **The opening fight says how battle works** (`StoryCue.talk`, `FightTalk`), a tap a line ahead of the glove: this is the Inkmaster's
+>   book, so it goes in turns, everyone picks and then everyone acts; then, the turn order ringed, fastest first.
+> - **The practice's Doodles stand at 140 HP** (`PRACTICE_DOODLE_HP`): the new hero's hit falls short alone, and Ink Splash landing
+>   first is what turns it into a knockout.
+> - **The arrival on the first floor stands at 240 HP** (`ARRIVAL_HP`), past what the starter and Fang can do in a round, and its hit is
+>   scripted at the starter, so Quill coming in takes it.
+> - **The element chart is shown there, mid-fight**, the arrow from the arrival's element to the starter's in red. It left the camp.
+
 ## 1. Why
 
 The campaign opens on a starter, one fight, a hire and a first dungeon, and nothing said where to
@@ -115,18 +125,18 @@ player has done each thing once.
 | Quill's intro (no save yet) | two lines, no glove | Trapped too, and the way out is the last page; you're a Reader |
 | Starter pick | the starter's card, then Choose | the picked starter's strength; the two walk off on their own |
 | Intro | Fight | the existing line |
-| Opening fight, round 1 | the move, then its target, for each hero | the type and the plan |
+| Opening fight, round 1 | the move, then its target, for each hero | we fight in turns; fastest first; then the type and the plan |
 | Report | Go on | — |
 | Fang freed (`FreeFang`) | no glove; Wash clean | who that is; the ink has only just caught him; Paint takes it off |
 | The hire joins, the Doodles drop in | — | good timing, let's see what the new hero can do |
-| Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card read, then the tap | press and hold it; then hold any move or hero, and tap |
+| Practice fight, round 1 | the hire's move and target, then a hold on Ink Splash, its card read, then the tap | it won't be enough alone; press and hold; it lands first, so the hit can finish the job |
 | Report | To the camp | — |
 | Camp | Venture forth | a party of two, head out |
 | Expeditions | the first dungeon's Rank I | each rank harder, pays more |
 | Lock-in | Set out | — |
 | First floor's lead pick | the starter, then the hire, then Battle | — |
 | First floor, round 1 | the starter's move and target | — |
-| First floor, round 2 | Switch, then Quill | that one hits the starter hard |
+| First floor, round 2 | Switch, then Quill | the element chart; it's too sturdy to knock out first, so send me in |
 | A floor | Fight | the first floor: one at a time |
 | The Rest floor | Rest | — (the stop card says it) |
 | The rescue, reached (`RescueIntro`) | — | who that is; the ink has hold; a win frees them, the Guardian keeps them, a loss gives them back |

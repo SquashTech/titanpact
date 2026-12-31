@@ -99,7 +99,6 @@ import { equipment } from '../../data/equipment';
 import { eraseAllData } from '../../app/profileStorage';
 import { useArmedTap } from '../shared/useArmedTap';
 import { BountyPick } from './BountyPick';
-import { ElementChart } from './ElementChart';
 import { SetOutPage } from './SetOutPage';
 import { FirstDoodles } from './FirstDoodles';
 import { FreeFang } from './FreeFang';
@@ -184,7 +183,6 @@ type View =
   | { kind: 'defeat'; unsecuredLost: number; bankLost: number; lostHero: string | null };
 
 const GO = '.cmp-coach-go :is(.plate-cta, .big-key)';
-const ELEMENTS_LESSON = 'elements';
 
 /** The fight on screen, as the play data names it. */
 function fightOn(view: View): FightSource | null {
@@ -340,18 +338,11 @@ function Campaign({ onExit }: { onExit: () => void }) {
   /** The camp visit the last lesson was taught on. */
   const [taughtOn, setTaughtOn] = useState<number | null>(null);
   const picking = !!state && state.bounty > 0 && view.kind === 'home';
-  /** The chart comes with a fight behind them and a chapter ahead, where the first floor's switch needs it. */
-  const charting = !!state && isGuided(state) && !openingDue(state) && !practiceDue(state) && view.kind === 'home' && !state.lessons.includes(ELEMENTS_LESSON);
   /** A lesson waits for the gift in hand, unless the gift is the lesson. */
   const visiting = !!state && (state.camp.homecoming || (!!state.camp.gift && !essenceGiftWaiting(state))) && view.kind === 'home' && view.tab === 'base';
   const lesson = state && !coach && !visiting && !picking && (view.kind === 'home' || view.kind === 'moves') ? lessonFor(state, taughtOn === state.camp.visits) : null;
   const coached = (screen: ReactElement) =>
-    charting ? (
-      <>
-        {screen}
-        <ElementChart onClose={() => setState((s) => s && { ...s, lessons: [...s.lessons, ELEMENTS_LESSON] })} />
-      </>
-    ) : coach && state ? (
+    coach && state ? (
       <>
         {screen}
         <Coach step={coach} guideHeroId={guideEntry(state, content, 0).heroId} />

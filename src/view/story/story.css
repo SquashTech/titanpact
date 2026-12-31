@@ -450,3 +450,28 @@
   border-radius: 10px;
   box-shadow: 0 0 0 3px rgba(255, 179, 71, 0.35);
 }
+
+/* --- Quill explaining the fight (FightTalk): the board dimmed, but for what he means --- */
+.fight-talk {
+  position: absolute;
+  inset: 0;
+  z-index: 56;
+  overflow: hidden;
+  background: rgba(20, 26, 34, 0.55);
+}
+.fight-talk.has-ring {
+  background: none;
+}
+.fight-talk-ring {
+  position: absolute;
+  border: 3px solid #ffd34d;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2000px rgba(20, 26, 34, 0.55);
+}
+.fight-talk .elc-card {
+  position: absolute;
+  top: 70px;
+  left: 16px;
+  right: 16px;
+  width: auto;
+}
