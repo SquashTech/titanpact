@@ -3,7 +3,8 @@
 // fly run/ai.ts, so a win rate here is directional only; what it looks for is a crash, a fight
 // that never ends, a NaN, and a mark or field that never shows up.
 //
-//   node dist/scripts/sim/campaign.js --runs 100 [--other] [--bare]
+//   node dist/scripts/sim/campaign.js --runs 100 [--other] [--bare] [--save 0|1|2|none] [--starter id]
+// --save picks which of Sable's three is saved after the opening: Steel, Arcane or Spirit. none walks past Sable.
 // --bare leaves the third hero out, as a real campaign has it.
 // --other picks the second of the two chapters past the opening.
 
@@ -45,6 +46,7 @@ import { levelOf } from '../../src/run/growth';
 import { PLAYER_SIDE, simulateFight, type FightOutcome } from './fight';
 import { makeRng, withRandom } from './rng';
 import { cleanAll } from './clean';
+import { sableEncounter, sableStep, saveFromSable, winSable } from '../../src/run/sable';
 
 const content = { heroes: rosterHeroes, moves, progression: progressionTable };
 const MAX_TUTORIAL_TRIES = 5;
@@ -52,6 +54,8 @@ const RECRUITS = Object.values(rosterHeroes).filter((h) => !STARTER_IDS.includes
 const MAX_EXPEDITIONS = 12;
 const OTHER = process.argv.includes('--other');
 const BARE = process.argv.includes('--bare');
+const SAVE = process.argv.includes('--save') ? process.argv[process.argv.indexOf('--save') + 1] : '0';
+const ONLY = process.argv.includes('--starter') ? process.argv[process.argv.indexOf('--starter') + 1] : null;
 
 interface Tally {
   runs: number;
@@ -136,6 +140,20 @@ function runOne(starterId: string, seed: number, tally: Tally): void {
   // The third cycles through every hero, so each element's mark and field meets a fight.
   if (!BARE) state = joinHero(state, content, RECRUITS[seed % RECRUITS.length], STARTING_LEVEL, seed);
   state = walkUntilClear(state, starterId, seed, 0, tally);
+  if (SAVE !== 'none' && sableStep(state) === 'fight') {
+    const f = (tally.floorFights["Sable's road"] ??= { fought: 0, won: 0, rounds: 0 });
+    for (let i = 0; i < MAX_TUTORIAL_TRIES && sableStep(state) === 'fight'; i++) {
+      const encounter = sableEncounter(state, content);
+      const outcome = fight(encounter, seed * 17 + i);
+      audit(outcome, `${starterId}@${seed} Sable`, tally);
+      f.fought += 1;
+      f.rounds += outcome.rounds;
+      if (!outcome.won) continue;
+      f.won += 1;
+      state = winSable(state, content, encounter).state;
+      state = cleanAll(saveFromSable(state, state.sable[Number(SAVE)]), content);
+    }
+  }
   const pair = chapterChoice(state);
   if (pair) state = pickChapter(state, pair[OTHER ? 1 : 0]);
   state = walkUntilClear(state, starterId, seed, 1, tally);
@@ -227,7 +245,7 @@ function main(): void {
   const runs = Number(argv[argv.indexOf('--runs') + 1] ?? 50) || 50;
   const out: string[] = [];
   const all = emptyTally();
-  for (const starterId of STARTER_IDS) {
+  for (const starterId of STARTER_IDS.filter((id) => !ONLY || id === ONLY)) {
     const tally = emptyTally();
     for (let seed = 1; seed <= runs; seed += 1) {
       try {

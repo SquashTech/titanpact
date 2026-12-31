@@ -35,6 +35,7 @@ import {
   type CampaignState,
 } from '../src/run/campaign';
 import { CHOICE_LESSON, choiceLesson, drawRescues, FIRST_RESCUE_ID, RESCUE_LESSON, rescueLesson, lostHeroes, openSpots, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, rescueTally, spendSpot } from '../src/run/campaignRescue';
+import { sablesHeroes } from '../src/run/sable';
 import { CLEAN_CAP, CLEAN_STEP, canClean, cleanHero, cleanPrice, meetFang } from '../src/run/campaignCleaning';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { createCombatStateFromEncounters } from './campaignFixtures';
@@ -83,8 +84,9 @@ test('rescue: every element has at least as many spots as lost heroes, each in a
   }
 });
 
-test('rescue: any file, walked in any order, ends holding every hero', () => {
-  const everyone = Object.keys(rosterHeroes).filter((id) => id !== QUILL_HERO_ID && !isReaderHero(id) && !STARTER_IDS.includes(id)).sort();
+test('rescue: any file, walked in any order, ends holding every hero but the three with Sable, who come home on their own', () => {
+  const withSable = sablesHeroes(createCampaign(content, STARTER_IDS[0], 0));
+  const everyone = Object.keys(rosterHeroes).filter((id) => !withSable.includes(id) && id !== QUILL_HERO_ID && !isReaderHero(id) && !STARTER_IDS.includes(id)).sort();
   const firsts = new Set<string>();
   for (let file = 0; file < 60; file++) {
     const random = seeded(file * 97 + 3);

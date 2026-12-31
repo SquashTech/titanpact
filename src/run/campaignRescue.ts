@@ -6,6 +6,7 @@ import { dungeons } from '../data/dungeons';
 import { QUILL_HERO_ID } from '../data/apprentice';
 import { isReaderHero } from '../data/readerHeroes';
 import type { Encounter } from './enemyGen';
+import { sablesHeroes } from './sable';
 import { currentStops, quillGone, STARTER_IDS, type CampaignState, type Stop } from './campaign';
 
 /** Every campaign's second hero, washed clean after the opening fight; no dungeon holds him. */
@@ -26,10 +27,11 @@ export function holdsHero(state: CampaignState, heroId: string): boolean {
   return state.roster.some((e) => e.heroId === heroId) || state.inked.some((h) => h.heroId === heroId);
 }
 
-/** Heroes of an element still lost to the ink. */
+/** Heroes of an element still lost to the ink, those with Sable aside. */
 export function lostHeroes(state: CampaignState, heroes: Heroes, type: TypeId): string[] {
+  const withSable = sablesHeroes(state);
   return Object.values(heroes)
-    .filter((h) => h.types[0] === type && !holdsHero(state, h.id) && !STARTER_IDS.includes(h.id) && h.id !== FIRST_RESCUE_ID && h.id !== QUILL_HERO_ID && !isReaderHero(h.id))
+    .filter((h) => h.types[0] === type && !withSable.includes(h.id) && !holdsHero(state, h.id) && !STARTER_IDS.includes(h.id) && h.id !== FIRST_RESCUE_ID && h.id !== QUILL_HERO_ID && !isReaderHero(h.id))
     .map((h) => h.id);
 }
 

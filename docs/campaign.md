@@ -1922,7 +1922,7 @@ first walk Fang is won 92–96% of the time.
 
 ## 17. Interludes
 
-> **A second, villainous rival is DECIDED, not built** (2026-12-31, per user direction, `docs/second-rival.md`): Arcane, Steel and Spirit with some Shadow,
+> **A second, villainous rival is DECIDED, and their first meeting is BUILT** (2026-12-31, per user direction, `docs/second-rival.md` §4a): Arcane, Steel and Spirit with some Shadow,
 > while Quill keeps Fire, Water and Nature with some Light and Basic. The doc proposes that it takes over Quill's level 30 rematch.
 
 **Decided (2026-12-19, per user direction): an interlude boss stands between the early game and the

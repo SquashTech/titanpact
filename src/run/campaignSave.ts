@@ -99,6 +99,8 @@ function decode(value: unknown, index: SaveContentIndex, dungeonIds: ReadonlySet
     // Absent on a file written before lessons: none taught.
     lessons: value.lessons === undefined ? [] : isStringArray(value.lessons) ? [...value.lessons] : reject('lessons is not a list'),
     interludes: decodeInterludes(value.interludes, order, cleared),
+    // Absent on a file written before Sable: not met yet.
+    sable: value.sable === undefined ? [] : isStringArray(value.sable) && value.sable.every((id) => index.heroIds.has(id)) ? value.sable.filter((id) => !roster.some((e) => e.heroId === id)) : reject('sable is not a list of heroes'),
     items: decodeItems(value.items, roster, cleared, index),
     // Absent on a file written before looks: none owned, none worn.
     ...decodeLooks(value.looks, value.wearing, index),

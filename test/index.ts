@@ -82,6 +82,7 @@ import './save.test';
 import './learnset.test';
 import './campaign.test';
 import './campaignRescue.test';
+import './sable.test';
 import './campaignMap.test';
 import './campaignTelemetry.test';
 import './campaignShop.test';

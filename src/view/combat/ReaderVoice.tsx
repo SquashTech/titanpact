@@ -14,6 +14,8 @@ export interface FightReader {
   art: string;
   element: TypeId;
   fieldEffectId?: FieldEffectId;
+  /** Speaks, but leaves the team to the plain AI. */
+  easy?: boolean;
   lines: { field?: string; last: string };
 }
 

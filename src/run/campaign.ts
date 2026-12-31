@@ -37,6 +37,7 @@ import { LOOKS } from '../data/looks';
 import { ITEM_CATALOG } from '../data/itemCatalog';
 import { ELITE_AFFIXES } from '../data/eliteAffixes';
 import { dressElite } from './eliteAffixes';
+import { sablesHeroes } from './sable';
 import { drawRescues, inked, rankKey, RESCUE_HP, RESCUE_LEVEL_BONUS, RESCUE_ROSTER_ID, spendSpot } from './campaignRescue';
 
 export const PARTY_SIZE = 6;
@@ -204,6 +205,8 @@ export interface CampaignState {
   lessons: string[];
   /** Interlude bosses beaten, by id (docs/campaign.md §17). */
   interludes: string[];
+  /** Heroes who stood with Sable in the road: three while one is still to be saved, then the two taken back (sable.ts). */
+  sable: string[];
   /** Items owned and held by nobody (docs/campaign.md §14); a held one is on its hero's `equipment`. */
   items: string[];
   /** Looks owned, by hero id (src/data/looks.ts). */
@@ -299,7 +302,7 @@ export function createCampaign(content: CampaignContent, starterId: string, seed
   const random = seeded(seed);
   const roster = [settleOnTree(campaignHero(content, starterId, starterId, STARTING_LEVEL, random))];
   const order = dungeonOrderFor(content.heroes[starterId].types[0]);
-  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, inked: [], rescues: {}, maps: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], items: [], looks: {}, wearing: {}, shopkeeper: false, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], hoard: EMPTY_HOARD, growthRule: GROWTH_RULE };
+  return { version: 1, roster, party: [starterId], order, cleared: {}, clears: {}, expedition: null, expeditions: 0, seed: seed >>> 0, forms: {}, essence: {}, rescued: 0, inked: [], rescues: {}, maps: {}, bounty: 0, tutorial: true, lessons: [], interludes: [], sable: [], items: [], looks: {}, wearing: {}, shopkeeper: false, shop: { stock: [], rotation: 0, rerolls: 0, boxes: 0 }, paint: 0, candy: 0, camp: EMPTY_CAMP, sketched: [], claimed: [], hoard: EMPTY_HOARD, growthRule: GROWTH_RULE };
 }
 
 /** The opening, then the dungeon whose element the starter beats, then the one that pays its own; the rest keep their order. */
@@ -1140,7 +1143,7 @@ export function unpickedStarters(state: CampaignState): string[] {
 /** A hero of the element that beats each of the party's, in party order, never one held or a starter; seeded so a retry meets the same team. */
 export function counterTeam(state: CampaignState, content: CampaignContent, size: number): string[] {
   const random = seeded(state.seed + 31);
-  const taken = new Set([...state.roster.map((e) => e.heroId), ...STARTER_IDS]);
+  const taken = new Set([...state.roster.map((e) => e.heroId), ...STARTER_IDS, ...sablesHeroes(state)]);
   const free = (h: HeroDefinition) => !taken.has(h.id) && !isReaderHero(h.id) && h.types[0] !== 'Basic' && h.types[0] !== 'Ink';
   const elements = [...new Set(partyEntries(state).map((e) => content.heroes[e.heroId].types[0]))];
   const picks: string[] = [];
@@ -1191,7 +1194,8 @@ function finest(entry: RosterEntry, element: TypeId, random: () => number): Rost
 export function winInterlude(state: CampaignState, content: CampaignContent, interlude: Interlude, fight: FloorEncounter): { state: CampaignState; report: HeroGrowth[]; joined: string[] } {
   const levels = fight.ai.run.roster.map((entry) => levelOf(entry));
   const { state: grown, report } = awardXp(addSketches(state, foeIds(fight)), content, levels, true, state.seed + 29);
-  const joined = interlude.finest ? unpickedStarters(state) : [];
+  // Until Sable's own last fight is built (docs/second-rival.md §5), whoever they took back comes home here too.
+  const joined = interlude.finest ? [...unpickedStarters(state), ...state.sable] : [];
   const home = joined.reduce((s, id, i) => joinHero(s, content, id, interlude.level, state.seed + 43 + i), grown);
-  return { state: goHome({ ...home, interludes: [...grown.interludes, interlude.id] }), report, joined };
+  return { state: goHome({ ...home, sable: interlude.finest ? [] : home.sable, interludes: [...grown.interludes, interlude.id] }), report, joined };
 }

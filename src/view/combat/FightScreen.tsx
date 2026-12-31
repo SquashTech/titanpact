@@ -1296,12 +1296,14 @@ export function FightScreen({
     },
   };
 
+  const skilled = !!reader && !reader.easy;
+
   /** The enemy's actions against the board as it stands — seeded, so the round resolves exactly what the intent preview shows. */
   function planAiActions(): Action[] {
     const scripted = story ? scriptedEnemyActions(story, combat) : null;
     if (scripted) return scripted;
-    const own = aiPilot || reader
-      ? pilotActions(combat, AI_SIDE, pilotContext, { switching: true, together: !!reader })
+    const own = aiPilot || skilled
+      ? pilotActions(combat, AI_SIDE, pilotContext, { switching: true, together: skilled })
       : enemyActiveAlive.map((id) => pickAiAction(combat, id, { ...aiContext, random: derivedRandom(combat, id, 'ai') }));
     return own;
   }
@@ -1425,7 +1427,7 @@ export function FightScreen({
     for (const slot of [0, 1] as const) {
       const candidates = replacementCandidates(nextState, AI_SIDE);
       if (nextState.active[AI_SIDE][slot] === null && candidates.length > 0) {
-        const inId = reader ? pilotReplacement(nextState, AI_SIDE, pilotContext, candidates) : candidates[0];
+        const inId = skilled ? pilotReplacement(nextState, AI_SIDE, pilotContext, candidates) : candidates[0];
         const r = applyForcedReplacement(nextState, nextState.round, AI_SIDE, slot, inId, statuses);
         nextState = r.state;
         events.push(...r.events);

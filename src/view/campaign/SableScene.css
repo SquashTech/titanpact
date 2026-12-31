@@ -1,0 +1,15 @@
+/* Beaten and lying in the road. */
+.road-fig.is-down .road-hop {
+  rotate: 82deg;
+  translate: -26px -14px;
+}
+.road-fig.is-down::before {
+  left: -34px;
+  width: 68px;
+}
+.sbl-go {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}

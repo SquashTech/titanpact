@@ -60,7 +60,7 @@ export type FightSource =
   | { of: 'walk'; fight: FloorEncounter }
   | { of: 'reader'; fight: FloorEncounter; gym: Gym; bout: GymBout }
   | { of: 'quill'; fight: FloorEncounter; interlude: Interlude }
-  | { of: 'tutorial' | 'practice'; fight: FloorEncounter };
+  | { of: 'tutorial' | 'practice' | 'sable'; fight: FloorEncounter };
 
 const placeKey = (place: Place | null) => (place ? `${place.chapter}:${place.area ?? 'reader'}` : 'camp');
 

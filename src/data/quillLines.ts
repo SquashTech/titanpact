@@ -92,6 +92,6 @@ export const QUILL_INTERLUDE: Record<string, { name: string; intro: string; agai
     name: "Quill's Last Challenge",
     intro: "The last team it will ever give me, and it took its time: every one evolved, every one armed. The {place} is behind us.",
     again: "It wrote them to win. You'll have to be better than the writing.",
-    won: "That was everything it had to give me, and it's let the starters go. Next time it won't need a team. It'll just need me.",
+    won: "That was everything it had to give me, and it's let everyone go. Next time it won't need a team. It'll just need me.",
   },
 };

@@ -1,7 +1,7 @@
 # The second rival
 
-Started 2026-12-31. **Nothing here is built.** Each part says whether it is decided or proposed. The name
-**Sable** is a placeholder.
+Started 2026-12-31. **The first meeting (§4) is BUILT the same day, per user direction, unplayed**; the later fights are not.
+Each part says whether it is decided or proposed. The name **Sable** is a placeholder.
 
 ## 1. What is decided
 
@@ -12,7 +12,7 @@ Started 2026-12-31. **Nothing here is built.** Each part says whether it is deci
 - **Quill's team stays Fire, Water and Nature, with Light and Basic sprinkled in.**
 - **The early hero from the other triangle is a choice**, not a fixed Steel hero.
 
-Everything below is proposed.
+Everything below is proposed, but for §4, which is built as §4a says.
 
 ## 2. The gap it fills
 
@@ -78,6 +78,32 @@ Steel; **Presto** for Arcane; **Dread** or **Sorrow** for Spirit.
 
 Two of the three are slow. If that feels bad beside Riptide, Sorrow (Speed 100) replaces Totem.
 
+## 4a. As built
+
+Rules in `src/run/sable.ts`, words in `src/data/sableLines.ts`, the scene in `src/view/campaign/SableScene.tsx`. Every number is a first pass.
+
+- **It plays straight after the first clear of Wild's Edge**, and on Play from camp until it is won. The first meeting has only
+  *Fight*; after that *Not yet* goes on to the chapters, so nobody is stuck behind it.
+- **The three are level 5 with 70% of their HP** (`SABLE_LEVEL`, `SABLE_HP`). At full HP the sim won 30 to 65% of tries in nine
+  rounds, too much for an introduction; at 70% it is 75 to 91% in seven. Lowering the level barely helped.
+- **The plain AI flies them.** Sable speaks at their last hero but does not plan as a gym's Reader does (`FightReader.easy`).
+- **It pays a boss's XP.** Washing the saved hero costs Paint as any rescue does. They join at level 5, ahead of the first
+  clear's essence pick, so that can go to them.
+- **Until §5's last fight is built, the two left behind come home with Quill's last challenge**, beside the starters, so
+  nobody is lost for good. His line there now says it let *everyone* go.
+- **An older save** meets them on its next Play, at its party's own level, with any hero it already holds swapped for another
+  of that element. Past Quill's last challenge they never come.
+
+**Chapter 2, Rank I, mean tries to clear** (`scripts/sim/campaign.ts --bare --save`, 40 runs a cell, the old trail layout, directional):
+
+| Starter | Nobody | Warden | Scrawl | Totem |
+|---|---|---|---|---|
+| Cinder | 3.2 | 1.8 | 1.9 | 1.8 |
+| Riptide | 11.2 | 4.6 | 6.5 | 4.2 |
+| Sprig | 2.2 | 1.6 | 1.5 | 1.4 |
+
+"Nobody" also goes without the fight's XP. No choice is a trap, and **Riptide's road is still the hard one**.
+
 ## 5. The later fights
 
 | Fight | Where | Level | Team |
@@ -116,7 +142,8 @@ Two of the three are slow. If that feels bad beside Riptide, Sorrow (Speed 100) 
   starters do. Every hero must still be obtainable, which `test/campaignRescue` checks.
 - **Old saves.** One that beat Quill's rematch counts Sable's second fight as won. One past Wild's Edge gets the first
   meeting as an optional card, with any of the three it already owns swapped for another hero of that element.
-- **Art:** Sable needs a standing figure and a portrait.
+- **Art:** built, `art/readers/sable.png` and its pose, by the recipe in `docs/readers.md` §4. Three looks were drawn
+  (`art/concepts/sable/`): the blade collar is in, and the wide hat was too close to Corvin's.
 
 ## 8. Open questions
 
@@ -132,7 +159,7 @@ Two of the three are slow. If that feels bad beside Riptide, Sorrow (Speed 100) 
 
 ## 9. Build order
 
-1. **The first meeting and the choice.** It fixes the bare early party, and it is enough to tell whether Sable works.
+1. **BUILT: the first meeting and the choice.** It fixes the bare early party, and it is enough to tell whether Sable works.
    Re-measure Chapter 2 with each of the three.
 2. **The level 30 fight**, with Quill's rematch retired and the saves carried over.
 3. **The last fight, and Sable's ending.**

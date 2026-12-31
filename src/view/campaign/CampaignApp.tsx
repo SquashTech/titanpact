@@ -109,6 +109,9 @@ import { WipeLayer, wipeTo } from './Wipe';
 import { CleanHero } from './CleanHero';
 import { cleanHero, cleanPrice, meetFang, paintHeld } from '../../run/campaignCleaning';
 import { HeroHome } from './HeroHome';
+import { SableScene } from './SableScene';
+import { SABLE, SABLE_LAST } from '../../data/sableLines';
+import { SABLE_LESSON, saveFromSable, sableEncounter, sableStep, winSable } from '../../run/sable';
 import type { Wash } from './PaintWash';
 import { ChoiceIntro, RescueIntro } from './RescueIntro';
 import { KeeperScene } from './KeeperScene';
@@ -166,6 +169,9 @@ type View =
   | { kind: 'practiceIntro'; heroId: string; again: boolean }
   | { kind: 'practiceFight'; fight: FloorEncounter }
   | { kind: 'practiceWon'; report: HeroGrowth[] }
+  | { kind: 'sable'; step: 'fight' | 'save' }
+  | { kind: 'sableFight'; fight: FloorEncounter }
+  | { kind: 'sableWon'; report: HeroGrowth[] }
   | { kind: 'challenge'; interlude: Interlude; again: boolean }
   | { kind: 'challengeFight'; interlude: Interlude; fight: FloorEncounter }
   | { kind: 'challengeWon'; interlude: Interlude; report: HeroGrowth[]; joined: string[] }
@@ -197,6 +203,8 @@ function fightOn(view: View): FightSource | null {
       return { of: 'tutorial', fight: view.fight };
     case 'practiceFight':
       return { of: 'practice', fight: view.fight };
+    case 'sableFight':
+      return { of: 'sable', fight: view.fight };
     default:
       return null;
   }
@@ -205,6 +213,12 @@ function fightOn(view: View): FightSource | null {
 /** The practice's lead-in: the hero just freed, on the first chapter's ground. */
 function practiceIntro(state: CampaignState, again = false): View {
   return { kind: 'practiceIntro', heroId: partyEntries(state)[1].heroId, again };
+}
+
+/** Home, or wherever the player was bound, unless Sable is in the road. */
+function homeward(state: CampaignState, bound: View = { kind: 'home', tab: 'base' }): View {
+  const step = sableStep(state);
+  return step ? { kind: 'sable', step } : bound;
 }
 
 /** The Guardian, and which of the party it fears. */
@@ -325,7 +339,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
   const dungeon = state?.expedition ? campaignDungeon(state, state.expedition.dungeonId) : null;
   const location = dungeon ? locations[dungeon.locationId] : null;
 
-  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : inkedId ? 'inkedHero' : 'battle') : view.kind === 'tutorialFight' || view.kind === 'practiceFight' ? 'battle' : view.kind === 'challengeFight' ? 'boss' : view.kind === 'gym' || view.kind === 'gymFight' ? 'reader' : location && hasMusic(location.id) ? location.id : state && !state.tutorial && view.kind !== 'ending' ? 'camp' : 'titleScreen';
+  const track = !state && !openingSeen ? 'opening' : view.kind === 'fight' ? (view.fight.boss ? 'boss' : inkedId ? 'inkedHero' : 'battle') : view.kind === 'tutorialFight' || view.kind === 'practiceFight' ? 'battle' : view.kind === 'challengeFight' || view.kind === 'sable' || view.kind === 'sableFight' ? 'boss' : view.kind === 'gym' || view.kind === 'gymFight' ? 'reader' : location && hasMusic(location.id) ? location.id : state && !state.tutorial && view.kind !== 'ending' ? 'camp' : 'titleScreen';
   useEffect(() => setTrack(track), [track]);
 
   /** The Rune's rules, once a campaign, the first time one is on the field. */
@@ -465,6 +479,58 @@ function Campaign({ onExit }: { onExit: () => void }) {
   }
   if (view.kind === 'practiceWon') {
     return coached(<CampaignHaul state={state} report={view.report} paint={0} cleared={false} essence={{}} continueLabel="To the camp" onContinue={() => setView({ kind: 'home', tab: 'base' })} />);
+  }
+
+  if (view.kind === 'sable') {
+    return (
+      <SableScene
+        key={view.step}
+        state={state}
+        step={view.step}
+        onFight={() => {
+          setState({ ...state, lessons: [...new Set([...state.lessons, SABLE_LESSON])] });
+          setView({ kind: 'sableFight', fight: sableEncounter(state, content) });
+        }}
+        onLater={() => setView({ kind: 'chapters' })}
+        onSave={(heroId) => setState(saveFromSable(state, heroId))}
+        onDone={(heroId) => setView({ kind: 'clean', heroId, freed: true, back: { kind: 'home', tab: 'base' } })}
+      />
+    );
+  }
+  if (view.kind === 'sableFight') {
+    const { fight } = view;
+    const leave = () => setView({ kind: 'sable', step: 'fight' });
+    return (
+      <LocationProvider location={locations[campaignDungeon(state, state.order[0]).locationId]}>
+        <FightScreen
+          playerRun={fight.player.run}
+          playerSquad={fight.player.squad}
+          aiRun={fight.ai.run}
+          aiSquad={fight.ai.squad}
+          tips={fightTips ?? undefined}
+          reader={{ name: SABLE.name, art: SABLE.art, element: SABLE.element, easy: true, lines: { last: SABLE_LAST } }}
+          xpGained={0}
+          equipmentReward={null}
+          onCommandPhase={recorder.onCommandPhase}
+          cinematicWin
+          onResolved={(outcome, combat) => {
+            recorder.fightEnded(outcome, combat);
+            if (outcome !== 'win') return leave();
+            const won = winSable(state, content, fight);
+            setState(won.state);
+            setView({ kind: 'sableWon', report: won.report });
+          }}
+          onExitToTitle={() => {
+            recorder.fightEnded('giveUp');
+            leave();
+          }}
+          exitLabel="Leave the fight"
+        />
+      </LocationProvider>
+    );
+  }
+  if (view.kind === 'sableWon') {
+    return <CampaignHaul state={state} report={view.report} paint={0} cleared={false} essence={{}} continueLabel="Go on" onContinue={() => setView({ kind: 'sable', step: 'save' })} />;
   }
 
   if (view.kind === 'challenge') {
@@ -638,9 +704,9 @@ function Campaign({ onExit }: { onExit: () => void }) {
         freed={view.freed}
         item={view.item}
         paint={view.paint}
-        continueLabel={view.cleared ? 'Back to camp' : 'Go on'}
+        continueLabel={view.cleared && !sableStep(state) ? 'Back to camp' : 'Go on'}
         onContinue={() => {
-          const next: View = view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? { kind: 'home', tab: 'base' } : { kind: view.keeper ? 'keeperSaved' : 'dungeon' };
+          const next: View = view.ending ? { kind: 'ending', truly: view.ending === 'true' } : view.cleared ? homeward(state) : { kind: view.keeper ? 'keeperSaved' : 'dungeon' };
           setView(view.saved ? { kind: 'clean', heroId: view.saved, freed: true, back: next } : next);
         }}
       />
@@ -903,7 +969,7 @@ function Campaign({ onExit }: { onExit: () => void }) {
           <ShopTab state={state} onChange={setState} />
         )}
         {tab === 'sketchbook' && <SketchbookTab state={state} onChange={setState} />}
-        {tab === 'base' && <CampTab state={state} onClean={(heroId) => setView({ kind: 'clean', heroId, freed: false, back: { kind: 'home', tab: 'base' } })} onChange={setState} onExit={onExit} onVenture={() => setView(practiceDue(state) ? practiceIntro(state) : { kind: 'chapters' })} />}
+        {tab === 'base' && <CampTab state={state} onClean={(heroId) => setView({ kind: 'clean', heroId, freed: false, back: { kind: 'home', tab: 'base' } })} onChange={setState} onExit={onExit} onVenture={() => setView(practiceDue(state) ? practiceIntro(state) : homeward(state, { kind: 'chapters' }))} />}
       </div>
       <nav className="cmp-tabs">
         {TABS.map((t) => ({ ...t, locked: (t.id === 'shop' && !shopOpen(state)) || (t.id === 'sketchbook' && !sketchbookOpen(state)) })).map((t) => (
