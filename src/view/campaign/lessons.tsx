@@ -4,7 +4,7 @@ import { rosterHeroes } from '../../data/content';
 import { isGuided, partyEntries, type CampaignState } from '../../run/campaign';
 import { canClimb, essenceTypeOf, knownMoveIds, treeFor } from '../../run/moveBoard';
 import { ESSENCE_GIFT_LESSON, essenceGiftWaiting } from '../../run/campaignCamp';
-import { rosterOrder } from './EssenceTab';
+import { ESSENCE_SPENT, rosterOrder } from './EssenceTab';
 import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
 import { shopOpen } from '../../run/campaignShop';
@@ -19,6 +19,8 @@ interface Lesson {
   ready: (state: CampaignState) => boolean;
   /** Deepest first: the glove takes the first whose point is on screen, and the first one's tap ends the lesson. */
   steps: (state: CampaignState) => CoachStep[];
+  /** Ended by this event on the page, not by the last tap. */
+  endsOn?: string;
   /** What else ends it early; a stray tap on any free step when absent. */
   leave?: string;
   /** Waits for the next visit to camp when another lesson was just taught. */
@@ -47,6 +49,7 @@ const LESSONS: readonly Lesson[] = [
     id: 'tree',
     // Before the rest, so the essence Quill just gave is spent on the same visit.
     ready: (state) => state.lessons.includes(ESSENCE_GIFT_LESSON) && (!!essenceGiftWaiting(state) || !!climber(state)),
+    endsOn: ESSENCE_SPENT,
     leave: '.cmp-tab',
     steps: (state) => {
       const gift = essenceGiftWaiting(state);
@@ -55,10 +58,10 @@ const LESSONS: readonly Lesson[] = [
       const type = entry ? essenceTypeOf(rosterHeroes[entry.heroId]) : '';
       // One step open: the glove holds the player to it. A hero past it is at the fork, and the pick is theirs.
       const first = onTrunk(entry);
-      const line = first ? `This is the first move ${name} can learn. Tap it!` : FORK_LINE;
+      const line = first ? `This is the first move ${name} can learn. Press and hold it to pour essence in!` : FORK_LINE;
       return [
-        { point: '.cmp-board-buy .plate-cta:not(:disabled)', free: !first },
-        { point: '.cmp-tree-spot.is-way-up', free: !first, line },
+        { point: '.cmp-hold:not(.is-short)', allow: '.cmp-hold, .log-overlay', free: !first, hold: true },
+        { point: '.cmp-tree-spot.is-way-up', free: !first, hold: first, line },
         gift ? { point: '.cmp-gift-bubble', line: quillEssence(name, gift) } : { point: tab('essence'), line: `You have ${type} essence to spend! It teaches ${name} new moves.` },
       ];
     },
@@ -130,13 +133,18 @@ export function LessonCoach({ lesson, state, speaker, onTaught }: { lesson: Less
       const target = e.target as Element | null;
       // On the finished tap, after its own work lands: ended on the press, the next lesson's glove rose
       // over the button before the release and ate the click.
-      if (target?.closest?.(last)) return void window.setTimeout(onTaught, 0);
+      if (!lesson.endsOn && target?.closest?.(last)) return void window.setTimeout(onTaught, 0);
       const step = at >= 0 ? steps[at] : null;
       const leaves = lesson.leave ? !!target?.closest?.(lesson.leave) : true;
       if (step?.free && leaves && !target?.closest?.(step.allow ?? step.point)) window.setTimeout(onTaught, 0);
     };
+    const spent = () => window.setTimeout(onTaught, 0);
+    if (lesson.endsOn) document.addEventListener(lesson.endsOn, spent);
     document.addEventListener('click', done, true);
-    return () => document.removeEventListener('click', done, true);
+    return () => {
+      document.removeEventListener('click', done, true);
+      if (lesson.endsOn) document.removeEventListener(lesson.endsOn, spent);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, at]);
 

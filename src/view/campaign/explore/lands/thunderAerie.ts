@@ -99,9 +99,9 @@ const meadow: AreaLand = {
 const HILL = '#c9c58a';
 const CLIFFS: readonly (readonly [string, string, number, number])[] = [
   ['camp2', 'firstBend', 0.12, 0.86],
-  ['firstBend', 'secondBend', 0.14, 1.5],
-  ['secondBend', 'thirdBend', 0.14, 1.5],
-  ['thirdBend', 'lastBend', 0.14, 1.5],
+  ['firstBend', 'secondBend', 0.14, 1.9],
+  ['secondBend', 'thirdBend', 0.14, 1.9],
+  ['thirdBend', 'lastBend', 0.14, 1.9],
 ];
 const legAt = (a: string, b: string, t: number): Pair => [spot(a).x + (spot(b).x - spot(a).x) * t, spot(a).y + (spot(b).y - spot(a).y) * t];
 /** The drop below a leg of the road: nothing where it turns, tall where it runs off the map. */

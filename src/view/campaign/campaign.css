@@ -2288,7 +2288,8 @@
   display: flex;
   gap: 7px;
   overflow-x: auto;
-  padding: 6px 12px 4px;
+  margin-top: -12px;
+  padding: 18px 12px 4px;
   scrollbar-width: none;
 }
 .cmp-board-strip::-webkit-scrollbar {
@@ -2435,7 +2436,7 @@
   grid-template-columns: repeat(5, 1fr);
   align-content: start;
   gap: 10px 6px;
-  padding: 6px 2px;
+  padding: 16px 9px 6px;
 }
 .cmp-board-cell {
   display: flex;

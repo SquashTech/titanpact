@@ -10,7 +10,7 @@ export class Fog {
   private readonly cut: Hole[] = [];
   private growing: (Hole & { now: number })[] = [];
 
-  constructor(canvas: HTMLCanvasElement, private readonly top: number, width: number, height: number) {
+  constructor(canvas: HTMLCanvasElement, private readonly left: number, private readonly top: number, width: number, height: number) {
     canvas.width = width * SCALE;
     canvas.height = height * SCALE;
     this.ink = canvas.getContext('2d');
@@ -39,7 +39,7 @@ export class Fog {
 
   private punch({ x, y }: Hole, r: number): void {
     if (!this.ink) return;
-    const [cx, cy, cr] = [x * SCALE, (y - this.top) * SCALE, r * SCALE];
+    const [cx, cy, cr] = [(x - this.left) * SCALE, (y - this.top) * SCALE, r * SCALE];
     const g = this.ink.createRadialGradient(cx, cy, cr * CLEAR, cx, cy, cr);
     g.addColorStop(0, 'rgba(0,0,0,1)');
     g.addColorStop(1, 'rgba(0,0,0,0)');

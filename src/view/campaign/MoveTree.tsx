@@ -15,6 +15,7 @@ import { TypeBadge } from '../shared/TypeBadge';
 import { StarField } from '../shared/StarField';
 import { getTypeColor } from '../combat/typeColors';
 import { essenceIcon } from './campaignIcons';
+import { useHoldToPour, type PourInput } from './pour';
 import { edgePath, layoutTree, TREE_WIDTH, type Placed } from './moveTreeLayout';
 import './moveTree.css';
 
@@ -24,7 +25,7 @@ const GOLD = '#ffd24a';
 const CAP_VIOLET = '#b98cff';
 
 /** The hero's moves as a tree to climb: buy along lit paths, a form at the top of each road, the mastered innate at the summit. */
-export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState; entry: RosterEntry; landed: string | null; onTap: (tap: TreeTap) => void }) {
+export function MoveTree({ state, entry, landed, onTap, onBuy }: { state: CampaignState; entry: RosterEntry; landed: string | null; onTap: (tap: TreeTap) => void; onBuy: (tap: TreeTap) => void }) {
   const hero = rosterHeroes[entry.heroId];
   const tree = treeFor(entry.heroId);
   const layout = useMemo(() => layoutTree(tree), [tree]);
@@ -133,7 +134,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
             const next = !on && open(n);
             const price = n.price;
             return (
-              <Spot key={n.id} at={p} className={`cmp-tree-sphere${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.id === landed ? ' is-landed' : ''}`} label={`+${SPHERE_POINTS} ${STAT_LABELS[n.stat]}`} labelClass="is-sphere" onTap={() => onTap({ kind: 'sphere', sphereId: n.id })}>
+              <Spot key={n.id} at={p} className={`cmp-tree-sphere${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.id === landed ? ' is-landed' : ''}`} label={`+${SPHERE_POINTS} ${STAT_LABELS[n.stat]}`} labelClass="is-sphere" onTap={() => onTap({ kind: 'sphere', sphereId: n.id })} pour={next ? { type, price, short: bank < price, onDone: () => onBuy({ kind: 'sphere', sphereId: n.id }) } : null}>
                 <span className="cmp-tree-sphere-gem">
                   <StatGlyph stat={n.stat} tone={on ? 'inherit' : 'stat'} className="cmp-tree-sphere-glyph" />
                 </span>
@@ -153,7 +154,7 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
           const price = n.price;
           const cls = `cmp-tree-move${on ? ' is-lit' : next ? ' is-next' : ' is-dark'}${n.id === wayUp ? ' is-way-up' : ''}${n.zone === 'trunk' ? ' is-trunk' : ''}${n.signature ? ' is-signature' : ''}${n.zone === 'spur' ? ' is-spur' : ''}${n.id === landed ? ' is-landed' : ''}`;
           return (
-            <Spot key={n.id} at={p} className={cls} style={{ '--move-el': getTypeColor(def.type) } as CSSProperties} label={def.name} labelClass={n.signature ? 'is-signature' : ''} onTap={() => onTap({ kind: 'move', moveId: n.moveId })}>
+            <Spot key={n.id} at={p} className={cls} style={{ '--move-el': getTypeColor(def.type) } as CSSProperties} label={def.name} labelClass={n.signature ? 'is-signature' : ''} onTap={() => onTap({ kind: 'move', moveId: n.moveId })} pour={next ? { type, price, short: bank < price, onDone: () => onBuy({ kind: 'move', moveId: n.moveId }) } : null}>
               <span className="cmp-tree-move-disc">
                 <MoveKindGlyph kind={moveKindGlyph(def)} className="cmp-tree-move-glyph" />
               </span>
@@ -173,10 +174,13 @@ export function MoveTree({ state, entry, landed, onTap }: { state: CampaignState
   );
 }
 
-function Spot({ at, className, style, label, labelClass, onTap, children }: { at: Placed; className: string; style?: CSSProperties; label: string; labelClass?: string; onTap: () => void; children: ReactNode }) {
+/** `pour`: what holding it down buys, on a step open to be taken. */
+function Spot({ at, className, style, label, labelClass, onTap, pour = null, children }: { at: Placed; className: string; style?: CSSProperties; label: string; labelClass?: string; onTap: () => void; pour?: PourInput | null; children: ReactNode }) {
+  const press = useHoldToPour(pour, onTap);
   return (
-    <button className={`cmp-tree-spot ${className}`} style={{ left: at.x, top: at.y, ...style }} aria-label={label} onClick={onTap} data-node={at.node.id}>
+    <button className={`cmp-tree-spot ${className}`} style={{ left: at.x, top: at.y, ...style }} aria-label={label} {...press} data-node={at.node.id}>
       {children}
+      {pour && <span className="cmp-tree-pour" aria-hidden="true" />}
       <span className={`cmp-tree-label ${labelClass ?? ''}`}>{label}</span>
     </button>
   );

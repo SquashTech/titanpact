@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getTypeColor } from '../combat/typeColors';
 import { essenceIcon } from './campaignIcons';
+import { usePoured } from './pour';
 import './essenceJar.css';
 
 /** Essence that fills the jar half way. It nears the brim for ever and never reaches it. */
@@ -10,35 +11,40 @@ const FLOOR = 0.08;
 
 const fill = (n: number) => (n <= 0 ? 0 : FLOOR + (1 - FLOOR) * (n / (n + HALF_FULL)));
 
-/** The figure rolled down to a new total rather than cut to it. */
-function useRolled(n: number, ms = 520): number {
+/** The figure rolled down to a new total rather than cut to it; `now` while a hold is counting it out itself. */
+function useRolled(n: number, now: boolean, ms = 520): number {
   const [shown, setShown] = useState(n);
   const from = useRef(n);
   useEffect(() => {
     const start = performance.now();
     const a = from.current;
     if (a === n) return;
+    if (now) {
+      from.current = n;
+      return setShown(n);
+    }
     let frame = 0;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / ms);
+    const step = (at: number) => {
+      const t = Math.min(1, (at - start) / ms);
       from.current = Math.round(a + (n - a) * t);
       setShown(from.current);
       if (t < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [n, ms]);
+  }, [n, now, ms]);
   return shown;
 }
 
 /** The element's essence in a jar. With a `cost`, the paler band is what the buy would take. */
 export function EssenceJar({ type, held, cost }: { type: string; held: number; cost?: number }) {
-  const shown = useRolled(held);
-  const after = cost !== undefined && cost <= held ? held - cost : held;
+  const poured = Math.min(held, usePoured());
+  const shown = useRolled(held - poured, poured > 0);
+  const after = cost !== undefined && cost <= held ? held - cost : held - poured;
   return (
     <div
-      className={`cmp-jar${cost !== undefined && cost > held ? ' is-short' : ''}`}
-      style={{ '--jar-el': getTypeColor(type), '--held': fill(held), '--after': fill(after) } as CSSProperties}
+      className={`cmp-jar${cost !== undefined && cost > held ? ' is-short' : ''}${poured > 0 ? ' is-pouring' : ''}`}
+      style={{ '--jar-el': getTypeColor(type), '--held': fill(held - poured), '--after': fill(after) } as CSSProperties}
       aria-label={`${held} ${type} essence`}
     >
       <span className="cmp-jar-glass" aria-hidden="true">

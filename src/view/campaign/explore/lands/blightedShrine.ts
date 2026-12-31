@@ -69,6 +69,7 @@ const treads = (key: string, from = 0, to = 1) => {
 const LOOK: RoadLook = { ...ROAD_PLACES.blightedShrine.look, rock: STONE, rockHi: STONE_HI };
 const MOSS = '#8fae84';
 const steps: AreaLand = {
+  turned: true,
   look: LOOK,
   ground: MOSS,
   under: () => [

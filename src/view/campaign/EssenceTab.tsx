@@ -20,7 +20,8 @@ import { canEvolve } from '../../run/campaignForms';
 import { innatePassiveOf, masteredInnateOf } from '../../run/innate';
 import type { PassiveDefinition } from '../../engine/content';
 import { PassiveText } from '../shared/PassiveText';
-import { burst, flyHome, pointIn, squashPunch } from '../shared/juice';
+import { burst, squashPunch } from '../shared/juice';
+import { useHoldToPour } from './pour';
 import { MoveTree, type TreeTap } from './MoveTree';
 import { EssenceJar } from './EssenceJar';
 import { playSfx } from '../../audio/sfx';
@@ -160,8 +161,8 @@ function RosterDrawer({ state, picked, onPick }: { state: CampaignState; picked:
   );
 }
 
-/** Drops drawn from the jar into a node. */
-const POUR_DROPS = 6;
+/** Told to the page on every buy, for the lesson that waits on one. */
+export const ESSENCE_SPENT = 'essence-spent';
 /** The bought node lights before the offer to carry it covers the tree. */
 const EQUIP_AFTER_MS = 900;
 
@@ -219,15 +220,8 @@ function MoveBoard({ state, entry, onChange, onMoves }: { state: CampaignState; 
 
   const landOn = (nodeId: string) => {
     setLanded(null);
-    const root = page.current?.parentElement;
-    const jar = root?.querySelector('.cmp-tree-head .cmp-jar');
-    const node = root?.querySelector(`[data-node="${nodeId}"] > :first-child`);
-    const src = essenceIcon(type);
-    if (!root || !jar || !node || !src) return void requestAnimationFrame(() => setLanded(nodeId));
-    const from = pointIn(jar, root);
-    const to = pointIn(node, root);
-    const flights = Array.from({ length: POUR_DROPS }, (_, i) => new Promise<void>((done) => setTimeout(() => void flyHome(root, src, from, to, 22).then(done), i * 45)));
-    void flights[0].then(() => setLanded(nodeId));
+    requestAnimationFrame(() => setLanded(nodeId));
+    document.dispatchEvent(new Event(ESSENCE_SPENT));
   };
   // A buy that finished the tree or a road: the summit or the form's offer, after the node has landed.
   const afterBuy = (next: CampaignState) => {
@@ -298,7 +292,7 @@ function MoveBoard({ state, entry, onChange, onMoves }: { state: CampaignState; 
           })}
         </div>
       </section>
-      <MoveTree state={state} entry={entry} landed={landed} onTap={tap} />
+      <MoveTree state={state} entry={entry} landed={landed} onTap={tap} onBuy={(t) => (t.kind === 'move' ? buy(moveOf(t.moveId)) : t.kind === 'sphere' && buyGem(t.sphereId))} />
       {detail && (
         <div className="log-overlay" onClick={closeOnTap(() => setDetail(null))}>
           <div className="log-panel move-popup-panel cmp-board-detail">
@@ -377,7 +371,7 @@ function SphereCard({ state, entry, sphereId, onBuy, onClose }: { state: Campaig
         ) : why === 'locked' ? (
           <span className="cmp-board-why">{lockedReason(entry, sphereId)}</span>
         ) : (
-          <BuyRow held={essenceLeft(state, entry)} type={essenceTypeOf(hero)} price={node.price} short={why === 'short'} verb="Buy" onBuy={onBuy} />
+          <BuyRow held={essenceLeft(state, entry)} type={essenceTypeOf(hero)} price={node.price} short={why === 'short'} verb="Hold to buy" onBuy={onBuy} />
         )}
         <TapToClose />
       </div>
@@ -426,15 +420,27 @@ export function MoveCard({ move, owned, open, short, carried = false, landed, on
   );
 }
 
-/** The jar beside the button, showing how much of it the buy would take. */
+/** The jar beside the button, showing how much of it the buy would take; held down, it pours. */
 function BuyRow({ held, type, price, short, verb, onBuy }: { held: number; type: string; price: number; short: boolean; verb: string; onBuy: () => void }) {
+  const { onClick, ...press } = useHoldToPour({ type, price, short, onDone: onBuy }, () => press.ref.current && squashPunch(press.ref.current, 0.4));
   return (
     <div className="cmp-buy-row">
       <EssenceJar type={type} held={held} cost={price} />
-      <PlateButton className="cmp-board-buy" disabled={short} onClick={onBuy}>
-        <img src={essenceIcon(type)} alt="" draggable={false} />
-        {verb} · {price}
-      </PlateButton>
+      <button
+        type="button"
+        className={`cmp-hold${short ? ' is-short' : ''}`}
+        style={{ '--pour-el': getTypeColor(type) } as CSSProperties}
+        {...press}
+        // A keyboard or a screen reader has no hold to give.
+        onClick={(e) => (e.detail === 0 && !short ? onBuy() : onClick())}
+      >
+        <span className="cmp-hold-fill" aria-hidden="true" />
+        <span className="cmp-hold-label">
+          {verb}
+          <img src={essenceIcon(type)} alt="" draggable={false} />
+          {price}
+        </span>
+      </button>
     </div>
   );
 }
@@ -446,7 +452,7 @@ function BuyButton({ state, entry, move, onBuy }: { state: CampaignState; entry:
   if (why === 'locked') return <span className="cmp-board-why">{lockedReason(entry, `m:${move.moveId}`)}</span>;
   const price = movePrice(entry.heroId, move.moveId);
   return (
-    <BuyRow held={essenceLeft(state, entry)} type={essenceTypeOf(hero)} price={price} short={why === 'short'} verb="Learn" onBuy={onBuy} />
+    <BuyRow held={essenceLeft(state, entry)} type={essenceTypeOf(hero)} price={price} short={why === 'short'} verb="Hold to learn" onBuy={onBuy} />
   );
 }
 

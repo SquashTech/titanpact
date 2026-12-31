@@ -7,7 +7,7 @@ import { standing, type Point, type WalkPlan } from '../../../run/campaignMap';
 import { playSfx } from '../../../audio/sfx';
 import { prefersReducedMotion } from '../../shared/reducedMotion';
 import { Fog } from './fog';
-import { WALKED, type Hole } from './sight';
+import { MARGIN, WALKED, type Hole } from './sight';
 
 type Way = 'south' | 'east' | 'west' | 'north';
 
@@ -25,7 +25,7 @@ const GLIMPSE_MS = 1100;
 const NEAREST = 1.15;
 const PLAY_ZOOM = 0.8;
 const MAP_ZOOM = 0.6;
-const FURTHEST = 0.3;
+const FURTHEST = 0.36;
 /** Screen kept clear of the bars over the top and foot of a map. */
 const MAP_HEAD = 72;
 const MAP_FOOT = 20;
@@ -154,7 +154,7 @@ export function useWalkers(input: WalkersInput) {
   useEffect(() => {
     if (!paperOf(input)) return;
     const fresh = !fog.current;
-    fog.current ??= new Fog(input.paper.current!, map.areas[map.areas.length - 1].top, map.width, map.bottom - map.areas[map.areas.length - 1].top);
+    fog.current ??= new Fog(input.paper.current!, -MARGIN, map.areas[map.areas.length - 1].top - MARGIN, map.width + MARGIN * 2, map.bottom - map.areas[map.areas.length - 1].top + MARGIN * 2);
     for (const hole of holes) fog.current.open(hole, fresh);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [holes]);

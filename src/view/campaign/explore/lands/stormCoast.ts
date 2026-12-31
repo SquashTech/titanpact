@@ -105,7 +105,7 @@ const COAST: readonly Pair[] = [[-60, 1860], [215, 1860], [235, 1720], [300, 161
 const CREEK = 'M150 1160 C230 1140 300 1186 380 1168 S500 1150 556 1176';
 const creekXs = Array.from({ length: 24 }, (_, i) => 150 + i * 18);
 const CLIFF = 1010;
-const cliff = `M500 ${CLIFF + 6} C560 ${CLIFF - 16} 620 ${CLIFF + 10} 680 ${CLIFF} S740 ${CLIFF - 8} ${W + 10} ${CLIFF} V${CLIFF + 42} C700 ${CLIFF + 56} 640 ${CLIFF + 38} 590 ${CLIFF + 48} S520 ${CLIFF + 40} 500 ${CLIFF + 6} Z`;
+const cliff = `M500 ${CLIFF + 6} C560 ${CLIFF - 16} 620 ${CLIFF + 10} 680 ${CLIFF} S740 ${CLIFF - 8} ${W + 10} ${CLIFF} H${W + 260} V${CLIFF + 42} H${W + 10} C700 ${CLIFF + 56} 640 ${CLIFF + 38} 590 ${CLIFF + 48} S520 ${CLIFF + 40} 500 ${CLIFF + 6} Z`;
 const wetFlats = (x: number, y: number) => within(COAST, x, y);
 
 const tideFlats: AreaLand = {
@@ -127,7 +127,7 @@ const tideFlats: AreaLand = {
     deck(slice('dunes>pier', 0.6, 0.93)),
     deck(Array.from({ length: 17 }, (_, i) => ({ x: 82 + i * 6, y: 1556 }))),
     deck(Array.from({ length: 17 }, (_, i) => ({ x: 82 + i * 6, y: 1588 }))),
-    [FLAT, `<path d="${cliff}" fill="${LOOK.rock}" ${K} stroke-width="3.4"/><path d="M546 ${CLIFF + 18} v18 M590 ${CLIFF + 14} v22 M700 ${CLIFF + 14} v26 M735 ${CLIFF + 16} v20" ${K} stroke-width="2.4" opacity="0.35"/><path d="M512 ${CLIFF + 8} C566 ${CLIFF - 8} 620 ${CLIFF + 16} 680 ${CLIFF + 7} S740 ${CLIFF} ${W + 10} ${CLIFF + 7}" fill="none" stroke="#8cc06a" stroke-width="9" stroke-linecap="round"/>`],
+    [FLAT, `<path d="${cliff}" fill="${LOOK.rock}" ${K} stroke-width="3.4"/><path d="M546 ${CLIFF + 18} v18 M590 ${CLIFF + 14} v22 M700 ${CLIFF + 14} v26 M735 ${CLIFF + 16} v20" ${K} stroke-width="2.4" opacity="0.35"/><path d="M512 ${CLIFF + 8} C566 ${CLIFF - 8} 620 ${CLIFF + 16} 680 ${CLIFF + 7} S740 ${CLIFF} ${W + 10} ${CLIFF + 7} H${W + 260}" fill="none" stroke="#8cc06a" stroke-width="9" stroke-linecap="round"/>`],
     // The sea cave behind the first rescue.
     [810, `<g transform="translate(-14 206) scale(0.75)"><path d="M52 842 Q46 776 92 764 Q124 742 158 762 Q212 774 206 842 Z" fill="${LOOK.rock}" ${K} stroke-width="3.4"/><path d="M88 842 Q88 794 128 792 Q168 794 168 842 Z" fill="#2e2a4a" ${K} stroke-width="3"/><path d="M70 806 q4 -20 18 -28" fill="none" stroke="${LOOK.rockHi}" stroke-width="5" stroke-linecap="round"/></g>`],
     [846, P.crystal(588, 846, 1.1, '#ffe066')], [852, P.crystal(716, 852, 1.2, '#ffe066')], [655, P.crystal(738, 655, 0.9, '#8fd8ff')], [650, P.crystal(618, 650, 0.8, '#ffe066')],
@@ -228,6 +228,7 @@ const cloud = (x: number, y: number, s: number) =>
 const GHOST: Pair = [spot('ghost').x + 2, spot('ghost').y + 2];
 
 const seaStacks: AreaLand = {
+  turned: true,
   look: STACK,
   ground: TURF,
   under: () => {

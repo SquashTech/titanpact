@@ -761,3 +761,63 @@
 .cmp-board-detail > .cmp-tap-close {
   color: rgba(255, 253, 246, 0.75);
 }
+
+/* A step held down fills with essence: a level rising in it, a ring closing round it, and it swells. */
+.cmp-tree-pour {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+.cmp-tree-pour::before,
+.cmp-tree-pour::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.cmp-tree-pour::before {
+  inset: 3px;
+  background: linear-gradient(180deg, #fff8d6, #ffd24a);
+  opacity: 0.6;
+  clip-path: inset(calc(100% - var(--pour, 0) * 100%) 0 0);
+}
+.cmp-tree-pour::after {
+  inset: -12px;
+  background: conic-gradient(#ffd24a calc(var(--pour, 0) * 360deg), rgba(12, 17, 36, 0.75) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+}
+.cmp-tree-spot.is-pouring {
+  z-index: 4;
+  animation: cmp-tree-strain 0.11s linear infinite;
+}
+.cmp-tree-spot.is-pouring .cmp-tree-pour {
+  visibility: visible;
+  scale: calc(1 + var(--pour, 0) * 0.16);
+}
+.cmp-tree-spot.is-pouring > :first-child {
+  scale: calc(1 + var(--pour, 0) * 0.16);
+  transform: none;
+  transition: none;
+  filter: brightness(calc(1 + var(--pour, 0) * 0.25));
+}
+.cmp-tree-spot.is-pouring > :first-child::after {
+  opacity: 0;
+}
+.cmp-tree-spot.is-signature .cmp-tree-pour::before {
+  display: none;
+}
+@keyframes cmp-tree-strain {
+  25% {
+    translate: calc(var(--pour, 0) * -2px) calc(var(--pour, 0) * 1px);
+  }
+  75% {
+    translate: calc(var(--pour, 0) * 2px) calc(var(--pour, 0) * -1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-tree-spot.is-pouring {
+    animation: none;
+  }
+}

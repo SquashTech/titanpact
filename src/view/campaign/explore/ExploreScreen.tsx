@@ -65,7 +65,7 @@ import { campaignIcon, essenceIcon, treasureIcon } from '../campaignIcons';
 import { Chip, EliteBanners, PartyCard } from '../DungeonTrail';
 import { StarterCard } from '../StarterCard';
 import { closeOnTap, TapToClose } from '../TapToClose';
-import { holesFor, isBare, visited } from './sight';
+import { MARGIN, holesFor, isBare, visited } from './sight';
 import { drawArea } from './land';
 import { lands } from './lands';
 import { depth, useWalkers } from './useWalkers';
@@ -397,6 +397,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
     '--road-ground-light': shade(ground, 0.18),
   } as CSSProperties;
   const skyTop = map.areas[map.areas.length - 1].top;
+  const edges = { left: -MARGIN, top: skyTop - MARGIN, width: map.width + MARGIN * 2, height: map.bottom - skyTop + MARGIN * 2 };
   const cards = useRef<HTMLDivElement>(null);
   const downs = party.filter((e) => e.down).length;
   useLayoutEffect(() => {
@@ -408,12 +409,12 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
     <div ref={root} className={`cmp-screen xp-screen${mapped ? ' is-map' : ''}`} style={vars}>
       <div ref={view} className="xp-view" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <div ref={world} className="xp-world">
-          <div className="xp-ground" style={{ top: skyTop, width: map.width, height: map.bottom - skyTop }} />
+          <div className="xp-ground" style={edges} />
           {drawn.map((a, i) => near.includes(i + 1) && <Ground key={i} svg={a.svg} top={a.top} layer={i + 1} />)}
           <div className="xp-gates">
             {pathsOf(map).map((p) => p.gate && near.includes(map.spots[p.from].area) && <Gate key={p.gate.id} path={p} gate={p.gate} shut={gateShut(state, dungeon, map, p.gate)} opening={opening === p.gate.id} trunk={p.gate.id === land.trunk} art={land.gates[p.gate.id]} />)}
           </div>
-          <canvas ref={paper} className="xp-paper" style={{ top: skyTop, width: map.width, height: map.bottom - skyTop }} />
+          <canvas ref={paper} className="xp-paper" style={edges} />
           <div className="xp-over">
             {pathsOf(map).map((p) => {
               if (!p.gate?.needs || !gateShut(state, dungeon, map, p.gate) || !(been.has(p.from) || been.has(p.to)) || opening === p.gate.id || p.gate.id === ahead?.gate?.id) return null;

@@ -273,6 +273,9 @@ A changed spot has a new id, so a save from before keeps its heroes and loses no
 - **A drag carries on when flicked.** Once the party is out of view its leader's face sits under the map button, and brings the view back.
 - **The map button frames the whole area the party is in**, clear of the bars. Dragging on from there reaches the other areas, and the plate names the one in view.
 - **Pinching out far enough is the map too.** Marks on the land never shrink past 0.7 of their size.
+- **The land runs on past its edges** (2026-12-30, per user direction: the edges were blank zoomed out). 240 is drawn all round
+  (`MARGIN`): the ground at each side pulled out wide, so a river runs on, with the area's own trees over it. Nothing there can be
+  walked to. An area whose edge cuts a shape through the middle turns its sides over instead (`AreaLand.turned`). The furthest zoom is 0.36, from 0.3.
 - **The land clears generously** (2026-12-30, per user direction): most of the way across the map around the party's road, and no scrap
   of paper is left between two clearings or against a side. Paper stays only where a circle 260 wide fits (`LEAST_PAPER`,
   first-pass), so what is still covered is always land worth going to. A lone

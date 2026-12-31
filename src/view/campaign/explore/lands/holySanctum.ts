@@ -195,6 +195,7 @@ const crossFloor = (more: string) =>
   `<g ${more}><rect x="${NAVE.x0}" y="-2560" width="${NAVE.x1 - NAVE.x0}" height="1318"/><rect x="24" y="${ARMS.y0}" width="${W - 48}" height="${ARMS.y1 - ARMS.y0}"/><rect x="150" y="-2215" width="460" height="90"/><rect x="180" y="-2262" width="400" height="100"/><ellipse cx="380" cy="-2390" rx="262" ry="150"/>${CHAPELS.map((id) => `<ellipse cx="${spot(id).x}" cy="${spot(id).y - 6}" rx="92" ry="74"/><rect x="${spot(id).x - 44}" y="${spot(id).y > -1700 ? -1600 : id === 'organLoft' || id === 'lastWindow' ? -2220 : -1900}" width="88" height="${id === 'organLoft' || id === 'lastWindow' ? 40 : 110}"/>`).join('')}</g>`;
 const END = -2520;
 const choir: AreaLand = {
+  turned: true,
   look: LOOK,
   ground: FLOOR,
   under: () => [

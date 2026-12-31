@@ -14,6 +14,8 @@ export interface CoachStep {
   line?: string;
   /** The glove only points: the rest of the screen stays live, for a choice the player may decline. */
   free?: boolean;
+  /** A press held down, not a tap. */
+  hold?: boolean;
   /** No glove: the line says it, and which one is the player's pick. */
   quiet?: boolean;
 }
@@ -37,7 +39,7 @@ export function Coach({ step, guideHeroId }: { step: CoachStep; guideHeroId: str
   return (
     <>
       {step.line && guideHeroId && <CoachLine heroId={guideHeroId} line={step.line} near={step.quiet ? undefined : step.point} />}
-      {!step.quiet && <GuideHand selector={step.point} raised />}
+      {!step.quiet && <GuideHand selector={step.point} raised hold={step.hold} />}
     </>
   );
 }

@@ -12,6 +12,8 @@ export interface Hole {
 /** A hole is wholly clear this far out, and fades from there to its rim. */
 export const CLEAR = 0.62;
 export const WALKED = 135;
+/** Land drawn past a map's edges, for a view pulled further out than the map is wide or tall. */
+export const MARGIN = 240;
 
 /** Paper stays only where a circle this wide fits: anything narrower reads as a scrap left behind. */
 const LEAST_PAPER = 260;
@@ -89,10 +91,21 @@ export function scraps(holes: readonly Hole[], hidden: readonly { x: number; y: 
   return loose.map((i) => ({ x: ((i % cols) + 0.5) * CELL, y: top + (Math.floor(i / cols) + 0.5) * CELL, r: FILL }));
 }
 
+/** Ground clear right up to an edge is clear out past it, so no border of paper follows the map's own. */
+function past(holes: readonly Hole[], width: number, bottom: number): Hole[] {
+  const steps = [70, 150, MARGIN];
+  return holes.flatMap(({ x, y }) => [
+    ...(x < CELL ? steps.map((d) => ({ x: -d, y, r: 110 })) : x > width - CELL ? steps.map((d) => ({ x: width + d, y, r: 110 })) : []),
+    ...(y > bottom - CELL ? steps.map((d) => ({ x, y: bottom + d, r: 110 })) : []),
+    ...(y > bottom - CELL && (x < CELL || x > width - CELL) ? steps.flatMap((d) => steps.map((e) => ({ x: x < CELL ? -d : width + d, y: bottom + e, r: 110 }))) : []),
+  ]);
+}
+
 /** Every hole in the paper over `map`, with no scrap left between them. */
 export function holesFor(state: CampaignState, map: LocationMap): Hole[] {
   const holes = sighted(state, map);
   const { seen } = memoryOf(state, map);
   const hidden = Object.keys(map.spots).filter((id) => !seen.includes(id)).map((id) => map.spots[id]);
-  return [...holes, ...scraps(holes, hidden, map.width, map.areas[map.areas.length - 1].top, map.bottom)];
+  const loose = scraps(holes, hidden, map.width, map.areas[map.areas.length - 1].top, map.bottom);
+  return [...holes, ...loose, ...past(loose, map.width, map.bottom)];
 }

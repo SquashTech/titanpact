@@ -1444,6 +1444,9 @@ is committed.
 > It stood on the hero shelf first and was moved off: it met the raised Essence tab and crowded the heroes, so nothing
 > goes on that shelf but heroes. The fill is `n / (n + 200)`: it always rises and never reaches the brim. A buy pours
 > drops from the banner's jar into the step (`EssenceJar.tsx`).
+> **A step is bought by holding it down** (2026-12-30, per user direction, `pour.ts`): the jar empties into it, it fills and swells, and at
+> full it is bought; let go early and it all runs back, nothing spent. 0.6 to 1.25 seconds by price, first-pass. A tap still
+> opens the card, whose button is held the same way. A step the jar can't cover shakes its head.
 >
 > `test/moveBoard` holds two open steps for every hero at levels 5 (its third move bought), 12, 30 and 60. Measured (`essencePace.ts`, 2 runs a
 > starter, directional): first form at level 17.5 / 18 / 16.5, a little under the target of 20.

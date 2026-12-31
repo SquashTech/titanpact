@@ -181,6 +181,9 @@ cleared only by entering a dungeon, so a gym trip came home to Quill's gift with
 counted by visit now (`state.camp.visits`), and the Tree goes first and waits for nothing but the gift. A tap elsewhere
 on the screen no longer ends it.
 
+**The Tree lesson teaches the hold** (2026-12-30): the glove holds the first step, and the lesson ends when essence is spent
+(`Lesson.endsOn`), not on a tap.
+
 What the review changed:
 
 - **The Essence lesson had stranded every new player.** It pointed at the old board's buy buttons, which the

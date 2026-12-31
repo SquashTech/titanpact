@@ -134,10 +134,10 @@ const LIP = '#f4bd88';
 const RISE: RoadLook = { ...LOOK, leaf: ['#8fae4a', '#7a9a40'], leafHi: '#bdd070', rock: '#c47850', rockHi: '#f0b080', flowers: ['#ffe066', '#fffaf0', '#ff7a5a'] };
 const CLIFFS = [-1655, -2112, -2420] as const;
 const FACE_DEEP = 54;
-const cliffWave = (y: number, side: number) => `C${W * 0.16} ${y - 16 * side} ${W * 0.3} ${y + 12 * side} ${W * 0.5} ${y} S${W * 0.86} ${y - 12 * side} ${W + 20} ${y + 4}`;
+const cliffWave = (y: number, side: number) => `C${W * 0.16} ${y - 16 * side} ${W * 0.3} ${y + 12 * side} ${W * 0.5} ${y} S${W * 0.86} ${y - 12 * side} ${W + 20} ${y + 4} H${W + 260}`;
 const cliff = (y: number, side: number): Standing => {
   const seams = Array.from({ length: 15 }, (_, i) => 24 + i * 52 + ((i * 17) % 23));
-  return [FLAT, `<path d="M-20 ${y + 4} ${cliffWave(y, side)} V${y + FACE_DEEP + 4} H-20 Z" fill="${FACE}"/><path d="M-20 ${y + FACE_DEEP + 4} H${W + 20}" ${K} stroke-width="3.4"/><path d="${seams.map((x, i) => `M${x} ${y + 20} v${18 + (i % 3) * 8}`).join('')}" ${K} stroke-width="2.6" opacity="0.4"/><path d="M-20 ${y + 5} ${cliffWave(y + 1, side)}" fill="none" stroke="${INK}" stroke-width="17"/><path d="M-20 ${y + 5} ${cliffWave(y + 1, side)}" fill="none" stroke="${LIP}" stroke-width="10.5"/>`];
+  return [FLAT, `<path d="M-260 ${y + 4} H-20 ${cliffWave(y, side)} V${y + FACE_DEEP + 4} H-260 Z" fill="${FACE}"/><path d="M-260 ${y + FACE_DEEP + 4} H${W + 260}" ${K} stroke-width="3.4"/><path d="${seams.map((x, i) => `M${x} ${y + 20} v${18 + (i % 3) * 8}`).join('')}" ${K} stroke-width="2.6" opacity="0.4"/><path d="M-260 ${y + 5} H-20 ${cliffWave(y + 1, side)}" fill="none" stroke="${INK}" stroke-width="17"/><path d="M-260 ${y + 5} H-20 ${cliffWave(y + 1, side)}" fill="none" stroke="${LIP}" stroke-width="10.5"/>`];
 };
 /** Stairs cut along a path where it climbs a cliff. */
 const stairs = (key: string, y: number): Standing => {

@@ -11,10 +11,6 @@
   gap: 10px;
   width: 100%;
 }
-.cmp-buy-row > .cmp-board-buy {
-  flex: 1;
-  min-width: 0;
-}
 .cmp-jar {
   position: relative;
   flex: none;
@@ -72,6 +68,20 @@
   height: calc(var(--after) * 100%);
   background: linear-gradient(180deg, color-mix(in srgb, var(--jar-el) 78%, #fff), var(--jar-el));
 }
+.cmp-jar.is-pouring .cmp-jar-liquid {
+  transition: none;
+}
+.cmp-jar.is-pouring {
+  animation: cmp-pour-shiver 0.12s linear infinite;
+}
+@keyframes cmp-pour-shiver {
+  25% {
+    translate: -1px 0.5px;
+  }
+  75% {
+    translate: 1px -0.5px;
+  }
+}
 .cmp-jar-wave {
   position: absolute;
   left: 0;
@@ -126,4 +136,55 @@
 }
 .cmp-jar.is-short .cmp-jar-count {
   color: #ff9c8f;
+}
+
+/* A buy held down: the button fills as the jar empties. */
+.cmp-hold {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #233041;
+  border-radius: 16px;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 #233041;
+  font: inherit;
+  color: #233041;
+  cursor: pointer;
+  touch-action: none;
+}
+.cmp-hold.is-pouring {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #233041;
+}
+.cmp-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--pour-el) 62%, #fff);
+  transform: scaleX(var(--pour, 0));
+  transform-origin: 0 50%;
+}
+.cmp-hold-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 900;
+}
+.cmp-hold-label img {
+  width: 22px;
+  height: 22px;
+}
+.cmp-hold.is-short {
+  background: #dfe3e8;
+  color: #6d7683;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-jar.is-pouring {
+    animation: none;
+  }
 }

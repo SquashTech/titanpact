@@ -25,9 +25,9 @@
 .xp-ground {
   background: var(--road-ground);
 }
-/* Nothing pokes up into the blank past the last open area. */
+/* As far as the margin drawn round a map (sight.ts). */
 .xp-land {
-  clip-path: inset(0 0 -200px);
+  clip-path: inset(-240px);
 }
 .xp-land svg {
   display: block;
