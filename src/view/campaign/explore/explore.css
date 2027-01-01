@@ -255,23 +255,50 @@
   opacity: 0.6;
 }
 
-.xp-next,
 .xp-ring {
   position: absolute;
   border: 4px solid #fff;
   border-radius: 50%;
 }
-.xp-next {
-  width: 104px;
-  height: 40px;
-  margin: -20px 0 0 -52px;
-  box-shadow: 0 0 0 2.5px var(--pn-ink);
-  animation: xp-next 1.5s ease-in-out infinite;
+.xp-ways {
+  z-index: 13;
 }
-@keyframes xp-next {
+.xp-way {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  padding: 3px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: xp-way-in 0.16s ease-out;
+}
+.xp-way svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: xp-way 1.3s ease-in-out infinite;
+}
+.xp-way path {
+  fill: #fff;
+  stroke: var(--pn-ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.xp-way:active path {
+  fill: var(--pn-gold);
+}
+@keyframes xp-way-in {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
+}
+@keyframes xp-way {
   50% {
-    transform: scale(0.86);
-    opacity: 0.55;
+    transform: translateX(4px);
   }
 }
 .xp-ring {
@@ -550,7 +577,8 @@
 @media (prefers-reduced-motion: reduce) {
   .xp-foe,
   .xp-treat,
-  .xp-next,
+  .xp-way,
+  .xp-way svg,
   .xp-badge,
   .xp-eyes {
     animation: none !important;

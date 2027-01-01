@@ -171,7 +171,7 @@ floor or stop, read this. A save partway through the old trail still gets the tr
 
 | Lesson | On the map |
 |---|---|
-| Setting out | the glove on the first path: tap the path ahead and we'll walk there |
+| Setting out | the glove on the arrow out of camp: tap an arrow and we'll walk that way |
 | The first fight (three Doodles, the lead pick, the switch to Quill) | the meadow, the same script; it stays the lesson until that fight is won |
 | New: a way that wants an element | at the crossing, the glove on the way the starter opens; then a word that the others can wait |
 | The Rest | the glove on Rest |

@@ -15,11 +15,13 @@ const PACE = 250;
 /** Ground already walked is crossed in under a second, however much of it there is. */
 const DASH = 620;
 const DASH_PER_POINT = 9;
-/** Points each hero walks behind the one ahead. */
-const GAP = 9;
-const TRAIL = 60;
-/** Where the party gathers at a camp, last in line to first. */
-const CAMPED = [[-52, 6], [-48, 40], [-12, 50], [26, 46], [52, 18], [0, 0]] as const;
+/** How far each hero walks behind the one ahead, and the points of road kept for it. */
+const GAP = 54;
+const TRAIL = 70;
+/** Stopped, the line closes up at this pace and steps in behind whoever is in front, so one figure stands for them all. */
+const CLOSE = 620;
+const STEP_IN = 44;
+const SETTLE_MS = 180;
 const GLIMPSE_MS = 1100;
 /** How close the view may come, how close it starts, and the zoom under which it is a map to read. */
 const NEAREST = 1.15;
@@ -48,8 +50,6 @@ interface Route {
   done: () => void;
 }
 
-/** The line the party last stood in, kept over a fight's screens. */
-let lastLine: { seed: number; at: Point; trail: Point[] } | null = null;
 /** The zoom the player last chose to walk at. */
 let playZoom = PLAY_ZOOM;
 
@@ -79,6 +79,8 @@ export interface WalkersInput {
   holes: readonly Hole[];
   /** The party in walking order. */
   order: readonly string[];
+  /** Who stands for the party when it stops, if not its leader. */
+  front?: string;
   /** The furthest north the view may go. */
   roof: number;
   view: RefObject<HTMLDivElement | null>;
@@ -97,11 +99,12 @@ export function useWalkers(input: WalkersInput) {
   const ways = useRef(new Map<string, { way: Way; x: number; y: number; drawn: string }>());
   const fog = useRef<Fog | null>(null);
   const route = useRef<Route | null>(null);
-  const seed = input.state.expedition!.seed;
-  const kept = useRef(lastLine?.seed === seed ? lastLine : null).current;
   const first = useRef(standing(input.state, input.map)).current;
   const at = useRef<Point>(first);
-  const trail = useRef<Point[]>(kept && Math.hypot(kept.at.x - first.x, kept.at.y - first.y) < 4 ? kept.trail : camped(first));
+  const trail = useRef<Point[]>([first]);
+  /** How far back down the road each hero is, and how settled the party is where it stands. */
+  const behind = useRef(new Map<string, number>());
+  const settled = useRef(1);
   const [glimpsing, setGlimpsing] = useState(!!input.glimpse && !prefersReducedMotion());
   const cam = useRef<Camera>({ x: 0, y: 0, z: playZoom, tx: 0, ty: 0, tz: playZoom, vx: 0, vy: 0, mode: glimpsing ? 'glimpse' : 'follow', slow: false, held: false, ready: false });
   const [near, setNear] = useState('');
@@ -165,58 +168,70 @@ export function useWalkers(input: WalkersInput) {
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      step(dt);
+      const went = step(dt);
       fog.current?.tick();
-      drawFigures();
+      drawFigures(dt, went);
       look(dt);
       frame = requestAnimationFrame(tick);
     };
 
-    const step = (dt: number) => {
+    /** Walks the leader on, and says how far. */
+    const step = (dt: number): number => {
       const r = route.current;
-      if (!r) return;
+      if (!r) return 0;
+      let went = 0;
       let left = dt * (prefersReducedMotion() ? 1e6 : r.plan.points[r.next]?.known ? r.dash : PACE);
       while (left > 0) {
         const to = r.plan.points[r.next];
         if (!to) {
           route.current = null;
-          return r.done();
+          r.done();
+          return went;
         }
         const away = Math.hypot(to.x - at.current.x, to.y - at.current.y);
         if (away > left) {
           at.current = { x: at.current.x + ((to.x - at.current.x) / away) * left, y: at.current.y + ((to.y - at.current.y) / away) * left };
-          return;
+          return went + left;
         }
         at.current = { x: to.x, y: to.y };
         left -= away;
+        went += away;
         r.next++;
         trail.current.push(at.current);
         if (trail.current.length > TRAIL) trail.current.shift();
         if (!to.known && r.next % 6 === 0) fog.current?.open({ ...at.current, r: WALKED }, false);
       }
+      return went;
     };
 
-    const drawFigures = () => {
-      const line = trail.current;
+    const drawFigures = (dt: number, went: number) => {
+      const still = prefersReducedMotion();
+      const rest = !route.current;
+      settled.current = still ? Number(rest) : Math.max(0, Math.min(1, settled.current + ((rest ? 1 : -1) * dt * 1000) / SETTLE_MS));
       live.current.order.forEach((id, i) => {
         const el = figures.current.get(id);
         if (!el) return;
-        const p = i === 0 ? at.current : line[Math.max(0, line.length - 1 - i * GAP)] ?? at.current;
+        const back = behind.current.get(id) ?? 0;
+        const now = rest ? (still ? 0 : Math.max(0, back - dt * CLOSE)) : Math.min(i * GAP, back + went);
+        behind.current.set(id, now);
+        const p = backAlong(at.current, trail.current, now);
+        const into = Math.min(settled.current, Math.max(0, 1 - now / STEP_IN));
+        const front = id === (live.current.front ?? live.current.order[0]);
         const was = ways.current.get(id) ?? { way: 'north' as Way, x: p.x, y: p.y, drawn: '' };
         const [dx, dy] = [p.x - was.x, p.y - was.y];
-        const moving = !!route.current && Math.hypot(dx, dy) > 0.05;
+        const moving = (!rest || now > 0) && Math.hypot(dx, dy) > 0.05;
         const { ahead } = live.current;
-        const way = moving ? headed(dx, dy, was.way) : ahead && !route.current ? headed(ahead.x - p.x, ahead.y - p.y, was.way) : was.way;
+        const way = moving ? headed(dx, dy, was.way) : ahead && rest ? headed(ahead.x - p.x, ahead.y - p.y, was.way) : was.way;
         const drawn = `road-walker is-${way}${moving ? ' is-walking' : ''}`;
         if (drawn !== was.drawn) {
           const sheet = el.querySelector('.road-walker');
           if (sheet) sheet.className = drawn;
         }
         el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+        el.style.opacity = front ? '1' : (1 - into).toFixed(2);
         el.style.zIndex = String(depth(p.y));
         ways.current.set(id, { way, x: p.x, y: p.y, drawn });
       });
-      lastLine = { seed, at: at.current, trail: line };
     };
 
     let mark = '';
@@ -331,9 +346,15 @@ export const depth = (y: number) => Math.round(y) + 10000;
 
 const paperOf = (input: WalkersInput) => input.paper.current;
 
-function camped(at: Point): Point[] {
-  const points: Point[] = [];
-  for (let i = 0; i < CAMPED.length - 1; i++)
-    for (let k = i ? 1 : 0; k <= GAP; k++) points.push({ x: at.x + CAMPED[i][0] + ((CAMPED[i + 1][0] - CAMPED[i][0]) * k) / GAP, y: at.y + CAMPED[i][1] + ((CAMPED[i + 1][1] - CAMPED[i][1]) * k) / GAP });
-  return points;
+/** The place `far` back along the road walked to `at`. */
+function backAlong(at: Point, trail: readonly Point[], far: number): Point {
+  let from = at;
+  for (let i = trail.length - 1; i >= 0; i--) {
+    const to = trail[i];
+    const gap = Math.hypot(to.x - from.x, to.y - from.y);
+    if (gap >= far) return gap === 0 ? from : { x: from.x + ((to.x - from.x) / gap) * far, y: from.y + ((to.y - from.y) / gap) * far };
+    far -= gap;
+    from = to;
+  }
+  return from;
 }

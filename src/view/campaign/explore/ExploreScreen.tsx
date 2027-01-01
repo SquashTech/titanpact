@@ -61,6 +61,7 @@ import { TypeBadge } from '../../shared/TypeBadge';
 import { walkerArt } from '../../shared/walkerArt';
 import { CampFire } from '../CampFire';
 import { campaignIcon, essenceIcon, treasureIcon } from '../campaignIcons';
+import { arrowAt, waysOut } from './arrows';
 import { Chip, EliteBanners } from '../DungeonTrail';
 import { TrailParty } from '../TrailParty';
 import { StarterCard } from '../StarterCard';
@@ -80,6 +81,9 @@ const TAKE_MS = 420;
 const OPEN_MS = 640;
 const TAP_REACH = 96;
 const GATE_REACH = 60;
+/** A badge this near an arrow moves below its roadblock, or higher over it. */
+const BADGE_ROOM = 58;
+const BADGE_MOVES = [0, -102, 44, -130];
 const DRAG_FROM = 9;
 /** A flick's speed is read off its last moments. */
 const FLICK_MS = 90;
@@ -114,6 +118,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
   const area = map.spots[walk.at].area;
   const been = visited(state, map);
   const ahead = facing(state, dungeon, map);
+  const opener = ahead?.gate ? openerFor(state, rosterHeroes, dungeon, map, ahead.path) : null;
 
   const root = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
@@ -145,6 +150,7 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
     holes,
     map,
     order: order.map((e) => e.rosterId),
+    front: opener && party.includes(opener) ? opener.rosterId : undefined,
     roof,
     view,
     world,
@@ -371,9 +377,8 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
   let bubble: ReactNode = null;
   let key: ReactNode = null;
   if (ahead?.gate) {
-    const able = openerFor(state, rosterHeroes, dungeon, map, ahead.path);
-    bubble = <GateBubble state={state} dungeon={dungeon} map={map} path={ahead.path} gate={ahead.gate} able={!!able} />;
-    if (able) key = <BigKey className="cmp-trail-key xp-key" onClick={() => open(ahead.path, able)}>{ahead.gate.go ?? 'Go on'}</BigKey>;
+    bubble = <GateBubble state={state} dungeon={dungeon} map={map} path={ahead.path} gate={ahead.gate} able={!!opener} />;
+    if (opener) key = <BigKey className="cmp-trail-key xp-key" onClick={() => open(ahead.path, opener)}>{ahead.gate.go ?? 'Go on'}</BigKey>;
   } else if (fight && stop && spotId) {
     bubble = <FightBubble state={state} dungeon={dungeon} area={map.spots[spotId].area} stop={stop} fight={fight} nest={map.spots[spotId].kind === 'nest'} onView={() => setViewing(stop.heroId ?? null)} />;
     key = (
@@ -387,7 +392,13 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
     if (!used) key = <BigKey className="cmp-trail-key xp-key is-warm" onClick={() => onRested(restAt(state, spotId), quill ? [...party, quill] : party)}>Rest</BigKey>;
   } else if (!ahead && spotId && map.spots[spotId].kind === 'nest') bubble = <Bubble title="A Doodle nest" line="Nobody home. They're all out on the paths." />;
 
-  const nexts = still ? pathsOf(map).flatMap((p) => (p.from === walk.at || p.to === walk.at ? [p.from === walk.at ? p.to : p.from] : [])).filter((id) => id !== ahead?.spotId && memory.seen.includes(id) && map.spots[id].area <= openArea) : [];
+  const ways = still && !mapped ? waysOut(state, dungeon, map, openArea) : [];
+  const stands = standing(state, map);
+  const arrows = ways.map((way) => ({ ...way, ...arrowAt(stands, way) }));
+  const badgeTop = (at: Point, over: number) => {
+    const tops = BADGE_MOVES.map((up) => at.y - over - up);
+    return tops.find((top) => arrows.every((a) => Math.hypot(a.x - at.x, a.y - top) >= BADGE_ROOM)) ?? tops[0];
+  };
   const ground = useGroundColor(locationBackdrop(location.id, 'map'));
   const vars = {
     '--tint': location.tintRgb,
@@ -420,15 +431,12 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
               if (!p.gate?.needs || !gateShut(state, dungeon, map, p.gate) || !(been.has(p.from) || been.has(p.to)) || opening === p.gate.id || p.gate.id === ahead?.gate?.id) return null;
               const level = gateLevel(dungeon, map, p);
               return (
-                <span key={p.gate.id} data-gate={p.gate.id} className={`xp-badge${openerFor(state, rosterHeroes, dungeon, map, p) ? ' is-ready' : ''}`} style={{ left: p.barAt!.x, top: p.barAt!.y - (land.gates[p.gate.id].badge ?? 66) }}>
+                <span key={p.gate.id} data-gate={p.gate.id} className={`xp-badge${openerFor(state, rosterHeroes, dungeon, map, p) ? ' is-ready' : ''}`} style={{ left: p.barAt!.x, top: badgeTop(p.barAt!, land.gates[p.gate.id].badge ?? 66) }}>
                   <img src={essenceIcon(p.gate.needs)} alt={p.gate.needs} draggable={false} />
                   {level !== null && <b>Lv {level}</b>}
                 </span>
               );
             })}
-            {nexts.map((id) => (
-              <i key={id} data-next={id} className="xp-next" style={{ left: map.spots[id].x, top: map.spots[id].y + 4 }} />
-            ))}
             {ring && <i key={ring.n} className="xp-ring" style={{ left: map.spots[ring.id].x, top: map.spots[ring.id].y }} />}
           </div>
           <div className="xp-things">
@@ -452,6 +460,25 @@ export function ExploreScreen({ state, dungeon, map, coach, onChange, onFight, o
             })}
             {order.map((e) => (
               <Figure key={e.rosterId} entry={e} sheet={e === quill ? walkerArt[QUILL_HERO_ID] : undefined} place={walkers.figure(e.rosterId)} />
+            ))}
+          </div>
+          <div className="xp-ways">
+            {arrows.map((way) => (
+              <button
+                key={way.key}
+                className="xp-way"
+                aria-label={'gate' in way.target ? `To ${pathsOf(map).find((p) => p.gate?.id === (way.target as { gate: string }).gate)!.gate!.name}` : 'Walk this way'}
+                style={{ left: way.x, top: way.y, rotate: `${way.angle}rad` }}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => {
+                  playSfx('ui.tap');
+                  go(way.target);
+                }}
+              >
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M8 18 H22 V8 L42 24 L22 40 V30 H8 Z" />
+                </svg>
+              </button>
             ))}
           </div>
         </div>

@@ -23,6 +23,7 @@ import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { readerAtFire } from '../src/run/gyms';
 import { canClean, cleanHero } from '../src/run/campaignCleaning';
 import { CLEAR, holesFor, scraps, type Hole } from '../src/view/campaign/explore/sight';
+import { waysOut } from '../src/view/campaign/explore/arrows';
 import { fightWinner, type CombatState } from '../src/engine/state';
 import { FOUND_TREASURES } from '../src/data/treasures';
 import { fellBack, goalTriggers, WARD_ROSTER_ID } from '../src/run/fightGoals';
@@ -139,6 +140,37 @@ test('map: no gate ever stands on the only way to a Guardian, and the keeper can
     const keepers = Object.keys(map.spots).filter((id) => map.spots[id].keeper);
     assert.strictEqual(keepers.length, 1);
     assert.ok(map.spots[keepers[0]].area === 1 && !reaches(1, keepers[0]));
+  }
+});
+
+test('map: every arrow beside the party is one step along its own path, and none crowd each other', () => {
+  for (const map of drawn) {
+    const areas = map.areas.length;
+    const all = Object.keys(map.spots);
+    const unstarted = { ...atForest(), expedition: null, order: ['wildsEdge', map.dungeonId].filter((id, i, all) => all.indexOf(id) === i), cleared: { wildsEdge: 1, [map.dungeonId]: areas } };
+    const dungeon = campaignDungeon(unstarted, map.dungeonId);
+    const base = startWalk(unstarted, dungeon, map, 1);
+    for (const at of all) {
+      const walk = { ...base.expedition!.walk!, at, toward: null, beaten: all };
+      const state = arrive({ ...base, expedition: { ...base.expedition!, walk } }, dungeon, map, { at, toward: null, walked: [] });
+      const ways = waysOut(state, dungeon, map, areas);
+      const out = pathsOf(map).filter((p) => p.from === at || p.to === at);
+      assert.ok(ways.length > 0 && ways.length === out.length, `${map.dungeonId} ${at}: ${ways.length} arrows for ${out.length} paths`);
+      for (const way of ways) {
+        const path = out.find((p) => p.key === way.key)!;
+        const plan = planWalk(state, rosterHeroes, dungeon, map, way.target)!;
+        assert.ok(plan, `${map.dungeonId} ${way.key} goes somewhere`);
+        assert.ok(plan.walked.length <= 1 && (plan.walked[0] ?? plan.toward?.path) === path.key, `${map.dungeonId} ${way.key} stays on its path`);
+        if (plan.toward) {
+          const stopped = arrive(state, dungeon, map, plan);
+          const back = waysOut(stopped, dungeon, map, areas);
+          assert.strictEqual(back.length, 1);
+          const home = planWalk(stopped, rosterHeroes, dungeon, map, back[0].target)!;
+          assert.ok(home.at === at && !home.toward, 'the arrow back returns to where it set out from');
+        }
+      }
+      for (const a of ways) for (const b of ways) if (a !== b) assert.ok(Math.cos(a.angle - b.angle) < Math.cos((34 * Math.PI) / 180), `${map.dungeonId} ${at}: arrows crowd`);
+    }
   }
 });
 

@@ -282,6 +282,16 @@ A changed spot has a new id, so a save from before keeps its heroes and loses no
   patch about 400 across or smaller goes too, unless something not yet seen is under it.
 - **A tap while walking runs the rest of the way**, and a tap skips the opening look at the Guardian.
 
+**The party on its tile, and arrows out of it** (2027-01-01, per user direction: a line of heroes trailing off a tile was visual
+noise, and single steps should be one obvious tap):
+
+- **Stopped, the party is one figure.** The line walks single file, then catches up and steps in behind its leader. At a roadblock the
+  hero who can open it stands in front instead. All six huddled on the tile was tried and was still a muddle; the cards below show who is along.
+- **An arrow for every path out** (`explore/arrows.ts`): one tap is one step, to the next spot or up to a shut roadblock. Stopped in
+  front of something, the one arrow goes back. They replace the white ovals on the next spots, and hide while walking or zoomed out to the map.
+- **Tapping anywhere further still walks the whole way.**
+- A roadblock's badge moves clear of an arrow that would cover it.
+
 **To add a chapter**, two files and two index lines, no code:
 
 1. `src/data/maps/<id>.ts`, listed in `maps/index.ts`: spots, paths and gates (`maps/types.ts` says what each is). One

@@ -232,7 +232,7 @@ function walkStep(state: CampaignState, dungeon: Dungeon, map: LocationMap): Coa
   const { walked } = memoryOf(state, map);
   const ways = pathsOf(map).filter((p) => p.from === walk.at);
   if (!ways.some((p) => !p.gate && !walked.includes(p.key))) return null;
-  if (kind === 'camp') return { point: '.xp-next', free: true, line: "Tap the path ahead and we'll walk there. The Guardian waits at the far end." };
+  if (kind === 'camp') return { point: '.xp-way', free: true, line: "Tap an arrow and we'll walk that way. The Guardian waits at the far end." };
   const starter = rosterHeroes[state.roster[0].heroId];
   const own = ways.find((p) => p.gate?.needs === starter.types[0]);
   if (!own) return null;
