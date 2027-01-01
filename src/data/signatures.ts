@@ -550,7 +550,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
   },
 
   // --- Iron ---
-  // Warden: holds the line, and hits from it.
+  // Rivet: holds the line, and hits from it.
   wallStrike: {
     id: 'wallStrike',
     name: 'Wall Strike',
@@ -1184,7 +1184,7 @@ const authoredSignatures: Record<string, MoveDefinition> = {
     priority: 0,
     target: 'singleEnemy',
   },
-  // Totem: every face on the pole wakes at once.
+  // Wick: every ancestor in the lantern's light wakes at once.
   ancestorsRise: {
     id: 'ancestorsRise',
     name: 'Ancestors Rise',

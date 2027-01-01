@@ -131,7 +131,7 @@ test('schedule: the band is read off level — Early below midLevel, Mid to late
 });
 
 test('move tiers: levelMovePool only offers what the hero\'s LEVEL has opened', () => {
-  // Warden's pool: openingStrike/pinDown/rockToss/bodyBlow are Early or untiered, rendArmor Mid, juggernaut Late.
+  // Rivet's pool: openingStrike/pinDown/rockToss/bodyBlow are Early or untiered, rendArmor Mid, juggernaut Late.
   const atOne = poolOf(entryAtRank('ironWarden', 1));
   assert.ok(!atOne.includes('rendArmor'), 'a Mid move must not be offered below midLevel');
   assert.ok(!atOne.includes('juggernaut'), 'a Late move must not be offered below lateLevel');

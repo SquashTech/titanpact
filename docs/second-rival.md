@@ -10,8 +10,9 @@ Each part says whether it is decided or proposed. The name **Sable** is a placeh
 >   fallen. Beating them is an ordinary rescue, but spends no rescue spot. Miss them and they can turn up again on any later walk.
 > - **They no longer come home at Quill's last challenge**, and aren't on Sable's team in later fights. So §5's team of five needs two other
 >   heroes: **open**.
-> - **PROPOSED: the three become amphibians**, facing the lizard starters, with Scrawl the axolotl as the model. Steel and Spirit options are in
->   `art/concepts/amphibians/`, waiting on a pick, and on whether they redraw Warden and Totem or are new heroes.
+> - **The three are amphibians, 2027-01-01** (per user direction), facing the lizard starters: Scrawl the axolotl, **Rivet** the armored toad
+>   and **Wick** the lantern frog. Rivet and Wick are Warden and Totem redrawn and renamed: same ids (`ironWarden`, `totem`), moves, stats and
+>   forms. Warden's passive was called Rivet, so it is **Plate Up** now. Rounds of art are in `art/concepts/amphibians/`.
 
 ## 1. What is decided
 
@@ -79,14 +80,14 @@ One easy-to-read job each, so the question is what the party lacks. Figures are 
 
 | Hero | Element | Job | Why pick it |
 |---|---|---|---|
-| **Warden** | Steel | Wall | 240 HP and 100 Defense, and raises its partner's Defense |
+| **Rivet** | Steel | Wall | 240 HP and 100 Defense, and raises its partner's Defense |
 | **Scrawl** | Arcane | Attacker | 105 Intelligence, the party's first big magical hitter unless the starter is one |
-| **Totem** | Spirit | Support | Bless from the start, and gives its partner Ambush |
+| **Wick** | Spirit | Support | Bless from the start, and gives its partner Ambush |
 
 Alternatives, if one doesn't suit a villain's team: **Gallant** for
 Steel; **Presto** for Arcane; **Dread** or **Sorrow** for Spirit.
 
-Two of the three are slow. If that feels bad beside Riptide, Sorrow (Speed 100) replaces Totem.
+Two of the three are slow. If that feels bad beside Riptide, Sorrow (Speed 100) replaces Wick.
 
 ## 4a. As built
 
@@ -106,7 +107,7 @@ Rules in `src/run/sable.ts`, words in `src/data/sableLines.ts`, the scene in `sr
 
 **Chapter 2, Rank I, mean tries to clear** (`scripts/sim/campaign.ts --bare --save`, 40 runs a cell, the old trail layout, directional):
 
-| Starter | Nobody | Warden | Scrawl | Totem |
+| Starter | Nobody | Rivet | Scrawl | Wick |
 |---|---|---|---|---|
 | Cinder | 3.2 | 1.8 | 1.9 | 1.8 |
 | Riptide | 11.2 | 4.6 | 6.5 | 4.2 |

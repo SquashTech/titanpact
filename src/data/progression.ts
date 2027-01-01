@@ -1052,7 +1052,7 @@ const moveTiers: ProgressionTable['moveTiers'] = {
       'wardblade', 'magicCloak', 'empower', 'bodyguard', 'bodyBlow', 'retribution', 'spireClaw',
       'arcaneOverflow', 'stoneheart', 'onslaught', 'bodyCrush', 'conduit',
     ],
-    // Totem: Spirit's support and every type's ally buffs. Banish is Elder Pole's grant.
+    // Wick: Spirit's support and every type's ally buffs. Banish is Elder Pole's grant.
     totem: [
       'spite',
       'torment', 'secondWind', 'soulfire', 'frostArmor', 'brainWard', 'mend', 'tideGuard',

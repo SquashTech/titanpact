@@ -129,7 +129,7 @@ Holy Sanctum, Spirit, under the Witching Hour (Stasis Field until 2026-12-23, `d
 |---|---|---|
 | Opens on | Rank I; Runepeak waits on it | The book's first ending |
 | Level | 38 | 92 |
-| Team | Nod, Totem, Dread, Trance, Tarry; Dread and Trance hold an item | the same with Coil, all in forms and holding items |
+| Team | Nod, Wick, Dread, Trance, Tarry; Dread and Trance hold an item | the same with Coil, all in forms and holding items |
 | Pays | a boss's XP, 75 Paint, a note | the same, and Tarry |
 
 - **Tarry**, the lantern snail: Speed 10, Intelligence 90. **No Hurry**: 30% more damage to a foe that hasn't acted
@@ -152,8 +152,8 @@ Every number here is a first pass. Each can be the first gym a player meets, so 
 | | Dawn, Light | Greta, Steel | Fitz, Arcane |
 |---|---|---|---|
 | Chapter and field | Forbidden Forest, Sanctuary | Molten Foundry, no field | Storm Coast, Magical Surge |
-| First fight | Empyrean, Sunup, Aegis | Iron Warden, Dozer, Valor | Zenith, Potluck, Pixie |
-| Rematch | Carillon, Hart, Empyrean, Aegis, Aurum, Sunup | Valor, Sentinel, Iron Warden, Gallant, Ferra, Dozer | Zenith, Pixie, Tempest, Runescribe, Folio, Potluck |
+| First fight | Empyrean, Sunup, Aegis | Rivet, Dozer, Valor | Zenith, Potluck, Pixie |
+| Rematch | Carillon, Hart, Empyrean, Aegis, Aurum, Sunup | Valor, Sentinel, Rivet, Gallant, Ferra, Dozer | Zenith, Pixie, Tempest, Runescribe, Folio, Potluck |
 | What it asks | hit one hero until it falls | raise your stats before she sets the field | spend while the Mana is there |
 
 **Their signature heroes** each hit and set their Reader's field with a signature learned at level 7, so it shows even
@@ -312,7 +312,7 @@ placeholders.
 - **Early counters are scarce.** Shadow beats Light, but Shadow heroes come late, so an early gym must be beatable by
   playing around its field.
 - **Nod is the only Spirit hero who can learn Stasis, Distort and Hindsight**, so it is the Spirit gym's natural ace.
-  Totem (Speed 20) and Dread (30) are the slow bodies.
+  Wick (Speed 20) and Dread (30) are the slow bodies.
 - **Every foe but a Reader mostly reads the type chart** (§3e). `playsEngines` (`src/run/ai.ts`) plays set-up and payoff but is on only
   for the shelved Cycle IV, and it knows only the Witching Hour's clock (it Haunts near midnight).
 

@@ -1,7 +1,7 @@
 import type { PassiveDefinition } from '../../engine/content';
 
 export const ironPathPassives: Record<string, PassiveDefinition> = {
-  // Warden's Lodestar: the blow it takes is the mending its partner gets.
+  // Rivet's Lodestar: the blow it takes is the mending its partner gets.
   oathlight: {
     id: 'oathlight',
     name: 'Oathlight',
@@ -87,7 +87,7 @@ export const ironPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'statDelta', target: 'self', stat: 'intelligence', stages: 1 },
     },
   },
-  // Warden's Rootbreaker: the wall built to open other walls — a Shield is no wall to it.
+  // Rivet's Rootbreaker: the wall built to open other walls — a Shield is no wall to it.
   shieldbreaker: {
     id: 'shieldbreaker',
     name: 'Shieldbreaker',

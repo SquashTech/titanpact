@@ -740,7 +740,7 @@ export const evolutionPassives: Record<string, PassiveDefinition> = {
     id: 'sentry',
     name: 'Sentry',
     description: 'Becomes Provoked — single-target enemy moves aimed at either ally are redirected onto it this round.',
-    // The doubles anchor made passive: the Stone move Provoke, on arrival, without Warden having
+    // The doubles anchor made passive: the Stone move Provoke, on arrival, without Rivet having
     // to be Stone or spend the turn. Duration 1 ticking at END of round means exactly the round
     // it arrived in, so the redirect is a pivot's payload and not a standing tax.
     reactive: {
@@ -1394,7 +1394,7 @@ const innatePassives: Record<string, PassiveDefinition> = {
   },
   rivet: {
     id: 'rivet',
-    name: 'Rivet',
+    name: 'Plate Up',
     description: 'Partner gains DEF ▲.',
     reactive: {
       hook: 'RoundEnded',
@@ -2475,7 +2475,7 @@ const masteredInnatePassives: Record<string, PassiveDefinition> = {
   // --- Iron ---
   rivetedLine: {
     id: 'rivetedLine',
-    name: 'Rivet+',
+    name: 'Plate Up+',
     description: 'Partner gains DEF ▲▲.',
     reactive: {
       hook: 'RoundEnded',

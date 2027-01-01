@@ -466,7 +466,7 @@ test('rivet: at each round end the partner gains 5 Defense, and alone on the fie
   assert.strictEqual(r.state.combatants.a1.statStages?.defense, undefined);
 });
 
-test('ancestral guidance: at each round end the partner gains Ambush 15, and Totem itself does not', () => {
+test('ancestral guidance: at each round end the partner gains Ambush 15, and Wick himself does not', () => {
   const state = withPassive(twoVTwo(28, 'totem', 'valor', 'crag', 'rime'), 'a1', 'ancestralGuidance');
   const r = resolveRound(state, restAll(state), config);
   assert.strictEqual(statusMagnitude(r.state.combatants.a2, 'Ambush'), 15);

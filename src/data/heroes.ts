@@ -565,7 +565,7 @@ export const heroes: Record<string, HeroDefinition> = {
   // --- Iron ---
   ironWarden: {
     id: 'ironWarden',
-    name: 'Warden',
+    name: 'Rivet',
     types: ['Steel'],
     baseStats: { hp: 240, attack: 60, defense: 100, intelligence: 20, wisdom: 50, speed: 30, manaPool: 50, mpRegen: 10 },
     moveIds: ['ironFist', 'fortify'],
@@ -1208,10 +1208,10 @@ export const heroes: Record<string, HeroDefinition> = {
     passiveIds: ['glitteringHoard'],
     masteredPassiveIds: ['foolsGold'],
   },
-  // The ancestor totem: Spirit's slow support, the carved faces guiding its partner's every blow.
+  // The lantern frog: Spirit's slow support, his light guiding his partner's every blow.
   totem: {
     id: 'totem',
-    name: 'Totem',
+    name: 'Wick',
     types: ['Spirit'],
     baseStats: { hp: 230, attack: 20, defense: 70, intelligence: 50, wisdom: 85, speed: 20, manaPool: 75, mpRegen: 10 },
     moveIds: ['wisp', 'bless'],

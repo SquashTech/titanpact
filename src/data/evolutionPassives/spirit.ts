@@ -137,7 +137,7 @@ export const spiritPathPassives: Record<string, PassiveDefinition> = {
       effect: { kind: 'applyStatus', target: 'activeEnemies', statusId: 'Burn', onlyIfAbsent: true },
     },
   },
-  // Totem's Old Growth: every mend it gives grows a ring of bark on the old pole.
+  // Wick's Old Growth: every mend he gives thickens the moss on his own back.
   livingBark: {
     id: 'livingBark',
     name: 'Living Bark',
