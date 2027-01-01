@@ -54,21 +54,6 @@ export const KEEPER_SAVED: readonly string[] = [
   "I'll set up my stall at your camp. Come and see me when you're home, and bring your Paint!",
 ];
 
-/** Quill either side of the first Reader met at a Rest. */
-export const quillAtFire = (reader: string, element: string): { before: string; after: string } => ({
-  before: `Somebody's at the fire! That's ${reader}, a Reader like you. I can always tell. I've never known how.`,
-  after: `The Inkmaster shut other Readers in this book before you. Each one stopped at a chapter, for love of one element. ${reader}'s is ${element}.`,
-});
-
-/** The first Reader in the way, one tap a line. That he can always tell one is the clue to what he is (docs/readers.md §2). */
-export const quillReader = (reader: string, element: string): readonly string[] => [
-  `Somebody's up ahead! That's ${reader}, a Reader like you. I can always tell. I've never known how.`,
-  'The Inkmaster shut other Readers in this book before you. Each one stopped at a chapter, and never left it.',
-  `They all fell for one element, and every Hero they call fights around it. ${reader}'s is ${element}.`,
-  "Doodles just swing. A Reader thinks like you do: their Heroes gang up, trade places, and go for whoever's weak to them.",
-  `The next chapter stays shut until you beat ${reader}. Losing costs you nothing, so go and see what you're up against!`,
-];
-
 /** Quill's word on each starter, once it is picked. */
 export const QUILL_ON_STARTER: Record<string, string> = {
   cinderKnight: 'Cinder is the sturdiest of the three. It hits hard and sets foes burning.',

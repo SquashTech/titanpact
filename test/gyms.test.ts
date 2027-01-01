@@ -1,6 +1,7 @@
 // The Readers' gyms (docs/readers.md §3): fair teams, when each opens, and the hero a rematch brings home.
 
 import * as assert from 'assert';
+import { readdirSync } from 'node:fs';
 import { test } from './harness';
 import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
 import { fieldEffects } from '../src/data/fieldEffects';
@@ -10,6 +11,7 @@ import { heroes } from '../src/data/heroes';
 import { ITEM_CATALOG } from '../src/data/itemCatalog';
 import { moves } from '../src/data/moves';
 import { passives } from '../src/data/passives';
+import { MEETINGS } from '../src/data/readerMeetings';
 import { progressionTable } from '../src/data/progression';
 import { isReaderHero, readerHeroes } from '../src/data/readerHeroes';
 import { statuses } from '../src/data/statuses';
@@ -19,7 +21,8 @@ import { locations } from '../src/data/locations';
 import { chapterLock } from '../src/view/campaign/bookPages';
 import { INTERLUDES, counterTeam, createCampaign, dungeonOpen, TRUE_ENDING_RANK, seeded, STARTER_IDS, type CampaignState } from '../src/run/campaign';
 import { DUNGEON_SLOTS, dungeons } from '../src/data/dungeons';
-import { boutLevel, boutOpen, gymAt, gymEncounter, meetReader, nextBout, READER_LESSON, readerAtFire, readerLesson, winBout } from '../src/run/gyms';
+import { boutLevel, boutOpen, gymAt, gymEncounter, meetReader, nextBout, READER_LESSON, readerAtFire, winBout } from '../src/run/gyms';
+import { mapOf, roadFrom } from '../src/run/campaignMap';
 import { learnsetFor } from '../src/run/learnset';
 import { movePool } from '../src/run/moveBoard';
 import { levelOf } from '../src/run/growth';
@@ -273,19 +276,6 @@ test('gyms: a Reader pulls a hero out before a Rest can set its Runes off for th
   assert.ok(leaves(applyStatus(from, 1, 'B:ursa', statuses.Rune, { magnitude: 3 }).state));
 });
 
-test('gyms: Quill says what a Reader is once, at the first in the way, and never to a campaign that has beaten one', () => {
-  for (const starter of STARTER_IDS) {
-    const fresh = createCampaign(content, starter, 5);
-    assert.strictEqual(readerLesson(fresh), null);
-    const [opening, first] = fresh.order;
-    assert.strictEqual(readerLesson({ ...fresh, cleared: { [opening]: 1 } }), null, 'nobody waits past Wild\'s Edge');
-    const cleared = { ...fresh, cleared: { [opening]: 1, [first]: 1 } };
-    assert.strictEqual(readerLesson(cleared)?.dungeonId, first);
-    assert.strictEqual(readerLesson({ ...cleared, lessons: [...cleared.lessons, READER_LESSON] }), null);
-    assert.strictEqual(readerLesson({ ...cleared, interludes: [gymAt(first)!.bouts[0].id] }), null);
-  }
-});
-
 test('gyms: a shut chapter names everyone still to beat', () => {
   const fresh = createCampaign(content, 'sprig', 5);
   const [opening, first, second, , fourth] = fresh.order;
@@ -347,18 +337,38 @@ test("Pollinate: a hit gives the partner Renew, Honeyflow heals Bumble, and Verd
   assert.strictEqual(state.combatants['A:valor'].statStages?.attack, 1);
 });
 
-test('gyms: a Reader sits at their own chapter\'s Rest on the first walk, once', () => {
+test("gyms: a Reader sits at their own chapter's Rest on the first walk, once", () => {
   for (const gym of gyms) {
     const base = createCampaign(content, 'sprig', 5);
-    const floors = dungeons[gym.dungeonId].floors;
-    const walk = (floor: number, cleared = {}) => ({ ...base, cleared, expedition: { dungeonId: gym.dungeonId, rank: 1, floor, unsecuredPaint: 0, seed: 1, stops: [], taken: [] } }) as CampaignState;
-    const rest = floors.indexOf('rest');
-    assert.strictEqual(readerAtFire(walk(rest)), gym);
-    assert.strictEqual(readerAtFire(walk(rest - 1)), null);
-    assert.strictEqual(readerAtFire(walk(rest, { [gym.dungeonId]: 1 })), null);
-    const met = meetReader(walk(rest), gym);
+    const map = mapOf(gym.dungeonId)!;
+    const walk = (at: string, cleared = {}) => ({ ...base, cleared, expedition: { dungeonId: gym.dungeonId, rank: 1, floor: 0, unsecuredPaint: 0, seed: 1, stops: [], taken: [], walk: { at, toward: null, beaten: [], rested: [] } } }) as CampaignState;
+    assert.strictEqual(readerAtFire(walk('fire')), gym);
+    assert.strictEqual(readerAtFire(walk('camp')), null);
+    assert.strictEqual(readerAtFire(walk('fire', { [gym.dungeonId]: 1 })), null);
+    const met = meetReader(walk('fire'), gym);
     assert.strictEqual(readerAtFire(met), null);
-    assert.ok(met.lessons.includes(READER_LESSON), 'Quill has explained them');
-    assert.ok(gym.meet.length <= 3);
+    assert.ok(met.lessons.includes(READER_LESSON));
+    for (const kind of ['boss', 'camp'] as const) assert.ok(roadFrom(map, 'fire', kind).length > 20, `${gym.dungeonId}: no way from the fire to the ${kind}`);
+  }
+});
+
+test('gyms: every meeting ends with the hero taken or gone, is short, and puts nobody to work before they are there', () => {
+  const walkers = readdirSync('art/walkers');
+  for (const gym of gyms) {
+    const { reader, hero, beats } = MEETINGS[gym.id];
+    const lines = beats.filter((b) => 'say' in b);
+    assert.ok(lines.length <= 6, gym.id);
+    assert.ok(walkers.includes(`${gym.bouts[0].art}.png`) && walkers.includes(`${gym.signatureHeroId}.png`), gym.id);
+    const here = new Set(['lead', ...(reader ? ['reader'] : []), ...(hero ? ['hero'] : [])]);
+    for (const b of beats) {
+      if ('appear' in b) here.add(b.appear);
+      const who = 'walk' in b ? b.walk : 'hop' in b ? b.hop : 'emote' in b ? b.who : 'ink' in b ? 'hero' : null;
+      assert.ok(!who || here.has(who), `${gym.id}: ${who} is not there yet`);
+    }
+    assert.ok(beats.some((b) => 'walk' in b && b.walk === 'hero' && 'up' in b.to && b.to.up > 500), gym.id);
+  }
+  for (const starter of STARTER_IDS) {
+    const [, one, other] = createCampaign(content, starter, 5).order;
+    for (const id of [one, other]) assert.ok(!gymAt(id) || MEETINGS[gymAt(id)!.id].first, `${id} can be the first Reader met`);
   }
 });

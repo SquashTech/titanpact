@@ -18,7 +18,7 @@ import { campaignIcon, essenceIcon } from './campaignIcons';
 import { CampGround } from './CampGround';
 import { INKED_SPOTS, PARTY_SPOTS } from './campYard';
 import { EssenceBoxOpen } from './EssenceBoxOpen';
-import { TinkerStall } from './TinkerStall';
+import { Workbench } from './Workbench';
 import { ARRIVE_MS, useYard, VISITOR } from './useYard';
 import './campGift.css';
 
@@ -157,7 +157,7 @@ export function CampScene({ state, onChange, onClean }: { state: CampaignState; 
             )}
           </button>
         ))}
-        <TinkerStall state={state} onChange={onChange} />
+        <Workbench state={state} onChange={onChange} />
         {visitor && (
           <button
             key={`visitor${camp.visits}`}

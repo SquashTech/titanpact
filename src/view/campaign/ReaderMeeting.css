@@ -1,0 +1,96 @@
+/* A Reader met at their fire (docs/readers.md §4a), on the map's own land and figures. */
+.cmp-screen.rmt {
+  background: var(--road-ground);
+}
+.rmt-view {
+  position: absolute;
+  inset: 0;
+}
+/* A Reader stands on a ring of their element, and a little over any hero. */
+.rmt-reader::before {
+  left: -25px;
+  top: -9px;
+  width: 50px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2.5px solid #233041;
+  background: rgb(var(--el));
+  box-shadow: inset 0 0 0 2.5px rgb(255 255 255 / 0.75);
+}
+.rmt-reader .road-walker {
+  --cell: 92px;
+}
+.rmt-reader {
+  animation: rmt-in 0.35s ease-out both;
+}
+.rmt-inked .xp-body {
+  animation: rmt-taken 0.7s steps(8);
+}
+.rmt-emote {
+  position: absolute;
+  left: 2px;
+  top: -116px;
+  width: 42px;
+  height: 44px;
+  transform-origin: 50% 100%;
+  animation: rmt-pop 0.26s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+.rmt-emote circle {
+  animation: rmt-in 0.2s both;
+}
+.rmt-rain {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  overflow: hidden;
+  background: rgb(28 52 92 / 0.36);
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.rmt-rain::before {
+  content: '';
+  position: absolute;
+  inset: -92px 0 0;
+  background: repeating-linear-gradient(100deg, transparent 0 29px, rgb(215 236 255 / 0.85) 29px 31px, transparent 31px 53px);
+  mask: repeating-linear-gradient(97deg, #000 0 40px, transparent 40px 41px), repeating-linear-gradient(#000 0 17px, transparent 17px 46px);
+  mask-composite: intersect;
+  animation: rmt-rain 0.3s linear infinite paused;
+}
+.rmt-rain.is-on {
+  opacity: 1;
+}
+.rmt-rain.is-on::before {
+  animation-play-state: running;
+}
+
+@keyframes rmt-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rmt-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes rmt-taken {
+  20%,
+  60% {
+    transform: translateX(-4px) scale(1.12, 0.92);
+  }
+  40%,
+  80% {
+    transform: translateX(4px) scale(0.94, 1.1);
+  }
+}
+@keyframes rmt-rain {
+  to {
+    transform: translate(-8px, 46px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rmt *,
+  .rmt-rain::before {
+    animation: none !important;
+  }
+}

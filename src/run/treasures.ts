@@ -32,9 +32,12 @@ export function materialOf(dungeonId: string): string | null {
   return MATERIALS.find((m) => m.dungeonId === dungeonId)?.id ?? null;
 }
 
-/** Tinker comes to camp with the first thing to work on. */
-export function tinkerHere(hoard: Hoard): boolean {
-  return hoard.found.length > 0 || Object.keys(hoard.materials).length > 0;
+/** Kept with the lessons once Quill has shown the bench. */
+export const BENCH_LESSON = 'bench';
+
+/** The workbench stands at camp from the first time something can be made on it, once any visitor has been seen to. */
+export function benchBuilt({ hoard, lessons, camp }: CampaignState): boolean {
+  return lessons.includes(BENCH_LESSON) || Object.keys(hoard.made).length > 0 || (makeable(hoard).length > 0 && !camp.gift && !camp.homecoming);
 }
 
 export function madeSteps(hoard: Hoard, id: string): number {

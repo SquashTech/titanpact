@@ -94,6 +94,20 @@ const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const otherEnd = (path: MapPath, id: string) => (path.from === id ? path.to : path.from);
 /** The path's points as walked out of `id`. */
 const outOf = (path: TracedPath, id: string) => (path.from === id ? path.points : [...path.points].reverse());
+/** The way from a spot to its area's camp or Guardian on foot, past no gate; just the spot where there is none. */
+export function roadFrom(map: LocationMap, spotId: string, kind: 'boss' | 'camp'): Point[] {
+  const { area, x, y } = map.spots[spotId];
+  const roads = new Map<string, Point[]>([[spotId, [{ x, y }]]]);
+  for (const [id, road] of roads) {
+    if (map.spots[id].kind === kind) return road;
+    for (const path of pathsOf(map)) {
+      if (path.gate || (path.from !== id && path.to !== id)) continue;
+      const next = otherEnd(path, id);
+      if (map.spots[next].area === area && !roads.has(next)) roads.set(next, [...road, ...outOf(path, id).slice(1)]);
+    }
+  }
+  return [{ x, y }];
+}
 const indexOf = (map: LocationMap, spotId: string) => Object.keys(map.spots).indexOf(spotId);
 
 /** What the party knows of a place. One cleared as ranks before it had a map has its rescues spent and nothing seen. */

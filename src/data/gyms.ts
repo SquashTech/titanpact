@@ -29,8 +29,6 @@ export interface Gym {
   fieldEffectId?: FieldEffectId;
   /** Joins for good when the second bout is won. */
   signatureHeroId: string;
-  /** At the fire of their own chapter's Rest, the first time through: their hero has gone on ahead to the Guardian. */
-  meet: readonly string[];
   /** The first fight, then the rematch. */
   bouts: readonly [GymBout, GymBout];
 }
@@ -48,11 +46,6 @@ export const gyms: readonly Gym[] = [
     dungeonId: 'forbiddenForest',
     fieldEffectId: 'sanctuary',
     signatureHeroId: 'sunup',
-    meet: [
-      "Sit, sit! The fire's warm, and you look dreadful. I'm Dawn.",
-      "You haven't seen a rooster, have you? Sunup went ahead to wake the Guardian, and never came back down.",
-      "Mend properly before you go on! My door's just past the top. I'll leave a light on.",
-    ],
     bouts: [
       {
         id: 'gym:light',
@@ -97,11 +90,6 @@ export const gyms: readonly Gym[] = [
     element: 'Steel',
     dungeonId: 'moltenFoundry',
     signatureHeroId: 'dozer',
-    meet: [
-      "Greta. That's my fire. Sit, if you're sitting.",
-      "I'm short a rhino. Dozer went up this morning to see who was heavier, Dozer or the Guardian.",
-      "Find Dozer, and don't go easy. Dozer wouldn't. Then come and see me. The road goes through my yard.",
-    ],
     bouts: [
       {
         id: 'gym:steel',
@@ -145,11 +133,6 @@ export const gyms: readonly Gym[] = [
     dungeonId: 'stormCoast',
     fieldEffectId: 'surgingMagic',
     signatureHeroId: 'potluck',
-    meet: [
-      "Oh, somebody! Is that all your Mana? There's so much of it! I'm Fitz!",
-      "Potluck hopped off up there with my whole cauldron! It was just getting interesting!",
-      "If it starts to bubble, stand back! Then come and show me everything you've got!",
-    ],
     bouts: [
       {
         id: 'gym:arcane',
@@ -195,11 +178,6 @@ export const gyms: readonly Gym[] = [
     dungeonId: 'emberSavanna',
     fieldEffectId: 'scorchedLand',
     signatureHeroId: 'taper',
-    meet: [
-      "Ha! A guest! Mind your sleeves, the fire likes sleeves. I'm Brand!",
-      "I sent Taper to light the top of the road. It's lit, all right. Nobody's come back down.",
-      "Watch out up there. Taper's fire jumps! Get past it, and you can try mine!",
-    ],
     bouts: [
       {
         id: 'gym:fire',
@@ -246,11 +224,6 @@ export const gyms: readonly Gym[] = [
     dungeonId: 'necropolis',
     fieldEffectId: 'downpour',
     signatureHeroId: 'mizzle',
-    meet: [
-      "Pull up a crate, friend. The name's Barnaby. Kettle's on, if you don't mind salt.",
-      "My penguin's gone up the hill. Mizzle brings the weather along, and it's turned black up there.",
-      "When you've weathered it, come and find me. I'll be where the road meets the water.",
-    ],
     bouts: [
       {
         id: 'gym:water',
@@ -297,11 +270,6 @@ export const gyms: readonly Gym[] = [
     dungeonId: 'clockworkVault',
     fieldEffectId: 'bloodMoon',
     signatureHeroId: 'pilfer',
-    meet: [
-      "Don't get up. I was here before you. Corvin.",
-      "Something of mine went up ahead. A raccoon, Pilfer. It takes a lot to keep hold of a thief, and something has.",
-      "Count your pockets on the way past. Then knock at my door. Or don't knock. I'll know.",
-    ],
     bouts: [
       {
         id: 'gym:shadow',
@@ -349,11 +317,6 @@ export const gyms: readonly Gym[] = [
     dungeonId: 'holySanctum',
     fieldEffectId: 'stasisBubble',
     signatureHeroId: 'tarry',
-    meet: [
-      "Hello, dear. I'm Edith. Shuffle up, there's room for everyone.",
-      "Tarry set off for the top on Tuesday. A snail, with a lantern. I do believe something was waiting.",
-      "If the light looks wrong up there, don't you rush it. Come and sit with me after.",
-    ],
     bouts: [
       {
         id: 'gym:spirit',
@@ -401,11 +364,6 @@ export const gyms: readonly Gym[] = [
     dungeonId: 'thunderAerie',
     fieldEffectId: 'verdantEarth',
     signatureHeroId: 'bumble',
-    meet: [
-      "Look at you, all scuffed! I'm Fern. Sit in the moss, it likes it.",
-      "Bumble went up after the flowers by the Guardian. The buzzing's gone low. That's not a happy buzz.",
-      "Knock Bumble about if you must. We grow back! Then come and see how much.",
-    ],
     bouts: [
       {
         id: 'gym:nature',

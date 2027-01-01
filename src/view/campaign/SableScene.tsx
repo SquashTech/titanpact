@@ -67,7 +67,7 @@ export function SableScene({ state, step, onFight, onLater, onTake, onDone }: Pr
   return (
     <div className="cmp-screen road" onClick={next}>
       <Road locationId={locations[locationId].id}>
-        <Walker key={left ? 'leaves' : 'stands'} heroId={SABLE.art} reader={FACE.face} path={left ? [STANDS, UP_THE_ROAD] : [STANDS]} />
+        <Walker key={left ? 'leaves' : 'stands'} heroId={SABLE.art} path={left ? [STANDS, UP_THE_ROAD] : [STANDS]} facing={left ? 'north' : 'south'} />
         {team.map((id, i) =>
           taken === null ? (
             <Walker key={id} heroId={id} path={[THREE[i]]} facing="south" className={step === 'take' && !choosing ? 'is-down' : ''} />

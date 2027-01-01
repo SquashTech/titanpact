@@ -15,6 +15,10 @@
   gap: 10px;
 }
 
+/* Quill's word and glove on the first one made, over the page. */
+.app-shell:has(.trs-veil) :is(.cmp-coach-line, .guide-hand, .guide-hand-ring) {
+  z-index: 620;
+}
 .trs-veil > .cmp-tap-close {
   color: rgba(255, 253, 246, 0.85);
 }
@@ -222,40 +226,47 @@
   opacity: 0.32;
 }
 
-/* One stall, one size, however many are owned. */
-.yard-stall {
+/* One bench, one size, however many are owned. */
+.yard-bench {
   position: absolute;
-  width: 96px;
-  height: 82px;
+  width: 104px;
+  height: 92px;
   padding: 0;
   border: 0;
   background: none;
   transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  animation: yard-bench 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
-.yard-stall > svg {
+@keyframes yard-bench {
+  from {
+    scale: 0.4 0;
+  }
+}
+.yard-bench > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.yard-stall-shelf {
+.yard-bench-shelf {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  top: 27px;
+  left: 14px;
+  right: 14px;
+  top: 7px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1px 2px;
+  gap: 0 2px;
   justify-items: center;
 }
-.yard-stall-shelf img {
-  width: 22px;
-  height: 22px;
+.yard-bench-shelf img {
+  width: 21px;
+  height: 21px;
 }
 .yard-want {
   position: absolute;
-  left: 0;
-  bottom: 6px;
+  left: 50%;
+  bottom: calc(100% - 8px);
   display: grid;
   width: 52px;
   height: 50px;
@@ -281,7 +292,8 @@
   max-width: 340px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .yard-want {
+  .yard-want,
+  .yard-bench {
     animation: none;
   }
 }

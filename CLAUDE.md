@@ -35,7 +35,7 @@ don't silently override it.
 > **chapters become walkable maps whose areas replace ranks** (2026-12-29, per user direction, `docs/exploration.md` §5b): the
 > ten chapters are built (2026-12-30), the Library stays a trail of ranks for good (same day, per user direction), and a map keeps a rescued hero at once;
 > **Treasures are permanent stats for the whole team** (2026-12-30, per user direction, §3): found on maps, or made at the Camp by
-> Tinker from materials map fights drop; some map fights have a goal (`docs/campaign.md` §7c).
+> a workbench from materials map fights drop; some map fights have a goal (`docs/campaign.md` §7c).
 
 > **An overhaul supersedes part of this file: `docs/growth-overhaul.md`** (2026-09-10).
 > Stats moved onto automatic roster-wide levelling (Fire Emblem growth grades, cap 30), moves

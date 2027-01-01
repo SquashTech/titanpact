@@ -73,9 +73,8 @@ rescue does, until the player owns it. Its kit is the one its Reader's gym gives
 level 20 it is evolved, from 40 it fights with the rematch's kit. **Quill still stands at the Blighted Shrine**, which has
 no Reader. Wild's Edge and the first chapter's Rank I still field the Guardian alone.
 
-**The Reader is met first**, at the fire of their own chapter's Rest, the first time through: up to three lines, once, their
-hero gone on ahead to the Guardian (`Gym.meet`, `readerAtFire`). Quill's word on what a Reader is comes either side of the
-first of them. A save already past a chapter keeps the old introduction on the book's page.
+**The Reader is met first**, at the fire of their own chapter's Rest, once, the first time through: a short scene in which their
+hero goes on ahead to the Guardian (`docs/readers.md` §4a, `readerAtFire`).
 
 **Guardians attack.** Every authored `bossKits` row holds at least three attacks (the Rank I kits were half shields and
 self-heals). **From act 3 a Guardian and its partner plan their turns** (`PLANNING_ACT`): every rank but Rank I of the first

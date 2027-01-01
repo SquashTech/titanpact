@@ -9,6 +9,8 @@ import { equipment } from '../../data/equipment';
 import { Coach, type CoachStep } from './Coach';
 import { shopOpen } from '../../run/campaignShop';
 import { KEEPER, quillEssence } from '../../data/quillLines';
+import { materialName } from '../../data/treasures';
+import { BENCH_LESSON, makeable } from '../../run/treasures';
 
 // A system's first lesson (docs/campaign.md §15): the glove walks one tap at a time, raised the first
 // time the system has something to do, and taught once.
@@ -80,6 +82,20 @@ const LESSONS: readonly Lesson[] = [
         { point: '.cmp-item-tile', line: 'Items work on their own in a fight. Tap one to see it.' },
         { point: `[data-roster="${entry?.rosterId}"] .cmp-held-mark`, line: 'Each hero holds one item. Tap the empty ring.' },
         { point: tab('party'), line: `You found a ${item}! Let me show you how items work.` },
+      ];
+    },
+  },
+  {
+    id: BENCH_LESSON,
+    apart: true,
+    ready: (state) => makeable(state.hoard).length > 0 && Object.keys(state.hoard.made).length === 0,
+    steps: (state) => {
+      const treasure = makeable(state.hoard)[0];
+      const material = treasure ? materialName(treasure.lead) : '';
+      return [
+        { point: '.trs-make:not(.is-trade)', line: 'Every hero gets stronger for this one, and for good!' },
+        { point: '.yard-bench', line: `You keep coming home with ${material}, so I built us a workbench. Let's make something!` },
+        { point: tab('base'), line: `I've built something at camp! Come and see.` },
       ];
     },
   },

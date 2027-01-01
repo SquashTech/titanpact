@@ -36,14 +36,8 @@ function placeOf(state: CampaignState, gym: Gym): number {
   return Math.max(0, state.order.indexOf(gym.dungeonId) - 1);
 }
 
-/** Quill's word on what a Reader is, kept with the lessons once he has said it. */
+/** Kept with the lessons once any Reader has been met. */
 export const READER_LESSON = 'reader';
-
-/** The first Reader in the way, while Quill has yet to explain them. */
-export function readerLesson(state: CampaignState): Gym | null {
-  if (state.lessons.includes(READER_LESSON) || quillGone(state) || gyms.some((g) => boutWon(state, g.bouts[0]))) return null;
-  return gyms.find((g) => boutOpen(state, g, g.bouts[0])) ?? null;
-}
 
 /** The Reader's own hero as the ink holds it beside the Guardian: nobody's yet, so no worn look is covered. */
 export function heldInInk(state: CampaignState, dungeonId: string): string | undefined {
@@ -57,14 +51,13 @@ export const metReader = (gym: Gym) => `met:${gym.id}`;
 /** The Reader already sitting at the Rest the party has reached: once each, on the first walk through their chapter. */
 export function readerAtFire(state: CampaignState): Gym | null {
   const walk = state.expedition;
-  const resting = walk?.walk ? maps[walk.dungeonId]?.spots[walk.walk.at]?.kind === 'rest' : walk && dungeons[walk.dungeonId]?.floors[walk.floor] === 'rest';
-  if (!walk || !resting) return null;
+  if (!walk?.walk || maps[walk.dungeonId]?.spots[walk.walk.at]?.kind !== 'rest') return null;
   const gym = gymAt(walk.dungeonId);
   if (!gym || state.lessons.includes(metReader(gym)) || (state.cleared[walk.dungeonId] ?? 0) >= 1) return null;
   return gym;
 }
 
-/** The fire left: this Reader met, and what a Reader is explained with the first of them. */
+/** The fire left: this Reader met. */
 export function meetReader(state: CampaignState, gym: Gym): CampaignState {
   return { ...state, lessons: [...new Set([...state.lessons, metReader(gym), READER_LESSON])] };
 }

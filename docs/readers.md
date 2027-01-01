@@ -251,11 +251,21 @@ The figures in §3b to §3d were read against the old AI. **Eased:** Greta's fir
 Dozer holds Iron Skin there instead of Cold Press; the 57 / 73 / 86 is after that. **Watch:** Greta at the first place and
 Fern, both required; and the rematches, optional but far harder than they were.
 
-**Quill explains the Readers** (same day, per user direction): the first time the book is opened with a Reader in the way,
-he stops the party on that chapter's ground, beside the Reader's portrait (`ReaderIntro`, `quillReader`,
-`readerLesson`). Once a campaign, and never to a save that has beaten one. How to Play has a Readers page. He says the
-Inkmaster shut them in too, and that he can always tell a Reader and does not know how, a clue to
-what he is. **Both lines are decided lore** (2026-12-23, per user direction).
+**Quill no longer explains the Readers** (2027-01-01, per user direction: the writing was over-explaining). The stop on the book's
+page is gone; the first Reader met says what they are (§4a), and How to Play has a Readers page. **Two lines are decided lore**
+(2026-12-23, per user direction) and are still said there: the Inkmaster shut them in too, and Quill can always tell a Reader
+and does not know how, a clue to what he is.
+
+## 4a. How a Reader is met
+
+**Decided (2027-01-01, per user direction): the meeting is played, not told**, with small walking sprites, on the chapter's own
+map at its own campfire (`ReaderMeeting`, `data/readerMeetings.ts`). The party walks in, the Reader and their hero are in the
+middle of something, and the hero goes up the road and is lost to the ink, or is simply gone. Nobody says what the player can see.
+
+- **A script is data**: say, walk, hop, a mark over the head, look up the road, ink, rain, a shake, a wait. One each, none alike.
+- **Lines are short and in character**; no line says what an element does or where the gym is.
+- **The first Reader met** has two more lines, Quill's and theirs, for the lore above.
+- **A tap finishes the line, or skips to the next one.** The bout is unchanged, and a save past the chapter never sees the scene.
 
 **A shut chapter names everyone still to beat** (`chapterLock`): *Beat Fitz to open*, *Beat the Forbidden Forest Reader to
 open* before that chapter is cleared, and *…, then Quill, to open* where he stands in the way too.

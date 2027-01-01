@@ -36,7 +36,10 @@ got stronger". Essence is the closest, and it needs spending in a tree first.
   roadblock in its third area. A spot already emptied when a Treasure moved in gives it on loading.
 - **A step a hero**: +5 of a stat (HP 15), healing +5, XP +5%.
 - **Spare materials** are 5 Paint each, and only what no Treasure still needs can be traded.
-- **The maker is Tinker**, the Foundry's Doodle, at camp with his stall once the first material or Treasure is held.
+- **The maker is a workbench, not a character** (2027-01-01, per user direction, replacing Tinker, the Foundry's Doodle: a Doodle
+  standing there read as the day's visitor with a gift). Whoever walks up has a gift; whatever stands there is a place. It appears
+  the first time something can be made, once the visitor has been seen to (`benchBuilt`), and Quill's lesson walks the player
+  through making the first one (`BENCH_LESSON`).
 
 | | Found | Crafted |
 |---|---|---|
@@ -92,12 +95,13 @@ the explorable maps and the story scenes. Mock-ups: `art/concepts/camp-walkers/`
 scenes) and `art/concepts/explore-forest/`. The Camp and the story scenes (§3d) are in the game.
 
 - **Small sprites are the world, battle sprites are fights and cards.** On a map they are drawn at 1.5 times.
-- **Proposed: Doodles, Guardians and Readers keep their big sprites on the map.** They stand still, and the size reads
+- **The Readers and Sable walk too** (2027-01-01, per user direction), made at 44px from their portraits: `art/walkers/<art>.png`.
+- **Proposed: Doodles and Guardians keep their big sprites on the map.** They stand still, and the size reads
   as a threat. It also saves making walking sprites for them.
 - **Nothing in the Camp needs walking to.** One tap opens the maker; the tabs and Play stay.
 - **The Camp is built** (2026-12-29, per user direction; `CampScene`, `CampGround`, `useYard`, `campYard`). The party walks
   home up the road, strolls and settles by the fire or a friend; a tap makes a hero hop, and a tap on the grass calls the
-  nearest one over. Tinker and his stall joined them 2026-12-30.
+  nearest one over. The workbench joined them 2026-12-30.
 - **A form shows its hero's base walking sprite** unless `art/walkers/<pathId>.png` exists.
 - **The player's Reader is left out for now** (per user direction). A later project: letting the player
   dress their Reader in clothes, looks and Palettes.
@@ -138,10 +142,10 @@ The rules:
 **Decided (2026-12-29, per user direction): owning a lot of Treasures must not crowd the Camp.** Replaces "made and found
 Treasures stand in the camp" (§3b). Proposed:
 
-- **One stall, one size, for good.** It shows the newest six. A new Treasure flies onto it.
-- **Tapping Tinker, the bench or the stall opens one page**: what every Treasure adds up to, what can be made, then
+- **One workbench, one size, for good.** It shows the newest six. A new Treasure flies onto it.
+- **Tapping the workbench opens one page**: what every Treasure adds up to, what can be made, then
   everything owned.
-- **At most eight figures**: the party of six, Tinker and one visitor.
+- **At most seven figures**: the party of six and one visitor.
 
 ### 3f. How the Treasures page looks
 

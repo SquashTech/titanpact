@@ -1,4 +1,4 @@
-// Everything Tinker has made, can make and still lacks (docs/exploration.md §3): one page, opened from him or his stall.
+// Every Treasure made, found, to make and still missing (docs/exploration.md §3): one page, opened from the workbench.
 import { useRef, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { playSfx } from '../../audio/sfx';

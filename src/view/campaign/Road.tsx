@@ -54,11 +54,9 @@ interface WalkerProps {
   pace?: number;
   className?: string;
   figure?: Ref<HTMLSpanElement>;
-  /** A Reader's standing picture, drawn in place of a hero. */
-  reader?: string;
 }
 
-export function Walker({ heroId, pathId, path, facing = 'north', arrived = false, alarmed = false, inked = false, pace = PACE, className = '', figure, reader }: WalkerProps) {
+export function Walker({ heroId, pathId, path, facing = 'north', arrived = false, alarmed = false, inked = false, pace = PACE, className = '', figure }: WalkerProps) {
   const last = path.length - 1;
   const [leg, setLeg] = useState(0);
   const now = arrived || prefersReducedMotion() ? last : leg;
@@ -85,9 +83,7 @@ export function Walker({ heroId, pathId, path, facing = 'north', arrived = false
   return (
     <span ref={figure} className={`road-fig${alarmed ? ' is-alarmed' : ''}${inked ? ' is-taken' : ''} ${className}`} style={style}>
       <span className="road-hop">
-        {reader ? (
-          <img src={reader} alt="" draggable={false} className="road-tall" />
-        ) : sheet ? (
+        {sheet ? (
           <span
             className={`road-walker is-${way}${moving ? ' is-walking' : ''}`}
             style={{ backgroundImage: `url(${sheet})`, ...(inked ? { filter: lookFilter(INKED_LOOK.id) } : {}) }}
@@ -138,11 +134,11 @@ export function RoadChoice({ spot, label, onTap, children }: { spot: Spot; label
 }
 
 /** Words at the foot of the road, the speaker's face beside them: Quill, unless named. */
-export function RoadSpeech({ line, speech, on, more, by, children }: { by?: { name: string; face: string }; line: string; speech: Speech; on: boolean; more?: boolean; children?: ReactNode }) {
+export function RoadSpeech({ line, speech, on, more, by, children }: { by?: { name: string; face: string; plate?: string }; line: string; speech: Speech; on: boolean; more?: boolean; children?: ReactNode }) {
   return (
     <div className="qar-foot">
       <div className={`qar-bubble road-speech${on ? ' is-on' : ''}`}>
-        <img src={by?.face ?? heroArt[apprenticeId('Fire')]} alt="" draggable={false} />
+        <img src={by?.face ?? heroArt[apprenticeId('Fire')]} alt="" draggable={false} style={by?.plate ? { background: by.plate } : undefined} />
         <div>
           <b>{by?.name ?? APPRENTICE_NAME}</b>
           <SpokenLine line={line} count={speech.count} />

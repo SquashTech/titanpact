@@ -87,14 +87,6 @@
   aspect-ratio: 1;
   image-rendering: pixelated;
 }
-.road-tall {
-  position: absolute;
-  left: calc(max(400px, 100cqw, 50cqh) * -0.16);
-  top: calc(max(400px, 100cqw, 50cqh) * -0.31);
-  width: calc(max(400px, 100cqw, 50cqh) * 0.32);
-  aspect-ratio: 1;
-  image-rendering: pixelated;
-}
 .is-doodle::before {
   left: -30px;
   width: 60px;

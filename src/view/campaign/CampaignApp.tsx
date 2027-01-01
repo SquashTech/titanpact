@@ -49,6 +49,7 @@ import {
   type CampaignState,
   type FloorEncounter,
   type HeroGrowth,
+  quillGone,
 } from '../../run/campaign';
 import { FightScreen } from '../combat/FightScreen';
 import { ManualModeContext } from '../shared/ManualPages';
@@ -122,12 +123,12 @@ import { chapterLock, ROMAN, chapterName, pageTier, sealClass } from './bookPage
 import { Coach, type CoachStep } from './Coach';
 import { LessonCoach, lessonFor } from './lessons';
 import { FIGHT_TIPS, RUNES_TIP_ID } from '../../data/tips';
-import { ReaderAtFire, ReaderIntro } from './ReaderIntro';
+import { ReaderMeeting } from './ReaderMeeting';
 import { ReaderSplash } from './ReaderSplash';
 import { readerPortrait } from '../shared/readerArt';
 import { ChapterChoice } from './ChapterChoice';
 import type { Gym, GymBout } from '../../data/gyms';
-import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, heldInInk, meetReader, nextBout, READER_LESSON, readerAtFire, readerLesson, winBout } from '../../run/gyms';
+import { boutLevel, boutOpen, boutWon, gymAt, gymEncounter, heldInInk, meetReader, nextBout, READER_LESSON, readerAtFire, winBout } from '../../run/gyms';
 import { QUILL_INTERLUDE } from '../../data/quillLines';
 import { HubGlyph } from '../shared/nodeIcons';
 import { AudioSettings } from '../shared/AudioSettings';
@@ -830,7 +831,18 @@ function Campaign({ onExit }: { onExit: () => void }) {
   if (view.kind === 'dungeon' && dungeon && location && state.expedition) {
     const host = readerAtFire(state);
     if (host)
-      return <ReaderAtFire gym={host} first={!state.lessons.includes(READER_LESSON)} lead={partyEntries(state)[0]} locationId={location.id} onDone={() => setState((s) => s && meetReader(s, host))} />;
+      return (
+        <ReaderMeeting
+          gym={host}
+          first={!state.lessons.includes(READER_LESSON)}
+          quill={!quillGone(state)}
+          party={partyEntries(state)}
+          map={mapOf(dungeon.id)!}
+          spotId={state.expedition.walk!.at}
+          locationId={location.id}
+          onDone={() => setState((s) => s && meetReader(s, host))}
+        />
+      );
     const kept = !!state.expedition.walk;
     const met = kept ? stopAhead(state, rosterHeroes, dungeon) : null;
     const taken = rescueLesson(state, kept ? (met ? [met] : []) : undefined);
@@ -911,16 +923,6 @@ function Campaign({ onExit }: { onExit: () => void }) {
   }
 
   if (view.kind === 'chapters') {
-    const met = readerLesson(state);
-    if (met)
-      return (
-        <ReaderIntro
-          gym={met}
-          lead={partyEntries(state)[0]}
-          locationId={campaignDungeon(state, met.dungeonId).locationId}
-          onDone={() => setState((s) => s && { ...s, lessons: [...s.lessons, READER_LESSON] })}
-        />
-      );
     return coached(
       <div className="cmp-screen cmp-home">
         <div className="cmp-page">

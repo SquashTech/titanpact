@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { createCampaign, awardXp, joinHero, type CampaignState } from '../src/run/campaign';
 import { decodeCampaign, encodeCampaign } from '../src/run/campaignSave';
 import { buildContentIndex } from '../src/run/save';
-import { canMake, CRAFT_STEPS, EMPTY_HOARD, findTreasure, makeTreasure, materialsWon, nextCost, spareMaterials, sparePaint, tradeSpares, treasureBonus } from '../src/run/treasures';
+import { BENCH_LESSON, benchBuilt, canMake, CRAFT_STEPS, EMPTY_HOARD, findTreasure, makeTreasure, materialsWon, nextCost, spareMaterials, sparePaint, tradeSpares, treasureBonus } from '../src/run/treasures';
 import { CRAFTED_TREASURES, FOUND_TREASURES, GOLD_LEAF_ID, MATERIALS } from '../src/data/treasures';
 import { allCombatants, campaignProgression, rosterHeroes } from '../src/data/content';
 import { DUNGEON_ORDER, dungeons } from '../src/data/dungeons';
@@ -96,4 +96,15 @@ test('treasures: only what nothing is left to make from is traded', () => {
   assert.ok(CRAFTED_TREASURES.every((t) => nextCost(state.hoard, t) === null), 'what was kept makes all of them');
   assert.ok(Object.values(state.hoard.materials).every((n) => n === 0));
   assert.ok(treasureBonus(state.hoard).healPower > 0);
+});
+
+test('treasures: the workbench waits for something to make and for the visitor to be seen to, then stays', () => {
+  const base = createCampaign(content, 'sprig', 5);
+  const [treasure] = CRAFTED_TREASURES;
+  const holding = (n: number): CampaignState => ({ ...base, hoard: { ...EMPTY_HOARD, materials: { [treasure.lead]: n } } });
+  assert.ok(!benchBuilt(holding(1)));
+  assert.ok(benchBuilt(holding(4)));
+  assert.ok(!benchBuilt({ ...holding(4), camp: { ...base.camp, homecoming: true } }));
+  assert.ok(benchBuilt(makeTreasure(holding(4), rosterHeroes, treasure.id)));
+  assert.ok(benchBuilt({ ...base, lessons: [BENCH_LESSON] }));
 });
