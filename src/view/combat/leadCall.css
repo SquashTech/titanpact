@@ -1,0 +1,166 @@
+/* The call (LeadCall.tsx): the hand drops away, and each picked card gives up its hero. */
+.call-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 72% 30% at 50% 55%, transparent 40%, rgb(30 22 52 / 0.5) 100%);
+  animation: call-veil 1.26s ease-out both;
+  pointer-events: none;
+}
+@keyframes call-veil {
+  0%, 100% { opacity: 0; }
+  18%, 70% { opacity: 1; }
+}
+
+.lead-formation.is-sent-off { pointer-events: none; }
+.lead-formation.is-sent-off .lead-card {
+  animation: call-hand-off 0.34s cubic-bezier(0.55, -0.35, 0.8, 0.5) both;
+  animation-delay: calc(var(--deal-i, 0) * 0.025s);
+}
+@keyframes call-hand-off {
+  to { translate: 0 420px; rotate: 14deg; }
+}
+
+.called {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: 420px;
+  pointer-events: none;
+}
+.called-card {
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  width: 82px;
+  margin-left: -41px;
+}
+.combatant-card.is-called .combatant-portrait { z-index: 2; }
+.team-row .combatant-card.is-called .combatant-plate,
+.team-row .combatant-card.is-called .combatant-types,
+.team-row .combatant-card.is-called .item-charge-ring,
+.team-row .combatant-card.is-called .status-badge-row {
+  animation: call-plate 0.3s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation-delay: calc(0.7s + var(--call-d));
+}
+@keyframes call-plate {
+  from { opacity: 0; translate: 0 -8px; }
+}
+.team-row .combatant-card.is-called .combatant-platform {
+  animation: call-platform 0.2s ease-out both;
+  animation-delay: calc(0.62s + var(--call-d));
+}
+@keyframes call-platform {
+  from { opacity: 0; scale: 0.4; }
+}
+
+/* Leap: the card crouches, the hero jumps out of the picture, and the card is kicked flat under it. */
+[data-call='leap'] .called-card {
+  transform-origin: 50% 100%;
+  animation: call-leap-card 0.95s both;
+  animation-delay: var(--call-d);
+}
+[data-call='leap'] .called-card .hero-card-portrait {
+  animation: call-leap-emptied 0.95s steps(1, end) both;
+  animation-delay: var(--call-d);
+}
+[data-call='leap'] .is-called .combatant-portrait {
+  transform-origin: 50% 100%;
+  animation: call-leap-hero 0.95s both;
+  animation-delay: var(--call-d);
+}
+@keyframes call-leap-card {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  13% { transform: scale(1.14, 0.8); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  21% { transform: translateY(-12px) scale(0.92, 1.16); }
+  30% { transform: translateY(2px) scale(1.05, 0.95); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  54% { transform: translateY(6px) rotateX(-84deg); opacity: 1; }
+  62%, 100% { transform: translateY(6px) rotateX(-88deg) scale(1.3); opacity: 0; }
+}
+@keyframes call-leap-emptied {
+  0% { opacity: 1; }
+  20%, 100% { opacity: 0; }
+}
+@keyframes call-leap-hero {
+  0%, 19% { transform: translateY(-37px) scale(0.5); opacity: 0; }
+  20% { transform: translateY(-37px) scale(0.5); opacity: 1; filter: brightness(2.2); animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  46% { transform: translateY(-92px) scale(1.18, 1.26) rotate(-4deg); filter: brightness(1); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  67% { transform: translateY(0) scale(1.24, 0.74); }
+  79% { transform: translateY(-7px) scale(0.93, 1.1); }
+  90% { transform: scale(1.05, 0.96); }
+  100% { transform: none; opacity: 1; filter: var(--figure-shadow); }
+}
+
+/* Gate: the card spins itself into a ring on the ground, and the hero comes up through it. */
+[data-call='gate'] .called-card {
+  animation: call-gate-card 0.42s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+  animation-delay: var(--call-d);
+}
+@keyframes call-gate-card {
+  0% { transform: none; }
+  35% { transform: translateY(-16px) rotateY(180deg) scale(1.06); filter: brightness(1.2); }
+  80% { transform: translateY(-4px) rotateY(900deg) scale(0.8); filter: brightness(2.6); opacity: 1; }
+  100% { transform: translateY(46px) rotateY(1080deg) scale(0.9, 0.06); filter: brightness(4); opacity: 0; }
+}
+.called-gate {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 116px;
+  height: 36px;
+  margin-left: -58px;
+  box-sizing: border-box;
+  border: 3px solid #2b2340;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fff 0 22%, rgb(var(--type-rgb)) 62%);
+  box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px rgb(var(--type-rgb));
+  animation: call-gate-ring 0.62s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: calc(0.36s + var(--call-d));
+}
+@keyframes call-gate-ring {
+  0% { scale: 0; }
+  30%, 72% { scale: 1; opacity: 1; }
+  100% { scale: 1.25 0.2; opacity: 0; }
+}
+[data-call='gate'] .is-called .combatant-portrait {
+  animation: call-gate-hero 0.95s both;
+  animation-delay: var(--call-d);
+}
+@keyframes call-gate-hero {
+  0%, 45% { transform: translateY(92px); clip-path: inset(-20px -20px 96px); filter: brightness(6) saturate(0); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  74% { transform: translateY(-9px) scale(0.97, 1.05); clip-path: inset(-20px -20px -12px); filter: brightness(2.2) saturate(0.6); }
+  88% { transform: translateY(0) scale(1.05, 0.95); filter: brightness(1.2); }
+  100% { transform: none; clip-path: inset(-20px); filter: var(--figure-shadow); }
+}
+
+/* Burst: the card shakes, whitens with its element, and breaks apart around the hero. */
+[data-call='burst'] .called-card {
+  animation: call-burst-card 0.95s both;
+  animation-delay: var(--call-d);
+}
+.is-shard-0 { --sx: -84px; --sy: -58px; --sr: -150deg; clip-path: polygon(-5% -5%, 52% -5%, 46% 34%, -5% 30%); }
+.is-shard-1 { --sx: 88px; --sy: -66px; --sr: 170deg; clip-path: polygon(52% -5%, 105% -5%, 105% 38%, 46% 34%); }
+.is-shard-2 { --sx: -106px; --sy: 12px; --sr: -110deg; clip-path: polygon(-5% 30%, 46% 34%, 40% 64%, -5% 70%); }
+.is-shard-3 { --sx: 104px; --sy: 6px; --sr: 130deg; clip-path: polygon(46% 34%, 105% 38%, 105% 72%, 40% 64%); }
+.is-shard-4 { --sx: -62px; --sy: 66px; --sr: 120deg; clip-path: polygon(-5% 70%, 40% 64%, 54% 108%, -5% 108%); }
+.is-shard-5 { --sx: 66px; --sy: 70px; --sr: -140deg; clip-path: polygon(40% 64%, 105% 72%, 105% 108%, 54% 108%); }
+@keyframes call-burst-card {
+  0% { transform: none; }
+  10% { transform: translate(-2px, 0) rotate(-2deg) scale(1.02); }
+  18% { transform: translate(3px, -1px) rotate(2.5deg) scale(1.05); filter: brightness(1.3); }
+  26% { transform: translate(-4px, 0) rotate(-3deg) scale(1.08); filter: brightness(1.7); }
+  34% { transform: translate(4px, -2px) rotate(3deg) scale(1.12); filter: brightness(2.4); }
+  43% { transform: scale(1.2); filter: brightness(5); opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  74%, 100% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(0.45); filter: brightness(1.4); opacity: 0; }
+}
+[data-call='burst'] .is-called .combatant-portrait {
+  animation: call-burst-hero 0.95s both;
+  animation-delay: var(--call-d);
+}
+@keyframes call-burst-hero {
+  0%, 41% { transform: scale(0.5); opacity: 0; filter: brightness(8) saturate(0); }
+  42% { opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  56% { transform: translateY(-8px) scale(1.34); filter: brightness(8) saturate(0); }
+  76% { transform: scale(0.96, 1.03); filter: brightness(1.8) saturate(0.7); }
+  100% { transform: none; opacity: 1; filter: var(--figure-shadow); }
+}

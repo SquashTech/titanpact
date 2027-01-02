@@ -52,13 +52,15 @@ import { wardOn } from '../../engine/combat/ward';
 import { FIELD_EFFECT_DURATION_ROUNDS } from '../../engine/combat/fieldEffectEngine';
 import type { Action } from '../../engine/combat/actions';
 import type { CombatEvent, RoundOrderEntry } from '../../engine/events';
-import type { MoveDefinition, StatKey, TargetMode } from '../../engine/content';
+import type { MoveDefinition, StatKey, TargetMode, TypeId } from '../../engine/content';
 import { resolveTypeMult, TYPE_MULT_FLOOR } from '../../engine/damage/typeMult';
 import { fieldTypeMultFloor, resolveElementalForceBonus } from '../../engine/damage/damagePipeline';
 import type { RunState, RosterEntry } from '../../run/state';
 import type { MapNodeType } from '../../run/map';
 import { matchFightTip, type FightTipContext } from '../../run/tips';
 import { FIGHT_TIPS, SCREEN_TIPS } from '../../data/tips';
+import { prefersReducedMotion } from '../shared/reducedMotion';
+import { CALL_MS, CALL_STYLE, CalledCard, useCallThrows } from './LeadCall';
 import { LeadFormation, LeadPlacedCard, LeadSpot, LEAD_COUNT, type LeadPickHero } from './LeadPickPanel';
 import { TipOverlay } from '../run/TipOverlay';
 import { TitanRiseScreen } from '../run/TitanRiseScreen';
@@ -573,6 +575,13 @@ interface Props {
   storyTips?: { seenIds: readonly string[]; onSeen: (id: string) => void };
 }
 
+interface LeadCall {
+  hand: LeadPickHero[];
+  fallen: LeadPickHero[];
+  leads: LeadPickHero[];
+  enemyTypes: readonly (readonly TypeId[])[];
+}
+
 export interface VersusFight {
   channel: VersusChannel;
   seed: number;
@@ -689,6 +698,9 @@ export function FightScreen({
   /** A run fight opens with the player's slots empty (run/squad.ts openingSquad): the leads are picked once the enemy's are on the field. */
   const [leadsPending, setLeadsPending] = useState(() => initialSnapshot?.leadsPending ?? playerSquad.activeIds.every((id) => id === null));
   const [leadPicks, setLeadPicks] = useState<string[]>([]);
+  /** The leads coming out of their cards, the hand as it stood when Battle! was pressed; the fight waits for it. */
+  const [calling, setCalling] = useState<LeadCall | null>(null);
+  const endCall = useRef<(() => void) | null>(null);
   /**
    * Versus (docs/versus.md §3): what this side has sent and is waiting on the other side for —
    * its leads, a round's commands, or the replacements a round's knockouts owe. Applied only once
@@ -1246,6 +1258,18 @@ export function FightScreen({
     return { combatantId, hero: allCombatants[combatant.heroId], combatant, level: levelFor(combatantId), maxHp: maxHpOf(combatantId), maxMana: maxManaOf(combatantId) };
   }
 
+  useEffect(() => {
+    if (!calling) return;
+    const timer = window.setTimeout(() => endCall.current?.(), CALL_MS);
+    return () => window.clearTimeout(timer);
+  }, [calling]);
+  useCallThrows(calling?.leads ?? null, CALL_STYLE, particles);
+
+  function calledAs(id: string) {
+    const index = calling?.leads.findIndex((l) => l.combatantId === id) ?? -1;
+    return calling && index >= 0 ? { index, card: <CalledCard entry={calling.leads[index]} style={CALL_STYLE} /> } : undefined;
+  }
+
   function summon(ids: readonly string[]) {
     setSummonedIds(ids);
     window.setTimeout(() => setSummonedIds((cur) => (cur === ids ? [] : cur)), SUMMON_MS);
@@ -1269,11 +1293,31 @@ export function FightScreen({
     }
     const placed = placeLeads(combat, PLAYER_SIDE, effectiveLeadPicks);
     const entry = resolveBattleStartEntries(placed, combat.round, allCombatants, statuses, passives, fieldEffects, [PLAYER_SIDE]);
+    const begin = () => {
+      snapshotParts.current = { ...snapshotParts.current, leadsPending: false };
+      startBeatPlayback(placed, entry.events, entry.state);
+    };
     setLeadsPending(false);
-    snapshotParts.current = { ...snapshotParts.current, leadsPending: false };
     setLeadPicks([]);
-    playSfx('switchIn');
-    startBeatPlayback(placed, entry.events, entry.state);
+    if (prefersReducedMotion()) {
+      playSfx('switchIn');
+      begin();
+      return;
+    }
+    setCalling({
+      hand: playerBench.map(leadPickHero),
+      fallen: playerFallen.map(leadPickHero),
+      leads: effectiveLeadPicks.map(leadPickHero),
+      enemyTypes: enemyActiveAlive.map((id) => effectiveTypes(allCombatants[combat.combatants[id].heroId], combat.combatants[id])),
+    });
+    setCombat(placed);
+    setBeat(null);
+    setResolving(true);
+    endCall.current = () => {
+      endCall.current = null;
+      setCalling(null);
+      begin();
+    };
   }
 
   // formatEvents keys by round+index within its own call, which collides across calls in one round; re-key against the running length.
@@ -1735,6 +1779,7 @@ export function FightScreen({
           sensesDanger={sensed.has(id)}
           midnight={combat.activeFieldEffect?.roundsRemaining === 1 && heldToMidnight(combat, id)}
           dealIn={dealing && side === AI_SIDE ? slot : undefined}
+          called={calledAs(id)}
           goalMark={goal && goalId === id ? goal.kind : undefined}
         />
       );
@@ -1812,7 +1857,9 @@ export function FightScreen({
           <i />
         </div>
       )}
-      {dealing ? (
+      {calling ? (
+        <div className="advance-overlay" onClick={() => endCall.current?.()} />
+      ) : dealing ? (
         <div className="advance-overlay" />
       ) : awaitingEngagementTap ? (
         <div className="advance-overlay" onClick={resumeAfterEngagement} />
@@ -1837,7 +1884,8 @@ export function FightScreen({
           resolving && beat?.impact ? ` impact-${beat.impact} impact-${beatSeq % 2 ? 'a' : 'b'}` : ''
         }${resolving && beat?.bannerRoster && !vsHeld ? ' opening-slam' : ''}${onTheTitan ? ' on-the-titan' : ''}${
           location && !onTheTitan && locationBackdrop(location.id, 'battle') ? ' has-painted-arena' : ''
-        }${pickingLeads ? ' is-picking-leads' : ''}`}
+        }${pickingLeads || calling ? ' is-picking-leads' : ''}`}
+        data-call={calling ? CALL_STYLE : undefined}
         /* The Location's lighting recipe keys off this; absent, styles.css's placeless arena stands. */
         data-location={location?.id}
         style={
@@ -1933,12 +1981,24 @@ export function FightScreen({
           <FieldEffectDetailOverlay active={combat.activeFieldEffect} onClose={() => setInspectingFieldEffect(false)} />
         )}
 
+        {calling && <div className="call-veil" aria-hidden="true" />}
         <div className="team-row ally">
           {renderActiveSlot(PLAYER_SIDE, 0)}
           {renderActiveSlot(PLAYER_SIDE, 1)}
         </div>
         <ParticleLayer beat={resolving ? beat : null} beatSeq={beatSeq} fieldRef={particles} />
         {resolving && beat && <MoveFxLayer key={`move-fx-${beatSeq}`} beat={beat} particles={particles} />}
+        {calling && (
+          <LeadFormation
+            candidates={calling.hand}
+            fallen={calling.fallen}
+            enemyTypes={calling.enemyTypes}
+            picks={calling.leads.map((l) => l.combatantId)}
+            onToggle={() => {}}
+            onInspect={() => {}}
+            leaving
+          />
+        )}
         {pickingLeads && (
           <LeadFormation
             candidates={playerBench.map(leadPickHero)}
@@ -1992,7 +2052,7 @@ export function FightScreen({
         )}
       </div>
 
-      <div className={`action-area${pickingLeads ? ' is-picking-leads' : ''}`} style={consoleStyle}>
+      <div className={`action-area${pickingLeads || calling ? ' is-picking-leads' : ''}`} style={consoleStyle}>
         <TurnClock left={clockLeft} total={clockSeconds} className="vs-fight-clock" />
         {resolving && beat && !vsHeld && (
           /* The beat's color sits on the OUTER element: the inner one remounts every beat, and a remounting background cannot cross-fade. */
@@ -2259,12 +2319,12 @@ export function FightScreen({
       {/* Fixed bottom row; buttons stay mounted and disable rather than hide, so the row's height never changes.
           While a target is being chosen Back is the whole row, at the same height. */}
       <div
-        className={`bottom-bar${pickingLeads && !resolving ? ' bottom-bar-solo' : ''}${resolving ? ' bottom-bar-playback' : ''}`}
+        className={`bottom-bar${(pickingLeads && !resolving) || calling ? ' bottom-bar-solo' : ''}${resolving ? ' bottom-bar-playback' : ''}`}
         style={consoleStyle}
       >
         {/* While the round plays out there is nothing to command, so the row carries the
             playback speed instead: two latching keys, remembered across fights. */}
-        {resolving ? (
+        {calling ? null : resolving ? (
           <>
             <button
               className={`bottom-action bottom-action-primary bottom-action-auto${autoMode === 'auto' ? ' engaged' : ''}`}

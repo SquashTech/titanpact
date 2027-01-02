@@ -33,6 +33,8 @@ interface Props {
   onInspect: (combatantId: string) => void;
   /** A guided pick: only these can lead, and the next of them still to pick wears the guide's mark. */
   guided?: readonly string[];
+  /** Battle! was pressed: the hand drops off the field. */
+  leaving?: boolean;
 }
 
 export const LEAD_COUNT = 2;
@@ -90,11 +92,11 @@ function Stander({
 }
 
 /** The roster as a hand of cards, dealt onto the player's half of the field. */
-export function LeadFormation({ candidates, fallen, enemyTypes, picks, onToggle, onInspect, guided }: Props) {
+export function LeadFormation({ candidates, fallen, enemyTypes, picks, onToggle, onInspect, guided, leaving }: Props) {
   const nextGuided = guided?.find((id) => !picks.includes(id)) ?? null;
   const all = [...candidates.map((entry) => ({ entry, down: false })), ...fallen.map((entry) => ({ entry, down: true }))];
   return (
-    <div className="lead-formation">
+    <div className={`lead-formation${leaving ? ' is-sent-off' : ''}`}>
       {all.map(({ entry, down }, index) => {
         const id = entry.combatantId;
         return (

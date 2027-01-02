@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { HeroDefinition, PassiveId, StatKey } from '../../engine/content';
 import type { Combatant, StatContext, StatusInstance } from '../../engine/state';
 import { effectiveTypes, getCombatStatDelta, getMaxHp, getMaxMana, statModifierCeiling, statModifierFloor, STAGE_LIMIT } from '../../engine/state';
@@ -31,6 +31,7 @@ import { ForecastBite } from './ForecastBite';
 import { ManaCost } from '../shared/ManaCost';
 import type { GoalKind } from '../../run/fightGoals';
 import { GoalMark } from './GoalMark';
+import { CALL_STAGGER_MS } from './LeadCall';
 import { ItemChargeRing, meterOf } from './ItemCharge';
 
 export interface Popup {
@@ -193,6 +194,8 @@ interface Props {
   guide?: 'lit' | 'dim';
   /** Arriving as a card dealt onto the field, this place in the deal: it lands face down and turns into the figure. */
   dealIn?: number;
+  /** Called out of its card, this place in the call (LeadCall.tsx): the card still standing over it. */
+  called?: { index: number; card: ReactNode };
 }
 
 /** The forecast drawn into the HP track: a damage bite (ForecastBite), or a heal's gain laid past the fill. */
@@ -363,6 +366,7 @@ export function CombatantCard({
   midnight,
   guide,
   dealIn,
+  called,
   goalMark,
 }: Props) {
   const [inspectingStatus, setInspectingStatus] = useState<string | null>(null);
@@ -461,6 +465,7 @@ export function CombatantCard({
   if (struck && hitClass) classes.push(hitClass);
   if (released) classes.push('releasing', `releasing-${released}`);
   if (dealIn !== undefined) classes.push('is-dealt-in');
+  if (called) classes.push('is-called');
 
   // effectiveTypes, not hero.types — a type-graft Evolution should retint the card too.
   const types = effectiveTypes(hero, combatant);
@@ -482,7 +487,13 @@ export function CombatantCard({
   return (
     <div
       className={classes.join(' ')}
-      style={dealIn !== undefined ? ({ ...typeStyle, '--deal-i': dealIn } as CSSProperties) : typeStyle}
+      style={
+        dealIn !== undefined
+          ? ({ ...typeStyle, '--deal-i': dealIn } as CSSProperties)
+          : called
+            ? ({ ...typeStyle, '--call-d': `${called.index * CALL_STAGGER_MS}ms` } as CSSProperties)
+            : typeStyle
+      }
       data-types={types.join(' ')}
       data-hero={hero.id}
       data-combatant={combatant.combatantId}
@@ -501,6 +512,7 @@ export function CombatantCard({
             <ElementGlyph type={primaryType} className="field-deal-glyph" />
           </span>
         )}
+        {called?.card}
         {sensing && <span className="danger-rim" role="img" aria-label="Senses danger" />}
         {goalMark && !combatant.fainted && <GoalMark kind={goalMark} />}
         {midnight && !combatant.fainted && (

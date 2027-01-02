@@ -63,8 +63,15 @@ at once. Two standing and nobody down still lead without asking.
 **Dealt as cards** (2026-11-30, per user direction): a fight opens on a gust across the screen, then
 the enemy's leads are dealt onto their spots as cards that turn over into the figures, and the VS
 card waits for that (`DEAL_MS`, `FightScreen.tsx`). The roster is dealt as a hand of hero cards;
-a tap stands the hero in the exact spot and form it will fight in, so **Battle!** changes nothing on
-screen. A tap on the standing figure sends it back to the hand.
+a tap sets its card down on the spot it will fight from, and a tap on that card sends it back to the hand.
+
+**The call** (2027-01-02, per user direction: the cards used to become the figures in one frame).
+**Battle!** drops the rest of the hand off the field, the field dims around the two leads, and each
+picked card gives up its hero, the second a beat after the first (`LeadCall.tsx`, `leadCall.css`).
+The fight waits `CALL_MS`, about a second and a quarter; a tap skips it, and reduced motion never
+plays it. Three styles are built (`CALL_STYLE`): **leap**, the hero jumps out of the picture and
+lands in its element, is the one in play; **gate** and **burst** go once the designer has picked.
+Versus keeps the plain send-out.
 
 It is the VGC order made honest: the lead-order screen it replaced scouted all four enemies
 and asked for leads blind to which two opened, so the arrows answered a question the fight
